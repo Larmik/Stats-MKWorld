@@ -1,0 +1,63 @@
+---
+name: architecture
+description: Architecture MVVM en couches câblée par Hilt — sens des dépendances, interface + impl + module @Binds, données sans UI, UseCase seulement à ≥ 2 appelants, modèles en trois couches.
+paths:
+  - "app/src/main/java/**/*.kt"
+---
+
+# Architecture
+
+Détail : `docs/TECHNICAL.md` (§ 3 architecture, § 4 Hilt, § 6 modèles).
+
+## Couches
+
+| Couche | Contient | Dépend de | Jamais |
+|---|---|---|---|
+| UI (`screen/<feature>/*Screen.kt`, `ui/`) | rendu Compose, événements | ViewModel | repository, data source |
+| ViewModel (`screen/<feature>/*ViewModel.kt`) | état d'écran (`StateFlow`), actions | UseCase, repository | `Activity`, `Context` statique |
+| UseCase (`usecase/`) | orchestration partagée | repository | UI |
+| Repository (`repository/`) | logique métier, orchestration des sources | data source, DAO, Firebase | UI, `Activity` |
+| Data source (`datasource/local`, `datasource/network`) | wrap DAO Room / Retrofit | — | logique métier |
+
+Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.kt` ;
+`RootScreen.kt` porte le graphe de navigation.
+
+## Injection (Hilt)
+
+- Chaque repository / data source / UseCase = une **interface** + une impl `@Inject constructor` +
+  un `@Module @InstallIn(SingletonComponent::class)` qui `@Binds` l'impl en `@Singleton`. Suivre
+  ce patron pour toute nouvelle dépendance (cf. `FirebaseRepository`).
+- VM paramétré : Factory assistée (cf. `viewmodel.md`) ; worker : `@HiltWorker` + `@AssistedInject`.
+
+## Couche données sans UI
+
+- Pas d'`Activity`, de launcher de permission ni de `currentActivity` dans un repository :
+  l'interaction système se fait dans l'UI, le repository n'expose que l'état. Cf. audit B28.
+
+## UseCase ou repository
+
+- `usecase/` = orchestration consommée par ≥ 2 appelants distincts. Une logique à un seul
+  consommateur va dans le repository mono-source adapté, ou dans un repository dédié si elle agrège
+  plusieurs sources.
+- Exemple : outils debug (`diagnoseUnknownOpponents`, `reattributeOpponent`, `deleteWar`,
+  `diagnoseMissingPlayers`, `addMissingPlayerAsAlly`, `findOfficialWarCandidates`,
+  `migrateOfficialWars`) dans `repository/DiagnosticRepository.kt`, pas dans `FetchUseCase`.
+
+## Modèles : trois couches, jamais confondues
+
+- `model/firebase/*` : source de vérité réseau / RTDB (`War`, `WarTrack`, `WarPosition`…).
+- `model/local/Datastore*` : miroirs Protobuf (schémas `app/src/main/proto/`).
+- `model/local/WarDetails`, `Stats`… : présentation et calcul.
+- Conversion par constructeurs dédiés ; stats calculées à la demande en mémoire, sans cache.
+
+## Async, configuration, secrets
+
+- Coroutines, aucun appel bloquant : `suspend` pour un one-shot, `Flow` pour une source qui émet
+  (cf. `data-repositories.md`).
+- Configuration et secrets via `BuildConfig` / `local.properties` / Remote Config, jamais en dur
+  (cf. `build-release-securite.md`).
+
+## Les écarts structurels sont 🟠, pas 🔵
+
+Une violation de couche, une logique au mauvais endroit ou une dépendance dans le mauvais sens est
+un constat structurel (🟠) en review.

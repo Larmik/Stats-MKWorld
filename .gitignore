@@ -29,3 +29,6 @@ app/release/
 # Claude Code (settings personnels et mémoire)
 .claude/settings.local.json
 .claude/memory/
+
+# Claude Code : rapports d'agents, exports de review, corps de commit (jamais versionnés)
+tmp/

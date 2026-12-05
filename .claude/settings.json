@@ -1,33 +1,75 @@
 {
+  "autoMemoryEnabled": false,
+  "includeCoAuthoredBy": false,
+  "respectGitignore": true,
   "permissions": {
     "allow": [
+      "Bash(./gradlew :app:dependencies)",
       "Bash(./gradlew assembleDebug)",
       "Bash(./gradlew assembleRelease)",
-      "Bash(./gradlew installDebug)",
+      "Bash(./gradlew clean)",
       "Bash(./gradlew compileDebugKotlin)",
-      "Bash(./gradlew test)",
-      "Bash(./gradlew test:*)",
+      "Bash(./gradlew installDebug)",
       "Bash(./gradlew lint)",
       "Bash(./gradlew lint:*)",
-      "Bash(./gradlew clean)",
       "Bash(./gradlew tasks)",
-      "Bash(./gradlew :app:dependencies)",
-      "Bash(git status)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git show:*)",
-      "Bash(rg:*)",
+      "Bash(adb devices *)",
+      "Bash(adb exec-out *)",
+      "Bash(adb forward *)",
+      "Bash(adb logcat:*)",
+      "Bash(adb shell *)",
+      "Bash(emulator -list-avds)",
       "Bash(find:*)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(git branch*)",
+      "Bash(git diff*)",
+      "Bash(git fetch*)",
+      "Bash(git log*)",
+      "Bash(git ls-files*)",
+      "Bash(git ls-remote*)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git show*)",
+      "Bash(git status*)",
+      "Bash(git worktree list*)",
+      "Bash(java -version)",
       "Bash(ls:*)",
-      "Bash(adb devices)",
-      "Bash(adb logcat:*)"
+      "Bash(python3 .claude/scripts/pipeline.py *)",
+      "Bash(rg:*)",
+      "Glob",
+      "Grep",
+      "Read",
+      "WebFetch(domain:dl.google.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:jitpack.io)",
+      "WebFetch(domain:repo1.maven.org)"
     ],
     "deny": [
-      "Read(./local.properties)",
-      "Read(./app/google-services.json)",
-      "Read(./app/src/debug/google-services.json)",
+      "Bash(gh pr merge*)",
+      "Bash(gh pr ready*)",
+      "Bash(gh repo delete*)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Read(**/*.jks)",
+      "Read(**/*.key)",
       "Read(**/*.keystore)",
-      "Read(**/*.jks)"
+      "Read(**/*.p12)",
+      "Read(**/*.p8)",
+      "Read(**/*.pem)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/GoogleService-Info*.plist)",
+      "Read(**/google-services.json)",
+      "Read(**/local.properties)",
+      "Read(**/secrets.properties)",
+      "Read(**/service-account*.json)"
+    ],
+    "additionalDirectories": [
+      ".."
     ]
   },
   "hooks": {
@@ -37,7 +79,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.command // empty' | head -n 1 | grep -qE '(^|&&|;)[[:space:]]*gh pr create( |$)' && printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": \"Rappel PR : (1) contrôle anti-audit du diff (matrice § 9 de docs/AUDIT.md, checklist § 4 de .claude/agents/ticket-worker.md) ; (2) mettre à jour docs/AUDIT.md, docs/TECHNICAL.md et docs/FUNCTIONAL.md pour refléter cette PR (CLAUDE.md, .claude/rules/process/documentation.md) ; puis commit + push sur la branche de la PR.\"}}' || true"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/worktree-secrets.sh\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ticket-reminder.sh\"",
+            "timeout": 10
           }
         ]
       }
