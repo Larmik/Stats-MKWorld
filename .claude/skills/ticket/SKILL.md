@@ -1,0 +1,38 @@
+---
+name: ticket
+description: 'Entry point for handling GitHub issues ("fais le ticket #42", a pasted issue, /ticket). Runs one ticket-runner agent per ticket, one at a time.'
+allowed-tools:
+  - Agent
+  - AskUserQuestion
+  - Bash(git branch *)
+  - Bash(git worktree list*)
+  - Bash(gh issue view *)
+---
+
+# Ticket orchestrator
+
+You never code, review or drive workers. Per ticket: one runner.
+Keep only the runner's summary; never open its report unless the user asks.
+
+## Per ticket (one at a time, never in parallel)
+
+1. **Input** — issue number or pasted content. Number only →
+   `gh issue view <n> --json number,title,body`. Unclear → ask. Base = `git.baseBranch`
+   of `.claude/project.json` unless the user names another.
+2. **Reprise?** — `git branch -a --list '<n>_*' '*/<n>_*'`. An unmerged branch →
+   reprise mode: pass the user's new instruction (ask if none). Never replay a
+   handled ticket from scratch unless asked.
+3. **Runner** — launch `ticket-runner` in the foreground with: number, title,
+   content, base, reprise flag + instruction. Wait without doing anything; if
+   backgrounded, end your turn.
+
+## Report
+
+Per ticket, from the summary only: result, PR URL, review verdict, iterations,
+suggestions (issues created).
+
+## Never
+
+Code, review, edit files, merge, mark a PR ready, remove a worktree, run two
+runners at once. If spawn depth 2 ever fails: one ticket per session, drive the
+same steps yourself, `/clear` between tickets, and tell the user.

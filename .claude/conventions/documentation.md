@@ -1,0 +1,35 @@
+# Documentation : `docs/`, audit et références croisées
+
+Référence lue à la demande, appliquée par l'agent `doc-updater` (étape doc du pipeline,
+`docs.enabled` de `.claude/project.json`) et par toute modification manuelle de `docs/`.
+
+## Mise à jour de `docs/`
+
+- La doc et la config Claude (`docs/`, `CLAUDE.md`, `.claude/`) décrivent le **code actuel** : pas
+  de mention de fichier, code ou feature supprimé, pas de récit historique (git le garde). Une
+  interdiction toujours utile se formule au présent sur le code actuel.
+- Ne modifier que les sections impactées de `docs/AUDIT.md`, `docs/TECHNICAL.md`,
+  `docs/FUNCTIONAL.md` (et `docs/overview.md`, `docs/areas/` une fois produits par `/analyse`).
+- Un changement sans section d'accueil naturelle : créer directement la (sous-)section au bon
+  endroit, sans demander, en restant ciblé.
+- Changement purement interne : le dire dans le rapport plutôt que toucher la doc.
+- Une affirmation de doc (« X est corrigé dans A, B, C ») se vérifie dans le code avant d'être
+  écrite.
+
+## `docs/AUDIT.md`
+
+- Une entrée traitée est **supprimée** (pas de `[x] ✅`, l'historique est dans git). Une entrée
+  partiellement traitée passe en `[~]` et ne décrit plus que le reste.
+- Toute nouvelle entrée porte `chemin:ligne`, une sévérité et une ligne *Prévention :* (rule, ou
+  « — ») ; compléter la matrice du § 9 si une catégorie apparaît ou si une rule est créée /
+  renommée.
+- Un problème découvert hors périmètre d'un ticket n'est pas corrigé en passant : la review crée
+  directement son issue GitHub (label `Suggestion`), puis l'étape doc l'ajoute à l'audit avec
+  *Suivi : #NN*. Pas d'entrée « Suivi : à créer ».
+
+## Références croisées
+
+- Dans `docs/` et `.claude/`, désigner une rule par son nom de fichier (ex. `ui-compose.md`) ; le
+  code n'en cite aucune (cf. `code-style.md`).
+- Renommer, fusionner ou supprimer une rule → `rg "<nom>" docs .claude CLAUDE.md` et corriger
+  chaque renvoi (matrice § 9 de `docs/AUDIT.md` comprise).

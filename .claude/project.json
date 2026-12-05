@@ -1,0 +1,56 @@
+{
+  "_comment": "Single source of the project-specific values read by the pipeline (agents, skills, hooks, scripts).",
+  "project": "Stats MKWorld",
+  "platform": "android",
+  "github": {
+    "repo": "Larmik/Stats-MKWorld",
+    "board": "Stats MKWorld",
+    "defaultLabels": [
+      "status:backlog"
+    ],
+    "_comment": "board: title of the GitHub Projects board every new issue is added to (gh token needs the project scope); null = no board."
+  },
+  "git": {
+    "baseBranch": "master",
+    "releaseBranchPattern": "release/*",
+    "worktreeParent": "..",
+    "worktreePrefix": "StatsMKWorld-"
+  },
+  "commands": {
+    "build": "./gradlew -q assembleDebug",
+    "lint": ""
+  },
+  "docs": {
+    "enabled": true,
+    "agent": "doc-updater",
+    "_comment": "Documentation stage: doc-updater runs once after the review and applies .claude/conventions/documentation.md to docs/."
+  },
+  "review": {
+    "maxFixIterations": 2,
+    "fixInScopeImprovements": true,
+    "deepAudit": true,
+    "deepAuditMaxLines": 400,
+    "_comment": "fixInScopeImprovements: a 🔵-only report gets ONE fix pass without re-review instead of being ticketed. deepAudit: out-of-scope audit of modified files (costly); files above deepAuditMaxLines are audited around the hunks only."
+  },
+  "knowledge": {
+    "dir": "docs",
+    "_comment": "Versioned project knowledge (overview, areas) next to TECHNICAL.md, FUNCTIONAL.md and AUDIT.md, read on demand."
+  },
+  "analysis": {
+    "reportDir": "docs",
+    "maxAreaLines": 4000,
+    "exclude": [
+      "(^|/)(test|tests|androidTest|__tests__|spec)/",
+      "(^|/)(build|dist|generated|vendor|node_modules)/"
+    ]
+  },
+  "secrets": {
+    "dir": null,
+    "files": [
+      "local.properties",
+      "app/google-services.json",
+      "app/src/debug/google-services.json"
+    ],
+    "_comment": "Gitignored secrets symlinked into every worktree (hook + pipeline worktree), never committed. dir: one folder, null = none. files: scattered paths from the root, files or folders."
+  }
+}
