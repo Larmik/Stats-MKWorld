@@ -31,6 +31,7 @@ paths:
 - Un seul consommateur : rester local. Dès ≥ 2 écrans : extraire en public dans le package
   approprié (`ui/cells/` cellule, `ui/stats/` carte de stats, `ui/` transverse préfixé `MK`).
 - Un seul exemplaire : supprimer la copie d'origine et la faire pointer sur la version partagée.
+- Composant partagé stateless (valeur + callback) ; seul un état d'ouverture peut être local.
 - Généraliser par paramètres optionnels (`onClick: (() -> Unit)? = null`, `onDark`…), pas par fork.
   Cf. `PodiumCell` (`ui/stats/MKPodiumCell.kt`, #26).
 

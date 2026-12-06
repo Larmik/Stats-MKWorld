@@ -1,12 +1,12 @@
 ---
 name: ui-compose
-description: Compose : clés de liste primitives et stables, bon type de State, collectAsStateWithLifecycle, switch = état (pas de re-navigation), wizard piloté par un onStepChange unique du VM.
+description: Compose : clés de liste primitives et stables, bon type de State, collectAsStateWithLifecycle, switch = état (pas de re-navigation), retour par popUpTo / popBackStack, wizard piloté par un onStepChange unique du VM.
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/**"
 ---
 
-# Compose : clés de liste, State, collecte, switch et wizard
+# Compose : clés de liste, State, collecte, switch, navigation et wizard
 
 ## Clés de `LazyList` / `LazyGrid`
 
@@ -45,6 +45,13 @@ paths:
 - Un argument de nav (ex. `is24p` de `Home/AddWar/{is24p}`) ne fait que semer la valeur initiale ;
   le toggle bascule ensuite l'état interne du VM (`AddWarViewModel.onModeChange` : champ privé
   `is24p` + `State.is24p`).
+
+## Navigation
+
+- Revenir à une destination déjà empilée : `popBackStack(route, false)` ou `popUpTo(route)` +
+  `launchSingleTop`. Déconnexion : `popUpTo(0) { inclusive = true }`.
+- Un filtre du parent (saison, kind) est transmis en segment de route à tout enfant qui l'affiche
+  (cf. `viewmodel-filtres.md`).
 
 ## Wizard à étapes sur un seul écran
 

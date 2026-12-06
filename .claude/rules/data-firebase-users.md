@@ -1,6 +1,6 @@
 ---
 name: data-firebase-users
-description: Firebase users / newAllies : rôle porté par les membres, allié toujours role = 0, un membre qui part devient allié (jamais supprimé).
+description: Firebase users / newAllies : rôle porté par les membres, droits par rôle (war = Admin+), allié = renfort extérieur (rosterId "-1"), toujours role = 0, un membre qui part devient allié (jamais supprimé).
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt"
@@ -11,6 +11,8 @@ paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/playerProfile/PlayerProfileViewModel.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/currentWar/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/addWar/AddWarViewModel.kt"
+  - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/warList/WarListScreen.kt"
+  - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/warList/WarListViewModel.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/debug/**"
 ---
 
@@ -21,11 +23,27 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
 ## Rôles
 
 - Un **membre** vit dans `users/{teamId}` et porte son rôle (Leader 2 / Admin 1 / Membre 0).
-  Toute préservation du rôle vise les membres : `writeUser`, `updateUserCurrentWar` (qui ne
-  touche que `currentWar` si le membre existe).
-- Un **allié** (`rosterId == "-1"`, nœud `newAllies/{teamId}`) a **toujours** `role = 0`. Les
+- Droits : créer une war et ajouter un allié (profil d'un joueur comme onglet Équipe) = Admin et
+  Leader (rôle ≥ 1) ; bascule de rôle et nouvelle saison = Leader (rôle 2) seul. Garde dans le VM,
+  pas seulement sur l'affichage du bouton. Écart connu : création de war et ajout d'allié sans
+  garde (audit B45).
+- Le Profil affiche « Leader » pour un leader **ou** un manager MKCentral ; seul le leader reçoit
+  le rôle 2. Voulu : ne pas aligner l'un sur l'autre.
+- `writeUser` écrase le nœud (`setValue`) : il **ne préserve pas** le rôle. Toute réécriture d'un
+  membre existant passe par `updateChildren` des seuls champs modifiés, ou relit le rôle avant
+  d'écrire. `updateUserCurrentWar` ne touche que `currentWar` si le membre existe.
+- Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la manière d'un
+  invité : enregistré dans `newAllies/{teamId}`, `rosterId == "-1"` en Room (`PlayerEntity.isAlly`,
+  `constantes-metier.md`) ; jamais déduit d'un roster absent des rosters de l'équipe (écart :
+  audit B49).
+- Un allié a **toujours** `role = 0`. Les
   écritures d'allié à 0 sont correctes : `writeAlly` avec `User(player)` à l'ajout,
   `updateAllyCurrentWar` (fallback `setValue`).
+
+## `currentWar` d'un joueur
+
+- Fixer / effacer le `currentWar` d'un joueur (membre ou allié) passe par une seule méthode de
+  repository, jamais par un bloc membre/allié recopié dans chaque VM.
 
 ## Transferts (`FetchUseCase.manageTransferts`, lancé depuis l'écran Debug)
 

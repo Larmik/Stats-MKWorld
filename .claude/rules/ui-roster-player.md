@@ -38,6 +38,8 @@ Les wars sont rattachées au rosterId (hôte et adversaire). Dès que la distinc
 - Photo MKCentral si disponible (`PlayerEntity.avatar`, préfixe via `String.mkcentralUrl`),
   initiales sinon. Les initiales restent dessinées sous la photo pendant le chargement et en cas
   d'échec : pas de placeholder gris.
+- Un composant reçoit le chemin relatif MKCentral et préfixe via `mkcentralUrl` ; jamais une URL
+  déjà préfixée.
 - Dans un même listing, tous les joueurs sont traités à l'identique, joueur courant compris : si
   les autres n'ont pas de photo, il affiche aussi ses initiales.
 - Ne jamais régresser un écran où tous les joueurs ont une photo (`AddWar`, `TeamProfile`).

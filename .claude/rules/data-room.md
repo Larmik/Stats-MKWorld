@@ -19,3 +19,5 @@ paths:
   (§ écriture destructive).
 - Les convertisseurs (`database/converters/`) passent par Moshi ; tout type sérialisé reste
   couvert par les règles R8 (cf. `build-release-securite.md`).
+- Convertisseur : un échec de parsing est tracé (Crashlytics) avant le repli liste vide ; un
+  adaptateur Moshi qui ignore un jeton appelle `skipValue()`.

@@ -14,7 +14,8 @@ paths:
   décoratif (`// ----`). Suivre la densité de commentaires du fichier.
 - Décrire le **code actuel** : aucune mention de code ou feature supprimé (« remplace l'ancien X »,
   « ex-Y », « retiré en … »), aucun historique ; git garde le passé.
-- Aucun numéro de ticket, aucun renvoi à une rule (ni numéro ni chemin).
+- Aucun numéro de ticket, aucun renvoi à une rule (ni numéro ni chemin). Existant : ne jamais en
+  ajouter ; retirer ceux des lignes touchées par un ticket, pas de purge hors ticket.
 - Garder l'info à valeur : piège métier, invariant, raison d'un choix (« throttle MKCentral →
   séquentiel », « garde-fou anti-wipe ») ; condenser un commentaire verbeux plutôt que le supprimer.
 - KDoc sur un élément public non trivial, surtout un **contrat** (interface de repository / data
@@ -55,6 +56,8 @@ if (selected.size == 6) { … } // composition complète d'une war 6v6 (pas de c
   nouveau `XxxExtension.kt` seulement pour un récepteur non couvert. Jamais de `Utils.kt` fourre-tout.
 - Interdit : une extension top-level dans un écran, un modèle ou le fichier d'un autre récepteur
   (ex. les `toPodiumEntry()` des écrans, audit D36).
+- Une extension est un calcul pur sur son récepteur ; toute lecture de source (repository,
+  DataStore, Firebase) va dans un repository ou un UseCase.
 - Usage unique → pas d'extension : inline, ou fonction membre / top-level privée (pas de fonction
   locale, cf. `kotlin-style.md`). Exception : extension membre privée qui capture l'état de sa
   classe (`private fun WarDetails.outcome()` dans `Stats`).
@@ -67,9 +70,11 @@ if (selected.size == 6) { … } // composition complète d'une war 6v6 (pas de c
 | Implémentation | `<Nom>` | `FirebaseRepository` |
 | Module Hilt | `<Nom>Module` | `DataStoreRepositoryModule` |
 | Suffixes de couche | `…Repository`, `…UseCase`, `…DataSource`, `…ViewModel`, `…Screen`, `…Cell` | `FetchUseCase` |
-| Composant UI maison | préfixe `MK` | `MKButton`, `MKText` |
+| Primitive transverse de `ui/` (bouton, texte, champ, dialog, sélecteur) | préfixe `MK` | `MKButton`, `MKText` |
+| Cellule / carte métier de `ui/cells/`, `ui/stats/` | suffixe `Cell` / `Card`, sans préfixe | `WarCell`, `StatCard` |
 | Fichier d'extensions | `<Type>Extension.kt` | `WarExtension.kt` |
 
+- Squelettes et utilitaires d'UI (`BaseScreen`, `OnLifecycleEvent`) : exemptés de préfixe / suffixe.
 - Paramètre nommé d'après son rôle (`score`, `teamId`, `warDetails`), jamais une lettre ; tolérés :
   `it`, un index court (`i`, `n`) dans un scope minuscule.
 - Suivre le nommage, le format et les idiomes du fichier et de ses voisins.

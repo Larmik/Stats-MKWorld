@@ -33,3 +33,5 @@ Détail fonctionnel : `docs/FUNCTIONAL.md` (glossaire, § « Le bagging et les �
 - Aucune corrélation shocks ↔ position finale : ne jamais construire de stat ni d'insight qui la
   suppose. Position moyenne, Bot 6 et shocks ne se lisent pas « bon / mauvais » pour un joueur qui
   bag ; l'évolution des shocks s'affiche sans couleur.
+- Compteur saisi (shocks) ≥ 0 : décrément borné à 0, bouton « − » désactivé à 0.
+- Affichage : une icône + compteur, jamais une icône par shock.

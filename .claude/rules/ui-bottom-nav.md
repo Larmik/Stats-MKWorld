@@ -44,8 +44,9 @@ Le `Scaffold` de `HomeScreen` ne propage pas son `innerPadding` : sans marge, le
 scrollable d'un pôle est masqué par la `NavigationBar`.
 
 - Réserver `BottomBarInset` (`ui/Resources.kt`) sous tout contenu scrollable de pôle :
-  `contentPadding = PaddingValues(bottom = BottomBarInset)` sur un `LazyColumn`,
-  `Modifier.padding(bottom = BottomBarInset)` sinon. Ne jamais recopier `90.dp`.
+  `contentPadding = PaddingValues(bottom = BottomBarInset)` sur un `LazyColumn`, ou
+  `Modifier.padding(bottom = BottomBarInset)` passé au `BaseScreen` du pôle (ou au contenu
+  scrollable). Ne jamais recopier `90.dp`.
 - Contenu mutualisé entre un pôle et un écran du graphe racine (`PlayerProfileContent`,
   `TeamProfileContent`) : la marge est tolérée.
 - Écran du graphe racine (fiches adversaire/circuit, classements, détails de war) : pas de marge

@@ -24,6 +24,21 @@ paths:
   `suspendCancellableCoroutine` + `addOnSuccessListener` / `addOnFailureListener` (cf.
   `Task<DataSnapshot>.awaitSnapshot()`).
 
+## Lecture et parsing RTDB
+
+- Parsing d'un `Map` RTDB : `toString().toLongOrNull()`, `as? Number`, cast de liste vérifié ; un
+  enfant invalide est ignoré (`runCatching` par enfant), jamais d'exception qui fait échouer toute
+  la liste.
+
+## Écriture
+
+- Écriture RTDB dont le succès conditionne une écriture Room ou un message à l'UI : attendre la
+  `Task` (pont `suspendCancellableCoroutine`). Fire-and-forget toléré seulement pour l'état live
+  (`currentWars`).
+- Jamais d'écriture conditionnée à une lecture vide sans distinguer échec et absence :
+  `awaitSnapshot` renvoie `null` en échec → aucune écriture ; nœud absent =
+  `DataSnapshot.exists() == false`.
+
 ## Écriture destructive
 
 - `clear*()` vide toute la table : jamais dans une méthode qui traite un élément et qu'on appelle
