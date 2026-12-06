@@ -28,7 +28,7 @@
 
 ## 1. Bienvenue — à quoi sert cette application
 
-**Stats MKWorld** est faite pour les équipes qui jouent à **Mario Kart World** en compétition, sur Nintendo Switch 2. Le jeu peut réunir jusqu'à **24 pilotes** sur une même course, avec **30 circuits** répartis en **8 coupes** (Champignon, Fleur, Étoile, Carapace, Banane, Feuille, Éclair, Spéciale).
+**Stats MKWorld** est faite pour les équipes qui jouent à **Mario Kart World** en compétition, sur Nintendo Switch 2. Le jeu peut réunir jusqu'à **24 pilotes** sur une même course ; l'application connaît ses **48 circuits** (les circuits des coupes, les circuits rétro ajoutés et leurs variantes).
 
 Quand ton équipe affronte une autre équipe dans un match organisé (une **war**), tu joues une série de courses et tu accumules des points. L'application te permet de :
 
@@ -71,7 +71,7 @@ Voici les mots que tu croiseras dans l'application. Chacun est expliqué simplem
 | **Roster** | Une composition précise inscrite sur MKCentral. Une même équipe peut avoir plusieurs rosters (par exemple une équipe principale et une académie). Les wars sont rattachées à un roster. |
 | **Tag** | L'identifiant court d'une équipe (quelques lettres), placé devant le pseudo des joueurs. Il change rarement. |
 | **Tag de circuit** | Le diminutif d'un circuit utilisé par les joueurs (ex. `rDKP`, `MBC`). Il est affiché en petit et en italique sous le nom du circuit, partout où le circuit apparaît avec son image (sélection, courses jouées, podiums, classements, fiches). Pour une course avec intermission (24 joueurs), seul le circuit d'arrivée est affiché, sans tag. |
-| **Allié** | Un joueur de renfort qui ne fait pas partie du roster officiel mais qui peut jouer une war avec toi. |
+| **Allié** | Un joueur extérieur à ton équipe, venu jouer en renfort à la manière d'un invité. Il est enregistré comme allié (onglet Équipe ou profil du joueur) et peut ensuite être sélectionné pour une war. |
 | **Saison** | Une période de jeu. L'application découpe l'histoire de ton équipe en saisons, et tu peux filtrer tes stats saison par saison. |
 | **Winrate** | Le pourcentage de wars gagnées. Par exemple, 60 % de winrate = 6 wars gagnées sur 10. |
 | **All-time** | « Depuis toujours », c'est-à-dire sur tout ton historique, sans limite de temps. Dans l'app, ce libellé n'apparaît plus tel quel : on parle de « Saison » quand une saison est sélectionnée, d'« Historique » quand « Tout l'historique » l'est. |
@@ -89,9 +89,9 @@ En **12 joueurs**, chaque place d'arrivée rapporte un nombre de points fixe. Au
 | 5ᵉ | 8 | 11ᵉ | 2 |
 | 6ᵉ | 7 | 12ᵉ | 1 |
 
-Comme il y a 82 points par course, le score de l'adversaire se déduit tout seul : **score adverse = 82 × nombre de courses − ton score**. Sur une war de 12 courses, 984 points sont en jeu au total ; il faut donc dépasser **492** pour l'emporter (à égalité, c'est un match nul). Les **pénalités** viennent ensuite s'ajouter ou se retrancher.
+Comme il y a 82 points par course, le score de l'adversaire se déduit tout seul : **score adverse = 82 × nombre de courses − ton score**. Sur une war de 12 courses, 984 points sont en jeu au total ; il faut donc dépasser **492** pour l'emporter (à égalité, c'est un match nul). Les **pénalités** viennent ensuite se retrancher : les scores affichés (historique, détail, war en cours, tab) sont toujours **pénalités déduites**, et chaque pénalité n'est déduite **qu'une seule fois**, en 12 comme en 24 joueurs.
 
-En **24 joueurs**, comme trois équipes t'affrontent, l'application ne calcule pas les scores automatiquement : tu saisis à la fin le **score final de chaque équipe adverse**, et l'app établit le classement entre les équipes.
+En **24 joueurs**, comme trois équipes t'affrontent, l'application ne calcule pas les scores automatiquement : tu saisis à la fin le **score final de chaque équipe adverse**, et l'app établit le classement entre les équipes, pénalités déduites. Ton équipe **gagne** si elle termine dans les **deux premières**. (Écart connu, audit B46 : valider une pénalité peut la faire déduire deux fois, et les scores 24p sont encore affichés et classés bruts.)
 
 ---
 
@@ -284,8 +284,8 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Tes réglages** :
   - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral.
   - **Notifications** — Un interrupteur pour être prévenu·e quand tes données sont à jour.
-  - **Multi-roster** — Un interrupteur qui étend le calcul des stats à **tous** les rosters de l'équipe, plutôt qu'au tien seul (nécessite un redémarrage de l'app).
-  - **Déconnexion** — Te déconnecte et efface tes données locales.
+  - **Multi-roster** — Un interrupteur qui étend le calcul des stats à **tous** les rosters de l'équipe, plutôt qu'au tien seul. À chaque activation ou désactivation, une **popup** prévient qu'un **redémarrage** de l'app est nécessaire. (Écart connu : la popup n'est jamais affichée, audit B50.)
+  - **Déconnexion** — Te déconnecte et efface **toutes** tes données locales : profil, équipe, joueurs, wars, saisons, war en cours, réglages et connexion Discord. (Écart connu : la war en cours, les réglages et le jeton Discord restent aujourd'hui sur le téléphone, audit B48.)
 - **La version de l'application** et la date de la dernière synchronisation, en bas.
 
 ### Onglet Équipe
@@ -294,7 +294,7 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche.
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** pour en enregistrer un nouveau.
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau.
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -307,8 +307,8 @@ L'**Annuaire** te permet de chercher n'importe quel joueur ou équipe enregistr�
 
 Deux onglets :
 
-- **Joueurs** — Tape un nom (à partir de **3 caractères**) pour lancer la recherche. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, tu peux (selon ton rôle) l'**ajouter comme allié**.
-- **Équipes** — Cherche une équipe par nom ou par tag. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs).
+- **Joueurs** — Tape un nom (à partir de **3 caractères**) pour lancer la recherche. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
+- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs). Appuie sur un résultat pour ouvrir son profil (rosters et joueurs).
 
 ---
 
@@ -316,7 +316,7 @@ Deux onglets :
 
 C'est la fonctionnalité centrale de l'application : suivre une war en direct. Voici le parcours complet.
 
-> **Qui peut créer une war ?** Les joueurs ayant le rôle Admin ou Leader (voir le [chapitre 15](#15-rôles-saisons-et-réglages)). Le bouton n'apparaît que s'il n'y a **aucune war en cours**.
+> **Qui peut créer une war ?** Les **Admins et Leaders**, dès qu'il n'y a **aucune war en cours** (écart connu : le bouton apparaît encore pour tous, audit B45).
 
 ### Lancer une nouvelle war
 
@@ -359,7 +359,7 @@ Une fois la war lancée, tu arrives sur l'écran de suivi :
 
 Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
-1. **Circuit** — Cherche et choisis le circuit joué parmi les 30 disponibles.
+1. **Circuit** — Cherche et choisis le circuit joué.
 2. **Positions** — Saisis la position d'arrivée **joueur par joueur** : pour chaque joueur, appuie sur sa place (de 1 à 12). Les places déjà prises sont verrouillées. Après la dernière position, tu passes au résumé. Une erreur de saisie ? Le **retour** (bouton retour du téléphone ou flèche **←** en haut) annule la **dernière position saisie** : la place redevient libre et c'est de nouveau au joueur concerné. Répète-le pour annuler plusieurs positions, dans l'ordre inverse ; sans aucune position saisie, le retour te ramène à l'étape précédente. Le bouton **« Précédent »**, lui, revient directement à l'étape précédente et efface toute la saisie.
 3. **Résumé** — L'app affiche le **score de la course** (calculé automatiquement) et te permet, pour chaque joueur, d'**ajouter ou retirer des éclairs** avec les boutons « − » et « + ». Appuie sur **« Confirmer »** pour enregistrer la course.
 
@@ -404,7 +404,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 ### Les stats de bilan
 
-- **Wars jouées** — Le nombre de wars prises en compte. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
+- **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de circuit (écart connu, audit B47 : selon l'écran, ces courses sont exclues ou des courses que tu n'as pas courues sont comptées). Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
 - **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats. Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
 - **Points / war** (toi) — Tes points moyens par war. Plus c'est haut, mieux c'est.
@@ -491,7 +491,7 @@ Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performan
 
 Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle Stats**, mais pour le joueur choisi : son bilan, ses indicateurs, ses séries, sa répartition de positions, ses meilleurs circuits et adversaires. Un lien **« Résultats → »** ouvre l'historique des wars de ce joueur.
 
-> **Le filtre de saison suit :** si tu ouvres une fiche depuis un classement filtré sur une saison, la fiche reste cohérente avec cette saison.
+> **Le filtre de saison suit** pour les fiches d'un adversaire et d'un circuit : ouvertes depuis un écran filtré sur une saison, elles restent sur cette saison. La fiche d'un joueur, l'historique filtré et « Voir par période » repartent sur la saison en cours.
 
 ---
 
@@ -523,24 +523,26 @@ Chaque joueur a un **rôle** qui définit ce qu'il peut faire :
 
 | Rôle | Ce qu'il permet |
 |---|---|
-| **Leader** | Tout : créer des wars, gérer les rosters et les alliés, changer les rôles des membres, démarrer une nouvelle saison. |
-| **Admin** | Créer et gérer des wars, changer le rôle d'un membre. |
-| **Membre** | Consulter et participer aux wars (mais pas en créer). |
+| **Leader** | Tout ce que fait un Admin, plus : faire passer un membre Admin (ou un Admin Membre), démarrer une nouvelle saison. |
+| **Admin** | Créer une war, ajouter un allié (onglet Équipe du Profil ou profil d'un joueur). |
+| **Membre** | Consulter les stats, suivre les wars. |
 
-Un **allié** est toujours considéré comme un simple membre : ne faisant pas partie de l'équipe, il ne peut pas la gérer.
+Le rôle **Leader** est celui du leader de l'équipe sur MKCentral. Le Profil affiche aussi « Leader » pour un **manager** MKCentral, mais seuls les droits du leader s'appliquent : un manager a les droits de son rôle dans l'app (Admin ou Membre).
+
+Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la manière d'un invité : il compte comme un simple membre et, ne faisant pas partie de l'équipe, ne peut pas la gérer.
 
 **Important :** créer, valider, annuler une war ou remplacer un joueur ne change **jamais** le rôle de qui que ce soit.
 
 Concrètement :
 
-- Le bouton **« Créer une war »** n'apparaît que pour les Admins et Leaders (et seulement si aucune war n'est en cours).
-- Le bouton **« Ajouter en allié »** apparaît sur le profil d'un joueur qui n'est pas déjà dans ton équipe.
-- Le bouton **« Changer le rôle »** est réservé aux Leaders, sur le profil d'un membre.
+- Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours. (Écart connu : il apparaît encore pour tous les rôles, audit B45.)
+- L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un ally »** de l'onglet Équipe. (Écart connu : le bouton du profil d'un joueur apparaît encore pour tous les rôles, audit B45.)
+- Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader.
 - **« Démarrer une nouvelle saison »** est réservé aux **Leaders** (pas aux Admins).
 
 ### Les saisons
 
-Une **saison** est une période de jeu de ton équipe. L'application connaît déjà l'historique des saisons passées et en cours, et te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
+Une **saison** est une période de jeu de ton équipe. Les saisons de ton équipe sont celles que son Leader a démarrées (l'app n'en crée aucune automatiquement ; écart connu : un historique S1–S3 est encore écrit si l'équipe n'a aucune saison, audit B41). L'app te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
 
 Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte.
 
@@ -548,8 +550,8 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 
 - **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
 - **Notifications** — Te préviennent quand une mise à jour de tes données est terminée.
-- **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app.
-- **Déconnexion** — Te déconnecte, efface tes données locales et te ramène à l'écran de connexion.
+- **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation (écart connu : popup jamais affichée, audit B50).
+- **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord) et te ramène à l'écran de connexion (écart connu : effacement encore partiel, audit B48).
 - **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone). La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
 
 ---
@@ -560,7 +562,7 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 Non. L'application ne gère qu'**une war en cours à la fois**. Il faut valider ou annuler la war courante avant d'en créer une nouvelle.
 
 **Je ne vois pas le bouton pour créer une war. Pourquoi ?**
-Soit une war est déjà en cours (le bouton est alors caché), soit ton rôle ne le permet pas (il faut être Admin ou Leader).
+Soit une war est déjà en cours (le bouton est caché tant qu'elle n'est pas validée ou annulée), soit tu es **Membre** : seuls les Admins et Leaders créent les wars.
 
 **Un adversaire s'affiche « Équipe inconnue ». C'est grave ?**
 Non. Cela arrive quand une équipe adverse a disparu du registre ou n'a jamais été synchronisée. La war reste valable et ses scores sont intacts ; seul le nom ne peut plus être retrouvé.

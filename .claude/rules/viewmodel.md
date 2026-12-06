@@ -1,6 +1,6 @@
 ---
 name: viewmodel
-description: ViewModels : Factory assistée, ordre _state → state → init, recherche debounce + flatMapLatest, pas de texte en dur, agrégation de wars dans withContext(Default) sur une branche *Latest.
+description: ViewModels : Factory assistée à key déterministe, ordre _state → state → init, recherche debounce, pas de texte en dur, agrégation dans withContext(Default).
 paths:
   - "app/src/main/java/**/*ViewModel.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/RootScreen.kt"
@@ -8,13 +8,16 @@ paths:
 
 # ViewModels : construction, recherche, ressources, calcul hors thread UI
 
+État, actions et événements one-shot : cf. `viewmodel-actions.md`.
+
 ## Factory assistée
 
 - Un VM paramétré par la navigation expose une `@AssistedFactory` (`interface Factory { fun
   create(…) }`) et un constructeur `@AssistedInject`.
 - Le câblage se fait dans `RootScreen.kt` / `HomeScreen.kt` :
   `hiltViewModel(key = …, creationCallback = { factory: XxxViewModel.Factory -> factory.create(…) })`.
-  La `key` inclut tous les arguments de route.
+  La `key` inclut tous les arguments de route et est déterministe (jamais `currentTimeMillis` /
+  `UUID`) ; VM de cellule : la clé inclut toutes les entrées qui changent le rendu.
 
 ## Ordre d'initialisation
 
@@ -49,7 +52,8 @@ via `withContext(Dispatchers.Default)` (#73).
   construit un seul `WarDetails` (ex. `CurrentWarCellViewModel`) n'est pas concerné.
 - Sur le collecteur : lectures Room / DataStore / Firebase (non bloquantes : executors propres ou
   callbacks), filtre saison, champs légers du `State` (`seasons`, `selectedSeasonNumber`),
-  toujours renseignés.
+  toujours renseignés. Une lecture placée dans le `withContext(Default)` : 🔵 tant qu'elle reste
+  non bloquante.
 - Dans `withContext(Dispatchers.Default) { … }` : uniquement le calcul CPU
   (`map { WarDetails(War(it)) }` compris, `withFullStats`, podiums, `groupBy`, tris).
 - La branche qui porte le calcul utilise un opérateur `*Latest` (`mapLatest`, `flatMapLatest`,

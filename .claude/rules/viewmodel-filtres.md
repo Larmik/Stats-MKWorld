@@ -24,3 +24,5 @@ Filtres concernés : **saison**, **Amicaux / Officiels** (`WarKindFilter`, #103)
   ensuite évoluer en état interne (cf. `ui-compose.md`).
 - Un écran du graphe racine ouvert sans parent filtré repart du filtre par défaut.
 - Le filtre 12p (`teamOpponent.size == 1`) s'applique de la même façon au parent et à ses enfants.
+- Date du DatePicker (minuit UTC) convertie en bornes locales inclusives (fin de journée pour
+  « Au »).

@@ -1,12 +1,14 @@
 ---
 name: build-release-securite
-description: Release : modèles réflexifs couverts par -keep .** dans proguard, validation sur assembleRelease, aucun secret serveur dans l'APK, stockage sensible exclu du backup.
+description: Release : modèles réflexifs couverts par -keep .** dans proguard, validation sur assembleRelease, aucun secret serveur dans l'APK, stockage sensible exclu du backup, FileProvider restreint.
 paths:
   - "app/build.gradle.kts"
   - "app/proguard-rules.pro"
   - "app/src/main/AndroidManifest.xml"
   - "app/src/main/res/xml/backup_rules.xml"
   - "app/src/main/res/xml/data_extraction_rules.xml"
+  - "app/src/main/res/xml/provider_paths.xml"
+  - "app/src/main/res/xml/remote_config_defaults.xml"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/network/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/firebase/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/local/**"
@@ -43,6 +45,7 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
 - `versionCode` / `versionName` (`app/build.gradle.kts`) se bumpent à la main à la release ; un
   `minimumVersion` Remote Config supérieur au `versionCode` bloque l'app (écran « mise à jour
   requise ») : garder les deux cohérents.
+- Le défaut local de `minimumVersion` (`remote_config_defaults.xml`) reste ≤ `versionCode`.
 
 ## Secrets et sauvegarde
 
@@ -51,4 +54,6 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
   d'un backend. Cf. audit A4.
 - Tout nouveau stockage de token / identité est exclu de `backup_rules.xml` et
   `data_extraction_rules.xml` (ou `allowBackup=false`). Cf. audit A5.
+- FileProvider (`provider_paths.xml`) : exposer uniquement les sous-répertoires partagés, jamais
+  `path="."`, `"/"` ni `filesDir`.
 - Ne jamais lire ni afficher `local.properties`, `google-services.json` ni un keystore.

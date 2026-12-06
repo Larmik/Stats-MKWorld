@@ -1,6 +1,6 @@
 ---
 name: kotlin-android
-description: Android — I/O bloquante hors thread principal (withContext(IO) / flowOn), Context en receveur et non en paramètre, @Inject constructor partout, icônes Compose depuis les drawables.
+description: Android — I/O bloquante hors thread principal (withContext(IO) / flowOn), pas de CoroutineScope sans coroutine, Context en receveur et non en paramètre, @Inject constructor partout.
 paths:
   - "app/src/**/*.kt"
 ---
@@ -16,6 +16,8 @@ paths:
 - Pas de `withContext(Dispatchers.Main)` autour d'appels non bloquants ; si une garantie de thread
   principal est vraiment nécessaire, `Dispatchers.Main.immediate`.
 - Calcul CPU d'agrégation dans un VM : `Dispatchers.Default`, cf. `viewmodel.md`.
+- Ne pas implémenter `CoroutineScope` dans un singleton, un UseCase ou un worker sans y lancer de
+  coroutine : le dispatcher déclaré ne s'applique pas aux `suspend fun`.
 
 ## `Context` en receveur, jamais en paramètre
 
@@ -28,9 +30,5 @@ dans `ContextExtension.kt`.
 Toute classe construite par Hilt déclare un `@Inject constructor` (`@Singleton` si unique). Jamais
 de dépendance construite à la main, jamais de `@Provides` qui n'appelle qu'un constructeur ; les
 modules gardent `@Binds`, et `@Provides` pour ce que Hilt ne sait pas construire.
-
-## Compose
-
-- Icônes via `painterResource(id = R.drawable.…)` ; jamais `Icons.Default.*` tant que l'artefact
-  material-icons n'est pas une dépendance déclarée (compile, mais crashe à l'exécution quand il
-  n'est visible que transitivement).
+Existant en tort : les `*LocalDataSource` qui font `MKDatabase.getInstance(context)` ; cible = un
+module `@Provides` de la base et des DAO.

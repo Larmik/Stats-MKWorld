@@ -1,6 +1,6 @@
 ---
 name: stats-calculs
-description: Stats : justesse avant rendu, Top6/Bot6 exacts, pourcentages via percentOf / percentShares / toPercentString, intermission via displayedMap, classements à seuil commun.
+description: Stats : justesse avant rendu, Top6/Bot6 exacts, score stocké brut / affiché net, victoire 24p = top 2, war partielle = stats circuit seules, pourcentages via percentOf / percentShares / toPercentString, intermission via displayedMap, classements à seuil commun.
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/local/**"
@@ -26,6 +26,20 @@ paths:
 
 - Top 6 / Bot 6 (12p) : manche avec `teamScore == 61` / `teamScore == 21`, égalité exacte, pas un
   seuil.
+- `WarScore.score` est stocké brut ; les pénalités vivent uniquement dans `war.penalties`, jamais
+  retranchées de `WarScore`.
+- Un score de war affiché (cellule, carte, détail, tab, classement 24p) est net des pénalités,
+  calculé dans `WarDetails` (`scoreHostWithPenalties`, `penaltyAdjustedScore`) ; une pénalité n'est
+  déduite qu'une seule fois, en 12p comme en 24p. Brut seulement pour un contrôle de saisie (somme
+  1728 en 24p). Écart connu (audit B46) : la validation d'une pénalité la retranche aussi de
+  `WarScore` (double déduction) ; le 24p est affiché et classé brut.
+- Victoire 24p (définition unique) : l'équipe hôte est dans le top 2 des équipes au classement des
+  scores d'équipe, pénalités nettées.
+- Participants d'une course = ses `positions`, jamais le `currentWar` des joueurs.
+- War incomplète pour un joueur (remplacé) : elle n'entre pas dans ses stats war (bilan, winrate,
+  points / war : `War.hasPlayer`) ; les courses qu'il y a jouées, et seulement elles, entrent dans
+  ses stats circuit (`WarTrack.hasPlayer` sur la course). Jamais `War.hasPlayer` ni « une course
+  quelconque de la war » pour une vue circuit (écart connu : audit B47).
 
 ## Pourcentages (#99)
 
@@ -33,7 +47,7 @@ paths:
   total nul). Jamais de `* 100 /` entier.
 - Répartition de plusieurs parts d'un même total (Top 6 / Bot 6, parts de points ou de shocks) →
   `List<Int>.percentShares(total)` : les parts couvrant tout le total somment à 100 %. Parts
-  partielles (alliés exclus) : passer le vrai `total`.
+  partielles (alliés exclus, `PlayerEntity.isAlly`) : passer le vrai `total`.
 - Affichage → `Double.toPercentString(signed)` (`50 %`, `33,5 %`, espace insécable, `+` pour un
   delta). Jamais de `"$x%"` local.
 - Champs en `Double` ; tris, seuils (`winrateColor`) et deltas portent sur ces valeurs.
@@ -49,11 +63,13 @@ paths:
 
 - Position moyenne = vraie moyenne des positions (`Double`, `Double.toCompactString()`), jamais
   `pointsToPosition` d'une moyenne de points. En vue joueur, ne moyenner que les manches courues
-  (`WarTrack.hasPlayer`).
+  (`WarTrack.hasPlayer`). Reliquats à migrer, à ne pas copier : `Stats.averagePlayerPosLabel`,
+  `MapStats.averagePlayerPosLabel`.
 - Top/Flop de performance : seuil `Stats.MIN_RANKING_SAMPLE` partout ; tri sur la valeur affichée
-  (vue joueur → `sortedByTrackScore`).
+  (vue joueur → `sortedByTrackScore`). Une liste complète triée par winrate / score applique
+  aussi `MIN_RANKING_SAMPLE`.
 - Circuits et adversaires : Top et Flop disjoints (`flopExcludingTop()`) ; sous 3 entrées,
   message (`PodiumSectionCard(completeRowsOnly = true)`), jamais de podium tronqué. Podiums
-  pilotes / baggeurs : podium partiel, flop masqué si vide.
+  pilotes / baggeurs : podium partiel, flop disjoint du top (`flopExcludingTop()`), masqué si vide.
 - Le libellé suit le critère (tri « score » en vue joueur = « Position »). Un tri de fréquence se
   libelle « Plus / Moins joués » (ou « affrontés »), pas « Top / Flop ».

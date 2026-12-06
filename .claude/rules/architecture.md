@@ -19,6 +19,14 @@ Détail : `docs/TECHNICAL.md` (§ 3 architecture, § 4 Hilt, § 6 modèles).
 | Repository (`repository/`) | logique métier, orchestration des sources | data source, DAO, Firebase | UI, `Activity` |
 | Data source (`datasource/local`, `datasource/network`) | wrap DAO Room / Retrofit | — | logique métier |
 
+- VM qui injecte `MKCentralDataSource` / `DiscordDataSource` : code en tort, cible
+  `MKCentralRepository` / `DiscordRepository` (à créer).
+- `RetrofitUtils.createRetrofit` seulement dans `datasource/network/`.
+- Le rendu View/Bitmap du tab (`PDFRepository`) est un renderer : il vit dans `repository/render/`
+  et n'expose que des URI.
+- Enfiler un worker (périodique ou one-shot) passe par `WorkerRepository`, jamais depuis un
+  composable (cf. `worker.md`).
+
 Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.kt` ;
 `RootScreen.kt` porte le graphe de navigation.
 
