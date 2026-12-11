@@ -51,7 +51,8 @@ class MainActivity : AppCompatActivity() {
         viewModel.state
             .filterNotNull()
             .onEach {
-                if (it.needUpdate)
+                if (it.needUpdate) {
+                    splashscreen.setKeepOnScreenCondition { false }
                     setContent {
                         MKDialog(
                             title = stringResource(R.string.force_update_title),
@@ -69,6 +70,7 @@ class MainActivity : AppCompatActivity() {
                             onSecondButtonClick = { finish() }
                         )
                     }
+                }
                 it.startDestination?.let { destination ->
                     viewModel.initStats()
                     setContent {
