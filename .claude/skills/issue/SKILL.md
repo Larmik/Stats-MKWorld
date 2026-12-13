@@ -15,8 +15,8 @@ allowed-tools:
 
 # Issue drafting
 
-Follow `.claude/conventions/ticket-creation.md` for title, labels, priority, theme,
-milestone and board — this skill never redefines them. Repo, board: `.claude/project.json`.
+Follow `.claude/conventions/ticket-creation.md` for title, priority pastille, prerequisites,
+labels, theme, milestone and board — this skill never redefines them. Repo, board: `.claude/project.json`.
 
 ## Inputs
 

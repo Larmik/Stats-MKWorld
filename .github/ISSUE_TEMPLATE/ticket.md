@@ -4,6 +4,8 @@ about: Bug, feature ou maintenance
 labels: ["status:backlog", "needs-grooming"]
 ---
 
+> ⛔ **Prérequis :** <optionnel, à retirer sinon : #n (raison en quelques mots)>
+
 ## 🎯 Contexte
 
 <2 à 4 phrases : où ça se passe dans l'app (écran, mode war 12p/24p, étape du flux), dans quelles conditions, pourquoi ça compte.>
@@ -32,4 +34,4 @@ Feature : besoin utilisateur, ce qu'on veut.>
 ## Checklist
 
 - [ ] Un label de type (`type:bug` / `type:feature` / `type:maintenance` / `type:project`)
-- [ ] Un label de priorité (`P1-urgent` … `P5-nice-to-have`)
+- [ ] Une pastille de priorité en tête du titre (🔴 / 🟠 / 🟡 / 🔵)
