@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
@@ -76,19 +75,32 @@ class WelcomeViewModel @Inject constructor(
         val player: MKCPlayer,
         val seasonFilter: SeasonFilter,
         val seasons: List<SeasonEntity>,
-        val kindFilter: WarKindFilter
+        val kindFilter: WarKindFilter,
+        val currentWar: War?
     )
 
-    val state = combine(dataStoreRepository.mkcPlayer, _seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
-        .mapLatest { (player, seasonFilter, seasons, kindFilter) ->
+    // War live en source du `combine` (comme WarListViewModel) : source unique de
+    // `State.currentWar`, pas de one-shot concurrent écrasé via le `mergeWith` non ordonné.
+    val state = dataStoreRepository.mkcPlayer
+        .mapNotNull { it.rosters?.firstOrNull { roster -> roster.game == "mkworld" }?.rosterID?.toString() }
+        .flatMapLatest { rosterId ->
+            combine(
+                dataStoreRepository.mkcPlayer,
+                _seasonFilter,
+                databaseRepository.getSeasons(),
+                _kindFilter,
+                firebaseRepository.listenToCurrentWar(rosterId)
+                    .onEach { firebaseRepository.restoreCurrentWarIfHost(it) },
+                ::Sources
+            )
+        }
+        .mapLatest { (player, seasonFilter, seasons, kindFilter, currentWar) ->
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val rosterId = player.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
             dataStoreRepository.mkcTeam.firstOrNull()?.let { team ->
                 // Saisons observées en Flow réactif (#73) ; résolution de la saison effective
                 // (défaut = saison en cours ; null = tout l'historique).
                 val activeSeason = seasonFilter.resolve(seasons)
-                // Firebase résolu sur le collecteur, HORS du `withContext(Default)` (#73).
-                val currentWar = firebaseRepository.getCurrentWar(rosterId.orEmpty())
                 // Toute la partie CPU-lourde (construction de `wars`, `withFullStats`,
                 // résultats récents) déportée sur `Dispatchers.Default` via `withContext` (pas
                 // `flowOn`, #73) ; métadonnées et `seasons` restent sur le collecteur.
@@ -151,17 +163,4 @@ class WelcomeViewModel @Inject constructor(
         _state.value = state.value.copy(loading = true, kindFilter = filter)
         _kindFilter.value = filter
     }
-
-    init {
-        dataStoreRepository.mkcPlayer
-            .mapNotNull { it.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString() }
-            .flatMapLatest { firebaseRepository.listenToCurrentWar(it) }
-            .onEach {
-                // Réhydrate le DataStore du créateur si vide (restaure ses droits d'édition).
-                firebaseRepository.restoreCurrentWarIfHost(it)
-                _state.value = state.value.copy(currentWar = it)
-            }
-            .launchIn(viewModelScope)
-    }
-
 }

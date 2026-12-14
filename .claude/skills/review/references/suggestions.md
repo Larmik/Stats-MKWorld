@@ -14,8 +14,8 @@ Full review only, and only when `review.deepAudit` is true in `.claude/project.j
 
 - Duplicates first: `gh issue list --search "<file> <key words>" --state open --limit 5`;
   an open issue already covers it → cite it, create nothing.
-- `gh issue create --title "<file>: <short summary>" --body-file <wt>/tmp/suggestion_<n>_<k>.md
-  --label Suggestion --project "<github.board>"` (title, body, theme:
+- `gh issue create --title "<pastille> <file>: <short summary>" --body-file <wt>/tmp/suggestion_<n>_<k>.md
+  --label Suggestion --project "<github.board>"` (pastille, title, body, theme:
   `.claude/conventions/ticket-creation.md`).
 - Body: checklist of actions with `file:line`, then `Détecté lors de la review de #<n>`.
   Public repo: no secret in the body.

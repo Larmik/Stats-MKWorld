@@ -161,7 +161,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 6. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A5** (#128 — règles de backup), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
-7. **P9** (#165 — écouteur de la war live scopé à son nœud), **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
+7.  **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
 
 ### Lot 3 — Hygiène à faible coût (≈ 1 j)
 8. **D34** (#133 — suppression `MapCell`), **C12**, **C14** (#121), **D14** (#142), **G4** (#108), **B38** (#161), **C15** (#162).
@@ -198,7 +198,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Saisie de course faussée (B42, B43) | Compteur sans plancher, line-up reconstruite hors des positions de la course | `stats-calculs.md` ; `stats-shocks-bagging.md` |
 | Moyennes et classements faussés (B34, B35, B46, B47) | Moyenne de points reconvertie en position, manches non courues comptées ou courues exclues, score brut classé, tri sans seuil | `stats-calculs.md` § classements et positions moyennes |
 | Calcul sur le thread UI / calcul redondant (P7, P8) | Construction `WarDetails` / agrégats hors `withContext`, reconstruction par élément | `viewmodel.md` § agrégation de wars |
-| Écoute Firebase trop large (P9, B40) | Écouteur ou lecture posé sur la racine ou un id vide | `data-repositories.md` § `suspend` / `Flow` |
+| Écoute Firebase trop large (B40) | Écouteur ou lecture posé sur la racine ou un id vide | `data-repositories.md` § `suspend` / `Flow` |
 | Rafales réseau (P2, B30) | Parallélisme non borné vers MKCentral | `data-network.md` |
 | I/O au démarrage (P5) | Appel réseau bloquant le routage | `kotlin-android.md` § threading |
 | Composants UI dupliqués (D16, D18, D19, D21, D35, D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |

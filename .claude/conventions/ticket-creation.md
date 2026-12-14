@@ -6,30 +6,37 @@ keystore path or real Discord id in an issue.
 
 ## Title
 
-`[<Theme>] - <short title>` — theme optional (table below); no priority emoji in
-the title, priority is a label.
+`<pastille> [<Theme>] - <short title>` — the priority pastille always comes first (guide
+below); theme optional (table below). No priority label: the pastille is the priority.
+
+## Priority (pastille)
+
+| Pastille | When | Milestone |
+|---|---|---|
+| 🔴 | crash, blocking bug, data loss, exploitable flaw, **or prerequisite** of a 🔴/🟠 ticket | **current** sprint |
+| 🟠 | visible bug, wrong stats, security hardening, prerequisite of lower tickets | next sprint |
+| 🟡 | minor or latent bug, debt with a real effect (perf, architecture, i18n, tooling) | next sprint |
+| 🔵 | refactor with no visible change, polish, cleanup | next sprint |
+
+- Hesitating between two levels → pick the lower one and say so.
+- A prerequisite is at least as high as the highest ticket it unblocks.
+- Changing a priority = editing the title's pastille (`gh issue edit <n> --title …`).
+
+## Prerequisites
+
+A ticket that needs others first starts its body (before `## 🎯 Contexte`) with
+`> ⛔ **Prérequis :** #<n> (<reason in a few words>), #<m> (…)`. Only hard prerequisites
+(the ticket can't be done or released correctly before); a simple link stays in
+`## 📌 Notes`. Closing a prerequisite doesn't require editing the line.
 
 ## Labels (create them once with `gh label create`, see bootstrap)
 
 | Family | Values | Rule |
 |---|---|---|
 | Type | `type:bug`, `type:feature`, `type:maintenance`, `type:project` | exactly one |
-| Priority | `P1-urgent`, `P2-normal`, `P3-conformity`, `P4-optimisation`, `P5-nice-to-have` | exactly one |
 | Status | `status:backlog` | one |
 | Origin | `Suggestion` | out-of-scope proposal created by the review |
 | Grooming | `needs-grooming` | while not estimated |
-
-Priority guide:
-
-| Label | When | Milestone |
-|---|---|---|
-| `P1-urgent` | widespread crash, blocking regression, prod incident, exploitable flaw | **current** sprint |
-| `P2-normal` | standard bug or feature | next sprint |
-| `P3-conformity` | aligning existing code with rules/architecture, no functional change | next sprint |
-| `P4-optimisation` | performance, simplification, tooling, light debt | next sprint |
-| `P5-nice-to-have` | polish beyond the need | next sprint |
-
-Hesitating between two levels → pick the lower one and say so.
 
 ## Milestones and board
 

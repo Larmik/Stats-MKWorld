@@ -53,7 +53,6 @@ interface FirebaseRepositoryInterface {
     suspend fun writeWar(teamId: String, war: War)
     suspend fun deleteWar(teamId: String, warId: String)
 
-    suspend fun getCurrentWar(teamId: String): War?
     fun listenToCurrentWar(teamId: String): Flow<War?>
     suspend fun writeCurrentWar(war: War)
     suspend fun deleteCurrentWar(teamId: String)
@@ -142,29 +141,26 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         database.child("seasons").child(teamId).setValue(seasons)
     }
 
-    override suspend fun getCurrentWar(teamId: String): War? = withContext(Dispatchers.IO) {
-        (database.child("currentWars").child(teamId).get().awaitSnapshot()?.value as? Map<*, *>)?.toWar()
-    }
-
     override fun listenToCurrentWar(teamId: String): Flow<War?> = callbackFlow {
+        val warRef = database.child("currentWars").child(teamId)
         val postListener = object : ValueEventListener {
             override fun onDataChange(dataSnapshot: DataSnapshot) {
-                val war = (dataSnapshot.child("currentWars").child(teamId).value as? Map<*, *>)?.toWar()
+                val war = (dataSnapshot.value as? Map<*, *>)?.toWar()
                 if (isActive) trySend(war)
             }
 
             override fun onCancelled(databaseError: DatabaseError) {
             }
         }
-        database.addValueEventListener(postListener)
-        awaitClose { database.removeEventListener(postListener) }
+        warRef.addValueEventListener(postListener)
+        awaitClose { warRef.removeEventListener(postListener) }
     }.flowOn(Dispatchers.IO)
 
     override suspend fun writeUser(teamId: String, user: User) {
         database.child("users").child(teamId).child(user.id).setValue(user)
     }
 
-  override suspend fun updateUserCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
+    override suspend fun updateUserCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
         val ref = database.child("users").child(teamId).child(user.id)
         if (ref.get().awaitSnapshot()?.value != null)
             ref.updateChildren(mapOf("currentWar" to user.currentWar))
