@@ -6,13 +6,13 @@ turn where it would spend ten (every turn re-reads the agent's whole context).
 Run from the main checkout: `python3 .claude/scripts/pipeline.py <command> …`.
 
   doctor                              check git, gh, jq, python, project.json, hooks
-  worktree --ticket N [--base B]      create or reuse the ticket worktree, print its path
-  build --worktree WT                 run commands.build; print OK, or the log tail on failure
-  rules --worktree WT [--base B] [--files F…]
+  branch --ticket N [--base B]        switch the main checkout to the ticket branch, print its dir
+  build --dir D                       run commands.build; print OK, or the log tail on failure
+  rules --dir D [--base B] [--files F…]
                                       print the rules whose `paths` match the changed (or given) files
   map [--max-lines N] [--exclude RE…] split the tracked code into areas of at most N lines
-  finalize --worktree WT --ticket N --slug S --title T [--base B] [--result R]
-                                      rename branch, check scope, commit, push, draft PR
+  finalize --dir D --ticket N --slug S --title T [--base B] [--result R]
+                                      rename branch, check scope, commit, push, draft PR, back to base
 """
 from __future__ import annotations
 
@@ -80,31 +80,6 @@ def is_secret(path: str, secrets: list[str]) -> bool:
     return bool(FORBIDDEN.search(path)) or any(path == s or path.startswith(s + "/") for s in secrets)
 
 
-def link_secrets(root: Path, wt: Path, cfg: dict) -> str:
-    """Symlink every gitignored secret (folder or file) whose parent exists in the worktree; never reads them."""
-    notes = []
-    for name in secret_paths(cfg):
-        source, target = root / name, wt / name
-        if not source.exists() or not target.parent.is_dir():
-            continue
-        if run(["git", "-C", str(root), "check-ignore", "-q", name], check=False).returncode != 0:
-            notes.append(f"secrets: '{name}' is not gitignored, not linked")
-            continue
-        if source.is_dir():
-            # A trailing-slash ignore rule (`dir/`) does not match a symlink: exclude it locally too.
-            exclude = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "info/exclude"
-            exclude.parent.mkdir(exist_ok=True)
-            lines = exclude.read_text(encoding="utf-8").splitlines() if exclude.exists() else []
-            if f"/{name}" not in lines:
-                exclude.write_text("\n".join([*lines, f"/{name}"]) + "\n", encoding="utf-8")
-        if target.is_symlink() and not target.exists():
-            target.unlink()
-        if not target.exists():
-            target.symlink_to(source)
-            notes.append(f"secrets: linked {target}")
-    return "\n".join(notes)
-
-
 # --------------------------------------------------------------------------- #
 
 
@@ -155,31 +130,37 @@ def _flatten(data: dict, prefix: str = "") -> dict:
     return out
 
 
-def cmd_worktree(args) -> int:
+def cmd_branch(args) -> int:
+    """Bascule la copie principale sur la branche du ticket (créée au besoin depuis la base)."""
     root = main_checkout(Path.cwd())
     cfg = config(root)
     base = base_ref(cfg, args.base)
     git(root, "fetch", "-p", "-q")
-    g = cfg.get("git", {})
-    path = (root / g.get("worktreeParent", "..")).resolve() / f"{g.get('worktreePrefix', 'wt-')}{args.ticket}"
-    listed = git(root, "worktree", "list", "--porcelain")
-    if f"worktree {path}" not in listed:
-        branches = git(root, "branch", "--list", f"{args.ticket}_*", "--format=%(refname:short)").split()
+    current = git(root, "branch", "--show-current")
+    branches = git(root, "branch", "--list", f"{args.ticket}_*", "--format=%(refname:short)").split()
+    if current.startswith(f"{args.ticket}_"):
+        status = "reused"
+    else:
+        dirty = git(root, "status", "--porcelain")
+        if dirty:
+            fail(f"working tree not clean on {current}, nothing switched:\n{dirty}", 2)
         remote = git(root, "branch", "-r", "--list", f"origin/{args.ticket}_*", "--format=%(refname:short)").split()
         if branches:
-            git(root, "worktree", "add", str(path), branches[0])
+            git(root, "checkout", "-q", branches[0])
+            status = "checked out"
         elif remote:
-            git(root, "worktree", "add", "--track", "-b", remote[0].split("/", 1)[1], str(path), remote[0])
+            git(root, "checkout", "-q", "--track", "-b", remote[0].split("/", 1)[1], remote[0])
+            status = "checked out"
         else:
-            git(root, "worktree", "add", str(path), "-b", f"{args.ticket}_wip", base)
-        status = "created"
-    else:
-        status = "reused"
-    (path / "tmp").mkdir(exist_ok=True)
-    print(f"WORKTREE {path} ({status}, branch {git(path, 'branch', '--show-current')}, base {base})")
-    note = link_secrets(root, path, cfg)
-    if note:
-        print(note)
+            # Base locale alignée sur la distante avant de brancher : jamais de base périmée.
+            local = base.split("/", 1)[1]
+            git(root, "checkout", "-q", local)
+            if run(["git", "-C", str(root), "merge", "--ff-only", "-q", base], check=False).returncode != 0:
+                fail(f"{local} has local commits not on {base}: cannot fast-forward, no branch created", 2)
+            git(root, "checkout", "-q", "-b", f"{args.ticket}_wip", base)
+            status = f"created, {local} up to date with {base}"
+    (root / "tmp").mkdir(exist_ok=True)
+    print(f"BRANCH {git(root, 'branch', '--show-current')} in {root} ({status}, base {base})")
     return 0
 
 
@@ -361,7 +342,7 @@ def cmd_finalize(args) -> int:
                     '.url + " (" + .state + (if .isDraft then ", draft" else "" end) + ")"'],
                    cwd=wt, check=False)
         print(f"PR {view.stdout.strip() or 'none open for this branch — not reopened'}")
-        return 0
+        return back_to_base(wt, base)
     create = ["gh", "pr", "create", "--draft", "--base", base.split("/", 1)[1], "--head", branch,
               "--title", f"#{n} {args.title}", "--body-file", str(pr_file)]
     created = run(create, cwd=wt, check=False)
@@ -369,6 +350,14 @@ def cmd_finalize(args) -> int:
         print(f"PR CREATE FAILED: {created.stderr.strip()[-800:]}")
         return 4
     print(f"PR {created.stdout.strip()} (draft)")
+    return back_to_base(wt, base)
+
+
+def back_to_base(wt: Path, base: str) -> int:
+    """Remet la copie principale sur la branche de base une fois la branche du ticket poussée."""
+    local = base.split("/", 1)[1]
+    switched = run(["git", "-C", str(wt), "checkout", "-q", local], check=False)
+    print(f"CHECKOUT {local}" if switched.returncode == 0 else f"CHECKOUT {local} FAILED: {switched.stderr.strip()[-400:]}")
     return 0
 
 
@@ -376,17 +365,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor").set_defaults(func=cmd_doctor)
-    p = sub.add_parser("worktree"); p.add_argument("--ticket", required=True); p.add_argument("--base")
-    p.set_defaults(func=cmd_worktree)
-    p = sub.add_parser("build"); p.add_argument("--worktree", required=True); p.set_defaults(func=cmd_build)
-    p = sub.add_parser("rules"); p.add_argument("--worktree", required=True); p.add_argument("--base")
+    p = sub.add_parser("branch"); p.add_argument("--ticket", required=True); p.add_argument("--base")
+    p.set_defaults(func=cmd_branch)
+    p = sub.add_parser("build"); p.add_argument("--dir", "--worktree", dest="worktree", required=True)
+    p.set_defaults(func=cmd_build)
+    p = sub.add_parser("rules"); p.add_argument("--dir", "--worktree", dest="worktree", required=True); p.add_argument("--base")
     p.add_argument("--files", nargs="*")
     p.set_defaults(func=cmd_rules)
     p = sub.add_parser("map"); p.add_argument("--max-lines", type=int, default=4000)
     p.add_argument("--exclude", nargs="*", help="regexes of paths to leave out (tests, generated code)")
     p.set_defaults(func=cmd_map)
     p = sub.add_parser("finalize")
-    for name in ("--worktree", "--ticket", "--slug", "--title"):
+    p.add_argument("--dir", "--worktree", dest="worktree", required=True)
+    for name in ("--ticket", "--slug", "--title"):
         p.add_argument(name, required=True)
     p.add_argument("--base")
     p.add_argument("--result", default="converged", choices=("converged", "capped"))

@@ -18,16 +18,16 @@ this; read it when doing these steps by hand.
 
 - Title: `#<issue> <name>` — GitHub links the issue.
 - Body: `Closes #<issue>` (no PR template), then
-  `## Pre-review` (content of `<wt>/tmp/prereview_<issue>.md`, or
+  `## Pre-review` (content of `<dir>/tmp/prereview_<issue>.md`, or
   `_No pre-review report found._`), then `## Review` (content of
-  `<wt>/tmp/review_<issue>.md`).
+  `<dir>/tmp/review_<issue>.md`).
 - Build the body in a file and `git commit -F <file> --cleanup=verbatim` — never a
   fragile inline `$(cat …)`; check `git log -1 --format=%B | grep '^## '` afterwards.
 - Single commit: amend (`--amend`) rather than stacking; `--force-with-lease`, never `--force`.
 - Rebase (only on request): conflicts go back to the human, never resolved alone.
   A conflicted rebase strips the `##` headings of the message: check
   `git log -1 --format=%B | grep '^## '` and, if empty, restore with
-  `git commit --amend --cleanup=verbatim -F <wt>/tmp/commit_<n>.md`.
+  `git commit --amend --cleanup=verbatim -F <dir>/tmp/commit_<n>.md`.
 - No AI attribution trailer unless the team decides otherwise (`includeCoAuthoredBy`
   in `.claude/settings.json`).
 

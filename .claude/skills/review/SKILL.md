@@ -1,26 +1,26 @@
 ---
 name: review
-description: 'Reviews a ticket worktree or branch with the rules matching its diff: 🔴/🟠/🔵 report for the PR, out-of-scope Suggestion issues, re-review mode. For /review or the reviewer agent.'
+description: 'Reviews a ticket branch with the rules matching its diff: 🔴/🟠/🔵 report for the PR, out-of-scope Suggestion issues, re-review mode. For /review or the reviewer agent.'
 ---
 
 # Review
 
 ## Inputs
 
-Worktree `<wt>` (or a branch: `git worktree add` it read-only first, or diff it
-three-dot from the repo root), ticket number `<n>` and scope, base (default
+Dir `<dir>` = the project root, on the ticket branch (another branch: diff it
+three-dot from the repo root, never switch to it), ticket number `<n>` and scope, base (default
 `git.baseBranch`), uncommitted or not. Re-review inputs (iteration ≥ 1, files
 touched) → follow `references/re-review.md` **instead of** the steps below.
-The report always goes to `<wt>/tmp/review_<n>.md`
+The report always goes to `<dir>/tmp/review_<n>.md`
 (no ticket number → use the branch name as `<n>`).
 
 ## Steps
 
-1. **Scope of the diff** — `git -C <wt> diff --stat origin/<base>` (+ untracked:
-   `git -C <wt> ls-files --others --exclude-standard`). Then read the hunks file by
-   file (`git -C <wt> diff origin/<base> -- <file>`), never the whole diff at once
+1. **Scope of the diff** — `git -C <dir> diff --stat origin/<base>` (+ untracked:
+   `git -C <dir> ls-files --others --exclude-standard`). Then read the hunks file by
+   file (`git -C <dir> diff origin/<base> -- <file>`), never the whole diff at once
    when it is large. > 1 000 changed lines → prioritise risky zones, say it.
-2. **Rules** — `python3 .claude/scripts/pipeline.py rules --worktree <wt>` lists the
+2. **Rules** — `python3 .claude/scripts/pipeline.py rules --dir <dir>` lists the
    applicable rules. Read those, nothing else.
 3. **Review**, the ticket as guiding thread:
    - **a. Correctness** — does what the ticket asks; logic, edge cases, error
@@ -39,7 +39,7 @@ The report always goes to `<wt>/tmp/review_<n>.md`
    - 🔵 **any pure-form deviation, even against a rule** (comment wording or length,
      naming of a local, ordering, doc block). Test: *does the code behave
      differently once fixed?* No → 🔵.
-5. **Report** `<wt>/tmp/review_<n>.md` — short:
+5. **Report** `<dir>/tmp/review_<n>.md` — short:
 
    ```
    Review #<n> vs <base> · <k> files · rules: <names>
@@ -51,4 +51,4 @@ The report always goes to `<wt>/tmp/review_<n>.md`
 
 ## Never
 
-Edit code, commit, checkout, stash, push. Write outside `<wt>/tmp/`. Loop.
+Edit code, commit, checkout, stash, push. Write outside `<dir>/tmp/`. Loop.

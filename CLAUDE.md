@@ -19,7 +19,7 @@ hors package : `app/src/main/proto/`, `app/schemas/`.
 
 ## Build
 
-`python3 .claude/scripts/pipeline.py build --worktree <dir>` (`./gradlew -q assembleDebug`, log
+`python3 .claude/scripts/pipeline.py build --dir <dir>` (`./gradlew -q assembleDebug`, log
 dans `<dir>/tmp/build.log`). Échoue sans `local.properties` (lu dès la configuration Gradle).
 
 ## Toujours

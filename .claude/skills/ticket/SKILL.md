@@ -5,7 +5,7 @@ allowed-tools:
   - Agent
   - AskUserQuestion
   - Bash(git branch *)
-  - Bash(git worktree list*)
+  - Bash(git status*)
   - Bash(gh issue view *)
 ---
 
@@ -19,10 +19,13 @@ Keep only the runner's summary; never open its report unless the user asks.
 1. **Input** — issue number or pasted content. Number only →
    `gh issue view <n> --json number,title,body`. Unclear → ask. Base = `git.baseBranch`
    of `.claude/project.json` unless the user names another.
-2. **Reprise?** — `git branch -a --list '<n>_*' '*/<n>_*'`. An unmerged branch →
+2. **Clean tree?** — `git status --porcelain` must be empty, unless on the
+   ticket's own branch: otherwise ask the user (commit, stash or abort), never
+   switch for them.
+3. **Reprise?** — `git branch -a --list '<n>_*' '*/<n>_*'`. An unmerged branch →
    reprise mode: pass the user's new instruction (ask if none). Never replay a
    handled ticket from scratch unless asked.
-3. **Runner** — launch `ticket-runner` in the foreground with: number, title,
+4. **Runner** — launch `ticket-runner` in the foreground with: number, title,
    content, base, reprise flag + instruction. Wait without doing anything; if
    backgrounded, end your turn.
 
@@ -33,6 +36,6 @@ suggestions (issues created).
 
 ## Never
 
-Code, review, edit files, merge, mark a PR ready, remove a worktree, run two
+Code, review, edit files, merge, mark a PR ready, delete a branch, run two
 runners at once. If spawn depth 2 ever fails: one ticket per session, drive the
 same steps yourself, `/clear` between tickets, and tell the user.

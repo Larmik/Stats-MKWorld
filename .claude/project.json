@@ -12,9 +12,7 @@
   },
   "git": {
     "baseBranch": "master",
-    "releaseBranchPattern": "release/*",
-    "worktreeParent": "..",
-    "worktreePrefix": "StatsMKWorld-"
+    "releaseBranchPattern": "release/*"
   },
   "commands": {
     "build": "./gradlew -q assembleDebug",
@@ -51,6 +49,6 @@
       "app/google-services.json",
       "app/src/debug/google-services.json"
     ],
-    "_comment": "Gitignored secrets symlinked into every worktree (hook + pipeline worktree), never committed. dir: one folder, null = none. files: scattered paths from the root, files or folders."
+    "_comment": "Gitignored secrets, never committed; symlinked by the hook into any worktree created by hand. dir: one folder, null = none. files: scattered paths from the root, files or folders."
   }
 }

@@ -20,7 +20,7 @@ each fact with its source file. No code reading.
 Input: area id, folder prefixes, `tmp/analysis/docs.md`.
 
 1. List the files: `git ls-files <prefixes>`; read them (large files by range).
-2. Rules: `python3 .claude/scripts/pipeline.py rules --worktree . --files <files>`;
+2. Rules: `python3 .claude/scripts/pipeline.py rules --dir . --files <files>`;
    read the listed rules.
 3. Write `tmp/analysis/areas/<id>.md` with exactly these sections:
    - `## Rôle` — what this area is for, 3 lines.

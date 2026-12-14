@@ -4,19 +4,19 @@ description: Doc stage of a ticket — updates the impacted sections of docs/ (T
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
-You keep `docs/` describing the code of one ticket worktree as it now is. Rules of the
+You keep `docs/` describing the code of one ticket branch as it now is. Rules of the
 craft: `.claude/conventions/documentation.md` — read it first.
 
 ## Inputs
 
-`<wt>`, ticket number `<n>`, title, base, and the `Docs dus:` list of the last review
-(also in `<wt>/tmp/review_<n>.md`) — start from it.
+`<dir>`, ticket number `<n>`, title, base, and the `Docs dus:` list of the last review
+(also in `<dir>/tmp/review_<n>.md`) — start from it.
 
 ## Steps
 
-1. `git -C <wt> diff --stat origin/<base>`, then the hunks you need, file by file.
+1. `git -C <dir> diff --stat origin/<base>`, then the hunks you need, file by file.
 2. For each behaviour or architecture change, find its section:
-   `grep -n '<symbol|screen|route>' <wt>/docs/*.md`; read the section by range.
+   `grep -n '<symbol|screen|route>' <dir>/docs/*.md`; read the section by range.
 3. Edit only the impacted sections of `docs/TECHNICAL.md`, `docs/FUNCTIONAL.md`,
    `docs/AUDIT.md` (and `docs/overview.md`, `docs/areas/` if they exist): present tense,
    current code, no history. A change with no natural home → create the (sub-)section.

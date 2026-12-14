@@ -11,15 +11,16 @@ sub-agent launched in the foreground; wait for it without any other call (no
 Target: ≤ 15 tool calls per ticket. Settings: `.claude/project.json`
 (`review.maxFixIterations`, `review.fixInScopeImprovements`, `docs`).
 
-`<wt>` = the ticket worktree. All files of the ticket live in `<wt>/tmp/`.
+`<dir>` = the project root (main checkout), switched to the ticket branch by dev.
+All files of the ticket live in `<dir>/tmp/`, named with the ticket number.
 
 ## Steps
 
 1. **dev** (implementation): pass number, title, content, base. Keep from its
-   report: `<wt>`, files touched. It asks for clarification → stop, `failed`.
+   report: `<dir>`, files touched. It asks for clarification → stop, `failed`.
    In **reprise**: dev in fix mode on the existing branch with the new instruction
    as findings, then go to step 3 (re-review), not step 2.
-2. **reviewer** (full): pass `<wt>`, ticket number, title + content, base,
+2. **reviewer** (full): pass `<dir>`, ticket number, title + content, base,
    "uncommitted working tree".
 3. **Loop** while the reviewer reports in-scope 🔴 or 🟠, up to
    `maxFixIterations`: dev (fix mode, **all** in-scope findings, ask for files
@@ -28,20 +29,21 @@ Target: ≤ 15 tool calls per ticket. Settings: `.claude/project.json`
    - 🔵 only → converged; one dev fix pass on them right away, no re-review
      (`fixInScopeImprovements`, true by project decision).
    - 🔴/🟠 left after the cap → `capped`.
-4. **Docs** — only if `docs.enabled`: launch `docs.agent` once with `<wt>`,
+4. **Docs** — only if `docs.enabled`: launch `docs.agent` once with `<dir>`,
    number, title, base and the `Docs dus:` list of the last review.
 5. **Finalize** (`converged` or `capped`) — one call:
-   `python3 .claude/scripts/pipeline.py finalize --worktree <wt> --ticket <n> --slug <slug> --title "<title>" --result <converged|capped>`
+   `python3 .claude/scripts/pipeline.py finalize --dir <dir> --ticket <n> --slug <slug> --title "<title>" --result <converged|capped>`
    (slug: issue title, lowercase `[a-z0-9_]`, ≤ 6 words). Exit 2 (forbidden
    file) or 3 (extra commits) → report it, do not work around it.
-   `failed` → no finalize.
-6. **Report** — write `<wt>/tmp/report_<n>.md` (one short section per step:
+   `failed` → no finalize; the checkout stays on the ticket branch (say it).
+   Success → finalize switches the checkout back to the base.
+6. **Report** — write `<dir>/tmp/report_<n>.md` (one short section per step:
    files, verdicts, iterations, finalize output), then return only:
 
 ```
 Ticket #<n> — <title>
 Result: converged | capped | failed
-Worktree: <wt>
+Branch: <branch> (in <dir>)
 Review: RAS | <k> 🔵 fixed | <k> 🔵 suggested | <k> 🔴/🟠 left
 Fix iterations: <i>
 PR: <url> | <finalize error>
@@ -50,4 +52,4 @@ Blocker: <one line, if any>
 ```
 
 Never paste a worker's report, a diff or a review table. Never merge, mark ready,
-or remove a worktree.
+or delete a branch.
