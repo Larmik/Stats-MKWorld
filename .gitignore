@@ -19,6 +19,9 @@ google-services.json
 
 # Builds de release
 app/release/
+
+# Kotlin daemon / caches (artefacts d'outils ignorés)
+.kotlin/
 *.aab
 *.apk
 
