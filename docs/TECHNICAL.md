@@ -881,7 +881,7 @@ Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Bo
 | `writeWar(war)` | `wars/{rosterId}/{war.id}` | `setValue` (rosterId via `mkcPlayer`) |
 | `writeWar(teamId, war)` | `wars/{teamId}/{war.id}` | `setValue` (nœud hôte **explicite** — migration Debug, indépendant du roster courant) |
 | `getCurrentWar(teamId)` | `currentWars/{teamId}` | `.get()` |
-| `listenToCurrentWar(teamId)` | racine RTDB, `currentWars/{teamId}` extrait côté client | **`ValueEventListener` (temps réel)** posé sur la racine (audit P9) ; `onCancelled` vide |
+| `listenToCurrentWar(teamId)` | `currentWars/{teamId}` | **`ValueEventListener` (temps réel)** posé sur le nœud ciblé ; `onCancelled` vide |
 | `writeCurrentWar(war)` | `currentWars/{rosterId}` | `setValue` (estampille `playerHostId = mkcPlayer.id` au premier écrit si `0L`, préservé ensuite) |
 | `deleteCurrentWar(teamId)` | `currentWars/{teamId}` | `removeValue` |
 | `restoreCurrentWarIfHost(war)` | (lecture DataStore + `setCurrentWar`) | Réhydrate le DataStore war du **créateur** si vide et `war.playerHostId == mkcPlayer.id` (≠ créateur ou `id == 0L` → no-op). Appelé par `WelcomeViewModel` / `CurrentWarViewModel` sur chaque émission de `listenToCurrentWar`. |
