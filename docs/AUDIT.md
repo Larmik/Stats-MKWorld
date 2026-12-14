@@ -71,7 +71,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 - [ ] 🟡 **P2 — Pagination MKCentral séquentielle.** [FetchUseCase.fetchTeams()](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt) (L131-142) enchaîne les pages une par une. Le parallélisme complet est exclu (throttle MKCentral, `data-network.md`) : au mieux des **lots bornés de 3-4 pages**, à valider sur l'API réelle. En arrière-plan (`UpdateDataWorker`), la latence actuelle reste acceptable. *Prévention : `data-network.md`.* **Suivi : #113.**
 - [ ] 🟡 **P5 — Gating de version dépendant du réseau au démarrage.** `MainViewModel` attend `minimumVersion()` (`fetch(0)`, intervalle minimal 0 s, sans timeout — [RemoteConfigRepository.kt:32-47](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/RemoteConfigRepository.kt)) avant de router → démarrage retardé hors-ligne ou sur réseau lent. → Intervalle de cache raisonnable + `activate()` des valeurs en cache + timeout. *Prévention : `kotlin-android.md` (threading).* **Suivi : #115.**
 - [ ] 🟡 **P7 — Coût du calcul de stats et de la recomposition au changement de saison : reste à mesurer sur device (#90).** **Reste, manette en main** : (1) mesures avant/après (Perfetto/CPU profiler : durée de `computeState`/`computeRankings`, jank au changement de saison) à consigner ici ; (2) calcul paresseux « fenêtre/vue visible » de `StatsFullViewModel` (non fait : il supprimerait le switch instantané all-time/5/10 et Individuelles/Équipe, à n'engager que si la mesure montre que le pré-calcul reste dominant) ; (3) recomposition counts (Layout Inspector) sur `StatsFullScreen`/`StatsRankingScreen`/`WelcomeScreen` — à la lecture, aucun calcul en composition ni clé de liste fautive, mais `SectionSelectors` (lambdas recréées) et les `Stats` (`List` non stables) invalident toutes les cartes à chaque recomposition, à confirmer avant d'ajouter `remember`/`@Immutable`. *Prévention : `viewmodel.md`.* **Suivi : #146.**
-- [ ] 🟠 **P9 — `listenToCurrentWar` écoute toute la RTDB.** L'écouteur est posé sur la racine (`database` = `Firebase.database.reference`, [FirebaseRepository.kt:92,148-159](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt)) et le nœud `currentWars/{rosterId}` n'est extrait que côté client : chaque écran abonné (Accueil, War en cours, liste des wars) reçoit la base entière, puis à nouveau à chaque écriture de n'importe quelle équipe. → Écouter `database.child("currentWars").child(rosterId)`. *Prévention : `data-repositories.md` (écouteur Firebase scopé au nœud lu).* **Suivi : #165.**
 
 ---
 
@@ -162,7 +161,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 6. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A5** (#128 — règles de backup), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
-7. **P9** (#165 — écouteur de la war live scopé à son nœud), **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
+7.  **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
 
 ### Lot 3 — Hygiène à faible coût (≈ 1 j)
 8. **D34** (#133 — suppression `MapCell`), **C12**, **C14** (#121), **D14** (#142), **G4** (#108), **B38** (#161), **C15** (#162).

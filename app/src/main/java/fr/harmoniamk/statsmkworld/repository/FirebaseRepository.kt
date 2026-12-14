@@ -53,7 +53,6 @@ interface FirebaseRepositoryInterface {
     suspend fun writeWar(teamId: String, war: War)
     suspend fun deleteWar(teamId: String, warId: String)
 
-    suspend fun getCurrentWar(teamId: String): War?
     fun listenToCurrentWar(teamId: String): Flow<War?>
     suspend fun writeCurrentWar(war: War)
     suspend fun deleteCurrentWar(teamId: String)
@@ -140,10 +139,6 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun writeSeasons(teamId: String, seasons: List<Season>) {
         database.child("seasons").child(teamId).setValue(seasons)
-    }
-
-    override suspend fun getCurrentWar(teamId: String): War? = withContext(Dispatchers.IO) {
-        (database.child("currentWars").child(teamId).get().awaitSnapshot()?.value as? Map<*, *>)?.toWar()
     }
 
     override fun listenToCurrentWar(teamId: String): Flow<War?> = callbackFlow {
