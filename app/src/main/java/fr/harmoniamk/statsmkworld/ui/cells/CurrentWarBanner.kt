@@ -71,7 +71,7 @@ fun CurrentWarBanner(
         CurrentWarCell(
             onClick = onClick,
             viewModel = hiltViewModel(
-                key = war.id.toString() + war.tracks.joinToString { it.id.toString() },
+                key = war.id.toString() + war.tracks.joinToString { it.id.toString() } + war.tracks.joinToString { it.positions.joinToString { it.position.toString() } },
                 creationCallback = { factory: CurrentWarCellViewModel.Factory -> factory.create(war) }
             )
         )
