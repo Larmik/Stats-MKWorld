@@ -1,0 +1,39 @@
+---
+name: doc-updater
+description: 'Updates docs/ (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md) after review. Mandatory step after review, does not block if review has findings.'
+---
+
+# doc-updater
+
+## Inputs
+
+Dir `<dir>` = the project root, on the ticket branch or master. Ticket number `<n>` and scope from review.
+
+## Steps
+
+1. **Read conventions** — `.claude/conventions/documentation.md`
+2. **Identify impacted docs** — Based on changed files in the diff:
+   - Modified Kotlin files → update `docs/TECHNICAL.md`
+   - Modified UI/Compose files → update `docs/FUNCTIONAL.md`
+   - Any bug/security fix → update or add entry in `docs/AUDIT.md`
+3. **Update TECHNICAL.md** — Apply conventions:
+   - Update sections describing changed code
+   - No file mentions, no historical narrative (git preserves it)
+   - Prohibitions in present tense on current code
+4. **Update FUNCTIONAL.md** — Apply conventions:
+   - Update user-flow sections impacted by changes
+   - Create section directly if no natural home
+5. **Update AUDIT.md** — Apply conventions:
+   - Treated entry is removed (no `[x] ✅`, history in git)
+   - Partial entry becomes `[~]` describing remaining work
+   - New entry has `path:line`, a severity, and a `Prevention:` line
+   - Cross-reference the matrix § 9 of AUDIT.md if a category appears or a rule is created/renamed
+6. **Cross-references** — Reference rules by filename (e.g. `ui-compose.md`); code does not cite rules (cf. `code-style.md`)
+
+## Never
+
+Edit code, commit, checkout, stash, push. Modify only files under `docs/` and `.claude/`. Do not invent conventions; follow `documentation.md`.
+
+## Re-review mode
+
+If review iteration ≥ 1: only update sections that changed since previous review. Do not re-audit unchanged files.
