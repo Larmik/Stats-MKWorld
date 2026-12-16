@@ -7,6 +7,8 @@ allowed-tools:
   - Bash(git branch *)
   - Bash(git status*)
   - Bash(gh issue view *)
+  - Bash(gh pr list *)
+  - Bash(gh api *)
 ---
 
 # Ticket orchestrator
@@ -19,13 +21,16 @@ Keep only the runner's summary; never open its report unless the user asks.
 1. **Input** — issue number or pasted content. Number only →
    `gh issue view <n> --json number,title,body`. Unclear → ask. Base = `git.baseBranch`
    of `.claude/project.json` unless the user names another.
-2. **Clean tree?** — `git status --porcelain` must be empty, unless on the
+2. **Already resolved?** — Check if a **merged PR** already closes this issue:
+   `gh pr list --repo Larmik/Stats-MKWorld --state merged --search "closes:#<n> OR fixes:#<n> OR resolves:#<n>" --json number,title,mergedAt`.
+   If found → **stop**, report the PR number/title/date to the user, do not proceed.
+3. **Clean tree?** — `git status --porcelain` must be empty, unless on the
    ticket's own branch: otherwise ask the user (commit, stash or abort), never
    switch for them.
-3. **Reprise?** — `git branch -a --list '<n>_*' '*/<n>_*'`. An unmerged branch →
+4. **Reprise?** — `git branch -a --list '<n>_*' '*/<n>_*'`. An unmerged branch →
    reprise mode: pass the user's new instruction (ask if none). Never replay a
    handled ticket from scratch unless asked.
-4. **Runner** — launch `ticket-runner` in the foreground with: number, title,
+5. **Runner** — launch `ticket-runner` in the foreground with: number, title,
    content, base, reprise flag + instruction. Wait without doing anything; if
    backgrounded, end your turn.
 

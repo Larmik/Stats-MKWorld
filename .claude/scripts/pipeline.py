@@ -321,6 +321,8 @@ def cmd_finalize(args) -> int:
         body += "\n\n## Review\n\n" + review.read_text(encoding="utf-8").strip()
     if args.result == "capped":
         body += "\n\n> Résultat : plafonné — des retours 🔴/🟠 restent ouverts (voir Review)."
+    # Convert French "corrige #XXX" to English "fixes #XXX" so GitHub auto-links/closes issues
+    body = re.sub(r"\bcorrige\s+#(\d+)\b", r"fixes #\1", body, flags=re.IGNORECASE)
     pr_file, commit_file = tmp / f"pr_{n}.md", tmp / f"commit_{n}.md"
     pr_file.write_text(body + "\n", encoding="utf-8")
     commit_file.write_text(f"#{n} {args.title}\n\n{body}\n", encoding="utf-8")
