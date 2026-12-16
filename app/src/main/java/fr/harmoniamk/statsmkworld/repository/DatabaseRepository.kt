@@ -29,6 +29,7 @@ interface DatabaseRepositoryInterface {
     fun getPlayer(playerId: String): Flow<PlayerEntity?>
     suspend fun writePlayer(player: PlayerEntity)
     suspend fun clearPlayers()
+    suspend fun deletePlayer(id: String)
 
     suspend fun updateUser(id: String, currentWar: String)
     suspend fun updateUser(id: String, role: Int)
@@ -85,6 +86,7 @@ class DatabaseRepository @Inject constructor(
     override suspend fun updateUserRoster(id: String, rosterId: String) = withContext(Dispatchers.IO) { playerLocalDataSource.setRosterId(id, rosterId) }
 
     override suspend fun addAlly(entity: PlayerEntity) = withContext(Dispatchers.IO) { playerLocalDataSource.upsert(entity) }
+    override suspend fun deletePlayer(id: String) = withContext(Dispatchers.IO) { playerLocalDataSource.delete(id) }
 
     override fun getTeams(): Flow<List<TeamEntity>> = teamLocalDataSource.getAll().flowOn(Dispatchers.IO)
 

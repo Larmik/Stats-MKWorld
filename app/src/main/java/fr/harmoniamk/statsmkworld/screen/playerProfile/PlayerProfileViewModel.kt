@@ -224,15 +224,16 @@ class PlayerProfileViewModel @AssistedInject constructor(
         viewModelScope.launch {
             dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let { playerId ->
                 fetchUseCase.fetchData(playerId.toString(), object : SyncProgressCallback {
-                    override fun onStep(step: SyncStep) {
+                    override fun onStep(step: String) {
                         _state.value = _state.value.copy(dialogTitle = when (step) {
-                            SyncStep.FETCH_PLAYER -> R.string.fetch_player
-                            SyncStep.FETCH_TEAM -> R.string.fetch_team
-                            SyncStep.FETCH_ALLIES -> R.string.fetch_allies
-                            SyncStep.FETCH_TEAMS -> R.string.fetch_opponents
-                            SyncStep.FETCH_WARS -> R.string.fetch_Wars
-                            SyncStep.FETCH_SEASONS -> R.string.fetch_seasons
-                            SyncStep.DONE -> R.string.fetch_done
+                            SyncStep.FETCH_PLAYER.key -> R.string.fetch_player
+                            SyncStep.FETCH_TEAM.key -> R.string.fetch_team
+                            SyncStep.FETCH_ALLIES.key -> R.string.fetch_allies
+                            SyncStep.FETCH_TEAMS.key -> R.string.fetch_opponents
+                            SyncStep.FETCH_WARS.key -> R.string.fetch_Wars
+                            SyncStep.FETCH_SEASONS.key -> R.string.fetch_seasons
+                            SyncStep.DONE.key -> R.string.fetch_done
+                            else -> null
                         })
                     }
 
