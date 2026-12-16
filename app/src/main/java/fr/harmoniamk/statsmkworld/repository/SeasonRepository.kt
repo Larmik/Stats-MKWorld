@@ -43,14 +43,17 @@ class SeasonRepository @Inject constructor(
 
     override suspend fun fetchSeasons(teamId: String) {
         val remoteSeasons = firebaseRepository.getSeasons(teamId)
-        if (remoteSeasons == null) return // échec lecture → ne touche ni RTDB ni Room
+        if (remoteSeasons == null) return // échec lecture Firebase → ne touche ni RTDB ni Room
+        // Si le nœud n'existe pas (snapshot.exists() == false), on ne touche pas au cache Room
+        // pour préserver les données existantes ; on n'écrit non plus en RTDB (pas de seed automatique).
+        if (remoteSeasons.isEmpty()) return
         databaseRepository.clearSeasons()
         databaseRepository.writeSeasons(remoteSeasons.map { SeasonEntity(teamId, it) })
     }
 
     override suspend fun startNewSeason(teamId: String): Boolean {
         val seasons = firebaseRepository.getSeasons(teamId)
-        if (seasons == null) return false // échec lecture → abandon
+        if (seasons == null) return false // échec lecture Firebase → abandon + toast au VM
 
         // Bornes autour de minuit dans le fuseau de l'APPAREIL : la saison courante se
         // termine le jour du clic à 23:59, la nouvelle commence le lendemain à 00:01.
@@ -70,7 +73,15 @@ class SeasonRepository @Inject constructor(
             } + Season(number = currentNumber + 1, start = newStart, end = null)
         }
 
-        firebaseRepository.writeSeasons(teamId, updated)
+        // writeSeasons attend la Task Firebase (pont suspendCancellableCoroutine) ;
+        // on n'écrit en Room qu'en cas de succès Firebase.
+        try {
+            firebaseRepository.writeSeasons(teamId, updated)
+        } catch (e: Exception) {
+            // Échec écriture Firebase → pas de écriture Room, retourner échec
+            return false
+        }
+        // Room réécrit seulement en cas de succès Firebase
         databaseRepository.clearSeasons()
         databaseRepository.writeSeasons(updated.map { SeasonEntity(teamId, it) })
         return true
