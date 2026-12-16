@@ -345,13 +345,13 @@ def cmd_finalize(args) -> int:
                    cwd=wt, check=False)
         print(f"PR {view.stdout.strip() or 'none open for this branch — not reopened'}")
         return back_to_base(wt, base)
-    create = ["gh", "pr", "create", "--draft", "--base", base.split("/", 1)[1], "--head", branch,
+    create = ["gh", "pr", "create", "--base", base.split("/", 1)[1], "--head", branch,
               "--title", f"#{n} {args.title}", "--body-file", str(pr_file)]
     created = run(create, cwd=wt, check=False)
     if created.returncode != 0:
         print(f"PR CREATE FAILED: {created.stderr.strip()[-800:]}")
         return 4
-    print(f"PR {created.stdout.strip()} (draft)")
+    print(f"PR {created.stdout.strip()}")
     return back_to_base(wt, base)
 
 

@@ -16,6 +16,8 @@ All files of the ticket live in `<dir>/tmp/`, named with the ticket number.
 
 ## Steps
 
+Steps **always run in this order**. If a step fails → **stop immediately**, report the error, no continuation.
+
 1. **dev** (implementation): pass number, title, content, base. Keep from its
    report: `<dir>`, files touched. It asks for clarification → stop, `failed`.
    In **reprise**: dev in fix mode on the existing branch with the new instruction
@@ -37,6 +39,7 @@ All files of the ticket live in `<dir>/tmp/`, named with the ticket number.
    file) or 3 (extra commits) → report it, do not work around it.
    `failed` → no finalize; the checkout stays on the ticket branch (say it).
    Success → finalize switches the checkout back to the base.
+   **PR is created as "ready" (no `--draft`).**
 6. **Report** — write `<dir>/tmp/report_<n>.md` (one short section per step:
    files, verdicts, iterations, finalize output), then return only:
 
