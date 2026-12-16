@@ -36,7 +36,7 @@ interface FetchUseCaseInterface {
     suspend fun fetchTeam(teamId: String): MKCTeam?
     suspend fun fetchAllies(teamId: String)
     suspend fun fetchTeams(): String
-    suspend fun fetchWars(teamId: String)
+    suspend fun fetchWars(rosterId: String)
     suspend fun fetchTags()
     fun manageTransferts(): Flow<Unit>
     fun migrateOpponentsToRoster(): Flow<Unit>
@@ -69,6 +69,7 @@ class FetchUseCase @Inject constructor(
             fetchAllies(team?.id.toString())
             fetchTeams()
             val rostersId = team?.rosters?.filter { it.game == "mkworld" }?.map { it.id.toString() }
+            databaseRepository.clearWars()
             rostersId?.forEach { fetchWars(it) }
             // Saisons (#30) : RTDB seasons/{teamId} → Room (rattaché à l'ÉQUIPE, pas au roster).
             team?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
@@ -161,9 +162,8 @@ class FetchUseCase @Inject constructor(
         return dataStoreRepository.mkcTeam.firstOrNull()?.id.toString()
     }
 
-    override suspend fun fetchWars(teamId: String) {
-        val wars = firebaseRepository.getWars(teamId)
-        databaseRepository.clearWars()
+    override suspend fun fetchWars(rosterId: String) {
+        val wars = firebaseRepository.getWars(rosterId)
         databaseRepository.writeWars(wars.map { WarEntity(it) })
     }
 

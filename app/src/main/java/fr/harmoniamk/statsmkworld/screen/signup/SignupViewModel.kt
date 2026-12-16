@@ -132,6 +132,7 @@ class SignupViewModel @AssistedInject constructor(
                     rosterId = rosters.singleOrNull { it.players.map { it.playerId }.contains(player.playerId) }?.id.toString()
                 ))
             }
+            databaseRepository.clearWars()
             rosters?.map { it.id.toString() }?.forEach {
                 fetchUseCase.fetchWars(it)
             }
