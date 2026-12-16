@@ -60,10 +60,10 @@ interface FirebaseRepositoryInterface {
     suspend fun restoreCurrentWarIfHost(war: War?)
 
     // seasons/{teamId} : tableau indexé (0,1,2…) d'objets Season, ordre chronologique.
-    suspend fun getSeasons(teamId: String): List<Season>
+    suspend fun getSeasons(teamId: String): List<Season>?
     // Écrit l'intégralité du tableau seasons/{teamId} (une saison close + une nouvelle
-    // en cours = réécriture de tout l'index).
-    suspend fun writeSeasons(teamId: String, seasons: List<Season>)
+    // en cours = réécriture de tout l'index). Attend la Task Firebase.
+    suspend fun writeSeasons(teamId: String, seasons: List<Season>?)
 
     suspend fun getAllies(teamId: String): List<User>
     suspend fun writeAlly(teamId: String, user: User)
@@ -157,8 +157,14 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             .orEmpty()
     }
 
-    override suspend fun writeSeasons(teamId: String, seasons: List<Season>) {
+    override suspend fun writeSeasons(teamId: String, seasons: List<Season>?) = suspendCancellableCoroutine { cont ->
+        if (seasons == null) {
+            cont.resume(Unit)
+            return@suspendCancellableCoroutine
+        }
         database.child("seasons").child(teamId).setValue(seasons)
+            .addOnSuccessListener { cont.resume(Unit) }
+            .addOnFailureListener { e -> cont.resumeWith(Result.failure(e)) }
     }
 
     override fun listenToCurrentWar(teamId: String): Flow<War?> = callbackFlow {

@@ -111,8 +111,7 @@ class SignupViewModel @AssistedInject constructor(
             val user = User(it.id.toString(), discordId = it.discord?.discordID.orEmpty(), name = it.name)
 
 
-            // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster, saisons)
-            // Le role lit mkcTeam écrit par fetchTeam (dans fetchData) → fetchData AVANT writeUser
+            // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster)
             fetchUseCase.fetchData(it.id.toString(), null)
 
             val team = dataStoreRepository.mkcTeam.firstOrNull()

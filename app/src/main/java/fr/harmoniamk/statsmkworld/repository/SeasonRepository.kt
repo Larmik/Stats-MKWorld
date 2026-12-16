@@ -14,16 +14,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Repository dédié aux saisons (#30) : agrège RTDB (source de vérité `seasons/{teamId}`)
- * et Room (cache), d'où un repository propre plutôt qu'un UseCase partagé.
- * - [fetchSeasons] : synchro RTDB → Room, seeding si le nœud est vide ;
- * - [seedInitialSeasons] : (ré)inscrit l'historique inconditionnellement (outil Debug) ;
+ * Repository dédié aux saisons : agrège RTDB (source de vérité `seasons/{teamId}`)
+ * et Room (cache).
+ * - [fetchSeasons] : synchro RTDB → Room (ne fait rien en cas d'échec lecture) ;
  * - [startNewSeason] : clôt la saison courante et en ouvre une nouvelle (RTDB + Room).
  */
 interface SeasonRepositoryInterface {
     suspend fun fetchSeasons(teamId: String)
-    suspend fun seedInitialSeasons(teamId: String)
-    suspend fun startNewSeason(teamId: String)
+    suspend fun startNewSeason(teamId: String): Boolean
 }
 
 @FlowPreview
@@ -44,42 +42,48 @@ class SeasonRepository @Inject constructor(
 ) : SeasonRepositoryInterface {
 
     override suspend fun fetchSeasons(teamId: String) {
-        // Nœud RTDB vide → seed l'historique ; sinon rafraîchit le cache Room depuis RTDB.
-        val remoteSeasons = firebaseRepository.getSeasons(teamId).ifEmpty { return seedInitialSeasons(teamId) }
+        val remoteSeasons = firebaseRepository.getSeasons(teamId)
+        if (remoteSeasons == null) return // échec lecture Firebase → ne touche ni RTDB ni Room
+        // Si le nœud n'existe pas (snapshot.exists() == false), on ne touche pas au cache Room
+        // pour préserver les données existantes ; on n'écrit non plus en RTDB (pas de seed automatique).
+        if (remoteSeasons.isEmpty()) return
         databaseRepository.clearSeasons()
         databaseRepository.writeSeasons(remoteSeasons.map { SeasonEntity(teamId, it) })
     }
 
-    override suspend fun seedInitialSeasons(teamId: String) {
-        // Historique réel des 3 saisons (S3 laissée ouverte, end=null), écrit
-        // inconditionnellement en RTDB + Room. Timestamps 00:00 UTC (ms) ; une saison
-        // commence le lendemain de la fin de la précédente. La fin de S3 sera fixée au
-        // clic « Démarrer une nouvelle saison ».
-        val seeded = listOf(
-            Season(number = 1, start = 1749081600000, end = 1766275200000), // 05/06/2025 → 21/12/2025
-            Season(number = 2, start = 1766361600000, end = 1777766400000), // 22/12/2025 → 03/05/2026
-            Season(number = 3, start = 1777852800000, end = null)           // 04/05/2026 → en cours
-        )
-        firebaseRepository.writeSeasons(teamId, seeded)
-        databaseRepository.clearSeasons()
-        databaseRepository.writeSeasons(seeded.map { SeasonEntity(teamId, it) })
-    }
+    override suspend fun startNewSeason(teamId: String): Boolean {
+        val seasons = firebaseRepository.getSeasons(teamId)
+        if (seasons == null) return false // échec lecture Firebase → abandon + toast au VM
 
-    override suspend fun startNewSeason(teamId: String) {
         // Bornes autour de minuit dans le fuseau de l'APPAREIL : la saison courante se
         // termine le jour du clic à 23:59, la nouvelle commence le lendemain à 00:01.
         val zone = ZoneId.systemDefault()
         val clickDay = Instant.ofEpochMilli(System.currentTimeMillis()).atZone(zone).toLocalDate()
         val closeEnd = clickDay.atTime(23, 59).atZone(zone).toInstant().toEpochMilli()
         val newStart = clickDay.plusDays(1).atTime(0, 1).atZone(zone).toInstant().toEpochMilli()
-        val seasons = firebaseRepository.getSeasons(teamId)
-        // Clôt la saison en cours (end == null), ouvre une nouvelle (numéro incrémenté).
-        val currentNumber = seasons.maxOfOrNull { it.number } ?: 0
-        val updated = seasons.map { season ->
-            if (season.end == null) season.copy(end = closeEnd) else season
-        } + Season(number = currentNumber + 1, start = newStart, end = null)
-        firebaseRepository.writeSeasons(teamId, updated)
+
+        val updated = if (seasons.isEmpty()) {
+            // Aucune saison → crée la saison #1
+            listOf(Season(number = 1, start = newStart, end = null))
+        } else {
+            // Clôt la saison en cours (end == null), ouvre une nouvelle (numéro incrémenté).
+            val currentNumber = seasons.maxOfOrNull { it.number } ?: 0
+            seasons.map { season ->
+                if (season.end == null) season.copy(end = closeEnd) else season
+            } + Season(number = currentNumber + 1, start = newStart, end = null)
+        }
+
+        // writeSeasons attend la Task Firebase (pont suspendCancellableCoroutine) ;
+        // on n'écrit en Room qu'en cas de succès Firebase.
+        try {
+            firebaseRepository.writeSeasons(teamId, updated)
+        } catch (e: Exception) {
+            // Échec écriture Firebase → pas de écriture Room, retourner échec
+            return false
+        }
+        // Room réécrit seulement en cas de succès Firebase
         databaseRepository.clearSeasons()
         databaseRepository.writeSeasons(updated.map { SeasonEntity(teamId, it) })
+        return true
     }
 }

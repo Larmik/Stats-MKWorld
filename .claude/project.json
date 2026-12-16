@@ -15,20 +15,20 @@
     "releaseBranchPattern": "release/*"
   },
   "commands": {
-    "build": "./gradlew -q assembleDebug",
+    "build": "// deprecated: plus exécuté automatiquement (skill dev skippe le build)",
     "lint": ""
   },
   "docs": {
     "enabled": true,
     "agent": "doc-updater",
-    "_comment": "Documentation stage: doc-updater runs once after the review and applies .claude/conventions/documentation.md to docs/."
+    "_comment": "Documentation stage: doc-updater s'exécute obligatoirement après la review (même si review ne bloque pas) et applique .claude/conventions/documentation.md à docs/."
   },
   "review": {
     "maxFixIterations": 2,
     "fixInScopeImprovements": true,
     "deepAudit": true,
     "deepAuditMaxLines": 400,
-    "_comment": "fixInScopeImprovements: a 🔵-only report gets ONE fix pass without re-review instead of being ticketed. deepAudit: out-of-scope audit of modified files (costly); files above deepAuditMaxLines are audited around the hunks only."
+    "_comment": "fixInScopeImprovements: a 🔵-only report gets ONE fix pass without re-review instead of being ticketed. deepAudit: out-of-scope audit of modified files (costly); files above deepAuditMaxLines are audited around the hunks only.\n\t\t\tReview n'impose plus de blocage — la doc s'applique obligatoirement après (skill doc-updater)."
   },
   "knowledge": {
     "dir": "docs",
