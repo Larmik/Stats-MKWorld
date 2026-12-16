@@ -122,17 +122,16 @@ class DebugViewModel @Inject constructor(
             }
 
             fetchUseCase.fetchData(playerId, object : SyncProgressCallback {
-                override fun onStep(step: String) {
+                override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
-                            SyncStep.FETCH_PLAYER.key -> "Récupération du joueur..."
-                            SyncStep.FETCH_TEAM.key -> "Récupération de l'équipe..."
-                            SyncStep.FETCH_ALLIES.key -> "Récupération des alliés..."
-                            SyncStep.FETCH_TEAMS.key -> "Récupération des adversaires..."
-                            SyncStep.FETCH_WARS.key -> "Récupération des wars..."
-                            SyncStep.FETCH_SEASONS.key -> "Récupération des saisons..."
-                            SyncStep.DONE.key -> "Terminé"
-                            else -> "Synchro en cours..."
+                            SyncStep.FETCH_PLAYER -> "Récupération du joueur..."
+                            SyncStep.FETCH_TEAM -> "Récupération de l'équipe..."
+                            SyncStep.FETCH_ALLIES -> "Récupération des alliés..."
+                            SyncStep.FETCH_TEAMS -> "Récupération des adversaires..."
+                            SyncStep.FETCH_WARS -> "Récupération des wars..."
+                            SyncStep.FETCH_SEASONS -> "Récupération des saisons..."
+                            SyncStep.DONE -> "Terminé"
                         })
                     }
                 }
@@ -153,17 +152,16 @@ class DebugViewModel @Inject constructor(
         viewModelScope.launch {
             _sharedLoading.emit("Sortie de la matrice...")
             fetchUseCase.fetchData(ScoringConstants.DEBUG_PLAYER_ID, object : SyncProgressCallback {
-                override fun onStep(step: String) {
+                override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
-                            SyncStep.FETCH_PLAYER.key -> "Récupération du joueur..."
-                            SyncStep.FETCH_TEAM.key -> "Récupération de l'équipe..."
-                            SyncStep.FETCH_ALLIES.key -> "Récupération des alliés..."
-                            SyncStep.FETCH_TEAMS.key -> "Récupération des adversaires..."
-                            SyncStep.FETCH_WARS.key -> "Récupération des wars..."
-                            SyncStep.FETCH_SEASONS.key -> "Récupération des saisons..."
-                            SyncStep.DONE.key -> "Terminé"
-                            else -> "Synchro en cours..."
+                            SyncStep.FETCH_PLAYER -> "Récupération du joueur..."
+                            SyncStep.FETCH_TEAM -> "Récupération de l'équipe..."
+                            SyncStep.FETCH_ALLIES -> "Récupération des alliés..."
+                            SyncStep.FETCH_TEAMS -> "Récupération des adversaires..."
+                            SyncStep.FETCH_WARS -> "Récupération des wars..."
+                            SyncStep.FETCH_SEASONS -> "Récupération des saisons..."
+                            SyncStep.DONE -> "Terminé"
                         })
                     }
                 }

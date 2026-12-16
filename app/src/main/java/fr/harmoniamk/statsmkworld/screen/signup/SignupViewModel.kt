@@ -19,6 +19,8 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
+import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
+import fr.harmoniamk.statsmkworld.usecase.SyncStep
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -109,32 +111,24 @@ class SignupViewModel @AssistedInject constructor(
             val user = User(it.id.toString(), discordId = it.discord?.discordID.orEmpty(), name = it.name)
 
 
-            //Fetch classique, puis affichage du succès, MAJ de la date et redirection home
-            fetchUseCase.fetchTeam(teamId.toString())
-            fetchUseCase.fetchAllies(teamId.toString())
-            fetchUseCase.fetchTeams()
-            // Hydratation eager des saisons (#73) : InitStatsWorker tourne avant que le player
-            // existe → les écrire ici (séquence awaited) pour les avoir dès Home. `fetchSeasons`
-            // self-seed l'historique si le nœud RTDB est vide.
-            seasonRepository.fetchSeasons(teamId.toString())
+            // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster, saisons)
+            // Le role lit mkcTeam écrit par fetchTeam (dans fetchData) → fetchData AVANT writeUser
+            fetchUseCase.fetchData(it.id.toString(), null)
+
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             val rosters = team?.rosters?.filter { it.game == "mkworld" }
-            val player = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
-            val role = when (player?.leader) {
+            val rosterPlayer = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
+            val role = when (rosterPlayer?.leader) {
                 true -> 2
                 else -> 0
             }
 
-            firebaseRepository.writeUser(teamId.toString(), user.copy(role = role))
-            player?.let { player ->
+            firebaseRepository.writeUser(team?.id.toString(), user.copy(role = role))
+            rosterPlayer?.let { rosterPlayer ->
                 databaseRepository.writePlayer(PlayerEntity(
-                    player = player,
-                    rosterId = rosters.singleOrNull { it.players.map { it.playerId }.contains(player.playerId) }?.id.toString()
+                    player = rosterPlayer,
+                    rosterId = rosters.singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id.toString()
                 ))
-            }
-            databaseRepository.clearWars()
-            rosters?.map { it.id.toString() }?.forEach {
-                fetchUseCase.fetchWars(it)
             }
 
 
