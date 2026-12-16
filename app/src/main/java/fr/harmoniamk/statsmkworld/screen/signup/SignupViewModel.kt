@@ -123,7 +123,7 @@ class SignupViewModel @AssistedInject constructor(
                 else -> 0
             }
 
-            firebaseRepository.writeUser(team?.id.toString(), user.copy(role = role))
+            firebaseRepository.upsertUser(team?.id.toString(), user, rosterPlayer?.leader == true)
             rosterPlayer?.let { rosterPlayer ->
                 databaseRepository.writePlayer(PlayerEntity(
                     player = rosterPlayer,

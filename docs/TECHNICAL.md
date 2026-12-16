@@ -875,7 +875,7 @@ Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Bo
 |---|---|---|
 | `getUsers(teamId)` | `users/{teamId}` | `.get()` (suspend) |
 | `getUser(teamId, id)` | `users/{teamId}/{id}` | `.get()` |
-| `writeUser` / `deleteUser` | `users/{teamId}/{id}` | `setValue` (objet complet, rôle compris) / `removeValue` |
+| `upsertUser` / `deleteUser` | `users/{teamId}/{id}` | `upsert` (lecture + `setValue` si absent, `updateChildren` sinon : `name`, `discordId`, `role=2` si leader MKCentral) / `removeValue` |
 | `updateUserCurrentWar` | `users/{teamId}/{id}` | `updateChildren({currentWar})` (fallback `setValue` si absent) |
 | `getWars(teamId)` | `wars/{teamId}` | `.get()` |
 | `writeWar(war)` | `wars/{rosterId}/{war.id}` | `setValue` (rosterId via `mkcPlayer`) |
@@ -896,7 +896,9 @@ Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Bo
 
 Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la manière d'un invité : enregistré dans `newAllies`, `rosterId = "-1"` en Room, seule définition (le Classement et les contributeurs le déduisent encore d'un `rosterId` absent de `mkcTeam.rosters` : audit B49). Il a toujours `role = 0` : ses écritures (`writeAlly` avec `User(player)`, `updateAllyCurrentWar`) n'ont pas de rôle à préserver. Le rôle (Leader 2 / Admin 1 / Membre 0) n'existe que pour les **membres** (`users`), dont `updateUserCurrentWar` ne modifie que `currentWar`.
 
-`updateUserCurrentWar` / `updateAllyCurrentWar` servent au **cycle de vie d'une war** (création, validation, annulation, remplacement de joueur) : elles ne touchent **que** le champ `currentWar` via `updateChildren`, laissant `role` / `name` / `discordId` intacts. C'est volontaire — un `setValue(user)` complet réécrivait tout l'objet et écrasait le `role` d'un membre à `0` dès que la `PlayerEntity` locale était périmée. Si le nœud n'existe pas encore (membre jamais synchronisé), elles retombent sur un `setValue` complet pour ne pas créer de nœud partiel. En revanche `writeUser` réécrit l'objet entier : le login (`SignupViewModel`) écrit `role = 2` pour le leader MKCentral et `0` sinon, ce qui remet un Admin à Membre à chaque reconnexion ; `onSwitchRole` et `manageTransferts` passent aussi par `writeUser` (cf. `data-firebase-users.md`, audit B39).
+`updateUserCurrentWar` / `updateAllyCurrentWar` servent au **cycle de vie d'une war** (création, validation, annulation, remplacement de joueur) : elles ne touchent **que** le champ `currentWar` via `updateChildren`, laissant `role` / `name` / `discordId` intacts. C'est volontaire — un `setValue(user)` complet réécrivait tout l'objet et écrasait le `role` d'un membre à `0` dès que la `PlayerEntity` locale était périmée. Si le nœud n'existe pas encore (membre jamais synchronisé), elles retombent sur un `setValue` complet pour ne pas créer de nœud partiel.
+
+Le login utilise désormais `upsertUser` (ticket #177) : lecture du nœud existant, puis `updateChildren` sur `name`, `discordId`, et `role = 2` seulement si leader MKCentral. Cela préserve le rôle Admin (1) et le `currentWar` à chaque reconnexion. `onSwitchRole` et `manageTransferts` passent encore par `writeUser` (cf. `data-firebase-users.md`, audit B39).
 
 Les lectures désérialisent le `DataSnapshot.value` (Map) via les helpers privés `Map.toUser()` / `Map.toWar()` (eux-mêmes basés sur `extension/ListExtension.kt` : `toMapList()`, `parseTracks()`, `parsePenalties()`, `parseScores()`). `getWars` renvoie `emptyList` si le nœud est absent (cas normal ⇒ `fetchWars` vide alors le cache local).
 

@@ -45,6 +45,7 @@ interface FirebaseRepositoryInterface {
     suspend fun getUsers(teamId: String): List<User>
     suspend fun getUser(teamId: String, id: String): User?
     suspend fun writeUser(teamId: String, user: User)
+    suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
     suspend fun updateUserCurrentWar(teamId: String, user: User)
     suspend fun deleteUser(teamId: String, id: String)
 
@@ -111,6 +112,25 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun getUser(teamId: String, id: String): User? = withContext(Dispatchers.IO) {
         (database.child("users").child(teamId).child(id).get().awaitSnapshot()?.value as? Map<*, *>)?.toUser()
+    }
+
+    override suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean) = withContext(Dispatchers.IO) {
+        val ref = database.child("users").child(teamId).child(user.id)
+        val snapshot = ref.get().awaitSnapshot()
+        if (snapshot == null) return@withContext  // échec lecture → abandon
+        if (!snapshot.exists()) {
+            // Premier login : créer avec rôle calculé
+            val role = if (isLeader) 2 else 0
+            ref.setValue(user.copy(role = role))
+        } else {
+            // Membre existant : updateChildren sur name, discordId, et role=2 seulement si leader
+            val updates = mutableMapOf<String, Any>(
+                "name" to user.name,
+                "discordId" to user.discordId
+            )
+            if (isLeader) updates["role"] = 2
+            ref.updateChildren(updates)
+        }
     }
 
     override suspend fun getUsers(teamId: String): List<User> = withContext(Dispatchers.IO) {
