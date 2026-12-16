@@ -23,6 +23,7 @@ interface PlayerLocalDataSourceInterface {
     suspend fun setRole(id: String, role: Int)
     suspend fun setRosterId(id: String, rosterId: String)
     suspend fun clear()
+    suspend fun delete(id: String)
 }
 
 @FlowPreview
@@ -51,5 +52,6 @@ class PlayerLocalDataSource @Inject constructor(@ApplicationContext private val 
     override suspend fun setRosterId(id: String, rosterId: String) = dao.setRosterId(id, rosterId)
 
     override suspend fun clear() = dao.clear()
+    override suspend fun delete(id: String) = dao.delete(id)
 
 }

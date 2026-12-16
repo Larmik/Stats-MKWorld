@@ -132,6 +132,8 @@
     <string name="fetch_allies">Récupération des allies…</string>
     <string name="fetch_opponents">Récupération des adversaires…</string>
     <string name="fetch_Wars">Récupération des wars…</string>
+    <string name="fetch_seasons">Récupération des saisons…</string>
+    <string name="fetch_done">Synchronisation terminée</string>
     <string name="logout_confirm">Es-tu sûr(e) de vouloir te déconnecter ?</string>
     <string name="maps_won">Maps gagnées : %1$s/12</string>
     <string name="cancel_confirm">En annulant la war, tu perdras toute la progression ainsi que les statistiques générées par celle-ci.     Es-tu sûr(e) de vouloir effacer la partie ?</string>

@@ -20,6 +20,8 @@ import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorldRecordsRepositoryInterface
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
+import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
+import fr.harmoniamk.statsmkworld.usecase.SyncStep
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,7 +67,6 @@ class DebugViewModel @Inject constructor(
     val diagnostics = _diagnostics.asStateFlow()
     val missingPlayers = _missingPlayers.asStateFlow()
     val officialWars = _officialWars.asStateFlow()
-    /** Récapitulatif (nb de wars migrées par tournoi) émis en fin de migration, pour le toast. */
     val officialWarsMigrated = _officialWarsMigrated.asSharedFlow()
 
     val sharedMatrixMode = dataStoreRepository.matrixMode
@@ -78,66 +79,98 @@ class DebugViewModel @Inject constructor(
     }
 
     fun onMatrix(playerId: String) {
-        var user: User? = null
         viewModelScope.launch {
-            when (playerId.isEmpty()) {
-                true -> _sharedToast.emit("Il faut un ID de joueur pour cela")
-
-                else -> flowOf(Unit)
-                    .onEach { _sharedLoading.emit("Entrée dans la matrice...") }
-                    .mapNotNull { fetchUseCase.fetchPlayer(playerId) }
-                    .map {
-                        user = User(
-                            it.id.toString(),
-                            discordId = it.discord?.discordID.orEmpty(),
-                            name = it.name
-                        )
-                        val team = it.rosters?.firstOrNull { it.game == "mkworld" }
-                        if (team == null)
-                            _sharedLoading.emit(null)
-                        team
-                    }
-                    .mapNotNull { fetchUseCase.fetchTeam(it?.teamID.toString()) }
-                    .onEach {
-                        user?.let { user ->
-                            val teamId = it.id.toString()
-                            if (firebaseRepository.getUser(teamId, user.id) == null) {
-                                val role = when (it.rosters.filter { it.game == "mkworld" }
-                                    .flatMap { it.players }
-                                    .singleOrNull { it.playerId == user.id }?.leader) {
-                                    true -> 2
-                                    else -> 0
-                                }
-                                firebaseRepository.writeUser(teamId, user.copy(role = role))
-                            }
-                        }
-                    }
-                    .map { fetchUseCase.fetchAllies(it.id.toString()) }
-                    .map { fetchUseCase.fetchTeams() }
-                    .onEach { databaseRepository.clearWars() }
-                    .mapNotNull {
-                        dataStoreRepository.mkcTeam.firstOrNull()?.rosters?.filter { it.game == "mkworld" }
-                            ?.map { it.id.toString() }
-                    }
-                    .map { ids ->
-                        ids.forEach {
-                            fetchUseCase.fetchWars(it)
-                        }
-                        dataStoreRepository.setLastUpdate(Date().time)
-                        dataStoreRepository.setMatrixMode(true)
-                        _sharedLoading.emit(null)
-                    }.firstOrNull()
+            if (playerId.isEmpty()) {
+                _sharedToast.emit("Il faut un ID de joueur pour cela")
+                return@launch
             }
 
+            _sharedLoading.emit("Récupération du joueur...")
+            val player = fetchUseCase.fetchPlayer(playerId)
+            if (player == null) {
+                _sharedLoading.emit(null)
+                _sharedToast.emit("Joueur introuvable")
+                return@launch
+            }
+            val user = User(
+                player.id.toString(),
+                discordId = player.discord?.discordID.orEmpty(),
+                name = player.name
+            )
+            val team = player.rosters?.firstOrNull { it.game == "mkworld" }
+            if (team == null) {
+                _sharedLoading.emit(null)
+                _sharedToast.emit("Pas de roster mkworld")
+                return@launch
+            }
+            val fetchedTeam = fetchUseCase.fetchTeam(team.teamID.toString())
+            if (fetchedTeam == null) {
+                _sharedLoading.emit(null)
+                _sharedToast.emit("Équipe introuvable")
+                return@launch
+            }
 
+            val teamId = fetchedTeam.id.toString()
+            if (firebaseRepository.getUser(teamId, user.id) == null) {
+                val role = when (fetchedTeam.rosters.filter { it.game == "mkworld" }
+                    .flatMap { it.players }
+                    .singleOrNull { it.playerId == user.id }?.leader) {
+                    true -> 2
+                    else -> 0
+                }
+                firebaseRepository.writeUser(teamId, user.copy(role = role))
+            }
+
+            fetchUseCase.fetchData(playerId, object : SyncProgressCallback {
+                override fun onStep(step: SyncStep) {
+                    viewModelScope.launch {
+                        _sharedLoading.emit(when (step) {
+                            SyncStep.FETCH_PLAYER -> "Récupération du joueur..."
+                            SyncStep.FETCH_TEAM -> "Récupération de l'équipe..."
+                            SyncStep.FETCH_ALLIES -> "Récupération des alliés..."
+                            SyncStep.FETCH_TEAMS -> "Récupération des adversaires..."
+                            SyncStep.FETCH_WARS -> "Récupération des wars..."
+                            SyncStep.FETCH_SEASONS -> "Récupération des saisons..."
+                            SyncStep.DONE -> "Terminé"
+                        })
+                    }
+                }
+                override fun onError(message: String) {
+                    viewModelScope.launch {
+                        _sharedLoading.emit(message)
+                    }
+                }
+            })
+
+            dataStoreRepository.setMatrixMode(true)
+            _sharedLoading.emit(null)
+            _sharedToast.emit("Matrice activée")
         }
     }
 
     fun onMatrixEnd() {
         viewModelScope.launch {
             _sharedLoading.emit("Sortie de la matrice...")
-            databaseRepository.clearWars()
-            fetchUseCase.fetchData(ScoringConstants.DEBUG_PLAYER_ID)
+            fetchUseCase.fetchData(ScoringConstants.DEBUG_PLAYER_ID, object : SyncProgressCallback {
+                override fun onStep(step: SyncStep) {
+                    viewModelScope.launch {
+                        _sharedLoading.emit(when (step) {
+                            SyncStep.FETCH_PLAYER -> "Récupération du joueur..."
+                            SyncStep.FETCH_TEAM -> "Récupération de l'équipe..."
+                            SyncStep.FETCH_ALLIES -> "Récupération des alliés..."
+                            SyncStep.FETCH_TEAMS -> "Récupération des adversaires..."
+                            SyncStep.FETCH_WARS -> "Récupération des wars..."
+                            SyncStep.FETCH_SEASONS -> "Récupération des saisons..."
+                            SyncStep.DONE -> "Terminé"
+                        })
+                    }
+                }
+                override fun onError(message: String) {
+                    viewModelScope.launch {
+                        _sharedLoading.emit(message)
+                    }
+                }
+            })
             dataStoreRepository.setMatrixMode(false)
             _sharedLoading.emit(null)
         }
@@ -179,7 +212,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    // Réattribution manuelle : réécrit teamOpponent vers newId (résolvable localement).
     fun onReattributeOpponent(hostRosterId: String, warId: Long, rawId: String, newId: String) {
         viewModelScope.launch {
             _sharedLoading.emit("Réattribution en cours...")
@@ -190,7 +222,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    // Suppression destructive : retire la war irrécupérable de Firebase (après confirmation).
     fun onDeleteWar(hostRosterId: String, warId: Long) {
         viewModelScope.launch {
             _sharedLoading.emit("Suppression de la war...")
@@ -210,7 +241,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    // Ajoute le joueur manquant en allié (local + Firebase newAllies) puis re-diagnostique.
     fun onAddMissingPlayerAsAlly(playerId: String) {
         viewModelScope.launch {
             _sharedLoading.emit("Ajout de l'allié...")
@@ -221,7 +251,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    // Aperçu (dry-run, #156) : aucune écriture, toutes les candidates cochées par défaut.
     fun onPreviewOfficialWars() {
         viewModelScope.launch {
             _officialWars.value = OfficialWarsState(loadingRes = R.string.debug_official_wars_loading_preview)
@@ -229,7 +258,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    // Coche/décoche une candidate (écarte une war d'entraînement repérée dans l'aperçu).
     fun onToggleOfficialWar(warId: Long) {
         _officialWars.value = _officialWars.value.let { state ->
             state.copy(
@@ -241,7 +269,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    // Écrit uniquement les candidates cochées, puis vide l'aperçu.
     fun onConfirmOfficialWars() {
         viewModelScope.launch {
             val selected = _officialWars.value.selectedCandidates
@@ -262,8 +289,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    // Inscrit rétroactivement les 3 saisons dans RTDB + Room (#30) ; réinitialise l'index
-    // (écriture inconditionnelle). Logique dans SeasonRepository.
     fun onSeedSeasons() {
         viewModelScope.launch {
             _sharedLoading.emit("Inscription des saisons...")
@@ -290,7 +315,6 @@ class DebugViewModel @Inject constructor(
             }.launchIn(viewModelScope)
     }
 
-    /** Aperçu de la migration des wars officielles ; [candidates] `null` = aucun aperçu calculé. */
     data class OfficialWarsState(
         val candidates: List<OfficialWarCandidate>? = null,
         val excludedWarIds: Set<Long> = emptySet(),
@@ -299,5 +323,4 @@ class DebugViewModel @Inject constructor(
         val selectedCandidates: List<OfficialWarCandidate>
             get() = candidates.orEmpty().filterNot { it.war.id in excludedWarIds }
     }
-
 }

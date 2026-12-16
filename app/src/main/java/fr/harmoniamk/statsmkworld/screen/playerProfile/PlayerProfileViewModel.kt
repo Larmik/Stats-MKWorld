@@ -20,6 +20,8 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
+import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
+import fr.harmoniamk.statsmkworld.usecase.SyncStep
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +94,6 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 _state.value.currentPlayer?.id.toString()
             )?.role == 2
 
-            // Rosters "mkworld" de l'équipe, calculés une seule fois.
             val mkWorldRosters = team?.rosters?.filter { it.game == "mkworld" }.orEmpty()
 
             val hasMultiRoster = mkWorldRosters.size > 1
@@ -221,39 +222,35 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onRefresh() {
         viewModelScope.launch {
-            dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let {
-                _state.value = state.value.copy(dialogTitle = R.string.fetch_player)
-                fetchUseCase.fetchPlayer(it.toString())
-                    ?.rosters?.firstOrNull { it.game == "mkworld" }
-                    ?.let {
-                        _state.value = state.value.copy(dialogTitle = R.string.fetch_team)
-                        val team = fetchUseCase.fetchTeam(it.teamID.toString())
-                        _state.value = state.value.copy(dialogTitle = R.string.fetch_allies)
-                        fetchUseCase.fetchAllies(team?.id.toString())
-                        _state.value = state.value.copy(dialogTitle = R.string.fetch_opponents)
-                        fetchUseCase.fetchTeams()
-                        _state.value = state.value.copy(dialogTitle = R.string.fetch_Wars)
-                        databaseRepository.clearWars()
-                        val rostersId = team?.rosters?.filter { it.game == "mkworld" }?.map { it.id.toString() }
-                        rostersId?.forEach {
-                            fetchUseCase.fetchWars(it)
-                        }
-                        _state.value = state.value.copy(dialogTitle = null)
-                        dataStoreRepository.setLastUpdate(Date().time)
+            dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let { playerId ->
+                fetchUseCase.fetchData(playerId.toString(), object : SyncProgressCallback {
+                    override fun onStep(step: SyncStep) {
+                        _state.value = _state.value.copy(dialogTitle = when (step) {
+                            SyncStep.FETCH_PLAYER -> R.string.fetch_player
+                            SyncStep.FETCH_TEAM -> R.string.fetch_team
+                            SyncStep.FETCH_ALLIES -> R.string.fetch_allies
+                            SyncStep.FETCH_TEAMS -> R.string.fetch_opponents
+                            SyncStep.FETCH_WARS -> R.string.fetch_Wars
+                            SyncStep.FETCH_SEASONS -> R.string.fetch_seasons
+                            SyncStep.DONE -> R.string.fetch_done
+                        })
                     }
 
+                    override fun onError(message: String) {
+                        _state.value = _state.value.copy(dialogTitle = null)
+                    }
+                })
+                _state.value = _state.value.copy(dialogTitle = null)
             }
         }
     }
 
     fun onLogoutClick() {
-
         _state.value = state.value.copy(confirmDialog = R.string.logout_confirm)
     }
 
     fun dismissPopup() {
         _state.value = state.value.copy(confirmDialog = null)
-
     }
 
     fun onLogout() {

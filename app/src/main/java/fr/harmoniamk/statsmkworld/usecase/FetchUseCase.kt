@@ -30,13 +30,17 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.CoroutineContext
 
+/** Point d'entrée unique pour la chaîne de synchro complète (4 copies divergentes fusionnées). */
 interface FetchUseCaseInterface {
-    suspend fun fetchData(playerId: String)
+    suspend fun fetchData(
+        playerId: String,
+        callback: SyncProgressCallback? = null
+    ): String?
     suspend fun fetchPlayer(playerId: String): MKCPlayer?
     suspend fun fetchTeam(teamId: String): MKCTeam?
     suspend fun fetchAllies(teamId: String)
     suspend fun fetchTeams(): String
-    suspend fun fetchWars(rosterId: String)
+    suspend fun fetchWars(teamId: String)
     suspend fun fetchTags()
     fun manageTransferts(): Flow<Unit>
     fun migrateOpponentsToRoster(): Flow<Unit>
@@ -62,19 +66,59 @@ class FetchUseCase @Inject constructor(
     private val seasonRepository: SeasonRepositoryInterface
 ) : FetchUseCaseInterface, CoroutineScope {
 
-    override suspend fun fetchData(playerId: String) = fetchPlayer(playerId)
-        ?.rosters?.firstOrNull { it.game == "mkworld" }
-        ?.let {
-            val team = fetchTeam(it.teamID.toString())
-            fetchAllies(team?.id.toString())
-            fetchTeams()
-            val rostersId = team?.rosters?.filter { it.game == "mkworld" }?.map { it.id.toString() }
-            databaseRepository.clearWars()
-            rostersId?.forEach { fetchWars(it) }
-            // Saisons (#30) : RTDB seasons/{teamId} → Room (rattaché à l'ÉQUIPE, pas au roster).
-            team?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
-            dataStoreRepository.setLastUpdate(Date().time)
-        } ?: Unit
+    override suspend fun fetchData(
+        playerId: String,
+        callback: SyncProgressCallback?
+    ): String? {
+        fun step(s: SyncStep) = callback?.onStep(s)
+
+        // 1. Joueur
+        step(SyncStep.FETCH_PLAYER)
+        val player = fetchPlayer(playerId)
+        if (player == null) {
+            step(SyncStep.DONE)
+            return null
+        }
+
+        // 2. Équipe (via le roster mkworld du joueur)
+        step(SyncStep.FETCH_TEAM)
+        val roster = player.rosters?.firstOrNull { it.game == "mkworld" }
+        if (roster == null) {
+            step(SyncStep.DONE)
+            return null
+        }
+        val team = fetchTeam(roster.teamID.toString())
+        if (team == null) {
+            step(SyncStep.DONE)
+            return null
+        }
+
+        // 3. Purge UNIQUE avant la boucle (wars + saisons)
+        databaseRepository.clearWars()
+        databaseRepository.clearSeasons()
+
+        // 4. Alliés (corrigé : purge locale avant réécriture)
+        step(SyncStep.FETCH_ALLIES)
+        fetchAllies(team.id.toString())
+
+        // 5. Équipes adverses (liste complète MKCentral)
+        step(SyncStep.FETCH_TEAMS)
+        fetchTeams()
+
+        // 6. Wars pour chaque roster mkworld de l'équipe
+        step(SyncStep.FETCH_WARS)
+        val rostersId = team.rosters?.filter { it.game == "mkworld" }?.map { it.id.toString() }
+        rostersId?.forEach { fetchWars(it) }
+
+        // 7. Saisons (RTDB seasons/{teamId} → Room, attaché à l'ÉQUIPE)
+        step(SyncStep.FETCH_SEASONS)
+        seasonRepository.fetchSeasons(team.id.toString())
+
+        // 8. Fin
+        dataStoreRepository.setLastUpdate(Date().time)
+        step(SyncStep.DONE)
+        return team.id.toString()
+    }
 
     override suspend fun fetchPlayer(playerId: String): MKCPlayer? {
         val player = mkCentralDataSource.getPlayer(playerId).successResponse
@@ -111,25 +155,32 @@ class FetchUseCase @Inject constructor(
     override suspend fun fetchAllies(teamId: String) {
         val allies = firebaseRepository.getAllies(teamId)
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
-        allies.forEach { ally ->
-            when (players.map { it.id }.contains(ally.id)) {
-                true -> {
-                    databaseRepository.getPlayer(ally.id).firstOrNull()?.let { player ->
-                        firebaseRepository.deleteAlly(teamId, ally.id)
-                        databaseRepository.updateUserRoster(ally.id, player.rosterId)
-                    }
-                }
+        val playerIds = players.map { it.id }.toSet()
 
-                else -> {
-                    mkCentralDataSource.getPlayer(ally.id).successResponse?.let {
-                        databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
-                    }
+        // Purge locale des alliés obsolètes (plus présents dans Firebase)
+        databaseRepository.getPlayers().firstOrNull()?.filter { it.rosterId == "-1" }?.forEach { ally ->
+            if (ally.id !in allies.map { it.id }) {
+                databaseRepository.deletePlayer(ally.id)
+            }
+        }
+
+        allies.forEach { ally ->
+            if (playerIds.contains(ally.id)) {
+                // Déjà en base comme joueur principal → migrer vers roster
+                databaseRepository.getPlayer(ally.id).firstOrNull()?.let { player ->
+                    firebaseRepository.deleteAlly(teamId, ally.id)
+                    databaseRepository.updateUserRoster(ally.id, player.rosterId)
+                }
+            } else {
+                // Nouvel allié : récupérer depuis MKCentral et ajouter
+                mkCentralDataSource.getPlayer(ally.id).successResponse?.let {
+                    databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
                 }
             }
         }
     }
 
-    override suspend fun fetchTeams(): String  {
+    override suspend fun fetchTeams(): String {
         // Domaine exclusivement mkworld : on ne récupère/stocke QUE des équipes mkworld.
         val teams = mutableListOf<TeamEntity>()
         var teamPage = 1
@@ -162,8 +213,8 @@ class FetchUseCase @Inject constructor(
         return dataStoreRepository.mkcTeam.firstOrNull()?.id.toString()
     }
 
-    override suspend fun fetchWars(rosterId: String) {
-        val wars = firebaseRepository.getWars(rosterId)
+    override suspend fun fetchWars(teamId: String) {
+        val wars = firebaseRepository.getWars(teamId)
         databaseRepository.writeWars(wars.map { WarEntity(it) })
     }
 

@@ -35,4 +35,7 @@ interface PlayerDao {
     @Query("DELETE FROM PlayerEntity")
     suspend fun clear()
 
+    @Query("DELETE FROM PlayerEntity WHERE id=(:id)")
+    suspend fun delete(id: String)
+
 }

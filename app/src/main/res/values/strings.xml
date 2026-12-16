@@ -131,6 +131,8 @@
     <string name="fetch_allies">Fetching allies…</string>
     <string name="fetch_opponents">Fetching opponents…</string>
     <string name="fetch_Wars">Fetching wars…</string>
+    <string name="fetch_seasons">Fetching seasons…</string>
+    <string name="fetch_done">Sync complete</string>
     <string name="logout_confirm">Are you sure you want to log out ?</string>
     <string name="maps_won">Courses won : %1$s/12</string>
     <string name="cancel_confirm">By cancelling this war, you will lose all progress and stats provided. Are you sure you want to delete it ?</string>

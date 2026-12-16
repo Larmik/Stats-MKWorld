@@ -27,7 +27,7 @@ class UpdateDataWorker @AssistedInject constructor(
 
     override suspend fun task() {
         dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let {
-           fetchUseCase.fetchData(it.toString())
+            fetchUseCase.fetchData(it.toString(), null)
             // Nouvelle saison d'un tournoi officiel prise en compte sans release (#152).
             tournamentRepository.fetchTournaments()
             if (dataStoreRepository.notifEnabled.firstOrNull() == true)
