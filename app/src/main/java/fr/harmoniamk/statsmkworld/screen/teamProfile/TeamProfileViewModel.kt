@@ -77,8 +77,10 @@ class TeamProfileViewModel @AssistedInject constructor(
 
     private val _state = MutableSharedFlow<State>()
     private val _onDismiss = MutableSharedFlow<Unit>()
+    private val _sharedToast = MutableSharedFlow<String>()
 
     val onDismiss = _onDismiss.asSharedFlow()
+    val sharedToast = _sharedToast.asSharedFlow()
 
     private suspend fun searchPlayers(page: Int, term: String): Pair<Int?, MKCPlayerList?> {
         val players = mkCentralDataSource.searchPlayers(page, term).successResponse
@@ -198,8 +200,11 @@ class TeamProfileViewModel @AssistedInject constructor(
     // Clôt la saison en cours et en démarre une nouvelle (RTDB + Room). Leader strict.
     fun onConfirmNewSeason() {
         viewModelScope.launch {
-            dataStoreRepository.mkcTeam.firstOrNull()?.id?.let {
+            val success = dataStoreRepository.mkcTeam.firstOrNull()?.id?.let {
                 seasonRepository.startNewSeason(it.toString())
+            } ?: false
+            if (!success) {
+                _sharedToast.emit("Échec de lecture des saisons, impossible de démarrer une nouvelle saison")
             }
             _state.emit(state.value.copy(newSeasonDialog = false))
         }

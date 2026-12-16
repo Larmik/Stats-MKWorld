@@ -289,17 +289,6 @@ class DebugViewModel @Inject constructor(
         }
     }
 
-    fun onSeedSeasons() {
-        viewModelScope.launch {
-            _sharedLoading.emit("Inscription des saisons...")
-            dataStoreRepository.mkcTeam.firstOrNull()?.id?.let {
-                seasonRepository.seedInitialSeasons(it.toString())
-            }
-            _sharedLoading.emit(null)
-            _sharedToast.emit("Saisons inscrites")
-        }
-    }
-
     fun onUpdateBotData() {
         dataStoreRepository.mkcTeam
             .onEach {
