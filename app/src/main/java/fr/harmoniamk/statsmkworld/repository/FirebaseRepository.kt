@@ -3,6 +3,7 @@ package fr.harmoniamk.statsmkworld.repository
 import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlin.runCatching
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -171,8 +173,11 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         val warRef = database.child("currentWars").child(teamId)
         val postListener = object : ValueEventListener {
             override fun onDataChange(dataSnapshot: DataSnapshot) {
-                val war = (dataSnapshot.value as? Map<*, *>)?.toWar()
-                if (isActive) trySend(war)
+                val war = kotlin.runCatching { (dataSnapshot.value as? Map<*, *>)?.toWar() }.getOrNull()
+                if (war != null && isActive) trySend(war)
+                if (war == null) {
+                    FirebaseCrashlytics.getInstance().log("War malformée ignorée dans listenToCurrentWar (teamId=$teamId)")
+                }
             }
 
             override fun onCancelled(databaseError: DatabaseError) {
@@ -268,32 +273,48 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         database.child("tags").setValue(tags)
     }
 
-    private fun Map<*, *>.toUser() = User(
-        id = this["id"].toString(),
-        currentWar = this["currentWar"].toString(),
-        role = this["role"].toString().toIntOrNull() ?: 0,
-        name = this["name"].toString(),
-        discordId = this["discordId"].toString()
-    )
+    private fun Map<*, *>.toUser(): User? = runCatching {
+        val id = this["id"]?.toString() ?: return@runCatching null
+        val currentWar = this["currentWar"]?.toString() ?: return@runCatching null
+        val name = this["name"]?.toString() ?: return@runCatching null
+        val discordId = this["discordId"]?.toString() ?: return@runCatching null
+        val role = this["role"]?.toString()?.toIntOrNull() ?: 0
+        User(
+            id = id,
+            currentWar = currentWar,
+            role = role,
+            name = name,
+            discordId = discordId
+        )
+    }.getOrNull()
 
-    private fun Map<*, *>.toSeason() = Season(
-        number = this["number"].toString().toInt(),
-        start = this["start"].toString().toLong(),
+    private fun Map<*, *>.toSeason(): Season? = runCatching {
+        val number = this["number"]?.toString()?.toIntOrNull() ?: return@runCatching null
+        val start = this["start"]?.toString()?.toLongOrNull() ?: return@runCatching null
         // end nullable : null (ou absent) = saison en cours.
-        end = this["end"]?.toString()?.toLongOrNull()
-    )
+        val end = this["end"]?.toString()?.toLongOrNull()
+        Season(
+            number = number,
+            start = start,
+            end = end
+        )
+    }.getOrNull()
 
-    private fun Map<*, *>.toWar() = War(
-        id = this["id"].toString().toLong(),
-        teamHost = this["teamHost"].toString(),
-        teamOpponent = this["teamOpponent"] as List<String>,
-        tracks = this["tracks"].toMapList().parseTracks().orEmpty(),
-        penalties = this["penalties"].toMapList().parsePenalties().orEmpty(),
-        scores = this["scores"].toMapList().parseScores().orEmpty(),
-        // War legacy sans playerHostId → 0L (parsing null-safe, pas de crash).
-        playerHostId = this["playerHostId"]?.toString()?.toLongOrNull() ?: 0L,
-        // Absent (war amicale ou legacy) → null.
-        tournamentId = this["tournamentId"]?.toString()
-    )
-
+    private fun Map<*, *>.toWar(): War? = runCatching {
+        val id = this["id"]?.toString()?.toLongOrNull() ?: return@runCatching null
+        val teamHost = this["teamHost"]?.toString() ?: return@runCatching null
+        val teamOpponent = this["teamOpponent"] as? List<String> ?: return@runCatching null
+        War(
+            id = id,
+            teamHost = teamHost,
+            teamOpponent = teamOpponent,
+            tracks = this["tracks"].toMapList().parseTracks().orEmpty(),
+            penalties = this["penalties"].toMapList().parsePenalties().orEmpty(),
+            scores = this["scores"].toMapList().parseScores().orEmpty(),
+            // War legacy sans playerHostId → 0L (parsing null-safe, pas de crash).
+            playerHostId = this["playerHostId"]?.toString()?.toLongOrNull() ?: 0L,
+            // Absent (war amicale ou legacy) → null.
+            tournamentId = this["tournamentId"]?.toString()
+        )
+    }.getOrNull()
 }

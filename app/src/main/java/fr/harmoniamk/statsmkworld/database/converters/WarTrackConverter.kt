@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.database.converters
 
 import androidx.room.TypeConverter
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.squareup.moshi.FromJson
 import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.JsonReader
@@ -27,14 +28,16 @@ class WarTrackConverter {
     fun fromWarTrackList(value: List<WarTrack>?): String = adapter.toJson(value)
 
     @TypeConverter
-    fun toWarTrackList(value: String?) =
+    fun toWarTrackList(value: String?): List<WarTrack>? =
         try {
             value?.let { adapter.fromJson(it) }
         } catch (e: Exception) {
-            arrayListOf()
+            FirebaseCrashlytics.getInstance().log("Erreur parsing WarTrackList Room: ${e.message}")
+            emptyList()
         }
 
-    // Factory qui convertit automatiquement tous les nombres en Int
+    // Factory qui convertit automatiquement tous les nombres en Int, tolère les STRING
+    // et ignore les tokens inconnus.
     class NumberToIntAdapterFactory : JsonAdapter.Factory {
         override fun create(
             type: Type,
@@ -50,7 +53,14 @@ class WarTrackConverter {
                 override fun fromJson(reader: JsonReader): Int {
                     return when (reader.peek()) {
                         JsonReader.Token.NUMBER -> reader.nextInt()
-                        else -> 0
+                        JsonReader.Token.STRING -> {
+                            val stringValue = reader.nextString()
+                            stringValue.toIntOrNull() ?: 0
+                        }
+                        else -> {
+                            reader.skipValue()
+                            0
+                        }
                     }
                 }
 
