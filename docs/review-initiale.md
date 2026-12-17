@@ -15,7 +15,7 @@ par un dossier d'écran).
 | A03 | Socle (activité, API, Room, data sources, extensions) | 2 | 10 | 12 |
 | A04 | Modèles | 0 | 8 | 13 |
 | A05 | Repositories + AddTrack | 2 | 12 | 16 |
-| A06 | Écrans de war, Debug, Home | 1 | 17 | 22 |
+| A06 | Écrans de war, Debug, Home | 0 | 17 | 22 |
 | A07 | Profil, Annuaire, Onboarding | 1 | 16 | 13 |
 | A08 | Stats, Classements, fiches | 0 | 10 | 22 |
 | A09 | Navigation, Accueil, historique, fiches, serializers | 0 | 10 | 18 |
@@ -39,8 +39,7 @@ reviennent dans plusieurs zones (identifiants `"null"`, VM → data source, rech
 | A03 | `MainApplication` implémente `ActivityLifecycleCallbacks` sans jamais s'enregistrer (`registerActivityLifecycleCallbacks` absent du projet) : `currentActivity` est toujours `null`, donc `NotificationRepository.permissionCheck` renvoie toujours `Denied` et la demande de permission notifications Android 13+ n'est jamais lancée par ce chemin. Connu (audit B28). | architecture | `application/MainApplication.kt:14,29-45,58` |
 | A05 | `fetchSeasons` seed puis **réécrit** `seasons/{teamId}` en RTDB dès que `getSeasons` renvoie vide ; or un échec réseau/permission renvoie aussi `[]` (`awaitSnapshot` → null) : les saisons ≥ S4 ou la saison en cours sont écrasées par l'historique S1–S3 codé en dur. Même racine pour `startNewSeason` (lecture vide → tableau réduit à une saison n°1). Distinguer « nœud absent » de « lecture en échec » avant toute écriture. Audit B41. | data-repositories (écriture destructive) | `repository/SeasonRepository.kt:48`, `:75-81`, `FirebaseRepository.kt:135-139` |
 | A05 | Shocks négatifs possibles : `onRemoveShock` décrémente sans plancher (bouton « − » toujours actif) ; `Shock(count = -1)` ou `0` est écrit en RTDB à la validation et fausse les stats d'éclairs. Audit B42. | stats-calculs (justesse) | `screen/addTrack/AddTrackViewModel.kt:305-309`, `:314` |
-| A06 | Éditer une course jouée avant un remplacement perd la position du joueur sorti : la line-up éditable ne retient que les joueurs dont `currentWar` vaut la war, puis `positions = selectedPositions` réécrit la course sans lui (score hôte recalculé faux, donnée perdue). La line-up doit venir des `positions` de la course. Audit B43. | stats-calculs (justesse) | screen/editTrack/EditTrackViewModel.kt:78-87, 162 |
-| A07 | Le login écrase `users/{teamId}/{id}` par `setValue` : rôle Admin remis à 0 (et `currentWar` vidé) à chaque reconnexion. | data-firebase-users | signup/SignupViewModel.kt:128 |
+| A06 | Le login écrase `users/{teamId}/{id}` par `setValue` : rôle Admin remis à 0 (et `currentWar` vidé) à chaque reconnexion. | data-firebase-users | signup/SignupViewModel.kt:128 |
 | A11 | `fetchWars` vide toute la table (`clearWars`) puis écrit une roster, appelé en boucle par roster : une équipe à ≥ 2 rosters ne garde en local que les wars de la dernière (audit B27, connu, non corrigé) | data-repositories (écriture destructive) | usecase/FetchUseCase.kt:72, 164-167 |
 | A13 | Client secret Discord embarqué dans l'APK via `buildConfigField` (lisible par décompilation) ; doit vivre côté backend (audit A4 toujours ouvert) | build-release-securite (Secrets) | app/build.gradle.kts:33 |
 
