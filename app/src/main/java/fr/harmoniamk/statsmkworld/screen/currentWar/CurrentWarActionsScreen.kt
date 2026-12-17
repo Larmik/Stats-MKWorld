@@ -141,7 +141,6 @@ private fun ColumnScope.PenaltiesPanel(
         primaryEnabled = state.penalties?.any { it.isSelected } == true,
         onPrimary = {
             viewModel.onPenaltyValidated()
-            onBack()
         },
         onCancel = {
             viewModel.clearPenalties()

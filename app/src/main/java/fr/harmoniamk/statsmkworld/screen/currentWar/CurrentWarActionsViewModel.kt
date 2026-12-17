@@ -120,6 +120,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                     dataStoreRepository.setCurrentWar(war)
                     clearPenalties()
                     _state.value = state.value.copy(war = war)
+                _onBack.emit(Unit)
                 }
             }
         }
