@@ -62,6 +62,7 @@ class EditTrackViewModel @AssistedInject constructor(
     }
 
     private val _state = MutableStateFlow(State())
+    // Vrai dès qu'une édition a eu lieu : « Confirmer » n'a de sens qu'après une modification.
     private var edited = false
 
     private val _backToCurrent = MutableSharedFlow<Unit>()
@@ -70,6 +71,9 @@ class EditTrackViewModel @AssistedInject constructor(
     val state = dataStoreRepository.war
         .filterNotNull()
         .map { war ->
+            // Line-up construite depuis les positions de la course (track.positions) :
+            // pour chaque WarPosition, résoudre le joueur par playerId dans TOUS les joueurs Room
+            // (sans filtre currentWar) → conserve le joueur sorti et son historique.
             val allPlayers = databaseRepository.getPlayers().firstOrNull().orEmpty().sortedBy { it.name }
 
             val positions = details?.track?.positions.orEmpty().map { warPosition ->
@@ -100,6 +104,8 @@ class EditTrackViewModel @AssistedInject constructor(
         _state.value = state.value.copy(mapSelected = map, buttonEnabled = state.value.positionsAllDistinct)
     }
 
+    /** Édite la position d'un joueur par pas de [delta], bornée à 1..[State.maxPosition].
+     * Match sur position.playerId (pas player?.id) → permet d'éditer le joueur sorti. */
     fun onPositionChange(playerId: String, delta: Int) {
         val updated = state.value.selectedPositions.map { playerPosition ->
             when (playerPosition.position.playerId == playerId) {
@@ -158,6 +164,8 @@ class EditTrackViewModel @AssistedInject constructor(
         }
     }
 
+    /** Fusionne positions éditées + positions d'origine non affichées (joueur absent de Room).
+     * Ne réduit jamais la course : le joueur sorti garde sa position. */
     private fun mergePositions(
         original: List<WarPosition>,
         edited: List<WarPosition>
@@ -167,6 +175,9 @@ class EditTrackViewModel @AssistedInject constructor(
         return (edited + preservedFromOriginal).sortedBy { it.position }
     }
 
+    /** Réécrit la war et recalcule le score hôte = somme des points (positionToPoints)
+     * de toutes les positions de toutes les courses. En 12p seul le score hôte est stocké
+     * (adverse dérivé) ; en 24p les scores adverses saisis sont préservés. */
     private fun updateWar(war: War, tracks: List<WarTrack>) {
         val is24p = war.teamOpponent.size > 1
         val hostScore = WarScore(
