@@ -16,7 +16,7 @@ Référence lue à la demande, appliquée par l'agent `doc-updater` (étape doc 
 - Une affirmation de doc (« X est corrigé dans A, B, C ») se vérifie dans le code avant d'être
   écrite.
 
-## `docs/AUDIT.md`
+## `docs/AUDIT.md` et `docs/review-initiale.md`
 
 - Une entrée traitée est **supprimée** (pas de `[x] ✅`, l'historique est dans git). Une entrée
   partiellement traitée passe en `[~]` et ne décrit plus que le reste.
