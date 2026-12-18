@@ -24,5 +24,5 @@ paths:
 ## Déconnexion
 
 - La déconnexion efface tout l'état local : tables Room, protos (joueur, équipe, war en cours) et
-  toutes les préférences, token Discord compris (révoqué puis effacé). Écart connu : audit B48.
+  toutes les préférences, token Discord compris (révoqué puis effacé).
 - Une nouvelle clé de préférence ou un nouveau proto rejoint ce nettoyage.

@@ -45,7 +45,7 @@ A ticket that needs others first starts its body (before `## 🎯 Contexte`) wit
   future due date (`gh api repos/{owner}/{repo}/milestones?state=open&sort=due_on`).
 - Every issue goes to the board `github.board` of `.claude/project.json`
   (`gh issue create --project "Stats MKWorld"`); it lands in « No Status ».
-- An issue coming from `docs/AUDIT.md` cites its id (e.g. « audit B27 ») in its notes.
+- An issue coming from `docs/AUDIT.md` cites its id (e.g. « audit B28 ») in its notes.
 
 ## Themes (extensible — add a row rather than inventing a label)
 
