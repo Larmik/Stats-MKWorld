@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "currentWars": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "wars": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "users": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "newAllies": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "seasons": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "tags": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "debug": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
