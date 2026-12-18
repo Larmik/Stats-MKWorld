@@ -13,7 +13,6 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayerList
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.repository.AllyRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
@@ -24,7 +23,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
@@ -84,29 +88,27 @@ class TeamProfileViewModel @AssistedInject constructor(
     val onDismiss = _onDismiss.asSharedFlow()
     val sharedToast = _sharedToast.asSharedFlow()
 
-    private suspend fun searchPlayers(page: Int, term: String): Pair<Int?, MKCPlayerList?> {
-        val players = mkCentralDataSource.searchPlayers(page, term).successResponse
-        return Pair(players?.pageCount, players?.playerList)
-    }
+    private val _playerTerm = MutableStateFlow("")
 
     fun onSearchPlayers(term: String) {
+        _playerTerm.value = term
+    }
+
+    // Une seule recherche active : debounce, annulation du terme précédent, < 3 caractères = vide.
+    @OptIn(FlowPreview::class)
+    private fun observePlayerSearch() {
         viewModelScope.launch {
-            if (term.length >= 3) {
-                var page = 1
-                val playerList = mutableListOf<MKCPlayer>()
-                _state.emit(state.value.copy(playerList = listOf()))
-                var player: Pair<Int?, List<MKCPlayer>?>? = searchPlayers(page, term)
-
-                playerList.addAll(player?.second.orEmpty())
-                while (page < (player?.first ?: 0)) {
-                    page++
-                    player = searchPlayers(page, term)
-                    playerList.addAll(player?.second?.filterNot { state.value.allyList.map { it.id }.contains(it.id.toString()) }.orEmpty())
+            _playerTerm
+                .debounce(300)
+                .distinctUntilChanged()
+                .mapLatest { term ->
+                    if (term.length >= 3) {
+                        val allyIds = state.value.allyList.map { it.id }
+                        mkCentralDataSource.searchAllPlayers(term).filterNot { allyIds.contains(it.id.toString()) }
+                    } else listOf()
                 }
-                _state.emit(state.value.copy(playerList = playerList))
-            } else _state.emit(state.value.copy(playerList = listOf()))
+                .collect { _state.emit(state.value.copy(playerList = it)) }
         }
-
     }
 
     val state =  flowOf(Unit)
@@ -135,6 +137,10 @@ class TeamProfileViewModel @AssistedInject constructor(
         }
         .mergeWith(_state)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
+
+    init {
+        observePlayerSearch()
+    }
 
     /**
      * Membres des rosters mkworld : rôle réel (nœud Firebase `users` pour mon équipe, sinon

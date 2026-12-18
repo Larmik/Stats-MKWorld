@@ -152,6 +152,7 @@ class AddTrackViewModel @AssistedInject constructor(
             // 24p → Intermission ; 12p → Positions (l'Intermission n'existe pas en 12p).
             step = if (state.value.is24p) state.value.stepIntermission else state.value.stepPositions,
             mapSelected = map,
+            mapList = Maps.entries,
             intermissionList = Maps.intermissionsTo(map),
             intermissionSelected = null,
             selectedPositions = listOf(),

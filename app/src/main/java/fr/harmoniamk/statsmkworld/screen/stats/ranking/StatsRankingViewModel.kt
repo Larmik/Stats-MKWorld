@@ -157,16 +157,22 @@ class StatsRankingViewModel @Inject constructor(
     private val _kindFilter = MutableStateFlow(WarKindFilter())
 
     private val _state = MutableStateFlow(State())
-    private var currentUser: MKCPlayer? = null
-    // Listes brutes mémorisées pour re-filtrer à chaque interaction (membres / alliés).
-    private var allMembers: List<RankingItem.PlayerRanking> = listOf()
-    private var allAllies: List<RankingItem.PlayerRanking> = listOf()
-    private var allOpponents: List<RankingItem.OpponentRanking> = listOf()
-    private var allTracks: List<RankingItem.TrackRanking> = listOf()
-    // Saisons + sélection (#70) mémorisées pour ré-injection à chaque recompute() : sinon une
-    // interaction émet un `_state` aux `seasons` vides → le dropdown disparaîtrait.
-    private var loadedSeasons: List<SeasonEntity> = listOf()
-    private var loadedSelectedSeasonNumber: Int? = null
+
+    /**
+     * Instantané immuable d'un calcul complet, publié en une seule affectation (une annulation ne
+     * publie rien). Listes brutes re-filtrées à chaque interaction ; saisons + sélection (#70)
+     * ré-injectées à chaque recompute() : sinon le dropdown disparaîtrait.
+     */
+    private data class Rankings(
+        val members: List<RankingItem.PlayerRanking> = listOf(),
+        val allies: List<RankingItem.PlayerRanking> = listOf(),
+        val opponents: List<RankingItem.OpponentRanking> = listOf(),
+        val tracks: List<RankingItem.TrackRanking> = listOf(),
+        val seasons: List<SeasonEntity> = listOf(),
+        val selectedSeasonNumber: Int? = null
+    )
+
+    private val _rankings = MutableStateFlow(Rankings())
 
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
     private data class Sources(
@@ -179,14 +185,13 @@ class StatsRankingViewModel @Inject constructor(
     val state = combine(databaseRepository.getWars(), _seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
         .mapLatest { (warEntities, seasonFilter, seasons, kindFilter) ->
             // Saisons observées en Flow (#73) : le dropdown apparaît dès l'hydratation eager.
-            currentUser = dataStoreRepository.mkcPlayer.firstOrNull()
+            val currentUser = dataStoreRepository.mkcPlayer.firstOrNull()
             val is24p = dataStoreRepository.is24PEnabled.firstOrNull() == true
             val activeSeason = seasonFilter.resolve(seasons)
-            loadedSeasons = seasons
-            loadedSelectedSeasonNumber = activeSeason?.number
             // Rankings recalculés à la volée sur les wars filtrées par saison et Amicaux/Officiels
             // (#103). Filtres : host/roster + mode 12p/24p.
-            computeRankings(warEntities.filterBySeason(activeSeason).filterByKind(kindFilter), is24p)
+            _rankings.value = computeRankings(warEntities.filterBySeason(activeSeason).filterByKind(kindFilter), is24p, currentUser)
+                .copy(seasons = seasons, selectedSeasonNumber = activeSeason?.number)
             _state.value.copy(
                 loading = false,
                 currentUserId = currentUser?.id.toString(),
@@ -200,8 +205,7 @@ class StatsRankingViewModel @Inject constructor(
      * Recalcule les listes brutes (membres/alliés/adversaires/circuits) sur les [wars] filtrées
      * par saison : filtre host/roster + mode 12p/24p.
      */
-    private suspend fun computeRankings(warEntities: List<WarEntity>, is24p: Boolean) = withContext(Dispatchers.Default) {
-        val currentPlayer = currentUser
+    private suspend fun computeRankings(warEntities: List<WarEntity>, is24p: Boolean, currentPlayer: MKCPlayer?): Rankings = withContext(Dispatchers.Default) {
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
         val rosterId = currentPlayer?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
         val currentTeam = dataStoreRepository.mkcTeam.firstOrNull()
@@ -212,7 +216,7 @@ class StatsRankingViewModel @Inject constructor(
         val warDetailsList = warList.map { WarDetails(War(it)) }
 
         // Circuits (équipe).
-        allTracks = warList.withTrackStats().map { RankingItem.TrackRanking(it) }
+        val tracks = warList.withTrackStats().map { RankingItem.TrackRanking(it) }
 
         // Joueurs : groupés membre (rattaché à un roster mkworld) / allié (Pair(1,"Allies")).
         val userList = databaseRepository.getPlayers().firstOrNull().orEmpty().sortedBy { it.name }
@@ -232,19 +236,23 @@ class StatsRankingViewModel @Inject constructor(
             .groupBy { ranking ->
                 if (ranking.player.isAlly) 1 else 0 // 1 = allié, 0 = membre
             }
-        allMembers = playersByGroup[0].orEmpty()
-        allAllies = playersByGroup[1].orEmpty()
 
         // Adversaires (perspective équipe : pas de switch indiv/équipe).
         val teams = databaseRepository.getTeams().firstOrNull().orEmpty()
             .filterNot { it.id == currentTeam?.id.toString() }
             .sortedBy { it.name }
-        allOpponents = teams
+        val opponents = teams
             .withFullTeamStats(wars = warDetailsList, is24p = is24p)
             .firstOrNull()
             .orEmpty()
             .sortedByDescending { it.second.warStats.warsPlayed }
             .map { RankingItem.OpponentRanking(it.first, it.second) }
+        Rankings(
+            members = playersByGroup[0].orEmpty(),
+            allies = playersByGroup[1].orEmpty(),
+            opponents = opponents,
+            tracks = tracks
+        )
     }
 
     /** Sélection de saison (`number` null = tout l'historique). Pose `loading` via `recompute()`
@@ -293,23 +301,24 @@ class StatsRankingViewModel @Inject constructor(
      */
     private fun State.recompute(resetOccurrences: Boolean = false): State {
         val query = search.trim().lowercase()
+        val rankings = _rankings.value
         // Compteur max de l'onglet (borne haute du curseur), sur les données non filtrées.
         val newMax = when (tab) {
-            RankingTab.PLAYERS -> (allMembers + allAllies)
-            RankingTab.OPPONENTS -> allOpponents
-            RankingTab.TRACKS -> allTracks
+            RankingTab.PLAYERS -> (rankings.members + rankings.allies)
+            RankingTab.OPPONENTS -> rankings.opponents
+            RankingTab.TRACKS -> rankings.tracks
         }.maxOfOrNull { it.sampleSize }?.coerceAtLeast(1) ?: 1
         val newMin = if (resetOccurrences) 1 else minOccurrences.coerceIn(1, newMax)
 
         // Saisons + sélection ré-injectées à chaque recompute → dropdown toujours renseigné.
-        val base = copy(seasons = loadedSeasons, selectedSeasonNumber = loadedSelectedSeasonNumber)
+        val base = copy(seasons = rankings.seasons, selectedSeasonNumber = rankings.selectedSeasonNumber)
         return when (tab) {
             RankingTab.PLAYERS -> {
                 val sections = listOf(
                     PlayerSection(R.string.rankings_section_members,
-                        allMembers.finalize(sort, query, newMin, { it.player.name }, { it.stats.averagePoints }, { it.participationRate })),
+                        rankings.members.finalize(sort, query, newMin, { it.player.name }, { it.stats.averagePoints }, { it.participationRate })),
                     PlayerSection(R.string.rankings_section_allies,
-                        allAllies.finalize(sort, query, newMin, { it.player.name }, { it.stats.averagePoints }, { it.participationRate }))
+                        rankings.allies.finalize(sort, query, newMin, { it.player.name }, { it.stats.averagePoints }, { it.participationRate }))
                 ).filter { it.players.isNotEmpty() }
                 base.copy(playerSections = sections, opponents = listOf(), tracks = listOf(),
                     minOccurrences = newMin, maxOccurrences = newMax)
@@ -317,7 +326,7 @@ class StatsRankingViewModel @Inject constructor(
 
             RankingTab.OPPONENTS -> base.copy(
                 playerSections = listOf(),
-                opponents = allOpponents.finalize(sort, query, newMin, { it.team.name }, { it.stats.averagePoints }),
+                opponents = rankings.opponents.finalize(sort, query, newMin, { it.team.name }, { it.stats.averagePoints }),
                 tracks = listOf(),
                 minOccurrences = newMin, maxOccurrences = newMax
             )
@@ -325,7 +334,7 @@ class StatsRankingViewModel @Inject constructor(
             RankingTab.TRACKS -> base.copy(
                 playerSections = listOf(),
                 opponents = listOf(),
-                tracks = allTracks.finalize(sort, query, newMin, { it.trackName() }, { it.stats.teamScore ?: 0 }),
+                tracks = rankings.tracks.finalize(sort, query, newMin, { it.trackName() }, { it.stats.teamScore ?: 0 }),
                 minOccurrences = newMin, maxOccurrences = newMax
             )
         }

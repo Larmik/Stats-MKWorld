@@ -40,6 +40,7 @@ import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.cells.MKTrackCell
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerShockCell
@@ -126,36 +127,37 @@ private fun ColumnScope.CircuitTab(
     onSearch: (String) -> Unit,
     onMapSelected: (Maps) -> Unit
 ) {
+    MKTextField(
+        value = search,
+        onValueChange = onSearch,
+        placeHolderRes = R.string.rechercher_un_circuit,
+        backgroundColor = Colors.blackAlphaed
+    )
+    Spacer(Modifier.height(9.dp))
     when (state.mapList.isEmpty()) {
-        true -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
-        else -> {
-            MKTextField(
-                value = search,
-                onValueChange = onSearch,
-                placeHolderRes = R.string.rechercher_un_circuit,
-                backgroundColor = Colors.blackAlphaed
-            )
-            Spacer(Modifier.height(9.dp))
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(11.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Colors.blackAlphaed, RoundedCornerShape(6.dp))
-            ) {
-                items(state.mapList, key = { it.name }) { map ->
-                    MKTrackCell(
-                        maps = listOf(map),
-                        selected = state.mapSelected?.contains(map) == true,
-                        onClick = { onMapSelected(map) }
-                    )
-                }
+        true -> MKText(
+            text = stringResource(R.string.edittrack_no_circuit),
+            textColor = Colors.white66,
+            fontSize = 14,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+        )
+        else -> LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(11.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(RoundedCornerShape(6.dp))
+                .background(Colors.blackAlphaed, RoundedCornerShape(6.dp))
+        ) {
+            items(state.mapList, key = { it.name }) { map ->
+                MKTrackCell(
+                    maps = listOf(map),
+                    selected = state.mapSelected?.contains(map) == true,
+                    onClick = { onMapSelected(map) }
+                )
             }
         }
     }

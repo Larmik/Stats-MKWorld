@@ -141,11 +141,10 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
 
     // Circuits sans repasser par `WarEntity` (la conversion formatait la date de chaque war à
     // chaque appel). Vue joueur 12p : toutes les wars, `trackStatsOf` filtre chaque course ; 24p
-    // inchangé (wars jouées en entier). Mode de la dernière war conservé comme `withTrackStats`.
+    // inchangé (wars jouées en entier). Chaque manche porte le mode de sa propre war.
     val circuitWars = if (is24p) warList else teamWars
     val maps = trackStatsOf(
-        tracks = circuitWars.flatMap { it.war.tracks },
-        is24p = circuitWars.lastOrNull()?.war?.teamOpponent?.let { it.size > 1 } == true,
+        tracks = circuitWars.flatMap { war -> war.war.tracks.map { it to (war.war.teamOpponent.size > 1) } },
         userId = userId
     )
 
@@ -233,10 +232,8 @@ fun List<TeamEntity>.withFullTeamStats(
 fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = null): List<TrackStats> {
     val wars = this
         .filter { (teamId != null && it.hasTeam(teamId) || teamId == null) }
-    // B31 (#120) : le mode de la DERNIÈRE war s'applique à toutes les manches — conservé tel quel.
     return trackStatsOf(
-        tracks = wars.flatMap { it.warTracks.orEmpty() },
-        is24p = wars.lastOrNull()?.let { it.teamOpponent.size > 1 } == true,
+        tracks = wars.flatMap { war -> war.warTracks.orEmpty().map { it to (war.teamOpponent.size > 1) } },
         userId = userId
     )
 }
@@ -247,30 +244,31 @@ fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = nul
  * pour `totalPlayed`, le winrate et les moyennes ; `averagePosition` = vraie moyenne de ses
  * positions. 24p inchangé (toutes les manches, `teamScore` sommé pour un circuit avec
  * intermission) : reporté au ticket 24p (#31, audit B35).
+ * Chaque manche est fournie avec le mode (24p ou non) de sa war.
  */
-private fun trackStatsOf(tracks: List<WarTrack>, is24p: Boolean, userId: String?): List<TrackStats> =
+private fun trackStatsOf(tracks: List<Pair<WarTrack, Boolean>>, userId: String?): List<TrackStats> =
     tracks
-        .filter { userId == null || is24p || it.hasPlayer(userId) }
-        .groupBy { it.index }.toList()
+        .filter { (track, is24p) -> userId == null || is24p || track.hasPlayer(userId) }
+        .groupBy { it.first.index }.toList()
         // Circuit classique (1 index) ou avec intermission (2 index : [intermission, circuit]).
         .filter { (indexes, _) -> indexes.size in 1..2 }
         .sortedByDescending { it.second.size }
         .map { (indexes, tracksOfMap) ->
             val played = tracksOfMap.size
-            val playerPositions = tracksOfMap.mapNotNull { track ->
-                track.positions.singleOrNull { it.playerId == userId }?.position
+            val playerPositions = tracksOfMap.mapNotNull { (track, is24p) ->
+                track.positions.singleOrNull { it.playerId == userId }?.position?.let { it to is24p }
             }
             val mapIndexes = indexes.mapNotNull { it.toIntOrNull() }
             TrackStats(
                 map = mapIndexes.mapNotNull { Maps.entries.getOrNull(it) },
                 trackIndex = mapIndexes,
                 totalPlayed = played,
-                winRate = tracksOfMap.count { it.diffScore(is24p) > 0 }.percentOf(played),
-                teamScore = tracksOfMap.sumOf { track -> track.positions.sumOf { it.position.positionToPoints(is24p) } }
+                winRate = tracksOfMap.count { (track, is24p) -> track.diffScore(is24p) > 0 }.percentOf(played),
+                teamScore = tracksOfMap.sumOf { (track, is24p) -> track.positions.sumOf { it.position.positionToPoints(is24p) } }
                     .let { total -> if (indexes.size == 2) total else total / played },
-                shockCount = tracksOfMap.sumOf { track -> track.shocks?.sumOf { it.count } ?: 0 },
-                playerScore = playerPositions.sumOf { it.positionToPoints(is24p) } / played,
-                averagePosition = playerPositions.takeIf { it.isNotEmpty() }?.average()
+                shockCount = tracksOfMap.sumOf { (track, _) -> track.shocks?.sumOf { it.count } ?: 0 },
+                playerScore = playerPositions.sumOf { (position, is24p) -> position.positionToPoints(is24p) } / played,
+                averagePosition = playerPositions.takeIf { it.isNotEmpty() }?.map { it.first }?.average()
             )
         }
 

@@ -133,7 +133,7 @@ fun MapDetailScreen(
                         PodiumSectionCard(
                             title = stringResource(R.string.map_detail_pilots),
                             top = state.pilots.take(3).map { it.toPodiumEntry() },
-                            flop = state.pilots.takeLast(3).reversed().map { it.toPodiumEntry() },
+                            flop = state.pilots.flopExcludingTop().map { it.toPodiumEntry() },
                             onSeeAll = onPilotsRanking
                         )
                     }
@@ -142,7 +142,7 @@ fun MapDetailScreen(
                         PodiumSectionCard(
                             title = stringResource(R.string.map_detail_baggers),
                             top = state.baggers.take(3).map { it.toPodiumEntry() },
-                            flop = state.baggers.takeLast(3).reversed().map { it.toPodiumEntry() },
+                            flop = state.baggers.flopExcludingTop().map { it.toPodiumEntry() },
                             onSeeAll = onBaggersRanking
                         )
                     }
