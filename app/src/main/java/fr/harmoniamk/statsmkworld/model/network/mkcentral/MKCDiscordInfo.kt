@@ -16,16 +16,18 @@ data class MKCDiscordInfo (
         discordID = proto.discordId,
         username = proto.username,
         discriminator = proto.discriminator,
-        globalName = proto.globalName,
-        avatar = proto.avatar
+        globalName = proto.globalName.takeIf { it.isNotEmpty() },
+        avatar = proto.avatar.takeIf { it.isNotEmpty() }
     )
 
     val proto: MKCDiscordInfoProto
-        get() = MKCDiscordInfoProto.newBuilder()
-            .setDiscordId(discordID)
-            .setUsername(username)
-            .setDiscriminator(discriminator)
-            .setGlobalName(globalName)
-            .setAvatar(avatar)
-            .build()
+        get() {
+            val builder = MKCDiscordInfoProto.newBuilder()
+                .setDiscordId(discordID)
+                .setUsername(username)
+                .setDiscriminator(discriminator)
+            globalName?.let(builder::setGlobalName)
+            avatar?.let(builder::setAvatar)
+            return builder.build()
+        }
 }
