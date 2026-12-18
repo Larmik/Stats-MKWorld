@@ -275,9 +275,9 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     private fun Map<*, *>.toUser(): User? = runCatching {
         val id = this["id"]?.toString() ?: return@runCatching null
-        val currentWar = this["currentWar"]?.toString() ?: return@runCatching null
-        val name = this["name"]?.toString() ?: return@runCatching null
-        val discordId = this["discordId"]?.toString() ?: return@runCatching null
+        val currentWar = this["currentWar"]?.toString() // RTDB omet les null
+        val name = this["name"]?.toString().orEmpty()
+        val discordId = this["discordId"]?.toString().orEmpty()
         val role = this["role"]?.toString()?.toIntOrNull() ?: 0
         User(
             id = id,
