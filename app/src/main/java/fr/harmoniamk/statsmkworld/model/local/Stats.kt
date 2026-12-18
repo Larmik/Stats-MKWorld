@@ -2,8 +2,6 @@ package fr.harmoniamk.statsmkworld.model.local
 
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.percentOf
-import fr.harmoniamk.statsmkworld.extension.pointsToPosition
-import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import fr.harmoniamk.statsmkworld.extension.sizeOrOne
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.sum
@@ -25,14 +23,12 @@ data class Stats(
     val averagePoints: Int =
         warScores.sumOf { it.score } / warScores.sizeOrOne()
     val averagePointsLabel: String = averagePoints.warScoreToDiff(warStats.is24p)
-    val averagePlayerPosition: List<Int> =
-        (averageForMaps.map { it.playerScore }.sum() / averageForMaps.sizeOrOne())
-            .pointsToPosition(warStats.is24p)
-
-    val averagePlayerPosLabel = when (val single = averagePlayerPosition.singleOrNull()) {
-        null -> "${averagePlayerPosition.firstOrNull()} - ${averagePlayerPosition.lastOrNull()}"
-        else -> single.toString()
-    }
+    // Vraie moyenne des positions du joueur sur ses manches ; null hors vue joueur ou sans manche.
+    val averagePlayerPosition: Double? = warScores
+        .flatMap { it.war.warTracks }
+        .mapNotNull { track -> track.track.positions.firstOrNull { it.playerId == userId }?.position }
+        .takeIf { userId != null && it.isNotEmpty() }
+        ?.average()
 
     val mapsWon = averageForMaps.takeIf { it.isNotEmpty() }?.let {
         it.count { (it.teamScore ?: 0) > 41 }.percentOf(it.size).toPercentString()
@@ -156,7 +152,7 @@ data class Stats(
             else -> tracks
                 .mapNotNull { it.track.positions.firstOrNull { pos -> pos.playerId == userId }?.position }
                 .takeIf { it.isNotEmpty() }
-                ?.let { it.sum() / it.size }
+                ?.average()
         }
         // Score moyen par manche (équipe).
         val avgMapScore = tracks
@@ -228,7 +224,7 @@ data class Stats(
             // Deltas vs all-time : null pour l'all-time (base == null) et si un terme manque.
             winrateDelta = percentDelta(winrate, base?.winrate),
             scoreDelta = delta(avgScore, base?.averageScore),
-            positionDelta = delta(avgPosition, base?.averagePosition),
+            positionDelta = percentDelta(avgPosition, base?.averagePosition),
             mapScoreDelta = delta(avgMapScore, base?.averageMapScore),
             mapsWonDelta = percentDelta(mapsWonPct, base?.mapsWonPercent)
         )
@@ -287,7 +283,7 @@ data class FormStats(
     val sampleSize: Int,
     val winrate: Double?,
     val averageScore: Int?,
-    val averagePosition: Int?,
+    val averagePosition: Double?,
     val averageMapScore: Int?,
     val mapsWonPercent: Double?,
     val shocksPerWar: Float?,
@@ -306,7 +302,7 @@ data class FormStats(
     val penaltyPointsLost: Int = 0,
     val winrateDelta: Double?,
     val scoreDelta: Int?,
-    val positionDelta: Int?,
+    val positionDelta: Double?,
     val mapScoreDelta: Int?,
     val mapsWonDelta: Double?
 )
@@ -352,49 +348,30 @@ class MapStats(
 ) {
 
     private val isIndiv = userId != null
-    private val playerScoreList = list
-        .filter { pair -> pair.war.warTracks.any { it.track.hasPlayer(userId) } }
-        .map { it.warTrack.track.positions }
-        .map { it.singleOrNull { it.playerId == userId } }
-        .mapNotNull { it?.position.positionToPoints(is24p) }
-    val trackPlayed =
-        list.filter { (isIndiv && it.war.warTracks.any { it.track.hasPlayer(userId) }) || !isIndiv }.size
-    val trackWon = list
-        .filter { pair -> pair.warTrack.displayedDiff.contains('+') }
-        .filter { (isIndiv && it.war.warTracks.any { it.track.hasPlayer(userId) }) || !isIndiv }
-        .size
-    val trackTie = list
-        .filter { pair -> pair.warTrack.displayedDiff == "0" }.count {
-            (isIndiv && it.war.warTracks.any {
-                it.track.hasPlayer(userId)
-            }) || !isIndiv
-        }
-    val trackLoss = list
-        .filter { pair -> pair.warTrack.displayedDiff.contains('-') }.count {
-            (isIndiv && it.war.warTracks.any {
-                it.track.hasPlayer(userId)
-            }) || !isIndiv
-        }
+    // Vue joueur : seules les manches courues par le joueur comptent.
+    private val ranList = list.filter { !isIndiv || it.warTrack.track.hasPlayer(userId) }
+    val trackPlayed = ranList.size
+    val trackWon = ranList.count { it.warTrack.displayedDiff.contains('+') }
+    val trackTie = ranList.count { it.warTrack.displayedDiff == "0" }
+    val trackLoss = ranList.count { it.warTrack.displayedDiff.contains('-') }
     val teamScore = list.map { it.warTrack.teamScore }.sum() / list.sizeOrOne()
-    val playerPosition: List<Int> =
-        (playerScoreList.sum() / playerScoreList.sizeOrOne()).pointsToPosition(is24p)
-
-    val averagePlayerPosLabel = when (val single = playerPosition.singleOrNull()) {
-        null -> "${playerPosition.firstOrNull()} - ${playerPosition.lastOrNull()}"
-        else -> single.toString()
-    }
+    // Vraie moyenne des positions du joueur sur ses manches courues ; null sans manche.
+    val playerPosition: Double? = ranList
+        .mapNotNull { detail -> detail.warTrack.track.positions.singleOrNull { it.playerId == userId }?.position }
+        .takeIf { it.isNotEmpty() }
+        ?.average()
 
     /**
      * Position moyenne de l'ÉQUIPE hôte sur ces manches : moyenne arithmétique de TOUTES
-     * les positions saisies (6 par manche), arrondie. À utiliser en vue équipe (userId
-     * null), où [averagePlayerPosLabel] n'a pas de sens (aucune position filtrée). `null`
+     * les positions saisies (6 par manche). À utiliser en vue équipe (userId
+     * null), où [playerPosition] n'a pas de sens (aucune position filtrée). `null`
      * si aucune position. Position réelle (1..12), pas un score.
      */
-    val teamAveragePosition: Int? = list
+    val teamAveragePosition: Double? = list
         .flatMap { it.warTrack.track.positions }
         .map { it.position }
         .takeIf { it.isNotEmpty() }
-        ?.let { Math.round(it.average()).toInt() }
+        ?.average()
 
     // Tables d'équipe : pour chaque top/bottom N, on compte les manches où les N
     // meilleures/pires positions sont toutes dans le seuil. Une seule passe sur la liste.

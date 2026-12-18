@@ -48,6 +48,9 @@ import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumRow
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Date
 
 /**
@@ -141,6 +144,7 @@ private fun WarsTab(wars: List<WarDetails>, onWarDetailsClick: (WarDetails) -> U
                         factory.create(it)
                     }
                 ),
+                details = it,
                 onClick = onWarDetailsClick
             )
         }
@@ -216,12 +220,20 @@ private fun DateRangeSelector(
 
     editing?.let { which ->
         val initial = if (which == 0) dateA else dateB
-        val pickerState = rememberDatePickerState(initialSelectedDateMillis = initial)
+        // Le picker travaille en minuit UTC du jour choisi ; le reste de l'écran en instants locaux.
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = initial?.let {
+                Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+                    .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+            }
+        )
         DatePickerDialog(
             onDismissRequest = { editing = null },
             confirmButton = {
                 TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { selected ->
+                    pickerState.selectedDateMillis?.let { picked ->
+                        val selected = Instant.ofEpochMilli(picked).atZone(ZoneOffset.UTC).toLocalDate()
+                            .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
                         val newA = if (which == 0) selected else (dateA ?: selected)
                         val newB = if (which == 1) selected else (dateB ?: selected)
                         onRangeSelected(newA, newB)

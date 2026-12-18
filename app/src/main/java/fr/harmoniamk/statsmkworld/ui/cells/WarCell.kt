@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +39,8 @@ private val CellRadius = RoundedCornerShape(6.dp)
  * - **24p** : podium des 3 scores.
  */
 @Composable
-fun WarCell(modifier: Modifier = Modifier, viewModel: WarCellViewModel, onClick: (WarDetails) -> Unit) {
+fun WarCell(modifier: Modifier = Modifier, viewModel: WarCellViewModel, details: WarDetails, onClick: (WarDetails) -> Unit) {
+    LaunchedEffect(details) { viewModel.onWarChanged(details) }
     val state = viewModel.state.collectAsState()
     val is24p = state.value.teamOpponent.orEmpty().size > 1
     when (is24p) {

@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * ViewModel de « Voir par période » (#80). Filtre les wars de l'équipe (roster hôte, 12p) dont
@@ -94,15 +96,19 @@ class PeriodViewModel @AssistedInject constructor(
             (start to end).also { _range.value = it }
         }
         val (dateA, dateB) = effectiveRange
+        // Jours entiers en heure locale : de minuit du jour « Du » à minuit du lendemain du jour « Au » (exclu).
+        val zone = ZoneId.systemDefault()
+        val start = Instant.ofEpochMilli(dateA).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = Instant.ofEpochMilli(dateB).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
-        // Amicaux/Officiels (#103) + 12p only + roster hôte + plage de dates (sur le `war.id` brut, epoch ms).
+        // Amicaux/Officiels (#103) + 12p only + roster hôte + plage de jours locaux (sur le `war.id` brut, epoch ms).
         // Construction des `War`/`WarDetails` sur `Dispatchers.Default` (#73).
         val (periodWars, warDetails) = withContext(Dispatchers.Default) {
             val periodWars = warEntities
                 .filterByKind(kindFilter)
                 .filter { it.teamOpponent.size == 1 }
                 .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
-                .filter { it.id.toLongOrNull()?.let { id -> id in dateA..dateB } == true }
+                .filter { it.id.toLongOrNull()?.let { id -> id >= start && id < end } == true }
                 .map { War(it) }
                 .sortedByDescending { it.id }
             periodWars to periodWars.map { WarDetails(it) }

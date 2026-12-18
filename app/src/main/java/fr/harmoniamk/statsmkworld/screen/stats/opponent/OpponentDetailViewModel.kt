@@ -12,15 +12,15 @@ import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.mergeWith
-import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.percentShares
-import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
+import fr.harmoniamk.statsmkworld.extension.toPilotRanking
 import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.withFullStats
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.MapDetails
 import fr.harmoniamk.statsmkworld.model.local.MapStats
+import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -68,18 +68,6 @@ class OpponentDetailViewModel @AssistedInject constructor(
             kindFilter: WarKindFilter
         ): OpponentDetailViewModel
     }
-
-    /** Un pilote de l'équipe classé face à cet adversaire (12p). */
-    data class PilotRanking(
-        val player: PlayerEntity,
-        // Score perso moyen (points) — critère de tri et valeur affichée.
-        val averageScore: Int,
-        // Position moyenne réelle (1..12).
-        val averagePosition: Int,
-        // Nb de manches courues (seuil MIN_RANKING_SAMPLE).
-        val played: Int,
-        val winrate: Double
-    )
 
     /**
      * Un baggeur classé face à cet adversaire (#69) : shockShare = ses shocks / total shocks
@@ -156,13 +144,14 @@ class OpponentDetailViewModel @AssistedInject constructor(
                 else -> null
             }
             withContext(Dispatchers.Default) {
-                // En indiv, ne garder que les wars où le joueur courant a joué.
+                // En indiv, stats war sur les wars jouées en entier ; circuits sur toutes les wars
+                // (`withFullStats` filtre chaque course par joueur).
                 val scopedWars = when (userId) {
                     null -> wars
-                    else -> wars.filter { it.war.hasPlayer(userId) }
+                    else -> wars.filter { it.war.playedWholeWar(userId) }
                 }
-                val stats = scopedWars.withFullStats(teamId = teamId, userId = userId).first()
-                Triple(scopedWars, indiv, Pair(userId, stats))
+                val stats = wars.withFullStats(teamId = teamId, userId = userId).first()
+                Triple(scopedWars, indiv, Triple(userId, stats, wars))
             }
         }
         .combine(tracksSort) { data, sort -> data to sort }
@@ -170,7 +159,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
             // Calcul CPU-lourd déporté sur `Dispatchers.Default` — pas `flowOn` (#73).
             withContext(Dispatchers.Default) {
             val (wars, indiv, userIdAndStats) = data
-            val (userId, stats) = userIdAndStats
+            val (userId, stats, allWars) = userIdAndStats
             // teamId peut être un rosterId : avatar de l'équipe parente, nom/tag du roster.
             val team = databaseRepository.getTeam(teamId)?.let { resolved ->
                 val roster = resolved.rosters.firstOrNull { it.id == teamId }
@@ -197,7 +186,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
 
             // Stats de manche (équipe OU joueur selon le mode) sur toutes les manches face
             // à eux : Top/Bot 2→6, distribution des positions, shocks obtenus.
-            val mapDetails = chronological.flatMap { war ->
+            val mapDetails = allWars.sortedBy { it.war.id }.flatMap { war ->
                 war.warTracks.map { track -> MapDetails(war = war, warTrack = track, position = null) }
             }
             val mapStats = mapDetails.takeIf { it.isNotEmpty() }
@@ -291,20 +280,10 @@ class OpponentDetailViewModel @AssistedInject constructor(
                 // Exclure les alliés (rosterId sentinelle « -1 ») — membres uniquement.
                 if (player.rosterId == "-1") return@mapNotNull null
                 if (positions.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
-                val averageScore = positions.sumOf { it.positionToPoints(false) } / positions.size
-                val averagePosition = positions.sum() / positions.size
-                val wonCount = positions.count { it.positionToPoints(false) > 6 }
-                val winrate = wonCount.percentOf(positions.size)
-                PilotRanking(
-                    player = player,
-                    averageScore = averageScore,
-                    averagePosition = averagePosition,
-                    // Nombre de WARS vs cet adversaire (distinctes) où le pilote a couru.
-                    played = warsByPlayer[playerId] ?: 0,
-                    winrate = winrate
-                )
+                // `played` = nombre de WARS vs cet adversaire (distinctes) où le pilote a couru.
+                positions.toPilotRanking(player, played = warsByPlayer[playerId] ?: 0)
             }
-            .sortedByDescending { it.averageScore }
+            .sortedBy { it.averagePosition }
     }
 
     /**

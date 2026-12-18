@@ -53,6 +53,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.mapStatsDetailSections
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
+import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.SortType
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -182,6 +183,7 @@ fun OpponentDetailScreen(
                                     key = war.war.id.toString(),
                                     creationCallback = { factory: WarCellViewModel.Factory -> factory.create(war) }
                                 ),
+                                details = war,
                                 onClick = onWarDetailsClick
                             )
                         }
@@ -358,7 +360,7 @@ internal fun TrackStats.toPodiumEntry(isIndiv: Boolean): PodiumEntry {
  * Pilote → entrée de podium : Nb joué / Winrate / Position moy. (#67), sur les manches contre
  * cet adversaire. Partagé fiche ↔ [OpponentPilotsRankingScreen].
  */
-internal fun OpponentDetailViewModel.PilotRanking.toPodiumEntry(): PodiumEntry =
+internal fun PilotRanking.toPodiumEntry(): PodiumEntry =
     PodiumEntry(
         name = player.name.displayName,
         initials = initialsOf(player.name.displayName),
@@ -368,7 +370,7 @@ internal fun OpponentDetailViewModel.PilotRanking.toPodiumEntry(): PodiumEntry =
         stats = listOf(
             R.string.times_played_short to played.toString(),
             R.string.form_winrate to winrate.toPercentString(),
-            R.string.average_position_short to averagePosition.toString()
+            R.string.average_position_short to averagePosition.toCompactString()
         )
     )
 

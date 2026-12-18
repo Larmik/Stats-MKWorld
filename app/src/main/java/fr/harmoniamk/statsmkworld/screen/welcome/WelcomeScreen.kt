@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -73,7 +74,7 @@ fun WelcomeScreen(
     onWarDetailsClick: (WarDetails) -> Unit,
     // `isPlayer` = vue Moi : historique filtré sur le joueur courant (#98), qui hérite du
     // filtre Amicaux/Officiels courant (#103).
-    onWarListClick: (isPlayer: Boolean, kindFilter: WarKindFilter) -> Unit,
+    onWarListClick: (isPlayer: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
     onSearch: () -> Unit
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
@@ -184,7 +185,7 @@ fun WelcomeScreen(
                                                 font = Fonts.NunitoBD,
                                                 textColor = Colors.yellow,
                                                 fontSize = 13,
-                                                modifier = Modifier.clickable { onWarListClick(profileIndex == 0, state.value.kindFilter) }
+                                                modifier = Modifier.clickable { onWarListClick(profileIndex == 0, state.value.selectedSeasonNumber, state.value.kindFilter) }
                                             )
                                         }
                                     }
@@ -203,6 +204,7 @@ fun WelcomeScreen(
                                                     key = war.war.id.toString(),
                                                     creationCallback = { factory: WarCellViewModel.Factory -> factory.create(war) }
                                                 ),
+                                                details = war,
                                                 onClick = onWarDetailsClick
                                             )
                                         }
@@ -450,7 +452,7 @@ private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
             when (isPlayer) {
                 true -> {
                     KeyTile(value = stats.averagePoints.toString(), label = stringResource(R.string.form_score))
-                    KeyTile(value = stats.averagePlayerPosLabel, label = stringResource(R.string.average_position_short))
+                    KeyTile(value = stats.averagePlayerPosition?.toCompactString() ?: "-", label = stringResource(R.string.average_position_short))
                 }
                 else -> {
                     KeyTile(value = stats.averagePointsLabel, label = stringResource(R.string.form_score))

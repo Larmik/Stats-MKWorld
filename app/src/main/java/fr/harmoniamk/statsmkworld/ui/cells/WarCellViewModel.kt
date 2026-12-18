@@ -13,14 +13,16 @@ import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.util.Date
 
 @HiltViewModel(assistedFactory = WarCellViewModel.Factory::class)
 class WarCellViewModel @AssistedInject constructor(
-    @Assisted val details: WarDetails,
+    @Assisted details: WarDetails,
     databaseRepository: DatabaseRepositoryInterface,
     dataStoreRepository: DataStoreRepositoryInterface
 ) : ViewModel() {
@@ -44,8 +46,13 @@ class WarCellViewModel @AssistedInject constructor(
         val tournament: Tournament? = null
     )
 
-    val state = dataStoreRepository.mkcTeam
-        .map { host ->
+    // War observée : la cellule la met à jour en place (VM mis en cache sous la clé `war.id`).
+    private val warDetails = MutableStateFlow(details)
+
+    val details: WarDetails get() = warDetails.value
+
+    val state = combine(warDetails, dataStoreRepository.mkcTeam) { details, host -> details to host }
+        .map { (details, host) ->
             val opponents = details.war.opponentTeams(databaseRepository)
             val mapsWon = details.warTracks.filter { it.displayedDiff.startsWith("+") }.size
             val hostRoster = host.rosters.singleOrNull { it.id.toString() == details.war.teamHost }
@@ -67,4 +74,7 @@ class WarCellViewModel @AssistedInject constructor(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
 
+    fun onWarChanged(details: WarDetails) {
+        warDetails.value = details
+    }
 }

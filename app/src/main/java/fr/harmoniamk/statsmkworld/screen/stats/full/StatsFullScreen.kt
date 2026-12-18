@@ -116,11 +116,11 @@ fun StatsFullScreen(
     viewModel: StatsFullViewModel,
     onBack: (() -> Unit)? = null,
     // Les écrans enfants héritent du filtre Amicaux/Officiels courant (#103).
-    onResults: ((WarKindFilter) -> Unit)? = null,
+    onResults: ((seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null,
     // « Classement entier » Circuits / Adversaires (#67) : `isTeam` remonte la portée courante
     // (false = joueur, true = équipe) pour naviguer vers le bon classement. Masqués si null.
-    onMapsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter) -> Unit)? = null,
-    onOpponentsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter) -> Unit)? = null
+    onMapsSeeAll: ((isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null,
+    onOpponentsSeeAll: ((isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
     // 0 = Individuelles, 1 = Équipe. Sur statsfull (pas d'onglets) → toujours 0.
@@ -192,6 +192,7 @@ fun StatsFullScreen(
         )
         Spacer(Modifier.height(11.dp))
         val kindFilter = state.value.kindFilter
+        val seasonNumber = state.value.selectedSeasonNumber
         when {
             // Chargement circonscrit à la zone de données ; le header ci-dessus reste affiché.
             state.value.loading -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -204,13 +205,13 @@ fun StatsFullScreen(
                 when (scopeIndex) {
                     1 -> teamSections(
                         state.value, selectors,
-                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(true, kindFilter) } },
-                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(true, kindFilter) } }
+                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(true, seasonNumber, kindFilter) } },
+                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(true, seasonNumber, kindFilter) } }
                     )
                     else -> individualSections(
-                        state.value, viewModel.showTabs, onResults?.let { cb -> { cb(kindFilter) } }, selectors,
-                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(false, kindFilter) } },
-                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(false, kindFilter) } }
+                        state.value, viewModel.showTabs, onResults?.let { cb -> { cb(seasonNumber, kindFilter) } }, selectors,
+                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(false, seasonNumber, kindFilter) } },
+                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(false, seasonNumber, kindFilter) } }
                     )
                 }
             }
@@ -410,7 +411,7 @@ private fun IndicatorsCard(
                 true -> {
                     // Vue joueur : points/war (brut) + position moyenne.
                     add(MetricTile(stringResource(R.string.stats_points_per_war), window?.averageScore?.toString() ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_points_per_war)))
-                    add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toString() ?: "-", if (showDelta) window?.positionDelta?.toDouble() else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
+                    add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toCompactString() ?: "-", if (showDelta) window?.positionDelta else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
                     // Participation (#78) : % de wars de l'équipe jouées par le joueur sur la fenêtre.
                     participationByWindow?.let { byWindow ->
                         val participation = byWindow[selectors.windowIndex]

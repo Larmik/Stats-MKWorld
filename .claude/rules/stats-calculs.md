@@ -37,9 +37,9 @@ paths:
   définition V/N/D.
 - Participants d'une course = ses `positions`, jamais le `currentWar` des joueurs.
 - War incomplète pour un joueur (remplacé) : elle n'entre pas dans ses stats war (bilan, winrate,
-  points / war : `War.hasPlayer`) ; les courses qu'il y a jouées, et seulement elles, entrent dans
-  ses stats circuit (`WarTrack.hasPlayer` sur la course). Jamais `War.hasPlayer` ni « une course
-  quelconque de la war » pour une vue circuit (écart connu : audit B47).
+  points / war : `War.playedWholeWar`) ; les courses qu'il y a jouées, et seulement elles, entrent dans
+  ses stats circuit (`WarTrack.hasPlayer` sur la course). Jamais `War.playedWholeWar` ni « une course
+  quelconque de la war » pour une vue circuit.
 
 ## Pourcentages (#99)
 
@@ -63,8 +63,7 @@ paths:
 
 - Position moyenne = vraie moyenne des positions (`Double`, `Double.toCompactString()`), jamais
   `pointsToPosition` d'une moyenne de points. En vue joueur, ne moyenner que les manches courues
-  (`WarTrack.hasPlayer`). Reliquats à migrer, à ne pas copier : `Stats.averagePlayerPosLabel`,
-  `MapStats.averagePlayerPosLabel`.
+  (`WarTrack.hasPlayer`).
 - Top/Flop de performance : seuil `Stats.MIN_RANKING_SAMPLE` partout ; tri sur la valeur affichée
   (vue joueur → `sortedByTrackScore`). Une liste complète triée par winrate / score applique
   aussi `MIN_RANKING_SAMPLE`.

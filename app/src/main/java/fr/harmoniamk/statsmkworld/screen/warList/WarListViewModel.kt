@@ -45,6 +45,7 @@ import java.util.Date
 class WarListViewModel @AssistedInject constructor(
     @Assisted val userId: String?,
     @Assisted initialKindFilter: WarKindFilter,
+    @Assisted initialSeasonFilter: SeasonFilter,
     firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface
@@ -52,7 +53,7 @@ class WarListViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(userId: String?, initialKindFilter: WarKindFilter): WarListViewModel
+        fun create(userId: String?, initialKindFilter: WarKindFilter, initialSeasonFilter: SeasonFilter): WarListViewModel
     }
 
     data class State(
@@ -75,7 +76,7 @@ class WarListViewModel @AssistedInject constructor(
         .mapNotNull { it.rosters?.firstOrNull { roster -> roster.game == "mkworld" }?.rosterID?.toString() }
 
     // Sélection de saison courante (#70) : recompute déclenché à chaque changement via combine.
-    private val _seasonFilter = MutableStateFlow<SeasonFilter>(SeasonFilter.Default)
+    private val _seasonFilter = MutableStateFlow(initialSeasonFilter)
     private val _kindFilter = MutableStateFlow(initialKindFilter)
 
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
@@ -118,7 +119,7 @@ class WarListViewModel @AssistedInject constructor(
                         .filterBySeason(activeSeason)
                         .filterByKind(kindFilter)
                         .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
-                        .filter { !filterByPlayer || it.hasPlayer(targetUserId) }
+                        .filter { !filterByPlayer || it.playedWholeWar(targetUserId) }
                         .map { War(it) }
                         .map { WarDetails(it) }
                         .sortedByDescending { it.war.id }

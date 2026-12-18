@@ -27,10 +27,12 @@ sealed class StatsType(val title: Int, val is24PEnabled: Boolean) : Serializable
      * Statistiques individuelles d'un joueur donné.
      * @property userId Identifiant MKCentral du joueur ciblé.
      * @property is24p Portée 24 joueurs si `true`.
+     * @property seasonNumber Saison du classement d'origine : `null` = tout l'historique.
      */
     class PlayerStats(
         val userId: String,
         val is24p: Boolean,
+        val seasonNumber: Int? = null,
         val kindFilter: WarKindFilter = WarKindFilter()
     ) :
         StatsType(R.string.statistiques_du_joueur, is24p)
