@@ -515,4 +515,10 @@
     <string name="rsgb2">Souk Maskass 2</string>
     <string name="rws2">Stade Wario 2</string>
     <string name="raf2">Bateau Volant 2</string>
+    <string name="team_add_ally_error">Échec de l\'ajout de l\'allié</string>
+    <string name="team_new_season_error">Impossible de démarrer une nouvelle saison : lecture ou écriture des saisons en échec</string>
+    <string name="sync_error">Échec de la synchronisation, réessaie plus tard</string>
+    <string name="addwar_error_no_roster">Impossible de démarrer la war : tu n\'as pas de roster mkworld</string>
+    <string name="addwar_error_no_team">Impossible de démarrer la war : équipe introuvable</string>
+    <string name="tab_row_incomplete">Une ligne a un nom sans score, ou un score sans nom</string>
 </resources>

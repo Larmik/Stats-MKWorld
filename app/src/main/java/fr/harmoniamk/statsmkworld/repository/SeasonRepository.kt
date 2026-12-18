@@ -6,7 +6,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.model.firebase.Season
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import java.time.Instant
@@ -74,17 +73,8 @@ class SeasonRepository @Inject constructor(
             } + Season(number = currentNumber + 1, start = newStart, end = null)
         }
 
-        // writeSeasons attend la Task Firebase (pont suspendCancellableCoroutine) ;
-        // on n'écrit en Room qu'en cas de succès Firebase.
-        try {
-            firebaseRepository.writeSeasons(teamId, updated)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Échec écriture Firebase → pas de écriture Room, retourner échec
-            return false
-        }
-        // Room réécrit seulement en cas de succès Firebase
+        // Room n'est réécrit qu'après confirmation de l'écriture Firebase.
+        if (!firebaseRepository.writeSeasons(teamId, updated)) return false
         databaseRepository.clearSeasons()
         databaseRepository.writeSeasons(updated.map { SeasonEntity(teamId, it) })
         return true

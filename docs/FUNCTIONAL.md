@@ -284,10 +284,10 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin ou Leader) et ta bio.
 - **Tes informations** : ton équipe et son tag, ta date d'arrivée dans l'équipe, ton code ami, ton Discord, ta date d'inscription et ton rôle.
 - **Tes réglages** :
-  - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral.
+  - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées.
   - **Notifications** — Un interrupteur pour être prévenu·e quand tes données sont à jour.
   - **Multi-roster** — Un interrupteur qui étend le calcul des stats à **tous** les rosters de l'équipe, plutôt qu'au tien seul. À chaque activation ou désactivation, une **popup** prévient qu'un **redémarrage** de l'app est nécessaire. (Écart connu : la popup n'est jamais affichée, audit B50.)
-  - **Déconnexion** — Te déconnecte et efface **toutes** tes données locales : profil, équipe, joueurs, wars, saisons, war en cours, réglages et connexion Discord. (Écart connu : la war en cours, les réglages et le jeton Discord restent aujourd'hui sur le téléphone, audit B48.)
+  - **Déconnexion** — Te déconnecte et efface **toutes** tes données locales : profil, équipe, joueurs, wars, saisons, war en cours, réglages et connexion Discord.
 - **La version de l'application** et la date de la dernière synchronisation, en bas.
 
 ### Onglet Équipe
@@ -296,7 +296,7 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche.
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau.
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche et rien n'est ajouté (même chose depuis le profil d'un joueur).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -342,7 +342,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 - Vérifie l'**adversaire** et ta **composition**.
 - Choisis éventuellement le **tournoi** : « Aucun (amical) » est sélectionné par défaut, ou l'un des tournois officiels (avec son logo). Ce choix est **définitif** : une war terminée ne peut plus être modifiée, tournoi compris.
-- Appuie sur **« Démarrer la war »** pour lancer le match.
+- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée.
 
 > **Bon à savoir :** si tu reviens en arrière dans l'assistant, la sélection de l'étape que tu rejoins est **remise à zéro** (revenir tout au début efface l'adversaire *et* la composition ; quitter le récapitulatif efface aussi le tournoi choisi). C'est voulu : quand tu recules, c'est pour refaire ton choix.
 
@@ -504,10 +504,10 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 **Comment y accéder :** depuis le détail d'une war 12 joueurs, appuie sur **« Générer le Tab (PDF) »**. (Ce bouton n'existe pas en 24 joueurs.)
 
 - Tu peux ajuster le **nombre de lignes adverses** (de 6 à 9) avec les boutons « − ligne » et « + ligne », utile s'il y a eu des remplaçants côté adverse.
-- Renseigne le **nom et le score** de chaque joueur adverse.
+- Renseigne le **nom et le score** de chaque joueur adverse (une ligne entièrement vide est ignorée ; un nom sans score, ou l'inverse, bloque la génération, HLorenzi comme classique). Ta saisie est conservée à la rotation de l'écran.
 - Choisis un **style** parmi ceux du générateur de HLorenzi (gb.hlorenzi.com) : **Dark** (sélectionné par défaut), **Light** (tous deux avec le circuit en fond) ou **Atlas League** (sans image de fond).
 - **Lisibilité automatique** : en **Dark**, le texte est toujours **blanc** ; en **Light**, l'app choisit le texte **noir ou blanc** selon le circuit. Si le circuit est trop clair (ou trop sombre) pour que le texte se lise bien, il est légèrement voilé (assombri ou éclairci) pour garantir un bon contraste.
-- Appuie sur **« Générer le tab (HLorenzi) »** : l'app vérifie que les scores sont cohérents, envoie la war au générateur de HLorenzi et affiche un **aperçu** du tab (tags et noms des rosters, joueurs et scores, pénalités, écart entre les équipes, classement individuel ; circuit au meilleur score en fond, sauf en Atlas League). Appuie ensuite sur **« Partager le tab »** pour l'enregistrer dans tes images et ouvrir le menu de partage.
+- Appuie sur **« Générer le tab (HLorenzi) »** : l'app vérifie que chaque ligne renseignée a un nom **et** un score (sinon un message l'indique) puis que les scores sont cohérents, envoie la war au générateur de HLorenzi et affiche un **aperçu** du tab (tags et noms des rosters, joueurs et scores, pénalités, écart entre les équipes, classement individuel ; circuit au meilleur score en fond, sauf en Atlas League). Appuie ensuite sur **« Partager le tab »** pour l'enregistrer dans tes images et ouvrir le menu de partage.
 - Si le générateur est injoignable (pas de réseau, service indisponible), un message te prévient et l'app génère **à la place le tab classique**.
 - **« Générer le tab (classique) »**, juste en dessous, génère toujours le tab de l'app, sans connexion (logos, tags, scores de chaque camp — pénalités comprises, meilleurs joueurs avec médailles), et ouvre directement le menu de partage.
 
@@ -546,14 +546,14 @@ Concrètement :
 
 Une **saison** est une période de jeu de ton équipe. Les saisons de ton équipe sont celles que son Leader a démarrées (l'app n'en crée aucune automatiquement). L'app te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
 
-Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte.
+Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte. Si la lecture ou l'écriture des saisons échoue, un message l'indique et aucune saison n'est modifiée.
 
 ### Les autres réglages
 
-- **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
+- **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message d'erreur s'affiche et tes données locales sont conservées. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
 - **Notifications** — Te préviennent quand une mise à jour de tes données est terminée.
 - **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation (écart connu : popup jamais affichée, audit B50).
-- **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord) et te ramène à l'écran de connexion (écart connu : effacement encore partiel, audit B48).
+- **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion. La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
 - **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone). La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
 
 ---

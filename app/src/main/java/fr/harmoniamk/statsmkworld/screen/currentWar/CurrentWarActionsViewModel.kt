@@ -131,6 +131,7 @@ class CurrentWarActionsViewModel @Inject constructor(
     fun onSub() {
         viewModelScope.launch {
             val team = dataStoreRepository.mkcTeam.firstOrNull() ?: return@launch
+            val war = state.value.war ?: return@launch
             val oldPlayer = state.value.currentPlayers?.singleOrNull { it.isSelected }
             val newPlayer = state.value.otherPlayers?.singleOrNull { it.isSelected }
             oldPlayer?.player?.let {
@@ -159,13 +160,13 @@ class CurrentWarActionsViewModel @Inject constructor(
                 }
             }
             newPlayer?.player?.let {
-                databaseRepository.updateUser(it.id, state.value.war?.id.toString())
+                databaseRepository.updateUser(it.id, war.id.toString())
                 when (it.rosterId) {
                     "-1" -> firebaseRepository.updateAllyCurrentWar(
                         teamId = team.id.toString(),
                         user = User(
                             id = it.id,
-                            currentWar = state.value.war?.id.toString(),
+                            currentWar = war.id.toString(),
                             role = it.role,
                             name = it.name,
                             discordId = it.discordId
@@ -175,7 +176,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                         teamId = team.id.toString(),
                         user = User(
                             id = it.id,
-                            currentWar = state.value.war?.id.toString(),
+                            currentWar = war.id.toString(),
                             role = it.role,
                             name = it.name,
                             discordId = it.discordId
@@ -205,9 +206,9 @@ class CurrentWarActionsViewModel @Inject constructor(
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
                 databaseRepository.updateUser(it.id, "")
-                when (it.rosterId) {
+                if (team != null) when (it.rosterId) {
                     "-1" -> firebaseRepository.updateAllyCurrentWar(
-                        teamId = team?.id.toString(),
+                        teamId = team.id.toString(),
                         user = User(
                             id = it.id,
                             currentWar = "",
@@ -217,7 +218,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                         )
                     )
                     else -> firebaseRepository.updateUserCurrentWar(
-                        teamId = team?.id.toString(),
+                        teamId = team.id.toString(),
                         user = User(
                             id = it.id,
                             currentWar = "",

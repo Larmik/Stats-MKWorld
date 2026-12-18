@@ -10,12 +10,12 @@ data class User(
     val discordId: String = "",
     val name: String = ""
 ) {
-    constructor(player: MKCPlayer?, role: Int? = null, currentWar: String? = null) : this(
-        id = player?.id.toString(),
+    constructor(player: MKCPlayer, role: Int? = null, currentWar: String? = null) : this(
+        id = player.id.toString(),
         currentWar = currentWar,
         role = role ?: 0,
-        discordId = player?.discord?.discordID.orEmpty(),
-        name = player?.name.orEmpty()
+        discordId = player.discord?.discordID.orEmpty(),
+        name = player.name
     )
     constructor(entity: PlayerEntity) : this(
         id = entity.id,

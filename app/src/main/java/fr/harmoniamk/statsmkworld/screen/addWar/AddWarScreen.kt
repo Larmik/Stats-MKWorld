@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,7 +44,7 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.model.local.Tournament
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
+import fr.harmoniamk.statsmkworld.model.local.RosterInfo
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
@@ -76,6 +78,10 @@ fun AddWarScreen(
 
     LaunchedEffect(Unit) {
         viewModel.goToCurrent.collect { onCurrentWar() }
+    }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        viewModel.toast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     }
 
     // Retour étape-conscient, partagé back système + appbar (#50 pt.2).
@@ -168,7 +174,7 @@ private fun ColumnScope.OpponentStep(
     search: String,
     onSearch: (String) -> Unit,
     onTeamSelected: (TeamEntity) -> Unit,
-    onRosterSelected: (TeamEntity, MKCTeamRoster) -> Unit
+    onRosterSelected: (TeamEntity, RosterInfo) -> Unit
 ) {
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f),
@@ -206,6 +212,7 @@ private fun ColumnScope.OpponentStep(
                 if (state.expandedRosterTeamId == team.id) {
                     RosterPicker(
                         rosters = state.expandedRosters,
+                        color = team.color,
                         onRosterSelected = { onRosterSelected(team, it) }
                     )
                 }
@@ -225,7 +232,7 @@ private fun ColumnScope.OpponentStep(
 
 /** Sélecteur de roster déplié : cadre pointillé translucide + lignes rosters. */
 @Composable
-private fun RosterPicker(rosters: List<MKCTeamRoster>, onRosterSelected: (MKCTeamRoster) -> Unit) {
+private fun RosterPicker(rosters: List<RosterInfo>, color: Int?, onRosterSelected: (RosterInfo) -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -239,7 +246,7 @@ private fun RosterPicker(rosters: List<MKCTeamRoster>, onRosterSelected: (MKCTea
             MKListRow(
                 modifier = Modifier.fillMaxWidth(),
                 initials = roster.tag.take(3),
-                avatarColor = roster.color.toInt().toTeamColor(),
+                avatarColor = color.toTeamColor(),
                 name = "${roster.name} — ${roster.tag}",
                 subtitle = "${stringResource(R.string.roster).lowercase()} · ${roster.tag}",
                 avatarSize = 28.dp,

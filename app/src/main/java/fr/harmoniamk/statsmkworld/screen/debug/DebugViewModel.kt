@@ -121,7 +121,7 @@ class DebugViewModel @Inject constructor(
                 firebaseRepository.writeUser(teamId, user.copy(role = role))
             }
 
-            fetchUseCase.fetchData(playerId, object : SyncProgressCallback {
+            val syncedTeamId = fetchUseCase.fetchData(playerId, object : SyncProgressCallback {
                 override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
@@ -135,23 +135,26 @@ class DebugViewModel @Inject constructor(
                         })
                     }
                 }
-                override fun onError(message: String) {
+                override fun onError(step: SyncStep) {
                     viewModelScope.launch {
-                        _sharedLoading.emit(message)
+                        _sharedToast.emit("Échec de la synchro (étape $step)")
                     }
                 }
             })
 
-            dataStoreRepository.setMatrixMode(true)
             _sharedLoading.emit(null)
-            _sharedToast.emit("Matrice activée")
+            // Synchro en échec : mode matrice non activé (le toast d'erreur vient du callback).
+            syncedTeamId?.let {
+                dataStoreRepository.setMatrixMode(true)
+                _sharedToast.emit("Matrice activée")
+            }
         }
     }
 
     fun onMatrixEnd() {
         viewModelScope.launch {
             _sharedLoading.emit("Sortie de la matrice...")
-            fetchUseCase.fetchData(ScoringConstants.DEBUG_PLAYER_ID, object : SyncProgressCallback {
+            val syncedTeamId = fetchUseCase.fetchData(ScoringConstants.DEBUG_PLAYER_ID, object : SyncProgressCallback {
                 override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
@@ -165,13 +168,14 @@ class DebugViewModel @Inject constructor(
                         })
                     }
                 }
-                override fun onError(message: String) {
+                override fun onError(step: SyncStep) {
                     viewModelScope.launch {
-                        _sharedLoading.emit(message)
+                        _sharedToast.emit("Échec de la synchro (étape $step)")
                     }
                 }
             })
-            dataStoreRepository.setMatrixMode(false)
+            // Synchro en échec : on reste en mode matrice (le toast d'erreur vient du callback).
+            if (syncedTeamId != null) dataStoreRepository.setMatrixMode(false)
             _sharedLoading.emit(null)
         }
     }
@@ -276,6 +280,9 @@ class DebugViewModel @Inject constructor(
             val summary = diagnosticRepository.migrateOfficialWars(selected)
             _officialWars.value = OfficialWarsState()
             _officialWarsMigrated.emit(summary)
+            (selected.size - summary.values.sum()).takeIf { it > 0 }?.let {
+                _sharedToast.emit("$it war(s) non migrée(s) : écriture Firebase échouée")
+            }
         }
     }
 
