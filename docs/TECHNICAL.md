@@ -881,10 +881,10 @@ Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Bo
 | `writeWar(war)` | `wars/{rosterId}/{war.id}` | `setValue` (rosterId via `mkcPlayer`) |
 | `writeWar(teamId, war)` | `wars/{teamId}/{war.id}` | `setValue` (nœud hôte **explicite** — migration Debug, indépendant du roster courant) |
 | `getCurrentWar(teamId)` | `currentWars/{teamId}` | `.get()` — parsing **tolérant** (`runCatching` + `toWar()` nullable) |
-| `listenToCurrentWar(teamId)` | `currentWars/{teamId}` | **`ValueEventListener` (temps réel)** posé sur le nœud ciblé ; parsing **tolérant** (`runCatching` + `toWar()` nullable), erreur loguée dans **Crashlytics**, `onCancelled` vide |
+| `listenToCurrentWar(teamId)` | `currentWars/{teamId}` | **`ValueEventListener` (temps réel)** posé sur le nœud ciblé ; émet **`null`** quand le nœud est absent/supprimé (war terminée ou annulée) ; nœud présent mais malformé → parsing **tolérant** (`runCatching` + `toWar()` nullable), erreur loguée dans **Crashlytics**, **sans émission** ; `onCancelled` vide. `CurrentWarViewModel` émet `backToHome` (retour à l'accueil) sur `null` |
 | `writeCurrentWar(war)` | `currentWars/{rosterId}` | `setValue` (estampille `playerHostId = mkcPlayer.id` au premier écrit si `0L`, préservé ensuite) |
 | `deleteCurrentWar(teamId)` | `currentWars/{teamId}` | `removeValue` |
-| `restoreCurrentWarIfHost(war)` | (lecture DataStore + `setCurrentWar`) | Réhydrate le DataStore war du **créateur** si vide et `war.playerHostId == mkcPlayer.id` (≠ créateur ou `id == 0L` → no-op). Appelé par `WelcomeViewModel` / `CurrentWarViewModel` sur chaque émission de `listenToCurrentWar`. |
+| `restoreCurrentWarIfHost(war)` | (lecture DataStore + `setCurrentWar`) | Réhydrate le DataStore war du **créateur** si vide et `war.playerHostId == mkcPlayer.id` (≠ créateur ou `id == 0L` → no-op). Appelé par `WelcomeViewModel` / `CurrentWarViewModel` sur chaque émission non nulle de `listenToCurrentWar`. |
 | `getAllies(teamId)` | `newAllies/{teamId}` | `.get()` |
 | `writeAlly` / `deleteAlly` | `newAllies/{teamId}/{id}` | `setValue` / `removeValue` |
 | `updateAllyCurrentWar` | `newAllies/{teamId}/{id}` | `updateChildren({currentWar})` (fallback `setValue` si absent) |
