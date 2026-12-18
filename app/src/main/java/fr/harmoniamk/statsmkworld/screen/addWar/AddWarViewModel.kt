@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -336,7 +337,7 @@ class AddWarViewModel @AssistedInject constructor(
             }
             _state.value.playerList.flatMap { it.value }.filter { it.isSelected }.forEach {
                 when (it.player.rosterId) {
-                    "-1" -> firebaseRepository.updateAllyCurrentWar(
+                    ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
                         teamId = team.id.toString(),
                         user = User(
                             id = it.player.id,

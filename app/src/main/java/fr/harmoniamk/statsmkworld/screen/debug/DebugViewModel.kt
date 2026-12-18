@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -115,8 +116,8 @@ class DebugViewModel @Inject constructor(
                 val role = when (fetchedTeam.rosters.filter { it.game == "mkworld" }
                     .flatMap { it.players }
                     .singleOrNull { it.playerId == user.id }?.leader) {
-                    true -> 2
-                    else -> 0
+                    true -> Role.LEADER.firebaseValue
+                    else -> Role.MEMBER.firebaseValue
                 }
                 firebaseRepository.writeUser(teamId, user.copy(role = role))
             }

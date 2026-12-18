@@ -57,7 +57,7 @@ import fr.harmoniamk.statsmkworld.ui.cells.MkcBadge
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfo
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfoCard
 import fr.harmoniamk.statsmkworld.ui.cells.ProfilePersonCard
-import fr.harmoniamk.statsmkworld.ui.cells.ProfileRole
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileSettingRow
 import fr.harmoniamk.statsmkworld.ui.cells.RolePill
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
@@ -83,14 +83,6 @@ fun PlayerProfileScreen(
             onDebug = onDebug
         )
     }
-}
-
-/** Mappe le libellé de rôle du VM (`@StringRes`) vers la [ProfileRole] de la pastille. */
-private fun roleFromRes(res: Int?): ProfileRole? = when (res) {
-    R.string.leader -> ProfileRole.LEADER
-    R.string.admin -> ProfileRole.ADMIN
-    R.string.membre -> ProfileRole.MEMBER
-    else -> null
 }
 
 /**
@@ -198,7 +190,7 @@ fun ColumnScope.PlayerProfileContent(
         else -> {
             val roster = player.rosters?.firstOrNull { it.game == "mkworld" }
             val avatar = player.userSettings?.avatar?.let { "https://mkcentral.com$it" }
-            val role = roleFromRes(state.value.role)
+            val role = Role.entries.firstOrNull { it.labelRes == state.value.role }
 
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),

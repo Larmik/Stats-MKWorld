@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.database.entities
 
+import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -22,26 +24,26 @@ data class PlayerEntity(
     // le fournit pas — seuls le joueur courant (DataStore) et les alliés (MKCPlayer) l'ont.
     @ColumnInfo(name = "avatar") val avatar: String? = null,
 ) {
-    constructor(player: MKCPlayer, role: Int = 0, isAlly: Boolean) : this(
+    constructor(player: MKCPlayer, role: Int = Role.MEMBER.firebaseValue, isAlly: Boolean) : this(
         id = player.id.toString(),
         name = player.name,
         country = player.countryCode,
         role = role,
         currentWar = "",
         rosterId = when (isAlly) {
-            true -> "-1"
+            true -> ALLY_ROSTER_ID
             else -> player.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString().orEmpty()
         },
         discordId = player.discord?.discordID.orEmpty(),
         avatar = player.userSettings?.avatar?.takeIf { it.isNotEmpty() }
     )
 
-    constructor(player: MKCTeamPlayer, role: Int = 0, currentWar: String = "", rosterId: String, discordId: String = "", avatar: String? = null) : this(
+    constructor(player: MKCTeamPlayer, role: Int = Role.MEMBER.firebaseValue, currentWar: String = "", rosterId: String, discordId: String = "", avatar: String? = null) : this(
         id = player.playerId,
         name = player.name,
         country = player.countryCode,
         role = when (player.leader || player.manager) {
-            true -> 2
+            true -> Role.LEADER.firebaseValue
             else -> role
         },
         currentWar = currentWar,

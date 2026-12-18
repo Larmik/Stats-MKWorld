@@ -23,13 +23,13 @@ l'ancre n'existe pas encore, la créer au premier ticket qui touche un site) :
 | Rayon des cartes `6.dp` | `CardRadius` (`ui/Resources.kt`, à créer) |
 | Adversaire irrésoluble | `TeamEntity.unknown(id)` (`database/entities/TeamEntity.kt`) |
 | Seuil des classements | `Stats.MIN_RANKING_SAMPLE` |
-| Allié : joueur extérieur à l'équipe venu en renfort, comme un invité (`rosterId == "-1"`, jamais « roster absent des rosters de l'équipe ») | `PlayerEntity.isAlly`, seule définition (à créer) |
+| Allié : joueur extérieur à l'équipe venu en renfort, comme un invité (`rosterId == "-1"`, jamais « roster absent des rosters de l'équipe ») | `PlayerEntity.isAlly`, seule définition (`extension/PlayerEntityExtension.kt`, avec `ALLY_ROSTER_ID`) |
 | Mode 24p (`teamOpponent.size > 1`) | `War.is24p` (à créer) |
 | Filtre « wars de l'équipe » (multi-roster) | extension sur `List<War>` (à créer) |
 | Id du joueur courant `"me"` | constante de route (à créer) |
-| Rôles Firebase `0/1/2` | `Role` (`model/firebase/Role.kt`, à créer en déplaçant `ProfileRole.fromFirebaseRole` de `ui/cells/ProfileCells.kt`) |
+| Rôles Firebase `0/1/2` | `Role` (`model/firebase/Role.kt`, `firebaseValue` persisté, `fromFirebase`) |
 
 - Ancre à créer : la créer, y faire pointer les sites touchés par le ticket, et signaler les
-  autres dans l'audit (G2, G6, D28, D30).
+  autres dans l'audit (D28, D30).
 
 Principe « extraire à partir de 2 sites » et placement des extensions : cf. `code-style.md`.

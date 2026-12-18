@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -278,7 +279,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
             .mapNotNull { (playerId, positions) ->
                 val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
                 // Exclure les alliés (rosterId sentinelle « -1 ») — membres uniquement.
-                if (player.rosterId == "-1") return@mapNotNull null
+                if (player.isAlly) return@mapNotNull null
                 if (positions.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
                 // `played` = nombre de WARS vs cet adversaire (distinctes) où le pilote a couru.
                 positions.toPilotRanking(player, played = warsByPlayer[playerId] ?: 0)
@@ -307,7 +308,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
             .mapNotNull { playerId ->
                 val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
                 // Membres uniquement (alliés = rosterId sentinelle « -1 »).
-                if (player.rosterId == "-1") return@mapNotNull null
+                if (player.isAlly) return@mapNotNull null
                 val shockCount = wars.totalShocks(playerId)
                 if (shockCount == 0) return@mapNotNull null
                 player to shockCount

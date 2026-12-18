@@ -34,6 +34,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarStats
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
@@ -179,7 +180,7 @@ fun PlayerCellPreview() {
             id = ScoringConstants.DEBUG_PLAYER_ID,
             name = "Larii",
             country = "FR",
-            role = 0,
+            role = Role.MEMBER.firebaseValue,
             currentWar = "",
             rosterId = "123",
             discordId = ""
@@ -195,7 +196,7 @@ fun PlayerCellPreview() {
                 id = ScoringConstants.DEBUG_PLAYER_ID,
                 name = "Larii",
                 country = "FR",
-                role = 0,
+                role = Role.MEMBER.firebaseValue,
                 currentWar = "",
                 rosterId = "123",
                 discordId = ""

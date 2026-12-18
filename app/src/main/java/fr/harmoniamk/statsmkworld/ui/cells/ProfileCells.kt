@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,35 +37,18 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
  * autonomes (`PlayerProfileScreen`/`TeamProfileScreen`).
  */
 
-/** Rôle affiché dans une pastille. */
-enum class ProfileRole(val labelRes: Int) {
-    LEADER(R.string.leader),
-    ADMIN(R.string.admin),
-    MEMBER(R.string.membre),
-    ALLY(R.string.profile_ally_role);
-
-    companion object {
-        /** Rôle depuis la valeur du nœud Firebase `users` (2 = Leader, 1 = Admin, 0 = Membre). */
-        fun fromFirebaseRole(role: Int): ProfileRole = when (role) {
-            2 -> LEADER
-            1 -> ADMIN
-            else -> MEMBER
-        }
-    }
-}
-
 /**
  * Pastille de rôle : fond/texte/bordure teintés selon le
  * rôle. [text] permet de surcharger le libellé (ex. « TAG HM » réutilise le style
  * « membre » gris dans la carte équipe).
  */
 @Composable
-fun RolePill(role: ProfileRole, text: String? = null) {
+fun RolePill(role: Role, text: String? = null) {
     val (bg, fg, border) = when (role) {
         // .role.lead : gold translucide + bordure gold.
-        ProfileRole.LEADER -> Triple(Colors.gold.copy(alpha = 0.25f), Colors.gold, Colors.gold.copy(alpha = 0.55f))
+        Role.LEADER -> Triple(Colors.gold.copy(alpha = 0.25f), Colors.gold, Colors.gold.copy(alpha = 0.55f))
         // .role.adm : blue translucide + bordure blue.
-        ProfileRole.ADMIN -> Triple(Colors.blue.copy(alpha = 0.22f), Colors.blue, Colors.blue.copy(alpha = 0.5f))
+        Role.ADMIN -> Triple(Colors.blue.copy(alpha = 0.22f), Colors.blue, Colors.blue.copy(alpha = 0.5f))
         // .role.mem / ally : blanc translucide, texte blanc atténué, sans bordure.
         else -> Triple(Colors.white30, Colors.white85, Colors.transparent)
     }
@@ -200,7 +184,8 @@ fun ProfileMemberRow(
     initials: String,
     color: Color,
     name: String,
-    role: ProfileRole? = null,
+    role: Role? = null,
+    roleText: String? = null,
     avatarUrl: String? = null,
     subtitle: String? = null,
     onClick: () -> Unit
@@ -213,7 +198,7 @@ fun ProfileMemberRow(
         avatarUrl = avatarUrl,
         subtitle = subtitle,
         onClick = onClick,
-        titleTrailing = { role?.let { RolePill(it) } },
+        titleTrailing = { role?.let { RolePill(it, roleText) } },
         trailing = { MKListRowChevron() }
     )
 }
