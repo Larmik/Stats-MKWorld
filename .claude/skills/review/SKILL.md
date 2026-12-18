@@ -44,10 +44,11 @@ touched) → follow `references/re-review.md` **instead of** the steps below.
    # Findings
    | # | Severity | Finding | File:line |
    |---|----------|---------|-----------|
+   Docs due: <paths> | none
    ```
    - Structured format, ready to be inserted into the commit body
    - `RAS` when no finding is detected
-   - Includes the list of docs due in metadata (not displayed in the table)
+   - `Docs due:` line lists documentation files that need updates (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md)
 6. **Out-of-scope audit** — only if `review.deepAudit` is true: per
    `references/suggestions.md`. Suggestions created as GitHub issues labeled `Suggestion`, listed in metadata.
 

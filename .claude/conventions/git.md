@@ -1,7 +1,7 @@
 # Git & GitHub conventions
 
 On-demand reference. In the pipeline, branch rename, scope check, commit, push
-and draft PR are done in one call by `pipeline.py finalize`, which applies all of
+and ready PR are done in one call by `pipeline.py finalize`, which applies all of
 this; read it when doing these steps by hand.
 
 ## Branches
@@ -18,30 +18,28 @@ this; read it when doing these steps by hand.
 
 - Title: `#<issue> <name>` — GitHub links the issue.
 - Body: `Closes #<issue>` (no PR template), then
-  `## Pre-review` (content of `<dir>/tmp/prereview_<issue>.md`, or
-  `_No pre-review report found._`), then `## Review` (content of
-  `<dir>/tmp/review_<issue>.md`).
+  `## Pre-review` (pre-review content from dev agent), then `## Review` (review findings table from reviewer agent).
 - Build the body in a file and `git commit -F <file> --cleanup=verbatim` — never a
   fragile inline `$(cat …)`; check `git log -1 --format=%B | grep '^## '` afterwards.
 - Single commit: amend (`--amend`) rather than stacking; `--force-with-lease`, never `--force`.
 - Rebase (only on request): conflicts go back to the human, never resolved alone.
   A conflicted rebase strips the `##` headings of the message: check
   `git log -1 --format=%B | grep '^## '` and, if empty, restore with
-  `git commit --amend --cleanup=verbatim -F <dir>/tmp/commit_<n>.md`.
+  `git commit --amend --cleanup=verbatim -F <dir>/commit_<n>.md`.
 - No AI attribution trailer unless the team decides otherwise (`includeCoAuthoredBy`
   in `.claude/settings.json`).
 
-## Pull requests — draft, opened once
+## Pull requests — ready, opened once
 
 - First push (branch absent: `git ls-remote --exit-code --heads origin <branch>` → 2):
   `git push -u origin <branch>` then
-  `gh pr create --draft --base <base> --title "#<n> <name>" --body-file <file> [--milestone <sprint>]`.
+  `gh pr create --base <base> --title "#<n> <name>" --body-file - [--milestone <sprint>]` (body via stdin).
 - Next pushes: `git push --force-with-lease` only. Never `gh pr ready`, never
   `gh pr merge`, never convert a ready PR back to draft.
 - Before any push of agent work: `git ls-remote origin <branch>` (the real server
   state) and `git diff --cached --name-status origin/<base>` (scope = ticket files
-  only, no collateral rename, no secret, no `tmp/`).
-- The human reviews, marks ready and merges in the GitHub UI.
+  only, no collateral rename, no secret).
+- The human reviews and merges in the GitHub UI (PR is already ready).
 - The PR scope is the user's decision: never comment on it, never propose splitting
   changes into another PR, create only the PRs explicitly asked for.
 - Board (`github.board`): the merge closes the issue; the board's built-in
@@ -56,7 +54,7 @@ return verbose objects.
 ## Allowed `gh` usage
 
 Read: `gh issue view/list`, `gh pr view/list/diff/checks`, `gh api` GETs.
-Write, only inside the documented flows: `gh pr create --draft` (runner / human
+Write, only inside the documented flows: `gh pr create` (runner / human
 ask), `gh issue create` (after explicit confirmation, `issue` skill; directly with the
 label `Suggestion` for the review's out-of-scope proposals),
 `gh pr comment` (only when the user asks). Never merge, close, delete, or edit labels/milestones of existing items

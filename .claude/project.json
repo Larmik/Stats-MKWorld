@@ -21,7 +21,7 @@
   "docs": {
     "enabled": true,
     "agent": "doc-updater",
-    "_comment": "Documentation stage: doc-updater s'exécute obligatoirement après la review (même si review ne bloque pas) et applique .claude/conventions/documentation.md à docs/. IMPORTANT: ticket-runner doit passer la branche du ticket au doc-updater (jamais master/main). Voir .claude/conventions/ticket-workflow.md § Doc-updater."
+    "_comment": "Documentation stage: doc-updater s'exécute OBLIGATOIREMENT après la review et applique .claude/conventions/documentation.md à docs/. Si des docs sont dues (listées dans 'Docs due:' de la review) et que doc-updater ne met rien à jour → le runner bloque la livraison (failed). ticket-runner passe la branche du ticket au doc-updater (jamais master/main). Voir .claude/conventions/ticket-workflow.md § Doc-updater."
   },
   "review": {
     "maxFixIterations": 2,

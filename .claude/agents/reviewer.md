@@ -16,8 +16,11 @@ Return only (≤ 20 lines):
 
 ```
 Verdict: RAS | findings
-Report: <dir>/tmp/review_<n>.md
 In-scope — 🔴 <a> / 🟠 <b> / 🔵 <c>:
 - 🔴|🟠|🔵 <file>:<line> — <finding> → <fix>
+Docs due: <paths> | none
 Suggestions: #<a>, #<b> | none
 ```
+
+The findings table (markdown) is included in the response body for the ticket-runner
+to embed in the PR. Do NOT write to `<dir>/tmp/review_<n>.md`.

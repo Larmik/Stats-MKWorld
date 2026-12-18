@@ -311,20 +311,13 @@ def cmd_finalize(args) -> int:
         git(wt, "reset", "-q")
         fail(f"{commits} commits on the branch (a human added some): nothing rewritten", 3)
 
-    tmp = wt / "tmp"
-    template = wt / ".github/pull_request_template.md"
-    body = template.read_text(encoding="utf-8").replace("<issue>", n) if template.exists() else f"Closes #{n}\n"
-    prereview, review = tmp / f"prereview_{n}.md", tmp / f"review_{n}.md"
-    body += "\n## Pre-review\n\n" + (prereview.read_text(encoding="utf-8").strip() if prereview.exists()
-                                     else "_No pre-review report found._")
-    if review.exists():
-        body += "\n\n## Review\n\n" + review.read_text(encoding="utf-8").strip()
-    if args.result == "capped":
-        body += "\n\n> Résultat : plafonné — des retours 🔴/🟠 restent ouverts (voir Review)."
-    # Convert French "corrige #XXX" to English "fixes #XXX" so GitHub auto-links/closes issues
-    body = re.sub(r"\bcorrige\s+#(\d+)\b", r"fixes #\1", body, flags=re.IGNORECASE)
-    pr_file, commit_file = tmp / f"pr_{n}.md", tmp / f"commit_{n}.md"
-    pr_file.write_text(body + "\n", encoding="utf-8")
+    # Read PR body from stdin (passed by ticket-runner), not from tmp/
+    import sys
+    body = sys.stdin.read()
+    if not body.strip():
+        fail("empty PR body from stdin", 2)
+
+    commit_file = wt / f"commit_{n}.md"
     commit_file.write_text(f"#{n} {args.title}\n\n{body}\n", encoding="utf-8")
     git(wt, "commit", *(["--amend"] if commits == 1 else []), "-q", "-F", str(commit_file), "--cleanup=verbatim")
     if "\n## " not in git(wt, "log", "-1", "--format=%B"):
@@ -340,14 +333,15 @@ def cmd_finalize(args) -> int:
         print(f"PUSH FAILED: {pushed.stderr.strip()[-800:]}\nretry: {' '.join(push)}")
         return 4
     if on_remote:
-        view = run(["gh", "pr", "view", branch, "--json", "url,state,isDraft", "-q",
-                    '.url + " (" + .state + (if .isDraft then ", draft" else "" end) + ")"'],
+        view = run(["gh", "pr", "view", branch, "--json", "url,state", "-q",
+                    '.url + " (" + .state + ")"'],
                    cwd=wt, check=False)
         print(f"PR {view.stdout.strip() or 'none open for this branch — not reopened'}")
         return back_to_base(wt, base)
+    # PR created as ready (no --draft)
     create = ["gh", "pr", "create", "--base", base.split("/", 1)[1], "--head", branch,
-              "--title", f"#{n} {args.title}", "--body-file", str(pr_file)]
-    created = run(create, cwd=wt, check=False)
+              "--title", f"#{n} {args.title}", "--body-file", "-"]
+    created = run(create, cwd=wt, check=False, input=body.encode())
     if created.returncode != 0:
         print(f"PR CREATE FAILED: {created.stderr.strip()[-800:]}")
         return 4

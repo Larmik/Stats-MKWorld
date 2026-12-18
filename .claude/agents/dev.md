@@ -25,8 +25,9 @@ in your context — once after your first edit, again at the self-check.
 5. `python3 .claude/scripts/pipeline.py build --dir <dir>` — once. Failure
    unrelated to your change → note it, do not chase it.
 6. Self-check on `git -C <dir> diff --stat` then only the hunks you need: scope,
-   the listed rules, no secret, comments short and in French. Write `<dir>/tmp/prereview_<n>.md`
-   — always, ≤ 20 lines: checked / fixed (`file:line`) / left and why / not verified.
+   the listed rules, no secret, comments short and in French. **Return pre-review content
+   in your report** (≤ 20 lines: checked / fixed (`file:line`) / left and why / not verified).
+   Do NOT write to `<dir>/tmp/prereview_<n>.md`.
 
 ## Fix mode
 
@@ -41,4 +42,4 @@ Commit, push, rebase, checkout by hand, stash, run the app, read a secret file, 
 ## Report (≤ 10 lines)
 
 Root cause · `<dir>` · files touched (absolute, one per line — mandatory in fix
-mode) · build result · open questions.
+mode) · build result · open questions · **pre-review content**.
