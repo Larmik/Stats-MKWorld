@@ -16,7 +16,7 @@ data class MKCUserSettings (
 ) {
     constructor(proto: MKCUserSettingsProto) : this(
         userID = proto.userId,
-        avatar = proto.avatar,
+        avatar = proto.avatar.takeIf { it.isNotEmpty() },
         aboutMe = proto.aboutMe,
         language = proto.language,
         colorScheme = proto.colorScheme,
@@ -27,11 +27,11 @@ data class MKCUserSettings (
         get() {
             val builder = MKCUserSettingsProto.newBuilder()
                 .setUserId(userID)
-                .setAvatar(avatar)
                 .setLanguage(language)
                 .setColorScheme(colorScheme)
                 .setTimezone(timezone)
 
+            avatar?.let(builder::setAvatar)
             aboutMe?.let {
                 builder.setAboutMe(it)
             }
