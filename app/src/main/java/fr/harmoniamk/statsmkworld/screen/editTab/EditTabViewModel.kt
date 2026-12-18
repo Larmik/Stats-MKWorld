@@ -143,11 +143,8 @@ class EditTabViewModel @AssistedInject constructor(
                 opponentScores(warDetails, rows)?.let { opponentScores ->
                     val war = warDetails.war
                     val teamHost = hostTeam(war)
-                    // Résout chaque adversaire en conservant le rosterId comme id, pour que les
-                    // comparaisons de score du PDF (war.teamOpponent.contains(team.id)) matchent.
-                    val teamOpponent = war.teamOpponent.mapNotNull { opponentId ->
-                        databaseRepository.getTeam(opponentId)?.copy(id = opponentId)
-                    }.firstOrNull()
+                    // opponentTeams garde le rosterId comme id (appariement des scores du PDF) et dégrade en « Équipe inconnue ».
+                    val teamOpponent = war.opponentTeams(databaseRepository).firstOrNull()
                     val (teamWin, teamLose) = when (warDetails.scoreHostWithPenalties >= warDetails.scoreOpponentWithPenalties) {
                         true -> teamHost to teamOpponent
                         else -> teamOpponent to teamHost

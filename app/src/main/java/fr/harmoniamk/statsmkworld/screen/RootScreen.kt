@@ -600,7 +600,10 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
         composable(route = "Home/CurrentWar/Actions") {
             CurrentWarActionsScreen(onBack = { navController.popBackStack() }, onBackToWelcome = {
-                navController.navigate(route = "Home")
+                navController.navigate(route = "Home") {
+                    popUpTo("Home") { inclusive = true }
+                    launchSingleTop = true
+                }
             })
         }
 
@@ -700,7 +703,13 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 onBack = { navController.popBackStack() },
-                onBackToCurrent = { navController.navigate("Home/CurrentWar") },
+                onBackToCurrent = {
+                    if (!navController.popBackStack("Home/CurrentWar", inclusive = false))
+                        navController.navigate("Home/CurrentWar") {
+                            popUpTo("Home")
+                            launchSingleTop = true
+                        }
+                },
             )
         }
         composable("Player/Profile/Debug") {

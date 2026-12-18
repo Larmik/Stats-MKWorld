@@ -37,14 +37,10 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ## 2. Bugs & correctness
 
-- [ ] 🟡 **B28 — Demande de permission de notification : chemin du repository mort, dépendance à l'`Activity`.** `MainApplication` implémente `ActivityLifecycleCallbacks` sans jamais appeler `registerActivityLifecycleCallbacks(this)` ([MainApplication.kt:14-60](../app/src/main/java/fr/harmoniamk/statsmkworld/application/MainApplication.kt)) → `currentActivity` toujours `null` → dans `NotificationRepository.requestAuthorization()`, `permissionCheck()` renvoie `Denied` : la branche qui lance le launcher et appelle `setNotifAlreadyRequested()` ([NotificationRepository.kt:50-54,60](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/NotificationRepository.kt)) n'est **jamais** exécutée. La demande fonctionne quand même par un autre chemin : `requestAuthorization()` retombe sur `areNotificationsEnabled.not()` → `true`, le VM émet `showNotif`, et **`SignupScreen` ([SignupScreen.kt:59-64](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/signup/SignupScreen.kt)) et `PlayerProfileScreen` ([PlayerProfileScreen.kt:116-134](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/playerProfile/PlayerProfileScreen.kt)) lancent déjà `notificationPermissionLauncher`**. Conséquences : code mort dans le repository, flag `notifAlreadyRequested` jamais posé, et une couche données qui dépend d'une `Activity`. → Supprimer la branche Activity du repository (garder l'état de permission) et garder la demande côté UI. *Prévention : `architecture.md` (pas de dépendance Activity/UI dans un repository).* **Suivi : #114.**
 - [ ] 🟠 **B29 — Écran « mise à jour requise » masqué par le splash (à confirmer sur device).** `setKeepOnScreenCondition { true }` n'est relâché que dans la branche `startDestination` ([MainActivity.kt:45,54-80](../app/src/main/java/fr/harmoniamk/statsmkworld/activity/MainActivity.kt)) ; la branche `needUpdate` pose le `MKDialog` sans libérer le splash → l'app reste figée sur le splash. → Relâcher le splash dans les deux branches. *Prévention : `kotlin-style.md` (`when` et états).* **Suivi : #116.**
-- [~] 🟡 **B32 — Génération du Tab classique : adversaire perdu.** Reste : `war.teamOpponent.mapNotNull { getTeam(...) }` efface un adversaire non résolu → `teamWin`/`teamLose` `null` dans le PDF ([EditTabViewModel.kt:149](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/editTab/EditTabViewModel.kt)). → `War.opponentTeams` (repli dégradé, `ui-roster-player.md`), comme le tab HLorenzi. *Prévention : `ui-roster-player.md`.* **Suivi : #122.**
 - [ ] 🟡 **B35 — Stats circuits 24p : moyennes non corrigées par #102.** Dans `trackStatsOf` ([ListExtension.kt:233-260](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)), (a) le `teamScore` d'une course avec intermission (2 index, 24p) est une **somme** et non une moyenne par manche (onglet Circuits des Classements en 24p, tri par score faussé) ; (b) en vue joueur 24p, toutes les manches des wars du joueur sont agrégées, y compris celles qu'il n'a pas courues (`totalPlayed`, winrate, `playerScore` dilués). Le 12p est corrigé (#102) ; le 24p est volontairement laissé en l'état (« 12p first, 24p deferred »). → Appliquer le filtre `hasPlayer` et la moyenne au 24p. *Prévention : `stats-calculs.md` § classements et positions moyennes.* **Suivi : #31.**
 - [ ] 🟠 **B45 — Création de war et ajout d'allié ouverts à tous les rôles.** Le « + » de [WarListScreen.kt:85](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/warList/WarListScreen.kt) ne dépend que de l'absence de war en cours, et `AddWarViewModel` ne vérifie aucun rôle ; l'ajout d'allié depuis le profil d'un joueur est ouvert à tous (`PlayerProfileViewModel.onAddAlly`), et celui de l'onglet Équipe n'est gardé que côté UI (`TeamProfileViewModel.kt:170`). Les deux sont réservés aux Admin et Leader (rôle ≥ 1, décision utilisateur). → Masquer les boutons et garder côté VM. *Prévention : `data-firebase-users.md`.*
-- [ ] 🟡 **B50 — Popup de redémarrage multi-roster jamais affichée.** Le réglage Multi-roster ne s'applique qu'après redémarrage ; la popup qui doit le signaler à l'activation comme à la désactivation existe ([PlayerProfileScreen.kt:179-189](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/playerProfile/PlayerProfileScreen.kt)) mais `showHelpPopup` n'est jamais passé à `true`, et ses libellés sont en dur. → Événement « redémarrage requis » émis par `onMultiRoster`, libellés en ressources. *Prévention : `ui-strings.md`.*
 - [~] 🟢 **B11 — Adversaires multi-rosters historiques restés en `teamId`.** Création de war en `rosterId`, affichage/classements par roster et migration RTDB des équipes mono-roster faits. **Limite assumée** : les wars historiques contre une équipe multi-rosters restent en `teamId` (roster joué inconnu) → un item de classement « niveau équipe » subsiste à côté des rosters. Pas d'action prévue sans source de vérité. *Prévention : `ui-roster-player.md`.*
-- [ ] 🟢 **B38 — Pôle Wars sans marge basse (à confirmer sur device).** Le `LazyColumn` de [WarListScreen.kt:109](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/warList/WarListScreen.kt) (route `Home/WarList`, pôle avec bottombar) n'a ni `contentPadding` ni `Spacer` bas : la dernière `WarCell` est probablement masquée par la `NavigationBar`. L'écran sert aussi au graphe racine (`Home/WarList/me/…`), où la marge reste tolérée. → `contentPadding = PaddingValues(bottom = BottomBarInset)`. *Prévention : `.claude/rules/ui-bottom-nav.md`.* **Suivi : #161.**
 
 ---
 
@@ -134,16 +130,15 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ### Lot 1 — Correctness & sécurité (≈ 1-2 j)
 1. **D26** (#144) : chaîne de synchro unifiée.
-2. **B28** (#114) : demande de permission depuis l'UI (retirer la dépendance `Activity` du repository).
 3. **B29** (#116) : relâcher le splash sur la branche « mise à jour requise ».
-4. **B45**-**B50** (décisions produit) puis **B32** (#122) : correctifs ponctuels.
+4. **B45**-**B49** (décisions produit) : correctifs ponctuels.
 5. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A5** (#128 — règles de backup), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
 6. **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
 
 ### Lot 3 — Hygiène à faible coût (≈ 1 j)
-7. **D34** (#133 — suppression `MapCell`), **C12**, **C14** (#121), **D14** (#142), **G4** (#108), **B38** (#161), **C15** (#162).
+7. **D34** (#133 — suppression `MapCell`), **C12**, **C14** (#121), **D14** (#142), **G4** (#108), **C15** (#162).
 8. Constantes : **D28**, **D30** (#138).
 
 ### Lot 4 — Refactoring structurel (itératif)
@@ -167,11 +162,11 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Dépendance UI dans la couche données (B28) | Repository qui manipule une `Activity` | `architecture.md` § couche données sans UI |
 | Branches d'état incomplètes (B29) | Seule la branche nominale traitée | `kotlin-style.md` § `when` et états |
 | Requêtes concurrentes à la saisie  | `launch` par frappe sans annulation | `viewmodel.md` § recherche à la saisie |
-| État mutable partagé, saisie, nullables (B32, C15) | `var` capturée, `toInt()`/`toLong()`, `?.toString()`, garde `if (… == null) return` | `kotlin-style.md` |
+| État mutable partagé, saisie, nullables (C15) | `var` capturée, `toInt()`/`toLong()`, `?.toString()`, garde `if (… == null) return` | `kotlin-style.md` |
 | Rôle membre écrasé | Écriture `users` par `setValue` complet (`User(player)`) sur un membre existant | `data-firebase-users.md` |
 | Droits et nettoyage non appliqués (B45) | Garde de rôle absente, état local oublié à la déconnexion | `data-firebase-users.md` § rôles ; `data-proto-datastore.md` § déconnexion |
 | Overlay OBS cassé en silence | Format RTDB lu par WarOverlay modifié côté app sans le signaler | `data-war-overlay.md` |
-| Adversaire effacé (B32, B11) | `mapNotNull` sur une résolution | `ui-roster-player.md` (`TeamEntity.unknown`) |
+| Adversaire effacé (B11) | `mapNotNull` sur une résolution | `ui-roster-player.md` (`TeamEntity.unknown`) |
 | Filtre d'écran non hérité par les enfants | Segment de route ajouté à une partie seulement des écrans enfants | `viewmodel-filtres.md` |
 | Saisie de course faussée | Compteur sans plancher, line-up reconstruite hors des positions de la course | `stats-calculs.md` ; `stats-shocks-bagging.md` |
 | Moyennes et classements faussés (B35) | Moyenne de points reconvertie en position, manches non courues comptées ou courues exclues, tri sans seuil | `stats-calculs.md` § classements et positions moyennes |
@@ -180,7 +175,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Rafales réseau (P2) | Parallélisme non borné vers MKCentral | `data-network.md` |
 | I/O au démarrage (P5) | Appel réseau bloquant le routage | `kotlin-android.md` § threading |
 | Composants UI dupliqués (D16, D18, D19, D21, D35, D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
-| Marge bottombar absente / superflue (B38) | Écran de pôle ajouté sans `BottomBarInset` | `ui-bottom-nav.md` § marge basse |
+| Marge bottombar absente / superflue | Écran de pôle ajouté sans `BottomBarInset` | `ui-bottom-nav.md` § marge basse |
 | Collecte d'état Compose (C8) | `collectAsState()` hors cycle de vie | `ui-compose.md` § collecte |
 | Logique dupliquée (D2, D9, D10, D24-D28, D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
 | Extensions mal placées (D36) | Extension posée dans le fichier qui l'utilise | `code-style.md` § fichiers d'extensions |

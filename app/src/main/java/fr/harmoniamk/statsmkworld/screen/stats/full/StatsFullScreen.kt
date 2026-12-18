@@ -31,11 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
@@ -455,8 +457,12 @@ private data class MetricTile(
 
 // Hauteurs réservées pour figer la taille des tuiles quel que soit le contenu (#36) :
 // delta (occupé même absent) et libellé (calé sur 2 lignes) → toutes de même hauteur.
-private val DeltaSlotHeight = 15.dp
-private val LabelSlotHeight = 26.dp
+// Texte en sp : hauteurs calculées au cas max (Nunito, line-height 1,364 × taille, +1 sp d'arrondi).
+private const val TileSmallFontSize = 10
+private val DeltaSlotHeight: Dp
+    @Composable get() = 3.dp + with(LocalDensity.current) { (TileSmallFontSize * 1.364f + 1f).sp.toDp() }
+private val LabelSlotHeight: Dp
+    @Composable get() = with(LocalDensity.current) { (TileSmallFontSize * 2 * 1.364f + 1f).sp.toDp() }
 
 /** Grille régulière : [columns] colonnes à poids égal, delta réservé → pas de redim au changement de fenêtre. */
 @Composable
@@ -500,14 +506,14 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
                         text = "$deltaText $arrow",
                         font = Fonts.NunitoBD,
                         textColor = if (improved) Colors.green else Colors.red,
-                        fontSize = 10,
+                        fontSize = TileSmallFontSize,
                         textAlign = TextAlign.Start
                     )
                 }
             }
             // Libellé à hauteur réservée (2 lignes) → tuiles de même hauteur.
             Box(Modifier.padding(top = 6.dp).height(LabelSlotHeight)) {
-                MKText(text = tile.label, textColor = Colors.white70, fontSize = 10, textAlign = TextAlign.Start, maxLines = 2)
+                MKText(text = tile.label, textColor = Colors.white70, fontSize = TileSmallFontSize, textAlign = TextAlign.Start, maxLines = 2)
             }
         }
         tile.info?.let { info ->

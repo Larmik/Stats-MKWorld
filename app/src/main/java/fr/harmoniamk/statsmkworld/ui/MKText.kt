@@ -17,13 +17,14 @@ import androidx.compose.ui.unit.TextUnitType
 @Composable
 fun MKText(modifier: Modifier = Modifier, text: Any, font: Font = Fonts.NunitoRG, fontSize: Int = 14, textColor: Color = Colors.black, maxLines: Int = Integer.MAX_VALUE, textAlign: TextAlign = TextAlign.Center, resizable: Boolean = true) {
     val targetTextSizeHeight = TextUnit(fontSize.toFloat(), TextUnitType.Sp)
-    val textSize = remember { mutableStateOf(targetTextSizeHeight) }
+    val resolvedText = when (text) {
+        is Int -> stringResource(id = text)
+        else -> text.toString()
+    }
+    val textSize = remember(resolvedText, fontSize) { mutableStateOf(targetTextSizeHeight) }
 
     Text(
-        text = when (text) {
-            is Int -> stringResource(id = text)
-            else -> text.toString()
-        },
+        text = resolvedText,
         fontFamily = FontFamily(font),
         modifier = modifier,
         textAlign = textAlign,

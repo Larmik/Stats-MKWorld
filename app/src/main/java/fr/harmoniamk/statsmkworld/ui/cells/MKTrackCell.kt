@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,6 +40,7 @@ private val TrackCellRadius = RoundedCornerShape(6.dp)
 
 private const val TrackNameFontSize = 12
 private const val TrackTagFontSize = 10
+private const val MaxShockIcons = 3
 
 /**
  * Hauteur uniforme des [MKTrackCell], dimensionnée pour le cas max (nom sur 2 lignes + tag) :
@@ -122,13 +124,16 @@ fun MKTrackCell(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            repeat(shockCount) {
+            // Au-delà du seuil : une icône + compteur, pour tenir dans la hauteur fixe.
+            repeat(if (shockCount > MaxShockIcons) 1 else shockCount) {
                 Image(
                     painter = painterResource(R.drawable.shock),
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
             }
+            if (shockCount > MaxShockIcons)
+                MKText(modifier = Modifier.wrapContentWidth(unbounded = true), text = stringResource(R.string.shock_count_format, shockCount), textColor = Colors.white, fontSize = TrackTagFontSize, maxLines = 1, resizable = false)
         }
         // 4. Score + diff (course jouée uniquement), à DROITE, centrés verticalement.
         track?.let {
