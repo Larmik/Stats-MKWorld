@@ -167,6 +167,9 @@ def cmd_branch(args) -> int:
 def cmd_build(args) -> int:
     wt = Path(args.worktree).resolve()
     command = config(main_checkout(wt)).get("commands", {}).get("build", "")
+    if command.startswith("//"):
+        print(f"BUILD SKIPPED — {command}")
+        return 0
     if not command or command.startswith("<"):
         fail("commands.build is not configured in .claude/project.json")
     log = wt / "tmp/build.log"
