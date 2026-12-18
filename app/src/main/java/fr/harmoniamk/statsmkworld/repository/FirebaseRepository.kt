@@ -62,10 +62,11 @@ interface FirebaseRepositoryInterface {
     suspend fun restoreCurrentWarIfHost(war: War?)
 
     // seasons/{teamId} : tableau indexé (0,1,2…) d'objets Season, ordre chronologique.
+    // `null` si la lecture échoue ; liste vide si le nœud est absent.
     suspend fun getSeasons(teamId: String): List<Season>?
     // Écrit l'intégralité du tableau seasons/{teamId} (une saison close + une nouvelle
     // en cours = réécriture de tout l'index). Attend la Task Firebase.
-    suspend fun writeSeasons(teamId: String, seasons: List<Season>?)
+    suspend fun writeSeasons(teamId: String, seasons: List<Season>)
 
     suspend fun getAllies(teamId: String): List<User>
     suspend fun writeAlly(teamId: String, user: User)
@@ -153,17 +154,12 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             .orEmpty()
     }
 
-    override suspend fun getSeasons(teamId: String): List<Season> = withContext(Dispatchers.IO) {
+    override suspend fun getSeasons(teamId: String): List<Season>? = withContext(Dispatchers.IO) {
         database.child("seasons").child(teamId).get().awaitSnapshot()?.children
             ?.mapNotNull { (it.value as? Map<*, *>)?.toSeason() }
-            .orEmpty()
     }
 
-    override suspend fun writeSeasons(teamId: String, seasons: List<Season>?) = suspendCancellableCoroutine { cont ->
-        if (seasons == null) {
-            cont.resume(Unit)
-            return@suspendCancellableCoroutine
-        }
+    override suspend fun writeSeasons(teamId: String, seasons: List<Season>) = suspendCancellableCoroutine { cont ->
         database.child("seasons").child(teamId).setValue(seasons)
             .addOnSuccessListener { cont.resume(Unit) }
             .addOnFailureListener { e -> cont.resumeWith(Result.failure(e)) }

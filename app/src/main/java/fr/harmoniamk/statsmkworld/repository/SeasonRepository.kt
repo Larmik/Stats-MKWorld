@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.model.firebase.Season
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import java.time.Instant
@@ -42,8 +43,8 @@ class SeasonRepository @Inject constructor(
 ) : SeasonRepositoryInterface {
 
     override suspend fun fetchSeasons(teamId: String) {
-        val remoteSeasons = firebaseRepository.getSeasons(teamId)
-        if (remoteSeasons == null) return // échec lecture Firebase → ne touche ni RTDB ni Room
+        // échec lecture Firebase → ne touche ni RTDB ni Room
+        val remoteSeasons = firebaseRepository.getSeasons(teamId) ?: return
         // Si le nœud n'existe pas (snapshot.exists() == false), on ne touche pas au cache Room
         // pour préserver les données existantes ; on n'écrit non plus en RTDB (pas de seed automatique).
         if (remoteSeasons.isEmpty()) return
@@ -52,8 +53,8 @@ class SeasonRepository @Inject constructor(
     }
 
     override suspend fun startNewSeason(teamId: String): Boolean {
-        val seasons = firebaseRepository.getSeasons(teamId)
-        if (seasons == null) return false // échec lecture Firebase → abandon + toast au VM
+        // échec lecture Firebase → abandon + toast au VM
+        val seasons = firebaseRepository.getSeasons(teamId) ?: return false
 
         // Bornes autour de minuit dans le fuseau de l'APPAREIL : la saison courante se
         // termine le jour du clic à 23:59, la nouvelle commence le lendemain à 00:01.
@@ -77,6 +78,8 @@ class SeasonRepository @Inject constructor(
         // on n'écrit en Room qu'en cas de succès Firebase.
         try {
             firebaseRepository.writeSeasons(teamId, updated)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Échec écriture Firebase → pas de écriture Room, retourner échec
             return false

@@ -542,7 +542,7 @@ Concrètement :
 
 ### Les saisons
 
-Une **saison** est une période de jeu de ton équipe. Les saisons de ton équipe sont celles que son Leader a démarrées (l'app n'en crée aucune automatiquement ; écart connu : un historique S1–S3 est encore écrit si l'équipe n'a aucune saison, audit B41). L'app te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
+Une **saison** est une période de jeu de ton équipe. Les saisons de ton équipe sont celles que son Leader a démarrées (l'app n'en crée aucune automatiquement). L'app te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
 
 Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte.
 
