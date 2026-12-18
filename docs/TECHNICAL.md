@@ -831,7 +831,7 @@ DELETE FROM PlayerEntity
 
 `TeamDao` : `getAll()` (Flow) + `bulkInsert` + `clear()`. `WarDao` : `getAll()` (Flow, trié `CAST(id AS INTEGER) ASC`) + `bulkInsert`/`insert` + `clear()`. Les requêtes `SELECT` renvoient des `Flow` (réactives) ; les mutations sont `suspend`. Seul `PlayerDao` expose `getById` (lu par `getPlayer`).
 
-**TypeConverters** (Moshi) : chacun construit un `adapter<List<T>>(Types.newParameterizedType(List::class.java, T::class.java))` avec `KotlinJsonAdapterFactory`. `toJson` pour écrire, `fromJson` pour lire (try/catch → `arrayListOf()` en cas d'échec). `WarTrackConverter` ajoute un **`NumberToIntAdapterFactory`** custom (force tous les nombres JSON en `Int`, robustesse vis-à-vis des types Firebase).
+**TypeConverters** (Moshi) : chacun construit un `adapter<List<T>>(Types.newParameterizedType(List::class.java, T::class.java))` avec `KotlinJsonAdapterFactory`. `toJson` pour écrire, `fromJson` pour lire (try/catch → log Crashlytics + `emptyList()` en cas d'échec). `WarTrackConverter` ajoute un **`NumberToIntAdapterFactory`** custom (force tous les nombres JSON en `Int`, **tolère les tokens `STRING` numériques** et **ignore les tokens inconnus** via `skipValue()`, robustesse vis-à-vis des types Firebase).
 
 ### Proto DataStore (war en cours + profil/équipe)
 
@@ -877,11 +877,11 @@ Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Bo
 | `getUser(teamId, id)` | `users/{teamId}/{id}` | `.get()` |
 | `upsertUser` / `deleteUser` | `users/{teamId}/{id}` | `upsert` (lecture + `setValue` si absent, `updateChildren` sinon : `name`, `discordId`, `role=2` si leader MKCentral) / `removeValue` |
 | `updateUserCurrentWar` | `users/{teamId}/{id}` | `updateChildren({currentWar})` (fallback `setValue` si absent) |
-| `getWars(teamId)` | `wars/{teamId}` | `.get()` |
+| `getWars(teamId)` | `wars/{teamId}` | `.get()` — parsing **tolérant** (`mapNotNull` + `toWar()` nullable), erreur loguée dans **Crashlytics** |
 | `writeWar(war)` | `wars/{rosterId}/{war.id}` | `setValue` (rosterId via `mkcPlayer`) |
 | `writeWar(teamId, war)` | `wars/{teamId}/{war.id}` | `setValue` (nœud hôte **explicite** — migration Debug, indépendant du roster courant) |
-| `getCurrentWar(teamId)` | `currentWars/{teamId}` | `.get()` |
-| `listenToCurrentWar(teamId)` | `currentWars/{teamId}` | **`ValueEventListener` (temps réel)** posé sur le nœud ciblé ; `onCancelled` vide |
+| `getCurrentWar(teamId)` | `currentWars/{teamId}` | `.get()` — parsing **tolérant** (`runCatching` + `toWar()` nullable) |
+| `listenToCurrentWar(teamId)` | `currentWars/{teamId}` | **`ValueEventListener` (temps réel)** posé sur le nœud ciblé ; parsing **tolérant** (`runCatching` + `toWar()` nullable), erreur loguée dans **Crashlytics**, `onCancelled` vide |
 | `writeCurrentWar(war)` | `currentWars/{rosterId}` | `setValue` (estampille `playerHostId = mkcPlayer.id` au premier écrit si `0L`, préservé ensuite) |
 | `deleteCurrentWar(teamId)` | `currentWars/{teamId}` | `removeValue` |
 | `restoreCurrentWarIfHost(war)` | (lecture DataStore + `setCurrentWar`) | Réhydrate le DataStore war du **créateur** si vide et `war.playerHostId == mkcPlayer.id` (≠ créateur ou `id == 0L` → no-op). Appelé par `WelcomeViewModel` / `CurrentWarViewModel` sur chaque émission de `listenToCurrentWar`. |
@@ -889,7 +889,7 @@ Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Bo
 | `writeAlly` / `deleteAlly` | `newAllies/{teamId}/{id}` | `setValue` / `removeValue` |
 | `updateAllyCurrentWar` | `newAllies/{teamId}/{id}` | `updateChildren({currentWar})` (fallback `setValue` si absent) |
 
-| `getSeasons(teamId)` | `seasons/{teamId}` | `.get()` — **tableau indexé** `Map.toSeason()` ; nœud absent **et** lecture en échec renvoient tous deux `[]` |
+| `getSeasons(teamId)` | `seasons/{teamId}` | `.get()` — **tableau indexé** parsing **tolérant** (`mapNotNull` + `toSeason()` nullable), erreur loguée dans **Crashlytics** ; nœud absent **et** lecture en échec renvoient tous deux `[]` |
 | `writeSeasons(teamId, seasons)` | `seasons/{teamId}` | `setValue(List<Season>)` (réécrit **tout** l'index : clôture + nouvelle saison) |
 | `log(message, type)` | `debug/{dd-MM-yyyy}/{type}/{Date().time}` | `setValue` |
 | `writeTags(tags)` | `tags` | `setValue` (liste intégrale `[{tag, teamId}]`, une entrée par roster ; appelé uniquement par l'action manuelle Debug, cf. `fetchTags`) |
@@ -900,7 +900,7 @@ Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la
 
 Le login utilise désormais `upsertUser` (ticket #177) : lecture du nœud existant, puis `updateChildren` sur `name`, `discordId`, et `role = 2` seulement si leader MKCentral. Cela préserve le rôle Admin (1) et le `currentWar` à chaque reconnexion. `onSwitchRole` et `manageTransferts` passent encore par `writeUser` (cf. `data-firebase-users.md`, audit B39).
 
-Les lectures désérialisent le `DataSnapshot.value` (Map) via les helpers privés `Map.toUser()` / `Map.toWar()` (eux-mêmes basés sur `extension/ListExtension.kt` : `toMapList()`, `parseTracks()`, `parsePenalties()`, `parseScores()`). `getWars` renvoie `emptyList` si le nœud est absent (cas normal ⇒ `fetchWars` vide alors le cache local).
+Les lectures désérialisent le `DataSnapshot.value` (Map) via les helpers privés `Map.toUser()` / `Map.toSeason()` / `Map.toWar()` (eux-mêmes basés sur `extension/ListExtension.kt` : `toMapList()`, `parseTracks()`, `parsePenalties()`, `parseScores()`). Ces helpers sont **null-safe** (`runCatching` + conversions `...OrNull()`) et **tolérants** : un enfant invalide est ignoré (`mapNotNull`), jamais d'exception qui fait échouer toute la liste. Les erreurs de parsing sont journalisées dans **Crashlytics**. `getWars` / `getSeasons` renvoient `emptyList` si le nœud est absent (cas normal ⇒ `fetchWars` vide alors le cache local).
 
 ### SeasonRepository
 Repository **dédié** à la notion de **saison**. Agrège deux sources sans repository naturel unique — RTDB (`FirebaseRepository`, source de vérité `seasons/{teamId}`) et Room (`DatabaseRepository`, cache local `SeasonEntity`) — d'où un repository propre (interface + module `@Binds @Singleton`) plutôt qu'une extension d'un UseCase partagé (`architecture.md`). Trois responsabilités :

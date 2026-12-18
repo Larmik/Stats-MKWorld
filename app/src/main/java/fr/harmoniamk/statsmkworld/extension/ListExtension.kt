@@ -7,6 +7,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
 import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
+import fr.harmoniamk.statsmkworld.model.firebase.WarScore as FirebaseWarScore
 import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
@@ -23,40 +24,54 @@ import kotlinx.coroutines.flow.flowOf
 fun Any?.toMapList(): List<Map<*, *>>? = this as? List<Map<*, *>>
 
 fun List<Map<*, *>>?.parseTracks(): List<WarTrack>? =
-    this?.map { track ->
+    this?.mapNotNull { track ->
+        val id = track["id"]?.toString()?.toLongOrNull() ?: return@mapNotNull null
+        val index = track["index"] as? List<String> ?: listOf()
+        val positions = (track["positions"]?.toMapList())
+            ?.mapNotNull { pos ->
+                val positionId = pos["id"]?.toString()?.toLongOrNull() ?: return@mapNotNull null
+                val playerId = pos["playerId"]?.toString() ?: return@mapNotNull null
+                val position = pos["position"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
+                WarPosition(
+                    id = positionId,
+                    playerId = playerId,
+                    position = position
+                )
+            }.orEmpty()
+        val shocks = (track["shocks"]?.toMapList())
+            ?.mapNotNull { shock ->
+                val playerId = shock["playerId"]?.toString() ?: return@mapNotNull null
+                val count = shock["count"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
+                Shock(
+                    playerId = playerId,
+                    count = count
+                )
+            }
         WarTrack(
-            id = track["id"].toString().toLong(),
-            index = track["index"] as? List<String> ?: listOf(),
-            positions = (track["positions"]?.toMapList())
-                ?.map {
-                    WarPosition(
-                        id = it["id"].toString().toLong(),
-                        playerId = it["playerId"].toString(),
-                        position = it["position"].toString().toInt()
-                    )
-                }.orEmpty(),
-            shocks = (track["shocks"]?.toMapList())
-                ?.map {
-                    Shock(
-                        playerId = it["playerId"].toString(),
-                        count = it["count"].toString().toInt()
-                    )
-                }
+            id = id,
+            index = index,
+            positions = positions,
+            shocks = shocks
         )
     }
 
 fun List<Map<*, *>>?.parsePenalties(): List<WarPenalty>? =
-    this?.map { item ->
+    this?.mapNotNull { item ->
+        val teamId = item["teamId"]?.toString() ?: return@mapNotNull null
+        val amount = item["amount"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
         WarPenalty(
-            teamId = item["teamId"].toString(),
-            amount = item["amount"].toString().toInt()
+            teamId = teamId,
+            amount = amount
         )
     }
-fun List<Map<*, *>>?.parseScores(): List<fr.harmoniamk.statsmkworld.model.firebase.WarScore>? =
-    this?.map { item ->
-        fr.harmoniamk.statsmkworld.model.firebase.WarScore(
-            teamId = item["teamId"].toString(),
-            score = item["score"].toString().toInt()
+
+fun List<Map<*, *>>?.parseScores(): List<FirebaseWarScore>? =
+    this?.mapNotNull { item ->
+        val teamId = item["teamId"]?.toString() ?: return@mapNotNull null
+        val score = item["score"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
+        FirebaseWarScore(
+            teamId = teamId,
+            score = score
         )
     }
 
