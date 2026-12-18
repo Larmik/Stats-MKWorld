@@ -13,6 +13,7 @@ import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.percentShares
@@ -338,11 +339,9 @@ class StatsFullViewModel @AssistedInject constructor(
         wars: List<WarDetails>,
         meId: String?
     ): Map<Int, List<Contributor>> {
-        val roster = dataStoreRepository.mkcTeam.firstOrNull()?.rosters
         val members = databaseRepository.getPlayers().firstOrNull()
             .orEmpty()
-            // Membres du roster mkworld courant uniquement (les alliés n'ont pas de rosterId matché).
-            .filter { player -> roster?.any { it.id.toString() == player.rosterId } == true }
+            .filterNot { it.isAlly }
         return windowSizes.associate { (index, lastN) ->
             index to computeContributors(wars, members, meId, lastN)
         }
