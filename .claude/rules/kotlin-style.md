@@ -15,7 +15,6 @@ paths:
   sur une condition non nullable (`if (list.isEmpty()) return`).
 - Pas plus de deux `?.let` imbriqués : `?:` avec valeur par défaut ou décomposer.
 - Pas de `?.toString()` pour fabriquer un identifiant (`"null"`) : `team?.let { fetchAllies(it.id.toString()) }`.
-  Cf. audit B33.
 - Pas de `!!` : `?.let`, `?:` avec repli, `filterNotNull()` / `mapNotNull` en amont, ou smart-cast.
 
 ```kotlin
