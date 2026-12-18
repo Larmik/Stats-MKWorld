@@ -21,6 +21,12 @@ say in the answer that the pipeline did not run.
 - **Merged** → `git branch -d <branch>` and delete `tmp/*_<n>.md` by hand (never
   `rm -rf`). Stale branches: `/clean-branches`.
 
+## Doc-updater — règle obligatoire
+
+- **Toujours** travailler sur la branche du ticket (`<n>_<slug>`), **jamais** sur `master`/`main`.
+- Le `ticket-runner` doit passer la branche cible au `doc-updater` (argument `--branch` ou équivalent).
+- Commit + push sur la branche du ticket avant de finir.
+
 ## `tmp/` — where each file lives
 
 Everything of a ticket lives in `<dir>/tmp/` (project root, gitignored, never
