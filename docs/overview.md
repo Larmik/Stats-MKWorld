@@ -86,6 +86,6 @@ Vocabulaire utilisateur : [FUNCTIONAL.md § 2](FUNCTIONAL.md#2-le-vocabulaire-à
 Suivis dans [AUDIT.md](AUDIT.md) ; inventaire complet dans [review-initiale.md](review-initiale.md).
 
 - **Sécurité** : secret Discord dans l'APK (A4), règles RTDB à durcir (A2), sauvegarde non filtrée (A5).
-- **Écritures destructives** : synchro qui ne garde que la dernière roster (B27), rôle remis à 0 au login (B44) ou par les transferts (B39).
+- **Écritures destructives** : synchro qui ne garde que la dernière roster (B27), rôle remis à 0 au login (B44).
 - **Justesse des stats** : shocks négatifs (B42), édition de course qui perd le joueur remplacé, 24p non couvert (B35).
 - **Décisions produit non appliquées** : création de war réservée aux Admin / Leader (B45), déconnexion totale (B48).

@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
+import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.model.local.Stats
@@ -159,7 +160,7 @@ fun OpponentDetailScreen(
                         PodiumSectionCard(
                             title = stringResource(R.string.opponent_detail_pilots),
                             top = state.pilots.take(3).map { it.toPodiumEntry() },
-                            flop = state.pilots.takeLast(3).reversed().map { it.toPodiumEntry() },
+                            flop = state.pilots.flopExcludingTop().map { it.toPodiumEntry() },
                             onSeeAll = onPilotsRanking
                         )
                     }
@@ -168,7 +169,7 @@ fun OpponentDetailScreen(
                         PodiumSectionCard(
                             title = stringResource(R.string.opponent_detail_baggers),
                             top = state.baggers.take(3).map { it.toPodiumEntry() },
-                            flop = state.baggers.takeLast(3).reversed().map { it.toPodiumEntry() },
+                            flop = state.baggers.flopExcludingTop().map { it.toPodiumEntry() },
                             onSeeAll = onBaggersRanking
                         )
                     }

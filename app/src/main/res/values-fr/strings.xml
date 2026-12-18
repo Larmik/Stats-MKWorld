@@ -35,6 +35,7 @@
     <string name="rr">Route Arc-en-ciel</string>
     <string name="ah">Chemin du chêne</string>
     <string name="rechercher_un_circuit">Rechercher un circuit…</string>
+    <string name="edittrack_no_circuit">Aucun circuit trouvé.</string>
     <string name="pick_circuit">Sélection du circuit</string>
     <string name="pick_position">Sélection des positions</string>
     <string name="resume">Résumé</string>

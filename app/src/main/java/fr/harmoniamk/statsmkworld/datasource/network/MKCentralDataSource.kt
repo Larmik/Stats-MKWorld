@@ -22,6 +22,7 @@ interface MKCentralDataSourceInterface {
     suspend fun getTeam(teamId: String): NetworkResponse<MKCTeam>
     suspend fun getTeams(page: Int): NetworkResponse<MKCTeamResponse>
     suspend fun searchPlayers(page: Int, term: String): NetworkResponse<MKCPlayerResponse>
+    suspend fun searchAllPlayers(term: String): List<MKCPlayer>
     suspend fun getTournaments(seriesId: Int?, name: String?): NetworkResponse<MKCTournamentList>
     suspend fun getTournament(tournamentId: Int): NetworkResponse<MKCTournament>
 }
@@ -65,6 +66,18 @@ class MKCentralDataSource @Inject constructor() : MKCentralDataSourceInterface {
         MKCentralApi.baseUrl,
         timeout = 60
     ).searchPlayers(page, term)
+
+    // Pages parcourues en séquence (pas de parallélisme vers MKCentral).
+    override suspend fun searchAllPlayers(term: String): List<MKCPlayer> {
+        val players = mutableListOf<MKCPlayer>()
+        var page = 1
+        do {
+            val response = searchPlayers(page, term).successResponse
+            players.addAll(response?.playerList.orEmpty())
+            val pageCount = response?.pageCount ?: 0
+        } while (page++ < pageCount)
+        return players
+    }
 
     override suspend fun getTournaments(seriesId: Int?, name: String?): NetworkResponse<MKCTournamentList> = RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,

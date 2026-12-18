@@ -2,6 +2,7 @@ package fr.harmoniamk.statsmkworld.usecase
 
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -237,8 +238,10 @@ class FetchUseCase @Inject constructor(
     override fun manageTransferts() = dataStoreRepository.mkcTeam
         .map { mkCentralDataSource.getTeam(it.id.toString()).successResponse }
         .zip(databaseRepository.getPlayers()) { team, players ->
-            players.forEach { player ->
-                if (team?.rosters?.firstOrNull { it.game == "mkworld" }?.players?.none { it.playerId == player.id } == true) {
+            // Un joueur de n'importe quel roster mkworld n'est jamais traité comme parti.
+            val memberIds = team?.mkWorldRosters()?.flatMap { it.players }?.map { it.playerId }?.toSet()?.takeIf { it.isNotEmpty() }
+            if (team != null && memberIds != null) players.forEach { player ->
+                if (player.id !in memberIds) {
                     mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
                         val fbUser = firebaseRepository.getUser(team.id.toString(), player.id)
                         fbUser?.let {
@@ -250,14 +253,16 @@ class FetchUseCase @Inject constructor(
                             firebaseRepository.deleteUser(team.id.toString(), it.id)
                         }
                     }
-                }
-                if (team?.rosters?.filter { it.game == "mkworld" }?.flatMap { it.players }?.any { it.playerId == player.id } == true) {
+                } else {
                     mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
-                        val fbUser = User(mkcPlayer)
-                        firebaseRepository.writeUser(team.id.toString(), fbUser)
-                        firebaseRepository.deleteAlly(team.id.toString(), fbUser.id)
-                        team.rosters.firstOrNull { it.game == "mkworld" && it.players.map { it.playerId }.contains(mkcPlayer.id.toString()) }?.id?.toString()?.let { rosterId ->
-                            databaseRepository.updateUserRoster(fbUser.id, rosterId = rosterId)
+                        // Rôle conservé : écriture `role = 0` seulement pour un allié promu ou absent de users/.
+                        if (player.isAlly || firebaseRepository.getUser(team.id.toString(), player.id) == null) {
+                            val fbUser = User(mkcPlayer)
+                            firebaseRepository.writeUser(team.id.toString(), fbUser)
+                            firebaseRepository.deleteAlly(team.id.toString(), fbUser.id)
+                        }
+                        team.mkWorldRosters().firstOrNull { roster -> roster.players.any { it.playerId == player.id } }?.id?.toString()?.let { rosterId ->
+                            databaseRepository.updateUserRoster(mkcPlayer.id.toString(), rosterId = rosterId)
                         }
                     }
                 }

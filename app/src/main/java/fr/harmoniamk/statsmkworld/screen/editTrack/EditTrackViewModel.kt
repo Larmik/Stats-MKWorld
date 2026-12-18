@@ -93,13 +93,13 @@ class EditTrackViewModel @AssistedInject constructor(
         _state.value = state.value.copy(mapList = Maps.entries.filter {
             it.name.lowercase().contains(searched.lowercase()) ||
                     MainApplication.instance?.applicationContext?.getString(it.label)
-                        ?.lowercase()?.contains(searched.lowercase()) != false
+                        ?.lowercase()?.contains(searched.lowercase()) == true
         })
     }
 
     fun onMapSelected(map: List<Maps>) {
         edited = true
-        _state.value = state.value.copy(mapSelected = map, buttonEnabled = state.value.positionsAllDistinct)
+        _state.value = state.value.copy(mapSelected = map, mapList = Maps.entries, buttonEnabled = state.value.positionsAllDistinct)
     }
 
     /** Édite la position d'un joueur par pas de [delta], bornée à 1..[State.maxPosition].

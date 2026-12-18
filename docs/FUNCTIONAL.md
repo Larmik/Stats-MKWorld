@@ -244,8 +244,9 @@ Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuell
 - **Les podiums Circuits et Adversaires** : le Top 3 et le Flop 3 de tes circuits et adversaires, avec un choix de tri (par nombre de fois joué, par winrate ou par score).
   - Par **nombre de fois joué**, les deux lignes s'appellent **« Plus joués / Moins joués »** (circuits) ou **« Plus affrontés / Moins affrontés »** (adversaires) : c'est un classement de fréquence, pas de performance.
   - Par **winrate** ou **score**, seuls les circuits et adversaires joués **au moins 3 fois** sont classés, pour qu'un résultat isolé ne fausse pas le podium.
-  - Un même circuit ou adversaire n'apparaît **jamais à la fois** dans le Top et dans le Flop. S'il n'y en a pas assez pour remplir une ligne, un message l'indique.
+  - Un même circuit, adversaire ou joueur (fiches circuit et adversaire) n'apparaît **jamais à la fois** dans le Top et dans le Flop. S'il n'y en a pas assez pour remplir une ligne, un message l'indique.
   - En vue **Individuelles**, les stats d'un circuit ne comptent que les courses **que tu as réellement courues**, et la **position moyenne** affichée est la vraie moyenne de tes places (ex. « 4,5 »). Le tri correspondant s'appelle alors **« Position »** et te classe sur cette position moyenne.
+- **Mode 24 joueurs** : quand tes wars mélangent 12 et 24 joueurs, chaque course est comptée selon le format de sa propre war.
 - **Contributeurs** et **Meilleurs baggeurs** (en vue Équipe) : le classement des joueurs de l'équipe selon leur part de points, puis selon leur part d'éclairs.
 
 Sur beaucoup d'indicateurs, un petit **bouton d'information (ⓘ)** ouvre une explication en une phrase, pour ne jamais rester bloqué sur le sens d'une stat.
@@ -309,7 +310,7 @@ L'**Annuaire** te permet de chercher n'importe quel joueur ou équipe enregistr�
 
 Deux onglets :
 
-- **Joueurs** — Tape un nom (à partir de **3 caractères**) pour lancer la recherche. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
+- **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
 - **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs). Appuie sur un résultat pour ouvrir son profil (rosters et joueurs).
 
 ---
@@ -371,7 +372,7 @@ Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
 Tu t'es trompé·e sur une place ou sur un nombre d'éclairs ? Tant que la war **n'est pas encore validée**, tu peux revenir sur n'importe quelle course enregistrée pour la corriger. Depuis la war en cours (ou depuis le détail d'une course), ouvre la course concernée puis appuie sur **« Éditer la course »**. Tu peux alors ajuster :
 
-- le **circuit** joué ;
+- le **circuit** joué (un champ de recherche filtre la liste ; « Aucun circuit trouvé. » s'affiche si rien ne correspond) ;
 - les **positions** d'arrivée de chaque joueur (les places doivent rester toutes différentes) ;
 - le **nombre d'éclairs** de chaque joueur.
 
