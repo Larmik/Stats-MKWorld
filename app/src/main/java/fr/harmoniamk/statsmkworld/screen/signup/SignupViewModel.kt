@@ -11,41 +11,31 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.datasource.network.DiscordDataSourceInterface
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.emit
-import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
-import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
-import fr.harmoniamk.statsmkworld.usecase.SyncStep
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Date
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
 
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = SignupViewModel.Factory::class)
 class SignupViewModel @AssistedInject constructor(
     @Assisted val code: String,
     private val authDataSource: DiscordDataSourceInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val mkCentralDataSource: MKCentralDataSourceInterface,
-    private val notificationRepository: NotificationRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val fetchUseCase: FetchUseCaseInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
@@ -55,6 +45,10 @@ class SignupViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         fun create(code: String): SignupViewModel
+    }
+
+    companion object {
+        private val consumedCodes = ConcurrentHashMap.newKeySet<String>()
     }
 
     data class State(
@@ -68,86 +62,76 @@ class SignupViewModel @AssistedInject constructor(
     val showNotif = _showNotif.asSharedFlow()
     val onNext = _onNext.asSharedFlow()
 
-    val state = flowOf(Unit)
-        .mapNotNull {
-            when {
-                code.isNotEmpty() -> {
-                    val token = authDataSource.getToken(code)
-                        .successResponse?.accessToken
-                        ?.takeIf { it.isNotEmpty() }
-                    token?.let {
+    val state = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch { login() }
+    }
+
+    private suspend fun login() {
+        val token = when {
+            // Un code OAuth ne sert qu'une fois : pas de second échange après recréation du VM
+            code.isNotEmpty() -> {
+                if (!consumedCodes.add(code)) {
+                    _state.value = _state.value.copy(currentPage = 6)
+                    return
+                }
+                authDataSource.getToken(code).successResponse?.accessToken?.takeIf { it.isNotEmpty() }
+                    ?.also {
                         _state.value = _state.value.copy(currentPage = 4)
                         dataStoreRepository.setAccessToken(it)
                     }
-                    token
-                }
-
-                //Récupération du token en local (user déjà connecté)
-                else -> dataStoreRepository.accessToken.filterNot { it.isEmpty() }.firstOrNull()
             }
+            //Récupération du token en local (user déjà connecté)
+            else -> dataStoreRepository.accessToken.filterNot { it.isEmpty() }.firstOrNull() ?: return
         }
-        .map { authDataSource.getUser(it) }
-        .mapNotNull {
-            if (it.successResponse == null && code.isNotEmpty())
-                 _state.value = _state.value.copy(currentPage = 6)
-            it.successResponse?.id
-        }
+        val discordId = token?.let { authDataSource.getUser(it).successResponse?.id }
         //On recherche dans le registre avec l'ID Discord, puis on récupère le fullPlayer avec l'ID du résultat
-        .map { mkCentralDataSource.findPlayer(it).successResponse }
-        .mapNotNull { it?.playerList?.firstOrNull() }
-        .map { mkCentralDataSource.getPlayer(it.id.toString()) }
-        .mapNotNull { it.successResponse }
-        .map {
-            val teamId = it.rosters?.firstOrNull { it.game == "mkworld" }?.teamID?.toString()
-            val rosterId = it.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
-
-            // Connexion anonyme Firebase (accès RTDB) à chaque login (UID non stable après
-            // réinstallation). Échec réseau toléré : log Crashlytics, on poursuit.
-            if (!firebaseRepository.signInAnonymously())
-                FirebaseCrashlytics.getInstance().log("signInAnonymously failed")
-
-            //Set player dans datastore puis écriture sur Firebase (si non existant)
-            dataStoreRepository.setMKCPlayer(it)
-            val user = User(it.id.toString(), discordId = it.discord?.discordID.orEmpty(), name = it.name)
-
-
-            // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster)
-            fetchUseCase.fetchData(it.id.toString(), null)
-
-            val team = dataStoreRepository.mkcTeam.firstOrNull()
-            val rosters = team?.rosters?.filter { it.game == "mkworld" }
-            val rosterPlayer = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
-            val role = when (rosterPlayer?.leader) {
-                true -> 2
-                else -> 0
-            }
-
-            firebaseRepository.upsertUser(team?.id.toString(), user, rosterPlayer?.leader == true)
-            rosterPlayer?.let { rosterPlayer ->
-                databaseRepository.writePlayer(PlayerEntity(
-                    player = rosterPlayer,
-                    rosterId = rosters.singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id.toString()
-                ))
-            }
-
-
-            dataStoreRepository.setLastUpdate(Date().time)
-            _state.value = _state.value.copy(currentPage = 5)
-            delay(2000.milliseconds)
-            _onNext.emit(Unit)
-            _state.value
+        val playerId = discordId?.let { mkCentralDataSource.findPlayer(it).successResponse?.playerList?.firstOrNull()?.id }
+        val player = playerId?.let { mkCentralDataSource.getPlayer(it.toString()).successResponse }
+        if (player == null) {
+            _state.value = _state.value.copy(currentPage = 6)
+            return
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
-    fun requestNotifications() {
-        viewModelScope.launch {
-            if (!notificationRepository.requestAuthorization()) _state.value =
-                _state.value.copy(currentPage = 3)
-            else _showNotif.emit(Unit, viewModelScope)
+        // Connexion anonyme Firebase (accès RTDB) à chaque login (UID non stable après
+        // réinstallation). Échec réseau toléré : log Crashlytics, on poursuit.
+        if (!firebaseRepository.signInAnonymously())
+            FirebaseCrashlytics.getInstance().log("signInAnonymously failed")
+
+        //Set player dans datastore puis écriture sur Firebase (si non existant)
+        dataStoreRepository.setMKCPlayer(player)
+        val user = User(player.id.toString(), discordId = player.discord?.discordID.orEmpty(), name = player.name)
+
+        // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster)
+        fetchUseCase.fetchData(player.id.toString(), null)
+
+        val team = dataStoreRepository.mkcTeam.firstOrNull()
+        val rosters = team?.rosters?.filter { it.game == "mkworld" }
+        val rosterPlayer = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
+
+        firebaseRepository.upsertUser(team?.id.toString(), user, rosterPlayer?.leader == true)
+        rosterPlayer?.let { rosterPlayer ->
+            databaseRepository.writePlayer(PlayerEntity(
+                player = rosterPlayer,
+                rosterId = rosters.singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id.toString()
+            ))
         }
+
+        dataStoreRepository.setLastUpdate(Date().time)
+        _state.value = _state.value.copy(currentPage = 5)
+        delay(2000.milliseconds)
+        _onNext.emit(Unit)
     }
 
+    fun requestNotifications() {
+        _showNotif.emit(Unit, viewModelScope)
+    }
+
+    // Résultat de la permission (accordée ou non) : on passe toujours à l'authentification
+    fun onNotificationResult() {
+        _state.value = _state.value.copy(currentPage = 3)
+    }
 
     fun onRetry() {
         viewModelScope.launch {

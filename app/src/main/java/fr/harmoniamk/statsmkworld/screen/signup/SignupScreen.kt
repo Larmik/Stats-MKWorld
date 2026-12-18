@@ -23,6 +23,7 @@ import androidx.core.net.toUri
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.api.DiscordApi
 import fr.harmoniamk.statsmkworld.activity.MainActivity
 import fr.harmoniamk.statsmkworld.extension.getActivity
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
@@ -60,14 +61,11 @@ fun SignupScreen(
         viewModel.showNotif.collect {
            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                activity.notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-           }
+           } else viewModel.onNotificationResult()
         }
     }
     LaunchedEffect(activity.sharedNotificationsGranted) {
-        activity.sharedNotificationsGranted.collect {
-            selectedIndex.intValue += 1
-            scope.launch { pagerState.animateScrollToPage(selectedIndex.intValue) }
-        }
+        activity.sharedNotificationsGranted.collect { viewModel.onNotificationResult() }
     }
 
     BackHandler { onBack() }
@@ -90,7 +88,7 @@ fun SignupScreen(
                             TutorialItem.AUTH -> {
                                 val intent = Intent(
                                     Intent.ACTION_VIEW,
-                                    "https://discord.com/oauth2/authorize?client_id=1371774122388099195&response_type=code&redirect_uri=https%3A%2F%2Fstatsmkworld.com&scope=identify+guilds+email+guilds.members.read+openid".toUri()
+                                    DiscordApi.authorizeUrl.toUri()
                                 )
                                 context.startActivity(intent)
                             }

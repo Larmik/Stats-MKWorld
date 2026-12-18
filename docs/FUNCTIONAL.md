@@ -101,12 +101,12 @@ Au tout premier lancement, l'application t'accompagne à travers quelques écran
 
 1. **Présentation** — Un rappel de ce qu'il te faut : un compte MKCentral et un Discord relié.
 2. **Autoriser l'ouverture des liens** — Sur certains téléphones récents, l'app te propose d'ouvrir un réglage pour qu'elle puisse gérer la connexion. Suis simplement l'indication.
-3. **Autoriser les notifications** — Pour être prévenu·e quand tes données sont à jour. Tu peux accepter ou refuser ; tu changeras d'avis plus tard dans les réglages.
+3. **Autoriser les notifications** — Pour être prévenu·e quand tes données sont à jour. Tu peux accepter ou refuser ; tu changeras d'avis plus tard dans les réglages. Dans tous les cas, tu passes ensuite à la connexion.
 4. **Connexion Discord** — Appuie sur « Se connecter avec Discord ». L'app ouvre la page d'autorisation Discord habituelle. Tu autorises, et c'est tout.
 5. **Récupération de ton profil** — L'application retrouve ton profil et ton équipe sur MKCentral à partir de ton Discord. Cette étape est automatique.
 6. **Bienvenue !** — En cas de succès, tu es redirigé·e vers l'accueil au bout de quelques secondes.
 
-**Si la connexion échoue :** l'app te propose de réessayer. Les causes les plus fréquentes sont : ton **Discord n'est pas relié à MKCentral**, un souci de **réseau**, ou un **serveur momentanément indisponible**. Vérifie d'abord que ton compte Discord est bien lié sur MKCentral, puis réessaie.
+**Si la connexion échoue :** l'app affiche une erreur avec un bouton **Réessayer** (qui te ramène à la connexion Discord), même si ton Discord n'est pas relié à MKCentral ou si le joueur est introuvable. Un lien de retour Discord déjà utilisé donne aussi cette erreur. Les causes les plus fréquentes sont : ton **Discord n'est pas relié à MKCentral**, un souci de **réseau**, ou un **serveur momentanément indisponible**. Vérifie d'abord que ton compte Discord est bien lié sur MKCentral, puis réessaie.
 
 Tu n'as **rien d'autre à configurer** : ni mot de passe, ni saisie manuelle de ton pseudo. Tout est récupéré depuis MKCentral.
 
