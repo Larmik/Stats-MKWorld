@@ -1127,6 +1127,7 @@ Emplacements de secrets — **ne jamais exposer**, idéalement externaliser :
 - `BuildConfig.DISCORD_API_SECRET` / `DISCORD_API_CLIENT` ← `local.properties` ; le secret est donc embarqué dans l'APK (audit A4).
 - Chemin, mots de passe et alias du keystore ← `local.properties`.
 - Clés Firebase ← `app/google-services.json`.
+- Règles RTDB versionnées dans `database.rules.json` (racine, référencé par `firebase.json`, déploiement `firebase deploy --only database`) : `auth != null` en lecture/écriture sur la racine et sur chaque nœud (`currentWars`, `wars`, `users`, `newAllies`, `seasons`, `tags`, `debug`). Tout accès RTDB exige donc l'auth anonyme (cf. § 11, `signInAnonymously()`), à activer dans la console Firebase ; les règles ne sont pas scopées par équipe (audit A2).
 - Token d'accès Discord ← Preferences DataStore (sur l'appareil, inclus dans la sauvegarde Android : audit A5). Cible : déconnexion totale (Room, protos dont la war en cours, toutes les préférences dont le token) ; aujourd'hui `onLogout` révoque le token sans l'effacer et garde préférences et war en cours (audit B48).
 - `client_id`, `redirect_uri` et scopes Discord sont aussi écrits en dur dans `SignupScreen.kt` (URL d'autorisation).
 
