@@ -9,11 +9,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.application.MainApplication
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.mergeWith
-import fr.harmoniamk.statsmkworld.extension.positionToPoints
+import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
-import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.PlayerPosition
@@ -175,20 +174,9 @@ class EditTrackViewModel @AssistedInject constructor(
         return (edited + preservedFromOriginal).sortedBy { it.position }
     }
 
-    /** Réécrit la war et recalcule le score hôte = somme des points (positionToPoints)
-     * de toutes les positions de toutes les courses. En 12p seul le score hôte est stocké
-     * (adverse dérivé) ; en 24p les scores adverses saisis sont préservés. */
+    /** Réécrit la war avec le score hôte brut recalculé ([withTracks]). */
     private fun updateWar(war: War, tracks: List<WarTrack>) {
-        val is24p = war.teamOpponent.size > 1
-        val hostScore = WarScore(
-            teamId = war.teamHost,
-            score = tracks.flatMap { it.positions }.sumOf { it.position.positionToPoints(is24p) }
-        )
-        val scores = when (is24p) {
-            true -> listOf(hostScore) + war.scores.filter { it.teamId != war.teamHost }
-            else -> listOf(hostScore)
-        }
-        val warToUpdate = war.copy(tracks = tracks, scores = scores)
+        val warToUpdate = war.withTracks(tracks)
         _state.value = State()
         viewModelScope.launch {
             firebaseRepository.writeCurrentWar(warToUpdate)

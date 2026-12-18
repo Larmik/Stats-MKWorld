@@ -10,7 +10,6 @@ import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
-import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.selectors.PenaltySelector
 import fr.harmoniamk.statsmkworld.model.selectors.PenaltyType
 import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
@@ -104,17 +103,10 @@ class CurrentWarActionsViewModel @Inject constructor(
              }
             state.value.war?.let {
                 val penalties = mutableListOf<WarPenalty>()
-                val scores = mutableListOf<WarScore>()
                 penalties.addAll(it.penalties)
                 penalties.add(penalty)
-                it.scores.forEach { score ->
-                    when (score.teamId == penalty.teamId) {
-                        true -> scores.add(score.copy(score = score.score - penalty.amount))
-                        else -> scores.add(score)
-                    }
-                }
 
-                val war = it.copy(penalties = penalties, scores = scores)
+                val war = it.copy(penalties = penalties)
                 viewModelScope.launch {
                     firebaseRepository.writeCurrentWar(war)
                     dataStoreRepository.setCurrentWar(war)

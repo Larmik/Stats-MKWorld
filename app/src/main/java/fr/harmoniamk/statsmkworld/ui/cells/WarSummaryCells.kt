@@ -94,7 +94,7 @@ fun WarScoreCard(
     onTournamentClick: ((Tournament) -> Unit)? = null
 ) {
     // Écart signé côté hôte (avec pénalités) : diff centrale colorisée.
-    val margin = details.scoreMargin(is24p)
+    val margin = details.scoreMargin()
     // Pénalités par équipe : clé hôte = war.teamHost (rosterId), PAS teamHost.id (id d'équipe).
     val penaltyByTeam = details.war.penalties
         .groupBy { it.teamId }

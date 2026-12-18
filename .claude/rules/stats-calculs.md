@@ -31,10 +31,10 @@ paths:
 - Un score de war affiché (cellule, carte, détail, tab, classement 24p) est net des pénalités,
   calculé dans `WarDetails` (`scoreHostWithPenalties`, `penaltyAdjustedScore`) ; une pénalité n'est
   déduite qu'une seule fois, en 12p comme en 24p. Brut seulement pour un contrôle de saisie (somme
-  1728 en 24p). Écart connu (audit B46) : la validation d'une pénalité la retranche aussi de
-  `WarScore` (double déduction) ; le 24p est affiché et classé brut.
+  1728 en 24p).
 - Victoire 24p (définition unique) : l'équipe hôte est dans le top 2 des équipes au classement des
-  scores d'équipe, pénalités nettées.
+  scores d'équipe, pénalités nettées ; égalité de frontière défavorable à l'hôte. `WarDetails.outcome()` est la seule
+  définition V/N/D.
 - Participants d'une course = ses `positions`, jamais le `currentWar` des joueurs.
 - War incomplète pour un joueur (remplacé) : elle n'entre pas dans ses stats war (bilan, winrate,
   points / war : `War.hasPlayer`) ; les courses qu'il y a jouées, et seulement elles, entrent dans

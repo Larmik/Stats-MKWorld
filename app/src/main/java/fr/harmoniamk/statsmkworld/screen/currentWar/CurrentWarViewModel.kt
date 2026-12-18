@@ -131,12 +131,11 @@ class CurrentWarViewModel @Inject constructor(
                     _onToast.emit("Scores incorrects : $diff")
                 } else {
                     val warScores = scores.map {
-                        val penalty = state.value.details?.war?.penalties?.firstOrNull { penalty ->  penalty.teamId == it.key }?.amount ?: 0
-                        WarScore(teamId = it.key, score = it.value - penalty)
+                        WarScore(teamId = it.key, score = it.value)
                     } + listOf(
                            WarScore(
                                teamId = state.value.roster?.id.toString(),
-                               score = state.value.details?.scoreHostWithPenalties ?: 0
+                               score = it
                            )
                        )
                     state.value.details?.war?.copy(scores = warScores)?.let {

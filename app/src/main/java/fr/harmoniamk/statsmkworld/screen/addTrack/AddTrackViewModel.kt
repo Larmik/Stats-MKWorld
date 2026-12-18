@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.opponentTeams
+import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
@@ -65,7 +66,6 @@ class AddTrackViewModel @AssistedInject constructor(
         val players: List<PlayerEntity> = listOf(),
         val currentPlayer: PlayerEntity? = null,
         val selectedPositions: List<PlayerPosition> = listOf(),
-        val teamHostWarScore: Int? = null,
         val teamHostTrackScore: Int? = null,
         val shocks: Map<String, Int> = mutableMapOf(),
         val rosterName: String? = null,
@@ -119,7 +119,6 @@ class AddTrackViewModel @AssistedInject constructor(
                 teamHost = TeamEntity(teamHost).copy(name = rosterName, tag = hostRoster?.tag ?: teamHost.tag),
                 teamOpponent = teamOpponents,
                 players = players,
-                teamHostWarScore = details.war.scores.firstOrNull { it.teamId == rosterId.toString() }?.score,
                 currentPlayer = players.firstOrNull(),
                 rosterName = rosterName,
                 rosterId = rosterId.toString(),
@@ -127,7 +126,7 @@ class AddTrackViewModel @AssistedInject constructor(
                     true -> 24
                     else -> 12
                 },
-                scores = details.war.scores
+                scores = details.scores
             )
         }
         .onEach { _state.value = it }
@@ -321,16 +320,8 @@ class AddTrackViewModel @AssistedInject constructor(
             val tracks = mutableListOf<WarTrack>()
             tracks.addAll(it.tracks)
             tracks.add(track)
-            // Score de war hôte = score courant + score de manche. Recalculé à la validation
-            // (non accumulé) → insensible aux retours arrière (justesse).
-            val newHostWarScore = (state.value.teamHostWarScore ?: 0) + (state.value.teamHostTrackScore ?: 0)
-            val newWar = when (state.value.teamOpponent.orEmpty().size > 1) {
-                true -> it.copy(tracks = tracks, scores = listOf(WarScore(teamId = it.teamHost, score = newHostWarScore)))
-                else -> it.copy(tracks = tracks, scores = listOf(
-                    WarScore(teamId = it.teamHost, score = newHostWarScore),
-                    WarScore(teamId = it.teamOpponent.firstOrNull().orEmpty(), score = state.value.teamOpponentScore ?: 0)
-                ))
-            }
+            // Score hôte brut recalculé depuis les positions (insensible aux retours arrière).
+            val newWar = it.withTracks(tracks)
             viewModelScope.launch {
                 firebaseRepository.writeCurrentWar(newWar)
                 dataStoreRepository.setCurrentWar(newWar)
