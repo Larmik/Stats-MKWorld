@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -116,18 +118,18 @@ class TeamProfileViewModel @AssistedInject constructor(
         }
         .map { team ->
             val allyList = when (id) {
-                "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.rosterId == "-1" }.orEmpty()
+                "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                 else -> listOf()
             }
             val role = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let { playerId ->
                 firebaseRepository.getUser(team.id.toString(), playerId.toString())?.role
-            } ?: 0
+            } ?: Role.MEMBER.firebaseValue
             State(
                 team = team,
                 members = resolveMembers(team),
-                addAllyVisible = role > 0,
+                addAllyVisible = role > Role.MEMBER.firebaseValue,
                 // Action saison réservée au leader STRICT (role == 2) de MON équipe.
-                newSeasonVisible = role == 2 && id == "me",
+                newSeasonVisible = role == Role.LEADER.firebaseValue && id == "me",
                 allyList = allyList
             )
         }
@@ -149,9 +151,9 @@ class TeamProfileViewModel @AssistedInject constructor(
                 async {
                     val role = firebaseRoles[player.playerId]
                         ?: when {
-                            player.leader -> 2
-                            player.manager -> 1
-                            else -> 0
+                            player.leader -> Role.LEADER.firebaseValue
+                            player.manager -> Role.ADMIN.firebaseValue
+                            else -> Role.MEMBER.firebaseValue
                         }
                     val avatar = mkCentralDataSource.getPlayer(player.playerId).successResponse
                         ?.userSettings?.avatar?.let { "https://mkcentral.com$it" }
@@ -173,7 +175,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         viewModelScope.launch {
             if (allyRepository.addAlly(player)) {
                 val allyList = when (id) {
-                    "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.rosterId == "-1" }.orEmpty()
+                    "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                     else -> listOf()
                 }
                 _state.emit(state.value.copy(allyList = allyList))

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -154,7 +155,7 @@ class CurrentWarViewModel @Inject constructor(
             players?.filter { it.currentWar == war.id.toString() }?.forEach {
                 databaseRepository.updateUser(it.id, "")
                 if (team != null) when (it.rosterId) {
-                    "-1" -> firebaseRepository.updateAllyCurrentWar(
+                    ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
                         teamId = team.id.toString(),
                         user = User(
                             id = it.id,

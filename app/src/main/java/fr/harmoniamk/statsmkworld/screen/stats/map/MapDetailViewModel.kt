@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -191,7 +192,7 @@ class MapDetailViewModel @AssistedInject constructor(
             .mapNotNull { (playerId, positions) ->
                 val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
                 // Exclure les alliés (rosterId sentinelle « -1 ») — membres uniquement.
-                if (player.rosterId == "-1") return@mapNotNull null
+                if (player.isAlly) return@mapNotNull null
                 // Seuil d'échantillon : au moins MIN_RANKING_SAMPLE manches sur ce circuit.
                 if (positions.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
                 positions.toPilotRanking(player, played = positions.size)
@@ -221,7 +222,7 @@ class MapDetailViewModel @AssistedInject constructor(
                 if (shockCount == 0) return@mapNotNull null
                 val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
                 // Membres uniquement (alliés = rosterId sentinelle « -1 »).
-                if (player.rosterId == "-1") return@mapNotNull null
+                if (player.isAlly) return@mapNotNull null
                 player to shockCount
             }
         // Plus grand reste (#99) : les parts affichées ensemble somment au total équipe (alliés = part implicite).

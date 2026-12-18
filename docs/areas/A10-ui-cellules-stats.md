@@ -35,7 +35,7 @@ Bibliothèque de composables partagés entre écrans : cellules de liste (war, w
 - `MapCell` — cellule de circuit historique (aucun appelant).
 - `MKListRow`, `MKListRowChevron`, `MKListRowCheck`, `playerAvatarColor` — ligne générique et couleur stable d'un joueur.
 - `PlayerMedallion` — médaillon joueur unique (initiales sous la photo Coil).
-- `ProfileRole` (+ `fromFirebaseRole`), `RolePill`, `MkcBadge`, `ProfilePersonCard`, `ProfileInfo`/`ProfileInfoCard`, `ProfileMemberRow`, `ProfileSettingRow` — pôle Profil.
+- `Role` (`model/firebase`, remplace `ProfileRole`), `RolePill`, `MkcBadge`, `ProfilePersonCard`, `ProfileInfo`/`ProfileInfoCard`, `ProfileMemberRow`, `ProfileSettingRow` — pôle Profil.
 - `StatCard`, `Eyebrow`, `StatHeaderCard`, `WinTieLossBar`, `BalanceCard`, `StatTiles`/`StatTile`, `winrateColor`, `StatCardRadius` — briques Stats.
 - `PodiumEntry`, `PodiumRow`, `PodiumCell`, `initialsOf` — podiums ; `PodiumSectionCard`, `PodiumOrMessage` ; `podiumRows` (extension `LazyListScope`).
 - `DistributionChart`, `DistributionFooter` ; `TopBottomColumns`, `displayableTopBottomRows`, `hasDisplayableTopBottom` ; `mapStatsDetailSections` (extension `LazyListScope`).

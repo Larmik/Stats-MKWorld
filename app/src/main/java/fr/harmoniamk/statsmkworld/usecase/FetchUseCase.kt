@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.usecase
 
+import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -154,7 +156,7 @@ class FetchUseCase @Inject constructor(
         val playerIds = players.map { it.id }.toSet()
 
         // Purge locale des alliés obsolètes (plus présents dans Firebase)
-        databaseRepository.getPlayers().firstOrNull()?.filter { it.rosterId == "-1" }?.forEach { ally ->
+        databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }?.forEach { ally ->
             if (ally.id !in allies.map { it.id }) {
                 databaseRepository.deletePlayer(ally.id)
             }
@@ -200,6 +202,7 @@ class FetchUseCase @Inject constructor(
                 TeamEntity(
                     name = "6v6 Squad",
                     tag = "SQ",
+                    // Id fixe de « 6v6 Squad » : porté par les wars amicales, un seul site : pas de constante.
                     id = "123456789",
                     color = null,
                     logo = null
@@ -243,7 +246,7 @@ class FetchUseCase @Inject constructor(
                                 firebaseRepository.writeUser(newTeamId, it)
                             }
                             firebaseRepository.writeAlly(team.id.toString(), it)
-                            databaseRepository.updateUserRoster(it.id, rosterId = "-1")
+                            databaseRepository.updateUserRoster(it.id, rosterId = ALLY_ROSTER_ID)
                             firebaseRepository.deleteUser(team.id.toString(), it.id)
                         }
                     }

@@ -439,7 +439,7 @@ fun Int.warScoreToDiff(is24p: Boolean = false): String   // milieu 492 (12p) / 8
 fun Int.trackScoreToDiff(is24p: Boolean = false): String // milieu 41  (12p) / 72  (24p) : idem
 ```
 
-> Ces affichages « écart » ne sont en pratique utilisés qu'en **12p** (en 24p l'UI montre les scores absolus) ; le paramètre `is24p` est propagé par cohérence/robustesse — voir [AUDIT.md G2](AUDIT.md).
+> Ces affichages « écart » ne sont en pratique utilisés qu'en **12p** (en 24p l'UI montre les scores absolus) ; le paramètre `is24p` est propagé par cohérence/robustesse.
 
 ### Couleurs
 
@@ -817,13 +817,13 @@ Fiches profil atteintes depuis le pôle Classements. **12p uniquement**. **Séle
 
 | Entité | Colonnes (PK = `id`) |
 |---|---|
-| `PlayerEntity` | id, name, country, **role** (Int — 2 = leader/manager, 1 = admin, 0 = membre), currentWar, **rosterId** (`-1` = allié), discordId, avatar? (chemin relatif MKCentral) |
+| `PlayerEntity` | id, name, country, **role** (Int — valeur `Role.firebaseValue` : 2 = leader/manager, 1 = admin, 0 = membre), currentWar, **rosterId** (`ALLY_ROSTER_ID` = `"-1"` = allié, `PlayerEntity.isAlly`), discordId, avatar? (chemin relatif MKCentral) |
 | `TeamEntity` | id (= **teamId**), name, tag, color?, logo?, **rosters** (`List<RosterInfo>` = `{id, nom, tag}` des rosters mkworld — résolution `rosterId → équipe/roster`) |
 | `WarEntity` | id, teamHost?, teamOpponent (List<String>), createdDate (`dd/MM/yyyy`), warTracks?, penalties?, scores?, tournamentId? (null = amical) |
 | `SeasonEntity` | PK composite (teamId, number), start, end? (null = saison en cours) |
 | `TournamentEntity` | id (= `Tournament.name`, pas l'id MKCentral qui change à chaque saison), mkcTournamentId, seasonName, description, ruleset (Markdown), dateStart?/dateEnd? (epoch s), organizer?, mode?, descriptionTranslated?, rulesetTranslated?, translationLanguage? (code ML Kit) |
 
-`PlayerEntity` est une **`data class`** (`equals`/`hashCode` par valeur, indispensable au `groupBy { it.player }` de `WarExtension.withPlayersList`). Elle a deux constructeurs (`MKCPlayer` avec flag `isAlly`, et `MKCTeamPlayer` où `leader || manager → role = 2`).
+`PlayerEntity` est une **`data class`** (`equals`/`hashCode` par valeur, indispensable au `groupBy { it.player }` de `WarExtension.withPlayersList`). Elle a deux constructeurs (`MKCPlayer` avec flag `isAlly`, et `MKCTeamPlayer` où `leader || manager → Role.LEADER.firebaseValue`). Le rôle est l'enum `Role` (`model/firebase/Role.kt` : `MEMBER`/`ADMIN`/`LEADER`, `firebaseValue` 0/1/2 persisté, `labelRes`, `fromFirebase(Int)` repli `MEMBER`) ; l'allié est défini une seule fois dans `extension/PlayerEntityExtension.kt` (`ALLY_ROSTER_ID`, `PlayerEntity.isAlly`).
 
 **DAO** (requêtes verbatim notables) :
 

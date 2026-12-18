@@ -52,7 +52,7 @@ import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfo
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfoCard
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileMemberRow
 import fr.harmoniamk.statsmkworld.ui.cells.ProfilePersonCard
-import fr.harmoniamk.statsmkworld.ui.cells.ProfileRole
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.ui.cells.RolePill
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
@@ -178,7 +178,7 @@ fun ColumnScope.TeamProfileContent(
                         bio = team.description
                     ) {
                         // Tag en pastille « membre » grise + date de création.
-                        RolePill(ProfileRole.MEMBER, text = "TAG ${team.tag}")
+                        RolePill(Role.MEMBER, text = "TAG ${team.tag}")
                         MKText(text = "·", fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f), resizable = false)
                         MKText(
                             text = Date(team.creationDate * 1000).displayedString("dd/MM/yyyy"),
@@ -239,7 +239,8 @@ fun ColumnScope.TeamProfileContent(
                                         initials = initialsOf(ally.name.displayName),
                                         color = Colors.grey50,
                                         name = ally.name.displayName,
-                                        role = ProfileRole.ALLY,
+                                        role = Role.MEMBER,
+                                        roleText = stringResource(R.string.profile_ally_role),
                                         // Photo de profil MKCentral si dispo (#50 pt.4), sinon initiales.
                                         avatarUrl = ally.avatar?.let { "https://mkcentral.com$it" },
                                         subtitle = stringResource(R.string.profile_ally_external),
@@ -294,7 +295,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.memberItems(
                 initials = initialsOf(member.name.displayName),
                 color = member.rosterColor.toInt().toTeamColor(),
                 name = member.name.displayName,
-                role = ProfileRole.fromFirebaseRole(member.role),
+                role = Role.fromFirebase(member.role),
                 avatarUrl = member.avatarUrl,
                 onClick = { onPlayerClick(member.playerId) }
             )

@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
+import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -94,7 +96,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             val fbUser = team?.let { t -> firebaseRepository.getUser(t.id.toString(), it.id.toString()) }
             val isLeader = team?.let { t ->
                 _state.value.currentPlayer?.id?.let { me -> firebaseRepository.getUser(t.id.toString(), me.toString()) }
-            }?.role == 2
+            }?.role == Role.LEADER.firebaseValue
 
             val mkWorldRosters = team?.rosters?.filter { it.game == "mkworld" }.orEmpty()
 
@@ -106,21 +108,17 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
             val isAlly = databaseRepository.getPlayers().firstOrNull()
                 ?.singleOrNull { it.id == id }
-                ?.rosterId == "-1"
+                ?.isAlly == true
 
             val rolePlayer = players
                 .singleOrNull { player -> player.playerId == it.id.toString() }
 
             val roleValue = when {
-                fbUser?.role == 2 || rolePlayer?.leader == true || rolePlayer?.manager == true -> 2
-                else -> fbUser?.role ?: 0
+                fbUser?.role == Role.LEADER.firebaseValue || rolePlayer?.leader == true || rolePlayer?.manager == true -> Role.LEADER
+                else -> Role.fromFirebase(fbUser?.role ?: Role.MEMBER.firebaseValue)
             }
 
-            val role = when (roleValue) {
-                1 -> R.string.admin
-                2 -> R.string.leader
-                else -> R.string.membre
-            }
+            val role = roleValue.labelRes
 
             val lastUpdate =
                 dataStoreRepository.lastUpdate.map { Date(it).displayedString("dd/MM/yyyy - HH:mm") }
@@ -172,8 +170,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
     fun onSwitchRole() {
         viewModelScope.launch {
             val newRole = when (state.value.role) {
-                R.string.membre -> 1
-                else -> 0
+                Role.MEMBER.labelRes -> Role.ADMIN.firebaseValue
+                else -> Role.MEMBER.firebaseValue
             }
             databaseRepository.getPlayer(id).firstOrNull()?.let {
                 val team = dataStoreRepository.mkcTeam.firstOrNull()

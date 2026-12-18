@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -133,7 +134,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         if (snapshot == null) return@withContext  // échec lecture → abandon
         if (!snapshot.exists()) {
             // Premier login : créer avec rôle calculé
-            val role = if (isLeader) 2 else 0
+            val role = if (isLeader) Role.LEADER.firebaseValue else Role.MEMBER.firebaseValue
             ref.setValue(user.copy(role = role))
         } else {
             // Membre existant : updateChildren sur name, discordId, et role=2 seulement si leader
@@ -141,7 +142,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
                 "name" to user.name,
                 "discordId" to user.discordId
             )
-            if (isLeader) updates["role"] = 2
+            if (isLeader) updates["role"] = Role.LEADER.firebaseValue
             ref.updateChildren(updates)
         }
     }
