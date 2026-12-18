@@ -37,9 +37,9 @@ def fail(message: str, code: int = 1) -> None:
     raise SystemExit(code)
 
 
-def run(args: list[str], cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess:
+def run(args: list[str], cwd: Path | None = None, check: bool = True, input: str | None = None) -> subprocess.CompletedProcess:
     try:
-        proc = subprocess.run(args, cwd=cwd, capture_output=True, text=True)
+        proc = subprocess.run(args, cwd=cwd, capture_output=True, text=True, input=input)
     except FileNotFoundError:
         proc = subprocess.CompletedProcess(args, 127, "", f"{args[0]}: command not found")
     if check and proc.returncode != 0:
@@ -341,7 +341,7 @@ def cmd_finalize(args) -> int:
     # PR created as ready (no --draft)
     create = ["gh", "pr", "create", "--base", base.split("/", 1)[1], "--head", branch,
               "--title", f"#{n} {args.title}", "--body-file", "-"]
-    created = run(create, cwd=wt, check=False, input=body.encode())
+    created = run(create, cwd=wt, check=False, input=body)
     if created.returncode != 0:
         print(f"PR CREATE FAILED: {created.stderr.strip()[-800:]}")
         return 4
