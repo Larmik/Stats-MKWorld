@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
@@ -67,19 +66,23 @@ class CurrentWarViewModel @Inject constructor(
         dataStoreRepository.mkcPlayer
             .mapNotNull { it.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString() }
             .flatMapLatest { firebaseRepository.listenToCurrentWar(it) }
-            .filterNotNull()
-            .onEach {
+            .onEach { war ->
+                // War supprimée (fin ou annulation sur un autre appareil) : retour à l'accueil.
+                if (war == null) {
+                    _backToHome.emit(Unit)
+                    return@onEach
+                }
                 // Réhydrate le DataStore si le créateur l'a vidé (logout, autre
                 // appareil) : ses droits d'édition sont ainsi restaurés.
-                firebaseRepository.restoreCurrentWarIfHost(it)
+                firebaseRepository.restoreCurrentWarIfHost(war)
                 dataStoreRepository.mkcTeam.firstOrNull()?.let { teamHost ->
-                    val teamOpponents = it.opponentTeams(databaseRepository)
+                    val teamOpponents = war.opponentTeams(databaseRepository)
                     val buttonsVisible = dataStoreRepository.war.firstOrNull() != null
-                    val roster = teamHost.rosters.singleOrNull { roster -> roster.id.toString() == it.teamHost }
+                    val roster = teamHost.rosters.singleOrNull { roster -> roster.id.toString() == war.teamHost }
 
                     _state.value = state.value.copy(
-                        details = WarDetails(it),
-                        players = it.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository),
+                        details = WarDetails(war),
+                        players = war.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository),
                         // Avatar de l'équipe, nom/tag du roster hôte.
                         teamHost = TeamEntity(teamHost).copy(
                             name = roster?.name ?: teamHost.name,
@@ -87,7 +90,7 @@ class CurrentWarViewModel @Inject constructor(
                         ),
                         teamOpponent = teamOpponents,
                         buttonsVisible = buttonsVisible,
-                        isOver = it.tracks.size == 12,
+                        isOver = war.tracks.size == 12,
                         roster = roster
                     )
                 }

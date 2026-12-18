@@ -56,6 +56,7 @@ interface FirebaseRepositoryInterface {
     suspend fun writeWar(teamId: String, war: War)
     suspend fun deleteWar(teamId: String, warId: String)
 
+    /** War en cours de l'équipe, en temps réel ; `null` = aucune war en cours (nœud absent). */
     fun listenToCurrentWar(teamId: String): Flow<War?>
     suspend fun writeCurrentWar(war: War)
     suspend fun deleteCurrentWar(teamId: String)
@@ -173,10 +174,15 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         val warRef = database.child("currentWars").child(teamId)
         val postListener = object : ValueEventListener {
             override fun onDataChange(dataSnapshot: DataSnapshot) {
-                val war = kotlin.runCatching { (dataSnapshot.value as? Map<*, *>)?.toWar() }.getOrNull()
-                if (war != null && isActive) trySend(war)
-                if (war == null) {
-                    FirebaseCrashlytics.getInstance().log("War malformée ignorée dans listenToCurrentWar (teamId=$teamId)")
+                // Nœud absent (war terminée/annulée) : on émet null ; nœud malformé : loguée, rien émis.
+                if (dataSnapshot.value == null) {
+                    if (isActive) trySend(null)
+                } else {
+                    val war = kotlin.runCatching { (dataSnapshot.value as? Map<*, *>)?.toWar() }.getOrNull()
+                    if (war != null && isActive) trySend(war)
+                    if (war == null) {
+                        FirebaseCrashlytics.getInstance().log("War malformée ignorée dans listenToCurrentWar (teamId=$teamId)")
+                    }
                 }
             }
 
