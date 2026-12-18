@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toPercentString
@@ -121,8 +122,7 @@ class StatsRankingViewModel @Inject constructor(
 ) : ViewModel() {
 
     /**
-     * Section de l'onglet Joueurs : membres vs alliés. Un allié a un `rosterId` non résolvable
-     * parmi les rosters mkworld de l'équipe.
+     * Section de l'onglet Joueurs : membres vs alliés. Un allié a le `rosterId` sentinelle (`isAlly`).
      */
     data class PlayerSection(val titleRes: Int, val players: List<RankingItem.PlayerRanking>)
 
@@ -205,7 +205,6 @@ class StatsRankingViewModel @Inject constructor(
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
         val rosterId = currentPlayer?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
         val currentTeam = dataStoreRepository.mkcTeam.firstOrNull()
-        val rosters = currentTeam?.rosters
 
         val warList = warEntities
             .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
@@ -231,10 +230,7 @@ class StatsRankingViewModel @Inject constructor(
                     }
             }
             .groupBy { ranking ->
-                when (rosters?.firstOrNull { it.id.toString() == ranking.player.rosterId }) {
-                    null -> 1 // allié
-                    else -> 0 // membre
-                }
+                if (ranking.player.isAlly) 1 else 0 // 1 = allié, 0 = membre
             }
         allMembers = playersByGroup[0].orEmpty()
         allAllies = playersByGroup[1].orEmpty()
