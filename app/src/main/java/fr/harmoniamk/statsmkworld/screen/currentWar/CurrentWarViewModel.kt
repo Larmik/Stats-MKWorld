@@ -130,16 +130,12 @@ class CurrentWarViewModel @Inject constructor(
                     }
                     _onToast.emit("Scores incorrects : $diff")
                 } else {
-                    val warScores = scores.map {
-                        WarScore(teamId = it.key, score = it.value)
-                    } + listOf(
-                           WarScore(
-                               teamId = state.value.roster?.id.toString(),
-                               score = it
-                           )
-                       )
-                    state.value.details?.war?.copy(scores = warScores)?.let {
-                        _state.value = state.value.copy(details = WarDetails(it))
+                    val hostScore = it
+                    state.value.details?.war?.let { war ->
+                        val warScores = scores.map { score ->
+                            WarScore(teamId = score.key, score = score.value)
+                        } + WarScore(teamId = war.teamHost, score = hostScore)
+                        _state.value = state.value.copy(details = WarDetails(war.copy(scores = warScores)))
                         onValidateWar()
                     }
                 }
@@ -157,9 +153,9 @@ class CurrentWarViewModel @Inject constructor(
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             players?.filter { it.currentWar == war.id.toString() }?.forEach {
                 databaseRepository.updateUser(it.id, "")
-                when (it.rosterId) {
+                if (team != null) when (it.rosterId) {
                     "-1" -> firebaseRepository.updateAllyCurrentWar(
-                        teamId = team?.id.toString(),
+                        teamId = team.id.toString(),
                         user = User(
                             id = it.id,
                             currentWar = "",
@@ -169,7 +165,7 @@ class CurrentWarViewModel @Inject constructor(
                         )
                     )
                     else -> firebaseRepository.updateUserCurrentWar(
-                        teamId = team?.id.toString(),
+                        teamId = team.id.toString(),
                         user = User(
                             id = it.id,
                             currentWar = "",

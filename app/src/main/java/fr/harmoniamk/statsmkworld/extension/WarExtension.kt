@@ -65,7 +65,7 @@ suspend fun War.withPlayersList(databaseRepository: DatabaseRepositoryInterface,
     val players = when (currentLocalPlayers.isEmpty()) {
         true -> {
             val team = dataStoreRepository.mkcTeam.firstOrNull()
-            firebaseRepository.getUsers(team?.id.toString())
+            team?.let { firebaseRepository.getUsers(it.id.toString()) }.orEmpty()
                 .filter { player -> playerIdsInWar.contains(player.id) || player.currentWar == this.id.toString() }
                 .map { user -> localPlayers?.firstOrNull { it.id == user.id } }
                 .map { PlayerScore(it, 0, 0, 0) }

@@ -13,7 +13,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.toMutableStateList
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -36,6 +39,12 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import kotlinx.coroutines.launch
 
+/** 9 emplacements de saisie (max de lignes), conservés à la rotation et à la mort du process. */
+@Composable
+private fun rememberRowValues(): SnapshotStateList<String> = rememberSaveable(
+    saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })
+) { mutableStateListOf("", "", "", "", "", "", "", "", "") }
+
 @Composable
 fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -43,8 +52,12 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
     val rows = state.value.rows
     // 9 emplacements (max) ; seules les `rows` premières lignes sont affichées (réduire le
     // compteur ne détruit pas la saisie).
-    val valuesListName = remember { mutableStateListOf("", "", "", "", "", "", "", "", "") }
-    val valuesListScore = remember { mutableStateListOf("", "", "", "", "", "", "", "", "") }
+    val valuesListName = rememberRowValues()
+    val valuesListScore = rememberRowValues()
+    // Paires nom ↔ score par ligne (les lignes entièrement vides sont ignorées).
+    val tabRows = (0 until rows)
+        .map { valuesListName[it] to valuesListScore[it] }
+        .filter { (name, score) -> name.isNotEmpty() || score.isNotEmpty() }
 
     BackHandler { onBack() }
     LaunchedEffect(viewModel) {
@@ -149,10 +162,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                     ),
                     enabled = !state.value.isGenerating,
                     onClick = {
-                        viewModel.generateLorenziTab(
-                            players = valuesListName.take(rows).filterNot { it.isEmpty() },
-                            scores = valuesListScore.take(rows).filterNot { it.isEmpty() }
-                        )
+                        viewModel.generateLorenziTab(tabRows)
                     }
                 )
             }
@@ -163,10 +173,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(R.string.tab_classic_cta),
                     onClick = {
-                        viewModel.generateClassicPdf(
-                            players = valuesListName.take(rows).filterNot { it.isEmpty() },
-                            scores = valuesListScore.take(rows).filterNot { it.isEmpty() }
-                        )
+                        viewModel.generateClassicPdf(tabRows)
                     }
                 )
             }

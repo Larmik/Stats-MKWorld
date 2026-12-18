@@ -110,11 +110,12 @@ class SignupViewModel @AssistedInject constructor(
         val rosters = team?.rosters?.filter { it.game == "mkworld" }
         val rosterPlayer = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
 
-        firebaseRepository.upsertUser(team?.id.toString(), user, rosterPlayer?.leader == true)
-        rosterPlayer?.let { rosterPlayer ->
+        // Joueur sans roster mkworld : rien n'est écrit sous users/.
+        if (team != null && rosterPlayer != null) {
+            firebaseRepository.upsertUser(team.id.toString(), user, rosterPlayer.leader == true)
             databaseRepository.writePlayer(PlayerEntity(
                 player = rosterPlayer,
-                rosterId = rosters.singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id.toString()
+                rosterId = rosters.orEmpty().singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id?.toString().orEmpty()
             ))
         }
 

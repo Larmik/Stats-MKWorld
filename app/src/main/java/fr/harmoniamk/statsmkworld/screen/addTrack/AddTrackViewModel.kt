@@ -303,14 +303,14 @@ class AddTrackViewModel @AssistedInject constructor(
 
     fun onRemoveShock(id: String) {
         val shocks = state.value.shocks.toMutableMap()
-        shocks[id]?.let { shocks[id] = it - 1 }
+        shocks[id]?.let { shocks[id] = (it - 1).coerceAtLeast(0) }
         _state.value = state.value.copy(shocks = shocks)
     }
 
 
     fun onValidate() {
         details?.war?.let {
-            val shockList = state.value.shocks.map { Shock(it.key, it.value) }
+            val shockList = state.value.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }.takeIf { it.isNotEmpty() }
             val track = WarTrack(
                 id = System.currentTimeMillis(),
                 index = state.value.trackMaps.map { it.ordinal.toString() },

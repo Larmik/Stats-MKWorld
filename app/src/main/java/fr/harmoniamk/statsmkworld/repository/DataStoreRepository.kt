@@ -45,8 +45,8 @@ interface DataStoreRepositoryInterface {
     suspend fun setMKCTeam(team: MKCTeam)
     suspend fun setCurrentWar(war: War)
     suspend fun deleteCurrentWar()
-    suspend fun clearPlayer()
-    suspend fun clearTeam()
+    /** Déconnexion : efface toutes les préférences (token compris) et les protos joueur, équipe et war en cours. */
+    suspend fun clearAll()
 
     suspend fun set24PEnabled(enabled: Boolean)
 
@@ -107,13 +107,20 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
         }
     }
 
-    override suspend fun clearPlayer() {
+    override suspend fun clearAll() {
+        context.dataStore.edit { it.clear() }
+        clearPlayer()
+        clearTeam()
+        deleteCurrentWar()
+    }
+
+    private suspend fun clearPlayer() {
         context.mkcPlayerDataStore.updateData {
             MKCPlayerProto.newBuilder().build()
         }
     }
 
-    override suspend fun clearTeam() {
+    private suspend fun clearTeam() {
         context.mkcTeamDataStore.updateData {
             MKCTeamProto.newBuilder().build()
         }

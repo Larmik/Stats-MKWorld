@@ -46,15 +46,16 @@ interface FirebaseRepositoryInterface {
     //SplashScreen/Login
     suspend fun getUsers(teamId: String): List<User>
     suspend fun getUser(teamId: String, id: String): User?
-    suspend fun writeUser(teamId: String, user: User)
+    suspend fun writeUser(teamId: String, user: User): Boolean
     suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
     suspend fun updateUserCurrentWar(teamId: String, user: User)
-    suspend fun deleteUser(teamId: String, id: String)
+    suspend fun deleteUser(teamId: String, id: String): Boolean
 
-    suspend fun getWars(teamId: String): List<War>
+    /** Wars du roster ; `null` si la lecture échoue, liste vide si le nœud est absent. */
+    suspend fun getWars(teamId: String): List<War>?
     suspend fun writeWar(war: War)
-    suspend fun writeWar(teamId: String, war: War)
-    suspend fun deleteWar(teamId: String, warId: String)
+    suspend fun writeWar(teamId: String, war: War): Boolean
+    suspend fun deleteWar(teamId: String, warId: String): Boolean
 
     /** War en cours de l'équipe, en temps réel ; `null` = aucune war en cours (nœud absent). */
     fun listenToCurrentWar(teamId: String): Flow<War?>
@@ -67,12 +68,13 @@ interface FirebaseRepositoryInterface {
     suspend fun getSeasons(teamId: String): List<Season>?
     // Écrit l'intégralité du tableau seasons/{teamId} (une saison close + une nouvelle
     // en cours = réécriture de tout l'index). Attend la Task Firebase.
-    suspend fun writeSeasons(teamId: String, seasons: List<Season>)
+    suspend fun writeSeasons(teamId: String, seasons: List<Season>): Boolean
 
-    suspend fun getAllies(teamId: String): List<User>
-    suspend fun writeAlly(teamId: String, user: User)
+    /** Alliés de l'équipe ; `null` si la lecture échoue, liste vide si le nœud est absent. */
+    suspend fun getAllies(teamId: String): List<User>?
+    suspend fun writeAlly(teamId: String, user: User): Boolean
     suspend fun updateAllyCurrentWar(teamId: String, user: User)
-    suspend fun deleteAlly(teamId: String, ally: String)
+    suspend fun deleteAlly(teamId: String, ally: String): Boolean
 
     suspend fun log(message: String, type: String)
     suspend fun writeTags(tags: List<Tag>)
@@ -110,6 +112,13 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             addOnFailureListener { cont.resume(null) }
         }
 
+    /** Attend la complétion d'une écriture Firebase ; `false` en cas d'échec. Sans timeout : l'écriture hors ligne reste en file RTDB et serait rejouée. */
+    private suspend fun Task<Void>.awaitWrite(): Boolean =
+        suspendCancellableCoroutine { cont ->
+            addOnSuccessListener { cont.resume(true) }
+            addOnFailureListener { cont.resume(false) }
+        }
+
     private suspend fun currentRosterId(): String? = dataStoreRepository.mkcPlayer
         .firstOrNull()
         ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
@@ -143,16 +152,14 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             .orEmpty()
     }
 
-    override suspend fun getAllies(teamId: String): List<User> = withContext(Dispatchers.IO) {
+    override suspend fun getAllies(teamId: String): List<User>? = withContext(Dispatchers.IO) {
         database.child("newAllies").child(teamId).get().awaitSnapshot()?.children
             ?.mapNotNull { (it.value as? Map<*, *>)?.toUser() }
-            .orEmpty()
     }
 
-    override suspend fun getWars(teamId: String): List<War> = withContext(Dispatchers.IO) {
+    override suspend fun getWars(teamId: String): List<War>? = withContext(Dispatchers.IO) {
         database.child("wars").child(teamId).get().awaitSnapshot()?.children
             ?.mapNotNull { (it.value as? Map<*, *>)?.toWar() }
-            .orEmpty()
     }
 
     override suspend fun getSeasons(teamId: String): List<Season>? = withContext(Dispatchers.IO) {
@@ -160,11 +167,8 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             ?.mapNotNull { (it.value as? Map<*, *>)?.toSeason() }
     }
 
-    override suspend fun writeSeasons(teamId: String, seasons: List<Season>) = suspendCancellableCoroutine { cont ->
-        database.child("seasons").child(teamId).setValue(seasons)
-            .addOnSuccessListener { cont.resume(Unit) }
-            .addOnFailureListener { e -> cont.resumeWith(Result.failure(e)) }
-    }
+    override suspend fun writeSeasons(teamId: String, seasons: List<Season>): Boolean =
+        database.child("seasons").child(teamId).setValue(seasons).awaitWrite()
 
     override fun listenToCurrentWar(teamId: String): Flow<War?> = callbackFlow {
         val warRef = database.child("currentWars").child(teamId)
@@ -189,9 +193,8 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         awaitClose { warRef.removeEventListener(postListener) }
     }.flowOn(Dispatchers.IO)
 
-    override suspend fun writeUser(teamId: String, user: User) {
-        database.child("users").child(teamId).child(user.id).setValue(user)
-    }
+    override suspend fun writeUser(teamId: String, user: User): Boolean =
+        database.child("users").child(teamId).child(user.id).setValue(user).awaitWrite()
 
     override suspend fun updateUserCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
         val ref = database.child("users").child(teamId).child(user.id)
@@ -201,9 +204,8 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         Unit
     }
 
-    override suspend fun deleteUser(teamId: String, id: String) {
-        database.child("users").child(teamId).child(id).removeValue()
-    }
+    override suspend fun deleteUser(teamId: String, id: String): Boolean =
+        database.child("users").child(teamId).child(id).removeValue().awaitWrite()
 
     override suspend fun writeWar(war: War) {
         currentRosterId()?.let { database.child("wars").child(it).child(war.id.toString()).setValue(war) }
@@ -211,14 +213,12 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     // Écrit une war historique sous un nœud hôte explicite (wars/{teamId}/{warId}), pas le
     // roster courant. Pour la migration teamId→rosterId (Debug) : réécriture sous war.teamHost.
-    override suspend fun writeWar(teamId: String, war: War) {
-        database.child("wars").child(teamId).child(war.id.toString()).setValue(war)
-    }
+    override suspend fun writeWar(teamId: String, war: War): Boolean =
+        database.child("wars").child(teamId).child(war.id.toString()).setValue(war).awaitWrite()
 
     // Suppression manuelle (Debug) d'une war historique irrécupérable (adversaire introuvable).
-    override suspend fun deleteWar(teamId: String, warId: String) {
-        database.child("wars").child(teamId).child(warId).removeValue()
-    }
+    override suspend fun deleteWar(teamId: String, warId: String): Boolean =
+        database.child("wars").child(teamId).child(warId).removeValue().awaitWrite()
 
     override suspend fun writeCurrentWar(war: War) {
         // Estampille le créateur (id MKCentral) au premier écrit ; on préserve
@@ -250,9 +250,8 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         }
     }
 
-    override suspend fun writeAlly(teamId: String, user: User) {
-        database.child("newAllies").child(teamId).child(user.id).setValue(user)
-    }
+    override suspend fun writeAlly(teamId: String, user: User): Boolean =
+        database.child("newAllies").child(teamId).child(user.id).setValue(user).awaitWrite()
 
     override suspend fun updateAllyCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
         val ref = database.child("newAllies").child(teamId).child(user.id)
@@ -262,9 +261,8 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         Unit
     }
 
-    override suspend fun deleteAlly(teamId: String, ally: String) {
-        database.child("newAllies").child(teamId).child(ally).removeValue()
-    }
+    override suspend fun deleteAlly(teamId: String, ally: String): Boolean =
+        database.child("newAllies").child(teamId).child(ally).removeValue().awaitWrite()
 
     override suspend fun log(message: String, type: String) {
         database.child("debug").child(Date().displayedString("dd-MM-yyyy")).child(type)

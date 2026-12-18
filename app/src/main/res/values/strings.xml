@@ -515,4 +515,10 @@
     <string name="rsgb2">Shy Guy Bazaar 2</string>
     <string name="rws2">Wario Stadium 2</string>
     <string name="raf2">Airship Fortress 2</string>
+    <string name="team_add_ally_error">Failed to add the ally</string>
+    <string name="team_new_season_error">Could not start a new season: seasons could not be read or saved</string>
+    <string name="sync_error">Synchronization failed, please try again</string>
+    <string name="addwar_error_no_roster">Can\'t start the war: you have no mkworld roster</string>
+    <string name="addwar_error_no_team">Can\'t start the war: your team could not be found</string>
+    <string name="tab_row_incomplete">A row has a name without a score, or a score without a name</string>
 </resources>

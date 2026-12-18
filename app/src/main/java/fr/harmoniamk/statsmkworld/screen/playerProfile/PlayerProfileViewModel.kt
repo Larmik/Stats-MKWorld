@@ -8,13 +8,13 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.datasource.network.DiscordDataSourceInterface
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
+import fr.harmoniamk.statsmkworld.repository.AllyRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
@@ -46,7 +46,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val fetchUseCase: FetchUseCaseInterface,
     private val authDataSource: DiscordDataSourceInterface,
     private val mkCentralDataSource: MKCentralDataSourceInterface,
-    private val notificationRepository: NotificationRepositoryInterface
+    private val notificationRepository: NotificationRepositoryInterface,
+    private val allyRepository: AllyRepositoryInterface
 ) : ViewModel() {
 
     @AssistedFactory
@@ -74,6 +75,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow(State())
     private val _backToLogin = MutableSharedFlow<Unit>()
+    private val _toast = MutableSharedFlow<Int>()
+    val toast = _toast.asSharedFlow()
     private val _showNotif = MutableSharedFlow<Unit>()
     val backToLogin = _backToLogin.asSharedFlow()
     val showNotif = _showNotif.asSharedFlow()
@@ -88,11 +91,10 @@ class PlayerProfileViewModel @AssistedInject constructor(
     }
         .map {
             val team = dataStoreRepository.mkcTeam.firstOrNull()
-            val fbUser = firebaseRepository.getUser(team?.id.toString(), it.id.toString())
-            val isLeader = firebaseRepository.getUser(
-                team?.id.toString(),
-                _state.value.currentPlayer?.id.toString()
-            )?.role == 2
+            val fbUser = team?.let { t -> firebaseRepository.getUser(t.id.toString(), it.id.toString()) }
+            val isLeader = team?.let { t ->
+                _state.value.currentPlayer?.id?.let { me -> firebaseRepository.getUser(t.id.toString(), me.toString()) }
+            }?.role == 2
 
             val mkWorldRosters = team?.rosters?.filter { it.game == "mkworld" }.orEmpty()
 
@@ -146,7 +148,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
                         else -> R.string.basculer_en_tant_qu_admin
                     }
                 },
-                teamId = team?.id.toString(),
+                teamId = team?.id?.toString(),
                 isMatrixMode = matrixMode == true,
                 hasMultiRoster = hasMultiRoster,
                 multiRosterEnabled = multiRosterEnabled,
@@ -157,24 +159,14 @@ class PlayerProfileViewModel @AssistedInject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
 
     fun onAddAlly() {
-        dataStoreRepository.mkcTeam
-            .onEach { team ->
-                state.value.player?.let {
-                    val user = User(it)
-                    firebaseRepository.writeAlly(team.id.toString(), user)
+        viewModelScope.launch {
+            state.value.player?.let {
+                when (allyRepository.addAlly(it)) {
+                    true -> _state.value = state.value.copy(buttonVisible = false, isAlly = true)
+                    else -> _toast.emit(R.string.team_add_ally_error)
                 }
             }
-            .mapNotNull { state.value.player }
-            .map { PlayerEntity(player = it, isAlly = true) }
-            .onEach { databaseRepository.addAlly(it) }
-            .onEach {
-                _state.value = state.value.copy(
-                    buttonVisible = false,
-                    isAlly = true
-                )
-            }
-            .launchIn(viewModelScope)
-
+        }
     }
 
     fun onSwitchRole() {
@@ -185,17 +177,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
             }
             databaseRepository.getPlayer(id).firstOrNull()?.let {
                 val team = dataStoreRepository.mkcTeam.firstOrNull()
-                val updatedPlayer = PlayerEntity(
-                    id = it.id,
-                    name = it.name,
-                    country = it.country,
-                    role = newRole,
-                    currentWar = it.currentWar,
-                    rosterId = it.rosterId,
-                    discordId = it.discordId
-                )
-                val user = User(updatedPlayer)
-                firebaseRepository.writeUser(team?.id.toString(), user)
+                val updatedPlayer = it.copy(role = newRole)
+                team?.let { team -> firebaseRepository.writeUser(team.id.toString(), User(updatedPlayer)) }
                 databaseRepository.writePlayer(updatedPlayer)
                 _state.value = state.value.copy(
                     adminButtonLabel = when (newRole) {
@@ -222,24 +205,28 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onRefresh() {
         viewModelScope.launch {
-            dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let { playerId ->
-                fetchUseCase.fetchData(playerId.toString(), object : SyncProgressCallback {
-                    override fun onStep(step: SyncStep) {
-                        _state.value = _state.value.copy(dialogTitle = when (step) {
-                            SyncStep.FETCH_PLAYER -> R.string.fetch_player
-                            SyncStep.FETCH_TEAM -> R.string.fetch_team
-                            SyncStep.FETCH_ALLIES -> R.string.fetch_allies
-                            SyncStep.FETCH_TEAMS -> R.string.fetch_opponents
-                            SyncStep.FETCH_WARS -> R.string.fetch_Wars
-                            SyncStep.FETCH_SEASONS -> R.string.fetch_seasons
-                            SyncStep.DONE -> R.string.fetch_done
-                        })
-                    }
+            try {
+                dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let { playerId ->
+                    fetchUseCase.fetchData(playerId.toString(), object : SyncProgressCallback {
+                        override fun onStep(step: SyncStep) {
+                            _state.value = _state.value.copy(dialogTitle = when (step) {
+                                SyncStep.FETCH_PLAYER -> R.string.fetch_player
+                                SyncStep.FETCH_TEAM -> R.string.fetch_team
+                                SyncStep.FETCH_ALLIES -> R.string.fetch_allies
+                                SyncStep.FETCH_TEAMS -> R.string.fetch_opponents
+                                SyncStep.FETCH_WARS -> R.string.fetch_Wars
+                                SyncStep.FETCH_SEASONS -> R.string.fetch_seasons
+                                SyncStep.DONE -> R.string.fetch_done
+                            })
+                        }
 
-                    override fun onError(message: String) {
-                        _state.value = _state.value.copy(dialogTitle = null)
-                    }
-                })
+                        override fun onError(step: SyncStep) {
+                            viewModelScope.launch { _toast.emit(R.string.sync_error) }
+                        }
+                    })
+                }
+            } finally {
+                // Loader retiré sur tous les chemins (succès, échec, joueur sans roster).
                 _state.value = _state.value.copy(dialogTitle = null)
             }
         }
@@ -260,8 +247,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             databaseRepository.clearWars()
             databaseRepository.clearSeasons()
             authDataSource.revokeToken(dataStoreRepository.accessToken.firstOrNull().orEmpty())
-            dataStoreRepository.clearPlayer()
-            dataStoreRepository.clearTeam()
+            dataStoreRepository.clearAll()
             _state.value = state.value.copy(confirmDialog = null)
             _backToLogin.emit(Unit)
         }

@@ -4,12 +4,10 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.extension.opponentTeams
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.CandidateRoster
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
@@ -59,7 +57,8 @@ class DiagnosticRepository @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val mkCentralDataSource: MKCentralDataSourceInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val dataStoreRepository: DataStoreRepositoryInterface
+    private val dataStoreRepository: DataStoreRepositoryInterface,
+    private val allyRepository: AllyRepositoryInterface
 ) : DiagnosticRepositoryInterface {
 
     // Override manuel `rawId (War.teamOpponent) → teamId mkworld cible`, établi à la main
@@ -87,7 +86,7 @@ class DiagnosticRepository @Inject constructor(
         // Collecte des wars à adversaire non résolu (getTeam == null → inconnu).
         val warsWithUnknown = mutableListOf<Triple<String, War, List<String>>>()
         hostRosterIds.forEach { hostId ->
-            firebaseRepository.getWars(hostId).forEach { war ->
+            firebaseRepository.getWars(hostId).orEmpty().forEach { war ->
                 val unresolvedIds = war.teamOpponent.filter { databaseRepository.getTeam(it) == null }
                 if (unresolvedIds.isNotEmpty())
                     warsWithUnknown.add(Triple(hostId, war, unresolvedIds))
@@ -200,7 +199,7 @@ class DiagnosticRepository @Inject constructor(
     // (ne jamais écrire un id non résolvable).
     override suspend fun reattributeOpponent(hostRosterId: String, warId: Long, rawId: String, newId: String) {
         if (databaseRepository.getTeam(newId) != null) {
-            firebaseRepository.getWars(hostRosterId).firstOrNull { it.id == warId }?.let { war ->
+            firebaseRepository.getWars(hostRosterId)?.firstOrNull { it.id == warId }?.let { war ->
                 val migrated = war.teamOpponent.map { if (it == rawId) newId else it }
                 if (migrated != war.teamOpponent)
                     firebaseRepository.writeWar(hostRosterId, war.copy(teamOpponent = migrated))
@@ -224,7 +223,7 @@ class DiagnosticRepository @Inject constructor(
         // playerId → nombre de wars distinctes où il apparaît.
         val warCountByPlayerId = mutableMapOf<String, Int>()
         hostRosterIds.forEach { hostId ->
-            firebaseRepository.getWars(hostId).forEach { war ->
+            firebaseRepository.getWars(hostId).orEmpty().forEach { war ->
                 war.tracks.flatMap { it.positions }.map { it.playerId }.toHashSet()
                     .forEach { playerId ->
                         warCountByPlayerId[playerId] = (warCountByPlayerId[playerId] ?: 0) + 1
@@ -282,7 +281,7 @@ class DiagnosticRepository @Inject constructor(
             .orEmpty()
 
         return hostRosterIds.flatMap { hostId ->
-            firebaseRepository.getWars(hostId)
+            firebaseRepository.getWars(hostId).orEmpty()
                 .filter { it.tournamentId == null }
                 .mapNotNull { war ->
                     val createdAt = Instant.ofEpochMilli(war.id).atZone(parisZone)
@@ -309,17 +308,19 @@ class DiagnosticRepository @Inject constructor(
         val hostRosterIds = dataStoreRepository.mkcTeam.firstOrNull()
             ?.mkWorldRosters()?.map { it.id.toString() }
             .orEmpty()
-        val warsByHost = hostRosterIds.associateWith { firebaseRepository.getWars(it) }
+        // Lecture en échec (null) : roster ignoré, ni migré ni purgé du cache.
+        val warsByHost = hostRosterIds.mapNotNull { hostId -> firebaseRepository.getWars(hostId)?.let { hostId to it } }.toMap()
 
-        val migratedWars = warsByHost.flatMap { (hostId, wars) ->
+        val candidatesToMigrate = warsByHost.flatMap { (hostId, wars) ->
             wars.mapNotNull { war ->
                 tournamentByWarId[war.id]
                     ?.takeIf { war.tournamentId == null }
                     ?.let { hostId to war.copy(tournamentId = it.name) }
             }
         }
-        // Écritures séquentielles : volume faible, pas de rafale Firebase.
-        migratedWars.forEach { (hostId, war) -> firebaseRepository.writeWar(hostId, war) }
+        // Écritures séquentielles : volume faible, pas de rafale Firebase. Seules les wars dont
+        // l'écriture a réussi sont reportées dans Room et dans le bilan.
+        val migratedWars = candidatesToMigrate.filter { (hostId, war) -> firebaseRepository.writeWar(hostId, war) }
 
         val migratedById = migratedWars.associate { (_, war) -> war.id to war }
         val refreshedWars = warsByHost.values.flatten().map { migratedById[it.id] ?: it }
@@ -331,15 +332,9 @@ class DiagnosticRepository @Inject constructor(
         return migratedWars.groupingBy { (_, war) -> tournamentByWarId.getValue(war.id) }.eachCount()
     }
 
-    // Ajoute un allié en local ET sur Firebase newAllies (les deux, sinon la resynchro
-    // fetchAllies effacerait l'allié local). Un allié a toujours role=0 (rosterId "-1").
+    // Ajoute un allié en local ET sur Firebase newAllies (cf. AllyRepository).
     override suspend fun addMissingPlayerAsAlly(playerId: String) {
-        mkCentralDataSource.getPlayer(playerId).successResponse?.let { player ->
-            databaseRepository.addAlly(PlayerEntity(player = player, isAlly = true))
-            dataStoreRepository.mkcTeam.firstOrNull()?.let { team ->
-                firebaseRepository.writeAlly(team.id.toString(), User(player))
-            }
-        }
+        mkCentralDataSource.getPlayer(playerId).successResponse?.let { allyRepository.addAlly(it) }
     }
 
 }

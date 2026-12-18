@@ -192,17 +192,17 @@ private fun ColumnScope.PositionsTab(
                 state.selectedPositions.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         pair.forEach { playerPosition ->
-                            val playerId = playerPosition.player?.id
+                            val playerId = playerPosition.position.playerId
                             PlayerShockCell(
-                                name = playerPosition.player?.name.orEmpty().displayName,
+                                name = (playerPosition.player?.name ?: playerId).displayName,
                                 position = playerPosition.position.position,
                                 is24p = state.is24p,
                                 maxPosition = state.maxPosition,
                                 shockCount = state.shocks[playerId] ?: 0,
-                                onDecreasePosition = { playerId?.let(onDecreasePosition) },
-                                onIncreasePosition = { playerId?.let(onIncreasePosition) },
-                                onAddShock = { playerId?.let(onAddShock) },
-                                onRemoveShock = { playerId?.let(onRemoveShock) },
+                                onDecreasePosition = { onDecreasePosition(playerId) },
+                                onIncreasePosition = { onIncreasePosition(playerId) },
+                                onAddShock = { onAddShock(playerId) },
+                                onRemoveShock = { onRemoveShock(playerId) },
                                 modifier = Modifier.weight(1f)
                             )
                         }

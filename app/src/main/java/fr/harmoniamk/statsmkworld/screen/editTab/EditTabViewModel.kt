@@ -96,11 +96,11 @@ class EditTabViewModel @AssistedInject constructor(
     }
 
     /** Tab via gb2.hlorenzi.com (#105) ; repli sur le tab classique si le service échoue. */
-    fun generateLorenziTab(players: List<String>, scores: List<String>) {
+    fun generateLorenziTab(rows: List<Pair<String, String>>) {
         details?.let { warDetails ->
             lorenziJob?.cancel()
             lorenziJob = viewModelScope.launch {
-                opponentScores(warDetails, players, scores)?.let { opponentScores ->
+                opponentScores(warDetails, rows)?.let { opponentScores ->
                     _state.update { it.copy(isGenerating = true, lorenziTab = null) }
                     val hostTeam = hostTeam(warDetails.war)
                     val opponentTeam = warDetails.war.opponentTeams(databaseRepository).firstOrNull()
@@ -118,7 +118,7 @@ class EditTabViewModel @AssistedInject constructor(
                     _state.update { it.copy(isGenerating = false, lorenziTab = tab) }
                     if (tab == null) {
                         _toast.emit(TabMessage(R.string.tab_lorenzi_error))
-                        generateClassicPdf(players, scores)
+                        generateClassicPdf(rows)
                     }
                 }
             }
@@ -135,12 +135,12 @@ class EditTabViewModel @AssistedInject constructor(
         }
     }
 
-    fun generateClassicPdf(players: List<String>, scores: List<String>) {
+    fun generateClassicPdf(rows: List<Pair<String, String>>) {
         val filename = tabFileName()
         flowOf(details)
             .mapNotNull { it }
             .mapNotNull { warDetails ->
-                opponentScores(warDetails, players, scores)?.let { opponentScores ->
+                opponentScores(warDetails, rows)?.let { opponentScores ->
                     val war = warDetails.war
                     val teamHost = hostTeam(war)
                     // Résout chaque adversaire en conservant le rosterId comme id, pour que les
@@ -163,13 +163,20 @@ class EditTabViewModel @AssistedInject constructor(
             .launchIn(scope = viewModelScope)
     }
 
-    /** Scores adverses saisis si leur somme vaut le score adverse de la war ; sinon toast de l'écart et `null`. */
-    private suspend fun opponentScores(details: WarDetails, players: List<String>, scores: List<String>): List<PlayerScoreForTab>? {
-        val values = scores.map { it.toIntOrNull() ?: 0 }
+    /**
+     * Scores adverses saisis (paires nom ↔ score par ligne) si leur somme vaut le score adverse de la war ;
+     * sinon toast (ligne incomplète ou écart) et `null`.
+     */
+    private suspend fun opponentScores(details: WarDetails, rows: List<Pair<String, String>>): List<PlayerScoreForTab>? {
+        if (rows.any { (name, score) -> name.isBlank() || score.isBlank() }) {
+            _toast.emit(TabMessage(R.string.tab_row_incomplete))
+            return null
+        }
+        val values = rows.map { (_, score) -> score.toIntOrNull() ?: 0 }
         val diff = values.sum() - details.scoreOpponent
         return when {
-            diff == 0 -> players.mapIndexed { index, player ->
-                PlayerScoreForTab(player.displayName, values.getOrElse(index) { 0 }, 0)
+            diff == 0 -> rows.mapIndexed { index, (name, _) ->
+                PlayerScoreForTab(name.displayName, values[index], 0)
             }
             diff > 0 -> {
                 _toast.emit(TabMessage(R.string.tab_scores_too_many, diff))

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
@@ -130,6 +132,10 @@ fun ColumnScope.TeamProfileContent(
     onAddAllyClick: () -> Unit
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        viewModel.sharedToast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+    }
     // 0 = Membres, 1 = Alliés (sous-onglets via segmented partagé).
     var subTab by rememberSaveable { mutableIntStateOf(0) }
     val isMe = viewModel.id == "me"

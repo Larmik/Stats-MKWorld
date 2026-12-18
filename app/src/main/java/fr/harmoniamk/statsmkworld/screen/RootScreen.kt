@@ -67,6 +67,8 @@ import fr.harmoniamk.statsmkworld.worker.UpdateDataWorker
 @Composable
 fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) {
     val navController = rememberNavController()
+    // Déconnexion : la pile est vidée, « retour » depuis Signup quitte l'app.
+    val onDisconnect: () -> Unit = { navController.navigate("Signup") { popUpTo(0) { inclusive = true } } }
     val context = LocalContext.current
 
     LaunchedEffect(key1 = Unit) {
@@ -136,7 +138,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 // (joueur courant), isTeam = portée Équipe, graphe racine (#67 round 3).
                 onMapsRanking = { isTeam, season, kindFilter -> navController.navigate("Statsfull/me/${season ?: "all"}/${kindFilter.routeSegment}/Maps/$isTeam") },
                 onOpponentsRanking = { isTeam, season, kindFilter -> navController.navigate("Statsfull/me/${season ?: "all"}/${kindFilter.routeSegment}/Opponents/$isTeam") },
-                onDisconnect = { navController.navigate("Signup") },
+                onDisconnect = onDisconnect,
                 onDebug = { navController.navigate("Player/Profile/Debug") }
             )
         }
@@ -519,7 +521,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 onBack = { navController.popBackStack() },
-                onDisconnect = { navController.navigate("Signup") },
+                onDisconnect = onDisconnect,
                 onDebug = { navController.navigate("Player/Profile/Debug") }
             )
         }

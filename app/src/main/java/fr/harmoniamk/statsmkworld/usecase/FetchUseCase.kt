@@ -40,7 +40,7 @@ interface FetchUseCaseInterface {
     suspend fun fetchTeam(teamId: String): MKCTeam?
     suspend fun fetchAllies(teamId: String)
     suspend fun fetchTeams(): String
-    suspend fun fetchWars(teamId: String)
+    suspend fun fetchWars(rosterIds: List<String>)
     suspend fun fetchTags()
     fun manageTransferts(): Flow<Unit>
     fun migrateOpponentsToRoster(): Flow<Unit>
@@ -76,7 +76,7 @@ class FetchUseCase @Inject constructor(
         step(SyncStep.FETCH_PLAYER)
         val player = fetchPlayer(playerId)
         if (player == null) {
-            step(SyncStep.DONE)
+            callback?.onError(SyncStep.FETCH_PLAYER)
             return null
         }
 
@@ -84,37 +84,32 @@ class FetchUseCase @Inject constructor(
         step(SyncStep.FETCH_TEAM)
         val roster = player.rosters?.firstOrNull { it.game == "mkworld" }
         if (roster == null) {
-            step(SyncStep.DONE)
+            callback?.onError(SyncStep.FETCH_TEAM)
             return null
         }
         val team = fetchTeam(roster.teamID.toString())
         if (team == null) {
-            step(SyncStep.DONE)
+            callback?.onError(SyncStep.FETCH_TEAM)
             return null
         }
 
-        // 3. Purge UNIQUE avant la boucle (wars + saisons)
-        databaseRepository.clearWars()
-        databaseRepository.clearSeasons()
-
-        // 4. Alliés (corrigé : purge locale avant réécriture)
+        // 3. Alliés (purge locale seulement si la lecture a réussi)
         step(SyncStep.FETCH_ALLIES)
         fetchAllies(team.id.toString())
 
-        // 5. Équipes adverses (liste complète MKCentral)
+        // 4. Équipes adverses (liste complète MKCentral)
         step(SyncStep.FETCH_TEAMS)
         fetchTeams()
 
-        // 6. Wars pour chaque roster mkworld de l'équipe
+        // 5. Wars de tous les rosters mkworld de l'équipe
         step(SyncStep.FETCH_WARS)
-        val rostersId = team.rosters?.filter { it.game == "mkworld" }?.map { it.id.toString() }
-        rostersId?.forEach { fetchWars(it) }
+        fetchWars(team.rosters.filter { it.game == "mkworld" }.map { it.id.toString() })
 
-        // 7. Saisons (RTDB seasons/{teamId} → Room, attaché à l'ÉQUIPE)
+        // 6. Saisons (RTDB seasons/{teamId} → Room, attaché à l'ÉQUIPE)
         step(SyncStep.FETCH_SEASONS)
         seasonRepository.fetchSeasons(team.id.toString())
 
-        // 8. Fin
+        // 7. Fin
         dataStoreRepository.setLastUpdate(Date().time)
         step(SyncStep.DONE)
         return team.id.toString()
@@ -153,7 +148,8 @@ class FetchUseCase @Inject constructor(
     }
 
     override suspend fun fetchAllies(teamId: String) {
-        val allies = firebaseRepository.getAllies(teamId)
+        // Lecture en échec : le cache local reste intact.
+        val allies = firebaseRepository.getAllies(teamId) ?: return
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
         val playerIds = players.map { it.id }.toSet()
 
@@ -210,11 +206,14 @@ class FetchUseCase @Inject constructor(
                 )
             ))
         }
-        return dataStoreRepository.mkcTeam.firstOrNull()?.id.toString()
+        return dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString().orEmpty()
     }
 
-    override suspend fun fetchWars(teamId: String) {
-        val wars = firebaseRepository.getWars(teamId)
+    override suspend fun fetchWars(rosterIds: List<String>) {
+        if (rosterIds.isEmpty()) return
+        // Tous les rosters sont lus avant la purge : un échec laisse le cache intact.
+        val wars = rosterIds.flatMap { firebaseRepository.getWars(it) ?: return }
+        databaseRepository.clearWars()
         databaseRepository.writeWars(wars.map { WarEntity(it) })
     }
 
@@ -240,7 +239,9 @@ class FetchUseCase @Inject constructor(
                     mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
                         val fbUser = firebaseRepository.getUser(team.id.toString(), player.id)
                         fbUser?.let {
-                            firebaseRepository.writeUser(mkcPlayer.rosters?.firstOrNull { it.game == "mkworld" }?.teamID.toString(), it)
+                            mkcPlayer.rosters?.firstOrNull { it.game == "mkworld" }?.teamID?.toString()?.let { newTeamId ->
+                                firebaseRepository.writeUser(newTeamId, it)
+                            }
                             firebaseRepository.writeAlly(team.id.toString(), it)
                             databaseRepository.updateUserRoster(it.id, rosterId = "-1")
                             firebaseRepository.deleteUser(team.id.toString(), it.id)
@@ -252,7 +253,9 @@ class FetchUseCase @Inject constructor(
                         val fbUser = User(mkcPlayer)
                         firebaseRepository.writeUser(team.id.toString(), fbUser)
                         firebaseRepository.deleteAlly(team.id.toString(), fbUser.id)
-                        databaseRepository.updateUserRoster(fbUser.id, rosterId = team.rosters.firstOrNull { it.game == "mkworld" && it.players.map { it.playerId }.contains(mkcPlayer.id.toString()) }?.id.toString())
+                        team.rosters.firstOrNull { it.game == "mkworld" && it.players.map { it.playerId }.contains(mkcPlayer.id.toString()) }?.id?.toString()?.let { rosterId ->
+                            databaseRepository.updateUserRoster(fbUser.id, rosterId = rosterId)
+                        }
                     }
                 }
             }
@@ -281,7 +284,7 @@ class FetchUseCase @Inject constructor(
                 }
                 .toMap()
             hostRosterIds.forEach { hostId ->
-                firebaseRepository.getWars(hostId).forEach { war ->
+                firebaseRepository.getWars(hostId).orEmpty().forEach { war ->
                     val migrated = war.teamOpponent.map { opponentId ->
                         monoRosterMap[opponentId] ?: opponentId
                     }

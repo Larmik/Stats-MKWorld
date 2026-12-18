@@ -6,13 +6,14 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.mergeWith
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayerList
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
+import fr.harmoniamk.statsmkworld.repository.AllyRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
@@ -26,10 +27,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -41,7 +40,8 @@ class TeamProfileViewModel @AssistedInject constructor(
     private val mkCentralDataSource: MKCentralDataSourceInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val seasonRepository: SeasonRepositoryInterface) : ViewModel() {
+    private val seasonRepository: SeasonRepositoryInterface,
+    private val allyRepository: AllyRepositoryInterface) : ViewModel() {
 
     @AssistedFactory
     interface Factory {
@@ -77,7 +77,7 @@ class TeamProfileViewModel @AssistedInject constructor(
 
     private val _state = MutableSharedFlow<State>()
     private val _onDismiss = MutableSharedFlow<Unit>()
-    private val _sharedToast = MutableSharedFlow<String>()
+    private val _sharedToast = MutableSharedFlow<Int>()
 
     val onDismiss = _onDismiss.asSharedFlow()
     val sharedToast = _sharedToast.asSharedFlow()
@@ -119,9 +119,9 @@ class TeamProfileViewModel @AssistedInject constructor(
                 "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.rosterId == "-1" }.orEmpty()
                 else -> listOf()
             }
-            val role = firebaseRepository
-                .getUser(team.id.toString(), dataStoreRepository.mkcPlayer.firstOrNull()?.id.toString())
-                ?.role ?: 0
+            val role = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let { playerId ->
+                firebaseRepository.getUser(team.id.toString(), playerId.toString())?.role
+            } ?: 0
             State(
                 team = team,
                 members = resolveMembers(team),
@@ -170,23 +170,16 @@ class TeamProfileViewModel @AssistedInject constructor(
     }
 
     fun addAlly(player: MKCPlayer) {
-        dataStoreRepository.mkcTeam
-            .onEach { team ->
-                val user = User(player)
-                firebaseRepository.writeAlly(team.id.toString(), user)
-            }
-            .map { PlayerEntity(player = player, isAlly = true) }
-            .onEach { databaseRepository.addAlly(it) }
-            .onEach {
+        viewModelScope.launch {
+            if (allyRepository.addAlly(player)) {
                 val allyList = when (id) {
                     "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.rosterId == "-1" }.orEmpty()
                     else -> listOf()
                 }
                 _state.emit(state.value.copy(allyList = allyList))
                 _onDismiss.emit(Unit)
-            }
-            .launchIn(viewModelScope)
-
+            } else _sharedToast.emit(R.string.team_add_ally_error)
+        }
     }
 
     fun onNewSeasonClick() {
@@ -204,7 +197,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                 seasonRepository.startNewSeason(it.toString())
             } ?: false
             if (!success) {
-                _sharedToast.emit("Échec de lecture des saisons, impossible de démarrer une nouvelle saison")
+                _sharedToast.emit(R.string.team_new_season_error)
             }
             _state.emit(state.value.copy(newSeasonDialog = false))
         }

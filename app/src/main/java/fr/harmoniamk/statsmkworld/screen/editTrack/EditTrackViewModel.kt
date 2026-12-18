@@ -12,7 +12,6 @@ import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.War
-import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.PlayerPosition
@@ -146,13 +145,9 @@ class EditTrackViewModel @AssistedInject constructor(
                     war.tracks.map { it.id }.indexOf(track.id).takeIf { it != -1 }?.let { index ->
                         val shocks = state.value.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }
 
-                        val originalPositions = track.positions
-                        val editedPositions = state.value.selectedPositions.map { it.position }
-                        val mergedPositions = mergePositions(originalPositions, editedPositions)
-
                         val editedTrack = track.copy(
                             index = state.value.mapSelected?.map { it.ordinal.toString() } ?: track.index,
-                            positions = mergedPositions,
+                            positions = state.value.selectedPositions.map { it.position },
                             shocks = shocks.takeIf { it.isNotEmpty() }
                         )
                         tracks[index] = editedTrack
@@ -161,17 +156,6 @@ class EditTrackViewModel @AssistedInject constructor(
                 }
             }
         }
-    }
-
-    /** Fusionne positions éditées + positions d'origine non affichées (joueur absent de Room).
-     * Ne réduit jamais la course : le joueur sorti garde sa position. */
-    private fun mergePositions(
-        original: List<WarPosition>,
-        edited: List<WarPosition>
-    ): List<WarPosition> {
-        val editedByPlayerId = edited.associateBy { it.playerId }
-        val preservedFromOriginal = original.filterNot { it.playerId in editedByPlayerId.keys }
-        return (edited + preservedFromOriginal).sortedBy { it.position }
     }
 
     /** Réécrit la war avec le score hôte brut recalculé ([withTracks]). */
