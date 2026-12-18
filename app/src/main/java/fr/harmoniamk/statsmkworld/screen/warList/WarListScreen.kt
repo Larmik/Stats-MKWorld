@@ -49,7 +49,7 @@ private enum class WarFilter(val labelRes: Int) {
 /** Résultat V/N/D d'une war (12j comme 24j) via la marge de score signée. */
 private fun WarDetails.matches(filter: WarFilter): Boolean {
     if (filter == WarFilter.ALL) return true
-    val margin = scoreMargin(is24p = war.teamOpponent.size > 1)
+    val margin = scoreMargin()
     return when (filter) {
         WarFilter.WINS -> margin > 0
         WarFilter.LOSSES -> margin < 0

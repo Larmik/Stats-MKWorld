@@ -4,7 +4,6 @@ import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.pointsToPosition
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
-import fr.harmoniamk.statsmkworld.extension.safeSubList
 import fr.harmoniamk.statsmkworld.extension.sizeOrOne
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.sum
@@ -47,26 +46,6 @@ data class Stats(
     // Mode 12p/24p (propagé depuis WarStats) : base des marges/outcomes et étendue de la
     // distribution des positions (P1→P12 ou P1→P24).
     private val is24p: Boolean = warStats.is24p
-
-    /**
-     * Résultat d'une war côté hôte : +1 victoire / -1 défaite / 0 égalité.
-     * - 12p : signe de l'écart de score ([WarDetails.displayedDiff]).
-     * - 24p : signe de `scoreMargin` (hôte − meilleur adverse, même règle que [WarStats]).
-     */
-    private fun WarDetails.outcome(): Int = when (is24p) {
-        false -> when {
-            displayedDiff.contains('+') -> 1
-            displayedDiff.contains('-') -> -1
-            else -> 0
-        }
-        true -> scoreMargin(is24p = true).let {
-            when {
-                it > 0 -> 1
-                it < 0 -> -1
-                else -> 0
-            }
-        }
-    }
 
     /** Série en cours (la plus récente), signée : >0 victoires, <0 défaites, 0 aucune. */
     val currentStreak: Int = currentStreakOf(chronologicalWars)
@@ -210,7 +189,7 @@ data class Stats(
         val scoreMin = windowScores.minOrNull()
         val scoreMax = windowScores.maxOrNull()
         // Marges moyennes de victoire / défaite sur la fenêtre (écart de score signé).
-        val margins = wars.map { it.scoreMargin(is24p = is24p) }
+        val margins = wars.map { it.scoreMargin() }
         val winMargin = margins.filter { it > 0 }.takeIf { it.isNotEmpty() }?.let { it.sum() / it.size }
         val lossMargin = margins.filter { it < 0 }.takeIf { it.isNotEmpty() }?.let { m -> m.sumOf { kotlin.math.abs(it) } / m.size }
         // Records de série (max) & comptes Top6/Bot6 sur la FENÊTRE (mêmes définitions
@@ -352,16 +331,9 @@ data class TrackStats(
 
 data class WarStats(val list: List<WarDetails>, val is24p: Boolean = false) {
     val warsPlayed = list.count()
-    val warsWon = when (is24p) {
-        true -> list.count { it.war.scores.sortedByDescending { it.score }.safeSubList(0, 2).map { it.teamId }.contains(it.war.teamHost) }
-        else -> list.count { war -> war.displayedDiff.contains('+') }
-    }
-
-    val warsTied = list.count { war -> war.displayedDiff == "0" }
-    val warsLoss = when (is24p) {
-        true -> list.count { it.war.scores.sortedBy { it.score }.safeSubList(0, 2).map { it.teamId }.contains(it.war.teamHost) }
-        else -> list.count { war -> war.displayedDiff.contains('-') }
-    }
+    val warsWon = list.count { it.outcome() > 0 }
+    val warsTied = list.count { it.outcome() == 0 }
+    val warsLoss = list.count { it.outcome() < 0 }
 }
 
 

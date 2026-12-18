@@ -91,7 +91,7 @@ En **12 joueurs**, chaque place d'arrivée rapporte un nombre de points fixe. Au
 
 Comme il y a 82 points par course, le score de l'adversaire se déduit tout seul : **score adverse = 82 × nombre de courses − ton score**. Sur une war de 12 courses, 984 points sont en jeu au total ; il faut donc dépasser **492** pour l'emporter (à égalité, c'est un match nul). Les **pénalités** viennent ensuite se retrancher : les scores affichés (historique, détail, war en cours, tab) sont toujours **pénalités déduites**, et chaque pénalité n'est déduite **qu'une seule fois**, en 12 comme en 24 joueurs.
 
-En **24 joueurs**, comme trois équipes t'affrontent, l'application ne calcule pas les scores automatiquement : tu saisis à la fin le **score final de chaque équipe adverse**, et l'app établit le classement entre les équipes, pénalités déduites. Ton équipe **gagne** si elle termine dans les **deux premières**. (Écart connu, audit B46 : valider une pénalité peut la faire déduire deux fois, et les scores 24p sont encore affichés et classés bruts.)
+En **24 joueurs**, comme trois équipes t'affrontent, l'application ne calcule pas les scores automatiquement : tu saisis à la fin le **score final de chaque équipe adverse**, et l'app établit le classement entre les équipes, pénalités déduites. Ton équipe **gagne** si elle termine dans les **deux premières**.
 
 ---
 

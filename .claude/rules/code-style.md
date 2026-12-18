@@ -59,8 +59,7 @@ if (selected.size == 6) { … } // composition complète d'une war 6v6 (pas de c
 - Une extension est un calcul pur sur son récepteur ; toute lecture de source (repository,
   DataStore, Firebase) va dans un repository ou un UseCase.
 - Usage unique → pas d'extension : inline, ou fonction membre / top-level privée (pas de fonction
-  locale, cf. `kotlin-style.md`). Exception : extension membre privée qui capture l'état de sa
-  classe (`private fun WarDetails.outcome()` dans `Stats`).
+  locale, cf. `kotlin-style.md`).
 
 ## Nommage
 

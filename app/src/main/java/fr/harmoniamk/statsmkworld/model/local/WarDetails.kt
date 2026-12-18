@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import kotlinx.parcelize.Parcelize
 import java.io.Serializable
 import java.util.Date
+import kotlin.math.sign
 
 
 @Parcelize
@@ -32,9 +33,17 @@ data class WarDetails(val war: War): Serializable, Parcelable {
     val scoreHostWithPenalties = scoreHost - war.penalties.filter { it.teamId == war.teamHost }.sumOf { it.amount }
     val scoreOpponentWithPenalties = scoreOpponent - war.penalties.filter { war.teamOpponent.contains(it.teamId) }.sumOf { it.amount }
 
-    val displayedScore: String = "$scoreHostWithPenalties - $scoreOpponentWithPenalties"
+    private val is24p = war.teamOpponent.size > 1
 
-    val displayedDiff: String = (scoreHostWithPenalties - scoreOpponentWithPenalties)
+    /** 12p : score net hôte - adverse ; 24p : scores nets classés (voir [scores]). */
+    val displayedScore: String
+        get() = when (is24p) {
+            true -> scores.joinToString(" - ") { it.score.toString() }
+            else -> "$scoreHostWithPenalties - $scoreOpponentWithPenalties"
+        }
+
+    /** 12p : écart net ; 24p : [scoreMargin] (hôte − meilleur adverse). */
+    val displayedDiff: String = (if (is24p) scoreMargin() else scoreHostWithPenalties - scoreOpponentWithPenalties)
         .let { diff -> if (diff > 0) "+$diff" else "$diff" }
 
     /** Fond des tabs (local et HLorenzi) : circuit de la course au meilleur score d'équipe, repli RSL. */
@@ -49,7 +58,7 @@ data class WarDetails(val war: War): Serializable, Parcelable {
 
     val scores = when (war.scores.isEmpty()) {
         true -> (listOf(war.teamHost) + war.teamOpponent).map { WarScore(teamId = it, score = 0) }
-        else -> war.scores.sortedByDescending { it.score }
+        else -> war.scores.map { it.copy(score = penaltyAdjustedScore(it)) }.sortedByDescending { it.score }
     }
 
 
@@ -69,7 +78,7 @@ data class WarDetails(val war: War): Serializable, Parcelable {
      * - 24p : hôte − MEILLEUR score adverse ([War.scores], pénalités nettées) — même
      *   référence de podium que [WarStats].
      */
-    fun scoreMargin(is24p: Boolean = false): Int = when (is24p) {
+    fun scoreMargin(): Int = when (is24p) {
         false -> scoreHostWithPenalties - scoreOpponentWithPenalties
         true -> {
             val hostScore = war.scores.firstOrNull { it.teamId == war.teamHost }
@@ -78,6 +87,21 @@ data class WarDetails(val war: War): Serializable, Parcelable {
                 .filter { war.teamOpponent.contains(it.teamId) }
                 .maxOfOrNull { penaltyAdjustedScore(it) } ?: 0
             hostScore - bestOpponent
+        }
+    }
+
+    /**
+     * Issue V/N/D côté hôte : +1 victoire / -1 défaite / 0 nul. Définition unique des stats.
+     * - 12p : signe de l'écart net.
+     * - 24p : hôte dans le top 2 des scores nets → victoire, sinon défaite (0 si aucun score).
+     */
+    fun outcome(): Int = when {
+        !is24p -> (scoreHostWithPenalties - scoreOpponentWithPenalties).sign
+        war.scores.isEmpty() -> 0
+        // égalité : l'hôte est classé derrière les adversaires à score égal
+        else -> {
+            val host = scores.firstOrNull { it.teamId == war.teamHost }
+            if (host != null && scores.count { it.teamId != host.teamId && it.score >= host.score } < 2) 1 else -1
         }
     }
 

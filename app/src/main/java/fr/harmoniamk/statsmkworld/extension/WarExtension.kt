@@ -2,6 +2,8 @@ package fr.harmoniamk.statsmkworld.extension
 
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.model.firebase.War
+import fr.harmoniamk.statsmkworld.model.firebase.WarScore
+import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.local.PlayerPosition
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
@@ -9,6 +11,23 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.flow.firstOrNull
+
+/**
+ * War avec [tracks] et score hôte brut recalculé (somme des points de toutes les positions).
+ * 12p : seul le score hôte est stocké (adverse dérivé) ; 24p : scores adverses saisis préservés.
+ */
+fun War.withTracks(tracks: List<WarTrack>): War {
+    val is24p = teamOpponent.size > 1
+    val hostScore = WarScore(
+        teamId = teamHost,
+        score = tracks.flatMap { it.positions }.sumOf { it.position.positionToPoints(is24p) }
+    )
+    val newScores = when (is24p) {
+        true -> listOf(hostScore) + scores.filter { it.teamId != teamHost }
+        else -> listOf(hostScore)
+    }
+    return copy(tracks = tracks, scores = newScores)
+}
 
 /**
  * Résout les adversaires d'une war pour l'affichage. Chaque `rosterId` de `teamOpponent`

@@ -233,7 +233,7 @@ private fun WarScore24pView(
                     }
                 }
             }
-            details?.war?.scores?.firstOrNull { it.teamId == rosterId }?.let {
+            details?.scores?.firstOrNull { it.teamId == rosterId }?.let {
                 Spacer(Modifier.height(10.dp))
                 MKText(
                     text = it.score.toString(),

@@ -418,7 +418,7 @@ Côté modèle firebase, `WarTrack.diffScore(is24p)` est une **fonction** appliq
 
 ### Calculs en 24p
 
-Les scores ne sont pas dérivés des positions mais **saisis manuellement** (`War.scores`). `WarDetails.scores` les trie par score décroissant ; `diffs` calcule les écarts successifs (`"+${current − next}"`). En l'absence de scores, défaut `[0,0,0]`.
+Les scores adverses sont **saisis manuellement** (`War.scores`) ; le score hôte est la somme brute des positions (`War.withTracks`, `extension/WarExtension.kt`, partagée par `AddTrackViewModel` et `EditTrackViewModel` : les scores adverses saisis sont préservés). `WarScore.score` est stocké **brut** ; la pénalité n'est retranchée qu'une fois, dans `WarDetails` (`penaltyAdjustedScore`). `WarDetails.scores` renvoie les scores **nets** triés par score décroissant ; `diffs` calcule les écarts successifs (`"+${current − next}"`). En l'absence de scores, défaut `[0,0,0]`. `displayedScore` en 24p = scores nets classés joints par `" - "` ; `displayedDiff` = `scoreMargin()`.
 
 ### Conversion écart ↔ affichage
 
@@ -515,7 +515,7 @@ Les modèles de **présentation/calcul** (`WarDetails`, `WarTrackDetails`, `Stat
 | `scoreHostWithPenalties` | `scoreHost − Σ war.penalties.filter { teamId == teamHost }.amount` | `scoreHost`, `WarPenalty` | `displayedScore` / `displayedDiff` |
 | `scoreOpponentWithPenalties` | `scoreOpponent − Σ war.penalties.filter { teamId ∈ teamOpponent }.amount` | `scoreOpponent`, `WarPenalty` | `displayedScore` / `displayedDiff` |
 | `displayedScore` | `"$scoreHostWithPenalties - $scoreOpponentWithPenalties"` (val figé) | ci-dessus | `WarScoreView` (score de la war — écrans Détail de war et War en cours, lignes 332) ; ligne de liste `WarCell` (via `WarCellViewModel`, ligne 56) |
-| `displayedDiff` | `(scoreHostWithPenalties − scoreOpponentWithPenalties)` → `"+X"` si > 0, sinon `"X"` (`"0"` = nul, préfixe `'-'` = défaite) — val figé | ci-dessus | `WarScoreView` (écart affiché, ligne 338) ; `WarCell` (ligne 57) ; **critère V/D/N réutilisé partout** (`WarStats`, `MapStats`, `withFullStats`) |
+| `displayedDiff` | 12p : `(scoreHostWithPenalties − scoreOpponentWithPenalties)` ; 24p : `scoreMargin()` → `"+X"` si > 0, sinon `"X"` — val figé | ci-dessus | `WarScoreView` (écart affiché, ligne 338) ; `WarCell` (ligne 57) ; **critère V/D/N par course** (`MapStats`) ; le V/N/D de war est `WarDetails.outcome()` |
 
 **Champs 24 joueurs** (dérivés des scores saisis) :
 
@@ -524,7 +524,7 @@ Les modèles de **présentation/calcul** (`WarDetails`, `WarTrackDetails`, `Stat
 | `scores` | Si `war.scores` vide → `[teamHost] + teamOpponent` avec score `0` ; sinon `war.scores.sortedByDescending { it.score }` | `War.scores`, `teamHost`, `teamOpponent` | `WarScoreView` (tableau des scores des 3 équipes en 24p — écrans Détail de war / War en cours, lignes 77, 130) |
 | `diffs` | Si vide → `["0","0","0"]` ; sinon pour chaque rang `i`, `"+${scores[i].score − scores[i+1].score}"` (dernier rang exclu) | `scores` | `WarScoreView` (écarts entre équipes classées, ligne 166) |
 
-> `scores` / `diffs` sont **bruts** (`WarScore.score` sans pénalités) et affichés tels quels par `WarCell24p` et `CurrentWarCell`. Cible : tout score de war affiché est net des pénalités, chaque pénalité déduite une seule fois, en 12p comme en 24p (comme `displayedScore` en 12p et `scoreMargin` en 24p). Écart suivi en audit B46, qui couvre aussi la double déduction (`CurrentWarActionsViewModel` retranche la pénalité de `WarScore.score`, `penaltyAdjustedScore` la redéduit).
+> `scores` / `diffs` sont **nets** des pénalités (`penaltyAdjustedScore`), comme `displayedScore` et `scoreMargin` : chaque pénalité est déduite une seule fois, en 12p comme en 24p. `CurrentWarActionsViewModel` ajoute la pénalité à `war.penalties` sans toucher `WarScore`. Limite connue : une war déjà stockée avec des scores nets reste déduite deux fois.
 
 ### 9.3 `WarStats` — agrégats sur une liste de wars
 
@@ -533,9 +533,9 @@ Les modèles de **présentation/calcul** (`WarDetails`, `WarTrackDetails`, `Stat
 | Stat | Calcul 12p | Calcul 24p | Donnée(s) source | Où on la trouve dans l'appli |
 |---|---|---|---|---|
 | `warsPlayed` | `list.count()` | idem | `list` | `StatsFullScreen`, `OpponentDetailScreen`, `PlayerOpponentsRankingScreen` (wars jouées, dénominateur du winrate) |
-| `warsWon` | `count { displayedDiff.contains('+') }` | `count { teamHost ∈ top 2 des scores triés desc }` (via `safeSubList(0,2)`) — scores **bruts**, alors que la définition retenue (hôte dans le top 2, pénalités nettées) est celle de `outcome()` / `scoreMargin` (audit B46) | `WarDetails.displayedDiff` / `War.scores` + `teamHost` | `StatsFullScreen`, `OpponentDetailScreen` (bilan V/N/D, winrate) — 12p |
-| `warsTied` | `count { displayedDiff == "0" }` | idem (même critère 12p) | `displayedDiff` | `StatsFullScreen`, `OpponentDetailScreen` (bilan V/N/D) |
-| `warsLoss` | `count { displayedDiff.contains('-') }` | `count { teamHost ∈ bottom 2 des scores triés croissant }` | `displayedDiff` / `War.scores` + `teamHost` | `StatsFullScreen`, `OpponentDetailScreen` (bilan V/N/D) |
+| `warsWon` | `count { outcome() > 0 }` (hôte dans le top 2 des scores nets ; égalité de frontière défavorable à l'hôte) | `WarDetails.outcome()` | | `StatsFullScreen`, `OpponentDetailScreen` (bilan V/N/D, winrate) — 12p |
+| `warsTied` | `count { outcome() == 0 }` | idem | `WarDetails.outcome()` | `StatsFullScreen`, `OpponentDetailScreen` (bilan V/N/D) |
+| `warsLoss` | `count { outcome() < 0 }` | idem | `WarDetails.outcome()` | `StatsFullScreen`, `OpponentDetailScreen` (bilan V/N/D) |
 
 ### 9.4 `List<WarDetails>.withFullStats(userId?, teamId?, is24p)` → `Flow<Stats>`
 
@@ -624,7 +624,7 @@ moyenne par war des points du joueur. Les podiums adversaires de `StatsFullScree
 | `averagePlayerPosition` | `(Σ averageForMaps.playerScore / sizeOrOne()).pointsToPosition(is24p)` (inverse du barème ; plusieurs positions possibles en 24p) | `averageForMaps`, `pointsToPosition` | Alimente `averagePlayerPosLabel` |
 | `averagePlayerPosLabel` | position unique → `"N"` ; sinon `"first - last"` | `averagePlayerPosition` | `WelcomeScreen` (« Position moyenne », vue joueur) |
 | `mapsWon` | `averageForMaps.count { (teamScore ?: 0) > 41 }.percentOf(size).toPercentString()` (ou `null` si vide) | `averageForMaps` | `WelcomeScreen` (« Maps gagnées ») |
-| `currentStreak` | parcours chronologique inversé des wars (`warScores` triés par `war.war.id` croissant) ; signé (>0 victoires, <0 défaites, 0 aucune) | `warScores`, `WarDetails.outcome()` (12p : `displayedDiff` ; **24p : signe de `scoreMargin(is24p=true)`**) | `StatsFullScreen`, `OpponentDetailScreen`, `WelcomeScreen` (série en cours) |
+| `currentStreak` | parcours chronologique inversé des wars (`warScores` triés par `war.war.id` croissant) ; signé (>0 victoires, <0 défaites, 0 aucune) | `warScores`, `WarDetails.outcome()` (12p : signe de l'écart net ; **24p : hôte dans le top 2 des scores nets**) | `StatsFullScreen`, `OpponentDetailScreen`, `WelcomeScreen` (série en cours) |
 | `bestWinStreak` / `worstLossStreak` | plus longue série consécutive de victoires / de défaites (parcours chronologique) | idem | `StatsFullScreen`, `OpponentDetailScreen`, `WelcomeScreen` (records de séries) |
 | `topMapsByWinrate` / `flopMapsByWinrate` / `topMapsByScore` / `flopMapsByScore` / `topMapsByCount` / `flopMapsByCount` | top 3 / flop 3 des maps triées par winrate, score ou occurrences. Seuil ≥ `MIN_RANKING_SAMPLE` pour winrate/score, aucun pour les occurrences. Le tri « par score » (`sortedByTrackScore`) suit la valeur affichée : position moyenne croissante en vue joueur, score d'équipe moyen sinon. Flop = queue du même tri **privée du top** (`flopExcludingTop`) | `mapsRankable`, `maps` | Podium circuits de `StatsFullScreen` |
 | `allTimeForm` | `FormStats` sur **toutes** les wars (`formStats(chronologicalScores, null)`) : base des deltas des fenêtres récentes | `chronologicalScores`, `chronologicalWars` warTracks | `StatsFullScreen`, `WelcomeScreen` (forme, fenêtre all-time) |
@@ -633,8 +633,7 @@ moyenne par war des points du joueur. Les podiums adversaires de `StatsFullScree
 
 > **Périmètre 24p (prérequis de calcul) :** le **moteur** de ces nouvelles
 > stats prend en charge le mode 24p là où le calcul l'exige — `outcome`
-> (V/N/D dérivé du signe de `scoreMargin(is24p=true)`, aligné sur la règle podium de
-> `WarStats`), `scoreMargin` 24p (hôte − meilleur score adverse depuis `War.scores`),
+> (`WarDetails.outcome()` public, définition unique de la victoire, utilisée aussi par `WarStats`), `scoreMargin` 24p (hôte − meilleur score adverse depuis `War.scores`),
 > distribution des positions **1..24**. Le rythme 1ʳᵉ/2ᵉ moitié utilise la position
 > brute → déjà correct en 24p. **Restent différés** : le **rendu**
 > 24p (histogramme/couleurs P1→P24 dans `MKDistributionCard`), le comparatif
@@ -720,8 +719,8 @@ reçoivent les wars déjà triées. `Stats.chronologicalWars` (et le miroir
 `chronologicalScores`) re-trie `warScores` par `war.war.id` croissant par sécurité
 (idempotent) : c'est la **source unique de tri** partagée par les séries et la forme
 récente (`takeLast(n)`) — aucun tri parallèle. Résultat de war via
-`WarDetails.outcome()` (12p : `displayedDiff` ; 24p : signe de `scoreMargin(is24p)`) ;
-marges via `scoreMargin(is24p)` (mode-aware, cf. 9.7).
+`WarDetails.outcome()` (12p : signe de l'écart net ; 24p : hôte dans le top 2 nets, égalité de frontière défavorable) ;
+marges via `scoreMargin()` (mode-aware, cf. 9.7).
 
 | Stat (`PlayerScore`) | Comment elle est calculée | Donnée(s) source | Où on la trouve dans l'appli |
 |---|---|---|---|
