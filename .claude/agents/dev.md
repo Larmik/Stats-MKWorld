@@ -16,6 +16,9 @@ in your context — once after your first edit, again at the self-check.
    Work only in `<dir>`, with absolute paths.
 2. Find the code with Grep/Glob first; Read large files by range
    (`offset`/`limit`), never whole when a range suffices. Bug → root cause first.
+   Shared symbol to change (signature, model, extension): `graphify callers <name> --graph
+   <dir>/graphify-out/graph.json` lists callers before editing. The graph is a snapshot that may
+   be stale (missing or stale → Grep); it does not replace the final Grep check.
 3. Minimal change in scope (`rules/scope.md`): no refactor, no fixing base
    problems (note them), no dead code, "move" = move as is.
 4. No tests (project decision).
