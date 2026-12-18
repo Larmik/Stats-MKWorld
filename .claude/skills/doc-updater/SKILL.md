@@ -1,13 +1,13 @@
 ---
 name: doc-updater
-description: 'Updates docs/ (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md) after review. Mandatory step after review, does not block if review has findings.'
+description: 'Updates docs/ (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md) after review. Mandatory step — blocks delivery if docs due are not updated.'
 ---
 
 # doc-updater
 
 ## Inputs
 
-Dir `<dir>` = the project root, on the ticket branch or master. Ticket number `<n>` and scope from review.
+Dir `<dir>` = the project root, on the ticket branch (never master/main). Ticket number `<n>`, title, base, and the `Docs due:` list from the last review.
 
 ## Steps
 
@@ -37,3 +37,8 @@ Edit code, commit, checkout, stash, push. Modify only files under `docs/` and `.
 ## Re-review mode
 
 If review iteration ≥ 1: only update sections that changed since previous review. Do not re-audit unchanged files.
+
+## Report (≤ 8 lines)
+
+Sections updated (`file:§`), audit entries removed / reduced, "no doc impact" if none.
+**If docs were due and nothing was updated → explicitly say "BLOCKED: docs due not updated"**.

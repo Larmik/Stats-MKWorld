@@ -16,14 +16,18 @@ in your context — once after your first edit, again at the self-check.
    Work only in `<dir>`, with absolute paths.
 2. Find the code with Grep/Glob first; Read large files by range
    (`offset`/`limit`), never whole when a range suffices. Bug → root cause first.
+   Shared symbol to change (signature, model, extension): `graphify callers <name> --graph
+   <dir>/graphify-out/graph.json` lists callers before editing. The graph is a snapshot that may
+   be stale (missing or stale → Grep); it does not replace the final Grep check.
 3. Minimal change in scope (`rules/scope.md`): no refactor, no fixing base
    problems (note them), no dead code, "move" = move as is.
 4. No tests (project decision).
 5. `python3 .claude/scripts/pipeline.py build --dir <dir>` — once. Failure
    unrelated to your change → note it, do not chase it.
 6. Self-check on `git -C <dir> diff --stat` then only the hunks you need: scope,
-   the listed rules, no secret, comments short and in French. Write `<dir>/tmp/prereview_<n>.md`
-   — always, ≤ 20 lines: checked / fixed (`file:line`) / left and why / not verified.
+   the listed rules, no secret, comments short and in French. **Return pre-review content
+   in your report** (≤ 20 lines: checked / fixed (`file:line`) / left and why / not verified).
+   Do NOT write to `<dir>/tmp/prereview_<n>.md`.
 
 ## Fix mode
 
@@ -38,4 +42,4 @@ Commit, push, rebase, checkout by hand, stash, run the app, read a secret file, 
 ## Report (≤ 10 lines)
 
 Root cause · `<dir>` · files touched (absolute, one per line — mandatory in fix
-mode) · build result · open questions.
+mode) · build result · open questions · **pre-review content**.

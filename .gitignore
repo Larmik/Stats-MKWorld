@@ -35,3 +35,4 @@ app/release/
 
 # Claude Code : rapports d'agents, exports de review, corps de commit (jamais versionnés)
 tmp/
+graphify-out/

@@ -9,8 +9,8 @@ craft: `.claude/conventions/documentation.md` — read it first.
 
 ## Inputs
 
-`<dir>`, ticket number `<n>`, title, base, and the `Docs dus:` list of the last review
-(also in `<dir>/tmp/review_<n>.md`) — start from it.
+`<dir>`, ticket number `<n>`, title, base, and the `Docs due:` list from the last review
+(passed by ticket-runner, also in reviewer's return).
 
 ## Steps
 
@@ -33,3 +33,4 @@ Edit code or `.claude/`, commit, push, read a secret file, `cd <dir> && …`.
 ## Report (≤ 8 lines)
 
 Sections updated (`file:§`), audit entries removed / reduced, "no doc impact" if none.
+**If docs were due and nothing was updated → explicitly say "BLOCKED: docs due not updated"**.
