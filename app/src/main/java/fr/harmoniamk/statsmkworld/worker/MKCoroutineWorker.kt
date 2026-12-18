@@ -23,13 +23,13 @@ object MKWorkerBuilder {
             .setRequiresBatteryNotLow(true)
             .build()
 
-        val delay = 24 + 4 - Calendar.getInstance().get(Calendar.HOUR_OF_DAY).toLong()
+        val delay = (24 + 4 - Calendar.getInstance().get(Calendar.HOUR_OF_DAY).toLong()) % 24
         val request = PeriodicWorkRequestBuilder<W>(
             repeatInterval = 24,
             repeatIntervalTimeUnit = TimeUnit.HOURS
         )
             .setConstraints(constraint)
-            // Délai jusqu'au prochain passage à 4h (24h + 4h - heure actuelle).
+            // Délai jusqu'au prochain passage à 4h, toujours < 24h.
             .setInitialDelay(
                 duration = delay,
                 timeUnit = TimeUnit.HOURS

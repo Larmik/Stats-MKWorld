@@ -79,9 +79,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val _backToLogin = MutableSharedFlow<Unit>()
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
-    private val _showNotif = MutableSharedFlow<Unit>()
+    private val _showNotif = MutableSharedFlow<Boolean>()
     val backToLogin = _backToLogin.asSharedFlow()
     val showNotif = _showNotif.asSharedFlow()
+    private val _restartRequired = MutableSharedFlow<Unit>()
+    val restartRequired = _restartRequired.asSharedFlow()
 
 
     val state = dataStoreRepository.mkcPlayer.mapNotNull {
@@ -254,7 +256,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
     fun onNotification() {
         viewModelScope.launch {
             when {
-                notificationRepository.requestAuthorization() -> _showNotif.emit(Unit)
+                !notificationRepository.notificationsEnabled -> _showNotif.emit(notificationRepository.notifAlreadyRequested.firstOrNull() == true)
                 notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() != true -> {
                     dataStoreRepository.setNotificationsEnabled(true)
                     _state.value = state.value.copy(notificationsEnabled = true)
@@ -266,6 +268,10 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 }
             }
         }
+    }
+
+    fun onNotificationRequested() {
+        viewModelScope.launch { notificationRepository.setNotifAlreadyRequested() }
     }
 
     fun onMultiRoster() {
@@ -282,6 +288,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 }
 
             }
+            _restartRequired.emit(Unit)
 
         }
     }

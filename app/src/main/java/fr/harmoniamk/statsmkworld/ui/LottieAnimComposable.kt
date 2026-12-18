@@ -1,6 +1,8 @@
 package fr.harmoniamk.statsmkworld.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.airbnb.lottie.compose.LottieAnimation
@@ -26,7 +28,9 @@ fun LottieAnimComposable(
         restartOnPlay = false
     )
 
-    if (lottieAnimation == 1f) onDismiss()
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val finished = lottieAnimation == 1f
+    LaunchedEffect(finished) { if (finished) currentOnDismiss() }
 
     return LottieAnimation(
         composition = composition,

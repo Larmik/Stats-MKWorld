@@ -101,7 +101,7 @@ Au tout premier lancement, l'application t'accompagne à travers quelques écran
 
 1. **Présentation** — Un rappel de ce qu'il te faut : un compte MKCentral et un Discord relié.
 2. **Autoriser l'ouverture des liens** — Sur certains téléphones récents, l'app te propose d'ouvrir un réglage pour qu'elle puisse gérer la connexion. Suis simplement l'indication.
-3. **Autoriser les notifications** — Pour être prévenu·e quand tes données sont à jour. Tu peux accepter ou refuser ; tu changeras d'avis plus tard dans les réglages. Dans tous les cas, tu passes ensuite à la connexion.
+3. **Autoriser les notifications** — Pour être prévenu·e quand tes données sont à jour. Tu peux accepter ou refuser ; si tu as déjà refusé de façon définitive, l'app n'insiste pas. Tu changeras d'avis plus tard dans les réglages. Dans tous les cas, tu passes ensuite à la connexion.
 4. **Connexion Discord** — Appuie sur « Se connecter avec Discord ». L'app ouvre la page d'autorisation Discord habituelle. Tu autorises, et c'est tout.
 5. **Récupération de ton profil** — L'application retrouve ton profil et ton équipe sur MKCentral à partir de ton Discord. Cette étape est automatique.
 6. **Bienvenue !** — En cas de succès, tu es redirigé·e vers l'accueil au bout de quelques secondes.
@@ -286,8 +286,8 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Tes informations** : ton équipe et son tag, ta date d'arrivée dans l'équipe, ton code ami, ton Discord, ta date d'inscription et ton rôle.
 - **Tes réglages** :
   - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées.
-  - **Notifications** — Un interrupteur pour être prévenu·e quand tes données sont à jour.
-  - **Multi-roster** — Un interrupteur qui étend le calcul des stats à **tous** les rosters de l'équipe, plutôt qu'au tien seul. À chaque activation ou désactivation, une **popup** prévient qu'un **redémarrage** de l'app est nécessaire. (Écart connu : la popup n'est jamais affichée, audit B50.)
+  - **Notifications** — Un interrupteur pour être prévenu·e quand tes données sont à jour. Si l'autorisation a déjà été refusée de façon définitive, l'interrupteur propose d'ouvrir les réglages Android de l'app.
+  - **Multi-roster** — Un interrupteur qui étend le calcul des stats à **tous** les rosters de l'équipe, plutôt qu'au tien seul. À chaque activation ou désactivation, une **popup** prévient qu'un **redémarrage** de l'app est nécessaire.
   - **Déconnexion** — Te déconnecte et efface **toutes** tes données locales : profil, équipe, joueurs, wars, saisons, war en cours, réglages et connexion Discord.
 - **La version de l'application** et la date de la dernière synchronisation, en bas.
 
@@ -553,7 +553,7 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 
 - **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message d'erreur s'affiche et tes données locales sont conservées. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
 - **Notifications** — Te préviennent quand une mise à jour de tes données est terminée.
-- **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation (écart connu : popup jamais affichée, audit B50).
+- **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation.
 - **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion. La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
 - **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone). La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
 

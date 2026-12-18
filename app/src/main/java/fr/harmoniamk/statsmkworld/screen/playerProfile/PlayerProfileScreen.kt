@@ -1,8 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -32,8 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
@@ -108,27 +104,17 @@ fun ColumnScope.PlayerProfileContent(
     }
 
     LaunchedEffect(Unit) {
+        viewModel.restartRequired.collect { showHelpPopup.value = true }
+    }
+
+    LaunchedEffect(Unit) {
         viewModel.toast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     }
 
     LaunchedEffect(Unit) {
-        viewModel.showNotif.collect {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val granted = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-                val shouldShow = activity?.let {
-                    ActivityCompat.shouldShowRequestPermissionRationale(
-                        it,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    )
-                } ?: false
-                if (!granted && !shouldShow)
-                    showPopup.value = true
-                else
-                    activity?.notificationPermissionLauncher?.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+        viewModel.showNotif.collect { alreadyRequested ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                activity?.requestNotificationPermission(alreadyRequested, viewModel::onNotificationRequested) { showPopup.value = true }
         }
     }
 
@@ -175,9 +161,9 @@ fun ColumnScope.PlayerProfileContent(
     }
     if (showHelpPopup.value) {
         MKDialog(
-            title = "Multi-roster",
-            message = "Activé: Statistiques calculées sur l'activité de tous les rosters de l'équipe \n \n Désactivé: Statistiques calculées sur l'activité de votre roster uniquement. \n \n Un redémarrage de l'application est nécessaire pour prendre en compte le changement de ce paramètre.",
-            buttonText = "OK",
+            title = stringResource(R.string.multi_roster),
+            message = stringResource(R.string.multi_roster_popup_message),
+            buttonText = stringResource(R.string.ok),
             onButtonClick = {
                 showHelpPopup.value = false
             },

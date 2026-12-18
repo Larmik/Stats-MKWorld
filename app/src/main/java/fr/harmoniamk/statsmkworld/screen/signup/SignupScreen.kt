@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.signup
 
-import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -58,9 +57,10 @@ fun SignupScreen(
 
 
     LaunchedEffect(Unit) {
-        viewModel.showNotif.collect {
+        viewModel.showNotif.collect { alreadyRequested ->
            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-               activity.notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+               // Refus définitif : on ne bloque pas l'onboarding, on passe à l'authentification.
+               activity.requestNotificationPermission(alreadyRequested, viewModel::onNotificationRequested, viewModel::onNotificationResult)
            } else viewModel.onNotificationResult()
         }
     }

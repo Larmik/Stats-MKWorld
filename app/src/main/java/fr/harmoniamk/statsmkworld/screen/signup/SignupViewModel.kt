@@ -15,6 +15,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import kotlinx.coroutines.delay
@@ -39,7 +40,8 @@ class SignupViewModel @AssistedInject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val fetchUseCase: FetchUseCaseInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val seasonRepository: SeasonRepositoryInterface
+    private val seasonRepository: SeasonRepositoryInterface,
+    private val notificationRepository: NotificationRepositoryInterface
 ) : ViewModel() {
 
     @AssistedFactory
@@ -56,7 +58,7 @@ class SignupViewModel @AssistedInject constructor(
     )
 
     private val _state = MutableStateFlow(State())
-    private val _showNotif = MutableSharedFlow<Unit>()
+    private val _showNotif = MutableSharedFlow<Boolean>()
     private val _onNext = MutableSharedFlow<Unit>()
 
     val showNotif = _showNotif.asSharedFlow()
@@ -126,7 +128,11 @@ class SignupViewModel @AssistedInject constructor(
     }
 
     fun requestNotifications() {
-        _showNotif.emit(Unit, viewModelScope)
+        viewModelScope.launch { _showNotif.emit(notificationRepository.notifAlreadyRequested.firstOrNull() == true) }
+    }
+
+    fun onNotificationRequested() {
+        viewModelScope.launch { notificationRepository.setNotifAlreadyRequested() }
     }
 
     // Résultat de la permission (accordée ou non) : on passe toujours à l'authentification
