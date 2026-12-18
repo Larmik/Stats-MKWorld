@@ -24,7 +24,11 @@ Keep only the runner's summary; never open its report unless the user asks.
 2. **Already resolved?** — Check if a **merged PR** already closes this issue:
    `gh pr list --repo Larmik/Stats-MKWorld --state merged --search "closes:#<n> OR fixes:#<n> OR resolves:#<n>" --json number,title,mergedAt`.
    If found → **stop**, report the PR number/title/date to the user, do not proceed.
-3. **Clean tree?** — `git status --porcelain` must be empty, unless on the
+3. **Prérequis ?** — Si le corps de l'issue liste des prérequis (`Prérequis`, `#<m>`),
+   vérifier chacun : `gh issue view <m> --json state` + PR fusionnée qui le ferme.
+   Un prérequis non résolu → **stop**, le dire à l'utilisateur, ne pas lancer le runner
+   (sauf demande explicite de passer outre).
+3b. **Clean tree?** — `git status --porcelain` must be empty, unless on the
    ticket's own branch: otherwise ask the user (commit, stash or abort), never
    switch for them.
 4. **Reprise?** — `git branch -a --list '<n>_*' '*/<n>_*'`. An unmerged branch →

@@ -325,6 +325,7 @@ def cmd_finalize(args) -> int:
     git(wt, "commit", *(["--amend"] if commits == 1 else []), "-q", "-F", str(commit_file), "--cleanup=verbatim")
     if "\n## " not in git(wt, "log", "-1", "--format=%B"):
         fail("commit body lost its ## headings", 5)
+    commit_file.unlink(missing_ok=True)  # règle : commit_<n>.md ne survit pas à la PR
     print(f"COMMIT {git(wt, 'rev-parse', '--short', 'HEAD')} on {branch} — {len(staged)} file(s):")
     print("\n".join(staged))
 

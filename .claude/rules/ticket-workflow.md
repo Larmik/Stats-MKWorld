@@ -22,7 +22,11 @@ paths: []
    - 🔵 only → **converged** ; un passage dev sur les 🔵 sans re-review (`fixInScopeImprovements: true`).
    - 🔴/🟠 restants après 2 itérations → **capped**.
 4. **doc-updater** — **obligatoire si `docs.enabled`**. Met à jour TECHNICAL.md, FUNCTIONAL.md, AUDIT.md selon `Docs due:`. Si docs dues et rien mis à jour → **bloque la livraison**.
-5. **Finalize** — un commit, push, PR **ready** (pas `--draft`). Corps PR assemblé par le runner (Description, Review, Documentation, Tickets proposés).
+5. **Finalize** — un commit, push, PR **ready** (pas `--draft`). Corps PR assemblé par le runner (Description, Review, Documentation, Tickets proposés). Le fichier `commit_<n>.md` est supprimé dès le commit fait (`pipeline.py finalize`) : jamais laissé dans l'arbre.
+
+## Prérequis
+
+- Avant tout ticket, vérifier que les prérequis cités dans l'issue sont résolus (fermés / PR fusionnée) ; sinon stop et prévenir.
 
 ## Reprise (ticket déjà traité)
 
