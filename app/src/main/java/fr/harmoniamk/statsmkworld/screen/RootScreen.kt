@@ -95,7 +95,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
         composable(route = "Signup") {
             SignupScreen(
                 viewModel = hiltViewModel(
-                    key = code + System.currentTimeMillis().toString(),
+                    key = code,
                     creationCallback = { factory: SignupViewModel.Factory ->
                         factory.create(code)
                     }

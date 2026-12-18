@@ -16,16 +16,16 @@ par un dossier d'écran).
 | A04 | Modèles | 0 | 8 | 13 |
 | A05 | Repositories + AddTrack | 2 | 12 | 16 |
 | A06 | Écrans de war, Debug, Home | 0 | 17 | 22 |
-| A07 | Profil, Annuaire, Onboarding | 1 | 16 | 13 |
+| A07 | Profil, Annuaire, Onboarding | 1 | 13 | 13 |
 | A08 | Stats, Classements, fiches | 0 | 10 | 22 |
-| A09 | Navigation, Accueil, historique, fiches, serializers | 0 | 10 | 18 |
+| A09 | Navigation, Accueil, historique, fiches, serializers | 0 | 9 | 18 |
 | A10 | Cellules UI et cartes de stats | 0 | 7 | 9 |
 | A11 | UI transverse, FetchUseCase, workers, proto | 1 | 10 | 14 |
 | A12 | Ressources (layout, strings, raw) | 0 | 3 | 10 |
 | A13 | Config du module app | 1 | 1 | 15 |
 | A15 | Catalogue Gradle | 0 | 1 | 8 |
 | A16 | Fichiers racine | 0 | 1 | 7 |
-| **Total** | | **8** | **106** | **179** |
+| **Total** | | **8** | **102** | **179** |
 
 Doublon : le secret Discord embarqué est relevé en A03 et A13 (7 🔴 distincts). Plusieurs 🟠
 reviennent dans plusieurs zones (identifiants `"null"`, VM → data source, recherche sans debounce,
@@ -95,9 +95,6 @@ reviennent dans plusieurs zones (identifiants `"null"`, VM → data source, rech
 | A06 | Bloc « membre vs allié (`rosterId == "-1"`) → `updateAllyCurrentWar` / `updateUserCurrentWar` + `User(…)` » recopié 5 fois dans 3 VM : logique métier dupliquée qui doit vivre dans un repository. | architecture, code-style (≥ 2 sites) | screen/addWar/AddWarViewModel.kt:366-390 ; screen/currentWar/CurrentWarViewModel.kt:156-180 ; screen/currentWar/CurrentWarActionsViewModel.kt:143-192, 213-237 |
 | A06 | VM dépendant directement d'une data source réseau (`MKCentralDataSourceInterface`). | architecture (couches) | screen/addWar/AddWarViewModel.kt:44 ; screen/debug/DebugViewModel.kt:44 |
 | A07 | `teamId` nul (joueur sans roster mkworld) → `"null"` passé à `fetchTeam`/`fetchAllies`/`fetchSeasons`/`writeUser` : écriture sous `users/null` | kotlin-style (B33) | signup/SignupViewModel.kt:99,113-128 |
-| A07 | Login = effets de bord (écritures, navigation) dans une chaîne `stateIn(WhileSubscribed)` ; clé VM `code + currentTimeMillis` recalculée à chaque recomposition → relance possible avec un code OAuth à usage unique | viewmodel | signup/SignupViewModel.kt:69-147 ; RootScreen.kt:98 |
-| A07 | Échec silencieux si Discord non lié à MKCentral ou joueur introuvable (`mapNotNull`) : bloqué sur FIND_PLAYER, sans bouton ni page ERROR | — | signup/SignupViewModel.kt:94-97 |
-| A07 | Parcours notif « CanAsk » : `requestAuthorization` lance la permission puis renvoie false → page 3 ; le résultat de la permission ajoute +1 → FIND_PLAYER sans authentification (à confirmer à l'exécution) | — | signup/SignupViewModel.kt:151-153 ; signup/SignupScreen.kt:66-70 |
 | A07 | client_id, redirect_uri et scopes Discord en dur alors que `BuildConfig.DISCORD_API_CLIENT` existe ; scopes larges (`email`, `guilds.members.read`) | architecture (config jamais en dur) | signup/SignupScreen.kt:93 |
 | A07 | Interaction système depuis un repository (`requestAuthorization` lance le launcher via `currentActivity`) toujours consommée par deux VM | architecture (B28) | playerProfile/PlayerProfileViewModel.kt:276 ; signup/SignupViewModel.kt:151 |
 | A07 | VM dépendant directement de data sources (Discord, MKCentral) au lieu d'un repository/UseCase | architecture | playerProfile/PlayerProfileViewModel.kt:45-46 ; signup/SignupViewModel.kt:43-45 ; registry/RegistryViewModel.kt:24 |
@@ -120,7 +117,6 @@ reviennent dans plusieurs zones (identifiants `"null"`, VM → data source, rech
 | A08 | 7 écrans de classement entier quasi identiques (diff = titre + VM) et cadre `LazyColumn` clip/background/border/padding recopié 8 fois : composable partagé absent. | ui-components | map/MapPilotsRankingScreen.kt:44-53 ; opponent/OpponentPilotsRankingScreen.kt:44 ; ranking/StatsRankingScreen.kt:139-147 (+5 autres) |
 | A08 | Libellé utilisateur en dur `"$won V · $tied N · $loss D"` : non traduit en anglais. | ui-strings | full/StatsFullScreen.kt:724 |
 | A08 | Hauteurs de tuile fixées en dp (`LabelSlotHeight = 26.dp` pour 2 lignes de 10 sp, soit 27,3 sp avec Nunito) : libellé tronqué dès l'échelle de police 1, pire au-delà. | ui-cell-layout | full/StatsFullScreen.kt:457-458 |
-| A09 | Clé `hiltViewModel` = `code + System.currentTimeMillis()` : nouvelle clé à chaque recomposition → nouveau `SignupViewModel` (état perdu, flux OAuth relancé) | viewmodel.md (key = arguments de route) | `screen/RootScreen.kt:98` |
 | A09 | Retour vers une destination déjà empilée sans `popUpTo` : `onBackToWelcome` empile un second `Home`, `onBackToCurrent` un second `Home/CurrentWar` ; la pile grossit et ← revient sur EditTrack/Actions | — | `screen/RootScreen.kt:592`, `:692` |
 | A09 | Déconnexion → `navigate("Signup")` sans vider la pile : ← depuis Signup ramène sur les écrans authentifiés | — | `screen/RootScreen.kt:138`, `:513` |
 | A09 | Recherche d'allié : `viewModelScope.launch` par frappe, ni debounce ni annulation ; une réponse ancienne peut écraser la récente, et chaque terme ≥ 3 lance toutes les pages MKCentral en série | viewmodel.md (recherche) | `screen/teamProfile/TeamProfileViewModel.kt:88-104` |

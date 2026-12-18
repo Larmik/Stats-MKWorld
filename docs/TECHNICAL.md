@@ -161,13 +161,22 @@ when {
 
 `processIntent` lit le paramètre `code` du deep link de retour OAuth (`statsmkworld.com/?code=…`, Discord y ajoute d'autres paramètres comme `iss`) via `Uri.getQueryParameter("code")` et ne force `Signup` que si ce code est présent et non vide. `initStats()` lance `InitStatsWorker` (one-time, tag `"InitStats"`) à chaque création de `MainViewModel`, donc à chaque démarrage.
 
+### Flux de connexion Discord (`SignupScreen` / `SignupViewModel`)
+
+- **URL d'autorisation** : `DiscordApi.authorizeUrl`, construite avec `BuildConfig.DISCORD_API_CLIENT`, `DiscordApi.REDIRECT_URI` (aussi utilisé par `getToken`), `response_type=code` et le seul scope `identify` (id Discord).
+- **Clé du VM** : `RootScreen` crée `SignupViewModel` avec `key = code` (sans horodatage) : une recomposition ne le recrée pas.
+- **Login** : `init { viewModelScope.launch { login() } }`, séquentiel : échange du code (ou token local si pas de code) → `getUser` → `findPlayer` → `getPlayer` → Firebase / fetch. Page 4 après le token, 5 en succès (puis `_onNext` après 2 s).
+- **Code consommé** : `consumedCodes` (`ConcurrentHashMap` en `companion`) mémorise les codes déjà échangés ; un VM recréé avec le même code ne refait pas d'échange (code à usage unique) et passe directement en page 6 (erreur).
+- **Échecs** : token, utilisateur Discord, joueur MKCentral introuvables → page 6 (erreur) ; `onRetry` vide le token et revient à la page 3 (authentification).
+- **Notifications** : `requestNotifications()` émet seulement `_showNotif` ; `SignupScreen` lance la demande, et le résultat (accordée, refusée, ou déjà tranchée) appelle `onNotificationResult()` → page 3 (AUTH). `SignupViewModel` ne dépend plus de `NotificationRepository`.
+
 ### Graphe `RootScreen.kt`
 
 `NavHost` avec transitions slide (700 ms). Les objets complexes (`WarDetails`, `WarTrackDetails`) transitent par `savedStateHandle` plutôt que par la route (ils sont `Parcelable`/`Serializable`). `StatsType` (`screen/stats/StatsType.kt`), émis par `StatsRankingScreen`, est **dispatché en segments de route** par `RootScreen.onStats` vers les fiches dédiées Joueur/Adversaire/Circuit. `RootScreen` enregistre aussi la tâche périodique `UpdateDataWorker` dans un `LaunchedEffect`.
 
 | Route | Écran | Argument(s) |
 |---|---|---|
-| `Signup` | Onboarding + Discord OAuth | `code` (clé VM) |
+| `Signup` | Onboarding + Discord OAuth | `code` (clé VM = le code seul) |
 | `Home` | Conteneur 5 pôles (Welcome / WarList / Stats / Rankings / Profil) | — |
 | `Home/Registry` | Annuaire joueurs/équipes (via icône recherche) | — |
 | `Home/AddWar/{is24p}` | Segmenté 12/24 + choix adversaire(s) + composition | `Bool` |
@@ -960,7 +969,7 @@ DTO (`model/network/mkcentral/`, Moshi `@JsonClass(generateAdapter=true)`, mappi
 
 | Fonction | Annotation | Détails |
 |---|---|---|
-| `getToken` | `@FormUrlEncoded @POST api/oauth2/token` | header `Authorization` (Basic), `redirect_uri=https://statsmkworld.com`, `grant_type=authorization_code`, `code` |
+| `getToken` | `@FormUrlEncoded @POST api/oauth2/token` | header `Authorization` (Basic), `redirect_uri=DiscordApi.REDIRECT_URI` (`https://statsmkworld.com`), `grant_type=authorization_code`, `code` |
 | `revokeToken` | `@FormUrlEncoded @POST api/oauth2/token/revoke` | `token`, `token_type_hint=access_token` |
 | `getCurrentUser` | `@GET api/users/@me` | header `Authorization: Bearer …` |
 

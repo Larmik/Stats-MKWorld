@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.api
 
+import android.net.Uri
+import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.model.network.NetworkResponse
 import fr.harmoniamk.statsmkworld.model.network.discord.DiscordUser
 import fr.harmoniamk.statsmkworld.model.network.discord.TokenResponse
@@ -12,6 +14,14 @@ import retrofit2.http.POST
 interface DiscordApi {
     companion object {
         const val baseUrl: String = "https://discord.com/"
+        const val REDIRECT_URI = "https://statsmkworld.com"
+        // Seul le scope identify est utilisé (id Discord)
+        val authorizeUrl: String = Uri.parse("${baseUrl}oauth2/authorize").buildUpon()
+            .appendQueryParameter("client_id", BuildConfig.DISCORD_API_CLIENT)
+            .appendQueryParameter("response_type", "code")
+            .appendQueryParameter("redirect_uri", REDIRECT_URI)
+            .appendQueryParameter("scope", "identify")
+            .build().toString()
     }
 
     @FormUrlEncoded
@@ -19,7 +29,7 @@ interface DiscordApi {
     suspend fun getToken(
         @Header("Authorization") authorization: String,
         @Header("Content-Type") contentType: String = "application/x-www-form-urlencoded",
-        @Field("redirect_uri") redirectUri: String = "https://statsmkworld.com",
+        @Field("redirect_uri") redirectUri: String = REDIRECT_URI,
         @Field("grant_type") grantType: String = "authorization_code",
         @Field("code") code: String,
     ): NetworkResponse<TokenResponse>
