@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
+import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.mergeWith
@@ -15,6 +16,7 @@ import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
+import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
@@ -76,6 +78,8 @@ class WelcomeViewModel @Inject constructor(
         val seasonFilter: SeasonFilter,
         val seasons: List<SeasonEntity>,
         val kindFilter: WarKindFilter,
+        val wars: List<WarEntity>,
+        val team: MKCTeam,
         val currentWar: War?
     )
 
@@ -86,18 +90,19 @@ class WelcomeViewModel @Inject constructor(
         .flatMapLatest { rosterId ->
             combine(
                 dataStoreRepository.mkcPlayer,
-                _seasonFilter,
+                combine(_seasonFilter, _kindFilter, ::Pair),
                 databaseRepository.getSeasons(),
-                _kindFilter,
+                combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair),
                 firebaseRepository.listenToCurrentWar(rosterId)
-                    .onEach { firebaseRepository.restoreCurrentWarIfHost(it) },
-                ::Sources
-            )
+                    .onEach { firebaseRepository.restoreCurrentWarIfHost(it) }
+            ) { player, (seasonFilter, kindFilter), seasons, (wars, team), currentWar ->
+                Sources(player, seasonFilter, seasons, kindFilter, wars, team, currentWar)
+            }
         }
-        .mapLatest { (player, seasonFilter, seasons, kindFilter, currentWar) ->
+        .mapLatest { (player, seasonFilter, seasons, kindFilter, allWars, team, currentWar) ->
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val rosterId = player.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
-            dataStoreRepository.mkcTeam.firstOrNull()?.let { team ->
+            run {
                 // Saisons observées en Flow réactif (#73) ; résolution de la saison effective
                 // (défaut = saison en cours ; null = tout l'historique).
                 val activeSeason = seasonFilter.resolve(seasons)
@@ -107,16 +112,14 @@ class WelcomeViewModel @Inject constructor(
                 // Le bloc renvoie un `State` partiel (stats + résultats récents) complété ensuite.
                 val computed = withContext(Dispatchers.Default) {
                     // Dashboard 12p uniquement, filtres saison (#70) et Amicaux/Officiels (#103) en premier.
-                    val wars = databaseRepository.getWars()
-                        .firstOrNull()
-                        ?.filterBySeason(activeSeason)
-                        ?.filterByKind(kindFilter)
-                        ?.filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
-                        ?.map { War(it) }
-                        ?.map { WarDetails(it) }
-                        ?.filter { it.war.teamOpponent.size == 1 }
-                        ?.sortedByDescending { it.war.id }
-                        .orEmpty()
+                    val wars = allWars
+                        .filterBySeason(activeSeason)
+                        .filterByKind(kindFilter)
+                        .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
+                        .map { War(it) }
+                        .map { WarDetails(it) }
+                        .filter { it.war.teamOpponent.size == 1 }
+                        .sortedByDescending { it.war.id }
                     // Vues équipe (userId = null) et joueur calculées d'emblée sur les wars de la saison.
                     State(
                         teamStats = wars.takeIf { it.isNotEmpty() }
@@ -126,9 +129,9 @@ class WelcomeViewModel @Inject constructor(
                             ?.withFullStats(userId = player.id.toString(), is24p = false)
                             ?.firstOrNull(),
                         teamRecentResults = wars.safeSubList(0, 3),
-                        // Vue Moi (#98) : même critère de participation que `playerStats` (`hasPlayer`).
+                        // Vue Moi (#98) : même critère de participation que `playerStats` (`playedWholeWar`).
                         playerRecentResults = wars
-                            .filter { it.war.hasPlayer(player.id.toString()) }
+                            .filter { it.war.playedWholeWar(player.id.toString()) }
                             .safeSubList(0, 3)
                     )
                 }
@@ -147,7 +150,6 @@ class WelcomeViewModel @Inject constructor(
                 )
             }
         }
-        .mapNotNull { it }
         .mergeWith(_state)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
 

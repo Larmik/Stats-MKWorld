@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
@@ -122,7 +123,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 onStats = { type ->
                     // userId (nullable) sème le mode initial Indiv/Équipe ; « null » = Équipe.
                     when (type) {
-                        is StatsType.PlayerStats -> navController.navigate("Statsfull/${type.userId}/${type.kindFilter.routeSegment}")
+                        is StatsType.PlayerStats -> navController.navigate("Statsfull/${type.userId}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
                         // Saison propagée (#91 pt.5) en segment de route : « all » = tout l'historique.
                         is StatsType.OpponentStats -> navController.navigate("Opponent/${type.teamId}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
                         is StatsType.MapStats -> navController.navigate("Map/${type.trackIndex?.joinToString(",").orEmpty()}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
@@ -130,11 +131,11 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 },
                 onSearch = { navController.navigate("Home/Registry") },
                 // « Résultats → » du pôle Stats : historique filtré sur « me », graphe racine (#65).
-                onResults = { kindFilter -> navController.navigate("Home/WarList/me/${kindFilter.routeSegment}") },
+                onResults = { season, kindFilter -> navController.navigate("Home/WarList/me/${season ?: "all"}/${kindFilter.routeSegment}") },
                 // « Classement entier » Circuits/Adversaires du pôle Stats : scopé « me »
                 // (joueur courant), isTeam = portée Équipe, graphe racine (#67 round 3).
-                onMapsRanking = { isTeam, kindFilter -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Maps/$isTeam") },
-                onOpponentsRanking = { isTeam, kindFilter -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Opponents/$isTeam") },
+                onMapsRanking = { isTeam, season, kindFilter -> navController.navigate("Statsfull/me/${season ?: "all"}/${kindFilter.routeSegment}/Maps/$isTeam") },
+                onOpponentsRanking = { isTeam, season, kindFilter -> navController.navigate("Statsfull/me/${season ?: "all"}/${kindFilter.routeSegment}/Opponents/$isTeam") },
                 onDisconnect = { navController.navigate("Signup") },
                 onDebug = { navController.navigate("Player/Profile/Debug") }
             )
@@ -375,49 +376,53 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
         // Stats détaillées d'un joueur donné (variante « pour un joueur » des Individuelles, #25).
         composable(
-            route = "Statsfull/{userId}/{kind}",
+            route = "Statsfull/{userId}/{season}/{kind}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
+                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType }
             )
         ) {
             val userId = it.arguments?.getString("userId")
+            val season = it.arguments?.getString("season")
             val kind = it.arguments?.getString("kind")
             StatsFullScreen(
                 viewModel = hiltViewModel(
-                    key = "$userId-$kind",
+                    key = "$userId-$season-$kind",
                     creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userId, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
+                        factory.create(userId = userId, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
                     }
                 ),
                 onBack = { navController.popBackStack() },
                 // « Résultats → » : historique filtré sur CE joueur (#65).
-                onResults = { kindFilter -> navController.navigate("Home/WarList/$userId/${kindFilter.routeSegment}") },
+                onResults = { seasonNumber, kindFilter -> navController.navigate("Home/WarList/$userId/${seasonNumber ?: "all"}/${kindFilter.routeSegment}") },
                 // « Classement entier » Circuits/Adversaires scopé à CE joueur (#67 round 3).
                 // showTabs=false ⇒ toujours Individuelles ⇒ isTeam = false.
-                onMapsSeeAll = { isTeam, kindFilter -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Maps/$isTeam") },
-                onOpponentsSeeAll = { isTeam, kindFilter -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Opponents/$isTeam") }
+                onMapsSeeAll = { isTeam, seasonNumber, kindFilter -> navController.navigate("Statsfull/$userId/${seasonNumber ?: "all"}/${kindFilter.routeSegment}/Maps/$isTeam") },
+                onOpponentsSeeAll = { isTeam, seasonNumber, kindFilter -> navController.navigate("Statsfull/$userId/${seasonNumber ?: "all"}/${kindFilter.routeSegment}/Opponents/$isTeam") }
             )
         }
 
         // Classement complet des CIRCUITS scopé à un joueur/équipe (#67 round 3).
         // userId « me » ⇒ joueur courant.
         composable(
-            route = "Statsfull/{userId}/{kind}/Maps/{isTeam}",
+            route = "Statsfull/{userId}/{season}/{kind}/Maps/{isTeam}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
+                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType },
                 navArgument("isTeam") { type = NavType.BoolType }
             )
         ) {
             val userIdArg = it.arguments?.getString("userId")?.takeIf { id -> id != "me" }
+            val season = it.arguments?.getString("season")
             val kind = it.arguments?.getString("kind")
             val isTeam = it.arguments?.getBoolean("isTeam") == true
             PlayerMapsRankingScreen(
                 viewModel = hiltViewModel(
-                    key = "$userIdArg-maps-$isTeam-$kind",
+                    key = "$userIdArg-maps-$isTeam-$season-$kind",
                     creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
+                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
                     }
                 ),
                 isTeam = isTeam,
@@ -427,21 +432,23 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
         // Classement complet des ADVERSAIRES scopé à un joueur/équipe (#67 round 3).
         composable(
-            route = "Statsfull/{userId}/{kind}/Opponents/{isTeam}",
+            route = "Statsfull/{userId}/{season}/{kind}/Opponents/{isTeam}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
+                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType },
                 navArgument("isTeam") { type = NavType.BoolType }
             )
         ) {
             val userIdArg = it.arguments?.getString("userId")?.takeIf { id -> id != "me" }
+            val season = it.arguments?.getString("season")
             val kind = it.arguments?.getString("kind")
             val isTeam = it.arguments?.getBoolean("isTeam") == true
             PlayerOpponentsRankingScreen(
                 viewModel = hiltViewModel(
-                    key = "$userIdArg-opponents-$isTeam-$kind",
+                    key = "$userIdArg-opponents-$isTeam-$season-$kind",
                     creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
+                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
                     }
                 ),
                 isTeam = isTeam,
@@ -452,19 +459,21 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
         // Historique des wars filtré sur un joueur (#65), graphe racine (back → StatsFull).
         // `userId` = id du joueur, ou « me » = joueur courant (résolu par le VM).
         composable(
-            route = "Home/WarList/{userId}/{kind}",
+            route = "Home/WarList/{userId}/{season}/{kind}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
+                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType }
             )
         ) {
             val userId = it.arguments?.getString("userId")
+            val season = it.arguments?.getString("season")
             val kind = it.arguments?.getString("kind")
             WarListScreen(
                 viewModel = hiltViewModel(
-                    key = "warlist-$userId-$kind",
+                    key = "warlist-$userId-$season-$kind",
                     creationCallback = { factory: WarListViewModel.Factory ->
-                        factory.create(userId = userId, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
+                        factory.create(userId = userId, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
                     }
                 ),
                 onWarDetailsClick = { warDetails ->

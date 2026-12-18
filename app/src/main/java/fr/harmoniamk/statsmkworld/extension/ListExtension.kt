@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.extension
 
+import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
@@ -9,6 +10,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore as FirebaseWarScore
 import fr.harmoniamk.statsmkworld.model.local.Maps
+import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -104,9 +106,9 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
     val warScores = mutableListOf<WarScore>()
     val averageForMaps = mutableListOf<TrackStats>()
 
-    val warList = this
-        .filter { (userId != null && it.war.hasPlayer(userId)) || userId == null }
-        .filter { (teamId != null && it.war.hasTeam(teamId)) || teamId == null }
+    val teamWars = this.filter { (teamId != null && it.war.hasTeam(teamId)) || teamId == null }
+    // Stats war : wars jouées en entier par le joueur.
+    val warList = teamWars.filter { userId == null || it.war.playedWholeWar(userId) }
     warList
         .map { Pair(it, it.warTracks) }
         .forEach {
@@ -137,12 +139,13 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
             warScores.add(WarScore(it.first, currentPoints))
         }
 
-    // Circuits sur `warList` (mêmes filtres joueur/adversaire) sans repasser par `WarEntity`
-    // (#90 : la conversion formatait la date de chaque war à chaque appel). Mode de la
-    // dernière war conservé à l'identique de `withTrackStats` (B31, #120).
+    // Circuits sans repasser par `WarEntity` (la conversion formatait la date de chaque war à
+    // chaque appel). Vue joueur 12p : toutes les wars, `trackStatsOf` filtre chaque course ; 24p
+    // inchangé (wars jouées en entier). Mode de la dernière war conservé comme `withTrackStats`.
+    val circuitWars = if (is24p) warList else teamWars
     val maps = trackStatsOf(
-        tracks = warList.flatMap { it.war.tracks },
-        is24p = warList.lastOrNull()?.war?.teamOpponent?.let { it.size > 1 } == true,
+        tracks = circuitWars.flatMap { it.war.tracks },
+        is24p = circuitWars.lastOrNull()?.war?.teamOpponent?.let { it.size > 1 } == true,
         userId = userId
     )
 
@@ -212,7 +215,7 @@ fun List<TeamEntity>.withFullTeamStats(
     // Index id d'équipe → wars en une passe (même règle que `War.hasTeam` : hôte ou opposant),
     // au lieu de rescanner toutes les wars pour chaque roster/équipe du cache (#90).
     val warsByTeamId = mutableMapOf<String, MutableList<WarDetails>>()
-    wars.filter { userId == null || it.war.hasPlayer(userId) }.forEach { war ->
+    wars.filter { userId == null || it.war.playedWholeWar(userId) }.forEach { war ->
         (war.war.teamOpponent + war.war.teamHost).toSet().forEach { id ->
             warsByTeamId.getOrPut(id) { mutableListOf() }.add(war)
         }
@@ -230,7 +233,6 @@ fun List<TeamEntity>.withFullTeamStats(
 fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = null): List<TrackStats> {
     val wars = this
         .filter { (teamId != null && it.hasTeam(teamId) || teamId == null) }
-        .filter { (userId != null && it.hasPlayer(userId) || userId == null) }
     // B31 (#120) : le mode de la DERNIÈRE war s'applique à toutes les manches — conservé tel quel.
     return trackStatsOf(
         tracks = wars.flatMap { it.warTracks.orEmpty() },
@@ -271,6 +273,17 @@ private fun trackStatsOf(tracks: List<WarTrack>, is24p: Boolean, userId: String?
                 averagePosition = playerPositions.takeIf { it.isNotEmpty() }?.average()
             )
         }
+
+/**
+ * Classement d'un pilote depuis ses positions (12p) : moyenne réelle des positions, winrate =
+ * manches en top 6 (points > 6) / total. [played] = valeur affichée comme « joué ».
+ */
+fun List<Int>.toPilotRanking(player: PlayerEntity, played: Int): PilotRanking = PilotRanking(
+    player = player,
+    averagePosition = average(),
+    played = played,
+    winrate = count { it.positionToPoints(false) > 6 }.percentOf(size)
+)
 
 /**
  * Circuits du meilleur au pire « score » (#102), critère aligné sur la valeur affichée : position

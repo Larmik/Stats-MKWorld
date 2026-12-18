@@ -45,9 +45,9 @@ data class War(
         tournamentId = entity.tournamentId
     )
 
-    fun hasPlayer(playerId: String?): Boolean {
-        return tracks.size == tracks.filter { it.positions.any { pos -> pos.playerId == playerId } }.size
-    }
+    /** War jouée en entier par le joueur ; `false` si aucune course. */
+    fun playedWholeWar(playerId: String?): Boolean =
+        tracks.isNotEmpty() && tracks.all { it.hasPlayer(playerId) }
     fun hasTeam(teamId: String?): Boolean {
         return teamHost == teamId || teamOpponent.contains(teamId)
     }

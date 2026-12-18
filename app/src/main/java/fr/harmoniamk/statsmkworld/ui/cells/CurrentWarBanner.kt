@@ -70,8 +70,9 @@ fun CurrentWarBanner(
         Spacer(Modifier.height(6.dp))
         CurrentWarCell(
             onClick = onClick,
+            war = war,
             viewModel = hiltViewModel(
-                key = war.id.toString() + war.tracks.joinToString { it.id.toString() } + war.tracks.joinToString { it.positions.joinToString { it.position.toString() } },
+                key = war.id.toString(),
                 creationCallback = { factory: CurrentWarCellViewModel.Factory -> factory.create(war) }
             )
         )

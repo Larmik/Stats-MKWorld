@@ -19,7 +19,9 @@ import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.percentOf
+import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
+import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
@@ -163,9 +165,9 @@ fun MapDetailScreen(
 
 /**
  * Pilote → entrée de podium : Nb joué / Winrate / Position moy. (#67). Le tri du classement
- * reste `averageScore`. Partagé fiche ↔ [MapPilotsRankingScreen].
+ * est sur `averagePosition` (croissant). Partagé fiche ↔ [MapPilotsRankingScreen].
  */
-internal fun MapDetailViewModel.PilotRanking.toPodiumEntry(): PodiumEntry =
+internal fun PilotRanking.toPodiumEntry(): PodiumEntry =
     PodiumEntry(
         name = player.name.displayName,
         initials = initialsOf(player.name.displayName),
@@ -175,7 +177,7 @@ internal fun MapDetailViewModel.PilotRanking.toPodiumEntry(): PodiumEntry =
         stats = listOf(
             R.string.times_played_short to played.toString(),
             R.string.form_winrate to winrate.toPercentString(),
-            R.string.average_position_short to averagePosition.toString()
+            R.string.average_position_short to averagePosition.toCompactString()
         )
     )
 

@@ -13,11 +13,13 @@ import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.percentShares
-import fr.harmoniamk.statsmkworld.extension.positionToPoints
+import fr.harmoniamk.statsmkworld.extension.toCompactString
+import fr.harmoniamk.statsmkworld.extension.toPilotRanking
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.MapDetails
 import fr.harmoniamk.statsmkworld.model.local.MapStats
 import fr.harmoniamk.statsmkworld.model.local.Maps
+import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
@@ -61,18 +63,6 @@ class MapDetailViewModel @AssistedInject constructor(
             kindFilter: WarKindFilter
         ): MapDetailViewModel
     }
-
-    /** Un pilote de l'équipe classé sur ce circuit. */
-    data class PilotRanking(
-        val player: PlayerEntity,
-        // Score perso moyen (points) — critère de tri et valeur affichée.
-        val averageScore: Int,
-        // Position moyenne réelle (1..12).
-        val averagePosition: Int,
-        // Nb de manches courues (seuil MIN_RANKING_SAMPLE).
-        val played: Int,
-        val winrate: Double
-    )
 
     /**
      * Un baggeur classé sur ce circuit (#69) : shockShare = ses shocks / total shocks équipe sur
@@ -164,9 +154,8 @@ class MapDetailViewModel @AssistedInject constructor(
                     maps = maps,
                     mapStats = mapStats,
                     teamScore = teamMapStats.teamScore,
-                    playerPositionLabel = currentUserId
-                        ?.let { teamMapStats.averagePlayerPosLabel }
-                        ?: (teamMapStats.teamAveragePosition?.toString() ?: "-"),
+                    playerPositionLabel = (currentUserId?.let { teamMapStats.playerPosition }
+                        ?: teamMapStats.teamAveragePosition)?.toCompactString() ?: "-",
                     shockCount = mapStats.shockCount,
                     // Pilotes : toutes les manches, membres uniquement.
                     pilots = computePilots(allTrackDetails),
@@ -187,7 +176,7 @@ class MapDetailViewModel @AssistedInject constructor(
     }
 
     /**
-     * Pilotes de l'équipe sur ce circuit, triés par score perso moyen décroissant. Winrate =
+     * Pilotes de l'équipe sur ce circuit, triés par position moyenne croissante. Winrate =
      * manches en top 6 (points > 6) / total. Alliés exclus (rosterId « -1 »). Seuil
      * [Stats.MIN_RANKING_SAMPLE] pour ne pas fausser le classement.
      */
@@ -205,19 +194,9 @@ class MapDetailViewModel @AssistedInject constructor(
                 if (player.rosterId == "-1") return@mapNotNull null
                 // Seuil d'échantillon : au moins MIN_RANKING_SAMPLE manches sur ce circuit.
                 if (positions.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
-                val averageScore = positions.sumOf { it.positionToPoints(false) } / positions.size
-                val averagePosition = positions.sum() / positions.size
-                val wonCount = positions.count { it.positionToPoints(false) > 6 }
-                val winrate = wonCount.percentOf(positions.size)
-                PilotRanking(
-                    player = player,
-                    averageScore = averageScore,
-                    averagePosition = averagePosition,
-                    played = positions.size,
-                    winrate = winrate
-                )
+                positions.toPilotRanking(player, played = positions.size)
             }
-            .sortedByDescending { it.averageScore }
+            .sortedBy { it.averagePosition }
     }
 
     /**

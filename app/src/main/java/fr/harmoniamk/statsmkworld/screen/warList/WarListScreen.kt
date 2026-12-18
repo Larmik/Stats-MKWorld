@@ -160,6 +160,7 @@ fun WarListScreen(
                                     factory.create(it)
                                 }
                             ),
+                            details = it,
                             onClick = onWarDetailsClick
                         )
                     }

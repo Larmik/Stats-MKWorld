@@ -155,6 +155,8 @@ De haut en bas, tu y trouves :
 
 6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars auxquelles tu as participé (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, complet (pôle Wars) en vue Équipe.
 
+L'Accueil est **réactif** : une war qui se termine, est modifiée ou arrive par la synchro met à jour le tableau de bord et les cartes de war sans rouvrir l'écran.
+
 En haut de l'écran, tu retrouves la **loupe** (vers l'Annuaire) et le **menu de saison** (pour filtrer tout le tableau de bord sur une saison précise).
 
 ### Wars amicales et wars officielles
@@ -192,7 +194,7 @@ L'écran propose :
 
 ### Voir par période
 
-En tête de l'historique, un bouton **« Voir par période »** ouvre un écran d'aide à la composition des équipes. Tu choisis **deux dates** (« Du » et « Au »), et l'app te montre, pour cette plage :
+En tête de l'historique, un bouton **« Voir par période »** ouvre un écran d'aide à la composition des équipes. Tu choisis **deux dates** (« Du » et « Au »), et l'app te montre, pour cette plage en **jours entiers** (de minuit le jour « Du » jusqu'à la fin du jour « Au » inclus, à l'heure de ton téléphone) :
 
 - l'onglet **Wars** : toutes les wars de la période ;
 - l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun.
@@ -412,7 +414,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 ### Les stats de course
 
-- **Position moyenne** (toi) — Ta place moyenne sur une course. Plus tu es **proche de la 1ʳᵉ place**, mieux c'est. C'est le seul cas où un chiffre **plus bas** est meilleur.
+- **Position moyenne** (toi) — Ta place moyenne sur une course, affichée en **décimal** (ex. « 4,5 ») et calculée sur les courses que tu as réellement courues. Plus tu es **proche de la 1ʳᵉ place**, mieux c'est. C'est le seul cas où un chiffre **plus bas** est meilleur.
 - **Score moyen par course** (équipe) — Les points moyens marqués par l'équipe sur une course, exprimés en écart. Plus c'est haut, mieux c'est.
 - **Maps gagnées** — La part des **courses** remportées par l'équipe. C'est utile pour repérer une équipe qui gagne les courses mais perd les wars serrées (ou l'inverse).
 - **Répartition des positions** — Un histogramme montrant à quelles places tu finis le plus souvent. Concentré près de la 1ʳᵉ place = joueur de tête ; étalé = résultats variables.
@@ -491,7 +493,7 @@ Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performan
 
 Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle Stats**, mais pour le joueur choisi : son bilan, ses indicateurs, ses séries, sa répartition de positions, ses meilleurs circuits et adversaires. Un lien **« Résultats → »** ouvre l'historique des wars de ce joueur.
 
-> **Le filtre de saison suit** pour les fiches d'un adversaire et d'un circuit : ouvertes depuis un écran filtré sur une saison, elles restent sur cette saison. La fiche d'un joueur, l'historique filtré et « Voir par période » repartent sur la saison en cours.
+> **Le filtre de saison suit** pour les fiches d'un adversaire, d'un circuit et d'un joueur, leurs « voir tout » et l'historique filtré : ouverts depuis un écran filtré sur une saison (ou sur tout l'historique), ils restent sur ce choix. Seul « Voir par période » repart sur la saison en cours.
 
 ---
 

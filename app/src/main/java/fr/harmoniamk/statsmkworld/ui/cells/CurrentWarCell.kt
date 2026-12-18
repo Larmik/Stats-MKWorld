@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
@@ -39,7 +41,8 @@ private val CellRadius = RoundedCornerShape(6.dp)
  * - **24p** : podium des 3 logos + score de l'hôte.
  */
 @Composable
-fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewModel, onClick: () -> Unit) {
+fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewModel, war: War, onClick: () -> Unit) {
+    LaunchedEffect(war) { viewModel.onWarChanged(war) }
     val state = viewModel.state.collectAsState()
     when (state.value.teamOpponent.orEmpty().size > 1) {
         true -> CurrentWarCell24p(modifier, state.value, onClick)

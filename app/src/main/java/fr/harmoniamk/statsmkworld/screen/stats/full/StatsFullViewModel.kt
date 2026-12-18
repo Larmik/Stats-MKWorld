@@ -58,6 +58,7 @@ class StatsFullViewModel @AssistedInject constructor(
     @Assisted("userId") val userId: String?,
     @Assisted val showTabs: Boolean,
     @Assisted initialKindFilter: WarKindFilter,
+    @Assisted initialSeasonFilter: SeasonFilter,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface
 ) : ViewModel() {
@@ -67,7 +68,8 @@ class StatsFullViewModel @AssistedInject constructor(
         fun create(
             @Assisted("userId") userId: String?,
             showTabs: Boolean,
-            initialKindFilter: WarKindFilter
+            initialKindFilter: WarKindFilter,
+            initialSeasonFilter: SeasonFilter
         ): StatsFullViewModel
     }
 
@@ -138,7 +140,7 @@ class StatsFullViewModel @AssistedInject constructor(
     private val windowSizes = listOf(0 to null, 1 to 5, 2 to 10)
 
     // Sélection de saison (#70) : `combine` avec les wars → recompute à la volée.
-    private val _seasonFilter = MutableStateFlow<SeasonFilter>(SeasonFilter.Default)
+    private val _seasonFilter = MutableStateFlow(initialSeasonFilter)
     private val _kindFilter = MutableStateFlow(initialKindFilter)
 
     private val _state = MutableStateFlow(State(kindFilter = initialKindFilter))
@@ -244,7 +246,7 @@ class StatsFullViewModel @AssistedInject constructor(
             windowSizes.forEach { (index, lastN) ->
                 val windowWars = lastN?.let { chronologicalWars.takeLast(it) } ?: chronologicalWars
                 participationRateByWindow[index] = windowWars
-                    .count { it.war.hasPlayer(targetUserId) }
+                    .count { it.war.playedWholeWar(targetUserId) }
                     .percentOf(windowWars.size)
                 windowWars.withFullStats(userId = targetUserId, is24p = is24p)
                     .firstOrNull()?.let { playerStatsByWindow[index] = it }

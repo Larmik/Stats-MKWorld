@@ -15,9 +15,9 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.zip
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = CurrentWarCellViewModel.Factory::class)
@@ -43,9 +43,10 @@ class CurrentWarCellViewModel @AssistedInject constructor(
         val rosterId: String? = null
     )
 
-    val state = flowOf(currentWar)
-            .filterNotNull()
-            .zip(dataStoreRepository.mkcTeam) { war, teamHost ->
+    // War observée : la cellule la met à jour en place (VM mis en cache sous la clé `war.id`).
+    private val warFlow = MutableStateFlow(currentWar)
+
+    val state = combine(warFlow.filterNotNull(), dataStoreRepository.mkcTeam) { war, teamHost ->
                 val details = WarDetails(war)
                 val teamOpponents = details.war.opponentTeams(databaseRepository)
                 val hostRoster = teamHost.rosters.singleOrNull { it.id.toString() == war.teamHost }
@@ -64,5 +65,7 @@ class CurrentWarCellViewModel @AssistedInject constructor(
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
 
-
+    fun onWarChanged(war: War) {
+        warFlow.value = war
+    }
 }
