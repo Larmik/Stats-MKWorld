@@ -440,7 +440,7 @@
     <string name="reglages">Settings</string>
     <string name="notifications">Notifications</string>
     <string name="multi_roster">Multi-roster</string>
-    <string name="multi_roster_popup_message">Enabled: stats computed on the activity of all the team's rosters.\n\nDisabled: stats computed on your roster only.\n\nThe app must be restarted for this setting to take effect.</string>
+    <string name="multi_roster_popup_message">Enabled: stats computed on the activity of all the team\'s rosters.\n\nDisabled: stats computed on your roster only.\n\nThe app must be restarted for this setting to take effect.</string>
     <string name="ok">OK</string>
     <string name="profile_setting_refresh_sub">Player · team · allies · opponents · wars</string>
     <string name="profile_setting_notif_sub">Push alerts</string>
