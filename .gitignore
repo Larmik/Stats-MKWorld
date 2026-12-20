@@ -38,3 +38,10 @@ tmp/
 graphify-out/
 
 __pycache__/
+
+# Recette : fichiers générés ou personnels (regénérer avec build_cahier.py / gen_rtdb.py)
+docs/recette/CAHIER_TESTS.html
+docs/recette/resultats/
+docs/recette/test-data/*.json
+docs/recette/test-data/ATTENDUS.md
+docs/recette/test-data/__pycache__/
