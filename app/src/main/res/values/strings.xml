@@ -524,5 +524,7 @@
     <string name="sync_error">Synchronization failed, please try again</string>
     <string name="addwar_error_no_roster">Can\'t start the war: you have no mkworld roster</string>
     <string name="addwar_error_no_team">Can\'t start the war: your team could not be found</string>
+    <string name="addwar_error_war_exists">Can\'t start the war: a war is already in progress</string>
+    <string name="addwar_error_offline">Can\'t start the war: check your connection and try again</string>
     <string name="tab_row_incomplete">A row has a name without a score, or a score without a name</string>
 </resources>
