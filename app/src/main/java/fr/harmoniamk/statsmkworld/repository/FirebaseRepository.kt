@@ -33,11 +33,14 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.runCatching
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
+
+private const val FIREBASE_TIMEOUT_MS = 10_000L
 
 interface FirebaseRepositoryInterface {
     //Auth
@@ -50,6 +53,9 @@ interface FirebaseRepositoryInterface {
     suspend fun writeUser(teamId: String, user: User): Boolean
     suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
     suspend fun updateUserCurrentWar(teamId: String, user: User)
+
+    /** Libère un joueur (ou allié) sans lecture préalable : l'écriture est mise en file par le SDK hors ligne. */
+    fun releaseCurrentWar(teamId: String, playerId: String, isAlly: Boolean)
     suspend fun deleteUser(teamId: String, id: String): Boolean
 
     /** Wars du roster ; `null` si la lecture échoue, liste vide si le nœud est absent. */
@@ -60,6 +66,10 @@ interface FirebaseRepositoryInterface {
 
     /** War en cours de l'équipe, en temps réel ; `null` = aucune war en cours (nœud absent). */
     fun listenToCurrentWar(teamId: String): Flow<War?>
+    /** Lecture ponctuelle de la war en cours ; `null` si absente ou lecture en échec. */
+    suspend fun getCurrentWar(teamId: String): War?
+    // `null` si la lecture échoue ; false si aucune war en cours.
+    suspend fun hasCurrentWar(teamId: String): Boolean?
     suspend fun writeCurrentWar(war: War)
     suspend fun deleteCurrentWar(teamId: String)
     suspend fun restoreCurrentWarIfHost(war: War?)
@@ -106,19 +116,23 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override fun isUserConnected(): Boolean = Firebase.auth.currentUser != null
 
-    /** Attend la complétion d'un `get()` Firebase ; renvoie `null` en cas d'échec (pas de crash). */
+    /** Attend la complétion d'un `get()` Firebase ; renvoie `null` en cas d'échec ou de dépassement du délai (hors ligne). */
     private suspend fun Task<DataSnapshot>.awaitSnapshot(): DataSnapshot? =
-        suspendCancellableCoroutine { cont ->
-            addOnSuccessListener { cont.resume(it) }
-            addOnFailureListener { cont.resume(null) }
+        withTimeoutOrNull(FIREBASE_TIMEOUT_MS) {
+            suspendCancellableCoroutine<DataSnapshot?> { cont ->
+                addOnSuccessListener { cont.resume(it) }
+                addOnFailureListener { cont.resume(null) }
+            }
         }
 
-    /** Attend la complétion d'une écriture Firebase ; `false` en cas d'échec. Sans timeout : l'écriture hors ligne reste en file RTDB et serait rejouée. */
+    /** Attend la complétion d'une écriture Firebase ; `false` en cas d'échec ou de dépassement du délai (hors ligne : l'écriture reste en file RTDB, d'où les lectures préalables qui conditionnent les écritures). */
     private suspend fun Task<Void>.awaitWrite(): Boolean =
-        suspendCancellableCoroutine { cont ->
-            addOnSuccessListener { cont.resume(true) }
-            addOnFailureListener { cont.resume(false) }
-        }
+        withTimeoutOrNull(FIREBASE_TIMEOUT_MS) {
+            suspendCancellableCoroutine<Boolean> { cont ->
+                addOnSuccessListener { cont.resume(true) }
+                addOnFailureListener { cont.resume(false) }
+            }
+        } ?: false
 
     private suspend fun currentRosterId(): String? = dataStoreRepository.mkcPlayer
         .firstOrNull()
@@ -199,10 +213,18 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun updateUserCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
         val ref = database.child("users").child(teamId).child(user.id)
-        if (ref.get().awaitSnapshot()?.value != null)
+        // Lecture en échec (hors ligne) : aucune écriture différée.
+        val snapshot = ref.get().awaitSnapshot()
+        if (snapshot?.value != null)
             ref.updateChildren(mapOf("currentWar" to user.currentWar))
-        else ref.setValue(user)
+        else if (snapshot != null) ref.setValue(user)
         Unit
+    }
+
+    override fun releaseCurrentWar(teamId: String, playerId: String, isAlly: Boolean) {
+        // Compromis : sans relecture, un joueur absent de RTDB reçoit un nœud {currentWar:""}.
+        database.child(if (isAlly) "newAllies" else "users").child(teamId).child(playerId)
+            .updateChildren(mapOf("currentWar" to ""))
     }
 
     override suspend fun deleteUser(teamId: String, id: String): Boolean =
@@ -220,6 +242,14 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     // Suppression manuelle (Debug) d'une war historique irrécupérable (adversaire introuvable).
     override suspend fun deleteWar(teamId: String, warId: String): Boolean =
         database.child("wars").child(teamId).child(warId).removeValue().awaitWrite()
+
+    override suspend fun getCurrentWar(teamId: String): War? = withContext(Dispatchers.IO) {
+        (database.child("currentWars").child(teamId).get().awaitSnapshot()?.value as? Map<*, *>)?.toWar()
+    }
+
+    override suspend fun hasCurrentWar(teamId: String): Boolean? = withContext(Dispatchers.IO) {
+        database.child("currentWars").child(teamId).get().awaitSnapshot()?.exists()
+    }
 
     override suspend fun writeCurrentWar(war: War) {
         // Estampille le créateur (id MKCentral) au premier écrit ; on préserve
@@ -256,9 +286,10 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun updateAllyCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
         val ref = database.child("newAllies").child(teamId).child(user.id)
-        if (ref.get().awaitSnapshot()?.value != null)
+        val snapshot = ref.get().awaitSnapshot()
+        if (snapshot?.value != null)
             ref.updateChildren(mapOf("currentWar" to user.currentWar))
-        else ref.setValue(user)
+        else if (snapshot != null) ref.setValue(user)
         Unit
     }
 

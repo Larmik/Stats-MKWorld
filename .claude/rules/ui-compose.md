@@ -50,8 +50,8 @@ paths:
 
 - Revenir à une destination déjà empilée : `popBackStack(route, false)` ou `popUpTo(route)` +
   `launchSingleTop`. Déconnexion : `popUpTo(0) { inclusive = true }`.
-- Un filtre du parent (saison, kind) est transmis en segment de route à tout enfant qui l'affiche
-  (cf. `viewmodel-filtres.md`).
+- Un filtre `kind` du parent est transmis en segment de route à tout enfant qui l'affiche ; la
+  saison est globale (`SeasonRepository`, cf. `viewmodel-filtres.md`).
 
 ## Wizard à étapes sur un seul écran
 

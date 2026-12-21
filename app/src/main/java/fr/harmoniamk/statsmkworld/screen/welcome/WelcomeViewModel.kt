@@ -18,6 +18,7 @@ import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +41,8 @@ import javax.inject.Inject
 class WelcomeViewModel @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
     firebaseRepository: FirebaseRepositoryInterface,
-    databaseRepository: DatabaseRepositoryInterface
+    databaseRepository: DatabaseRepositoryInterface,
+    private val seasonRepository: SeasonRepositoryInterface
 ) : ViewModel() {
 
     data class State(
@@ -66,8 +68,6 @@ class WelcomeViewModel @Inject constructor(
         val kindFilter: WarKindFilter = WarKindFilter()
     )
 
-    // Sélection de saison courante (#70) : recompute déclenché à chaque changement via combine.
-    private val _seasonFilter = MutableStateFlow<SeasonFilter>(SeasonFilter.Default)
     private val _kindFilter = MutableStateFlow(WarKindFilter())
 
     private val _state = MutableStateFlow(State())
@@ -90,7 +90,7 @@ class WelcomeViewModel @Inject constructor(
         .flatMapLatest { rosterId ->
             combine(
                 dataStoreRepository.mkcPlayer,
-                combine(_seasonFilter, _kindFilter, ::Pair),
+                combine(seasonRepository.seasonFilter, _kindFilter, ::Pair),
                 databaseRepository.getSeasons(),
                 combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair),
                 firebaseRepository.listenToCurrentWar(rosterId)
@@ -157,7 +157,7 @@ class WelcomeViewModel @Inject constructor(
      * `combine` émet ensuite `loading = false`. */
     fun onSeasonSelected(number: Int?) {
         _state.value = _state.value.copy(loading = true)
-        _seasonFilter.value = SeasonFilter.of(number)
+        seasonRepository.select(SeasonFilter.of(number))
     }
 
     /** Filtre Amicaux / Officiels (#103) : même chargement que la saison. */

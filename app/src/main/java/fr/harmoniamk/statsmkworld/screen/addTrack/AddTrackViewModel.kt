@@ -10,6 +10,7 @@ import fr.harmoniamk.statsmkworld.application.MainApplication
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
+import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.extension.withTracks
@@ -324,6 +325,8 @@ class AddTrackViewModel @AssistedInject constructor(
             // Score hôte brut recalculé depuis les positions (insensible aux retours arrière).
             val newWar = it.withTracks(tracks)
             viewModelScope.launch {
+                // Seul le créateur écrit la war en cours.
+                if (!newWar.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)) return@launch
                 firebaseRepository.writeCurrentWar(newWar)
                 dataStoreRepository.setCurrentWar(newWar)
                 _backToWar.emit(Unit)

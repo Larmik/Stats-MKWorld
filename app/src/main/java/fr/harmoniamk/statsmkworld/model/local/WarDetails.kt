@@ -30,7 +30,7 @@ data class WarDetails(val war: War): Serializable, Parcelable {
      */
     val scoreHost = warTracks.sumOf { it.teamScore }
     val scoreOpponent = (ScoringConstants.MAX_POINTS_PER_TRACK_12P * warTracks.size) - scoreHost
-    val scoreHostWithPenalties = scoreHost - war.penalties.filter { it.teamId == war.teamHost }.sumOf { it.amount }
+    val scoreHostWithPenalties = scoreHost - penaltyOf(war.teamHost)
     val scoreOpponentWithPenalties = scoreOpponent - war.penalties.filter { war.teamOpponent.contains(it.teamId) }.sumOf { it.amount }
 
     private val is24p = war.teamOpponent.size > 1
@@ -105,9 +105,11 @@ data class WarDetails(val war: War): Serializable, Parcelable {
         }
     }
 
+    /** Somme des pénalités d'une équipe : seule source, les scores étant stockés bruts. */
+    fun penaltyOf(teamId: String?): Int = war.penalties.filter { it.teamId == teamId }.sumOf { it.amount }
+
     /** Score d'une équipe (24p) net de ses pénalités. */
-    private fun penaltyAdjustedScore(score: WarScore): Int =
-        score.score - war.penalties.filter { it.teamId == score.teamId }.sumOf { it.amount }
+    private fun penaltyAdjustedScore(score: WarScore): Int = score.score - penaltyOf(score.teamId)
 }
 
 @Parcelize

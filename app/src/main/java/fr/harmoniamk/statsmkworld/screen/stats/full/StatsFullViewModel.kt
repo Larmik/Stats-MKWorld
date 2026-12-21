@@ -28,6 +28,7 @@ import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
 import kotlinx.coroutines.Dispatchers
@@ -59,9 +60,9 @@ class StatsFullViewModel @AssistedInject constructor(
     @Assisted("userId") val userId: String?,
     @Assisted val showTabs: Boolean,
     @Assisted initialKindFilter: WarKindFilter,
-    @Assisted initialSeasonFilter: SeasonFilter,
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val databaseRepository: DatabaseRepositoryInterface
+    private val databaseRepository: DatabaseRepositoryInterface,
+    private val seasonRepository: SeasonRepositoryInterface
 ) : ViewModel() {
 
     @AssistedFactory
@@ -69,8 +70,7 @@ class StatsFullViewModel @AssistedInject constructor(
         fun create(
             @Assisted("userId") userId: String?,
             showTabs: Boolean,
-            initialKindFilter: WarKindFilter,
-            initialSeasonFilter: SeasonFilter
+            initialKindFilter: WarKindFilter
         ): StatsFullViewModel
     }
 
@@ -140,8 +140,6 @@ class StatsFullViewModel @AssistedInject constructor(
     // 2 = 10. Source unique partagée par tout le fenêtrage du VM (cohérence entre sections).
     private val windowSizes = listOf(0 to null, 1 to 5, 2 to 10)
 
-    // Sélection de saison (#70) : `combine` avec les wars → recompute à la volée.
-    private val _seasonFilter = MutableStateFlow(initialSeasonFilter)
     private val _kindFilter = MutableStateFlow(initialKindFilter)
 
     private val _state = MutableStateFlow(State(kindFilter = initialKindFilter))
@@ -160,7 +158,7 @@ class StatsFullViewModel @AssistedInject constructor(
      * pendant le compute off-main (#73). */
     fun onSeasonSelected(number: Int?) {
         _state.value = lastComputedState.copy(loading = true)
-        _seasonFilter.value = SeasonFilter.of(number)
+        seasonRepository.select(SeasonFilter.of(number))
     }
 
     /** Filtre Amicaux / Officiels (#103) : même chargement que la saison (#91 pt.4). */
@@ -177,7 +175,7 @@ class StatsFullViewModel @AssistedInject constructor(
         val kindFilter: WarKindFilter
     )
 
-    private fun compute() = combine(databaseRepository.getWars(), _seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
+    private fun compute() = combine(databaseRepository.getWars(), seasonRepository.seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
         .mapLatest { (warEntities, seasonFilter, seasons, kindFilter) ->
             // Saisons observées en Flow (#73). Résolution de la saison effective (défaut = en cours).
             val activeSeason = seasonFilter.resolve(seasons)

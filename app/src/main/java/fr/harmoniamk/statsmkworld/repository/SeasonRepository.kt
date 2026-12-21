@@ -6,8 +6,13 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.model.firebase.Season
+import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
@@ -17,11 +22,19 @@ import javax.inject.Singleton
  * Repository dédié aux saisons : agrège RTDB (source de vérité `seasons/{teamId}`)
  * et Room (cache).
  * - [fetchSeasons] : synchro RTDB → Room (ne fait rien en cas d'échec lecture) ;
- * - [startNewSeason] : clôt la saison courante et en ouvre une nouvelle (RTDB + Room).
+ * - [startNewSeason] : clôt la saison courante et en ouvre une nouvelle (RTDB + Room) ;
+ * - [startFirstSeasonIfNone] : saison 1 déclenchée par la première war de l'équipe ;
+ * - [seasonFilter] / [select] : saison sélectionnée, globale à l'app (lue par tous les écrans filtrés).
  */
 interface SeasonRepositoryInterface {
+    val seasonFilter: StateFlow<SeasonFilter>
+    fun select(filter: SeasonFilter)
+
     suspend fun fetchSeasons(teamId: String)
     suspend fun startNewSeason(teamId: String): Boolean
+
+    /** Sans saison, crée la saison 1 débutant à [warStart] ; `false` si la lecture ou l'écriture échoue. */
+    suspend fun startFirstSeasonIfNone(teamId: String, warStart: Long): Boolean
 }
 
 @FlowPreview
@@ -40,6 +53,13 @@ class SeasonRepository @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface
 ) : SeasonRepositoryInterface {
+    private val _seasonFilter = MutableStateFlow<SeasonFilter>(SeasonFilter.Default)
+    override val seasonFilter = _seasonFilter.asStateFlow()
+
+    override fun select(filter: SeasonFilter) {
+        _seasonFilter.value = filter
+    }
+
 
     override suspend fun fetchSeasons(teamId: String) {
         // échec lecture Firebase → ne touche ni RTDB ni Room
@@ -63,8 +83,8 @@ class SeasonRepository @Inject constructor(
         val newStart = clickDay.plusDays(1).atTime(0, 1).atZone(zone).toInstant().toEpochMilli()
 
         val updated = if (seasons.isEmpty()) {
-            // Aucune saison → crée la saison #1
-            listOf(Season(number = 1, start = newStart, end = null))
+            // Aucune saison → crée la saison #1 dès minuit (les wars du jour y sont comptées)
+            listOf(Season(number = 1, start = clickDay.atStartOfDay(zone).toInstant().toEpochMilli(), end = null))
         } else {
             // Clôt la saison en cours (end == null), ouvre une nouvelle (numéro incrémenté).
             val currentNumber = seasons.maxOfOrNull { it.number } ?: 0
@@ -73,10 +93,22 @@ class SeasonRepository @Inject constructor(
             } + Season(number = currentNumber + 1, start = newStart, end = null)
         }
 
-        // Room n'est réécrit qu'après confirmation de l'écriture Firebase.
-        if (!firebaseRepository.writeSeasons(teamId, updated)) return false
+        return saveSeasons(teamId, updated)
+    }
+
+    override suspend fun startFirstSeasonIfNone(teamId: String, warStart: Long): Boolean {
+        // Room d'abord : évite une lecture RTDB (jusqu'à 10 s hors ligne) à chaque création de war.
+        if (databaseRepository.getSeasons().firstOrNull().orEmpty().isNotEmpty()) return true
+        val seasons = firebaseRepository.getSeasons(teamId) ?: return false
+        if (seasons.isNotEmpty()) return true
+        return saveSeasons(teamId, listOf(Season(number = 1, start = warStart, end = null)))
+    }
+
+    // Room n'est réécrit qu'après confirmation de l'écriture Firebase.
+    private suspend fun saveSeasons(teamId: String, seasons: List<Season>): Boolean {
+        if (!firebaseRepository.writeSeasons(teamId, seasons)) return false
         databaseRepository.clearSeasons()
-        databaseRepository.writeSeasons(updated.map { SeasonEntity(teamId, it) })
+        databaseRepository.writeSeasons(seasons.map { SeasonEntity(teamId, it) })
         return true
     }
 }

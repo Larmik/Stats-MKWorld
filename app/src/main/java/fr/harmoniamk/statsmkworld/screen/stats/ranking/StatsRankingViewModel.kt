@@ -27,6 +27,7 @@ import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -118,6 +119,7 @@ sealed interface RankingItem {
 class StatsRankingViewModel @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
+    private val seasonRepository: SeasonRepositoryInterface,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -152,8 +154,6 @@ class StatsRankingViewModel @Inject constructor(
         val kindFilter: WarKindFilter = WarKindFilter()
     )
 
-    // Sélection de saison (#70) : `combine` avec les wars → recompute à la volée.
-    private val _seasonFilter = MutableStateFlow<SeasonFilter>(SeasonFilter.Default)
     private val _kindFilter = MutableStateFlow(WarKindFilter())
 
     private val _state = MutableStateFlow(State())
@@ -182,7 +182,7 @@ class StatsRankingViewModel @Inject constructor(
         val kindFilter: WarKindFilter
     )
 
-    val state = combine(databaseRepository.getWars(), _seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
+    val state = combine(databaseRepository.getWars(), seasonRepository.seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
         .mapLatest { (warEntities, seasonFilter, seasons, kindFilter) ->
             // Saisons observées en Flow (#73) : le dropdown apparaît dès l'hydratation eager.
             val currentUser = dataStoreRepository.mkcPlayer.firstOrNull()
@@ -259,7 +259,7 @@ class StatsRankingViewModel @Inject constructor(
      * pendant le recompute off-main (#73) ; la branche `combine` émet ensuite `loading = false`. */
     fun onSeasonSelected(number: Int?) {
         _state.value = _state.value.copy(loading = true).recompute()
-        _seasonFilter.value = SeasonFilter.of(number)
+        seasonRepository.select(SeasonFilter.of(number))
     }
 
     /** Filtre Amicaux / Officiels (#103) : même chargement que la saison. */
