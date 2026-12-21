@@ -11,7 +11,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.4).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 400 cas, 52 tickets (#104 à #231) plus les lots #248 et #249.
+- **Périmètre actuel** : 400 cas, 53 tickets (#104 à #231) plus les lots #248 et #249 et le ticket #253.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -720,9 +720,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : les **rosters** de l'adversaire s'affichent quand même ; aucun appel réseau au clic ni message d'erreur.
 - [ ] OK [ ] KO
 
-### CT-8.2 — Démarrer une war hors-ligne  📱🔥 `#186`
+### CT-8.2 — Démarrer une war hors-ligne  📱🔥 `#186` `#253`
 - **Étapes** : 1. Mode avion. 2. Compléter la création et appuyer sur **Démarrer la war**. 3. Rétablir le réseau, recommencer en appuyant **plusieurs fois** sur Démarrer.
-- **Attendu** : hors-ligne : la création n'est pas possible (pas de war en local seul) → **message clair** et aucune war partielle ; avec réseau : **une seule** war créée, le bouton est **bloqué (loader)** le temps de la requête.
+- **Attendu** : hors-ligne : la création n'est pas possible (pas de war en local seul) → au bout de ~5 s, toast « vérifie ta connexion et réessaie » et aucune war partielle ; avec réseau : **une seule** war créée, le bouton est **désactivé** le temps de la création, puis réactivé après un refus.
 - **Constat recette 20/12** : KO. Hors-ligne, il ne se passe rien. Avec réseau, des clics successifs sur Démarrer provoquent des comportements étranges. Suggestion : bloquer le bouton le temps de la requête.
 - [ ] OK [ ] KO
 
@@ -796,9 +796,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la war est officielle partout, avec le bon logo ; choix non modifiable après coup.
 - [ ] OK [ ] KO
 
-### CT-8.16 — Double appui sur « Démarrer la war »  📱🎯
+### CT-8.16 — Double appui sur « Démarrer la war »  📱🎯 `#253`
 - **Étapes** : 1. Appuyer très vite deux fois.
-- **Attendu** : une **seule** war créée ; le bouton est inactif (loader) pendant la requête ; pas de comportement erratique.
+- **Attendu** : une **seule** war créée ; le bouton est **désactivé** pendant la création ; pas de comportement erratique.
 - **Constat recette 20/12** : Cf. CT-8.2 : des clics successifs provoquent des comportements étranges.
 - [ ] OK [ ] KO
 
@@ -808,9 +808,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Constat recette 20/12** : KO. Le « + » est affiché pour un Membre : ne pas l'afficher.
 - [ ] OK [ ] KO
 
-### CT-8.18 — Une war déjà en cours : création impossible  📱🎯
+### CT-8.18 — Une war déjà en cours : création impossible  📱🎯 `#253`
 - **Étapes** : 1. A2 a démarré une war. 2. Sur A1 (synchronisé), ouvrir Wars.
-- **Attendu** : A1 ne propose pas de créer une seconde war ; le « + » est masqué. En état **non synchronisé**, la création vérifie qu'il n'existe pas de war en cours et **ne l'écrase pas**.
+- **Attendu** : A1 ne propose pas de créer une seconde war ; le « + » est masqué. En état **non synchronisé**, la création vérifie qu'il n'existe pas de war en cours et **ne l'écrase pas** : toast « une war est déjà en cours », qu'elle soit enregistrée sur l'appareil ou présente sur Firebase (`currentWars/{rosterId}`).
 - **Constat recette 20/12** : KO. Créée hors synchro avec une war en cours, la nouvelle war écrase l'existante : vérifier l'absence de war en cours avant toute création.
 - [ ] OK [ ] KO
 
@@ -2563,8 +2563,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #229 | Purges locales sur lecture en échec | CT-4.8, CT-4.9 |
 | #230 | Échecs de `fetchData` silencieux | CT-4.12, CT-4.13, CT-4.14 |
 | #231 | EditTrack : joueur sorti inerte | CT-11.20, CT-11.21, CT-26.1 |
+| #253 | Création de war : écrasement, double-clic | CT-8.2, CT-8.16, CT-8.18 |
 
-**Total : 52 tickets référencés.**
+**Total : 53 tickets référencés.**
 
 ---
 
