@@ -1,6 +1,6 @@
 ---
 name: viewmodel-filtres
-description: Filtres saison / WarKindFilter / 12p transmis par la route à tous les écrans enfants, inclus dans la key du VM, valeur initiale de la Factory.
+description: Saison globale (SeasonRepository) lue par tous les écrans ; filtres WarKindFilter / 12p transmis par la route à tous les écrans enfants, inclus dans la key du VM, valeur initiale de la Factory.
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/RootScreen.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/home/HomeScreen.kt"
@@ -13,16 +13,31 @@ paths:
 
 Filtres concernés : **saison**, **Amicaux / Officiels** (`WarKindFilter`, #103) et **mode 12p**.
 
+## Saison : sélection globale
+
+- La saison sélectionnée est **globale** : portée par `SeasonRepository`
+  (`seasonFilter: StateFlow<SeasonFilter>`, `select(filter)`), lue par tous les VM qui filtrent par
+  saison (Accueil, Wars, Stats, Classements). Changer la saison dans n'importe quel écran la change
+  partout.
+- Un VM qui a un sélecteur de saison combine `seasonFilterRepository.seasonFilter` (pas de
+  `_seasonFilter` local, pas de valeur initiale en Factory) et `onSeasonSelected` appelle
+  `select(…)`.
+- Une fiche sans sélecteur (adversaire, circuit) reçoit toujours la saison en segment de route
+  `{season}` (`toSeasonNumber()`, `"all"` si aucun) : valeur figée à l'ouverture.
+- Création d'une saison : `select(SeasonFilter.Default)` (les pôles repartent sur la saison en cours).
+
+## Autres filtres
+
 - Un écran qui ouvre un écran enfant (fiche, classement, « voir tout ») lui transmet ses filtres
-  actifs par la route : segment `{season}` (`toSeasonNumber()`, `"all"` si aucun) et segment
-  `{kind}` (`WarKindFilter.routeSegment` / `fromRouteSegment`).
+  actifs par la route : segment `{kind}` (`WarKindFilter.routeSegment` / `fromRouteSegment`)
+  et, pour une fiche sans sélecteur de saison, `{season}`.
 - Ajouter un filtre ou un segment de route = l'ajouter à **toutes** les routes enfants qui
   affichent des données filtrées, pas seulement à une partie. Cf. audit B36.
 - La `key` du `hiltViewModel` inclut chaque segment de filtre, sinon un VM en cache garde
   l'ancien filtre.
-- Le VM enfant reçoit le filtre comme valeur initiale (Factory) ; un sélecteur local le fait
-  ensuite évoluer en état interne (cf. `ui-compose.md`).
-- Un écran du graphe racine ouvert sans parent filtré repart du filtre par défaut.
+- Le VM enfant reçoit le filtre `kind` comme valeur initiale (Factory) ; un sélecteur local le fait
+  ensuite évoluer en état interne (cf. `ui-compose.md`). La saison fait exception (globale).
+- Un écran du graphe racine ouvert sans parent filtré repart du filtre `kind` par défaut ; la saison reste la saison globale.
 - Le filtre 12p (`teamOpponent.size == 1`) s'applique de la même façon au parent et à ses enfants.
 - Date du DatePicker (minuit UTC) convertie en bornes locales inclusives (fin de journée pour
   « Au »).

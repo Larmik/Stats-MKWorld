@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
+import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.model.firebase.User
@@ -44,6 +45,7 @@ class CurrentWarActionsViewModel @Inject constructor(
 
     data class State(
         val war: War? = null,
+        val isCreator: Boolean = false,
         val players: List<PlayerEntity>? = null,
         val penalties: List<PenaltySelector>? = null,
         val teamHost: TeamEntity? = null,
@@ -53,6 +55,9 @@ class CurrentWarActionsViewModel @Inject constructor(
     )
 
     private val _state = MutableStateFlow(State())
+
+    // Évite le cumul de pénalités par appuis répétés pendant la transition de retour.
+    private var penaltyInProgress = false
 
     val state = flowOf(Unit)
         .mapNotNull {
@@ -66,6 +71,7 @@ class CurrentWarActionsViewModel @Inject constructor(
 
             State(
                 war = war,
+                isCreator = war?.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L) == true,
                 players = players,
                 penalties = (listOfNotNull(roster?.id).map { it.toString() } + teamOpponents.map { it.id })
                     .flatMap { team -> listOf(
@@ -96,6 +102,7 @@ class CurrentWarActionsViewModel @Inject constructor(
     }
 
     fun onPenaltyValidated() {
+        if (!state.value.isCreator || penaltyInProgress) return
         state.value.penalties?.singleOrNull { it.isSelected }?.penalty?.let { penaltyType ->
             val penalty = when (penaltyType) {
                 is PenaltyType.Minus10 -> WarPenalty(teamId = penaltyType.teamId, 10)
@@ -103,6 +110,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                 is PenaltyType.Minus20 -> WarPenalty(teamId = penaltyType.teamId, 20)
              }
             state.value.war?.let {
+                penaltyInProgress = true
                 val penalties = mutableListOf<WarPenalty>()
                 penalties.addAll(it.penalties)
                 penalties.add(penalty)
@@ -113,7 +121,8 @@ class CurrentWarActionsViewModel @Inject constructor(
                     dataStoreRepository.setCurrentWar(war)
                     clearPenalties()
                     _state.value = state.value.copy(war = war)
-                _onBack.emit(Unit)
+                    _onBack.emit(Unit)
+                    penaltyInProgress = false
                 }
             }
         }
@@ -130,6 +139,7 @@ class CurrentWarActionsViewModel @Inject constructor(
     }
 
     fun onSub() {
+        if (!state.value.isCreator) return
         viewModelScope.launch {
             val team = dataStoreRepository.mkcTeam.firstOrNull() ?: return@launch
             val war = state.value.war ?: return@launch
@@ -202,6 +212,7 @@ class CurrentWarActionsViewModel @Inject constructor(
     }
 
     fun cancelWar() {
+        if (!state.value.isCreator) return
         viewModelScope.launch {
             val war = state.value.war ?: return@launch
             val team = dataStoreRepository.mkcTeam.firstOrNull()

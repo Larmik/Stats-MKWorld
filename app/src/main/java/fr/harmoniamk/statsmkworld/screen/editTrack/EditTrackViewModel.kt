@@ -8,6 +8,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.application.MainApplication
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
+import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
@@ -163,6 +164,8 @@ class EditTrackViewModel @AssistedInject constructor(
         val warToUpdate = war.withTracks(tracks)
         _state.value = State()
         viewModelScope.launch {
+            // Seul le créateur écrit la war en cours.
+            if (!warToUpdate.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)) return@launch
             firebaseRepository.writeCurrentWar(warToUpdate)
             dataStoreRepository.setCurrentWar(warToUpdate)
             _backToCurrent.emit(Unit)

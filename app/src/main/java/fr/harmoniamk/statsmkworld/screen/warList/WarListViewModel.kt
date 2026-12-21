@@ -17,6 +17,7 @@ import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
@@ -45,15 +46,15 @@ import java.util.Date
 class WarListViewModel @AssistedInject constructor(
     @Assisted val userId: String?,
     @Assisted initialKindFilter: WarKindFilter,
-    @Assisted initialSeasonFilter: SeasonFilter,
     firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val dataStoreRepository: DataStoreRepositoryInterface
+    private val dataStoreRepository: DataStoreRepositoryInterface,
+    private val seasonRepository: SeasonRepositoryInterface
 ) : ViewModel() {
 
     @AssistedFactory
     interface Factory {
-        fun create(userId: String?, initialKindFilter: WarKindFilter, initialSeasonFilter: SeasonFilter): WarListViewModel
+        fun create(userId: String?, initialKindFilter: WarKindFilter): WarListViewModel
     }
 
     data class State(
@@ -75,8 +76,6 @@ class WarListViewModel @AssistedInject constructor(
     private val currentRosterId = dataStoreRepository.mkcPlayer
         .mapNotNull { it.rosters?.firstOrNull { roster -> roster.game == "mkworld" }?.rosterID?.toString() }
 
-    // Sélection de saison courante (#70) : recompute déclenché à chaque changement via combine.
-    private val _seasonFilter = MutableStateFlow(initialSeasonFilter)
     private val _kindFilter = MutableStateFlow(initialKindFilter)
 
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
@@ -94,7 +93,7 @@ class WarListViewModel @AssistedInject constructor(
             combine(
                 databaseRepository.getWars(),
                 firebaseRepository.listenToCurrentWar(rosterId),
-                _seasonFilter,
+                seasonRepository.seasonFilter,
                 databaseRepository.getSeasons(),
                 _kindFilter,
                 ::Sources
@@ -152,7 +151,7 @@ class WarListViewModel @AssistedInject constructor(
 
     /** Sélection de saison depuis l'UI : `number` null = tout l'historique. */
     fun onSeasonSelected(number: Int?) {
-        _seasonFilter.value = SeasonFilter.of(number)
+        seasonRepository.select(SeasonFilter.of(number))
     }
 
     /** Filtre Amicaux / Officiels (#103). */

@@ -6,10 +6,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.extension.sum
 import fr.harmoniamk.statsmkworld.extension.withPlayersList
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -17,6 +17,7 @@ import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +37,8 @@ import javax.inject.Inject
 class CurrentWarViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val firebaseRepository: FirebaseRepositoryInterface
+    private val firebaseRepository: FirebaseRepositoryInterface,
+    private val fetchUseCase: FetchUseCaseInterface
 ) : ViewModel() {
 
     data class State(
@@ -46,6 +48,7 @@ class CurrentWarViewModel @Inject constructor(
         val players: List<PlayerScore> = listOf(),
         val isOver: Boolean = false,
         val buttonsVisible: Boolean = false,
+        val isCreator: Boolean = false,
         val roster: MKCTeamRoster? = null,
         val opponentsScores: Map<String, Int> = mutableMapOf()
 
@@ -76,9 +79,15 @@ class CurrentWarViewModel @Inject constructor(
                 // Réhydrate le DataStore si le créateur l'a vidé (logout, autre
                 // appareil) : ses droits d'édition sont ainsi restaurés.
                 firebaseRepository.restoreCurrentWarIfHost(war)
+                // Joueur de la war absent de Room (sorti, reconnexion) : restauré avant l'affichage.
+                val localIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
+                if (war.tracks.any { track -> track.positions.any { it.playerId !in localIds } })
+                    // Hors ligne : le repli MKCentral peut lever, l'affichage ne doit pas en pâtir.
+                    runCatching { fetchUseCase.restoreCurrentWarPlayers(war) }
                 dataStoreRepository.mkcTeam.firstOrNull()?.let { teamHost ->
                     val teamOpponents = war.opponentTeams(databaseRepository)
-                    val buttonsVisible = dataStoreRepository.war.firstOrNull() != null
+                    val isCreator = war.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
+                    val buttonsVisible = isCreator && dataStoreRepository.war.firstOrNull() != null
                     val roster = teamHost.rosters.singleOrNull { roster -> roster.id.toString() == war.teamHost }
 
                     _state.value = state.value.copy(
@@ -91,6 +100,7 @@ class CurrentWarViewModel @Inject constructor(
                         ),
                         teamOpponent = teamOpponents,
                         buttonsVisible = buttonsVisible,
+                        isCreator = isCreator,
                         isOver = war.tracks.size == 12,
                         roster = roster
                     )
@@ -117,6 +127,7 @@ class CurrentWarViewModel @Inject constructor(
     }
 
     fun onValidateScore() {
+        if (!state.value.isCreator) return
         state.value.details?.scoreHost?.let {
             viewModelScope.launch {
                 val scores = state.value.opponentsScores
@@ -146,40 +157,22 @@ class CurrentWarViewModel @Inject constructor(
 
 
     fun onValidateWar() {
+        if (!state.value.isCreator) return
         val war = _state.value.details?.war ?: return
         viewModelScope.launch {
-            firebaseRepository.writeWar(war)
+            // Local d'abord : historique Room, joueurs libérés, war en cours purgée ; l'écriture RTDB
+            // (clé = id de la war, donc sans doublon) est mise en file par le SDK hors ligne.
             databaseRepository.writeWar(WarEntity(war))
             val players = databaseRepository.getPlayers().firstOrNull()
-            val team = dataStoreRepository.mkcTeam.firstOrNull()
-            players?.filter { it.currentWar == war.id.toString() }?.forEach {
-                databaseRepository.updateUser(it.id, "")
-                if (team != null) when (it.rosterId) {
-                    ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = "",
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                    else -> firebaseRepository.updateUserCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = "",
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                }
-            }
+                ?.filter { it.currentWar == war.id.toString() }.orEmpty()
+            players.forEach { databaseRepository.updateUser(it.id, "") }
             dataStoreRepository.deleteCurrentWar()
+            firebaseRepository.writeWar(war)
             firebaseRepository.deleteCurrentWar(war.teamHost)
             _backToHome.emit(Unit)
+            // Libération des joueurs côté RTDB sans lecture (file SDK si hors ligne).
+            val team = dataStoreRepository.mkcTeam.firstOrNull() ?: return@launch
+            players.forEach { firebaseRepository.releaseCurrentWar(team.id.toString(), it.id, it.rosterId == ALLY_ROSTER_ID) }
         }
     }
 

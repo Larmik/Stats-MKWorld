@@ -21,6 +21,7 @@ import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,7 @@ class AddWarViewModel @AssistedInject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
+    private val seasonRepository: SeasonRepositoryInterface,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -374,6 +376,11 @@ class AddWarViewModel @AssistedInject constructor(
         val team = dataStoreRepository.mkcTeam.firstOrNull()
         if (team == null) {
             _toast.emit(R.string.addwar_error_no_team)
+            return false
+        }
+        // Première war d'une équipe sans saison : la saison 1 démarre à la date de la war.
+        if (!seasonRepository.startFirstSeasonIfNone(team.id.toString(), war.id)) {
+            _toast.emit(R.string.addwar_error_season)
             return false
         }
         _state.value.playerList.flatMap { it.value }.filter { it.isSelected }.forEach {

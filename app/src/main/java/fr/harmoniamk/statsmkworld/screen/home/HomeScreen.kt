@@ -22,7 +22,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
-import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.screen.profile.ProfileScreen
 import fr.harmoniamk.statsmkworld.screen.stats.StatsType
@@ -71,12 +70,9 @@ fun HomeScreen(
 
     // Hors Accueil, ← ramène à l'Accueil (racine) ; depuis l'Accueil, ← quitte.
     val onWelcome = currentDestination?.hierarchy?.any { it.route == BottomNavItem.WELCOME.route } == true
+    // Dépile jusqu'à l'Accueil (toujours présent, racine) : sans re-navigation.
     val backToWelcome: () -> Unit = {
-        navController.navigate(BottomNavItem.WELCOME.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+        navController.popBackStack(BottomNavItem.WELCOME.route, inclusive = false, saveState = true)
     }
     BackHandler {
         when (onWelcome) {
@@ -104,12 +100,16 @@ fun HomeScreen(
                             indicatorColor = Colors.white
                         ),
                         onClick = {
-                            navController.navigate(screen.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+                            if (screen == BottomNavItem.WELCOME) {
+                                backToWelcome()
+                            } else {
+                                navController.navigate(screen.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
                             }
                         }
                     )
@@ -141,7 +141,7 @@ fun HomeScreen(
                         viewModel = hiltViewModel(
                             key = "warlist-all",
                             creationCallback = { factory: WarListViewModel.Factory ->
-                                factory.create(userId = null, initialKindFilter = WarKindFilter(), initialSeasonFilter = SeasonFilter.Default)
+                                factory.create(userId = null, initialKindFilter = WarKindFilter())
                             }
                         ),
                         onWarDetailsClick = onWarDetailsClick,
@@ -156,7 +156,7 @@ fun HomeScreen(
                         viewModel = hiltViewModel(
                             key = "me-stats",
                             creationCallback = { factory: StatsFullViewModel.Factory ->
-                                factory.create(userId = null, showTabs = true, initialKindFilter = WarKindFilter(), initialSeasonFilter = SeasonFilter.Default)
+                                factory.create(userId = null, showTabs = true, initialKindFilter = WarKindFilter())
                             }
                         ),
                         onResults = onResults,

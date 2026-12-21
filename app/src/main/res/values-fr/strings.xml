@@ -521,10 +521,12 @@
     <string name="raf2">Bateau Volant 2</string>
     <string name="team_add_ally_error">Échec de l\'ajout de l\'allié</string>
     <string name="team_new_season_error">Impossible de démarrer une nouvelle saison : lecture ou écriture des saisons en échec</string>
+    <string name="team_new_season_war_in_progress">Impossible de démarrer une nouvelle saison pendant une war</string>
     <string name="sync_error">Échec de la synchronisation, réessaie plus tard</string>
     <string name="addwar_error_no_roster">Impossible de démarrer la war : tu n\'as pas de roster mkworld</string>
     <string name="addwar_error_no_team">Impossible de démarrer la war : équipe introuvable</string>
     <string name="addwar_error_war_exists">Impossible de démarrer la war : une war est déjà en cours</string>
+    <string name="addwar_error_season">Impossible de démarrer la war : lecture ou écriture des saisons en échec</string>
     <string name="addwar_error_offline">Impossible de démarrer la war : vérifie ta connexion et réessaie</string>
     <string name="tab_row_incomplete">Une ligne a un nom sans score, ou un score sans nom</string>
 </resources>

@@ -24,7 +24,8 @@ du `NavHost` imbriqué de `HomeScreen`.
 - Depuis la racine : ← appelle `onBack()` (sortie de l'app).
 - Lire la route courante au niveau de la fonction (`currentBackStackEntryAsState`) pour que le
   `BackHandler` la teste.
-- Naviguer vers la racine avec le bloc des items de la barre : `popUpTo(findStartDestination())
+- Naviguer vers la racine par `popBackStack(WELCOME.route, inclusive = false, saveState = true)`
+  (la racine est toujours dans la pile) ; les autres pôles gardent le bloc `popUpTo(findStartDestination())
   { saveState = true }` + `launchSingleTop = true` + `restoreState = true`.
 - Un écran de pôle qui a son propre `BackHandler` (ex. `ProfileScreen`) reçoit en `onBack` la
   navigation « retour à la racine » (`backToWelcome`), jamais le `onBack()` qui quitte.

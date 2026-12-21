@@ -130,7 +130,7 @@ L'application est organisée en **cinq pôles**, accessibles par la **barre en b
 
 **Le bouton retour** : sur les écrans de détail (une war, un circuit, un profil…), une flèche **←** en haut à gauche te ramène à l'écran précédent. Le bouton retour de ton téléphone fait la même chose. Depuis un pôle autre que l'Accueil, le retour te ramène d'abord à l'Accueil ; depuis l'Accueil, il ferme l'application.
 
-**Le filtre par saison** : en haut de plusieurs écrans (Accueil, Wars, Stats, Classements), un **menu déroulant** te laisse choisir la saison à afficher. L'option « Tout l'historique » montre tout ; par défaut, c'est la **saison en cours** qui est sélectionnée. Changer de saison met à jour l'écran immédiatement.
+**Le filtre par saison** : en haut de plusieurs écrans (Accueil, Wars, Stats, Classements), un **menu déroulant** te laisse choisir la saison à afficher. L'option « Tout l'historique » montre tout ; par défaut, c'est la **saison en cours** qui est sélectionnée. Changer de saison met à jour l'écran immédiatement. **La saison choisie est la même partout** : la changer dans un écran la change dans tous les autres.
 
 ---
 
@@ -343,7 +343,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 - Vérifie l'**adversaire** et ta **composition**.
 - Choisis éventuellement le **tournoi** : « Aucun (amical) » est sélectionné par défaut, ou l'un des tournois officiels (avec son logo). Ce choix est **définitif** : une war terminée ne peut plus être modifiée, tournoi compris.
-- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, au bout de 5 s) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war.
+- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, au bout de 5 s) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique.
 
 > **Bon à savoir :** si tu reviens en arrière dans l'assistant, la sélection de l'étape que tu rejoins est **remise à zéro** (revenir tout au début efface l'adversaire *et* la composition ; quitter le récapitulatif efface aussi le tournoi choisi). C'est voulu : quand tu recules, c'est pour refaire ton choix.
 
@@ -393,7 +393,9 @@ Quand les **12 courses** sont jouées :
 - **En 12 joueurs**, le bouton principal devient **« Valider la war »** : appuie dessus pour l'enregistrer dans ton historique.
 - **En 24 joueurs**, une carte apparaît pour **saisir le score final de chaque équipe adverse** ; le bouton devient **« Saisir & valider »**. L'app vérifie que le total des scores est cohérent avant d'enregistrer.
 
-Une fois validée, la war rejoint ton **historique** (pôle Wars) et l'écran de war en cours se libère : tu peux en créer une nouvelle.
+Une fois validée, la war rejoint ton **historique** (pôle Wars) et l'écran de war en cours se libère : tu peux en créer une nouvelle. La validation fonctionne aussi **sans connexion** : la war est enregistrée sur ton téléphone et envoyée à l'équipe dès que tu es de nouveau connecté·e.
+
+**Qui peut modifier la war en cours ?** Seul le **créateur** de la war peut ajouter ou éditer des courses, appliquer une pénalité, remplacer un joueur et valider ou annuler. Les autres membres la suivent en lecture seule, sans ces boutons. (Une war créée avant cette règle, sans créateur enregistré, reste modifiable par tous.)
 
 ---
 
@@ -494,7 +496,7 @@ Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performan
 
 Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle Stats**, mais pour le joueur choisi : son bilan, ses indicateurs, ses séries, sa répartition de positions, ses meilleurs circuits et adversaires. Un lien **« Résultats → »** ouvre l'historique des wars de ce joueur.
 
-> **Le filtre de saison suit** pour les fiches d'un adversaire, d'un circuit et d'un joueur, leurs « voir tout » et l'historique filtré : ouverts depuis un écran filtré sur une saison (ou sur tout l'historique), ils restent sur ce choix. Seul « Voir par période » repart sur la saison en cours.
+> **Le filtre de saison suit** : la saison choisie est commune à tout l'app (Accueil, Wars, Stats, Classements, « voir tout », historique filtré). Les fiches d'un adversaire ou d'un circuit gardent la saison avec laquelle elles ont été ouvertes. Seul « Voir par période » repart sur la saison en cours.
 
 ---
 
@@ -545,9 +547,9 @@ Concrètement :
 
 ### Les saisons
 
-Une **saison** est une période de jeu de ton équipe. Les saisons de ton équipe sont celles que son Leader a démarrées (l'app n'en crée aucune automatiquement). L'app te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
+Une **saison** est une période de jeu de ton équipe. Les saisons de ton équipe sont celles que son Leader a démarrées ; la seule que l'app crée seule est la **saison 1**, à la première war d'une équipe sans saison. L'app te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
 
-Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte. Si la lecture ou l'écriture des saisons échoue, un message l'indique et aucune saison n'est modifiée.
+Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte. Une nouvelle saison est **refusée pendant une war en cours** de l'équipe (ou si l'app ne peut pas le vérifier, par exemple hors connexion) : un message l'indique et rien n'est modifié. Après la création, les écrans repartent sur la nouvelle saison. Si la lecture ou l'écriture des saisons échoue, un message l'indique et aucune saison n'est modifiée.
 
 ### Les autres réglages
 

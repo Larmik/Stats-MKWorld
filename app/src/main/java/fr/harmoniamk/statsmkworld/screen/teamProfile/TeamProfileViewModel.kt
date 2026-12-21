@@ -12,6 +12,8 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
+import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.repository.AllyRepositoryInterface
@@ -131,6 +133,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                 members = resolveMembers(team),
                 addAllyVisible = role > Role.MEMBER.firebaseValue,
                 // Action saison réservée au leader STRICT (role == 2) de MON équipe.
+                // Garde « war en cours » dans onConfirmNewSeason (lecture RTDB hors du chemin d'affichage).
                 newSeasonVisible = role == Role.LEADER.firebaseValue && id == "me",
                 allyList = allyList
             )
@@ -200,14 +203,26 @@ class TeamProfileViewModel @AssistedInject constructor(
 
     // Clôt la saison en cours et en démarre une nouvelle (RTDB + Room). Leader strict.
     fun onConfirmNewSeason() {
+        if (!state.value.newSeasonVisible) return
         viewModelScope.launch {
-            val success = dataStoreRepository.mkcTeam.firstOrNull()?.id?.let {
-                seasonRepository.startNewSeason(it.toString())
-            } ?: false
-            if (!success) {
-                _sharedToast.emit(R.string.team_new_season_error)
-            }
+            // Dialogue fermé d'emblée : les lectures/écritures RTDB (jusqu'à 10 s hors ligne) ne le laissent plus ouvert.
             _state.emit(state.value.copy(newSeasonDialog = false))
+            val team = dataStoreRepository.mkcTeam.firstOrNull()
+            when {
+                // Lecture échouée (null) traitée comme war en cours : refus.
+                team != null && isWarInProgress(team) != false -> _sharedToast.emit(R.string.team_new_season_war_in_progress)
+                team == null || !seasonRepository.startNewSeason(team.id.toString()) ->
+                    _sharedToast.emit(R.string.team_new_season_error)
+                // Les pôles repartent sur la nouvelle saison en cours.
+                else -> seasonRepository.select(SeasonFilter.Default)
+            }
         }
+    }
+
+    // War en cours sur l'un des rosters mkworld de l'équipe (lecture RTDB : visible de tous les membres).
+    // `null` si une lecture échoue.
+    private suspend fun isWarInProgress(team: MKCTeam): Boolean? {
+        val results = team.mkWorldRosters().map { firebaseRepository.hasCurrentWar(it.id.toString()) }
+        return if (true in results) true else if (null in results) null else false
     }
 }

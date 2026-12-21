@@ -13,6 +13,7 @@ import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.model.firebase.Tag
 import fr.harmoniamk.statsmkworld.model.firebase.User
+import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamList
@@ -45,6 +46,12 @@ interface FetchUseCaseInterface {
     suspend fun fetchTeams(): String
     suspend fun fetchWars(rosterIds: List<String>)
     suspend fun fetchTags()
+
+    /**
+     * Rétablit en Room l'engagement (`currentWar`) des joueurs de la [war] en cours d'après RTDB et
+     * ajoute (comme alliés) les joueurs référencés par ses courses mais absents de Room.
+     */
+    suspend fun restoreCurrentWarPlayers(war: War)
     fun manageTransferts(): Flow<Unit>
     fun migrateOpponentsToRoster(): Flow<Unit>
 }
@@ -112,6 +119,11 @@ class FetchUseCase @Inject constructor(
         step(SyncStep.FETCH_SEASONS)
         seasonRepository.fetchSeasons(team.id.toString())
 
+        // 6 bis. Joueurs de la war en cours (reconnexion)
+        team.rosters.filter { it.game == "mkworld" }
+            .firstNotNullOfOrNull { firebaseRepository.getCurrentWar(it.id.toString()) }
+            ?.let { restoreCurrentWarPlayers(it) }
+
         // 7. Fin
         dataStoreRepository.setLastUpdate(Date().time)
         step(SyncStep.DONE)
@@ -130,6 +142,8 @@ class FetchUseCase @Inject constructor(
         val team = mkCentralDataSource.getTeam(teamId).successResponse
         team?.let {
             dataStoreRepository.setMKCTeam(it)
+            // Une seule lecture RTDB (délai borné) plutôt qu'une par joueur : rôle et currentWar.
+            val users = runCatching { firebaseRepository.getUsers(teamId) }.getOrDefault(emptyList()).associateBy { user -> user.id }
             databaseRepository.clearPlayers()
             // Avatar des membres (#50) : seul registry/players/{id} le porte (pas les endpoints
             // équipe) → résolu PAR membre, SÉQUENTIELLEMENT (une rafale parallèle se
@@ -137,7 +151,7 @@ class FetchUseCase @Inject constructor(
             // tolérant aux échecs (runCatching → avatar null = initiales), tous traités pareil.
             it.rosters.filter { roster -> roster.game == "mkworld" }.forEach { roster ->
                 roster.players.forEach { player ->
-                    val user = runCatching { firebaseRepository.getUser(teamId, player.playerId) }.getOrNull()
+                    val user = users[player.playerId]
                     val avatar = runCatching {
                         mkCentralDataSource.getPlayer(player.playerId).successResponse
                             ?.userSettings?.avatar?.takeIf { avatar -> avatar.isNotEmpty() }
@@ -148,6 +162,26 @@ class FetchUseCase @Inject constructor(
             }
         }
         return team
+    }
+
+    override suspend fun restoreCurrentWarPlayers(war: War) {
+        val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return
+        val warId = war.id.toString()
+        val engaged = (firebaseRepository.getUsers(teamId) + firebaseRepository.getAllies(teamId).orEmpty())
+            .filter { it.currentWar == warId }
+            .map { it.id }
+        val localIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
+        engaged.filter { it in localIds }.forEach { databaseRepository.updateUser(it, warId) }
+        // Joueur d'une course ou engagé, absent de Room : repli MKCentral.
+        (war.tracks.flatMap { track -> track.positions.map { it.playerId } } + engaged).distinct()
+            .filter { it !in localIds }
+            .forEach { id ->
+                // Hors ligne : le repli MKCentral lève, on l'ignore.
+                runCatching { mkCentralDataSource.getPlayer(id).successResponse }.getOrNull()?.let {
+                    databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
+                    if (id in engaged) databaseRepository.updateUser(id, warId)
+                }
+            }
     }
 
     override suspend fun fetchAllies(teamId: String) {

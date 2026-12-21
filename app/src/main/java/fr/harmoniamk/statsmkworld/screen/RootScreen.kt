@@ -13,7 +13,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
@@ -392,7 +391,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 viewModel = hiltViewModel(
                     key = "$userId-$season-$kind",
                     creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userId, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
+                        factory.create(userId = userId, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
                     }
                 ),
                 onBack = { navController.popBackStack() },
@@ -424,7 +423,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 viewModel = hiltViewModel(
                     key = "$userIdArg-maps-$isTeam-$season-$kind",
                     creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
+                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
                     }
                 ),
                 isTeam = isTeam,
@@ -450,7 +449,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 viewModel = hiltViewModel(
                     key = "$userIdArg-opponents-$isTeam-$season-$kind",
                     creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
+                        factory.create(userId = userIdArg, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
                     }
                 ),
                 isTeam = isTeam,
@@ -475,7 +474,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 viewModel = hiltViewModel(
                     key = "warlist-$userId-$season-$kind",
                     creationCallback = { factory: WarListViewModel.Factory ->
-                        factory.create(userId = userId, initialKindFilter = WarKindFilter.fromRouteSegment(kind), initialSeasonFilter = SeasonFilter.of(season.toSeasonNumber()))
+                        factory.create(userId = userId, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
                     }
                 ),
                 onWarDetailsClick = { warDetails ->

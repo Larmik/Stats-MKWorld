@@ -11,7 +11,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.4).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 400 cas, 53 tickets (#104 à #231) plus les lots #248 et #249 et le ticket #253.
+- **Périmètre actuel** : 401 cas, 60 tickets (#104 à #231 et #253 à #260) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -200,11 +200,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : `role` reste **1** ; la pastille de rôle affichée est **Admin** (bleu) ; les actions Admin restent disponibles.
 - [ ] OK [ ] KO
 
-### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177`
+### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177` `#256`
 - **Prérequis** : un joueur engagé dans une **war en cours** (`users/.../currentWar` renseigné).
 - **Étapes** : 1. Se déconnecter / reconnecter ce joueur (ou réinstaller l'app). 2. Regarder la war en cours.
 - **Attendu** : le joueur est **toujours** dans la war en cours **et peut toujours saisir ses positions/éclairs** ; `currentWar` non effacé en RTDB ; `name` et `discordId` éventuellement rafraîchis.
 - **Constat recette 20/12** : KO. Le joueur n'est plus dans la war en cours : son score reste affiché correctement mais on ne peut plus lui sélectionner de position.
+- **Note #256** : à la synchro puis à l'ouverture de la war en cours, l'engagement `currentWar` des joueurs de la war est rétabli en Room d'après RTDB ; un joueur absent de Room est ajouté (repli MKCentral).
 - [ ] OK [ ] KO
 
 ### CT-3.11 — Login avec lecture `users/` en échec  📱🔥 `#177`
@@ -374,9 +375,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : une seule synchro à la fois ; pas de crash ni de message d'erreur parasite.
 - [ ] OK [ ] KO
 
-### CT-4.17 — Rafraîchir : coupure réseau en cours  📱🎯
+### CT-4.17 — Rafraîchir : coupure réseau en cours  📱🎯 `#259`
 - **Étapes** : 1. Lancer le rafraîchissement, activer le mode avion aussitôt.
-- **Attendu** : « Échec de la synchronisation, réessaie plus tard » ; données locales conservées (CT-4.8) ; la popup de synchro **se ferme** (pas de blocage indéfini).
+- **Attendu** : « Échec de la synchronisation, réessaie plus tard » ; données locales conservées (CT-4.8) ; la popup de synchro **se ferme** (pas de blocage indéfini) : chaque lecture RTDB est bornée à 10 s.
 - **Constat recette 20/12** : KO. On reste bloqué sur la popup de synchro jusqu'au retour du réseau.
 - [ ] OK [ ] KO
 
@@ -720,9 +721,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : les **rosters** de l'adversaire s'affichent quand même ; aucun appel réseau au clic ni message d'erreur.
 - [ ] OK [ ] KO
 
-### CT-8.2 — Démarrer une war hors-ligne  📱🔥 `#186` `#253`
+### CT-8.2 — Démarrer une war hors-ligne  📱🔥 `#186` `#253` `#259`
 - **Étapes** : 1. Mode avion. 2. Compléter la création et appuyer sur **Démarrer la war**. 3. Rétablir le réseau, recommencer en appuyant **plusieurs fois** sur Démarrer.
-- **Attendu** : hors-ligne : la création n'est pas possible (pas de war en local seul) → au bout de ~5 s, toast « vérifie ta connexion et réessaie » et aucune war partielle ; avec réseau : **une seule** war créée, le bouton est **désactivé** le temps de la création, puis réactivé après un refus.
+- **Attendu** : hors-ligne : la création n'est pas possible (pas de war en local seul) → au bout de ~5 s, toast « vérifie ta connexion et réessaie » et aucune war partielle (lectures et écritures RTDB bornées à 10 s, aucun joueur marqué engagé hors ligne) ; avec réseau : **une seule** war créée, le bouton est **désactivé** le temps de la création, puis réactivé après un refus.
 - **Constat recette 20/12** : KO. Hors-ligne, il ne se passe rien. Avec réseau, des clics successifs sur Démarrer provoquent des comportements étranges. Suggestion : bloquer le bouton le temps de la requête.
 - [ ] OK [ ] KO
 
@@ -884,9 +885,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : droits d'édition retrouvés, saisie reprenable (cf. CT-3.10).
 - [ ] OK [ ] KO
 
-### CT-9.9 — Non-créateur : consultation seule  📱🎯
+### CT-9.9 — Non-créateur : consultation seule  📱🎯 `#254`
 - **Étapes** : 1. Sur A2 avec un autre compte de l'équipe, ouvrir la war en cours.
-- **Attendu** : suivi en direct ; **seul le créateur** de la war a accès aux actions d'écriture (saisie, pénalité, remplacement, annulation, validation) ; les autres ne les voient pas.
+- **Attendu** : suivi en direct ; **seul le créateur** de la war a accès aux actions d'écriture (saisie, pénalité, remplacement, annulation, validation) ; les autres ne les voient pas. Une war legacy (sans créateur enregistré) reste modifiable par tous.
 - **Constat recette 20/12** : KO. N'importe qui a accès aux actions d'écriture.
 - [ ] OK [ ] KO
 
@@ -961,6 +962,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Étapes** : 1. Après 12 courses, tenter un remplacement.
 - **Attendu** : le remplacement est **indisponible** après la 12ᵉ course (action inutile) ; aucun joueur « fantôme » sans course dans les stats.
 - **Constat recette 20/12** : KO. L'action est techniquement possible mais sans effet : il serait plus propre de la bloquer.
+- [ ] OK [ ] KO
+
+### CT-10.14 — Double appui sur Valider (pénalité)  📱🎯 `#255`
+- **Étapes** : 1. Plus d'actions › Pénalités, choisir −15 sur l'hôte. 2. Appuyer **deux à trois fois très vite** sur **Valider**. 3. Générer le tab de la war une fois validée.
+- **Attendu** : **une seule** pénalité écrite (−15, jamais −30 ou −45) dans l'écran de suivi, en RTDB `currentWars` et sur le tab.
+- **Note #255** : verrou anti double appui ; cause du ×3 non démontrée (hypothèse : double validation) ; **à confirmer sur appareil**.
 - [ ] OK [ ] KO
 
 ---
@@ -1065,11 +1072,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : le remplaçant apparaît ; le sorti non.
 - [ ] OK [ ] KO
 
-### CT-11.20 — Joueur sorti absent de Room : éditable  📱 `#231`
+### CT-11.20 — Joueur sorti absent de Room : éditable  📱 `#231` `#256`
 - **Prérequis** : joueur sorti **absent de Room** (ex. allié supprimé localement / données vidées partiellement via Debug).
 - **Étapes** : 1. Éditer la course. 2. Utiliser **±** position et **±** éclairs sur ce joueur.
 - **Attendu** : les boutons **réagissent** ; le **nom** du joueur sorti est affiché (nom de repli lisible si besoin, pas de ligne vide) ; la position est conservée ; **tous les joueurs passés et présents** de la war en cours sont présents dans Room.
 - **Constat recette 20/12** : KO. Le score du joueur sorti reste affiché dans la war en cours mais pas son nom ; il n'apparaît plus dans l'édition des positions/éclairs des circuits joués. Retour à la normale après un refresh manuel.
+- **Note #256** : l'ouverture de la war en cours restaure en Room les joueurs référencés par ses courses (sans refresh manuel).
 - [ ] OK [ ] KO
 
 ### CT-11.21 — Validation d'une course 12p sans perte  📱 `#231` `#176`
@@ -1144,9 +1152,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : résultat Nul ; pastille blanche ; ne compte pas comme victoire dans le winrate mais compte dans le total.
 - [ ] OK [ ] KO
 
-### CT-12.5 — Validation hors-ligne  📱🎯
+### CT-12.5 — Validation hors-ligne  📱🎯 `#260`
 - **Étapes** : 1. Mode avion. 2. Valider. 3. Réseau rétabli.
-- **Attendu** : la war est validée **en local** et l'app **redirige vers l'Accueil** (war présente dans l'historique) ; l'envoi vers Firebase reste **en attente** du réseau puis part sans doublon (vérifier sur A2).
+- **Attendu** : la war est validée **en local** et l'app **redirige vers l'Accueil** (war présente dans l'historique) ; l'envoi vers Firebase reste **en attente** du réseau puis part sans doublon (vérifier sur A2). Ordre de validation : Room d'abord (historique, joueurs libérés, war en cours purgée), RTDB ensuite (file native du SDK).
 - **Constat recette 20/12** : KO. Au clic hors-ligne il ne se passe rien ; au retour du réseau la validation s'effectue sans prévenir. Comportement cible : valider en local, rediriger vers l'Accueil, synchroniser plus tard.
 - [ ] OK [ ] KO
 
@@ -1280,7 +1288,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : chaque écran enfant est sur la saison N.
 - [ ] OK [ ] KO
 
-### CT-14.3 — Indépendance enfant / parent  📱 `#193`
+### CT-14.3 — Indépendance enfant / parent  📱 `#193` `#258`
 - **Étapes** : 1. Dans l'enfant, changer la saison. 2. Retour.
 - **Attendu** : le changement de saison est **global** : modifier la saison dans l'écran enfant la modifie aussi dans le parent et dans les autres écrans.
 - **Constat recette 20/12** : KO. Comportement non voulu : la saison du parent reste inchangée alors qu'elle doit être changée partout.
@@ -1757,30 +1765,32 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : refus = rien ne change ; confirmation = saison en cours close à la fin de la journée, nouvelle le lendemain ; avertissement « définitif » lisible.
 - [ ] OK [ ] KO
 
-### CT-18.6 — Nouvelle saison sur équipe avec saisons  📱🔥 `#174` `#228`
+### CT-18.6 — Nouvelle saison sur équipe avec saisons  📱🔥 `#174` `#228` `#258`
 - **Prérequis** : C-Leader.
 - **Étapes** : 1. Profil › Équipe › **Démarrer une nouvelle saison** › confirmer. 2. Console : `seasons/{teamId}`. 3. Menu de saison.
 - **Attendu** : saison courante **close** (fin de journée), nouvelle saison ouverte (lendemain) ; **historique intact** ; Room = RTDB ; l'Accueil reste **navigable immédiatement** (barre du bas, un seul retour).
+- **Étapes (suite)** : 4. Appuyer sur **Accueil** (barre du bas) : 1 appui. 5. Retour système : l'app se ferme. Refaire avec le pôle **Stats** ouvert avant l'étape 1.
 - **Constat recette 20/12** : KO. L'Accueil bugue après la création de saison : la barre du bas ne permet plus d'y accéder, il faut plusieurs retours système.
+- **Note #258(a)** : retour à l'Accueil par `popBackStack` (état sauvegardé) ; cause non démontrée, **à confirmer sur appareil**. Un seul appui sur Accueil suffit, puis **un seul** retour système quitte l'app, y compris avec le pôle Stats ouvert avant. Après création, les écrans repartent sur la nouvelle saison (saison globale).
 - [ ] OK [ ] KO
 
-### CT-18.7 — Nouvelle saison sur équipe sans saison  📱🔥 `#174` `#228`
+### CT-18.7 — Nouvelle saison sur équipe sans saison  📱🔥 `#174` `#228` `#257`
 - **Prérequis** : `seasons/{teamId}` absent.
 - **Étapes** : 1. Démarrer une nouvelle saison.
-- **Attendu** : création de la **saison n° 1**.
+- **Attendu** : création de la **saison n° 1**, qui débute à **minuit du jour du clic** (les wars du jour y sont comptées).
 - **Constat recette 20/12** : OK, mais les wars créées avant la saison deviennent orphelines : voir « Première war : la saison 1 démarre automatiquement ».
 - [ ] OK [ ] KO
 
-### CT-18.8 — Première war : la saison 1 démarre automatiquement  📱🎯
+### CT-18.8 — Première war : la saison 1 démarre automatiquement  📱🎯 `#257`
 - **Étapes** : 1. Créer puis valider la première war de l'équipe (par n'importe quel roster). 2. Menu de saison, `seasons/{teamId}`.
-- **Attendu** : dès que la première war est validée, la **saison 1 démarre automatiquement** et la war y est rattachée ; aucune war **orpheline** sans saison.
+- **Attendu** : dès la **création** de la première war, la **saison 1 démarre automatiquement** (à la date de la war ; si sa lecture ou écriture échoue : toast, war non créée) et la war y est rattachée ; aucune war **orpheline** sans saison.
 - **Prérequis** : équipe **sans aucune saison**.
 - **Constat recette 20/12** : Cf. CT-18.7 : les wars créées avant la première saison sont aujourd'hui orphelines.
 - [ ] OK [ ] KO
 
-### CT-18.9 — Nouvelle saison indisponible pendant une war en cours  📱🔥🎯
+### CT-18.9 — Nouvelle saison indisponible pendant une war en cours  📱🔥🎯 `#257`
 - **Étapes** : 1. Avec une war en cours, Équipe › chercher « Démarrer une nouvelle saison ». 2. Idem sur A2 (autre rôle).
-- **Attendu** : l'action est **indisponible pour tout le monde** (bouton masqué ou désactivé avec explication) tant qu'une war est en cours.
+- **Attendu** : le bouton reste visible au Leader mais la confirmation est **refusée** (toast « Impossible de démarrer une nouvelle saison pendant une war ») tant qu'une war est en cours sur un roster de l'équipe ; rien n'est écrit. Idem si la lecture de la war en cours échoue (hors-ligne).
 - [ ] OK [ ] KO
 
 ### CT-18.10 — War validée le jour de création de saison  📱🎯
@@ -1788,9 +1798,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la war compte pour la saison qui vient de se terminer (la nouvelle saison commence le lendemain) ; elle apparaît dans une seule saison.
 - [ ] OK [ ] KO
 
-### CT-18.11 — Nouvelle saison hors-ligne  📱🔥 `#174` `#184`
+### CT-18.11 — Nouvelle saison hors-ligne  📱🔥 `#174` `#184` `#259`
 - **Étapes** : 1. **Mode avion**. 2. Démarrer une nouvelle saison.
-- **Attendu** : **popup fermée** + **toast d'échec** ; aucune écriture RTDB ; **Room inchangé** ; saison courante inchangée même après retour du réseau et rafraîchissement.
+- **Attendu** : **popup fermée** d'emblée + **toast d'échec** (refus : lecture de la war en cours en échec, au bout de 10 s au plus) ; aucune écriture RTDB ; **Room inchangé** ; saison courante inchangée même après retour du réseau et rafraîchissement.
 - **Constat recette 20/12** : KO. Le bouton Démarrer ne fait rien : il vaut mieux fermer la popup et afficher un toast d'erreur.
 - [ ] OK [ ] KO
 
@@ -2027,10 +2037,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : A2 voit la bannière « En direct » apparaître, le score évoluer course après course, puis la bannière disparaître à la validation ; la war est dans l'historique de A2 après synchro.
 - [ ] OK [ ] KO
 
-### CT-24.3 — War 12 courses avec pénalité, remplacement et éclairs  📱🎯
+### CT-24.3 — War 12 courses avec pénalité, remplacement et éclairs  📱🎯 `#255`
 - **Étapes** : 1. Saisir 4 courses avec éclairs. 2. Remplacer un joueur. 3. Pénalité −15 à chaque camp. 4. Saisir les 8 dernières. 5. Valider. 6. Ouvrir le détail et générer le tab.
 - **Attendu** : scores, pénalités (une seule déduction), éclairs, joueur remplacé (courses jouées entre parenthèses sur le tab) cohérents partout.
 - **Constat recette 20/12** : KO. Les pénalités sont déduites plusieurs fois sur le tab, pour chaque équipe (−45 au lieu de −15). Le reste est correct.
+- **Note #255** : cause non reproduite en code (somme unique `WarDetails.penaltyOf`, une seule déduction) ; **à confirmer sur appareil**.
 - [ ] OK [ ] KO
 
 ### CT-24.4 — Annulation d'une war en cours  📱
@@ -2564,8 +2575,15 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #230 | Échecs de `fetchData` silencieux | CT-4.12, CT-4.13, CT-4.14 |
 | #231 | EditTrack : joueur sorti inerte | CT-11.20, CT-11.21, CT-26.1 |
 | #253 | Création de war : écrasement, double-clic | CT-8.2, CT-8.16, CT-8.18 |
+| #254 | War en cours : écriture réservée au créateur | CT-9.9 |
+| #255 | Tab : pénalités déduites plusieurs fois (cause non démontrée) | CT-10.14, CT-24.3 |
+| #256 | Reconnexion / joueur sorti absent de la war | CT-3.10, CT-11.20 |
+| #257 | Saison 1 à la première war, pas de nouvelle saison pendant une war | CT-18.7, CT-18.8, CT-18.9 |
+| #258 | Saison globale ; navigation après création de saison (cause non reproduite) | CT-14.3, CT-18.6 |
+| #259 | Timeouts Firebase hors-ligne | CT-4.17, CT-8.2, CT-18.11 |
+| #260 | Validation de war hors-ligne | CT-12.5 |
 
-**Total : 53 tickets référencés.**
+**Total : 60 tickets référencés.**
 
 ---
 
@@ -2581,7 +2599,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | 7 Wars : historique, détails, tournoi et période | 28 | | | |
 | 8 Création d'une war | 22 | | | |
 | 9 War en cours : suivi, annulation et reprise | 9 | | | |
-| 10 Pénalités et remplacements | 13 | | | |
+| 10 Pénalités et remplacements | 14 | | | |
 | 11 Saisie et édition d'une course | 29 | | | |
 | 12 Validation d'une war et scores (12p) | 9 | | | |
 | 13 Tab (PDF) | 17 | | | |
@@ -2599,7 +2617,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 14 | | | |
 | 27 Accessibilité — hors périmètre v1 | 3 | | | |
-| **Total** | **400** | | | |
+| **Total** | **401** | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

@@ -74,7 +74,7 @@ class LorenziRepository @Inject constructor(@ApplicationContext private val cont
             true -> withContext(Dispatchers.Default) {
                 val options = BitmapFactory.Options().apply { inScaled = false }
                 BitmapFactory.decodeResource(context.resources, details.tabBackground, options)?.let { bitmap ->
-                    val penaltyRows = listOf(hostTeam, opponentTeam).count { penaltyOf(details, it) > 0 }
+                    val penaltyRows = listOf(hostTeam, opponentTeam).count { details.penaltyOf(it.id) > 0 }
                     val readableStyle = readableStyle(bitmap, preset, hostScores.size + opponentScores.size + penaltyRows)
                     // JPEG ~130 Ko (≈ 170 Ko en base64) : le serveur rejette en 413 un corps > ~1 Mo et
                     // la latence croît avec la taille (PNG brut 500 Ko → ~12 s contre ~6 s).
@@ -97,7 +97,7 @@ class LorenziRepository @Inject constructor(@ApplicationContext private val cont
 
     /** Ligne d'équipe `TAG - Nom (-pénalité)` puis une ligne `Pseudo total` par joueur. */
     private fun teamBlock(details: WarDetails, team: TeamEntity, scores: List<PlayerScoreForTab>): List<String> {
-        val penalty = penaltyOf(details, team)
+        val penalty = details.penaltyOf(team.id)
         val teamLine = listOfNotNull(
             lorenziSafe(team.tag),
             team.name.takeIf { it.isNotBlank() }?.let { "- ${lorenziSafe(it)}" },
@@ -105,9 +105,6 @@ class LorenziRepository @Inject constructor(@ApplicationContext private val cont
         ).joinToString(" ")
         return listOf(teamLine) + scores.map { "${lorenziSafe(it.displayedName)} ${it.score}" }
     }
-
-    private fun penaltyOf(details: WarDetails, team: TeamEntity): Int =
-        details.war.penalties.filter { it.teamId == team.id }.sumOf { it.amount }
 
     /**
      * Style lisible sur [background] : texte (noir/blanc si `autoTextColor`, sinon celui du style) et

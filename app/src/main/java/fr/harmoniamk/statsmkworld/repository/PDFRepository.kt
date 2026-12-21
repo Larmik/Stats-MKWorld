@@ -206,7 +206,7 @@ class PDFRepository @Inject constructor(@ApplicationContext private val context:
     }
 
     private fun setPenaltyRow(pdfView: View, details: WarDetails, team: TeamEntity?, layoutId: Int, scoreId: Int) {
-        details.war.penalties.filter { it.teamId == team?.id }.sumOf { it.amount }.takeIf { it > 0 }?.let { penalty ->
+        details.penaltyOf(team?.id).takeIf { it > 0 }?.let { penalty ->
             pdfView.findViewById<View>(layoutId).isVisible = true
             pdfView.findViewById<TextView>(scoreId).text = "-$penalty"
         }

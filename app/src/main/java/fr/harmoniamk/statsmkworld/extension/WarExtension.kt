@@ -29,6 +29,9 @@ fun War.withTracks(tracks: List<WarTrack>): War {
     return copy(tracks = tracks, scores = newScores)
 }
 
+/** Le joueur est le créateur de la war ; war legacy (`playerHostId == 0`) : édition ouverte. */
+fun War.isCreator(playerId: Long): Boolean = playerHostId == 0L || playerHostId == playerId
+
 /**
  * Résout les adversaires d'une war pour l'affichage. Chaque `rosterId` de `teamOpponent`
  * est remonté à son équipe parente : si le roster est identifiable, nom/tag du **roster**
