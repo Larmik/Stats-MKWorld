@@ -529,4 +529,7 @@
     <string name="addwar_error_season">Could not start the war: seasons could not be read or saved</string>
     <string name="addwar_error_offline">Can\'t start the war: check your connection and try again</string>
     <string name="tab_row_incomplete">A row has a name without a score, or a score without a name</string>
+    <string name="search_no_result">No results found</string>
+    <string name="search_error">A network error occurred, try again</string>
+    <string name="addwar_error_not_enough_players">Not enough players available to start a war (6 needed)</string>
 </resources>

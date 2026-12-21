@@ -11,7 +11,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.4).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 401 cas, 60 tickets (#104 à #231 et #253 à #260) plus les lots #248 et #249.
+- **Périmètre actuel** : 401 cas, 61 tickets (#104 à #231, #253 à #260 et #270) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -119,10 +119,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : connecté → Accueil ; déconnecté → écran de connexion. Aucun dialogue de mise à jour.
 - [ ] OK [ ] KO
 
-### CT-2.4 — Lancement hors-ligne  📱🎯
+### CT-2.4 — Lancement hors-ligne  📱🎯 `#270`
 - **Étapes** : 1. Mode avion. 2. Tuer l'app et la lancer.
 - **Attendu** : l'app démarre sur l'Accueil avec les données locales ; pas de blocage sur le splash.
 - **Constat recette 20/12** : KO. Le splash n'est pas bloqué mais l'Accueil « tourne dans le vide » (loader sans fin).
+- **Note #270** : le listener de war en cours est amorcé à vide ; hors ligne, l'Accueil sort du loader avec les données Room.
 - [ ] OK [ ] KO
 
 ### CT-2.5 — Premier lancement hors-ligne  📱🎯
@@ -434,11 +435,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : l'interrupteur reflète l'état réel (désactivé) au retour au premier plan.
 - [ ] OK [ ] KO
 
-### CT-5.8 — Ouverture depuis une notification  📱
+### CT-5.8 — Ouverture depuis une notification  📱 `#270`
 - **Prérequis** : notifications activées, synchro de nuit déclenchée.
 - **Étapes** : 1. Appuyer sur la notification « données à jour ».
 - **Attendu** : l'app s'ouvre (ou revient au premier plan) sur l'Accueil.
 - **Constat recette 20/12** : KO. L'app ne s'ouvre pas au clic sur la notification (rien ne se passe).
+- **Note #270** : la notification porte un `PendingIntent` (immuable) vers `MainActivity` et se ferme au clic.
 - [ ] OK [ ] KO
 
 ---
@@ -698,10 +700,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la war du J+1 **n'apparaît pas**.
 - [ ] OK [ ] KO
 
-### CT-7.27 — Période : dates affichées cohérentes (avec et sans saison)  📱 `#199`
+### CT-7.27 — Période : dates affichées cohérentes (avec et sans saison)  📱 `#199` `#270`
 - **Étapes** : 1. Ouvrir Période : les bornes sont celles de la **saison en cours**. 2. Ouvrir le sélecteur : la date présélectionnée correspond. 3. Choisir 15/03 : le champ affiche 15/03 et le picker rouvert présélectionne 15/03. 4. Sur une équipe **sans saison**, ouvrir Période.
 - **Attendu** : jamais de décalage d'un jour entre champ, picker et résultat. **Sans saison**, la plage par défaut couvre **tout l'historique** (du jour de la 1ʳᵉ war au jour en cours), pas « aujourd'hui → aujourd'hui ».
 - **Constat recette 20/12** : KO. Sans saison, les dates de début et de fin sont identiques (jour en cours) : il faut sélectionner à la main tout l'historique.
+- **Note #270** : sans saison, début = jour de la 1ʳᵉ war, fin = aujourd'hui.
 - [ ] OK [ ] KO
 
 ### CT-7.28 — Période : bornes inversées  📱 `#199`
@@ -739,10 +742,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la liste des joueurs se met à jour sans repasser par l'étape précédente.
 - [ ] OK [ ] KO
 
-### CT-8.5 — Parcours nominal  📱 `#186`
+### CT-8.5 — Parcours nominal  📱 `#186` `#270`
 - **Étapes** : 1. Adversaire → Joueurs → Récapitulatif → Démarrer.
 - **Attendu** : war créée, visible en direct sur A1 et A2.
 - **Constat recette 20/12** : OK mais léger glitch à la transition vers la war en cours : l'écran précédent revient à l'étape 1 avant de disparaître.
+- **Note #270** : pendant la création, le contenu de l'assistant est remplacé par un loader (plus de retour visuel à l'étape 1).
 - [ ] OK [ ] KO
 
 ### CT-8.6 — Barre d'étapes  📱
@@ -755,10 +759,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : résultats pertinents dans chaque cas ; liste vide propre sinon ; insensible à la casse et aux accents.
 - [ ] OK [ ] KO
 
-### CT-8.8 — Adversaire multi-roster : sélecteur  📱
+### CT-8.8 — Adversaire multi-roster : sélecteur  📱 `#270`
 - **Étapes** : 1. Choisir une équipe à plusieurs rosters. 2. Choisir un roster. 3. Rouvrir et en choisir un autre.
 - **Attendu** : le sélecteur s'ouvre sous le nom ; le roster retenu est celui sur lequel on a tapé ; passage à l'étape 2. **Au retour sur la sélection d'équipe**, la liste reste filtrée selon le texte de la barre de recherche.
 - **Constat recette 20/12** : KO. Au retour, la barre de recherche est remplie mais la liste n'est pas filtrée (liste entière).
+- **Note #270** : le terme de recherche est conservé par le VM et réappliqué à la liste.
 - [ ] OK [ ] KO
 
 ### CT-8.9 — Adversaire mono-roster : passage automatique  📱
@@ -825,16 +830,18 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : deux wars distinctes, ordre stable, confrontations = 2.
 - [ ] OK [ ] KO
 
-### CT-8.21 — Adversaire = notre propre équipe ou un de nos rosters  📱🎯
+### CT-8.21 — Adversaire = notre propre équipe ou un de nos rosters  📱🎯 `#270`
 - **Étapes** : 1. Tenter de choisir comme adversaire notre équipe ou un autre de nos rosters (scrim interne).
 - **Attendu** : **équipe mono-roster** : notre équipe n'apparaît pas dans la liste des adversaires ; **équipe multi-roster** : l'équipe apparaît, mais notre propre roster n'est **pas sélectionnable**.
 - **Constat recette 20/12** : KO. La création d'une war contre soi-même se passe normalement.
+- **Note #270** : mono-roster : équipe filtrée de la liste ; multi-roster : notre roster retiré du sélecteur.
 - [ ] OK [ ] KO
 
-### CT-8.22 — Nombre de joueurs insuffisant pour démarrer  📱🎯
+### CT-8.22 — Nombre de joueurs insuffisant pour démarrer  📱🎯 `#270`
 - **Étapes** : 1. Équipe avec moins de 6 joueurs disponibles (membres + alliés).
 - **Attendu** : impossible de valider l'étape Joueurs ; **message explicite** ; l'app n'est pas bloquée.
 - **Constat recette 20/12** : KO. On ne peut pas créer la war et l'app n'est pas bloquée, mais aucun message n'avertit l'utilisateur.
+- **Note #270** : toast « Pas assez de joueurs disponibles pour lancer une war (6 requis) » dès que l'adversaire est choisi.
 - [ ] OK [ ] KO
 
 ---
@@ -976,10 +983,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 > **Périmètre** : Choix du circuit, positions, éclairs (max 3 par circuit), résumé, confirmation, édition après coup et navigation de retour.
 
-### CT-11.1 — Choix du circuit : recherche  📱
+### CT-11.1 — Choix du circuit : recherche  📱 `#270`
 - **Étapes** : 1. Course suivante › taper un nom partiel, un tag (`rDKP`), un texte absurde. 2. Effacer.
 - **Attendu** : filtrage par nom et par tag ; liste complète (48 circuits) quand le champ est vide ; message si rien trouvé.
 - **Constat recette 20/12** : KO. Aucun message lorsque la recherche ne donne rien.
+- **Note #270** : message « Aucun résultat » sous le champ quand la liste est vide.
 - [ ] OK [ ] KO
 
 ### CT-11.2 — Choix du circuit : affichage  📱
@@ -1550,16 +1558,18 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : rien sous 3 caractères ; résultats paginés ; pas de doublons entre pages.
 - [ ] OK [ ] KO
 
-### CT-16.3 — Recherche de joueurs : aucun résultat  📱🎯
+### CT-16.3 — Recherche de joueurs : aucun résultat  📱🎯 `#270`
 - **Étapes** : 1. Taper un texte sans correspondance.
 - **Attendu** : **loader** pendant la recherche, puis message « aucun résultat » ; pas de spinner infini ni d'écran vide.
 - **Constat recette 20/12** : KO. L'écran reste vide : ni spinner ni message.
+- **Note #270** : loader puis « Aucun résultat » (`RegistryViewModel.SearchStatus`). La recherche est plafonnée à 2 pages de résultats.
 - [ ] OK [ ] KO
 
-### CT-16.4 — Recherche de joueurs : hors-ligne  📱🎯
+### CT-16.4 — Recherche de joueurs : hors-ligne  📱🎯 `#270`
 - **Étapes** : 1. Mode avion. 2. Rechercher un joueur.
 - **Attendu** : **loader**, puis message d'erreur réseau explicite ; pas de crash ; reprise normale au retour du réseau.
 - **Constat recette 20/12** : KO. Aucun loader ni message d'erreur : rien n'informe l'utilisateur.
+- **Note #270** : loader puis « Erreur réseau, réessaie » si la 1ʳᵉ page échoue.
 - [ ] OK [ ] KO
 
 ### CT-16.5 — Profil d'un joueur hors équipe  📱
@@ -1648,10 +1658,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : état vide lisible ; bouton « Ajouter un ally » visible pour Admin/Leader seulement.
 - [ ] OK [ ] KO
 
-### CT-17.7 — Ajouter un allié : nominal et échec  📱
+### CT-17.7 — Ajouter un allié : nominal et échec  📱 `#270`
 - **Étapes** : 1. « Ajouter un ally » › rechercher › ajouter. 2. Recommencer en mode avion.
 - **Attendu** : l'allié apparaît ; **en échec** : « Échec de l'ajout de l'allié », le bottomsheet se ferme, rien n'est ajouté (CT-17.9) ; à chaque ouverture, la **recherche et les résultats sont réinitialisés** (l'allié tout juste ajouté n'est plus proposé).
 - **Constat recette 20/12** : KO. En cas d'échec il ne se passe rien. De plus la recherche et le contenu du bottomsheet ne sont pas réinitialisés (l'allié ajouté reste présent dans la recherche).
+- **Note #270** : échec → toast + fermeture du bottomsheet ; champ et résultats vidés à chaque ouverture.
 - [ ] OK [ ] KO
 
 ### CT-17.8 — Ajouter un allié déjà membre ou déjà allié  📱🎯
@@ -1743,11 +1754,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : `seasons/{teamId}` **strictement inchangé** ; saisons locales inchangées.
 - [ ] OK [ ] KO
 
-### CT-18.2 — Équipe sans nœud `seasons/`  📱🔥 `#174`
+### CT-18.2 — Équipe sans nœud `seasons/`  📱🔥 `#174` `#270`
 - **Prérequis** : équipe de test dont `seasons/{teamId}` n'existe pas.
 - **Étapes** : 1. Rafraîchir.
 - **Attendu** : **aucune écriture** en RTDB (pas de seed S1–S3) ; cache local des saisons vide ; le sélecteur n'affiche que « Tout l'historique ».
 - **Constat recette 20/12** : KO. Aucune écriture en base, mais les saisons restent présentes en local (cache non vidé).
+- **Note #270** : `fetchSeasons` vide le cache Room des saisons quand le nœud est absent (lecture en échec : rien ne change).
 - [ ] OK [ ] KO
 
 ### CT-18.3 — Plus d'outil « seed saisons »  📱🧰 `#174`
@@ -1866,10 +1878,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : les enfants restent sur cette saison ; « Voir par période » repart sur la saison en cours.
 - [ ] OK [ ] KO
 
-### CT-19.9 — Filtre Amicaux / Officiels : dernière case verrouillée  📱🎯
+### CT-19.9 — Filtre Amicaux / Officiels : dernière case verrouillée  📱🎯 `#270`
 - **Étapes** : 1. Sur Accueil, Wars, Stats, Classements, Période : décocher Amicaux, puis tenter de décocher Officiels.
 - **Attendu** : impossible de tout décocher, la dernière case cochée reste cochée, sur chacun des écrans.
 - **Constat recette 20/12** : KO. Fonctionne sur Wars ; sur Accueil, Stats et Classements, tenter de décocher les deux vide l'écran (la case reste cochée).
+- **Note #270** : `MKWarKindFilterRow` ne propage pas un changement sans effet (dernière case) ; plus de loader bloqué.
 - [ ] OK [ ] KO
 
 ### CT-19.10 — Filtre Amicaux / Officiels : non mémorisé, mais hérité  📱
@@ -2582,6 +2595,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #258 | Saison globale ; navigation après création de saison (cause non reproduite) | CT-14.3, CT-18.6 |
 | #259 | Timeouts Firebase hors-ligne | CT-4.17, CT-8.2, CT-18.11 |
 | #260 | Validation de war hors-ligne | CT-12.5 |
+| #270 | Super-ticket bugs priorité 3 (adversaire, recherches, filtre, saisons, notification) | CT-2.4, CT-5.8, CT-7.27, CT-8.5, CT-8.8, CT-8.21, CT-8.22, CT-11.1, CT-16.3, CT-16.4, CT-17.7, CT-18.2, CT-19.9 |
 
 **Total : 60 tickets référencés.**
 

@@ -27,8 +27,11 @@ import kotlin.coroutines.CoroutineContext
 @HiltViewModel
 class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKCentralDataSourceInterface, databaseRepository: DatabaseRepositoryInterface) : ViewModel(), CoroutineScope {
 
+    enum class SearchStatus { IDLE, LOADING, DONE, ERROR }
+
     data class State(
         val playerList: List<MKCPlayer> = listOf(),
+        val playerStatus: SearchStatus = SearchStatus.IDLE,
         val teamList: List<TeamEntity> = listOf()
     )
 
@@ -41,12 +44,17 @@ class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKC
         .debounce(300)
         .distinctUntilChanged()
         .flatMapLatest { term ->
-            if (term.length >= 3) flow { emit(mkCentralDataSource.searchAllPlayers(term)) } else flowOf(listOf())
+            if (term.length >= 3) flow {
+                emit(listOf<MKCPlayer>() to SearchStatus.LOADING)
+                val players = mkCentralDataSource.searchAllPlayers(term)
+                emit((players ?: listOf()) to if (players == null) SearchStatus.ERROR else SearchStatus.DONE)
+            } else flowOf(listOf<MKCPlayer>() to SearchStatus.IDLE)
         }
 
-    val state = combine(databaseRepository.getTeams(), _teamQuery, _playerResults.onStart { emit(listOf()) }) { teams, query, players ->
+    val state = combine(databaseRepository.getTeams(), _teamQuery, _playerResults.onStart { emit(listOf<MKCPlayer>() to SearchStatus.IDLE) }) { teams, query, (players, status) ->
         State(
             playerList = players,
+            playerStatus = status,
             teamList = when (query.isEmpty()) {
                 true -> teams
                 else -> teams.filter { it.name.lowercase().contains(query.lowercase()) || it.tag.lowercase().contains(query.lowercase()) }

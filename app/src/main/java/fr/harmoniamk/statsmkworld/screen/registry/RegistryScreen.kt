@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerCell
 import fr.harmoniamk.statsmkworld.ui.cells.TeamCell
@@ -75,6 +77,15 @@ fun RegistryScreen(
                             }
                         )
 
+                        when (state.value.playerStatus) {
+                            RegistryViewModel.SearchStatus.LOADING -> CircularProgressIndicator(Modifier.padding(top = 20.dp))
+                            RegistryViewModel.SearchStatus.ERROR -> MKText(text = stringResource(R.string.search_error), textColor = Colors.white66, fontSize = 14, modifier = Modifier.padding(top = 20.dp))
+                            RegistryViewModel.SearchStatus.DONE -> {
+                                if (state.value.playerList.isEmpty())
+                                    MKText(text = stringResource(R.string.search_no_result), textColor = Colors.white66, fontSize = 14, modifier = Modifier.padding(top = 20.dp))
+                            }
+                            else -> Unit
+                        }
                         LazyVerticalGrid(columns = GridCells.Adaptive(150.dp)) {
                             items(state.value.playerList, key = { it.id }) {
                                 PlayerCell(

@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -95,6 +96,8 @@ class WelcomeViewModel @Inject constructor(
                 combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair),
                 firebaseRepository.listenToCurrentWar(rosterId)
                     .onEach { firebaseRepository.restoreCurrentWarIfHost(it) }
+                    // Hors ligne le listener peut ne jamais émettre : sans amorce, l'Accueil reste en loader.
+                    .onStart { emit(null) }
             ) { player, (seasonFilter, kindFilter), seasons, (wars, team), currentWar ->
                 Sources(player, seasonFilter, seasons, kindFilter, wars, team, currentWar)
             }

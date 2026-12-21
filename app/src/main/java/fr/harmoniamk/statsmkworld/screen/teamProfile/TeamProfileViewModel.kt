@@ -106,7 +106,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                 .mapLatest { term ->
                     if (term.length >= 3) {
                         val allyIds = state.value.allyList.map { it.id }
-                        mkCentralDataSource.searchAllPlayers(term).filterNot { allyIds.contains(it.id.toString()) }
+                        mkCentralDataSource.searchAllPlayers(term).orEmpty().filterNot { allyIds.contains(it.id.toString()) }
                     } else listOf()
                 }
                 .collect { _state.emit(state.value.copy(playerList = it)) }
@@ -189,7 +189,11 @@ class TeamProfileViewModel @AssistedInject constructor(
                 }
                 _state.emit(state.value.copy(allyList = allyList))
                 _onDismiss.emit(Unit)
-            } else _sharedToast.emit(R.string.team_add_ally_error)
+            } else {
+                // Échec : toast + bottomsheet fermé.
+                _sharedToast.emit(R.string.team_add_ally_error)
+                _onDismiss.emit(Unit)
+            }
         }
     }
 

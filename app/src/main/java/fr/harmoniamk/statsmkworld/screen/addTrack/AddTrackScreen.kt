@@ -167,6 +167,7 @@ private fun ColumnScope.CircuitStep(
         backgroundColor = Colors.blackAlphaed
     )
     Spacer(Modifier.height(9.dp))
+    if (state.mapList.isEmpty()) MKText(text = stringResource(R.string.search_no_result), textColor = Colors.white66, fontSize = 14)
     // Grille englobée dans un conteneur sombre (blackAlphaed, coins arrondis) pour le contraste.
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),

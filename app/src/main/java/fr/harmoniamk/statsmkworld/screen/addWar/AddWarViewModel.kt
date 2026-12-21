@@ -11,6 +11,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
@@ -107,6 +108,10 @@ class AddWarViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow(State(is24p = initialIs24p))
     private var teams = listOf<TeamEntity>()
+    private var hostTeamId: String? = null
+    private var hostRosterId: String? = null
+    // Terme de recherche conservé : la liste reste filtrée au retour sur l'étape Adversaire.
+    private var searchQuery = ""
     private var players = listOf<PlayerEntity>()
     private var currentTeam: MKCTeam? = null
     private var rosterId: String? = null
@@ -120,12 +125,19 @@ class AddWarViewModel @AssistedInject constructor(
     val state = databaseRepository.getTeams()
         .combine(databaseRepository.getPlayers()) { teams, players ->
             val team = dataStoreRepository.mkcTeam.firstOrNull()
+            hostTeamId = team?.id?.toString()
+            hostRosterId = dataStoreRepository.mkcPlayer.firstOrNull()
+                ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+            // Équipe mono-roster : sa propre équipe n'est pas proposée comme adversaire.
+            val hostIsMono = (team?.mkWorldRosters()?.size ?: 0) <= 1
+            val teams = teams.filterNot { hostIsMono && it.id == hostTeamId }
             this.teams = teams
             this.players = players
             this.currentTeam = team
             State(
                 is24p = is24p,
-                teamList = teams,
+                teamList = visibleTeams(listOf()),
+                isCreating = _state.value.isCreating,
                 playerList = players.map { PlayerSelector(it, false) }.groupBy { selector ->
                     val roster = team?.rosters?.firstOrNull { it.id.toString() == selector.player.rosterId }
                     roster?.name.orEmpty()
@@ -166,10 +178,11 @@ class AddWarViewModel @AssistedInject constructor(
      * entre [onModeChange] et [onStepChange] (≥ 2 appelants).
      */
     private fun resetOpponentSelection() {
+        searchQuery = ""
         _state.value = state.value.copy(
             step = 0,
             is24p = is24p,
-            teamList = teams,
+            teamList = visibleTeams(listOf()),
             teamSelected = null,
             rostersSelected = listOf(),
             opponentPreviews = listOf(),
@@ -208,15 +221,23 @@ class AddWarViewModel @AssistedInject constructor(
         _state.value = state.value.copy(expandedRosterTeamId = null, expandedRosters = listOf())
     }
 
-    fun onSearchTeam(search: String) {
-        val query = search.lowercase()
-        _state.value = state.value.copy(teamList = teams.filter { team ->
+    /** Équipes proposées : hors [selected] et filtrées par le terme de recherche courant. */
+    private fun visibleTeams(selected: List<TeamEntity>): List<TeamEntity> {
+        val query = searchQuery.lowercase()
+        val available = teams.filterNot { selected.contains(it) }
+        if (query.isEmpty()) return available
+        return available.filter { team ->
             team.tag.lowercase().contains(query)
                     || team.name.lowercase().contains(query)
                     || team.rosters.any {
                 it.name.lowercase().contains(query) || it.tag.lowercase().contains(query)
             }
-        }.sortedBy { it.name })
+        }.sortedBy { it.name }
+    }
+
+    fun onSearchTeam(search: String) {
+        searchQuery = search
+        _state.value = state.value.copy(teamList = visibleTeams(state.value.teamSelected.orEmpty()))
     }
 
     fun onTeamSelected(team: TeamEntity) {
@@ -225,7 +246,8 @@ class AddWarViewModel @AssistedInject constructor(
             // Plusieurs rosters mkworld : déplie le sélecteur inline (2ᵉ clic → replie).
             team.rosters.size > 1 -> _state.value = state.value.copy(
                 expandedRosterTeamId = team.id.takeIf { it != state.value.expandedRosterTeamId },
-                expandedRosters = team.rosters
+                // Notre propre roster n'est pas sélectionnable comme adversaire.
+                expandedRosters = team.rosters.filterNot { it.id == hostRosterId }
             )
             // Un seul roster (ou aucun → fallback teamId) : retenu directement.
             else -> commitTeam(team, team.rosters.firstOrNull())
@@ -264,11 +286,13 @@ class AddWarViewModel @AssistedInject constructor(
             color = team.color
         )
         val allOpponentsPicked = selectedTeams.size == current.opponentCount
+        // Moins de 6 joueurs disponibles : la line-up sera impossible, on le dit.
+        if (allOpponentsPicked && players.size < 6) viewModelScope.launch { _toast.emit(R.string.addwar_error_not_enough_players) }
         _state.value = current.copy(
             // À l'issue de la sélection complète, on bascule sur l'étape Joueurs.
             step = if (allOpponentsPicked) 1 else 0,
             teamList = when (allOpponentsPicked) {
-                false -> teams.filterNot { selectedTeams.contains(it) }
+                false -> visibleTeams(selectedTeams)
                 else -> listOf()
             },
             teamSelected = selectedTeams,
@@ -286,7 +310,7 @@ class AddWarViewModel @AssistedInject constructor(
         val selectedRosterMetas = state.value.rostersSelected.toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
         val previews = state.value.opponentPreviews.toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
         _state.value = state.value.copy(
-            teamList = teams.filterNot { selectedTeams.contains(it) },
+            teamList = visibleTeams(selectedTeams),
             teamSelected = selectedTeams,
             rostersSelected = selectedRosterMetas,
             opponentPreviews = previews,

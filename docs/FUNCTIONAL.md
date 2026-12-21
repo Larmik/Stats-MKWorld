@@ -169,7 +169,7 @@ Sous les sélecteurs de l'Accueil, des Wars, des Stats, des Classements et de «
 - **Amicaux** seule : uniquement les wars sans tournoi ;
 - **Officiels** seule : uniquement les wars de tournoi.
 
-Il est impossible de tout décocher : la dernière case cochée reste cochée. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle. En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine.
+Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle. En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine.
 
 Les **informations officielles** des tournois viennent de **MKCentral** (les logos, eux, sont intégrés à l'app) : l'app récupère la **dernière saison** de chacun des quatre tournois au démarrage (tant qu'elle ne les a pas encore) puis à chaque synchronisation de nuit, donc une nouvelle saison apparaît toute seule.
 
@@ -199,7 +199,7 @@ En tête de l'historique, un bouton **« Voir par période »** ouvre un écran 
 - l'onglet **Wars** : toutes les wars de la période ;
 - l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun.
 
-Par défaut, la période couvre la **saison en cours**, mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
+Par défaut, la période couvre la **saison en cours** (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
 
 ### Le détail d'une war
 
@@ -297,7 +297,7 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche.
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche et rien n'est ajouté (même chose depuis le profil d'un joueur).
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre.
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -310,7 +310,7 @@ L'**Annuaire** te permet de chercher n'importe quel joueur ou équipe enregistr�
 
 Deux onglets :
 
-- **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
+- **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien ou un message d'erreur réseau (par exemple hors connexion) ; la recherche ne remonte que les premiers résultats, affine le terme pour cibler un joueur. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
 - **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs). Appuie sur un résultat pour ouvrir son profil (rosters et joueurs).
 
 ---
@@ -329,7 +329,8 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 ### Étape 1 — Choisir l'adversaire
 
-- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters.
+- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; si tu reviens à cette étape, la liste reste filtrée selon le texte du champ.
+- **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais ton propre roster n'est pas sélectionnable.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
   - Si elle a **plusieurs rosters**, un petit sélecteur s'ouvre juste sous son nom : choisis le bon roster.
@@ -337,6 +338,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 ### Étape 2 — Composer ton équipe
 
 - Sélectionne **exactement 6 joueurs** parmi ton roster (et tes alliés). Une pastille verte ✓ apparaît sur chaque joueur choisi ; un compteur « n / 6 » suit ta progression.
+- Si ton équipe (membres et alliés) compte moins de 6 joueurs disponibles, un message l'indique dès le choix de l'adversaire.
 - Dès que les 6 joueurs sont sélectionnés, l'assistant passe **automatiquement** à l'étape suivante. (Retirer un joueur te ramène en arrière.)
 
 ### Étape 3 — Récapitulatif
@@ -362,7 +364,7 @@ Une fois la war lancée, tu arrives sur l'écran de suivi :
 
 Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
-1. **Circuit** — Cherche et choisis le circuit joué.
+1. **Circuit** — Cherche et choisis le circuit joué (« Aucun résultat » s'affiche si la recherche ne trouve rien).
 2. **Positions** — Saisis la position d'arrivée **joueur par joueur** : pour chaque joueur, appuie sur sa place (de 1 à 12). Les places déjà prises sont verrouillées. Après la dernière position, tu passes au résumé. Une erreur de saisie ? Le **retour** (bouton retour du téléphone ou flèche **←** en haut) annule la **dernière position saisie** : la place redevient libre et c'est de nouveau au joueur concerné. Répète-le pour annuler plusieurs positions, dans l'ordre inverse ; sans aucune position saisie, le retour te ramène à l'étape précédente. Le bouton **« Précédent »**, lui, revient directement à l'étape précédente et efface toute la saisie.
 3. **Résumé** — L'app affiche le **score de la course** (calculé automatiquement) et te permet, pour chaque joueur, d'**ajouter ou retirer des éclairs** avec les boutons « − » et « + ». Appuie sur **« Confirmer »** pour enregistrer la course.
 
@@ -549,15 +551,17 @@ Concrètement :
 
 Une **saison** est une période de jeu de ton équipe. Les saisons de ton équipe sont celles que son Leader a démarrées ; la seule que l'app crée seule est la **saison 1**, à la première war d'une équipe sans saison. L'app te laisse **filtrer toutes tes stats** saison par saison (via le menu de saison en haut des écrans).
 
+Si ton équipe n'a aucune saison enregistrée, le menu de saison ne propose que « Tout l'historique » et les saisons déjà présentes sur ton téléphone sont supprimées à la synchronisation.
+
 Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte. Une nouvelle saison est **refusée pendant une war en cours** de l'équipe (ou si l'app ne peut pas le vérifier, par exemple hors connexion) : un message l'indique et rien n'est modifié. Après la création, les écrans repartent sur la nouvelle saison. Si la lecture ou l'écriture des saisons échoue, un message l'indique et aucune saison n'est modifiée.
 
 ### Les autres réglages
 
 - **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message d'erreur s'affiche et tes données locales sont conservées. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
-- **Notifications** — Te préviennent quand une mise à jour de tes données est terminée.
+- **Notifications** — Te préviennent quand une mise à jour de tes données est terminée. Appuyer sur la notification ouvre l'app (ou la ramène au premier plan) sur l'Accueil.
 - **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation.
 - **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion. La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
-- **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone). La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
+- **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone) : l'Accueil s'affiche avec ces données dès le lancement, sans attendre le réseau. La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
 
 ---
 
