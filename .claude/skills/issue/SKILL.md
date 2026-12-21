@@ -9,6 +9,7 @@ allowed-tools:
   - AskUserQuestion
   - Bash(gh issue create *)
   - Bash(gh issue list *)
+  - Bash(gh issue view *)
   - Bash(gh api repos/*/milestones*)
   - Bash(gh label list *)
 ---
@@ -27,7 +28,13 @@ labels, theme, milestone and board — this skill never redefines them. Repo, bo
 
 ## Steps
 
-1. Check duplicates: `gh issue list --search "<key words>" --state all --limit 10`.
+1. **Check existing issues before anything else**: `gh issue list --search "<key words>" --state all --limit 10`
+   (several keyword sets: symptom, file/class names, audit id). Read each plausible match
+   (`gh issue view <n>`, closed ones too: the subject may be partly fixed or follow-up).
+   Subject already covered → no duplicate: either narrow the new draft to what is **not**
+   covered and list the covered points in `## 📌 Notes` (« déjà couvert par #n : … », link in
+   `> ⛔ Prérequis` only if hard), or propose to the user to extend/reuse the existing issue
+   (never edit it yourself). Fully covered → stop and say so. Unsure → ask.
 2. **Investigate the code** (skip for a purely organisational ask): bug → files and
    flow involved, root-cause hypotheses ranked, `file:line`; feature → where it fits
    (screen, ViewModel, repository) and existing constraints. Wide search → an `Explore`
