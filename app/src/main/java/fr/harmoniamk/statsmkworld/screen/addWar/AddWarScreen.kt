@@ -377,7 +377,7 @@ private fun ColumnScope.RecapStep(
         MKButton(
             modifier = Modifier.weight(1f),
             text = stringResource(R.string.addwar_start_war),
-            enabled = state.buttonEnabled,
+            enabled = state.buttonEnabled && !state.isCreating,
             onClick = onStart
         )
     }

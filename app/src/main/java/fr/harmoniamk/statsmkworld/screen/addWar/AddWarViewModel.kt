@@ -27,9 +27,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.Optional
 
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -80,7 +84,9 @@ class AddWarViewModel @AssistedInject constructor(
         // initiales en fallback quand absentes.
         val playerAvatars: Map<String, String> = emptyMap(),
         // Tournoi choisi au Récap (#103) ; null = war amicale (défaut).
-        val tournament: Tournament? = null
+        val tournament: Tournament? = null,
+        // Création en cours : bloque le bouton « Démarrer » (anti double-clic).
+        val isCreating: Boolean = false
     ) {
         /** Nombre d'adversaires attendus selon le mode (1 en 12p, 3 en 24p). */
         val opponentCount: Int get() = if (is24p) 3 else 1
@@ -91,6 +97,10 @@ class AddWarViewModel @AssistedInject constructor(
         /** Joueurs actuellement sélectionnés (pour le récap de l'étape 3). */
         val selectedPlayers: List<PlayerEntity>
             get() = playerList.values.flatten().filter { it.isSelected }.map { it.player }
+    }
+
+    private companion object {
+        const val REMOTE_CHECK_TIMEOUT_MS = 5_000L
     }
 
     private val _state = MutableStateFlow(State(is24p = initialIs24p))
@@ -305,65 +315,96 @@ class AddWarViewModel @AssistedInject constructor(
     }
 
     fun createWar() {
+        if (_state.value.isCreating) return
+        _state.value = _state.value.copy(isCreating = true)
         viewModelScope.launch {
-            val roster = dataStoreRepository.mkcPlayer.firstOrNull()
-                ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
-            if (roster == null) {
-                _toast.emit(R.string.addwar_error_no_roster)
-                return@launch
+            var ok = false
+            try {
+                ok = createWarInternal()
+            } finally {
+                // Couvre aussi l'annulation et les exceptions : le bouton ne reste jamais bloqué.
+                if (!ok) _state.value = _state.value.copy(isCreating = false)
             }
-            rosterId = roster
-            // Ids d'opposant dérivés de l'état (#91 pt.9) : rosterId mkworld retenu, sinon
-            // fallback teamId, alignés index par index sur teamSelected.
-            val currentState = state.value
-            val selectedTeams = currentState.teamSelected.orEmpty()
-            val opponents = currentState.rostersSelected.mapIndexed { index, rosterMeta ->
-                rosterMeta?.id ?: selectedTeams.getOrNull(index)?.id.orEmpty()
-            }
-            val teams = listOf(roster) + opponents
-            val war = War(
-                id = System.currentTimeMillis(),
-                teamHost = roster,
-                teamOpponent = opponents,
-                tracks = listOf(),
-                penalties = listOf(),
-                scores = teams.map { WarScore(teamId = it, score = 0) },
-                tournamentId = currentState.tournament?.name
-            )
-            val team = dataStoreRepository.mkcTeam.firstOrNull()
-            if (team == null) {
-                _toast.emit(R.string.addwar_error_no_team)
-                return@launch
-            }
-            _state.value.playerList.flatMap { it.value }.filter { it.isSelected }.forEach {
-                when (it.player.rosterId) {
-                    ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.player.id,
-                            currentWar = war.id.toString(),
-                            role = it.player.role,
-                            name = it.player.name,
-                            discordId = it.player.discordId
-                        )
-                    )
-                    else -> firebaseRepository.updateUserCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.player.id,
-                            currentWar = war.id.toString(),
-                            role = it.player.role,
-                            name = it.player.name,
-                            discordId = it.player.discordId
-                        )
-                    )
-                }
-                databaseRepository.updateUser(it.player.id, war.id.toString())
-            }
-            dataStoreRepository.setCurrentWar(war)
-            firebaseRepository.writeCurrentWar(war)
-            _goToCurrent.emit(Unit)
         }
+    }
+
+    /** Retourne true si la war est créée ; false sur tout refus ou échec (toast émis). */
+    private suspend fun createWarInternal(): Boolean {
+        val roster = dataStoreRepository.mkcPlayer.firstOrNull()
+            ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+        if (roster == null) {
+            _toast.emit(R.string.addwar_error_no_roster)
+            return false
+        }
+        rosterId = roster
+        // Refus si une war existe déjà (locale ou RTDB) ; lecture RTDB sans réponse = hors-ligne.
+        if (dataStoreRepository.war.firstOrNull() != null) {
+            _toast.emit(R.string.addwar_error_war_exists)
+            return false
+        }
+        // Timeout distinct de « nœud absent » (le flow émet null dans ce cas).
+        val remote = withTimeoutOrNull(REMOTE_CHECK_TIMEOUT_MS) {
+            firebaseRepository.listenToCurrentWar(roster).map { Optional.ofNullable(it) }.first()
+        }
+        if (remote == null) {
+            _toast.emit(R.string.addwar_error_offline)
+            return false
+        }
+        if (remote.isPresent) {
+            _toast.emit(R.string.addwar_error_war_exists)
+            return false
+        }
+        // Ids d'opposant dérivés de l'état (#91 pt.9) : rosterId mkworld retenu, sinon
+        // fallback teamId, alignés index par index sur teamSelected.
+        val currentState = state.value
+        val selectedTeams = currentState.teamSelected.orEmpty()
+        val opponents = currentState.rostersSelected.mapIndexed { index, rosterMeta ->
+            rosterMeta?.id ?: selectedTeams.getOrNull(index)?.id.orEmpty()
+        }
+        val teams = listOf(roster) + opponents
+        val war = War(
+            id = System.currentTimeMillis(),
+            teamHost = roster,
+            teamOpponent = opponents,
+            tracks = listOf(),
+            penalties = listOf(),
+            scores = teams.map { WarScore(teamId = it, score = 0) },
+            tournamentId = currentState.tournament?.name
+        )
+        val team = dataStoreRepository.mkcTeam.firstOrNull()
+        if (team == null) {
+            _toast.emit(R.string.addwar_error_no_team)
+            return false
+        }
+        _state.value.playerList.flatMap { it.value }.filter { it.isSelected }.forEach {
+            when (it.player.rosterId) {
+                ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
+                    teamId = team.id.toString(),
+                    user = User(
+                        id = it.player.id,
+                        currentWar = war.id.toString(),
+                        role = it.player.role,
+                        name = it.player.name,
+                        discordId = it.player.discordId
+                    )
+                )
+                else -> firebaseRepository.updateUserCurrentWar(
+                    teamId = team.id.toString(),
+                    user = User(
+                        id = it.player.id,
+                        currentWar = war.id.toString(),
+                        role = it.player.role,
+                        name = it.player.name,
+                        discordId = it.player.discordId
+                    )
+                )
+            }
+            databaseRepository.updateUser(it.player.id, war.id.toString())
+        }
+        dataStoreRepository.setCurrentWar(war)
+        firebaseRepository.writeCurrentWar(war)
+        _goToCurrent.emit(Unit)
+        return true
     }
 
 }
