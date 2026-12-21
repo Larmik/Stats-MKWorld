@@ -48,7 +48,7 @@ touched) → follow `references/re-review.md` **instead of** the steps below.
    ```
    - Structured format, ready to be inserted into the commit body
    - `RAS` when no finding is detected
-   - `Docs due:` line lists documentation files that need updates (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md)
+   - `Docs due:` line lists documentation files that need updates (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md, recette/CAHIER_TESTS.md — « Cahier » when a tested behaviour changes)
 6. **Out-of-scope audit** — only if `review.deepAudit` is true: per
    `references/suggestions.md`. Suggestions created as GitHub issues labeled `Suggestion`, listed in metadata.
 

@@ -1,6 +1,6 @@
 ---
 name: doc-updater
-description: Doc stage of a ticket — updates the impacted sections of docs/ (TECHNICAL, FUNCTIONAL, AUDIT) for the reviewed diff, per conventions/documentation.md. Never touches code. Called by ticket-runner.
+description: Doc stage of a ticket — updates the impacted sections of docs/ (TECHNICAL, FUNCTIONAL, AUDIT) and the test book docs/recette/ for the reviewed diff, per conventions/documentation.md. Never touches code. Called by ticket-runner.
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
@@ -24,7 +24,10 @@ craft: `.claude/conventions/documentation.md` — read it first.
    rest only. For each `Suggestions: #<n>` of the review report, add the entry (right
    section, `file:line`, severity, *Prévention*, *Suivi : #<n>*); no other new entry.
 5. A rule renamed / created by the diff → fix its references in `docs/` (matrix § 9).
-6. Purely internal change → touch nothing, say so.
+6. Cahier de tests (`docs/recette/CAHIER_TESTS.md`), per conventions § Cahier de tests: add /
+   modify / remove the cases impacted by the diff, update the intro counters and annex D, then
+   regenerate the html with `python3 <dir>/docs/recette/build_cahier.py` (never edit it by hand).
+7. Purely internal change → touch nothing, say so.
 
 ## Never
 
@@ -32,5 +35,5 @@ Edit code or `.claude/`, commit, push, read a secret file, `cd <dir> && …`.
 
 ## Report (≤ 8 lines)
 
-Sections updated (`file:§`), audit entries removed / reduced, "no doc impact" if none.
+Sections updated (`file:§`), audit entries removed / reduced, cahier cases added / modified / removed (`CT-x.y`) or "aucun impact cahier", "no doc impact" if none.
 **If docs were due and nothing was updated → explicitly say "BLOCKED: docs due not updated"**.

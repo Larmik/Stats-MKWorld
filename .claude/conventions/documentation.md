@@ -27,6 +27,22 @@ Référence lue à la demande, appliquée par l'agent `doc-updater` (étape doc 
   directement son issue GitHub (label `Suggestion`), puis l'étape doc l'ajoute à l'audit avec
   *Suivi : #NN*. Pas d'entrée « Suivi : à créer ».
 
+## Cahier de tests : `docs/recette/`
+
+- `docs/recette/CAHIER_TESTS.md` est la **source** ; `CAHIER_TESTS.html` se génère par
+  `python3 docs/recette/build_cahier.py` et n'est **jamais édité à la main**. Toute modification du
+  `.md` est suivie de la regénération, les deux fichiers sont commités ensemble.
+- Chaque PR : vérifier l'impact du diff sur les cas. Comportement, étapes ou attendu changés →
+  modifier le cas ; comportement nouveau → ajouter un cas ; cas sans objet → le supprimer. Changement
+  purement interne → « aucun impact cahier » dans le rapport.
+- Format d'un cas : celui des cas existants du pôle (titre `CT-<pôle>.<n> — …` + types + étiquettes
+  `#NNN`, prérequis, étapes, attendu, note, cases) ; légende des types dans l'intro du cahier.
+  En cas d'évolution du format, le format courant du cahier fait foi.
+- Numérotation : ne jamais renuméroter les cas existants (renvois `CT-x.y`, annexes) ; un nouveau cas
+  prend le numéro suivant de son pôle ; un cas supprimé laisse son numéro inutilisé.
+- Étiquettes `#NNN` : ajouter le ticket sur les cas qu'il crée ou modifie ; tenir à jour
+  l'annexe D (index ticket → cas) et, dans l'intro, le compteur de cas et de tickets (« Périmètre actuel »).
+
 ## Références croisées
 
 - Dans `docs/` et `.claude/`, désigner une rule par son nom de fichier (ex. `ui-compose.md`) ; le
