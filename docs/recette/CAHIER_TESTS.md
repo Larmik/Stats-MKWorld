@@ -11,7 +11,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.4).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 400 cas, 53 tickets (#104 à #231) plus les lots #248 et #249 et le ticket #253.
+- **Périmètre actuel** : 405 cas, 95 tickets (#22 à #231) plus les lots #248 et #249 et le ticket #253.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -380,14 +380,20 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Constat recette 20/12** : KO. On reste bloqué sur la popup de synchro jusqu'au retour du réseau.
 - [ ] OK [ ] KO
 
-### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163`
-- **Étapes** : 1. Console : un Admin/Leader présent dans un roster mkworld. 2. Relancer la synchro (rafraîchir).
+### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163` `#202`
+- **Étapes** : 1. Console : un Admin/Leader présent dans un roster mkworld, y compris un 2ᵉ roster. 2. Relancer la synchro (rafraîchir).
 - **Attendu** : `users/{teamId}/{id}.role` inchangé ; plus de remise à 0.
 - [ ] OK [ ] KO
 
 ### CT-4.19 — Synchro journalière (worker) : délai et exécution  🧰 `#203`
 - **Étapes** : 1. Observer le worker (Logcat / WorkManager) à l'installation de nuit, puis de jour. 2. Laisser tourner une journée.
 - **Attendu** : délai initial adapté (nuit / journée) ; la synchro journalière s'exécute et notifie si les notifications sont actives.
+- [ ] OK [ ] KO
+
+### CT-4.20 — Nœud `tags/` : tag de roster pour chaque roster de war  📱🔥 `#164`
+- **Prérequis** : équipe avec ≥ 2 rosters mkworld ; une war contre un adversaire connu.
+- **Étapes** : 1. Rafraîchir les données. 2. Console : ouvrir le nœud `tags/`.
+- **Attendu** : `tags/` contient, pour chaque roster mkworld (hôte et adversaires de nos wars), une entrée `{tag du roster, id du roster}` ; aucune entrée indexée par id d'équipe ; mis à jour par la synchro sans action manuelle.
 - [ ] OK [ ] KO
 
 ---
@@ -486,12 +492,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : « Salut, [prénom] », photo ou initiales, nom d'équipe ; ouvre le Profil.
 - [ ] OK [ ] KO
 
-### CT-6.8 — Bascule Moi / Équipe  📱
+### CT-6.8 — Bascule Moi / Équipe  📱 `#23`
 - **Étapes** : 1. Alterner Moi / Équipe plusieurs fois.
 - **Attendu** : changement instantané du Momentum, des chiffres clés (3ᵉ valeur : position moyenne vs % de courses gagnées), de la série et des 3 dernières wars.
 - [ ] OK [ ] KO
 
-### CT-6.9 — Momentum : fenêtre 5 / 10  📱
+### CT-6.9 — Momentum : fenêtre 5 / 10  📱 `#23`
 - **Étapes** : 1. Alterner « 5 dernières » / « 10 dernières ».
 - **Attendu** : le nombre de pastilles et la courbe suivent la fenêtre ; couleurs vert/blanc/rouge = victoire/nul/défaite.
 - [ ] OK [ ] KO
@@ -507,27 +513,27 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : courbe dégénérée sans crash ; indicateur d'évolution masqué ou neutre.
 - [ ] OK [ ] KO
 
-### CT-6.12 — Indicateur d'évolution : libellé de référence  📱
+### CT-6.12 — Indicateur d'évolution : libellé de référence  📱 `#100`
 - **Étapes** : 1. Saison sélectionnée : lire le libellé. 2. « Tout l'historique » : relire.
 - **Attendu** : « vs moyenne de la saison » puis « vs moyenne globale » ; flèche ↗ verte à la hausse, ↘ rouge à la baisse.
 - [ ] OK [ ] KO
 
-### CT-6.13 — Chiffres clés  📱
+### CT-6.13 — Chiffres clés  📱 `#23`
 - **Étapes** : 1. Comparer winrate, score moyen et 3ᵉ valeur avec Stats (même période).
 - **Attendu** : valeurs identiques à celles du pôle Stats pour la même saison.
 - [ ] OK [ ] KO
 
-### CT-6.14 — Bandeau de série : victoires et défaites  📱
+### CT-6.14 — Bandeau de série : victoires et défaites  📱 `#23`
 - **Étapes** : 1. Équipe sur série de victoires (≥ 2) : lire le bandeau. 2. Après une défaite : relire.
 - **Attendu** : flamme verte « Série de N victoires » + record ; après une défaite, flamme rouge « Série de 1 défaite » ; un nul remet à zéro (bandeau masqué).
 - [ ] OK [ ] KO
 
-### CT-6.15 — Trois dernières wars : Moi vs Équipe  📱
+### CT-6.15 — Trois dernières wars : Moi vs Équipe  📱 `#23` `#98`
 - **Étapes** : 1. Vue Équipe : noter les 3 wars. 2. Vue Moi : relire. 3. « Voir tout » dans chaque vue.
 - **Attendu** : Moi = uniquement les wars jouées par soi ; message « Tu n'as participé à aucune war sur cette période » si aucune ; « Voir tout » : liste filtrée sur soi (Moi) ou complète (Équipe).
 - [ ] OK [ ] KO
 
-### CT-6.16 — Bannière « En direct » : reprise  📱
+### CT-6.16 — Bannière « En direct » : reprise  📱 `#23`
 - **Étapes** : 1. War en cours, quitter l'écran de war. 2. Appuyer sur la bannière.
 - **Attendu** : retour à l'écran de suivi exactement où il était (courses, score, pénalités).
 - [ ] OK [ ] KO
@@ -538,7 +544,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : états vides lisibles, aucun « NaN », « 0 % » trompeur ni division par zéro ; pas de bandeau de série.
 - [ ] OK [ ] KO
 
-### CT-6.18 — Menu de saison de l'Accueil  📱
+### CT-6.18 — Menu de saison de l'Accueil  📱 `#70`
 - **Étapes** : 1. Changer de saison, puis « Tout l'historique ».
 - **Attendu** : tout le tableau de bord se met à jour immédiatement (Momentum, chiffres, série, dernières wars).
 - [ ] OK [ ] KO
@@ -576,12 +582,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la dernière war est entièrement visible et cliquable au-dessus de la barre de navigation ; même rendu que les autres pôles.
 - [ ] OK [ ] KO
 
-### CT-7.4 — Titre et compteur  📱
+### CT-7.4 — Titre et compteur  📱 `#24`
 - **Étapes** : 1. Ouvrir Wars. 2. Changer de saison puis de filtre résultat.
 - **Attendu** : le titre indique le nombre total de wars et s'ajuste à la saison et aux filtres.
 - [ ] OK [ ] KO
 
-### CT-7.5 — Filtres de résultat  📱
+### CT-7.5 — Filtres de résultat  📱 `#24`
 - **Étapes** : 1. Tous → Victoires → Nuls → Défaites.
 - **Attendu** : la liste ne montre que les wars du résultat choisi ; « Nuls » peut être vide (état vide propre).
 - [ ] OK [ ] KO
@@ -592,27 +598,27 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : sections par mois, de la plus récente à la plus ancienne, y compris sur décembre → janvier ; wars 12p et 24p mêlées.
 - [ ] OK [ ] KO
 
-### CT-7.7 — Bouton « + » masqué en cours de war  📱
+### CT-7.7 — Bouton « + » masqué en cours de war  📱 `#24`
 - **Étapes** : 1. Avec une war en cours, ouvrir Wars.
 - **Attendu** : pas de « + » ; il revient après validation ou annulation. L'historique ne montre pas la war en cours.
 - [ ] OK [ ] KO
 
-### CT-7.8 — Logo de tournoi dans la liste  📱
+### CT-7.8 — Logo de tournoi dans la liste  📱 `#103`
 - **Étapes** : 1. Repérer une war officielle et une amicale.
 - **Attendu** : logo du tournoi à côté de la date pour l'officielle seulement.
 - [ ] OK [ ] KO
 
-### CT-7.9 — Filtre Officiels / Amicaux  📱
+### CT-7.9 — Filtre Officiels / Amicaux  📱 `#103`
 - **Étapes** : 1. Amicaux seul. 2. Officiels seul. 3. Les deux.
 - **Attendu** : le compteur et la liste suivent ; les wars antérieures à la fonctionnalité sont amicales.
 - [ ] OK [ ] KO
 
-### CT-7.10 — Détail de war : carte de score  📱
+### CT-7.10 — Détail de war : carte de score  📱 `#24` `#48`
 - **Étapes** : 1. Ouvrir une war avec pénalités et éclairs.
 - **Attendu** : équipes, différence centrale (verte si victoire, rouge sinon), pénalités de chaque camp, total d'éclairs ; scores nets (pénalités déduites).
 - [ ] OK [ ] KO
 
-### CT-7.11 — Détail de war : classement des joueurs  📱
+### CT-7.11 — Détail de war : classement des joueurs  📱 `#48`
 - **Étapes** : 1. Lire la liste des joueurs. 2. Comparer avec la somme des points des courses.
 - **Attendu** : tri du meilleur au moins bon ; égalités gérées sans clignotement ; éclairs affichés si > 0.
 - [ ] OK [ ] KO
@@ -623,63 +629,63 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Constat recette 20/12** : KO. Le nombre de courses des deux joueurs n'apparaît pas entre parenthèses.
 - [ ] OK [ ] KO
 
-### CT-7.13 — Détail de war 12p : boutons  📱
+### CT-7.13 — Détail de war 12p : boutons  📱 `#24` `#48`
 - **Étapes** : 1. War 12p : repérer « Générer le Tab (PDF) » et « Voir l'adversaire ».
 - **Attendu** : les deux boutons sont présents.
 - [ ] OK [ ] KO
 
-### CT-7.14 — Détail de war : liste des courses  📱
+### CT-7.14 — Détail de war : liste des courses  📱 `#48`
 - **Étapes** : 1. Compter les courses. 2. Ouvrir plusieurs courses.
 - **Attendu** : autant de tuiles que de courses jouées, dans l'ordre ; chacune s'ouvre.
 - [ ] OK [ ] KO
 
-### CT-7.15 — Détail de course : contenu  📱
+### CT-7.15 — Détail de course : contenu  📱 `#24` `#47`
 - **Étapes** : 1. Ouvrir une course.
 - **Attendu** : circuit (image, nom, tag en italique), score et écart de la course, position et éclairs de chaque joueur.
 - [ ] OK [ ] KO
 
-### CT-7.16 — Détail de course : « Éditer » selon l'état  📱🎯
+### CT-7.16 — Détail de course : « Éditer » selon l'état  📱🎯 `#47`
 - **Étapes** : 1. Course d'une war **non validée** (via war en cours). 2. Course d'une war **validée** (via historique).
 - **Attendu** : bouton « Éditer la course » présent en 1, absent en 2.
 - [ ] OK [ ] KO
 
-### CT-7.17 — Fiche tournoi : contenu  📱
+### CT-7.17 — Fiche tournoi : contenu  📱 `#152`
 - **Étapes** : 1. War officielle › toucher le logo sur la carte de score.
 - **Attendu** : logo, nom de saison, dates, organisateur, mode, bouton « Voir sur MKCentral » (ouvre le navigateur), description et règlement avec titres, listes, liens cliquables.
 - [ ] OK [ ] KO
 
-### CT-7.18 — Fiche tournoi : traduction automatique  📱🎯
+### CT-7.18 — Fiche tournoi : traduction automatique  📱🎯 `#152`
 - **Prérequis** : téléphone en FR, Wi-Fi, module de langue non téléchargé.
 - **Étapes** : 1. Ouvrir la fiche. 2. Attendre. 3. Appuyer sur « Voir l'original » / « Voir la traduction ».
 - **Attendu** : anglais d'abord, puis traduction avec mention ; la bascule fonctionne ; hors Wi-Fi sans module, anglais conservé sans erreur.
 - [ ] OK [ ] KO
 
-### CT-7.19 — Fiche tournoi : règlement identique à la description  📱🎯
+### CT-7.19 — Fiche tournoi : règlement identique à la description  📱🎯 `#152`
 - **Étapes** : 1. Ouvrir un tournoi dont règlement = description.
 - **Attendu** : le bloc « Règlement » n'apparaît pas (pas de doublon).
 - [ ] OK [ ] KO
 
-### CT-7.20 — Fiche tournoi : infos jamais récupérées  📱🎯
+### CT-7.20 — Fiche tournoi : infos jamais récupérées  📱🎯 `#152`
 - **Prérequis** : installation neuve, hors-ligne, puis ouvrir la fiche d'une war officielle (importée).
 - **Attendu** : message indiquant que les informations n'ont pas pu être récupérées, sans crash.
 - [ ] OK [ ] KO
 
-### CT-7.21 — Voir par période : onglets Wars et Joueurs  📱
+### CT-7.21 — Voir par période : onglets Wars et Joueurs  📱 `#80`
 - **Étapes** : 1. Voir par période (saison en cours par défaut). 2. Basculer Wars / Joueurs.
 - **Attendu** : Wars : liste de la plage ; Joueurs : classement avec wars jouées, taux de participation, score moyen, éclairs.
 - [ ] OK [ ] KO
 
-### CT-7.22 — Période : plage d'un seul jour et minuit  📱🎯
+### CT-7.22 — Période : plage d'un seul jour et minuit  📱🎯 `#80`
 - **Prérequis** : war lancée à 23 h 50 et validée à 00 h 10 ; choisir cette date en « Du » = « Au ».
 - **Attendu** : la war est comptée selon sa date de création, une seule fois, pas de décalage lié au fuseau (cf. CT-7.25 à 6.6).
 - [ ] OK [ ] KO
 
-### CT-7.23 — Période sans war  📱🎯
+### CT-7.23 — Période sans war  📱🎯 `#80`
 - **Étapes** : 1. Choisir une plage vide.
 - **Attendu** : onglets vides avec message ; pas de division par zéro dans le taux de participation.
 - [ ] OK [ ] KO
 
-### CT-7.24 — Période : taux de participation  📱
+### CT-7.24 — Période : taux de participation  📱 `#78` `#80`
 - **Étapes** : 1. Plage avec N wars ; joueur ayant joué k wars.
 - **Attendu** : k / N affiché pour chaque joueur ; tri cohérent. Noter le traitement d'un joueur remplacé en cours de war.
 - **Remarque** : L'exactitude des taux de participation se vérifie dans le pôle « Exactitude des statistiques ».
@@ -706,6 +712,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 ### CT-7.28 — Période : bornes inversées  📱 `#199`
 - **Étapes** : 1. Choisir « Du » postérieur à « Au ».
 - **Attendu** : plage valide (comportement conservé : bornes permutées), résultats cohérents, pas de crash.
+- [ ] OK [ ] KO
+
+### CT-7.29 — Debug : migration rétroactive des wars officielles  📱🔥 `#156`
+- **Prérequis** : build debug ; wars amicales créées aux dates du calendrier des tournois (heure de Paris).
+- **Étapes** : 1. Menu Debug › « Migrer les wars officielles ». 2. Relancer la synchro, ouvrir la liste des wars. 3. Relancer l'outil une seconde fois.
+- **Attendu** : les wars aux dates du calendrier reçoivent leur tournoi (logo dans la liste, filtre Officiels) ; les autres restent amicales ; récap affiché ; seconde exécution sans effet.
 - [ ] OK [ ] KO
 
 ---
@@ -738,23 +750,23 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la liste des joueurs se met à jour sans repasser par l'étape précédente.
 - [ ] OK [ ] KO
 
-### CT-8.5 — Parcours nominal  📱 `#186`
+### CT-8.5 — Parcours nominal  📱 `#186` `#42` `#91`
 - **Étapes** : 1. Adversaire → Joueurs → Récapitulatif → Démarrer.
 - **Attendu** : war créée, visible en direct sur A1 et A2.
 - **Constat recette 20/12** : OK mais léger glitch à la transition vers la war en cours : l'écran précédent revient à l'étape 1 avant de disparaître.
 - [ ] OK [ ] KO
 
-### CT-8.6 — Barre d'étapes  📱
+### CT-8.6 — Barre d'étapes  📱 `#42`
 - **Étapes** : 1. Parcourir l'assistant.
 - **Attendu** : « 1 · Adversaire → 2 · Joueurs → 3 · Récap » ; étape courante mise en évidence.
 - [ ] OK [ ] KO
 
-### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱
+### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱 `#42`
 - **Étapes** : 1. Chercher par nom d'équipe. 2. Par tag. 3. Par nom de roster. 4. Texte sans correspondance.
 - **Attendu** : résultats pertinents dans chaque cas ; liste vide propre sinon ; insensible à la casse et aux accents.
 - [ ] OK [ ] KO
 
-### CT-8.8 — Adversaire multi-roster : sélecteur  📱
+### CT-8.8 — Adversaire multi-roster : sélecteur  📱 `#42`
 - **Étapes** : 1. Choisir une équipe à plusieurs rosters. 2. Choisir un roster. 3. Rouvrir et en choisir un autre.
 - **Attendu** : le sélecteur s'ouvre sous le nom ; le roster retenu est celui sur lequel on a tapé ; passage à l'étape 2. **Au retour sur la sélection d'équipe**, la liste reste filtrée selon le texte de la barre de recherche.
 - **Constat recette 20/12** : KO. Au retour, la barre de recherche est remplie mais la liste n'est pas filtrée (liste entière).
@@ -765,7 +777,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : passage direct à l'étape Joueurs (cf. CT-8.2 hors-ligne).
 - [ ] OK [ ] KO
 
-### CT-8.10 — Sélection de joueurs : exactement 6  📱🎯
+### CT-8.10 — Sélection de joueurs : exactement 6  📱🎯 `#42`
 - **Étapes** : 1. Sélectionner 1 à 5 joueurs. 2. Essayer d'en sélectionner un 7ᵉ. 3. En retirer un.
 - **Attendu** : compteur « n / 6 » ; passage automatique à 6 ; impossible d'en avoir 7 ; retirer un joueur ramène à l'étape (cf. note « Bon à savoir »).
 - [ ] OK [ ] KO
@@ -786,12 +798,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : depuis le récap, le tournoi est effacé ; à l'étape Joueurs, la sélection est vidée ; tout au début, adversaire et composition sont effacés.
 - [ ] OK [ ] KO
 
-### CT-8.14 — Récap : tournoi par défaut et choix  📱
+### CT-8.14 — Récap : tournoi par défaut et choix  📱 `#103`
 - **Étapes** : 1. Lire le récap. 2. Choisir chacun des 4 tournois, puis « Aucun (amical) ».
 - **Attendu** : « Aucun (amical) » par défaut ; le choix est mis en évidence avec logo ; le récap affiche adversaire et composition fidèles.
 - [ ] OK [ ] KO
 
-### CT-8.15 — Tournoi : choix conservé à la validation  📱🎯
+### CT-8.15 — Tournoi : choix conservé à la validation  📱🎯 `#103`
 - **Étapes** : 1. Créer une war avec un tournoi, jouer, valider. 2. Vérifier liste, détail, filtres Officiels / Amicaux.
 - **Attendu** : la war est officielle partout, avec le bon logo ; choix non modifiable après coup.
 - [ ] OK [ ] KO
@@ -864,17 +876,17 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : **pas de crash** ; erreur journalisée (Crashlytics/log). Une simple **suppression** du nœud ne génère **pas** de log « malformée ».
 - [ ] OK [ ] KO
 
-### CT-9.5 — Carte de score en cours  📱
+### CT-9.5 — Carte de score en cours  📱 `#24` `#43`
 - **Étapes** : 1. Lire la carte avec 0 puis plusieurs courses.
 - **Attendu** : à 0 course, écart 0 sans valeur absurde ; ensuite écart, pénalités, éclairs et courses restantes à jour.
 - [ ] OK [ ] KO
 
-### CT-9.6 — Grille des courses jouées  📱
+### CT-9.6 — Grille des courses jouées  📱 `#43`
 - **Étapes** : 1. Parcourir la grille, ouvrir une tuile.
 - **Attendu** : circuit, score, éclairs par tuile ; ouvre le détail ; hauteur homogène.
 - [ ] OK [ ] KO
 
-### CT-9.7 — Annuler la war : confirmation et refus  📱
+### CT-9.7 — Annuler la war : confirmation et refus  📱 `#24` `#45`
 - **Étapes** : 1. Plus d'actions › Annuler la war › refuser. 2. Recommencer et confirmer.
 - **Attendu** : refus = rien ne change ; confirmation = war et courses supprimées (Firebase compris), retour à l'Accueil.
 - [ ] OK [ ] KO
@@ -916,7 +928,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : score adverse net correct ; écart cohérent.
 - [ ] OK [ ] KO
 
-### CT-10.5 — Pénalités : montants et cibles  📱
+### CT-10.5 — Pénalités : montants et cibles  📱 `#45`
 - **Étapes** : 1. Plus d'actions › Pénalités : −10 à nous, −15 à l'adversaire, −20 à nous.
 - **Attendu** : chaque pénalité déduite une seule fois du bon camp ; affichage des pénalités sur la carte.
 - [ ] OK [ ] KO
@@ -941,7 +953,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : retour après écriture ; joueur remplacé en effet.
 - [ ] OK [ ] KO
 
-### CT-10.10 — Remplacement : choix des joueurs  📱
+### CT-10.10 — Remplacement : choix des joueurs  📱 `#45`
 - **Étapes** : 1. Plus d'actions › Remplacement : sélectionner sortant et entrant. 2. Valider.
 - **Attendu** : l'entrant prend la place du sortant pour les **courses suivantes** ; les courses passées gardent le sortant.
 - [ ] OK [ ] KO
@@ -969,33 +981,33 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 > **Périmètre** : Choix du circuit, positions, éclairs (max 3 par circuit), résumé, confirmation, édition après coup et navigation de retour.
 
-### CT-11.1 — Choix du circuit : recherche  📱
+### CT-11.1 — Choix du circuit : recherche  📱 `#44`
 - **Étapes** : 1. Course suivante › taper un nom partiel, un tag (`rDKP`), un texte absurde. 2. Effacer.
 - **Attendu** : filtrage par nom et par tag ; liste complète (48 circuits) quand le champ est vide ; message si rien trouvé.
 - **Constat recette 20/12** : KO. Aucun message lorsque la recherche ne donne rien.
 - [ ] OK [ ] KO
 
-### CT-11.2 — Choix du circuit : affichage  📱
+### CT-11.2 — Choix du circuit : affichage  📱 `#44`
 - **Étapes** : 1. Parcourir la grille.
 - **Attendu** : image, nom, tag en italique sous le nom ; aucune image cassée.
 - [ ] OK [ ] KO
 
-### CT-11.3 — Positions : verrouillage des places prises  📱
+### CT-11.3 — Positions : verrouillage des places prises  📱 `#44`
 - **Étapes** : 1. Attribuer la place 1 au 1ᵉʳ joueur. 2. Observer les places pour le joueur suivant.
 - **Attendu** : place 1 verrouillée ; les autres disponibles (1 à 12).
 - [ ] OK [ ] KO
 
-### CT-11.4 — Positions : retour = annulation de la dernière  📱🎯
+### CT-11.4 — Positions : retour = annulation de la dernière  📱🎯 `#169`
 - **Étapes** : 1. Saisir 3 positions. 2. Retour (téléphone), puis ← de l'en-tête, répétés.
 - **Attendu** : chaque retour annule la dernière position et la rend libre ; à zéro position, le retour va à l'étape Circuit.
 - [ ] OK [ ] KO
 
-### CT-11.5 — Résumé : score de la course  📱
+### CT-11.5 — Résumé : score de la course  📱 `#44`
 - **Étapes** : 1. Saisir des positions connues (ex. 1, 2, 3, 4, 5, 6).
 - **Attendu** : score = 15+12+10+9+8+7 = 61 ; écart = 61 − (82 − 61) = +40.
 - [ ] OK [ ] KO
 
-### CT-11.6 — Résumé : éclairs + / −  📱🎯
+### CT-11.6 — Résumé : éclairs + / −  📱🎯 `#44`
 - **Étapes** : 1. Ajouter plusieurs éclairs à un joueur. 2. Les retirer jusqu'à 0 et appuyer encore sur « − ».
 - **Attendu** : plancher à 0 (cf. CT-11.13) ; pastille d'éclair cohérente ; la valeur est celle écrite à la confirmation.
 - [ ] OK [ ] KO
@@ -1045,12 +1057,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : résultats identiques.
 - [ ] OK [ ] KO
 
-### CT-11.16 — Éditer une course : circuit, position, éclairs  📱
+### CT-11.16 — Éditer une course : circuit, position, éclairs  📱 `#46`
 - **Étapes** : 1. Éditer une course : changer le circuit, intervertir deux positions, modifier des éclairs. 2. Confirmer.
 - **Attendu** : le score de la course et de la war est recalculé ; les stats suivent ; unicité des places respectée.
 - [ ] OK [ ] KO
 
-### CT-11.17 — Éditer : places en double impossibles  📱🎯
+### CT-11.17 — Éditer : places en double impossibles  📱🎯 `#46`
 - **Étapes** : 1. Dans l'édition, tenter d'attribuer la même place à deux joueurs.
 - **Attendu** : refus ou échange explicite ; jamais deux joueurs sur la même place à l'enregistrement.
 - [ ] OK [ ] KO
@@ -1118,6 +1130,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la pile ne grossit pas ; pas de doublons.
 - [ ] OK [ ] KO
 
+### CT-11.30 — Tag du circuit sous son nom  📱 `#101`
+- **Étapes** : 1. Parcourir les écrans montrant un circuit avec image et nom : choix du circuit, résumé de course, détail de course, détail de war, podiums circuits, fiche circuit. 2. Comparer avec les podiums joueurs / adversaires.
+- **Attendu** : le tag (ex. `rDKP`) s'affiche sous le nom, plus petit et en italique, sur une ligne ; nom sur 2 lignes non coupé ; rien de plus pour joueurs et adversaires.
+- [ ] OK [ ] KO
+
 ---
 
 ## 12. Validation d'une war et scores (12p)
@@ -1176,17 +1193,17 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 > **Périmètre** : Saisie, style, génération HLorenzi, repli classique et partage.
 
-### CT-13.1 — Valeurs par défaut  📱
+### CT-13.1 — Valeurs par défaut  📱 `#49`
 - **Étapes** : 1. Détail d'une war 12p › Générer le Tab (PDF).
 - **Attendu** : 6 lignes adverses, style **Dark** sélectionné ; en-tête avec nos tags/scores.
 - [ ] OK [ ] KO
 
-### CT-13.2 — Lignes adverses : bornes 6 à 9  📱🎯
+### CT-13.2 — Lignes adverses : bornes 6 à 9  📱🎯 `#49`
 - **Étapes** : 1. « + ligne » jusqu'à la butée, « − ligne » jusqu'à la butée.
 - **Attendu** : bornes 6 et 9 respectées ; les saisies existantes conservées en ajoutant/retirant ; retirer une ligne remplie : comportement à noter.
 - [ ] OK [ ] KO
 
-### CT-13.3 — Styles Dark / Light / Atlas League  📱
+### CT-13.3 — Styles Dark / Light / Atlas League  📱 `#105`
 - **Étapes** : 1. Générer l'aperçu pour chaque style.
 - **Attendu** : Dark et Light : circuit en fond ; Atlas League : sans image ; texte toujours lisible (Dark = blanc, Light = noir/blanc auto, voile si circuit trop clair/sombre).
 - [ ] OK [ ] KO
@@ -1201,27 +1218,27 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : message d'incohérence, pas de génération ; valeurs non numériques ou négatives refusées proprement.
 - [ ] OK [ ] KO
 
-### CT-13.6 — Génération HLorenzi : nominal et aperçu  📱
+### CT-13.6 — Génération HLorenzi : nominal et aperçu  📱 `#105`
 - **Étapes** : 1. Remplir 6 lignes cohérentes. 2. « Générer le tab (HLorenzi) ».
 - **Attendu** : aperçu avec tags/noms de rosters, joueurs et scores, pénalités, écart, classement individuel, circuit au meilleur score en fond (hors Atlas).
 - [ ] OK [ ] KO
 
-### CT-13.7 — HLorenzi injoignable → repli classique  📱🎯
+### CT-13.7 — HLorenzi injoignable → repli classique  📱🎯 `#105`
 - **Étapes** : 1. Mode avion (ou service bloqué). 2. « Générer le tab (HLorenzi) ».
 - **Attendu** : message prévenant du repli ; tab classique généré à la place.
 - [ ] OK [ ] KO
 
-### CT-13.8 — Partager le tab  📱
+### CT-13.8 — Partager le tab  📱 `#105`
 - **Étapes** : 1. « Partager le tab ». 2. Refuser/accepter la permission de stockage si demandée. 3. Partager vers Discord/Galerie.
 - **Attendu** : image enregistrée dans les images et menu de partage ouvert ; pas de crash sur Android récent (stockage scopé).
 - [ ] OK [ ] KO
 
-### CT-13.9 — Tab classique : contenu  📱
+### CT-13.9 — Tab classique : contenu  📱 `#49` `#85`
 - **Étapes** : 1. « Générer le tab (classique) ».
 - **Attendu** : logos, tags, scores de chaque camp pénalités comprises, meilleurs joueurs avec médailles ; menu de partage direct ; fonctionne sans réseau.
 - [ ] OK [ ] KO
 
-### CT-13.10 — Tab : war avec joueur remplacé et pénalités  📱🎯
+### CT-13.10 — Tab : war avec joueur remplacé et pénalités  📱🎯 `#84` `#85`
 - **Étapes** : 1. Générer le tab d'une war avec remplacement et pénalités.
 - **Attendu** : « Pseudo (7) » pour le joueur remplacé ; scores nets cohérents avec le détail.
 - [ ] OK [ ] KO
@@ -1291,22 +1308,22 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : la fiche reflète M (pas de cache de N).
 - [ ] OK [ ] KO
 
-### CT-14.5 — Sélecteurs Individuelles / Équipe  📱
+### CT-14.5 — Sélecteurs Individuelles / Équipe  📱 `#25`
 - **Étapes** : 1. Alterner « Individuelles » et « Équipe ».
 - **Attendu** : le contenu s'adapte (contribution seulement en Individuelles ; Contributeurs et Meilleurs baggeurs seulement en Équipe) ; aucune section vide non voulue.
 - [ ] OK [ ] KO
 
-### CT-14.6 — Période : Saison / 5 dern. / 10 dern.  📱
+### CT-14.6 — Période : Saison / 5 dern. / 10 dern.  📱 `#68` `#91` `#100`
 - **Étapes** : 1. Parcourir les trois périodes, avec « Tout l'historique » puis une saison.
 - **Attendu** : le 1ᵉʳ onglet s'appelle « Saison » ou « Historique » selon le menu ; 5 et 10 prennent les N dernières **parmi** la saison choisie.
 - [ ] OK [ ] KO
 
-### CT-14.7 — Bilan : winrate et V/N/D  📱
+### CT-14.7 — Bilan : winrate et V/N/D  📱 `#25` `#36`
 - **Étapes** : 1. Comparer le bilan avec le décompte manuel des wars de l'historique filtré.
 - **Attendu** : V + N + D = wars jouées ; winrate = V / total ; barre proportionnelle juste ; un nul n'est pas une victoire.
 - [ ] OK [ ] KO
 
-### CT-14.8 — Tuiles d'indicateurs et bouton ⓘ  📱
+### CT-14.8 — Tuiles d'indicateurs et bouton ⓘ  📱 `#36` `#87`
 - **Étapes** : 1. Appuyer sur chaque ⓘ.
 - **Attendu** : une explication en une phrase s'affiche et se ferme ; aucun texte tronqué ni libellé manquant (FR/EN).
 - [ ] OK [ ] KO
@@ -1321,7 +1338,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : « 4,5 » ; jamais « 0 » ni valeur entière tronquée (CT-6.4).
 - [ ] OK [ ] KO
 
-### CT-14.11 — Régularité, amplitude, marges  📱
+### CT-14.11 — Régularité, amplitude, marges  📱 `#36`
 - **Étapes** : 1. Lire « Régularité (± X) », min – max, marges de victoire / défaite.
 - **Attendu** : valeurs plausibles : min ≤ moyenne ≤ max ; marge de victoire > 0, marge de défaite < 0 ; absentes (ou « — ») sans victoire / sans défaite.
 - [ ] OK [ ] KO
@@ -1341,32 +1358,32 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : ordre stable (dates précises, pas seulement le jour) ; série en cours cohérente avec l'ordre réel.
 - [ ] OK [ ] KO
 
-### CT-14.15 — Top 6 / Bot 6 : cas exacts  📱🎯
+### CT-14.15 — Top 6 / Bot 6 : cas exacts  📱🎯 `#64` `#91` `#102`
 - **Étapes** : 1. Course où nos 6 joueurs sont 1-6 ; course où ils sont 7-12 ; course 1-5 + 12.
 - **Attendu** : la 1ʳᵉ compte en Top 6, la 2ᵉ en Bot 6, la 3ᵉ ni l'un ni l'autre ; parts affichées sommant exactement 100 %.
 - [ ] OK [ ] KO
 
-### CT-14.16 — Contribution (Individuelles)  📱
+### CT-14.16 — Contribution (Individuelles)  📱 `#25`
 - **Étapes** : 1. Lire « Ta contribution » et la part d'éclairs.
 - **Attendu** : autour de 16–17 % pour un joueur moyen ; part d'éclairs = 0 % sans éclairs (pas de NaN).
 - [ ] OK [ ] KO
 
-### CT-14.17 — Contributeurs et baggeurs (Équipe)  📱
+### CT-14.17 — Contributeurs et baggeurs (Équipe)  📱 `#25` `#69`
 - **Étapes** : 1. Vue Équipe : lire les deux classements.
 - **Attendu** : parts sommant 100 % ; tri décroissant ; joueur remplacé présent avec sa part réelle.
 - [ ] OK [ ] KO
 
-### CT-14.18 — Histogramme des positions (vue Individuelles)  📱
+### CT-14.18 — Histogramme des positions (vue Individuelles)  📱 `#25` `#36`
 - **Étapes** : 1. Lire l'histogramme en Individuelles. 2. Passer en Équipe.
 - **Attendu** : Individuelles : 12 barres ; somme cohérente avec le nombre de courses courues ; aucune barre pour des courses non courues (joueur remplacé). **Équipe : pas d'histogramme** (comportement attendu).
 - [ ] OK [ ] KO
 
-### CT-14.19 — Podiums : tri par fréquence  📱
+### CT-14.19 — Podiums : tri par fréquence  📱 `#102`
 - **Étapes** : 1. Podium Circuits puis Adversaires : tri « nombre de fois joué ».
 - **Attendu** : libellés « Plus joués / Moins joués » et « Plus affrontés / Moins affrontés ».
 - [ ] OK [ ] KO
 
-### CT-14.20 — Podiums : seuil de 3 occurrences  📱🎯
+### CT-14.20 — Podiums : seuil de 3 occurrences  📱🎯 `#102`
 - **Étapes** : 1. Tri par winrate ou score avec des circuits joués 1 ou 2 fois.
 - **Attendu** : seuls les éléments joués ≥ 3 fois sont classés ; message si insuffisant.
 - [ ] OK [ ] KO
@@ -1381,7 +1398,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : historique filtré sur le joueur concerné, avec saison et filtre Amicaux/Officiels hérités.
 - [ ] OK [ ] KO
 
-### CT-14.23 — Pourcentages : format unique  📱🎯
+### CT-14.23 — Pourcentages : format unique  📱🎯 `#99`
 - **Étapes** : 1. Parcourir tous les pourcentages de l'écran.
 - **Attendu** : arrondi au centième sans zéros inutiles (`50 %`, `33,5 %`, `33,33 %`), même format partout.
 - [ ] OK [ ] KO
@@ -1396,9 +1413,14 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : écran vide lisible, aucune section cassée.
 - [ ] OK [ ] KO
 
-### CT-14.26 — Changement de réglages très rapide  📱🎯
+### CT-14.26 — Changement de réglages très rapide  📱🎯 `#73`
 - **Étapes** : 1. Enchaîner saison, période, Individuelles/Équipe, filtres Officiels/Amicaux en < 3 s.
 - **Attendu** : affichage final cohérent avec le **dernier** réglage ; pas de mélange ; pas de clignotement durable.
+- [ ] OK [ ] KO
+
+### CT-14.27 — Taux de participation (Individuelles et classement joueurs)  📱 `#78`
+- **Étapes** : 1. Mes stats › Individuelles : lire la tuile « Taux de participation », changer de période (Saison / 5 / 10). 2. Classements › Joueurs : lire la 4ᵉ ligne des cellules. 3. Période sans war d'équipe.
+- **Attendu** : taux = wars jouées par le joueur / wars de l'équipe sur la période active, en % ; suit saison et fenêtre ; `0 %` sans war d'équipe, sans crash.
 - [ ] OK [ ] KO
 
 ---
@@ -1407,32 +1429,32 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 > **Périmètre** : Onglets Joueurs / Adversaires / Circuits, recherche, tris, curseur, fiches et podiums.
 
-### CT-15.1 — Les trois onglets  📱
+### CT-15.1 — Les trois onglets  📱 `#26`
 - **Étapes** : 1. Joueurs, Adversaires, Circuits.
 - **Attendu** : chaque onglet affiche ses colonnes (wars/occurrences, winrate, score moyen, participation pour les joueurs).
 - [ ] OK [ ] KO
 
-### CT-15.2 — Joueurs : Membres et Alliés  📱
+### CT-15.2 — Joueurs : Membres et Alliés  📱 `#26`
 - **Étapes** : 1. Parcourir la liste.
 - **Attendu** : séparation Membres / Alliés ; un allié devenu membre n'apparaît qu'une fois (CT-15.16).
 - [ ] OK [ ] KO
 
-### CT-15.3 — Recherche par nom  📱🎯
+### CT-15.3 — Recherche par nom  📱🎯 `#26`
 - **Étapes** : 1. Rechercher « é », « E », un nom partiel, un nom avec emoji ou tiret.
 - **Attendu** : filtrage insensible à la casse ; espace en fin de saisie toléré ; recherche vide = liste complète.
 - [ ] OK [ ] KO
 
-### CT-15.4 — Tris (3 choix par onglet)  📱
+### CT-15.4 — Tris (3 choix par onglet)  📱 `#26`
 - **Étapes** : 1. Appliquer chaque tri sur chaque onglet.
 - **Attendu** : ordre décroissant correct ; égalités départagées de façon stable.
 - [ ] OK [ ] KO
 
-### CT-15.5 — Curseur « occurrences minimum »  📱🎯
+### CT-15.5 — Curseur « occurrences minimum »  📱🎯 `#26`
 - **Étapes** : 1. Monter le curseur jusqu'au maximum. 2. Le redescendre à 0.
 - **Attendu** : masque les entrées sous le seuil ; au maximum, liste vide avec message ; retour à 0 = tout revient.
 - [ ] OK [ ] KO
 
-### CT-15.6 — Recherche + tri + curseur combinés  📱
+### CT-15.6 — Recherche + tri + curseur combinés  📱 `#26`
 - **Étapes** : 1. Combiner les trois réglages.
 - **Attendu** : résultat = intersection logique ; réinitialiser un réglage ne casse pas les autres.
 - [ ] OK [ ] KO
@@ -1442,12 +1464,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : un item par roster ; il n'existe **plus** de war historique au niveau équipe.
 - [ ] OK [ ] KO
 
-### CT-15.8 — Fiche adversaire : contenu  📱
+### CT-15.8 — Fiche adversaire : contenu  📱 `#27` `#64` `#67`
 - **Étapes** : 1. Ouvrir une fiche adversaire.
 - **Attendu** : nombre de confrontations, date de la dernière, winrate (rouge < 50 %, vert au-dessus), 5 dernières wars, séries, score/écart moyen, éclairs, circuits favoris/défavoris, historique complet en bas.
 - [ ] OK [ ] KO
 
-### CT-15.9 — Fiche adversaire : sélecteur Joueur / Équipe  📱
+### CT-15.9 — Fiche adversaire : sélecteur Joueur / Équipe  📱 `#27`
 - **Étapes** : 1. Alterner Joueur / Équipe.
 - **Attendu** : stats recalculées ; pilotes et baggeurs visibles en Équipe uniquement ; libellé « Position » en Joueur.
 - [ ] OK [ ] KO
@@ -1463,12 +1485,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : pas de crash ; libellé « Équipe inconnue » ; scores intacts (FAQ).
 - [ ] OK [ ] KO
 
-### CT-15.12 — Fiche circuit : contenu  📱
+### CT-15.12 — Fiche circuit : contenu  📱 `#27` `#64` `#67` `#69`
 - **Étapes** : 1. Ouvrir une fiche circuit.
 - **Attendu** : nombre de fois joué, performance colorée, score moyen, position moyenne, éclairs, répartition des positions ; en Équipe : pilotes, baggeurs et adversaires rencontrés.
 - [ ] OK [ ] KO
 
-### CT-15.13 — Fiche joueur (stats)  📱
+### CT-15.13 — Fiche joueur (stats)  📱 `#65`
 - **Étapes** : 1. Ouvrir un joueur depuis Classements. 2. Comparer avec le pôle Stats (Individuelles) d'un compte tel que ce joueur.
 - **Attendu** : mêmes chiffres que l'onglet Individuelles pour ce joueur ; lien « Résultats → » opérationnel.
 - [ ] OK [ ] KO
@@ -1478,7 +1500,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : fiche cohérente, aucun avatar cassé, aucun « null » (CT-15.18).
 - [ ] OK [ ] KO
 
-### CT-15.15 — Podiums de joueurs : jamais Top = Flop  📱
+### CT-15.15 — Podiums de joueurs : jamais Top = Flop  📱 `#102`
 - **Étapes** : 1. Pilotes/Baggeurs sur fiche circuit et adversaire avec 3, 4, 6 joueurs (cf. CT-15.19 à 16.16).
 - **Attendu** : jamais le même joueur des deux côtés.
 - [ ] OK [ ] KO
@@ -1532,7 +1554,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 > **Périmètre** : Recherche de joueurs et d'équipes MKCentral, profils.
 
-### CT-16.1 — Onglets Joueurs / Équipes  📱
+### CT-16.1 — Onglets Joueurs / Équipes  📱 `#22`
 - **Étapes** : 1. Ouvrir l'Annuaire par la loupe. 2. Alterner les onglets.
 - **Attendu** : deux onglets, champs de recherche indépendants.
 - [ ] OK [ ] KO
@@ -1607,7 +1629,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 > **Périmètre** : Onglets Joueur et Équipe, alliés, rôles, matrice des droits, multi-roster.
 
-### CT-17.1 — Onglet Joueur : carte et informations  📱
+### CT-17.1 — Onglet Joueur : carte et informations  📱 `#28`
 - **Étapes** : 1. Ouvrir Profil › Joueur.
 - **Attendu** : photo ou initiales, pseudo, pays, pastille de rôle, bio ; équipe + tag, date d'arrivée, code ami, Discord, date d'inscription, rôle.
 - [ ] OK [ ] KO
@@ -1623,12 +1645,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : version = `versionName` installée ; date/heure de dernière synchro mise à jour après le rafraîchissement.
 - [ ] OK [ ] KO
 
-### CT-17.4 — Onglet Équipe : carte et informations  📱
+### CT-17.4 — Onglet Équipe : carte et informations  📱 `#28`
 - **Étapes** : 1. Ouvrir Profil › Équipe.
 - **Attendu** : logo (ou tag), nom, tag, date de création, bio ; compteurs membres / alliés cohérents avec les listes.
 - [ ] OK [ ] KO
 
-### CT-17.5 — Membres : groupés par roster, rôles réels  📱
+### CT-17.5 — Membres : groupés par roster, rôles réels  📱 `#28`
 - **Prérequis** : **E-Multi**.
 - **Étapes** : 1. Sous-onglet Membres.
 - **Attendu** : regroupés par roster ; pastilles Leader (or) / Admin (bleu) / Membre (blanc) ; fiche d'un membre au toucher.
@@ -1640,7 +1662,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : état vide lisible ; bouton « Ajouter un ally » visible pour Admin/Leader seulement.
 - [ ] OK [ ] KO
 
-### CT-17.7 — Ajouter un allié : nominal et échec  📱
+### CT-17.7 — Ajouter un allié : nominal et échec  📱 `#28`
 - **Étapes** : 1. « Ajouter un ally » › rechercher › ajouter. 2. Recommencer en mode avion.
 - **Attendu** : l'allié apparaît ; **en échec** : « Échec de l'ajout de l'allié », le bottomsheet se ferme, rien n'est ajouté (CT-17.9) ; à chaque ouverture, la **recherche et les résultats sont réinitialisés** (l'allié tout juste ajouté n'est plus proposé).
 - **Constat recette 20/12** : KO. En cas d'échec il ne se passe rien. De plus la recherche et le contenu du bottomsheet ne sont pas réinitialisés (l'allié ajouté reste présent dans la recherche).
@@ -1667,7 +1689,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Remarque** : L'outil Debug ne permet plus d'ajouter un allié (point d'entrée retiré).
 - [ ] OK [ ] KO
 
-### CT-17.12 — Changer le rôle : droits  📱🎯
+### CT-17.12 — Changer le rôle : droits  📱🎯 `#28`
 - **Étapes** : 1. En **C-Leader**, ouvrir la fiche d'un Membre puis d'un Admin ; essayer sur un autre Leader. 2. En **C-Admin** et **C-Membre**, ouvrir les mêmes fiches.
 - **Attendu** : « Changer le rôle » (Admin ↔ Membre) uniquement pour le Leader sur un non-Leader ; absent sinon.
 - [ ] OK [ ] KO
@@ -1747,24 +1769,24 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : plus d'entrée « seed saisons » ; aucune occurrence dans le code.
 - [ ] OK [ ] KO
 
-### CT-18.4 — Nouvelle saison : bouton selon le rôle  📱
+### CT-18.4 — Nouvelle saison : bouton selon le rôle  📱 `#30`
 - **Étapes** : 1. Onglet Équipe en Membre, Admin, Leader.
 - **Attendu** : bouton visible uniquement pour le Leader.
 - [ ] OK [ ] KO
 
-### CT-18.5 — Nouvelle saison : confirmation et annulation  📱🔥🎯
+### CT-18.5 — Nouvelle saison : confirmation et annulation  📱🔥🎯 `#30`
 - **Étapes** : 1. Appuyer sur le bouton › refuser la confirmation. 2. Recommencer › confirmer.
 - **Attendu** : refus = rien ne change ; confirmation = saison en cours close à la fin de la journée, nouvelle le lendemain ; avertissement « définitif » lisible.
 - [ ] OK [ ] KO
 
-### CT-18.6 — Nouvelle saison sur équipe avec saisons  📱🔥 `#174` `#228`
+### CT-18.6 — Nouvelle saison sur équipe avec saisons  📱🔥 `#174` `#228` `#30`
 - **Prérequis** : C-Leader.
 - **Étapes** : 1. Profil › Équipe › **Démarrer une nouvelle saison** › confirmer. 2. Console : `seasons/{teamId}`. 3. Menu de saison.
 - **Attendu** : saison courante **close** (fin de journée), nouvelle saison ouverte (lendemain) ; **historique intact** ; Room = RTDB ; l'Accueil reste **navigable immédiatement** (barre du bas, un seul retour).
 - **Constat recette 20/12** : KO. L'Accueil bugue après la création de saison : la barre du bas ne permet plus d'y accéder, il faut plusieurs retours système.
 - [ ] OK [ ] KO
 
-### CT-18.7 — Nouvelle saison sur équipe sans saison  📱🔥 `#174` `#228`
+### CT-18.7 — Nouvelle saison sur équipe sans saison  📱🔥 `#174` `#228` `#30`
 - **Prérequis** : `seasons/{teamId}` absent.
 - **Étapes** : 1. Démarrer une nouvelle saison.
 - **Attendu** : création de la **saison n° 1**.
@@ -1816,7 +1838,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 > **Périmètre** : Barre du bas, retours, mémoire de position, filtres Amicaux / Officiels, saison propagée, double lancement.
 
-### CT-19.1 — Barre du bas : les cinq pôles  📱
+### CT-19.1 — Barre du bas : les cinq pôles  📱 `#22`
 - **Étapes** : 1. Appuyer successivement sur Accueil, Wars, Stats, Classements, Profil.
 - **Attendu** : chaque pôle s'ouvre, l'icône active est mise en évidence, aucun écran vide.
 - [ ] OK [ ] KO
@@ -1826,12 +1848,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : on retrouve l'écran où l'on s'était arrêté dans Wars (état conservé).
 - [ ] OK [ ] KO
 
-### CT-19.3 — Bouton retour depuis un pôle ≠ Accueil  📱
+### CT-19.3 — Bouton retour depuis un pôle ≠ Accueil  📱 `#22`
 - **Étapes** : 1. Aller sur Stats. 2. Retour système. 3. Retour système depuis l'Accueil.
 - **Attendu** : 2 → Accueil ; 3 → l'app se ferme.
 - [ ] OK [ ] KO
 
-### CT-19.4 — Flèche ← des écrans de détail  📱
+### CT-19.4 — Flèche ← des écrans de détail  📱 `#22`
 - **Étapes** : 1. Ouvrir détail war, détail course, fiche circuit, fiche adversaire, fiche joueur, fiche tournoi. 2. Appuyer sur ← puis sur le retour système.
 - **Attendu** : les deux gestes ramènent exactement à l'écran précédent.
 - [ ] OK [ ] KO
@@ -1841,7 +1863,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : pas de saut d'écran ni d'état perdu à l'annulation du geste.
 - [ ] OK [ ] KO
 
-### CT-19.6 — Loupe Annuaire : Accueil et Classements uniquement  📱
+### CT-19.6 — Loupe Annuaire : Accueil et Classements uniquement  📱 `#22`
 - **Étapes** : 1. Vérifier la présence de la loupe sur les 5 pôles.
 - **Attendu** : visible sur Accueil et Classements, ouvre l'Annuaire ; retour ramène au pôle d'origine.
 - [ ] OK [ ] KO
@@ -1851,12 +1873,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : retour sur le même écran ; si le process est tué, retour sur l'Accueil sans crash ni boucle de splash.
 - [ ] OK [ ] KO
 
-### CT-19.8 — Filtre de saison propagé aux écrans enfants  📱
+### CT-19.8 — Filtre de saison propagé aux écrans enfants  📱 `#70`
 - **Étapes** : 1. Choisir une saison ancienne dans Classements. 2. Ouvrir joueur, adversaire, circuit, « Voir tout ».
 - **Attendu** : les enfants restent sur cette saison ; « Voir par période » repart sur la saison en cours.
 - [ ] OK [ ] KO
 
-### CT-19.9 — Filtre Amicaux / Officiels : dernière case verrouillée  📱🎯
+### CT-19.9 — Filtre Amicaux / Officiels : dernière case verrouillée  📱🎯 `#103`
 - **Étapes** : 1. Sur Accueil, Wars, Stats, Classements, Période : décocher Amicaux, puis tenter de décocher Officiels.
 - **Attendu** : impossible de tout décocher, la dernière case cochée reste cochée, sur chacun des écrans.
 - **Constat recette 20/12** : KO. Fonctionne sur Wars ; sur Accueil, Stats et Classements, tenter de décocher les deux vide l'écran (la case reste cochée).
@@ -1985,6 +2007,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 ### CT-22.3 — Score exactement aux bornes  📱🎯
 - **Étapes** : 1. Course gagnée 1-2-3-4-5-6 (61 pts) puis perdue 7-12 (21 pts). 2. War 12 courses toutes à 61 / toutes à 21.
 - **Attendu** : score maximal 732 / minimal 252 pour 12 courses ; aucune valeur hors bornes, pas de dépassement d'affichage.
+- [ ] OK [ ] KO
+
+### CT-22.4 — Pseudo à plusieurs alias séparés par des slashs  📱🎯 `#79`
+- **Prérequis** : joueur MKCentral dont le nom est `A / B / C` (ou `A/B/C`) ; un joueur mono-pseudo.
+- **Étapes** : 1. Repérer ce joueur dans médaillon, line-up, listes de wars, classements, fiche joueur, détail de war.
+- **Attendu** : seul le premier pseudo (`A`, espaces retirés) s'affiche partout ; mono-pseudo inchangé ; nom vide sans crash.
 - [ ] OK [ ] KO
 
 ---
@@ -2511,7 +2539,45 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 
 | Ticket | Sujet | Cas de test |
 |---|---|---|
+| #22 | Refonte navigation 5 pôles | CT-16.1, CT-19.1, CT-19.3, CT-19.4, CT-19.6 |
+| #23 | Écran Accueil / Dashboard | CT-6.8, CT-6.9, CT-6.13, CT-6.14, CT-6.15, CT-6.16 |
+| #24 | Pôle Wars : flux war + historique | CT-7.4, CT-7.5, CT-7.7, CT-7.10, CT-7.13, CT-7.15, CT-9.5, CT-9.7 |
+| #25 | Écran Statistiques Individuelles / Équipe | CT-14.5, CT-14.7, CT-14.16, CT-14.17, CT-14.18 |
+| #26 | Écran Classements | CT-15.1, CT-15.2, CT-15.3, CT-15.4, CT-15.5, CT-15.6 |
+| #27 | Fiches détail Adversaire et Circuit | CT-15.8, CT-15.9, CT-15.12 |
+| #28 | Profil : identité et statistiques | CT-17.1, CT-17.4, CT-17.5, CT-17.7, CT-17.12 |
+| #30 | Saisons : modèle et gestion depuis le profil | CT-18.4, CT-18.5, CT-18.6, CT-18.7 |
+| #36 | Affinages StatsFullScreen | CT-14.7, CT-14.8, CT-14.11, CT-14.18 |
+| #42 | Refonte AddWar | CT-8.5, CT-8.6, CT-8.7, CT-8.8, CT-8.10 |
+| #43 | Refonte CurrentWar | CT-9.5, CT-9.6 |
+| #44 | Refonte AddTrack | CT-11.1, CT-11.2, CT-11.3, CT-11.5, CT-11.6 |
+| #45 | Refonte Actions de war | CT-9.7, CT-10.5, CT-10.10 |
+| #46 | Refonte EditTrack | CT-11.16, CT-11.17 |
+| #47 | Refonte TrackDetails | CT-7.15, CT-7.16 |
+| #48 | Refonte WarDetails | CT-7.10, CT-7.11, CT-7.13, CT-7.14 |
+| #49 | Refonte EditTab | CT-13.1, CT-13.2, CT-13.9 |
+| #64 | Tops/bots adversaire | CT-14.15, CT-15.8, CT-15.12 |
+| #65 | Classements : clic joueur → fiche | CT-15.13 |
+| #67 | Repasses stats (sections, diffs) | CT-15.8, CT-15.12 |
+| #68 | Sélecteur de période global | CT-14.6 |
+| #69 | Classement des baggeurs | CT-14.17, CT-15.12 |
+| #70 | Filtrage par saison | CT-6.18, CT-19.8 |
+| #73 | Lenteurs au changement de sélecteur | CT-14.26 |
+| #78 | Taux de participation | CT-7.24, CT-14.27 |
+| #79 | Pseudo : premier alias seul | CT-22.4 |
+| #80 | Voir par période | CT-7.21, CT-7.22, CT-7.23, CT-7.24 |
+| #84 | Tab PDF : crash, remplaçants/pénalités | CT-13.10 |
+| #85 | Refonte génération du Tab | CT-13.9, CT-13.10 |
+| #87 | Bouton ⓘ des stats | CT-14.8 |
+| #91 | Retours finaux avant MEP | CT-8.5, CT-14.6, CT-14.15 |
+| #98 | Derniers résultats Moi/Équipe | CT-6.15 |
+| #99 | Pourcentages à 2 décimales | CT-14.23 |
+| #100 | Libellé « All-time » selon la saison | CT-6.12, CT-14.6 |
+| #101 | Tag du circuit sous son nom | CT-11.30 |
+| #102 | Top / Flop 3 cohérents | CT-14.15, CT-14.19, CT-14.20, CT-15.15 |
+| #103 | Tournois officiels + filtre | CT-7.8, CT-7.9, CT-8.14, CT-8.15, CT-19.9 |
 | #104 | Synchro multi-rosters | CT-4.1, CT-4.2, CT-4.3, CT-4.4, CT-4.5 |
+| #105 | Tab via l'API HLorenzi | CT-13.3, CT-13.6, CT-13.7, CT-13.8 |
 | #107 | Constantes métier (Role, sentinelle allié) | CT-17.15, CT-17.16, CT-17.17, CT-17.18 |
 | #114 | Permission de notification | CT-5.3, CT-5.4, CT-5.5 |
 | #116 | Écran « mise à jour requise » | CT-2.1, CT-2.2, CT-2.3 |
@@ -2521,11 +2587,15 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #124 | Synchro alliés avec id `"null"` | CT-3.14 |
 | #129 | Règles Firebase + auth anonyme | CT-23.1, CT-23.2, CT-23.3 |
 | #144 | Unification chaîne de synchro | CT-4.1, CT-4.4, CT-4.6, CT-4.7, CT-4.13 |
+| #152 | Détails des tournois (API MKCentral) | CT-7.17, CT-7.18, CT-7.19, CT-7.20 |
+| #156 | Debug : migration des wars officielles | CT-7.29 |
 | #160 | Position moyenne joueur (« 0 ») | CT-6.4, CT-25.3, CT-25.4 |
 | #161 | Pôle Wars : dernière war masquée | CT-7.3 |
 | #163 | manageTransferts : rôles conservés | CT-4.18 |
+| #164 | Nœud `tags/` indexé par roster | CT-4.20 |
 | #165 | `listenToCurrentWar` sur `currentWars/{rosterId}` | CT-6.1, CT-9.1, CT-9.2, CT-9.3 |
 | #166 | Accueil : `getCurrentWar` rosterId vide | CT-3.13, CT-6.1 |
+| #169 | Positions : back annule la dernière | CT-11.4 |
 | #174 | Saisons : écrasement + seed S1–S3 | CT-18.1, CT-18.2, CT-18.3, CT-18.6, CT-18.7, CT-18.11 |
 | #175 | AddTrack : shocks négatifs | CT-11.13, CT-11.14, CT-11.15 |
 | #176 | EditTrack : position du joueur sorti perdue | CT-11.18, CT-11.19, CT-11.21, CT-26.1 |
@@ -2554,6 +2624,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #199 | Période : dernier jour exclu | CT-7.25, CT-7.26, CT-7.27, CT-7.28 |
 | #200 | Accueil non réactif | CT-6.2, CT-6.3 |
 | #201 | `WarCellViewModel` figé | CT-6.6, CT-7.1, CT-7.2 |
+| #202 | manageTransferts : multi-roster | CT-4.18 |
 | #203 | Worker : délai initial | CT-4.19 |
 | #204 | Compose : onDismiss et MKText | CT-3.15, CT-20.8, CT-20.9 |
 | #206 | Popup Multi-roster | CT-17.20, CT-17.21, CT-17.22 |
@@ -2565,7 +2636,7 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #231 | EditTrack : joueur sorti inerte | CT-11.20, CT-11.21, CT-26.1 |
 | #253 | Création de war : écrasement, double-clic | CT-8.2, CT-8.16, CT-8.18 |
 
-**Total : 53 tickets référencés.**
+**Total : 96 tickets référencés.**
 
 ---
 
@@ -2575,17 +2646,17 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 |---|---|---|---|---|
 | 2 Démarrage, mise à jour et compatibilité | 7 | | | |
 | 3 Connexion Discord et inscription | 23 | | | |
-| 4 Synchronisation et cohérence des données | 19 | | | |
+| 4 Synchronisation et cohérence des données | 20 | | | |
 | 5 Notifications | 8 | | | |
 | 6 Accueil | 20 | | | |
-| 7 Wars : historique, détails, tournoi et période | 28 | | | |
+| 7 Wars : historique, détails, tournoi et période | 29 | | | |
 | 8 Création d'une war | 22 | | | |
 | 9 War en cours : suivi, annulation et reprise | 9 | | | |
 | 10 Pénalités et remplacements | 13 | | | |
-| 11 Saisie et édition d'une course | 29 | | | |
+| 11 Saisie et édition d'une course | 30 | | | |
 | 12 Validation d'une war et scores (12p) | 9 | | | |
 | 13 Tab (PDF) | 17 | | | |
-| 14 Stats (Mes stats / Équipe) | 26 | | | |
+| 14 Stats (Mes stats / Équipe) | 27 | | | |
 | 15 Classements et fiches détaillées | 23 | | | |
 | 16 Annuaire | 13 | | | |
 | 17 Profil, équipe, rôles et droits | 22 | | | |
@@ -2593,13 +2664,13 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | 19 Navigation, filtres et état | 12 | | | |
 | 20 Affichage : langues, thèmes et écrans | 9 | | | |
 | 21 Robustesse : réseau, interruptions et système | 6 | | | |
-| 22 Cas limites transverses | 3 | | | |
+| 22 Cas limites transverses | 4 | | | |
 | 23 Sécurité Firebase (console) | 3 | | | |
 | 24 Parcours de bout en bout | 6 | | | |
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 14 | | | |
 | 27 Accessibilité — hors périmètre v1 | 3 | | | |
-| **Total** | **400** | | | |
+| **Total** | **405** | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)
