@@ -385,7 +385,7 @@ Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la
 Le bouton **« Plus d'actions »** ouvre trois onglets :
 
 - **Pénalités** — Applique une pénalité (−10, −15 ou −20) à ton équipe ou à l'adversaire. Choisis le montant et l'équipe visée, puis valide : les points sont déduits du score de l'équipe concernée.
-- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide.
+- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Indisponible une fois les 12 courses jouées (bouton grisé).
 - **Annuler la war** — Supprime définitivement la war en cours et toutes ses courses (avec une confirmation). À utiliser si la war n'a finalement pas eu lieu.
 
 ### Valider la war
@@ -518,7 +518,7 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 
 **Données envoyées :** le tab HLorenzi est fabriqué par un service externe (gb2.hlorenzi.com). Pour le générer, l'app lui transmet les pseudos des joueurs (les tiens et ceux des adversaires saisis), les tags et noms des équipes, les scores et la date de la war.
 
-Un joueur qui a été **remplacé** (il n'a pas joué toutes les courses) voit son nombre de courses jouées indiqué entre parenthèses à côté de son nom (ex. « Pseudo (7) »).
+Dans le détail d'une war, un joueur qui a été **remplacé** (il n'a pas joué toutes les courses de la war) voit son nombre de courses jouées indiqué entre parenthèses à côté de son nom dans le classement des joueurs (ex. « PSEUDO (7) ») ; le sortant comme l'entrant.
 
 ---
 
@@ -560,7 +560,7 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 - **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message d'erreur s'affiche et tes données locales sont conservées. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
 - **Notifications** — Te préviennent quand une mise à jour de tes données est terminée. Appuyer sur la notification ouvre l'app (ou la ramène au premier plan) sur l'Accueil.
 - **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation.
-- **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion. La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
+- **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion (jamais sur la page d'erreur du parcours d'inscription). La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
 - **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone) : l'Accueil s'affiche avec ces données dès le lancement, sans attendre le réseau. La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
 
 ---

@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.selectors.PenaltySelector
 import fr.harmoniamk.statsmkworld.model.selectors.PenaltyType
 import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
@@ -140,6 +141,8 @@ class CurrentWarActionsViewModel @Inject constructor(
 
     fun onSub() {
         if (!state.value.isCreator) return
+        // Remplacement sans effet après la dernière course.
+        if ((state.value.war?.tracks?.size ?: 0) >= ScoringConstants.TRACKS_PER_WAR) return
         viewModelScope.launch {
             val team = dataStoreRepository.mkcTeam.firstOrNull() ?: return@launch
             val war = state.value.war ?: return@launch

@@ -318,7 +318,7 @@ fun WarTracksSection(
  * décroissants, compteur de shocks à côté du nom si applicable. Spécifique à `WarDetailsScreen`.
  */
 @Composable
-fun WarPlayerRankingCard(title: String, players: List<PlayerScore>) {
+fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: Int) {
     val ranked = players.sortedByDescending { it.score }
     WarDashboardCard {
         WarEyebrow(title)
@@ -335,7 +335,8 @@ fun WarPlayerRankingCard(title: String, players: List<PlayerScore>) {
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             MKText(
-                                text = score.player?.name.orEmpty().displayName.uppercase(),
+                                text = (score.player?.name.orEmpty().displayName +
+                                        if (score.trackPlayed in 1 until trackCount) " (${score.trackPlayed})" else "").uppercase(),
                                 font = Fonts.NunitoBD,
                                 textColor = Colors.white66,
                                 fontSize = 10,

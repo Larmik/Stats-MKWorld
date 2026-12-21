@@ -385,6 +385,7 @@ Tout est dans `extension/IntegerExtension.kt` (`positionToPoints`, `pointsToPosi
 | `MID_WAR_SCORE` / `MID_WAR_SCORE_24P` | 492 | 864 | milieu (équilibre) d'une war de 12 courses |
 | `MID_TRACK_SCORE` / `MID_TRACK_SCORE_24P` | 41 | 72 | milieu d'une course |
 | `TOTAL_24P_SCORE` | — | 1728 | total d'une war 24p (12 × 144) — contrôle de saisie |
+| `TRACKS_PER_WAR` | 12 | 12 | nombre de courses d'une war (remplacement bloqué à partir de là : `CurrentWarActionsViewModel.onSub`, bouton `SubPanel` ; seuil du « (n) » de `WarPlayerRankingCard`) |
 | `DEBUG_PLAYER_ID` | `"18595"` | — | joueur de référence (mode matrix) |
 
 La sélection se fait via `when (is24p)` partout où la valeur dépend du mode (`WarTrack.diffScore`, `WarTrackDetails.opponentScore`, `Int.warScoreToDiff/trackScoreToDiff`, `AddTrackViewModel`, `TrackDetailsViewModel`).
