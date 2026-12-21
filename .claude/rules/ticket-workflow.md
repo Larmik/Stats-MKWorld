@@ -21,7 +21,7 @@ paths: []
    - RAS → **converged**.
    - 🔵 only → **converged** ; un passage dev sur les 🔵 sans re-review (`fixInScopeImprovements: true`).
    - 🔴/🟠 restants après 2 itérations → **capped**.
-4. **doc-updater** — **obligatoire si `docs.enabled`**. Met à jour TECHNICAL.md, FUNCTIONAL.md, AUDIT.md selon `Docs due:`. Si docs dues et rien mis à jour → **bloque la livraison**.
+4. **doc-updater** — **obligatoire si `docs.enabled`**. Met à jour TECHNICAL.md, FUNCTIONAL.md, AUDIT.md et le cahier de tests (`docs/recette/`, html regénéré) selon `Docs due:`. Si docs dues et rien mis à jour → **bloque la livraison**.
 5. **Finalize** — un commit, push, PR **ready** (pas `--draft`). Corps PR assemblé par le runner (Description, Review, Documentation, Tickets proposés). Le fichier `commit_<n>.md` est supprimé dès le commit fait (`pipeline.py finalize`) : jamais laissé dans l'arbre.
 
 ## Prérequis

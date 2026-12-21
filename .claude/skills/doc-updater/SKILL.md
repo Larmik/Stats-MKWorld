@@ -1,6 +1,6 @@
 ---
 name: doc-updater
-description: 'Updates docs/ (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md) after review. Mandatory step — blocks delivery if docs due are not updated.'
+description: 'Updates docs/ (TECHNICAL.md, FUNCTIONAL.md, AUDIT.md, recette/CAHIER_TESTS.md) after review. Mandatory step — blocks delivery if docs due are not updated.'
 ---
 
 # doc-updater
@@ -28,11 +28,15 @@ Dir `<dir>` = the project root, on the ticket branch (never master/main). Ticket
    - Partial entry becomes `[~]` describing remaining work
    - New entry has `path:line`, a severity, and a `Prevention:` line
    - Cross-reference the matrix § 9 of AUDIT.md if a category appears or a rule is created/renamed
-6. **Cross-references** — Reference rules by filename (e.g. `ui-compose.md`); code does not cite rules (cf. `code-style.md`)
+6. **Cahier de tests** — `docs/recette/CAHIER_TESTS.md` (conventions § Cahier de tests):
+   - Check the diff's impact; add missing cases, modify changed ones (behaviour, steps, `#NNN` labels), remove obsolete ones
+   - Update intro counters and annex D; regenerate html with `python3 docs/recette/build_cahier.py` (never edit it by hand)
+   - Purely internal change → report "aucun impact cahier"
+7. **Cross-references** — Reference rules by filename (e.g. `ui-compose.md`); code does not cite rules (cf. `code-style.md`)
 
 ## Never
 
-Edit code, commit, checkout, stash, push. Modify only files under `docs/` and `.claude/`. Do not invent conventions; follow `documentation.md`.
+Edit code, commit, checkout, stash, push. Modify only files under `docs/` (including `docs/recette/`) and `.claude/`. Do not invent conventions; follow `documentation.md`.
 
 ## Re-review mode
 
@@ -40,5 +44,5 @@ If review iteration ≥ 1: only update sections that changed since previous revi
 
 ## Report (≤ 8 lines)
 
-Sections updated (`file:§`), audit entries removed / reduced, "no doc impact" if none.
+Sections updated (`file:§`), audit entries removed / reduced, cahier cases added / modified / removed or "aucun impact cahier", "no doc impact" if none.
 **If docs were due and nothing was updated → explicitly say "BLOCKED: docs due not updated"**.
