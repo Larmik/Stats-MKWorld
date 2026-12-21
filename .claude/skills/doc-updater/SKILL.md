@@ -32,7 +32,8 @@ Dir `<dir>` = the project root, on the ticket branch (never master/main). Ticket
    - Check the diff's impact; add missing cases, modify changed ones (behaviour, steps, `#NNN` labels), remove obsolete ones
    - Update intro counters and annex D; regenerate html with `python3 docs/recette/build_cahier.py` (never edit it by hand)
    - Purely internal change → report "aucun impact cahier"
-7. **Cross-references** — Reference rules by filename (e.g. `ui-compose.md`); code does not cite rules (cf. `code-style.md`)
+7. **Graphify** — if a `docs/` file changed and `graphify-out/` exists: `graphify update <dir>` (code only; docs remain pending via `graphify-out/needs_update` until `/graphify <dir> --update`)
+8. **Cross-references** — Reference rules by filename (e.g. `ui-compose.md`); code does not cite rules (cf. `code-style.md`)
 
 ## Never
 
