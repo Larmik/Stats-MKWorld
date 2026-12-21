@@ -34,7 +34,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
@@ -325,18 +326,12 @@ private fun ScoreSetRow(team: TeamEntity, value: String, onValueChange: (String)
 @Composable
 private fun TeamCrestSmall(team: TeamEntity) {
     val color = team.color?.let { Color(it) } ?: Colors.blue
-    when (val logo = team.logo) {
-        null -> Box(
-            modifier = Modifier.size(30.dp).clip(CircleShape).background(color).border(2.dp, Colors.white85, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            MKText(text = team.tag.take(2).uppercase(), font = Fonts.Urbanist, textColor = Colors.white, fontSize = 11)
+    MKAsyncImage(
+        path = team.logo,
+        modifier = Modifier.size(30.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape),
+        placeholder = {
+            MKTeamCrestPlaceholder(30.dp, color, team.tag.take(2).uppercase(), fontSize = 11)
         }
-        else -> AsyncImage(
-            model = "https://mkcentral.com$logo",
-            contentDescription = null,
-            modifier = Modifier.size(30.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape)
-        )
-    }
+    )
 }
 

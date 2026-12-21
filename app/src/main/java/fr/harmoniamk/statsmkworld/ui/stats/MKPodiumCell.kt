@@ -27,10 +27,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 
@@ -103,11 +103,7 @@ fun RowScope.PodiumCell(
                 contentDescription = null,
                 modifier = Modifier.size(40.dp).clip(RoundedCornerShape(5.dp))
             )
-            entry.logo != null -> AsyncImage(
-                model = "https://mkcentral.com${entry.logo}",
-                contentDescription = null,
-                modifier = Modifier.size(40.dp).clip(CircleShape)
-            )
+            entry.logo != null -> MKAsyncImage(path = entry.logo, modifier = Modifier.size(40.dp).clip(CircleShape))
             // Médaillon mutualisé (#50 pt.4) : photo si dispo, initiales sinon.
             entry.initials != null -> PlayerMedallion(
                 initials = entry.initials,

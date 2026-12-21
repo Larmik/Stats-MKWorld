@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -137,19 +136,7 @@ private fun WarScore24pView(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.weight(1f)
                         ) {
-                            when (val logo = teamHost?.logo) {
-                                null -> Image(
-                                    painter = painterResource(R.drawable.default_logo),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(50.dp)
-                                )
-
-                                else -> AsyncImage(
-                                    model = "https://mkcentral.com$logo",
-                                    contentDescription = null,
-                                    modifier = Modifier.size(50.dp)
-                                )
-                            }
+                            MKTeamLogo(teamHost, 50.dp)
                             MKText(text = when (is24p) {
                                 true -> teamHost?.tag
                                 else -> teamHost?.name
@@ -160,19 +147,7 @@ private fun WarScore24pView(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                when (val logo = team.logo) {
-                                    null -> Image(
-                                        painter = painterResource(R.drawable.default_logo),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(50.dp)
-                                    )
-
-                                    else -> AsyncImage(
-                                        model = "https://mkcentral.com$logo",
-                                        contentDescription = null,
-                                        modifier = Modifier.size(50.dp)
-                                    )
-                                }
+                                MKTeamLogo(team, 50.dp)
                                 MKText(text = when (is24p) {
                                     true -> team.tag
                                     else -> team.name
@@ -191,19 +166,7 @@ private fun WarScore24pView(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        when (val logo = it.logo) {
-                                            null -> Image(
-                                                painter = painterResource(R.drawable.default_logo),
-                                                contentDescription = null,
-                                                modifier = Modifier.size(50.dp)
-                                            )
-
-                                            else -> AsyncImage(
-                                                model = "https://mkcentral.com$logo",
-                                                contentDescription = null,
-                                                modifier = Modifier.size(50.dp)
-                                            )
-                                        }
+                                        MKTeamLogo(it, 50.dp)
                                         MKText(text = when (is24p) {
                                             true -> it.tag
                                             else -> it.name
@@ -282,23 +245,7 @@ private fun WarScore12pView(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    when (val logo = teamHost?.logo) {
-                        null -> Image(
-                            painter = painterResource(R.drawable.default_logo),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(logoSize)
-                                .clip(CircleShape)
-                        )
-
-                        else -> AsyncImage(
-                            model = "https://mkcentral.com$logo",
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(logoSize)
-                                .clip(CircleShape)
-                        )
-                    }
+                    MKTeamLogo(teamHost, logoSize, Modifier.clip(CircleShape))
                     MKText(text = rosterName.orEmpty(), fontSize = teamNameSize, maxLines = 1)
                 }
 
@@ -327,23 +274,7 @@ private fun WarScore12pView(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     teamOpponent?.forEach {
-                        when (val logo = it.logo) {
-                            null -> Image(
-                                painter = painterResource(R.drawable.default_logo),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(logoSize)
-                                    .clip(CircleShape)
-                            )
-
-                            else -> AsyncImage(
-                                model = "https://mkcentral.com$logo",
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(logoSize)
-                                    .clip(CircleShape)
-                            )
-                        }
+                        MKTeamLogo(it, logoSize, Modifier.clip(CircleShape))
 
                         MKText(
                             text = it.name,
@@ -426,19 +357,7 @@ private fun PenaltiesSection(
                         ) {
                             val team = teamOpponent.orEmpty()
                                 .firstOrNull { it.id == teamId } ?: teamHost
-                            when (val logo = team?.logo) {
-                                null -> Image(
-                                    painter = painterResource(R.drawable.default_logo),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-
-                                else -> AsyncImage(
-                                    model = "https://mkcentral.com$logo",
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
+                            MKTeamLogo(team, 20.dp)
                             Spacer(Modifier.width(5.dp))
                             MKText(
                                 text = "-$total",

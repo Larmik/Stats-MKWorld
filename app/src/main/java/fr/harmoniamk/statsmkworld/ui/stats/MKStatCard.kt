@@ -25,11 +25,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 /** Rayon de coin commun aux cartes translucides du pôle Stats. */
@@ -104,24 +105,20 @@ fun StatHeaderCard(
                     contentDescription = null,
                     modifier = Modifier.size(52.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Colors.white85, RoundedCornerShape(8.dp))
                 )
-                logo != null -> AsyncImage(
-                    model = logo,
-                    contentDescription = null,
-                    modifier = Modifier.size(52.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape)
-                )
-                else -> Box(
-                    Modifier.size(52.dp).clip(CircleShape).background(color).border(2.dp, Colors.white85, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    when (fallbackText) {
-                        null -> Image(
-                            painter = painterResource(R.drawable.default_logo),
-                            contentDescription = null,
-                            modifier = Modifier.size(52.dp).clip(CircleShape)
-                        )
-                        else -> MKText(text = fallbackText, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 16)
+                else -> MKAsyncImage(
+                    path = logo,
+                    modifier = Modifier.size(52.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape),
+                    placeholder = {
+                        when (fallbackText) {
+                            null -> Image(
+                                painter = painterResource(R.drawable.default_logo),
+                                contentDescription = null,
+                                modifier = Modifier.size(52.dp).clip(CircleShape)
+                            )
+                            else -> MKTeamCrestPlaceholder(size = 52.dp, color = color, text = fallbackText, fontSize = 16)
+                        }
                     }
-                }
+                )
             }
             Column(Modifier.weight(1f)) {
                 MKText(text = name, font = Fonts.Bungee, textColor = Colors.white, fontSize = 17, textAlign = TextAlign.Start, maxLines = 2)

@@ -11,7 +11,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.4).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 401 cas, 61 tickets (#104 à #231, #253 à #260 et #270) plus les lots #248 et #249.
+- **Périmètre actuel** : 402 cas, 62 tickets (#104 à #231, #253 à #260, #270 et #275) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1989,6 +1989,12 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : fluidité acceptable, pas de ANR ni d'écran figé > 2 s ; mémoire stable.
 - [ ] OK [ ] KO
 
+### CT-21.7 — Avatars et logos hors-ligne : placeholders  📱🎯 `#275`
+- **Prérequis** : app installée, images MKCentral jamais chargées (données effacées ou cache vidé), puis mode avion.
+- **Étapes** : 1. Ouvrir Accueil, Wars, une war en cours, Stats, Classements, Profil. 2. Observer les avatars joueurs et les logos d'équipe.
+- **Attendu** : aucune zone vide ni image cassée : avatar joueur → initiales sur pastille colorée ; logo d'équipe → tag (2 lettres) sur la couleur de l'équipe ; chemin absent → `default_logo`. Au retour du réseau, les vraies images remplacent les placeholders.
+- [ ] OK [ ] KO
+
 ---
 
 ## 22. Cas limites transverses
@@ -2596,8 +2602,9 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #259 | Timeouts Firebase hors-ligne | CT-4.17, CT-8.2, CT-18.11 |
 | #260 | Validation de war hors-ligne | CT-12.5 |
 | #270 | Super-ticket bugs priorité 3 (adversaire, recherches, filtre, saisons, notification) | CT-2.4, CT-5.8, CT-7.27, CT-8.5, CT-8.8, CT-8.21, CT-8.22, CT-11.1, CT-16.3, CT-16.4, CT-17.7, CT-18.2, CT-19.9 |
+| #275 | Placeholders des avatars et logos d'équipe hors-ligne | CT-21.7 |
 
-**Total : 60 tickets référencés.**
+**Total : 61 tickets référencés.**
 
 ---
 
@@ -2624,14 +2631,14 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | 18 Saisons | 14 | | | |
 | 19 Navigation, filtres et état | 12 | | | |
 | 20 Affichage : langues, thèmes et écrans | 9 | | | |
-| 21 Robustesse : réseau, interruptions et système | 6 | | | |
+| 21 Robustesse : réseau, interruptions et système | 7 | | | |
 | 22 Cas limites transverses | 3 | | | |
 | 23 Sécurité Firebase (console) | 3 | | | |
 | 24 Parcours de bout en bout | 6 | | | |
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 14 | | | |
 | 27 Accessibilité — hors périmètre v1 | 3 | | | |
-| **Total** | **401** | | | |
+| **Total** | **402** | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

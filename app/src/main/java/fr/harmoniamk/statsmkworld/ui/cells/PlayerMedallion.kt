@@ -13,10 +13,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 /**
@@ -44,13 +43,12 @@ fun PlayerMedallion(
         .let { if (borderWidth > 0.dp) it.border(borderWidth, borderColor, CircleShape) else it }
     Box(base, contentAlignment = Alignment.Center) {
         MKText(text = initials, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = initialsFontSize, resizable = false)
-        avatarPath?.takeIf { it.isNotBlank() }?.let { path ->
-            AsyncImage(
-                model = path.mkcentralUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(size).clip(CircleShape)
-            )
-        }
+        // Initiales dessinées dessous : rien à afficher tant que l'image n'est pas chargée.
+        MKAsyncImage(
+            path = avatarPath,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size).clip(CircleShape),
+            placeholder = {}
+        )
     }
 }
