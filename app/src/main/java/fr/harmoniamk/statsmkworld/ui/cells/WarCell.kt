@@ -23,11 +23,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKTeamLogo
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 
@@ -70,19 +70,7 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
     ) {
         OutcomeChip(outcome)
         // Pastille adversaire (avatar équipe si dispo, sinon tag sur cercle noir).
-        when (val logo = opponent?.logo) {
-            null -> Box(
-                Modifier.size(32.dp).clip(CircleShape).background(Colors.black).border(2.dp, Colors.white85, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                MKText(text = opponent?.tag.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 11, maxLines = 1)
-            }
-            else -> AsyncImage(
-                model = "https://mkcentral.com$logo",
-                contentDescription = null,
-                modifier = Modifier.size(32.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape)
-            )
-        }
+        OpponentCrest(logo = opponent?.logo, tag = opponent?.tag)
         Column(Modifier.weight(1f)) {
             MKText(text = stringResource(R.string.home_vs, opponent?.name.orEmpty()), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, textAlign = TextAlign.Start, maxLines = 1)
             Row(
@@ -159,18 +147,7 @@ private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClic
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1f)
                     ) {
-                        when (val logo = team?.logo) {
-                            null -> Image(
-                                painter = painterResource(R.drawable.default_logo),
-                                contentDescription = null,
-                                modifier = Modifier.size(30.dp)
-                            )
-                            else -> AsyncImage(
-                                model = "https://mkcentral.com$logo",
-                                contentDescription = null,
-                                modifier = Modifier.size(30.dp)
-                            )
-                        }
+                        MKTeamLogo(team, 30.dp)
                         MKText(text = team?.tag.orEmpty(), maxLines = 1)
                         MKText(
                             text = score.score.toString(),

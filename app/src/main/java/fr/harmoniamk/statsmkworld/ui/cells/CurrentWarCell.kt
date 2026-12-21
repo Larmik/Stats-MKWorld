@@ -24,11 +24,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
+import fr.harmoniamk.statsmkworld.ui.MKTeamLogo
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 // Rayon aligné sur les cellules de résultat (WarCell12p) : cohérence visuelle.
@@ -112,7 +114,7 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(1f)
                 ) {
-                    TeamLogo(team.logo)
+                    MKTeamLogo(team, 30.dp)
                     MKText(text = team.name, maxLines = 1, textColor = Colors.white, fontSize = 13)
                 }
             }
@@ -130,35 +132,12 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
 
 /** Pastille adversaire (cf. [WarCell12p]) : avatar équipe si dispo, sinon tag sur cercle. */
 @Composable
-private fun OpponentCrest(logo: String?, tag: String?) {
-    when (logo) {
-        null -> Box(
-            Modifier.size(32.dp).clip(CircleShape).background(Colors.black).border(2.dp, Colors.white85, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            MKText(text = tag.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 11, maxLines = 1)
+fun OpponentCrest(logo: String?, tag: String?) {
+    MKAsyncImage(
+        path = logo,
+        modifier = Modifier.size(32.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape),
+        placeholder = {
+            MKTeamCrestPlaceholder(size = 32.dp, color = Colors.black, text = tag.orEmpty(), fontSize = 11)
         }
-        else -> AsyncImage(
-            model = "https://mkcentral.com$logo",
-            contentDescription = null,
-            modifier = Modifier.size(32.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape)
-        )
-    }
-}
-
-/** Logo d'équipe (24p) : avatar MKCentral ou logo par défaut. */
-@Composable
-private fun TeamLogo(logo: String?) {
-    when (logo) {
-        null -> Image(
-            painter = painterResource(R.drawable.default_logo),
-            contentDescription = null,
-            modifier = Modifier.size(30.dp)
-        )
-        else -> AsyncImage(
-            model = "https://mkcentral.com$logo",
-            contentDescription = null,
-            modifier = Modifier.size(30.dp)
-        )
-    }
+    )
 }

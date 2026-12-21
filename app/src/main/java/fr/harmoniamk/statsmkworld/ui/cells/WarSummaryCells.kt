@@ -26,7 +26,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.diffColor
@@ -37,6 +36,8 @@ import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 
@@ -269,28 +270,13 @@ private fun WarScoreDiffText(margin: Int) {
 @Composable
 fun WarTeamCrest(team: TeamEntity?) {
     val color = team?.color?.let { Color(it) } ?: Colors.blue
-    when (val logo = team?.logo) {
-        null -> Box(
-            modifier = Modifier
-                .size(WarTeamCrestSize)
-                .clip(CircleShape)
-                .background(color)
-                .border(2.dp, Colors.white85, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            MKText(
-                text = team?.tag?.take(2)?.uppercase().orEmpty(),
-                font = Fonts.Urbanist,
-                textColor = Colors.white,
-                fontSize = 14
-            )
+    MKAsyncImage(
+        path = team?.logo,
+        modifier = Modifier.size(WarTeamCrestSize).clip(CircleShape).border(2.dp, Colors.white85, CircleShape),
+        placeholder = {
+            MKTeamCrestPlaceholder(WarTeamCrestSize, color, team?.tag?.take(2)?.uppercase().orEmpty())
         }
-        else -> AsyncImage(
-            model = "https://mkcentral.com$logo",
-            contentDescription = null,
-            modifier = Modifier.size(WarTeamCrestSize).clip(CircleShape).border(2.dp, Colors.white85, CircleShape)
-        )
-    }
+    )
 }
 
 /**
