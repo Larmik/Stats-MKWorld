@@ -65,7 +65,8 @@ fun WarDetailsScreen(
                 item {
                     WarPlayerRankingCard(
                         title = stringResource(R.string.wardetails_player_ranking),
-                        players = state.value.players
+                        players = state.value.players,
+                        trackCount = details.warTracks.size
                     )
                 }
 

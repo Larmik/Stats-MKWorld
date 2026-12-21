@@ -11,7 +11,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.4).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 402 cas, 62 tickets (#104 à #231, #253 à #260, #270 et #275) plus les lots #248 et #249.
+- **Périmètre actuel** : 402 cas, 63 tickets (#104 à #231, #253 à #260, #268, #270 et #275) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -272,10 +272,10 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : l'app **se ferme** (pas de retour vers des écrans authentifiés vides).
 - [ ] OK [ ] KO
 
-### CT-3.22 — Déconnexion : confirmation  📱🎯
+### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268`
 - **Étapes** : 1. Appuyer sur « Déconnexion » : y a-t-il une confirmation ? 2. Confirmer.
 - **Attendu** : retour à l'écran de connexion ; toutes les données locales effacées (cf. CT-3.19) ; **noter** l'absence éventuelle de confirmation (appui accidentel).
-- **Constat recette 20/12** : OK mais on revient parfois sur la page d'erreur du parcours d'inscription (dernière page) après la déconnexion.
+- **Note #268** : le code OAuth consommé est abandonné à la déconnexion (`RootScreen`) ; plus de retour sur la page d'erreur d'inscription.
 - [ ] OK [ ] KO
 
 ### CT-3.23 — Déconnexion pendant une war en cours  📱🔥🎯
@@ -620,10 +620,10 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : tri du meilleur au moins bon ; égalités gérées sans clignotement ; éclairs affichés si > 0.
 - [ ] OK [ ] KO
 
-### CT-7.12 — Détail de war : joueur remplacé  📱🎯
+### CT-7.12 — Détail de war : joueur remplacé  📱🎯 `#268`
 - **Étapes** : 1. Ouvrir une war avec remplacement.
 - **Attendu** : les deux joueurs (sortant et entrant) apparaissent avec leurs points respectifs et **leur nombre de courses entre parenthèses** ; total équipe cohérent.
-- **Constat recette 20/12** : KO. Le nombre de courses des deux joueurs n'apparaît pas entre parenthèses.
+- **Note #268** : « (n) » affiché pour tout joueur ayant couru moins de courses que la war (`WarPlayerRankingCard`).
 - [ ] OK [ ] KO
 
 ### CT-7.13 — Détail de war 12p : boutons  📱
@@ -965,10 +965,10 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 - **Attendu** : trois joueurs avec leurs courses respectives dans le détail ; stats par joueur justes (A et B exclus des stats « war entière »).
 - [ ] OK [ ] KO
 
-### CT-10.13 — Remplacement après la dernière course : bloqué  📱🎯
+### CT-10.13 — Remplacement après la dernière course : bloqué  📱🎯 `#268`
 - **Étapes** : 1. Après 12 courses, tenter un remplacement.
 - **Attendu** : le remplacement est **indisponible** après la 12ᵉ course (action inutile) ; aucun joueur « fantôme » sans course dans les stats.
-- **Constat recette 20/12** : KO. L'action est techniquement possible mais sans effet : il serait plus propre de la bloquer.
+- **Note #268** : bouton de validation du remplacement désactivé quand la war compte 12 courses (`ScoringConstants.TRACKS_PER_WAR`), garde aussi dans `onSub`.
 - [ ] OK [ ] KO
 
 ### CT-10.14 — Double appui sur Valider (pénalité)  📱🎯 `#255`
@@ -2601,10 +2601,11 @@ Ces contraintes expliquent certains cas absents ou marqués N/A (détail en anne
 | #258 | Saison globale ; navigation après création de saison (cause non reproduite) | CT-14.3, CT-18.6 |
 | #259 | Timeouts Firebase hors-ligne | CT-4.17, CT-8.2, CT-18.11 |
 | #260 | Validation de war hors-ligne | CT-12.5 |
+| #268 | Écarts mineurs de recette (courses des remplaçants, remplacement bloqué après la 12ᵉ course, déconnexion) | CT-3.22, CT-7.12, CT-10.13 |
 | #270 | Super-ticket bugs priorité 3 (adversaire, recherches, filtre, saisons, notification) | CT-2.4, CT-5.8, CT-7.27, CT-8.5, CT-8.8, CT-8.21, CT-8.22, CT-11.1, CT-16.3, CT-16.4, CT-17.7, CT-18.2, CT-19.9 |
 | #275 | Placeholders des avatars et logos d'équipe hors-ligne | CT-21.7 |
 
-**Total : 61 tickets référencés.**
+**Total : 62 tickets référencés.**
 
 ---
 

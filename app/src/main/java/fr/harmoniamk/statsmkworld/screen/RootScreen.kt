@@ -5,6 +5,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -67,7 +71,12 @@ import fr.harmoniamk.statsmkworld.worker.UpdateDataWorker
 fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) {
     val navController = rememberNavController()
     // Déconnexion : la pile est vidée, « retour » depuis Signup quitte l'app.
-    val onDisconnect: () -> Unit = { navController.navigate("Signup") { popUpTo(0) { inclusive = true } } }
+    // Le code OAuth déjà consommé est abandonné : retour sur l'écran de connexion, pas sur l'erreur.
+    var signupCode by remember { mutableStateOf(code) }
+    val onDisconnect: () -> Unit = {
+        signupCode = ""
+        navController.navigate("Signup") { popUpTo(0) { inclusive = true } }
+    }
     val context = LocalContext.current
 
     LaunchedEffect(key1 = Unit) {
@@ -97,9 +106,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
         composable(route = "Signup") {
             SignupScreen(
                 viewModel = hiltViewModel(
-                    key = code,
+                    key = signupCode,
                     creationCallback = { factory: SignupViewModel.Factory ->
-                        factory.create(code)
+                        factory.create(signupCode)
                     }
                 ),
                 onBack = onBack,

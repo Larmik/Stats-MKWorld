@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
@@ -192,7 +193,8 @@ private fun ColumnScope.SubPanel(
     Spacer(Modifier.height(5.dp))
     ActionButtons(
         primaryLabel = stringResource(R.string.remplacer),
-        primaryEnabled = state.currentPlayers.orEmpty().any { it.isSelected } &&
+        primaryEnabled = (state.war?.tracks?.size ?: 0) < ScoringConstants.TRACKS_PER_WAR &&
+                state.currentPlayers.orEmpty().any { it.isSelected } &&
                 state.otherPlayers.orEmpty().any { it.isSelected },
         onPrimary = viewModel::onSub,
         onCancel = onBack

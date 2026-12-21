@@ -8,5 +8,6 @@ object ScoringConstants {
     const val MID_TRACK_SCORE = 41            // 82 / 2 : milieu d'une manche 12p
     const val MID_TRACK_SCORE_24P = 72        // 144 / 2 : milieu d'une manche 24p
     const val TOTAL_24P_SCORE = 1728          // total de points d'une war 24 joueurs
+    const val TRACKS_PER_WAR = 12             // nombre de courses par war
     const val DEBUG_PLAYER_ID = "18595"       // identifiant du joueur debug (mode matrix)
 }
