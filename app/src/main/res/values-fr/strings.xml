@@ -529,4 +529,7 @@
     <string name="addwar_error_season">Impossible de démarrer la war : lecture ou écriture des saisons en échec</string>
     <string name="addwar_error_offline">Impossible de démarrer la war : vérifie ta connexion et réessaie</string>
     <string name="tab_row_incomplete">Une ligne a un nom sans score, ou un score sans nom</string>
+    <string name="search_no_result">Aucun résultat</string>
+    <string name="search_error">Erreur réseau, réessaie</string>
+    <string name="addwar_error_not_enough_players">Pas assez de joueurs disponibles pour lancer une war (6 requis)</string>
 </resources>

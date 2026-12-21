@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -110,6 +111,11 @@ fun AddWarScreen(
         //     onClick = { selected -> viewModel.onModeChange(selected == 1) }
         // )
         // Spacer(Modifier.height(11.dp))
+        // Création en cours : contenu masqué (évite le retour visuel à l'étape 1 avant la navigation).
+        if (state.isCreating) {
+            CircularProgressIndicator()
+            return@BaseScreen
+        }
         // Stepper cliquable : Joueurs gaté par adversaire complet ; Récap par adversaire + 6 joueurs.
         MKStepper(
             steps = listOf(

@@ -91,7 +91,8 @@ class PeriodViewModel @AssistedInject constructor(
             val seasons = databaseRepository.getSeasons().firstOrNull().orEmpty()
             val currentSeason = seasons.lastOrNull { it.end == null } ?: seasons.maxByOrNull { it.number }
             val now = System.currentTimeMillis()
-            val start = currentSeason?.start ?: now
+            // Sans saison : tout l'historique (jour de la 1ʳᵉ war).
+            val start = currentSeason?.start ?: warEntities.mapNotNull { it.id.toLongOrNull() }.minOrNull() ?: now
             val end = currentSeason?.end?.coerceAtMost(now) ?: now
             (start to end).also { _range.value = it }
         }

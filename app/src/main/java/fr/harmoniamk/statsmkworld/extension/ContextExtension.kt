@@ -2,11 +2,14 @@ package fr.harmoniamk.statsmkworld.extension
 
 import android.app.Activity
 import android.app.NotificationChannel
+import android.app.PendingIntent
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Context.NOTIFICATION_SERVICE
 import android.content.ContextWrapper
+import android.content.Intent
 import androidx.core.app.NotificationCompat
+import fr.harmoniamk.statsmkworld.activity.MainActivity
 import fr.harmoniamk.statsmkworld.R
 import java.util.Date
 
@@ -38,6 +41,15 @@ fun Context.sendDebugNotification(label: String) {
         .setContentTitle("Stats MKWorld")
         .setContentText(label)
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        // Clic : ouvre (ou ramène au premier plan) l'app sur l'Accueil.
+        .setContentIntent(
+            PendingIntent.getActivity(
+                this, 0,
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+        )
+        .setAutoCancel(true)
 
     val name = "Stats MKWorld"
     val descriptionText = label

@@ -64,9 +64,7 @@ class SeasonRepository @Inject constructor(
     override suspend fun fetchSeasons(teamId: String) {
         // échec lecture Firebase → ne touche ni RTDB ni Room
         val remoteSeasons = firebaseRepository.getSeasons(teamId) ?: return
-        // Si le nœud n'existe pas (snapshot.exists() == false), on ne touche pas au cache Room
-        // pour préserver les données existantes ; on n'écrit non plus en RTDB (pas de seed automatique).
-        if (remoteSeasons.isEmpty()) return
+        // Nœud absent (liste vide) : on vide le cache Room, sans écriture RTDB (pas de seed automatique).
         databaseRepository.clearSeasons()
         databaseRepository.writeSeasons(remoteSeasons.map { SeasonEntity(teamId, it) })
     }

@@ -112,7 +112,12 @@ fun TeamProfileScreen(
             TeamProfileContent(
                 viewModel = viewModel,
                 onPlayerClick = onPlayerClick,
-                onAddAllyClick = { scope.launch { bottomSheetState.show() } }
+                onAddAllyClick = {
+                    // Bottomsheet réinitialisé à chaque ouverture.
+                    playerSearch.value = ""
+                    viewModel.onSearchPlayers("")
+                    scope.launch { bottomSheetState.show() }
+                }
             )
         }
     }
