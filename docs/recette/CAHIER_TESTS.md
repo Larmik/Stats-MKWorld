@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 69 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296, #297 et #298) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 70 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296, #297, #298 et #299) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -573,59 +573,61 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ## 5. Notifications
 
-> **Périmètre** : Permission, interrupteur, notification de synchro et ouverture depuis la notification.
+> **Périmètre** : Permission, interrupteur, notification de synchro et ouverture depuis la notification. Les cas de permission (5.1 à 5.4) exigent un émulateur **Android 13+** (`adb shell getprop ro.build.version.sdk` ≥ 33) ; en dessous, ils sont `non-execute` (§ 0.5). Boutons du dialogue système : « Autoriser » / « Ne pas autoriser » (`com.android.permissioncontroller:id/permission_allow_button` / `permission_deny_button`). Interrupteur du Profil : ligne « Notifications » (sous-titre « Alertes push »), lu par l'attribut `checked` du nœud `Switch` du dump.
 
-### CT-5.1 — Permission de notification : accepter  📱 `#189`
-- **Prérequis** : Android ≥ 13, permission notifications **non encore demandée** (réinstaller si besoin).
-- **Étapes** : 1. Dérouler le tutoriel jusqu'à la demande de permission. 2. **Accepter**.
-- **Attendu** : on arrive à l'étape **AUTH** (autorisation Discord), **jamais** sur « recherche du joueur » avant d'avoir autorisé Discord.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-5.1 — Permission de notification : accepter  📱 `#189` `#299`
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` (révoque aussi la permission) ; `adb shell getprop ro.build.version.sdk` (≥ 33). 2. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1` ; attendre « Bienvenue sur Stats MKWorld ! ». 3. Appuyer sur « Suivant » ; attendre « Autoriser l'ouverture des liens ». 4. Appuyer sur « Réglage des liens », puis `adb shell input keyevent KEYCODE_BACK` jusqu'au retour dans l'app ; attendre « Autoriser les notifications ». 5. Appuyer sur « Activer » ; dump. 6. Appuyer sur « Autoriser » ; attendre 3 s ; dump. 7. `adb shell dumpsys package fr.harmoniamk.statsmkworld | grep "POST_NOTIFICATIONS: granted"`.
+- **Attendu** : après 5 : le dump contient le bouton « Autoriser » du dialogue système ; après 6 : le dump contient « Connexion via Discord » et le bouton « Connexion », et **ne contient pas** « Recherche du profil » ni « Tout est prêt ! » ; après 7 : `granted=true`.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-5.2 — Permission de notification : refuser  📱 `#189`
-- **Prérequis** : idem CT-5.1 (réinstaller).
-- **Étapes** : 1. Même parcours. 2. **Refuser**.
-- **Attendu** : étape **AUTH** également ; le parcours reste possible sans notifications.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-5.2 — Permission de notification : refuser  📱 `#189` `#299`
+- **Prérequis** : CT-5.1 (même parcours).
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 2. Mêmes étapes 2 à 5 que CT-5.1, jusqu'au dialogue système. 3. Appuyer sur « Ne pas autoriser » ; attendre 3 s ; dump. 4. `adb shell dumpsys package fr.harmoniamk.statsmkworld | grep "POST_NOTIFICATIONS: granted"`.
+- **Attendu** : après 3 : le dump contient « Connexion via Discord » et « Connexion », pas « Recherche du profil » (parcours possible sans notifications) ; après 4 : `granted=false`.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-5.3 — Notifications : première demande (Android 13+)  📱 `#114`
-- **Étapes** : 1. Appareil Android 13+, app neuve. 2. Onboarding (Signup) › activer les notifications.
-- **Attendu** : dialogue système affiché ; le flag « déjà demandée » est posé.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-5.3 — Notifications : première demande (Android 13+)  📱 `#114` `#299`
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; lancer l'app (`monkey`) ; avancer comme en CT-5.1 (étapes 2 à 4) jusqu'à « Autoriser les notifications ». 2. `adb shell run-as fr.harmoniamk.statsmkworld sh -c 'cat files/datastore/datastore.preferences_pb 2>/dev/null | grep -a -c firstTimeAskingNotifications'` → `avant`. 3. Appuyer sur « Activer » ; dump. 4. Appuyer sur « Autoriser » ; attendre « Connexion via Discord ». 5. Même commande qu'en 2 → `apres`.
+- **Attendu** : après 3 : le dump contient le dialogue système (bouton « Autoriser ») ; `avant` = **0** (ou fichier absent) et `apres` = **1** (clé `firstTimeAskingNotifications` posée).
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-5.4 — Notifications : refus définitif → popup réglages  📱 `#114`
-- **Étapes** : 1. Refuser la permission jusqu'au refus définitif. 2. Réessayer depuis le **Profil**, puis depuis l'onboarding.
-- **Attendu** : Profil : popup « ouvrir les réglages ». Signup : le cas « réglages » passe à l'étape suivante **sans popup** (point à confirmer).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-5.4 — Notifications : refus définitif → popup réglages  📱 `#114` `#299`
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session `C-Membre` (54894 mattias08) ; Profil. 2. Appuyer sur la ligne « Notifications » ; appuyer sur « Ne pas autoriser ». 3. Appuyer de nouveau sur « Notifications » ; appuyer sur « Ne pas autoriser » (2ᵉ refus : définitif). 4. Appuyer une 3ᵉ fois sur « Notifications » ; dump. 5. Appuyer sur « Ouvrir les paramètres » ; dump ; `adb shell input keyevent KEYCODE_BACK`. 6. Signup : `adb shell pm clear fr.harmoniamk.statsmkworld` ; `adb shell pm set-permission-flags fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS user-set user-fixed` ; lancer l'app (`monkey`) et avancer comme en CT-5.1 (étapes 2 à 4) ; appuyer sur « Activer » ; attendre 3 s ; dump.
+- **Attendu** : après 4 : aucun dialogue système ; le dump contient « Activer les notifications », « Tu dois activer les notifications dans les paramètres » et « Ouvrir les paramètres » ; après 5 : le dump est celui des réglages de l'app (paquet `com.android.settings`) ; après 6 : aucun popup, le dump contient « Connexion via Discord » (passage à l'étape suivante **sans popup** : comportement confirmé par `SignupScreen`, qui enchaîne vers l'authentification).
+- **Limite** : la branche « réglages » de Signup avec le drapeau « déjà demandée » posé n'est pas atteignable seule (le DataStore est vidé à la déconnexion et `pm clear` vide aussi le drapeau) ; l'étape 6 couvre le refus définitif système (drapeau `user-fixed`), qui passe par le même retour vers l'authentification.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-5.5 — Notifications : Android ≤ 12 inchangé  📱 `#114`
-- **Étapes** : 1. Appareil Android ≤ 12 : activer/désactiver depuis l'onboarding et le Profil.
-- **Attendu** : comportement identique à avant.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-5.5 — Notifications : Android ≤ 12 inchangé  📱 `#114` `#299`
+- **Étapes** : 1. Appareil Android ≤ 12 (API ≤ 32) : installer l'APK debug, `pm clear`. 2. Onboarding : à « Autoriser les notifications », appuyer sur « Activer » ; vérifier qu'aucun dialogue système n'apparaît et que « Connexion via Discord » s'affiche. 3. Session connectée, Profil : appuyer sur « Notifications » (désactiver), puis de nouveau (activer) ; dump après chaque appui.
+- **Attendu** : après 2 : pas de dialogue de permission, passage direct à l'authentification ; après 3 : l'interrupteur bascule `checked=false` puis `checked=true`, sans dialogue ni popup.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : exige un AVD Android ≤ 12 absent du catalogue § 0.1 (l'émulateur de recette est en API 33+) ; à jouer sur un appareil ou un AVD ancien
 - [ ] OK [ ] KO
 
-### CT-5.6 — Interrupteur Notifications  📱
-- **Étapes** : 1. Activer, désactiver, réactiver.
-- **Attendu** : état de l'interrupteur fidèle au réglage réel du système ; cf. CT-5.3 à 17.3 pour les cas de permission.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-5.6 — Interrupteur Notifications  📱 `#299`
+- **Prérequis** : Android 13+, permission accordée.
+- **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Membre` (54894 mattias08) ; Profil › ligne « Notifications » ; dump. 2. Appuyer sur la ligne « Notifications » ; dump. 3. Appuyer de nouveau ; dump. 4. Appuyer une 3ᵉ fois ; dump. 5. `adb shell run-as fr.harmoniamk.statsmkworld sh -c 'cat files/datastore/datastore.preferences_pb | grep -a -A1 notificationsEnabled'`.
+- **Attendu** : le `Switch` de la ligne « Notifications » vaut `checked=true` après 1 (défaut), `false` après 2, `true` après 3, `false` après 4 ; aucun dialogue ni popup ; après 5 : la clé `notificationsEnabled` est présente. Cas de permission : CT-5.3 et CT-5.4.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-5.7 — Notifications coupées depuis les réglages Android  📱🎯
-- **Étapes** : 1. Désactiver la notification de l'app dans les réglages système. 2. Revenir dans l'app.
-- **Attendu** : l'interrupteur reflète l'état réel (désactivé) au retour au premier plan.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-5.7 — Notifications coupées depuis les réglages Android  📱🎯 `#299`
+- **Prérequis** : CT-5.6 (permission accordée, interrupteur actif).
+- **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Membre` ; Profil ; dump (interrupteur « Notifications » actif). 2. `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.harmoniamk.statsmkworld` ; dump. 3. Appuyer sur le premier interrupteur (`android:id/switch_widget`, notifications de l'app) pour le passer à `checked=false` ; dump. 4. `adb shell input keyevent KEYCODE_BACK` jusqu'au retour dans l'app (ou `monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`) ; attendre « Réglages » ; dump. 5. Remise à zéro : refaire 2 et 3 pour réactiver, ou `pm grant`.
+- **Attendu** : après 1 : `checked=true` sur la ligne « Notifications » ; après 3 : interrupteur des réglages système `checked=false` ; après 4 : le `Switch` de la ligne « Notifications » vaut `checked=false` (état réel relu au retour au premier plan).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
-### CT-5.8 — Ouverture depuis une notification  📱 `#270`
-- **Prérequis** : notifications activées, synchro de nuit déclenchée.
-- **Étapes** : 1. Appuyer sur la notification « données à jour ».
-- **Attendu** : l'app s'ouvre (ou revient au premier plan) sur l'Accueil.
+### CT-5.8 — Ouverture depuis une notification  📱 `#270` `#299`
+- **Prérequis** : notifications activées (CT-5.6) ; synchro de nuit déclenchée à la main.
+- **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Leader` (18595 Larii) ; Profil : vérifier « Notifications » actif. 2. `adb shell dumpsys jobscheduler | grep -B2 -A12 fr.harmoniamk.statsmkworld` (WorkManager enregistre des jobs `androidx.work.impl.background.systemjob.SystemJobService` sans nom de worker : prendre le job de ce service pour le package, celui de `UpdateDataWorker` si plusieurs, sinon le plus récent) : relever `<jobId>`. 3. `adb shell am force-stop fr.harmoniamk.statsmkworld`, puis `adb shell cmd jobscheduler run -f fr.harmoniamk.statsmkworld <jobId>` ; attendre 30 s. 4. `adb shell cmd statusbar expand-notifications` ; dump. 5. Appuyer sur la notification « Données mises à jour » (titre « Stats MKWorld ») ; attendre 5 s ; dump ; `adb shell dumpsys notification --noredact | grep "Données mises à jour"`. 6. Variante en arrière-plan : lancer l'app (Profil), `adb shell input keyevent KEYCODE_HOME`, rejouer 3 (sans `force-stop`) et 4, appuyer sur la notification ; dump.
+- **Attendu** : après 4 : le dump contient « Stats MKWorld » et « Données mises à jour » ; après 5 : l'app est au premier plan (paquet `fr.harmoniamk.statsmkworld`), le dump contient « Momentum » (Accueil), et la notification a disparu (`grep` vide : fermée au clic) ; après 6 : l'app revient au premier plan (paquet `fr.harmoniamk.statsmkworld` dans le dump).
 - **Constat recette 20/12** : KO. L'app ne s'ouvre pas au clic sur la notification (rien ne se passe).
 - **Note #270** : la notification porte un `PendingIntent` (immuable) vers `MainActivity` et se ferme au clic.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
 ---
@@ -3181,8 +3183,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #296 | Cahier §2 : Démarrage, mise à jour et compatibilité au format exécutable | CT-2.1 à CT-2.7 |
 | #297 | Cahier §3 : Connexion Discord et inscription au format exécutable | CT-3.1 à CT-3.23 |
 | #298 | Cahier §4 : Synchronisation et cohérence des données au format exécutable | CT-4.1 à CT-4.12, CT-4.14, CT-4.16 à CT-4.19 |
+| #299 | Cahier §5 : Notifications au format exécutable | CT-5.1 à CT-5.8 |
 
-**Total : 69 tickets référencés.**
+**Total : 70 tickets référencés.**
 
 ---
 
