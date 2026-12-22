@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 408 cas, 64 tickets (#104 à #231, #253 à #260, #268, #270, #275 et #277) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 65 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277 et #294) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -237,11 +237,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : — · **Grappe** : `G-LECTURE` · **Raison** : ouverture du Play Store : app tierce hors émulateur sans Google Play
 - [ ] OK [ ] KO
 
-### CT-2.3 — Démarrage nominal inchangé  📱 `#116`
+### CT-2.3 — Démarrage nominal inchangé  📱 `#116` `#294`
 - **Prérequis** : `minimumVersion` ≤ `versionCode`.
-- **Étapes** : 1. Lancer l'app connectée. 2. Se déconnecter puis relancer (CT-3.19).
-- **Attendu** : connecté → Accueil ; déconnecté → écran de connexion. Aucun dialogue de mise à jour.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `RC-MinVer` · **Grappe** : `G-LECTURE`
+- **Étapes** : 1. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 2. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 3. Attendre l'écran Accueil (dump : texte « Momentum »). 4. Dump UI complet. 5. Profil › « Déconnection » › (dialogue) « Déconnection ». 6. Répéter 1 et 2. 7. Attendre l'écran de connexion (dump).
+- **Attendu** : après 3 : le dump contient « Momentum » ; après 4 : il ne contient ni « Mise à jour nécessaire » ni « L'application a besoin d'une mise à jour » ; après 7 : l'écran de connexion est affiché (aucun « Momentum »).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `RC-MinVer`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ### CT-2.4 — Lancement hors-ligne  📱🎯 `#270`
@@ -332,11 +332,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Membre`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.9 — Reconnexion d'un Admin : rôle conservé  📱🔥 `#177`
+### CT-3.9 — Reconnexion d'un Admin : rôle conservé  📱🔥 `#177` `#294`
 - **Prérequis** : C-Admin (`role = 1` en RTDB).
-- **Étapes** : 1. Profil › **Déconnexion**. 2. Se reconnecter avec le même compte. 3. Console : relire `users/{teamId}/{id}.role`.
-- **Attendu** : `role` reste **1** ; la pastille de rôle affichée est **Admin** (bleu) ; les actions Admin restent disponibles.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-Admin`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : assertion partiellement visuelle : capture à juger
+- **Étapes** : 1. Session `C-Admin` Guyal (5052) : capture Profil (pastille de rôle). 2. Profil › « Déconnection » › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion. 4. Se reconnecter avec le même compte Discord (**action humaine**, OAuth). 5. Attendre l'Accueil. 6. Profil : dump + capture. 7. REST : `GET users/874/5052/role.json`.
+- **Attendu** : après 7 : la réponse REST vaut `1` ; après 6 : le dump contient « Admin » dans la pastille de rôle (couleur bleue : jugée sur la capture) ; les actions réservées Admin sont encore présentes dans le dump.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : reconnexion OAuth Discord interactive (étape 4) ; couleur de la pastille jugée sur capture
 - [ ] OK [ ] KO
 
 ### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177` `#256`
@@ -422,11 +422,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268`
-- **Étapes** : 1. Appuyer sur « Déconnexion » : y a-t-il une confirmation ? 2. Confirmer.
-- **Attendu** : retour à l'écran de connexion ; toutes les données locales effacées (cf. CT-3.19) ; **noter** l'absence éventuelle de confirmation (appui accidentel).
+### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268` `#294`
+- **Étapes** : 1. Session `C-Leader`, Profil ; dump. 2. Appuyer sur « Déconnection » ; dump UI. 3. Appuyer sur « Retour » ; dump. 4. Appuyer de nouveau sur « Déconnection », puis sur « Déconnection » (bouton du dialogue). 5. Attendre l'écran de connexion ; dump. 6. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files` (build debug).
+- **Attendu** : après 2 : le dump contient « Es-tu sûr(e) de vouloir te déconnecter ? » ; après 3 : le dialogue est fermé, Profil toujours affiché ; après 5 : l'écran de connexion est affiché (aucun « Momentum ») ; après 6 : plus de base locale ni de fichier de session (cf. CT-3.19). Se reconnecter ensuite par OAuth Discord relève de l'humain.
 - **Note #268** : le code OAuth consommé est abandonné à la déconnexion (`RootScreen`) ; plus de retour sur la page d'erreur d'inscription.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `X-Locale` · **Grappe** : `G-DESTRUCTIF` · **Raison** : OAuth Discord interactif (identifiants réels)
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `X-Locale` (langue app = fr, `--locales fr`), `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ### CT-3.23 — Déconnexion pendant une war en cours  📱🔥🎯
@@ -520,10 +520,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-4.13 — Mode matrice nominal  📱 `#230` `#144`
-- **Étapes** : 1. Activer le mode matrice réseau OK. 2. Le désactiver.
-- **Attendu** : activation avec toast « Matrice activée » ; synchro unique (pas de double récupération visible) ; sortie propre.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-RESEAU`
+### CT-4.13 — Mode matrice nominal  📱 `#230` `#144` `#294`
+- **Étapes** : 1. Session `S-Matrice` quelconque, Profil › « Debug / Matrice ». 2. Taper « 28695 » dans le champ d'id joueur. 3. Appuyer sur « Entrer dans la matrice » ; capture immédiate (toast éphémère). 4. Attendre la fin de la synchro (dump : plus de texte « Récupération… »). 5. Dump UI de la page Debug. 6. Appuyer sur « Sortir de la matrice ». 7. Attendre la fin de la synchro, dump UI.
+- **Attendu** : après 3 : la capture montre le toast « Matrice activée » ; après 5 : le bouton affiche « Sortir de la matrice » et le champ d'id a disparu ; pendant 3-4 la séquence « Récupération du joueur… » → « … des wars… » → « Terminé » n'apparaît qu'**une fois** ; après 7 : le bouton affiche « Entrer dans la matrice » et le champ d'id est revenu.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture
 - [ ] OK [ ] KO
 
 ### CT-4.14 — Échec de rafraîchissement du Profil : message  📱 `#230` `#190`
@@ -532,10 +532,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `N-Avion`, `X-Locale` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-4.15 — Rafraîchir les données : nominal  📱
-- **Étapes** : 1. Appuyer sur « Rafraîchir les données ».
-- **Attendu** : indicateur de progression, puis données à jour ; aucun doublon de wars ni d'alliés.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-4.15 — Rafraîchir les données : nominal  📱 `#294`
+- **Étapes** : 1. Session `C-Leader`, Stats équipe : noter le nombre de wars (dump). 2. Profil › « Rafraîchir les données » ; dump immédiat. 3. Attendre la fin (dump : plus de « Récupération… »). 4. Stats équipe : dump. 5. Alliés : dump de la liste.
+- **Attendu** : après 2 : un indicateur de progression (« Récupération… ») est présent ; après 4 : nombre de wars identique à l'étape 1 (**52** sur tout l'historique) ; après 5 : aucun pseudo d'allié en double.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-4.16 — Rafraîchir : double appui  📱🎯
@@ -675,10 +675,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-6.8 — Bascule Moi / Équipe  📱
-- **Étapes** : 1. Alterner Moi / Équipe plusieurs fois.
-- **Attendu** : changement instantané du Momentum, des chiffres clés (3ᵉ valeur : position moyenne vs % de courses gagnées), de la série et des 3 dernières wars.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-6.8 — Bascule Moi / Équipe  📱 `#294`
+- **Étapes** : 1. Session `C-Leader` Larii (18595), attendre l'Accueil. 2. Appuyer sur « Équipe » ; dump UI. 3. Appuyer sur « Moi » ; dump UI. 4. Répéter 2 et 3 deux fois. 5. Comparer les dumps entre eux.
+- **Attendu** : dump « Équipe » : saison 4 à 10 wars, 6-1-3, 60 % (ATTENDUS.md, équipe 874) ; dump « Moi » : valeurs de Larii (section « joueur de référence Larii » d'ATTENDUS.md) ; Momentum, chiffres clés, série et 3 dernières wars **différents** entre les deux dumps ; chaque dump « Équipe » (resp. « Moi ») est identique au précédent de même scope ; 3ᵉ chiffre clé : % de courses gagnées en « Équipe », position moyenne en « Moi ».
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-6.9 — Momentum : fenêtre 5 / 10  📱
@@ -818,10 +818,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-7.10 — Détail de war : carte de score  📱
-- **Étapes** : 1. Ouvrir une war avec pénalités et éclairs.
-- **Attendu** : équipes, différence centrale (verte si victoire, rouge sinon), pénalités de chaque camp, total d'éclairs ; scores nets (pénalités déduites).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
+### CT-7.10 — Détail de war : carte de score  📱 `#294`
+- **Étapes** : 1. Session `C-Leader` Larii. 2. Wars › war du 04/08/2026 contre Dash Team (S3, n° 37 d'ATTENDUS.md) ; dump + capture. 3. Retour ; ouvrir la war du 11/11/2026 contre Les Singes en Balade (S4, n° 47) ; dump + capture.
+- **Attendu** : war 04/08/2026 : brut 519 – 465, pénalités 10 (nous) / 15 (eux), scores nets **509 – 450**, écart **+59** affiché en vert (capture), 3 éclairs ; war 11/11/2026 : brut 500 – 484, pénalités 20 / 0, nets **480 – 484**, écart **-4** en rouge (capture), 0 éclair.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : couleur de l'écart (vert / rouge) jugée sur capture ; textes et valeurs assertés dans le dump
 - [ ] OK [ ] KO
 
 ### CT-7.11 — Détail de war : classement des joueurs  📱
@@ -973,12 +973,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-8.5 — Parcours nominal  📱 `#186` `#270`
-- **Étapes** : 1. Adversaire → Joueurs → Récapitulatif → Démarrer.
-- **Attendu** : war créée, visible en direct sur A1 et A2.
+### CT-8.5 — Parcours nominal  📱 `#186` `#270` `#294`
+- **Étapes** : 1. A1 et A2 (même équipe 874) sur l'Accueil, sans war. 2. Sur A1 (Larii 18595) : Wars › « + ». 3. Taper « Dash » dans la recherche d'adversaire, choisir « Dash Team ». 4. Appuyer sur Suivant ; choisir 6 joueurs ; Suivant. 5. Récapitulatif : dump ; appuyer sur « Démarrer ». 6. Capture à ~200 ms intervalles pendant la transition (loader). 7. Attendre l'écran « War en cours » sur A1. 8. Dump UI de A2 (≤ 10 s).
+- **Attendu** : après 5 : le récapitulatif liste « Dash Team » et les 6 joueurs ; pendant 6 : un loader remplace le contenu de l'assistant et **aucune capture ne montre l'étape 1** (jugé sur captures) ; après 7 : l'écran « War en cours » est affiché ; après 8 : la bannière « En direct » de la war est présente sur A2 ; RTDB `currentWars` contient la war.
 - **Constat recette 20/12** : OK mais léger glitch à la transition vers la war en cours : l'écran précédent revient à l'étape 1 avant de disparaître.
 - **Note #270** : pendant la création, le contenu de l'assistant est remplacé par un loader (plus de retour visuel à l'étape 1).
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : assertion partiellement visuelle : capture à juger
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : absence du retour visuel à l'étape 1 jugée sur série de captures
 - [ ] OK [ ] KO
 
 ### CT-8.6 — Barre d'étapes  📱
@@ -1106,10 +1106,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-9.2 — Apparition et mise à jour en direct  📱 `#165`
-- **Étapes** : 1. A1 sur l'Accueil (pas de war). 2. A2 crée une war. 3. A2 ajoute une course, une pénalité.
-- **Attendu** : A1 voit apparaître la war, puis les mises à jour, dans l'Accueil (bannière) et l'écran « War en cours ». La liste des wars n'affiche **que** les wars terminées.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
+### CT-9.2 — Apparition et mise à jour en direct  📱 `#165` `#294`
+- **Étapes** : 1. A1 sur l'Accueil (pas de war) ; dump. 2. Sur A2 : créer une war contre « Dash Team » (6 joueurs). 3. Attendre ≤ 10 s ; dump A1. 4. Sur A2 : saisir une course (circuit au choix, positions 1, 3, 5, 8, 10, 12). 5. Attendre ≤ 10 s ; dump A1 (Accueil). 6. Sur A2 : Plus d'actions › Pénalités › −10 sur nous › Valider. 7. Attendre ≤ 10 s ; dump A1. 8. Sur A1 : appuyer sur la bannière ; dump. 9. Sur A1 : Wars ; dump.
+- **Attendu** : après 1 : pas de bannière « En direct » ; après 3 : bannière « En direct » présente ; après 5 : score affiché à 1 course = 42 – 40 ; après 7 : pénalité de 10 visible ; après 8 : l'écran « War en cours » reflète 1 course et la pénalité ; après 9 : la liste ne contient **pas** la war en cours (aucune « Dash Team » à la date du jour).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-9.3 — Écoute limitée à la war de l'équipe  📱🔥🧰 `#165`
@@ -1186,10 +1186,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-10.5 — Pénalités : montants et cibles  📱
-- **Étapes** : 1. Plus d'actions › Pénalités : −10 à nous, −15 à l'adversaire, −20 à nous.
-- **Attendu** : chaque pénalité déduite une seule fois du bon camp ; affichage des pénalités sur la carte.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
+### CT-10.5 — Pénalités : montants et cibles  📱 `#294`
+- **Étapes** : 1. Session `C-Leader`, war en cours avec 1 course saisie (positions 1, 3, 5, 8, 10, 12 : 42 – 40). 2. Plus d'actions › Pénalités › −10 sur nous › Valider. 3. Plus d'actions › Pénalités › −15 sur l'adversaire › Valider. 4. Plus d'actions › Pénalités › −20 sur nous › Valider. 5. Dump UI de la war en cours. 6. REST : `GET currentWars/<roster>.json`.
+- **Attendu** : dump : pénalités nous **30**, adversaire **15** ; score net nous 42 − 30 = **12**, adversaire 40 − 15 = **25** ; REST : 3 pénalités (10 et 20 côté hôte, 15 côté adversaire), aucune dupliquée.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-10.6 — Pénalité avant la première course  📱🎯
@@ -1263,10 +1263,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-11.2 — Choix du circuit : affichage  📱
-- **Étapes** : 1. Parcourir la grille.
-- **Attendu** : image, nom, tag en italique sous le nom ; aucune image cassée.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-11.2 — Choix du circuit : affichage  📱 `#294`
+- **Étapes** : 1. Session `C-Leader`, créer une war (adversaire « Dash Team », 6 joueurs). 2. Appuyer sur « Course suivante » ; attendre l'écran de choix du circuit. 3. Dump UI. 4. Faire défiler la grille jusqu'en bas, un dump par écran. 5. Capture à chaque écran.
+- **Attendu** : 48 circuits au total sur l'ensemble des dumps ; chaque cellule contient un nom et un tag (texte distinct) ; en capture : image présente et tag en italique sous le nom, aucune image cassée ou vide (verdict visuel).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : images et italique non visibles dans le dump : jugés sur captures ; comptage des circuits et textes assertés dans le dump
 - [ ] OK [ ] KO
 
 ### CT-11.3 — Positions : verrouillage des places prises  📱
@@ -1281,10 +1281,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.5 — Résumé : score de la course  📱
-- **Étapes** : 1. Saisir des positions connues (ex. 1, 2, 3, 4, 5, 6).
-- **Attendu** : score = 15+12+10+9+8+7 = 61 ; écart = 61 − (82 − 61) = +40.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
+### CT-11.5 — Résumé : score de la course  📱 `#294`
+- **Étapes** : 1. Session `C-Leader`, war en cours (6 joueurs). 2. Course suivante › choisir un circuit. 3. Attribuer les positions 1, 2, 3, 4, 5, 6 aux 6 joueurs de l'équipe. 4. Atteindre l'écran Résumé de la course ; dump UI.
+- **Attendu** : le dump contient le score **61** pour nous, **21** pour l'adversaire (82 − 61) et l'écart **+40** (61 − 21).
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-11.6 — Résumé : éclairs + / −  📱🎯
@@ -1447,10 +1447,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-12.2 — Victoire 12p  📱
-- **Étapes** : 1. Terminer avec un score > 492. 2. Valider.
-- **Attendu** : « Valider la war » ; résultat Victoire partout ; écart = 2 × score − 984.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
+### CT-12.2 — Victoire 12p  📱 `#294`
+- **Étapes** : 1. Session `C-Leader`, créer une war (« Dash Team », 6 joueurs). 2. Saisir 12 courses, les 6 joueurs de l'équipe aux positions 1, 3, 5, 8, 10, 12 (42 points par course, brut 504). 3. Appuyer sur « Valider la war » ; attendre l'écran de détail. 4. Dump UI.
+- **Attendu** : le bouton « Valider la war » est présent après la course 12 ; le dump du détail contient **504 – 480**, écart **+24** (= 2 × 504 − 984) et le résultat « Victoire » ; l'Accueil (dump) affiche la même Victoire.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-12.3 — Défaite 12p  📱
@@ -1532,10 +1532,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-13.6 — Génération HLorenzi : nominal et aperçu  📱
-- **Étapes** : 1. Remplir 6 lignes cohérentes. 2. « Générer le tab (HLorenzi) ».
-- **Attendu** : aperçu avec tags/noms de rosters, joueurs et scores, pénalités, écart, classement individuel, circuit au meilleur score en fond (hors Atlas).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
+### CT-13.6 — Génération HLorenzi : nominal et aperçu  📱 `#294`
+- **Étapes** : 1. Session `C-Leader`. 2. Wars › war du 04/08/2026 contre Dash Team (n° 37). 3. Appuyer sur « Générer le Tab (PDF) ». 4. Saisir 6 lignes adverses : « Adv1 » 100, « Adv2 » 90, « Adv3 » 85, « Adv4 » 80, « Adv5 » 60, « Adv6 » 50 (total 465). 5. Appuyer sur « Générer le tab (HLorenzi) ». 6. Attendre « Aperçu du tab » ; dump + capture.
+- **Attendu** : le dump contient « Aperçu du tab » et **pas** « Générateur HLorenzi injoignable » ni « Les scores des joueurs sont incorrects » ; la capture montre : tags/noms de rosters, joueurs et scores, pénalités 10 / 15, écart +59, classement individuel, circuit au meilleur score en fond (verdict visuel).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : contenu de l'aperçu = image générée, absent du dump : jugé sur capture ; accès au service HLorenzi requis
 - [ ] OK [ ] KO
 
 ### CT-13.7 — HLorenzi injoignable → repli classique  📱🎯
@@ -1650,10 +1650,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.7 — Bilan : winrate et V/N/D  📱
-- **Étapes** : 1. Comparer le bilan avec le décompte manuel des wars de l'historique filtré.
-- **Attendu** : V + N + D = wars jouées ; winrate = V / total ; barre proportionnelle juste ; un nul n'est pas une victoire.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-14.7 — Bilan : winrate et V/N/D  📱 `#294`
+- **Étapes** : 1. Session `C-Leader`, Stats › équipe. 2. Filtrer sur la saison 4 ; dump UI. 3. Filtrer sur « Tout l'historique » ; dump UI. 4. Wars : compter les wars de l'historique filtré (une par dump défilé), dans chaque filtre.
+- **Attendu** : saison 4 : 10 wars, **6-1-3**, winrate **60 %** ; tout l'historique : 52 wars, **26-5-21**, **50 %** (ATTENDUS.md, équipe 874) ; V + N + D = wars jouées dans les deux filtres ; nombre de wars comptées en 4 = bilan ; winrate = V / total (un nul n'est pas une victoire : 6/10 et non 7/10) ; proportions de la barre V/N/D cohérentes (capture).
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-14.8 — Tuiles d'indicateurs et bouton ⓘ  📱
@@ -1782,10 +1782,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.2 — Joueurs : Membres et Alliés  📱
-- **Étapes** : 1. Parcourir la liste.
-- **Attendu** : séparation Membres / Alliés ; un allié devenu membre n'apparaît qu'une fois (CT-15.16).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-15.2 — Joueurs : Membres et Alliés  📱 `#294`
+- **Étapes** : 1. Session `C-Leader` Larii. 2. Classements (ou Joueurs) › onglet « Joueurs » ; dump UI. 3. Faire défiler jusqu'en bas, un dump par écran. 4. Rechercher les sections « Membres » et « Alliés » dans les dumps.
+- **Attendu** : les sections « Membres » et « Alliés » existent, distinctes ; les joueurs de l'équipe 874 listés en Membres (ex. « Larii », « Guyal », « Nosta ») ; aucun pseudo présent à la fois dans Membres et dans Alliés (un allié devenu membre n'apparaît qu'une fois, CT-15.16).
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-15.3 — Recherche par nom  📱🎯
@@ -3170,9 +3170,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #268 | Écarts mineurs de recette (courses des remplaçants, remplacement bloqué après la 12ᵉ course, déconnexion) | CT-3.22, CT-7.12, CT-10.13 |
 | #270 | Super-ticket bugs priorité 3 (adversaire, recherches, filtre, saisons, notification) | CT-2.4, CT-5.8, CT-7.27, CT-8.5, CT-8.8, CT-8.21, CT-8.22, CT-11.1, CT-16.3, CT-16.4, CT-17.7, CT-18.2, CT-19.9 |
 | #275 | Placeholders des avatars et logos d'équipe hors-ligne | CT-21.7 |
-| #277 | Cahier exécutable par un agent de recette (classes d'exécution, E2E de bout en bout) | CT-24.7, CT-24.8, CT-24.9, CT-24.10, CT-24.11, CT-24.12 |
+| #277 | Cahier exécutable par un agent de recette (classes d'exécution, E2E de bout en bout) | CT-24.7, CT-24.8, CT-24.9, CT-24.10, CT-24.11, CT-24.12 | | #294 | Cahier : étapes et attendus du test de fumée au format exécutable | CT-2.3, CT-3.9, CT-3.22, CT-4.13, CT-4.15, CT-6.8, CT-7.10, CT-8.5, CT-9.2, CT-10.5, CT-11.2, CT-11.5, CT-12.2, CT-13.6, CT-14.7, CT-15.2 |
 
-**Total : 63 tickets référencés.**
+**Total : 64 tickets référencés.**
 
 ---
 
