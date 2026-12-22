@@ -3,6 +3,7 @@
 
 Le .md reste la source : relancer ce script après toute modification.
 Les résultats (statut, notes, en-tête de recette) sont stockés dans le localStorage du navigateur.
+Format d'import / export : cf. § 0.5 du cahier (clés facultatives `by`, `cap`, `dump` d'un agent).
 """
 import html, json, re, pathlib
 
@@ -82,7 +83,7 @@ def parse(md):
             name = re.sub(r'\s*`#\d+`', '', m.group(3))
             icons = ''.join(ch for ch in name if ch in '📱🔥🧰🎯🔧')
             name = re.sub(r'\s*[📱🔥🧰🎯🔧]+\s*$', '', name).strip()
-            test = {'id': m.group(1), 'name': name, 'icons': icons, 'tickets': tags, 'fields': []}
+            test = {'id': m.group(1), 'name': name, 'icons': icons, 'tickets': tags, 'fields': [], 'exec': ''}
             cur['tests'].append(test)
         elif line.startswith('### ') and cur is not None:
             test = None
@@ -95,6 +96,8 @@ def parse(md):
             m = re.match(r'- \*\*(.+?)\*\* : (.*)', line)
             if m:
                 test['fields'].append([m.group(1), m.group(2)])
+                if m.group(1) == 'Exécution' and (e := re.match(r'`([\w-]+)`', m.group(2))):
+                    test['exec'] = e.group(1)
             elif test['fields'] and line.strip():
                 test['fields'][-1][1] += ' ' + line.strip()
         elif cur is not None:
@@ -116,9 +119,10 @@ def render(title, intro, sections):
             f = ''.join(f'<div class="f"><span>{inline(k)}</span><div>{inline(v)}</div></div>' for k, v in t['fields'])
             tk = ''.join(f'<span class="tk">{x}</span>' for x in t['tickets'])
             cid = t['id'].lower().replace('.', '-')
-            cards += f'''<article class="t" id="{cid}" data-id="{t['id']}" data-s="{s['n']}" data-icons="{t['icons']}" data-smoke="{1 if t['id'] in smoke else 0}">
+            cards += f'''<article class="t" id="{cid}" data-id="{t['id']}" data-s="{s['n']}" data-icons="{t['icons']}" data-smoke="{1 if t['id'] in smoke else 0}" data-exec="{t['exec']}">
 <header><span class="cid">{t['id']}</span><h4>{inline(t['name'])}</h4><span class="ic">{t['icons']}</span>{tk}</header>
 {f}
+<div class="res"></div>
 <div class="act"><div class="seg" role="radiogroup">
 <button data-v="ok" title="OK">✓ OK</button><button data-v="ko" title="KO">✗ KO</button><button data-v="na" title="Non applicable">N/A</button></div>
 <textarea placeholder="Note : écart observé, appareil, version, capture…" rows="1"></textarea></div></article>'''
@@ -169,6 +173,7 @@ textarea{flex:1 1 260px;min-height:32px;resize:vertical}
 blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--acc);background:var(--code);border-radius:0 6px 6px 0}
 .tw{overflow-x:auto}table{border-collapse:collapse;margin:8px 0;font-size:14px}th,td{border:1px solid var(--bd);padding:4px 9px;text-align:left}th{background:var(--code)}
 #synth td:nth-child(n+2),#synth th:nth-child(n+2){text-align:right}#meta{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}#meta label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+.res{font-size:13px;color:var(--mut);margin-top:6px}.res b{color:var(--fg)}.res pre{margin:4px 0;padding:6px;background:var(--code);border-radius:6px;white-space:pre-wrap;max-height:160px;overflow:auto}
 .hide{display:none!important}.t:target{outline:2px solid var(--acc)}
 a.ref{font:12px ui-monospace,monospace}
 @media(max-width:860px){nav{display:none}main{padding:12px}}
@@ -178,6 +183,7 @@ a.ref{font:12px ui-monospace,monospace}
 <input type="search" id="q" placeholder="Rechercher (CT, mot, #ticket)…">
 <div class="chips" id="fs"><button class="chip on" data-f="all">Tous</button><button class="chip" data-f="todo">À faire</button><button class="chip" data-f="ok">OK</button><button class="chip" data-f="ko">KO</button><button class="chip" data-f="na">N/A</button><button class="chip" data-f="smoke" title="Test de fumée">Fumée</button></div>
 <div class="chips" id="ft"><button class="chip" data-t="📱">📱</button><button class="chip" data-t="🔥">🔥</button><button class="chip" data-t="🧰">🧰</button><button class="chip" data-t="🎯">🎯</button><button class="chip" data-t="🔧">🔧</button></div>
+<div class="chips" id="fe" title="Classe d'exécution"><button class="chip" data-e="auto">auto</button><button class="chip" data-e="auto-script">auto-script</button><button class="chip" data-e="semi">semi</button><button class="chip" data-e="manuel">manuel</button></div>
 <button class="btn" id="exp" title="Télécharger les résultats (JSON)">Exporter</button><button class="btn" id="imp">Importer</button><button class="btn" id="md" title="Copier les KO et notes en Markdown">Copier le rapport</button><button class="btn" id="rst">Réinitialiser</button><input type="file" id="file" accept=".json" class="hide">
 </div>
 <div id="wrap"><nav>__NAV__</nav><main><div id="intro">__INTRO__</div>__BODY__</main></div>
@@ -186,10 +192,11 @@ const KEY='cahier-tests-mkworld-v2';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}S.r=S.r||{};S.m=S.m||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const cards=$$('.t'),state={f:'all',t:new Set(),q:''};
+const cards=$$('.t'),state={f:'all',t:new Set(),e:new Set(),q:''};
 const get=id=>S.r[id]||{v:'',n:''};
 function paint(c){const r=get(c.dataset.id);c.classList.remove('ok','ko','na');if(r.v)c.classList.add(r.v);
- $$('.seg button',c).forEach(b=>b.classList.toggle('on',b.dataset.v===r.v));const ta=$('textarea',c);if(ta.value!==r.n)ta.value=r.n;grow(ta)}
+ $$('.seg button',c).forEach(b=>b.classList.toggle('on',b.dataset.v===r.v));const x=$('.res',c);x.innerHTML='';if(r.by||r.cap||r.dump){x.append(Object.assign(document.createElement('b'),{textContent:'Exécuté : '+(r.by||'?')}));if(r.cap){const a=document.createElement('a');if(/^(https?:\/\/|[\w.\/-]+$)/.test(r.cap))a.href=r.cap;a.textContent=' · capture';x.append(a)}if(r.dump)x.append(Object.assign(document.createElement('pre'),{textContent:r.dump}))}
+ const ta=$('textarea',c);if(ta.value!==r.n)ta.value=r.n;grow(ta)}
 function grow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,260)+'px'}
 function stats(){const secs={};let o=0,k=0,n=0;
  cards.forEach(c=>{const s=c.dataset.s,v=get(c.dataset.id).v;secs[s]=secs[s]||{t:0,ok:0,ko:0,na:0};secs[s].t++;if(v){secs[s][v]++;}if(v==='ok')o++;if(v==='ko')k++;if(v==='na')n++});
@@ -206,9 +213,10 @@ function filter(){const q=state.q.toLowerCase();
  cards.forEach(c=>{const v=get(c.dataset.id).v;let show=true;
   if(state.f==='todo')show=!v;else if(state.f==='smoke')show=c.dataset.smoke==='1';else if(state.f!=='all')show=v===state.f;
   if(show&&state.t.size)show=[...state.t].every(i=>c.dataset.icons.includes(i));
+  if(show&&state.e.size)show=state.e.has(c.dataset.exec);
   if(show&&q)show=c.textContent.toLowerCase().includes(q)||get(c.dataset.id).n.toLowerCase().includes(q);
   c.classList.toggle('hide',!show)});
- $$('section').forEach(s=>{if(!$('.t',s))return;s.classList.toggle('hide',!$$('.t:not(.hide)',s).length&&(state.f!=='all'||state.t.size||q))})}
+ $$('section').forEach(s=>{if(!$('.t',s))return;s.classList.toggle('hide',!$$('.t:not(.hide)',s).length&&(state.f!=='all'||state.t.size||state.e.size||q))})}
 function refresh(c){if(c)paint(c);stats();filter();save()}
 cards.forEach(c=>{const id=c.dataset.id;paint(c);
  $$('.seg button',c).forEach(b=>b.onclick=()=>{const r=S.r[id]=get(id);r.v=r.v===b.dataset.v?'':b.dataset.v;r.d=Date.now();refresh(c)});
@@ -216,6 +224,7 @@ cards.forEach(c=>{const id=c.dataset.id;paint(c);
 $$('#meta [data-k]').forEach(i=>{i.value=S.m[i.dataset.k]||'';i.onchange=i.oninput=()=>{S.m[i.dataset.k]=i.value;save()}});
 $$('#fs .chip').forEach(b=>b.onclick=()=>{state.f=b.dataset.f;$$('#fs .chip').forEach(x=>x.classList.toggle('on',x===b));filter()});
 $$('#ft .chip').forEach(b=>b.onclick=()=>{const t=b.dataset.t;state.t.has(t)?state.t.delete(t):state.t.add(t);b.classList.toggle('on');filter()});
+$$('#fe .chip').forEach(b=>b.onclick=()=>{const e=b.dataset.e;state.e.has(e)?state.e.delete(e):state.e.add(e);b.classList.toggle('on');filter()});
 $('#q').oninput=e=>{state.q=e.target.value;filter()};
 $$('.fold').forEach(b=>b.onclick=()=>b.closest('section').classList.toggle('shut'));
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='resultats-cahier-tests-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
