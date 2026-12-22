@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 67 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294 et #296) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 68 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 et #297) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -39,6 +39,7 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **E-Mono** | Équipe mono-roster | équipe 874 (roster 3931, ex. 18595 Larii) ou 3240 (roster 4031, ex. 16304 Hope) | 🔧 T-SESSION |
 | **C-SansRoster** | Joueur MKCentral sans roster mkworld | ids vérifiés sur MKCentral sans roster mkworld : 17360, 22094, 13110, 4511, 58431 (équipe 874, roster mk8dx seulement ; liste complète : `test-data/JOUEURS_MATRICE.md`) ; matrice : toast « Pas de roster mkworld » ; cas `manuel`/`semi` (le login OAuth reste non simulable) | 🔧 T-SESSION + 🔧 D-SansRoster (§ 0.6) |
 | **C-DiscordNonLié** | Compte Discord non lié à MKCentral | session Debug simulant un `discordId` non lié ; sinon `semi` | 🔧 T-SESSION |
+| **T-RevokeDiscord** | Outil Debug « Révoquer le token Discord » | menu Debug / Matrice (absent du code) | 🔧 T-RevokeDiscord (§ 0.6) |
 | **C-SansAvatar** | Joueurs sans avatar : Hope (16304), mattias08 (54894) | sessions Debug sur 16304 / 54894 (équipe 3240, roster 4031) | 🔧 T-SESSION |
 | **S-Matrice** | Mode matrice (compte multi-équipes) | bascule de session Debug entre joueurs du jeu de test (ex. 28695 Sheidow, 20230 Fraude, 18595 Larii) ; profils disponibles : `test-data/JOUEURS_MATRICE.md` | 🔧 T-SESSION |
 | **T-Dédiée** | Équipe dédiée aux cas destructifs (saisons, purge, rôles) | équipe 3240 (6 joueurs : 20624, 16304, 54894, 19923, 16291, 4955 ; 4 saisons) ; remise à zéro = réimport de ses nœuds (`/wars/4031`, `/seasons/3240`, `/users/3240`, `/newAllies/3240`) | 🔧 T-IMPORT (réimport par équipe) |
@@ -118,7 +119,7 @@ Source : `test-data/users.json` (nœud `/users`, rôle) ; roster d'après `test-
 | 16291 | Syan | 3240 | 4031 | Membre |
 | 4955 | Xiconnu/Orochi | 3240 | 4031 | Membre |
 
-**Joueur sans roster mkworld (`C-SansRoster`)** : des joueurs MKCentral sans roster mkworld sont identifiés et vérifiés (17360 LRDB, 22094 Daraen, 13110 KirxshA, 4511 MXL, 58431 Shogui : roster mk8dx de l'équipe 874 uniquement ; cf. `test-data/JOUEURS_MATRICE.md`), mais ils n'ont pas de données RTDB et le login OAuth reste non simulable : CT-3.12 reste `manuel` et CT-3.13 `semi`. Les 4 joueurs de l'équipe 2601 listés au roster 3963 (12374 Gohna, 43429 key, 251 Phenix, 374 Tøopa) **ont** un roster mkworld (Leaf Blade, sans aucune war : cas « dernier roster sans war »).
+**Joueur sans roster mkworld (`C-SansRoster`)** : des joueurs MKCentral sans roster mkworld sont identifiés et vérifiés (17360 LRDB, 22094 Daraen, 13110 KirxshA, 4511 MXL, 58431 Shogui : roster mk8dx de l'équipe 874 uniquement ; cf. `test-data/JOUEURS_MATRICE.md`), mais ils n'ont pas de données RTDB et le login OAuth reste non simulable : CT-3.12 reste `manuel` et CT-3.13 `semi` (Accueil atteint sans roster, aucune écriture RTDB). Les 4 joueurs de l'équipe 2601 listés au roster 3963 (12374 Gohna, 43429 key, 251 Phenix, 374 Tøopa) **ont** un roster mkworld (Leaf Blade, sans aucune war : cas « dernier roster sans war »).
 
 ### 0.3 Grappes, ordre et isolation
 
@@ -181,7 +182,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | 🔧 **T-2EMU** — lancement de 2 émulateurs | Cas multi-appareils | `A2`, CT-24.2, CT-24.11 |
 | 🔧 **T-CONSOLE** — lecture Auth / règles via service account | Pôle 23 et cas 🔥 | CT-23.1, CT-23.2 |
 | 🔧 **Vider le DataStore** (menu Debug) | | CT-8.3, CT-15.17 |
-| 🔧 **Révoquer / invalider le token Discord** (menu Debug) | | CT-3.17 |
+| 🔧 **T-RevokeDiscord** — révoquer / invalider le token Discord (menu Debug) | Simuler un token expiré | CT-3.17 |
 | 🔧 **D-SansRoster** — joueur de test sans roster mkworld | Ids identifiés dans MKCentral (cf. `JOUEURS_MATRICE.md`) ; reste à simuler une connexion OAuth pour l'un d'eux | `C-SansRoster`, CT-3.12, CT-3.13 |
 | ✅ **Créer une war de test** (menu Debug, #281) — en cours ou terminée non validée, résultat, éclairs, pénalité, remplacement | Prépare une war en cours sans saisie manuelle. Passe par l'UI du menu Debug (bottomsheet « Créer une war de test » : terminée ou non, victoire / défaite, éclairs, pénalité, remplacement) ; **écrase sans confirmation** une war en cours existante | cas de war en cours, de validation et de stats |
 | 🔧 Réinitialiser l'état d'un joueur (rôle, `currentWar`) | confort, reprise | cas de droits et de reprise |
@@ -189,7 +190,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### 0.7 Limites de l'environnement de test
 
 - **App verrouillée en portrait** : aucun test de rotation ni de paysage.
-- **Pas de roster MKWorld = pas d'app** : l'inscription n'aboutit pas, donc aucun cas « Accueil / création sans roster ».
+- **Pas de roster MKWorld** : l'inscription aboutit (Accueil atteint) sans écriture sous `users/` ; la création de war est bloquée par un toast (CT-3.13).
 - **Actions réservées à l'admin MKCentral** (renommage de joueur, tag d'équipe, départ de roster, transferts) : le site MKCentral tourne en production, ces cas ne peuvent pas être testés (`manuel`).
 - **OAuth Discord réel** : non automatisable ; les cas d'identité passent par la session Debug (`T-SESSION`) ou restent `semi`.
 - **24p** et **accessibilité** non gérés : cas regroupés dans deux pôles à part, `manuel` (hors périmètre v1).
@@ -278,162 +279,166 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Parcours OAuth, échange de token, inscription MKCentral, rôles à la connexion, déconnexion et appareils partagés.
 
-### CT-3.1 — Un seul échange de token par code  📱🧰 `#189`
-- **Prérequis** : compte non connecté ; logs Logcat filtrés sur les appels réseau (ou proxy) si dispo.
-- **Étapes** : 1. Parcours de connexion jusqu'à l'autorisation Discord. 2. Au retour dans l'app, appuyer sur **retour** pendant la recherche du joueur MKCentral, puis revenir. 3. Répéter en quittant l'app pendant la recherche.
-- **Attendu** : la connexion aboutit **une seule fois** ; pas de relance du flux ni d'échec d'échange de token (code déjà consommé) ; au retour dans l'app, l'utilisateur n'est **pas** « connecté avec une base locale vide » : soit l'inscription reprend, soit la session est proprement réinitialisée.
+### CT-3.1 — Un seul échange de token par code  📱🧰 `#189` `#297`
+- **Prérequis** : compte Discord lié à un joueur MKCentral, non connecté (`adb shell pm clear fr.harmoniamk.statsmkworld`).
+- **Étapes** : 1. `adb logcat -c`. 2. Lancer l'app (`monkey`), parcourir l'onboarding jusqu'à « Connexion via Discord », appuyer sur « Connexion ». 3. **Humain** : autoriser l'app sur Discord. 4. Dès le retour dans l'app (dump contenant « Recherche du profil »), `adb shell input keyevent KEYCODE_BACK`. 5. Rouvrir l'app (`monkey`) ; attendre 15 s ; dump ; capture. 6. Répéter 3 à 5 en remplaçant l'appui sur retour par `adb shell input keyevent KEYCODE_HOME`.
+- **Attendu** : après 5 et 6 : le dump contient soit « Tout est prêt ! » puis « Momentum » (inscription reprise), soit « Connexion via Discord » (session réinitialisée) ; il ne contient **pas** « Momentum » avec des listes vides (verdict sur la capture : Accueil sans war ni joueur = KO) ; aucun « Oups ! » dû à un code déjà consommé (un second échange du même code échouerait et afficherait « Oups ! »).
 - **Constat recette 20/12** : KO. Après un retour pendant la recherche du joueur, l'app revient connectée mais la base locale est vide. La rotation de l'écran n'est plus testée (app verrouillée en portrait).
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `X-Locale` · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels)
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels) ; l'agent exécute 1 à 2 et 4 à 6, l'humain fait 3 et tranche sur la capture
 - [ ] OK [ ] KO
 
-### CT-3.2 — Compte Discord non lié à MKCentral  📱 `#189`
-- **Prérequis** : C-DiscordNonLié.
-- **Étapes** : 1. Parcours de connexion jusqu'au retour Discord.
-- **Attendu** : page **ERREUR** avec bouton **Réessayer** ; l'app ne reste **pas** bloquée sur « recherche du joueur ». Réessayer relance proprement.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-DiscordNonLié` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels)
+### CT-3.2 — Compte Discord non lié à MKCentral  📱 `#189` `#297`
+- **Prérequis** : compte Discord **non** lié à un profil MKCentral.
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app (`monkey`), parcourir l'onboarding, appuyer sur « Connexion ». 3. **Humain** : autoriser l'app avec le compte non lié. 4. Attendre 15 s ; dump ; capture. 5. Appuyer sur « Recommencer » ; dump.
+- **Attendu** : après 4 : le dump contient « Oups ! », le texte « Une erreur est survenue durant la recherche de ton profil MKCentral » et le bouton « Recommencer » ; il ne contient plus « Recherche du profil » (pas de blocage) ; après 5 : le dump contient « Connexion via Discord » et le bouton « Connexion » (flux relancé proprement).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `C-DiscordNonLié`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; l'humain fait 3, l'agent assert 4 et 5
 - [ ] OK [ ] KO
 
-### CT-3.3 — Échec réseau à l'échange du token  📱 `#189`
-- **Étapes** : 1. Lancer la connexion. 2. Passer en **mode avion** juste après l'autorisation Discord (avant le retour dans l'app).
-- **Attendu** : page **ERREUR** (pas de blocage ni de crash) ; après retour du réseau, **Réessayer** fonctionne.
-- **Constat recette 20/12** : KO. On reste bloqué sur « recherche du profil » : aucun écran d'erreur ni bouton Réessayer.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels)
+### CT-3.3 — Échec réseau à l'échange du token  📱 `#189` `#297`
+- **Prérequis** : compte Discord lié à MKCentral.
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app (`monkey`), parcourir l'onboarding, appuyer sur « Connexion ». 3. **Humain** : valider l'autorisation Discord ; **dès** le retour de la page Discord, l'humain annonce « go ». 4. Sur « go » : `adb shell cmd connectivity airplane-mode enable`. 5. Attendre 20 s ; dump ; capture. 6. `adb shell cmd connectivity airplane-mode disable` ; attendre 5 s. 7. Appuyer sur « Recommencer » ; dump.
+- **Attendu** : après 5 : le dump contient « Oups ! » et « Recommencer » (aucun écran figé sur « Recherche du profil », `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid) ; après 7 : le dump contient « Connexion via Discord » ; une nouvelle connexion aboutit ensuite (« Tout est prêt ! »).
+- **Constat recette 20/12** : KO. On reste bloqué sur « recherche du profil » : aucun écran d'erreur ni bouton de relance.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels) et coupure au bon moment, synchronisée avec l'humain ; verdict confirmé sur la capture
 - [ ] OK [ ] KO
 
-### CT-3.4 — Configuration et scopes OAuth  🧰 `#189`
-- **Étapes** : 1. Rechercher dans le code Kotlin un `client_id` / `redirect_uri` littéral (`grep -rn "client_id\|redirect_uri" app/src/main/java`). 2. Sur l'écran d'autorisation Discord, lire les permissions demandées.
-- **Attendu** : aucun littéral dans le code (config externalisée) ; seul le scope **`identify`** est demandé (ni `guilds`, ni `email`).
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels)
+### CT-3.4 — Configuration et scopes OAuth  🧰 `#189` `#297`
+- **Étapes** : 1. `grep -rn "client_id\|redirect_uri" app/src/main/java`. 2. `grep -n "scope" app/src/main/java/fr/harmoniamk/statsmkworld/api/DiscordApi.kt`. 3. Onboarding, appuyer sur « Connexion » ; capture de l'écran d'autorisation Discord (**humain** : lire les permissions affichées).
+- **Attendu** : après 1 : seules des occurrences de paramètres (`appendQueryParameter`, `@Field`) alimentées par une constante ou `BuildConfig`, aucune valeur littérale de `client_id` ; après 2 : le seul scope est `identify` ; après 3 : l'écran Discord ne liste que l'accès à l'identité (ni `guilds`, ni `email`).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : l'écran d'autorisation Discord (3) se lit à la capture ; 1 et 2 sont automatisables
 - [ ] OK [ ] KO
 
-### CT-3.5 — Inscription sans `global_name` ni avatar  📱 `#180`
-- **Prérequis** : C-SansAvatar.
-- **Étapes** : 1. Se connecter / s'inscrire.
-- **Attendu** : **aucun crash** ; le joueur est enregistré ; l'Accueil s'ouvre.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-SansAvatar` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
+### CT-3.5 — Inscription sans `global_name` ni avatar  📱 `#180` `#297`
+- **Prérequis** : **l'humain** utilise un vrai compte Discord sans `global_name` ni avatar, lié à un joueur MKCentral (ex. 16304 Hope, 54894 mattias08) ; `C-SansAvatar` ne couvre que les données du jeu RTDB, pas le compte Discord de l'OAuth.
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app (`monkey`), parcourir l'onboarding, appuyer sur « Connexion ». 3. **Humain** : autoriser l'app sur Discord. 4. Attendre 30 s ; dump ; capture. 5. `adb shell pidof fr.harmoniamk.statsmkworld`. 6. REST : `GET users/3240/<id>.json`.
+- **Attendu** : après 4 : le dump contient « Tout est prêt ! » puis « Momentum » (Accueil) ; après 5 : un pid ; `adb logcat -d -s AndroidRuntime` vide ; après 6 : le nœud existe avec `name` renseigné.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansAvatar` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; capture de l'Accueil à juger
 - [ ] OK [ ] KO
 
-### CT-3.6 — Joueur sans avatar : aucune image cassée  📱 `#180`
-- **Prérequis** : CT-3.5.
-- **Étapes** : 1. Ouvrir **Profil › Joueur**. 2. Ouvrir **Profil › Équipe › Membres**, repérer la ligne du joueur.
-- **Attendu** : initiales (ou placeholder) à la place de la photo, **pas** d'image cassée ni d'URL vide ; aucun crash à la relecture après redémarrage de l'app.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-SansAvatar` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
+### CT-3.6 — Joueur sans avatar : aucune image cassée  📱 `#180` `#297`
+- **Prérequis** : session `C-SansAvatar` (16304 Hope, équipe 3240).
+- **Étapes** : 1. Ouvrir Profil › Joueur ; dump ; capture. 2. Profil › Équipe › Membres ; dump ; capture de la ligne de Hope. 3. `adb shell am force-stop fr.harmoniamk.statsmkworld`, puis `monkey` ; attendre « Momentum » ; répéter 1. 4. `adb logcat -d -s AndroidRuntime`.
+- **Attendu** : après 1 et 2 : le dump contient les initiales du joueur (repli de `PlayerMedallion` : pastille colorée avec initiales, la photo ne se dessine que si Coil a chargé une image) ; la capture montre la pastille colorée, ni image cassée ni zone vide (verdict visuel) ; après 3 : même dump qu'avant le redémarrage ; après 4 : aucune ligne `FATAL EXCEPTION`.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-SansAvatar` · **Grappe** : `G-LECTURE` · **Raison** : l'absence d'image cassée se juge à la capture
 - [ ] OK [ ] KO
 
-### CT-3.7 — Joueur avec tous les champs : valeurs inchangées  📱 `#180`
-- **Étapes** : 1. Compte complet (avatar, pseudo, pays). 2. Se connecter, **redémarrer l'app**, rouvrir le profil.
-- **Attendu** : pseudo, avatar, pays, code ami identiques avant/après redémarrage.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
+### CT-3.7 — Joueur avec tous les champs : valeurs inchangées  📱 `#180` `#297`
+- **Prérequis** : session `C-Leader` (18595 Larii, équipe 874) avec avatar.
+- **Étapes** : 1. Profil › Joueur ; dump → `avant.xml` ; capture. 2. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 3. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 4. Attendre « Momentum ». 5. Profil › Joueur ; dump → `apres.xml` ; capture.
+- **Attendu** : après 5 : pseudo, pays et code ami lus dans le dump identiques à `avant.xml` ; avatar identique sur les deux captures (verdict visuel).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : l'avatar se compare à la capture
 - [ ] OK [ ] KO
 
-### CT-3.8 — Première connexion d'un Membre : rôle  📱🔥 `#177`
-- **Prérequis** : compte jamais connecté, absent de `users/{teamId}` ; accès Console.
-- **Étapes** : 1. Se connecter. 2. Console : ouvrir `users/{teamId}/{id}`.
-- **Attendu** : nœud **créé** avec `role = 0` (ou `2` si leader/manager MKCentral).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Membre`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
+### CT-3.8 — Première connexion d'un Membre : rôle  📱🔥 `#177` `#297`
+- **Prérequis** : joueur du jeu de test dont le compte Discord est celui de l'humain, absent de `users/{teamId}`.
+- **Étapes** : 1. REST : `DELETE users/3240/<id>.json` puis `GET users/3240/<id>.json` (renvoie `null`). 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Lancer l'app, onboarding, « Connexion » ; **humain** : autoriser l'app. 4. Attendre « Momentum ». 5. REST : `GET users/3240/<id>/role.json`.
+- **Attendu** : après 5 : la réponse vaut `0` pour un Membre (`2` si le joueur est leader ou manager MKCentral, ex. 16304 Hope) ; le nœud existe.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : l'OAuth doit se faire avec un compte Discord lié à ce joueur précis (non simulable) ; la session Debug n'exerce pas la création du nœud à la connexion
 - [ ] OK [ ] KO
 
-### CT-3.9 — Reconnexion d'un Admin : rôle conservé  📱🔥 `#177` `#294`
+### CT-3.9 — Reconnexion d'un Admin : rôle conservé  📱🔥 `#177` `#294` `#297`
 - **Prérequis** : C-Admin (`role = 1` en RTDB).
-- **Étapes** : 1. Session `C-Admin` Guyal (5052) : capture Profil (pastille de rôle). 2. Profil › « Déconnection » › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion. 4. Se reconnecter avec le même compte Discord (**action humaine**, OAuth). 5. Attendre l'Accueil. 6. Profil : dump + capture. 7. REST : `GET users/874/5052/role.json`.
+- **Étapes** : 1. Session `C-Admin` Guyal (5052) : capture Profil (pastille de rôle). 2. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion. 4. Se reconnecter avec le même compte Discord (**action humaine**, OAuth). 5. Attendre l'Accueil. 6. Profil : dump + capture. 7. REST : `GET users/874/5052/role.json`.
 - **Attendu** : après 7 : la réponse REST vaut `1` ; après 6 : le dump contient « Admin » dans la pastille de rôle (couleur bleue : jugée sur la capture) ; les actions réservées Admin sont encore présentes dans le dump.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : session Admin (Guyal 5052) : le compte Discord de l'appareil n'est pas Admin, reconnexion à faire à la main
 - [ ] OK [ ] KO
 
-### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177` `#256`
-- **Prérequis** : un joueur engagé dans une **war en cours** (`users/.../currentWar` renseigné).
-- **Étapes** : 1. Se déconnecter / reconnecter ce joueur (ou réinstaller l'app). 2. Regarder la war en cours.
-- **Attendu** : le joueur est **toujours** dans la war en cours **et peut toujours saisir ses positions/éclairs** ; `currentWar` non effacé en RTDB ; `name` et `discordId` éventuellement rafraîchis.
+### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177` `#256` `#297`
+- **Prérequis** : session `C-Leader` (18595 Larii, équipe 874, roster 3931) engagé dans une war en cours (`W-EnCours`).
+- **Étapes** : 1. Créer la war de test en cours (Debug / Matrice › « Créer une war de test », non terminée). 2. REST : `GET users/874/18595/currentWar.json` ; noter la valeur. 3. `adb shell pm clear fr.harmoniamk.statsmkworld`. 4. Rouvrir la session Debug sur 18595 ; attendre « Momentum ». 5. Appuyer sur la carte « War en cours » ; dump ; capture. 6. REST : `GET users/874/18595/currentWar.json`.
+- **Attendu** : après 2 : valeur non vide ; après 5 : le dump contient « War en cours » et le pseudo « Larii » dans la war, avec les champs de saisie de position actifs (éléments cliquables) ; après 6 : la valeur est identique à celle de 2 (non effacée).
 - **Constat recette 20/12** : KO. Le joueur n'est plus dans la war en cours : son score reste affiché correctement mais on ne peut plus lui sélectionner de position.
 - **Note #256** : à la synchro puis à l'ouverture de la war en cours, l'engagement `currentWar` des joueurs de la war est rétabli en Room d'après RTDB ; un joueur absent de Room est ajouté (repli MKCentral).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `W-EnCours` · **Grappe** : `G-LECTURE`
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-3.11 — Login avec lecture `users/` en échec  📱🔥 `#177`
-- **Prérequis** : possibilité de provoquer l'échec (règle RTDB temporairement refusant la lecture de `users/`, ou coupure réseau juste avant l'écriture).
-- **Étapes** : 1. Tenter une connexion dans cette condition.
-- **Attendu** : **aucun nœud** `users/...` écrit ni écrasé ; message d'erreur ou page ERREUR ; pas de crash.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-RESEAU`
+### CT-3.11 — Login avec lecture `users/` en échec  📱🔥 `#177` `#297`
+- **Prérequis** : règle RTDB de la base de test refusant temporairement la lecture de `users/` (modifiée par l'humain dans la console).
+- **Étapes** : 1. REST : `GET users/3240.json`, noter l'état. 2. **Humain** : poser la règle refusant la lecture de `users/`. 3. `adb shell pm clear fr.harmoniamk.statsmkworld`. 4. Onboarding, « Connexion » ; **humain** : autoriser l'app. 5. Attendre 30 s ; dump ; capture. 6. **Humain** : restaurer la règle. 7. REST : `GET users/3240.json`.
+- **Attendu** : après 5 : le dump contient « Oups ! » ou un message d'erreur, et `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (aucun crash) ; après 7 : le contenu de `users/3240` est identique à celui de 1 (aucun nœud écrit ni écrasé).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif et modification des règles RTDB (console, hors agent)
 - [ ] OK [ ] KO
 
-### CT-3.12 — Login sans roster mkworld  📱🔥 `#178`
-- **Prérequis** : C-SansRoster.
-- **Étapes** : 1. Se connecter. 2. Console : chercher un nœud `users/null`.
-- **Attendu** : **aucun** nœud `users/null` créé ; l'app ne plante pas ; Accueil atteignable.
-- **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `C-SansRoster`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : le login OAuth d'un joueur sans roster mkworld n'est pas simulable (ids disponibles : `test-data/JOUEURS_MATRICE.md`, `D-SansRoster` à ticketer) ; repasser en `auto-script` une fois un outil de session fourni
+### CT-3.12 — Login sans roster mkworld  📱🔥 `#178` `#297`
+- **Prérequis** : compte Discord lié à un joueur MKCentral sans roster mkworld (ids : `test-data/JOUEURS_MATRICE.md`).
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Onboarding, « Connexion » ; **humain** : autoriser l'app. 3. Attendre 30 s ; dump ; capture. 4. REST : `GET users.json?shallow=true`.
+- **Attendu** : après 3 : le dump contient « Tout est prêt ! » puis « Momentum » (Accueil atteint, la connexion n'est pas refusée) et `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (pas de crash) ; après 4 : `users.json?shallow=true` n'a aucune clé nouvelle (aucun nœud créé).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansRoster`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : le login OAuth d'un joueur sans roster mkworld n'est pas simulable (`D-SansRoster` à ticketer) ; repasser en `auto-script` une fois un outil de session fourni
 - [ ] OK [ ] KO
 
-### CT-3.13 — Joueur sans roster MKWorld : inscription refusée  📱🔥 `#166` `#178` `#186`
+### CT-3.13 — Joueur sans roster MKWorld : aucune écriture RTDB parasite  📱🔥 `#166` `#178` `#186` `#297`
 - **Prérequis** : **C-SansRoster**.
-- **Étapes** : 1. Parcours de connexion Discord jusqu'à la recherche du joueur MKCentral. 2. Terminer l'inscription.
-- **Attendu** : l'inscription **n'aboutit pas** et un message clair explique qu'un roster MKWorld est requis ; l'app n'est **pas utilisable** sans roster ; aucune écriture RTDB parasite.
-- **Remarque** : Remplace les cas « Accueil / Démarrer / Rafraîchir sans roster » : cet état est inatteignable depuis l'app.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-SansRoster` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels)
+- **Étapes** : 1. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true` ; noter les clés. 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Onboarding, « Connexion » ; **humain** : autoriser l'app avec le compte sans roster. 4. Attendre 30 s ; dump ; capture. 5. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true`. 6. Démarrer une war (Accueil › nouvelle war) ; dump immédiatement.
+- **Attendu** : après 4 : le dump contient « Tout est prêt ! » puis « Momentum » (Accueil atteint) ; après 5 : mêmes clés qu'en 1 (aucune écriture RTDB parasite) ; après 6 : le toast « Impossible de démarrer la war : tu n'as pas de roster mkworld » est dans le dump (pas de war créée).
+- **Remarque** : Remplace les cas « Accueil / Démarrer / Rafraîchir sans roster » : l'app se lance sans roster mais rien n'est écrit sous `users/` ; la création de war est bloquée.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansRoster` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; toast asserté par l'agent ; capture de l'Accueil à juger
 - [ ] OK [ ] KO
 
-### CT-3.14 — Équipe non récupérée à l'inscription  📱🔥 `#124`
-- **Prérequis** : provoquer l'échec de récupération de l'équipe MKCentral (mode avion au bon moment, ou compte sans équipe).
-- **Étapes** : 1. Lancer l'inscription / synchro. 2. Console : surveiller `newAllies/null`.
-- **Attendu** : aucune lecture ni écriture sur `newAllies/null` ; la synchro des alliés n'est **pas lancée** ; pas de crash.
+### CT-3.14 — Équipe non récupérée à l'inscription  📱🔥 `#124` `#297`
+- **Prérequis** : compte Discord lié à un joueur MKCentral sans équipe (ou récupération d'équipe en échec).
+- **Étapes** : 1. REST : `GET newAllies.json?shallow=true` ; noter les clés. 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Onboarding, « Connexion » ; **humain** : autoriser l'app. 4. Attendre 30 s ; dump. 5. REST : `GET newAllies.json?shallow=true`.
+- **Attendu** : après 5 : mêmes clés qu'en 1 (aucune écriture) ; après 4 : `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid ; la lecture REST de 5 prouve l'absence d'écriture.
 - **Constat recette 20/12** : Non exécutable tant que CT-3.3 est KO : on reste bloqué sur la recherche du profil, aucune écriture n'a lieu.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU`
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : l'échec de récupération de l'équipe survient pendant l'inscription OAuth ; l'état s'obtient avec un compte sans équipe ou une coupure réseau à l'instant précis, non pilotable par l'agent
 - [ ] OK [ ] KO
 
-### CT-3.15 — Tutoriel d'inscription inchangé  📱 `#204`
-- **Étapes** : 1. Parcourir le tutoriel d'inscription.
-- **Attendu** : animations toujours en boucle.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
+### CT-3.15 — Tutoriel d'inscription inchangé  📱 `#204` `#297`
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app (`monkey`) ; attendre « Bienvenue sur Stats MKWorld ! » ; capture. 3. Appuyer sur « Suivant » ; dump ; capture à t0 et à t0 + 3 s. 4. Avancer page par page (« Réglage des liens » puis retour, « Activer » puis choix de la permission) jusqu'à « Connexion via Discord » ; dump + 2 captures espacées de 3 s à chaque page.
+- **Attendu** : après 2 : le dump contient « Bienvenue sur Stats MKWorld ! » et « Suivant » ; après 3 et 4 : les titres « Autoriser l'ouverture des liens » (Android 12+), « Autoriser les notifications » (Android 13+) puis « Connexion via Discord » s'affichent dans l'ordre ; sur chaque page animée, les deux captures espacées montrent l'animation à des étapes différentes (animations toujours en boucle : verdict visuel).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : les animations en boucle se jugent à la comparaison des captures ; les titres de pages sont assertés par l'agent
 - [ ] OK [ ] KO
 
-### CT-3.16 — Utilisateur multi-profils / appareil partagé  📱
-- **Étapes** : 1. Se déconnecter, se connecter avec un autre compte Discord.
-- **Attendu** : aucune donnée de l'ancien compte visible (CT-3.20).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-3.16 — Utilisateur multi-profils / appareil partagé  📱 `#297`
+- **Étapes** : 1. Session `C-Leader` Larii (18595, équipe 874) ; Accueil : dump → `avant.xml`. 2. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion. 4. Ouvrir la session Debug de Hope (16304, équipe 3240, `C-Membre`) ; attendre « Momentum ». 5. Accueil, Profil, liste des wars : dump à chaque écran.
+- **Attendu** : après 5 : aucun dump ne contient « Larii » ni un adversaire ou allié propre à l'équipe 874 repéré dans `avant.xml` ; le dump du Profil contient « Hope ».
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.17 — Token Discord expiré  📱🔥🎯🔧
-- **Étapes** : 1. Laisser le token expirer (ou le révoquer côté Discord). 2. Lancer une synchro.
-- **Attendu** : l'app ne plante pas ; message ou reconnexion proposée ; données locales conservées.
-- **Outil requis** : Debug › **révoquer / invalider le token Discord** (à créer, cf. § 0.6).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `X-Locale` · **Grappe** : `G-DESTRUCTIF`
+### CT-3.17 — Token Discord expiré  📱🔥🎯🔧 `#297`
+- **Prérequis** : Debug / Matrice › « Révoquer le token Discord » (🔧 `T-RevokeDiscord`, absent du code, § 0.6).
+- **Étapes** : 1. Session `C-Leader` ; Accueil : dump → `avant.xml`. 2. Debug / Matrice › « Révoquer le token Discord ». 3. Profil › « Rafraîchir les données » ; attendre 20 s ; dump ; capture. 4. `adb shell pidof fr.harmoniamk.statsmkworld`. 5. Revenir à l'Accueil ; dump.
+- **Attendu** : après 4 : un pid (aucun crash) ; après 3 : un message d'erreur ou la proposition de se reconnecter est dans le dump ; après 5 : le dump contient « Momentum » et les mêmes pseudos que `avant.xml` (données locales conservées).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `T-RevokeDiscord`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.18 — Appui sur le lien de retour Discord deux fois  📱🎯
-- **Étapes** : 1. Rejouer un lien de retour Discord déjà utilisé.
-- **Attendu** : erreur avec « Réessayer » (cf. CT-3.1), pas de double session.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-3.18 — Appui sur le lien de retour Discord deux fois  📱🎯 `#297`
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; lancer l'app (`monkey`) ; attendre « Suivant ». 2. `adb shell am start -a android.intent.action.VIEW -d "https://statsmkworld.com/?code=CODE_TEST_1" fr.harmoniamk.statsmkworld`. 3. Attendre 15 s ; dump → `un.xml`. 4. Appuyer sur « Recommencer » ; dump. 5. Rejouer la commande de 2 (même code `CODE_TEST_1`). 6. Attendre 15 s ; dump → `deux.xml`.
+- **Attendu** : après 3 : `un.xml` contient « Oups ! » et « Recommencer » ; après 4 : le dump contient « Connexion via Discord » ; après 6 : `deux.xml` contient « Oups ! » et « Recommencer », sans « Momentum » (pas de session créée ni de rejeu réussi du code).
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-3.19 — Déconnexion : données vidées  📱🧰 `#191`
-- **Étapes** : 1. Régler des préférences (matrix, multi-roster, notifications, 24p) et avoir une war en cours. 2. Profil › **Déconnexion**. 3. Inspecter (App Inspection) DataStore, protos, Room.
-- **Attendu** : préférences (token Discord compris), protos joueur/équipe/war en cours, tables Room **tous vides**.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import`, `W-EnCours` · **Grappe** : `G-DESTRUCTIF`
+### CT-3.19 — Déconnexion : données vidées  📱🧰 `#191` `#297`
+- **Prérequis** : session `C-Leader` (18595 Larii) avec une war en cours.
+- **Étapes** : 1. Créer la war de test en cours (Debug / Matrice › « Créer une war de test »). 2. Profil : activer « Multi-roster » et « Notifications » (dump après chaque bascule). 3. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files files/datastore` → `avant.txt`. 4. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 5. Attendre l'écran de connexion. 6. Même commande qu'en 3 → `apres.txt`. 7. Se reconnecter en session `C-Leader` ; Profil : dump.
+- **Attendu** : après 3 : `avant.txt` liste la base Room et les fichiers DataStore/protos ; après 6 : plus de base Room ni de fichier de préférence ou de proto joueur / équipe / war en cours (liste vide ou fichiers vierges) ; après 7 : les interrupteurs « Multi-roster » et « Notifications » sont revenus à leur valeur par défaut (dump), aucune war en cours sur l'Accueil.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.20 — Reconnexion avec un autre compte  📱 `#191`
-- **Étapes** : 1. Après CT-3.19, se connecter avec **un autre compte**.
-- **Attendu** : réglages **par défaut** ; aucune war en cours héritée du précédent.
-- **Prérequis** : **C-DiscordNonLié** ou second compte Discord (indisponible pour l'instant : cf. § 0.1).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-DiscordNonLié`, `W-EnCours` · **Grappe** : `G-LECTURE`
+### CT-3.20 — Reconnexion avec un autre compte  📱 `#191` `#297`
+- **Prérequis** : CT-3.19 (déconnexion faite, écran de connexion affiché) ; second joueur du jeu de test en session Debug.
+- **Étapes** : 1. Après CT-3.19, ouvrir la session Debug de Hope (16304, équipe 3240, `C-Membre`). 2. Attendre « Momentum » ; dump ; capture. 3. Profil : dump (état des interrupteurs).
+- **Attendu** : après 2 : le dump ne contient pas « War en cours » (aucune war héritée de Larii) ; après 3 : « Multi-roster » et « Notifications » à leur valeur par défaut, comme après une installation neuve ; le dump ne contient pas « Larii ».
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.21 — Retour depuis Signup : quitte l'app  📱 `#191`
-- **Étapes** : 1. Se déconnecter depuis **chaque** point de déconnexion (Profil + l'autre point de l'app). 2. Sur l'écran de connexion, appuyer sur **retour**.
-- **Attendu** : l'app **se ferme** (pas de retour vers des écrans authentifiés vides).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-DESTRUCTIF`
+### CT-3.21 — Retour depuis Signup : quitte l'app  📱 `#191` `#297`
+- **Étapes** : 1. Session `C-Leader`. 2. Profil › « Se déconnecter » (seul point de déconnexion : `onDisconnect` n'est câblé que sur Profil) › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion ; dump. 4. `adb shell input keyevent KEYCODE_BACK`. 5. Attendre 3 s ; `adb shell pidof fr.harmoniamk.statsmkworld` ; `adb shell dumpsys activity activities | grep -c "mResumedActivity.*statsmkworld"`.
+- **Attendu** : après 3 : le dump contient « Bienvenue sur Stats MKWorld ! » ou « Connexion via Discord » (aucun « Momentum ») ; après 5 : `pidof` vide ou l'app n'est plus l'activité au premier plan (compte = 0) ; aucun écran authentifié vide n'est apparu (dump à 4 + 1 s sans « Momentum »).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268` `#294`
-- **Étapes** : 1. Session `C-Leader`, Profil ; dump. 2. Appuyer sur « Déconnection » ; dump UI. 3. Appuyer sur « Retour » ; dump. 4. Appuyer de nouveau sur « Déconnection », puis sur « Déconnection » (bouton du dialogue). 5. Attendre l'écran de connexion ; dump. 6. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files` (build debug).
+### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268` `#294` `#297`
+- **Étapes** : 1. Session `C-Leader`, Profil ; dump. 2. Appuyer sur « Se déconnecter » ; dump UI. 3. Appuyer sur « Retour » ; dump. 4. Appuyer de nouveau sur « Se déconnecter », puis sur « Déconnection » (bouton du dialogue). 5. Attendre l'écran de connexion ; dump. 6. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files` (build debug).
 - **Attendu** : après 2 : le dump contient « Es-tu sûr(e) de vouloir te déconnecter ? » ; après 3 : le dialogue est fermé, Profil toujours affiché ; après 5 : l'écran de connexion est affiché (aucun « Momentum ») ; après 6 : plus de base locale ni de fichier de session (cf. CT-3.19). Se reconnecter ensuite par OAuth Discord relève de l'humain.
 - **Note #268** : le code OAuth consommé est abandonné à la déconnexion (`RootScreen`) ; plus de retour sur la page d'erreur d'inscription.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `X-Locale` (langue app = fr, `--locales fr`), `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.23 — Déconnexion pendant une war en cours  📱🔥🎯
-- **Étapes** : 1. War en cours. 2. Se déconnecter. 3. Se reconnecter.
-- **Attendu** : la war n'est pas détruite côté Firebase ; elle est de nouveau suivie après reconnexion (CT-3.10).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `W-EnCours` · **Grappe** : `G-DESTRUCTIF`
+### CT-3.23 — Déconnexion pendant une war en cours  📱🔥🎯 `#297`
+- **Prérequis** : session `C-Leader` (18595 Larii, équipe 874, roster 3931).
+- **Étapes** : 1. Créer la war de test en cours (Debug / Matrice › « Créer une war de test », non terminée). 2. REST : `GET currentWars/3931.json` → `avant.json`. 3. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 4. Attendre l'écran de connexion. 5. REST : `GET currentWars/3931.json` → `apres.json`. 6. Rouvrir la session Debug sur 18595 ; attendre « Momentum ». 7. Dump de l'Accueil ; capture.
+- **Attendu** : après 5 : `apres.json` est identique à `avant.json` (war non détruite côté Firebase) ; après 7 : le dump contient « War en cours » (war de nouveau suivie, cf. CT-3.10).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ---
@@ -3029,7 +3034,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 | Ancien n° — intitulé | Sort | Motif |
 |---|---|---|
-| n° 3.15 — Rafraîchir sans roster mkworld | remplacé → CT-3.13 | Rafraîchir sans roster : état inatteignable (l'inscription n'aboutit pas sans roster MKWorld) |
+| n° 3.15 — Rafraîchir sans roster mkworld | remplacé → CT-3.13 | Rafraîchir sans roster : aucune écriture RTDB parasite sans roster MKWorld |
 | n° 4.1 — War sans `id` | candidat à l'automatisation | Données corrompues extrêmement improbables : à automatiser plutôt que tester à la main |
 | n° 4.2 — `teamOpponent` / `index` mal typés | candidat à l'automatisation | Données corrompues extrêmement improbables : à automatiser plutôt que tester à la main |
 | n° 4.3 — `index` stocké en nombres | candidat à l'automatisation | Données corrompues extrêmement improbables : à automatiser plutôt que tester à la main |
@@ -3037,9 +3042,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | n° 4.5 — Saison malformée | candidat à l'automatisation | Données corrompues extrêmement improbables : à automatiser plutôt que tester à la main |
 | n° 4.6 — Cache Room : entier non numérique | candidat à l'automatisation | Données corrompues extrêmement improbables : à automatiser plutôt que tester à la main |
 | n° 4.7 — Log, pas de crash | candidat à l'automatisation | Données corrompues extrêmement improbables : à automatiser plutôt que tester à la main |
-| n° 5.1 — Joueur sans roster mkworld : pas de crash | remplacé → CT-3.13 | Accueil sans roster : l'app n'est pas utilisable sans roster MKWorld |
+| n° 5.1 — Joueur sans roster mkworld : pas de crash | remplacé → CT-3.13 | Accueil sans roster : atteint, sans écriture sous `users/` |
 | n° 6.2 — Cellule à jour (Période et fiche Adversaire) | retiré | Cellules Période / fiche adversaire : wars terminées, non modifiables |
-| n° 7.3 — Démarrer sans roster mkworld | remplacé → CT-3.13 | Démarrer sans roster : l'app n'est pas utilisable sans roster MKWorld |
+| n° 7.3 — Démarrer sans roster mkworld | remplacé → CT-3.13 | Démarrer sans roster : toast « Impossible de démarrer la war » |
 | n° 12.5 — War sans course exclue des stats | fusionné → CT-12.8 | Une war ne peut être validée qu'avec 12 courses (cf. CT-12.8) |
 | n° 14.6 — Migration des wars officielles : écriture refusée | retiré | La migration a eu lieu : l'outil de migration peut être supprimé |
 | n° 15.4 — `minimumVersion` relevé avec les règles | retiré | Le relèvement de `minimumVersion` est décidé par le mainteneur (couvert par CT-2.1 / CT-2.2) |
@@ -3084,9 +3089,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | Cas | Blocage | Pour le débloquer |
 |---|---|---|
 | CT-3.2, CT-3.5, CT-3.12, CT-3.16, CT-3.20 | Un seul compte Discord disponible, lié à MKCentral et avec avatar | Second compte Discord (non lié / sans avatar / autre joueur) |
-| CT-3.13 | À vérifier : l'inscription semble échouer sans roster MKWorld | Compte MKCentral sans roster MKWorld |
+| CT-3.13 | Aucun compte Discord lié à un joueur sans roster MKWorld | Compte MKCentral sans roster MKWorld |
 | CT-8.3, CT-15.17 | Impossible de vider le DataStore | Outil Debug « vider le DataStore » (§ 0.6) |
-| CT-3.17 | Impossible de révoquer le token Discord | Outil Debug « révoquer le token » (§ 0.6) |
+| CT-3.17 | Impossible de révoquer le token Discord | `T-RevokeDiscord` (§ 0.6) |
 | CT-5.5 | Pas d'appareil sous Android 12 ou moins | Appareil ou émulateur Android ≤ 12 (le minSdk passera à 12) |
 | CT-2.7 | Idem : plusieurs versions d'Android | Émulateurs, une fois le minSdk relevé |
 | CT-20.4 | Pas de petit écran ni de tablette | Émulateur petit écran / tablette |
@@ -3174,8 +3179,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #279 | Jeu de données de test réaliste et complet (400-500 wars/équipe), liste des joueurs matrice | CT-25.7 à CT-25.40 |
 | #294 | Cahier : étapes et attendus du test de fumée au format exécutable | CT-2.3, CT-3.9, CT-3.22, CT-4.13, CT-4.15, CT-6.8, CT-7.10, CT-8.5, CT-9.2, CT-10.5, CT-11.2, CT-11.5, CT-12.2, CT-13.6, CT-14.7, CT-15.2 |
 | #296 | Cahier §2 : Démarrage, mise à jour et compatibilité au format exécutable | CT-2.1 à CT-2.7 |
+| #297 | Cahier §3 : Connexion Discord et inscription au format exécutable | CT-3.1 à CT-3.23 |
 
-**Total : 67 tickets référencés.**
+**Total : 68 tickets référencés.**
 
 ---
 
@@ -3205,11 +3211,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | 21 Robustesse : réseau, interruptions et système | 7 | | | |
 | 22 Cas limites transverses | 3 | | | |
 | 23 Sécurité Firebase (console) | 3 | | | |
-| 24 Parcours de bout en bout | 6 | | | |
+| 24 Parcours de bout en bout | 12 | | | |
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 14 | | | |
 | 27 Accessibilité — hors périmètre v1 | 3 | | | |
-| **Total** | **402** | | | |
+| **Total** | **408** | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)
