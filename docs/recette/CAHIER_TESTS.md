@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 86 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #315) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 87 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #316) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -194,7 +194,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Actions réservées à l'admin MKCentral** (renommage de joueur, tag d'équipe, départ de roster, transferts) : le site MKCentral tourne en production, ces cas ne peuvent pas être testés (`manuel`).
 - **OAuth Discord réel** : non automatisable ; les cas d'identité passent par la session Debug (`T-SESSION`) ou restent `semi`.
 - **24p** et **accessibilité** non gérés : cas regroupés dans deux pôles à part, `manuel` (hors périmètre v1).
-- **Rédaction des cas** : les pôles 1 à 21 sont réécrits au format exécutable (actions atomiques, assertions observables) ; les pôles 22 à 27 (cas limites, sécurité, parcours, exactitude, 24p, accessibilité) restent à réécrire et un agent les interprète.
+- **Rédaction des cas** : les pôles 1 à 22 sont réécrits au format exécutable (actions atomiques, assertions observables) ; les pôles 23 à 27 (sécurité, parcours, exactitude, 24p, accessibilité) restent à réécrire et un agent les interprète.
 - **Une seule personne édite une war** (son créateur) : pas de cas de saisie concurrente.
 
 ---
@@ -2455,22 +2455,24 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Pseudos exotiques, doublons de pseudo, scores aux bornes.
 
-### CT-22.1 — Joueur au pseudo exotique  📱🎯
-- **Étapes** : 1. Joueur dont le pseudo contient emoji, accents, caractères asiatiques, espaces multiples ou 25+ caractères.
-- **Attendu** : affichage correct partout (listes, tab, classements) ; recherche fonctionnelle ; pas de rupture de mise en page.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
+### CT-22.1 — Joueur au pseudo exotique  📱🎯 `#316`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240). 2. REST : `PUT <RTDB_URL>/newAllies/3240/99901.json` avec `{"id":"99901","role":0,"discordId":"","name":"Léa 🏎️ 山田太郎"}`, puis `99902` avec `"name":"Zoé   Élan  Œuf"` (espaces multiples), puis `99903` avec `"name":"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"` (36 caractères). 3. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 4. Profil › Équipe › « Alliés » : dump → `liste` + capture. 5. `adb shell pidof fr.harmoniamk.statsmkworld`. 6. Remise à zéro : réimporter `/newAllies/3240` (`T-Dédiée`).
+- **Attendu** : après 4 : `liste` contient les trois pseudos (`Léa`, `山田太郎`, `Zoé`, `Élan`, `Œuf`, et au moins le début de `ABCDEFGHIJKLMNOPQRSTUVWXYZ`) et les alliés d'origine ; après 5 : un pid est renvoyé (pas de crash). **Verdict humain sur capture** : emoji, caractères asiatiques et accents rendus (pas de carré), pseudo long tronqué proprement, aucune rupture de mise en page.
+- **Limite** : l'app relit les alliés sur MKCentral à la synchro ; si les ids fictifs 99901 à 99903 sont écartés par la synchro, remplacer par des ids MKCentral réels (le nom injecté reste celui de la RTDB) ou noter le cas `non-execute`. Recherche de joueur (Classements) : hors cas, elle ne liste que les joueurs ayant des wars.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF` · **Raison** : rendu des emoji / caractères asiatiques et de la mise en page jugé sur capture ; présence des pseudos et absence de crash assertables
 - [ ] OK [ ] KO
 
-### CT-22.2 — Deux joueurs de même pseudo  📱🎯
-- **Étapes** : 1. Équipe avec un membre et un allié homonymes.
-- **Attendu** : distinction possible (tag/rôle) ; stats non fusionnées (identifiants distincts).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-DESTRUCTIF`
+### CT-22.2 — Deux joueurs de même pseudo  📱🎯 `#316`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240). 2. REST : `PUT <RTDB_URL>/newAllies/3240/99904.json` avec `{"id":"99904","role":0,"discordId":"","name":"Hope"}` (homonyme du membre 16304 Hope). 3. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 4. Profil › Équipe : dump → `membres` ; « Alliés » : dump → `allies`. 5. REST : `GET <RTDB_URL>/users/3240/16304/name.json` ; `GET <RTDB_URL>/newAllies/3240/99904/name.json`. 6. Stats équipe, « Tout l'historique », onglet Joueurs : dump → `stats`. 7. Remise à zéro : réimporter `/newAllies/3240` (`T-Dédiée`).
+- **Attendu** : après 4 : `membres` contient exactement 1 ligne « Hope » (membre) et `allies` contient exactement 1 ligne « Hope » (allié) : les deux sont dans des listes distinctes (rôle) ; après 5 : les deux réponses valent `"Hope"` (ids 16304 et 99904 distincts) ; après 6 : `stats` contient exactement **1** ligne « Hope » (stats du membre, non fusionnées avec l'allié sans war).
+- **Limite** : voir CT-22.1 (l'id fictif 99904 peut être écarté par la synchro ; utiliser alors un id MKCentral réel).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-22.3 — Score exactement aux bornes  📱🎯
-- **Étapes** : 1. Course gagnée 1-2-3-4-5-6 (61 pts) puis perdue 7-12 (21 pts). 2. War 12 courses toutes à 61 / toutes à 21.
-- **Attendu** : score maximal 732 / minimal 252 pour 12 courses ; aucune valeur hors bornes, pas de dépassement d'affichage.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-22.3 — Score exactement aux bornes  📱🎯 `#316`
+- **Étapes** : 1. Session `C-Leader` Larii (équipe 874, roster 3931). Wars › « + » › « Dash Team » › 6 joueurs › « Démarrer la war ». 2. Saisir 12 fois `SC(1,2,3,4,5,6)` (61 pts par course, brut 732). 3. « Valider la war » ; confirmer ; Wars › tuile de la war la plus récente : dump du détail → `max`. 4. Wars › « + » › « Dash Team » › 6 joueurs › « Démarrer la war ». 5. Saisir 12 fois `SC(7,8,9,10,11,12)` (21 pts par course, brut 252). 6. « Valider la war » ; confirmer ; Wars › tuile de la war la plus récente : dump du détail → `min`. 7. Remise à zéro : réimporter `/wars/3931` (`G-WAR`).
+- **Attendu** : `max` : **732 – 252**, écart **+480** (2 × 732 − 984), résultat « Victoire » ; `min` : **252 – 732**, écart **-480**, résultat « Défaite » ; aucun score supérieur à 732 ni inférieur à 252 dans les dumps ; pas de texte tronqué sur les scores (« 732 », « 252 » lisibles en entier dans le dump).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ---
@@ -3193,8 +3195,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #313 | Cahier §19 : Navigation, filtres et état au format exécutable | CT-19.1 à CT-19.12 |
 | #314 | Cahier §20 : Affichage : langues, thèmes et écrans au format exécutable | CT-20.1 à CT-20.9 |
 | #315 | Cahier §21 : Robustesse : réseau, interruptions et système au format exécutable | CT-21.1 à CT-21.7 |
+| #316 | Cahier §22 : Cas limites transverses au format exécutable | CT-22.1 à CT-22.3 |
 
-**Total : 70 tickets référencés.**
+**Total : 87 tickets référencés.**
 
 ---
 
