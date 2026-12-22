@@ -821,7 +821,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-7.10 — Détail de war : carte de score  📱 `#294`
-- **Étapes** : 1. Session `C-Leader` Larii. 2. Wars › war du 14/11/2025 contre Dry Shell (S2, n° 129 d'ATTENDUS.md) ; dump + capture. 3. Retour ; ouvrir la war du 26/10/2025 contre Hades (S2, n° 121) ; dump + capture.
+- **Étapes** : 1. Session `C-Leader` Larii. 2. Wars › war du 14/11/2025 contre Hades (S2, n° 129 d'ATTENDUS.md) ; dump + capture. 3. Retour ; ouvrir la war du 26/10/2025 contre Black Soldiers (S2, n° 121) ; dump + capture.
 - **Attendu** : war 14/11/2025 : brut 560 – 424, pénalités 10 (nous) / 15 (eux), scores nets **550 – 409**, écart **+141** affiché en vert (capture), 3 éclairs ; war 26/10/2025 : brut 500 – 484, pénalités 30 / 0, nets **470 – 484**, écart **-14** en rouge (capture), 0 éclair.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : couleur de l'écart (vert / rouge) jugée sur capture ; textes et valeurs assertés dans le dump
 - [ ] OK [ ] KO
@@ -1535,7 +1535,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-13.6 — Génération HLorenzi : nominal et aperçu  📱 `#294`
-- **Étapes** : 1. Session `C-Leader`. 2. Wars › war du 14/11/2025 contre Dry Shell (n° 129). 3. Appuyer sur « Générer le Tab (PDF) ». 4. Saisir 6 lignes adverses : « Adv1 » 100, « Adv2 » 90, « Adv3 » 85, « Adv4 » 80, « Adv5 » 39, « Adv6 » 30 (total 424). 5. Appuyer sur « Générer le tab (HLorenzi) ». 6. Attendre « Aperçu du tab » ; dump + capture.
+- **Étapes** : 1. Session `C-Leader`. 2. Wars › war du 14/11/2025 contre Hades (n° 129). 3. Appuyer sur « Générer le Tab (PDF) ». 4. Saisir 6 lignes adverses : « Adv1 » 100, « Adv2 » 90, « Adv3 » 85, « Adv4 » 80, « Adv5 » 39, « Adv6 » 30 (total 424). 5. Appuyer sur « Générer le tab (HLorenzi) ». 6. Attendre « Aperçu du tab » ; dump + capture.
 - **Attendu** : le dump contient « Aperçu du tab » et **pas** « Générateur HLorenzi injoignable » ni « Les scores des joueurs sont incorrects » ; la capture montre : tags/noms de rosters, joueurs et scores, pénalités 10 / 15, écart +141, classement individuel, circuit au meilleur score en fond (verdict visuel).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : contenu de l'aperçu = image générée, absent du dump : jugé sur capture ; accès au service HLorenzi requis
 - [ ] OK [ ] KO
@@ -2717,7 +2717,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-25.20 — Classement des adversaires  📱🎯 `#279`
 - **Étapes** : Classements › Adversaires, « Tout l'historique » ; tri par nombre ; curseur « occurrences minimum » à 3 puis 6.
-- **Attendu** : Butiteam : 101 wars, 57-0-44 (56,44 %); Dash Team : 77 wars, 38-0-39 (49,35 %); Dry Shell : 62 wars, 31-0-31 (50 %); Hades : 56 wars, 23-0-33 (41,07 %); Brigade Fantôme : 46 wars, 21-1-24 (45,65 %); Les Singes en Balade : 40 wars, 16-0-24 (40 %); Talentless : 12 wars, 7-1-4 (58,33 %). Adversaires ponctuels : 13 à 2 wars et 20 à 1 war (égalités à départager ; dont Hades (id d'équipe), adversaire inconnu et 6v6 Squad, 1 war chacun). Curseur à 3 : seuls les 7 adversaires récurrents restent ; à 6 : Butiteam, Dash Team, Dry Shell, Hades, Brigade Fantôme, Les Singes en Balade, Talentless.
+- **Attendu** : classement progressif (40 adversaires) : Butiteam : 106 wars, 55-0-51 (51,89 %); Dash Team : 65 wars, 35-0-30 (53,85 %); Hades : 45 wars, 15-0-30 (33,33 %); Dry Shell : 33 wars, 17-1-15 (51,52 %); Brigade Fantôme : 26 wars, 14-1-11 (53,85 %); Les Singes en Balade : 20 wars, 12-0-8 (60 %); Talentless : 17 wars, 9-0-8 (52,94 %) ; viennent ensuite altomare 14, airship gang 12, brilliant 11, Bing bong bots 9, etc., jusqu'à 6 adversaires à 2 wars et 12 à 1 war (égalités à départager ; dont Hades (id d'équipe), adversaire inconnu et 6v6 Squad, 1 war chacun). Curseur à 3 : 22 adversaires restent (le dernier à 3 wars : Arcanum Spearhead, Chicos que Lloran) ; à 6 : 16 adversaires (jusqu'à AfterDark et Addams Family, 6 wars chacun).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 

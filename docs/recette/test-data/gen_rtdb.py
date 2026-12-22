@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 OUT = pathlib.Path(__file__).resolve().parent
 R = random.Random(20261219)
+RO = random.Random(20261220)  # adversaires : flux séparé pour ne pas décaler le reste du jeu
 TZ = ZoneInfo('Europe/Paris')
 
 MAPS = ['MBC','CC','WS','DKS','rDH','rSGB','rWS','rAF','rDKP','SP','rSHS','rWSh','rKTB','FO','PS','rPB','SSS','rDDJ','GBR','CCF','DD','BCi','DBB','rMMM','rCM','rTF','BC','AH','rMC','RR','rCI1','rCI2','rGV1','rGV2','rGV3','rKP1','rMC1','rMC2','rMC3','rVL1','MBC2','rSGB2','rWS2','rDH2','SSS2','rAF2','rDKP2','rKTB2']
@@ -122,16 +123,17 @@ TOURN = [None, ['ATLAS_LEAGUE', 'LOW_DIV_CUP'], ['EUROLEAGUE', 'MKC_FRONTIER'], 
 
 # Profils de réalisme par roster : wars par saison, taux de victoire visé par saison (42 à 58 %), pénalités par
 # saison (0 à 5), fin de saison (résultats chronologiques des dernières wars libres : série en cours / invaincu),
-# part de wars officielles, part de remplacements.
+# part de wars officielles, part de remplacements, nombre d'adversaires distincts (hors scénarios) et exposant
+# de leur loi de fréquence (Zipf : le rang k est joué ∝ 1/(k+2)^zipf, classement sans falaise).
 PROFILES = {
     '3931': dict(team='874', players=P3931, allies=A874, opps=OPP3931, counts=[100, 120, 115, 105], rates=[.46, .56, .43, .52],
-                 pens=[3, 5, 2, 4], end=['DDV', 'VVD', 'DV', 'DVVV'], official=.22, rep=.10, oneoff=.10),
+                 pens=[3, 5, 2, 4], end=['DDV', 'VVD', 'DV', 'DVVV'], official=.22, rep=.10, oneoff=.10, nopp=37, zipf=1.7),
     '4642': dict(team='2601', players=P4642, allies=A2601, opps=OPP4642, counts=[52, 62, 58, 52], rates=[.50, .44, .57, .52],
-                 pens=[2, 3, 1, 4], end=['VD', 'DDV', 'VV', 'DVV'], official=.20, rep=.10, oneoff=.10),
+                 pens=[2, 3, 1, 4], end=['VD', 'DDV', 'VV', 'DVV'], official=.20, rep=.10, oneoff=.10, nopp=22, zipf=1.8),
     '4217': dict(team='2601', players=P4217, allies=A2601, opps=OPP4217, counts=[50, 58, 57, 51], rates=[.54, .43, .50, .47],
-                 pens=[1, 4, 3, 5], end=['VV', 'DD', 'VDV', 'DD'], official=.20, rep=.10, oneoff=.10),
+                 pens=[1, 4, 3, 5], end=['VV', 'DD', 'VDV', 'DD'], official=.20, rep=.10, oneoff=.10, nopp=31, zipf=1.5),
     '4031': dict(team='3240', players=P4031, allies=A3240, opps=OPP4031, counts=[98, 118, 112, 102], rates=[.43, .51, .57, .48],
-                 pens=[0, 3, 4, 2], end=['DV', 'VVV', 'DDV', 'VD'], official=.20, rep=.12, oneoff=.10),
+                 pens=[0, 3, 4, 2], end=['DV', 'VVV', 'DDV', 'VD'], official=.20, rep=.12, oneoff=.10, nopp=35, zipf=1.7),
 }
 # Équipe 3266 (3 membres) : résultats explicites par saison (S1 vide, S2 une seule war, S3 sans victoire).
 SMALL = {'4076': dict(team='3266', players=P4076, allies=A3266, opps=OPP4076, results=['', 'V', 'DDD', 'VVDV'])}
@@ -219,6 +221,18 @@ def wsample(items, weights, k):
     return out
 
 
+def opp_plan(opps, oneoff, n, k, zipf):
+    """Adversaires de n wars libres : k équipes (récurrentes puis ponctuelles), occurrences en loi de Zipf décalée (min 1)."""
+    ids = [o[0] for o in opps] + [o[0] for o in oneoff[:k - len(opps)]]
+    w = [(i + 3) ** -zipf for i in range(k)]  # décalage 3 : tête adoucie (Zipf-Mandelbrot)
+    cnt = [max(1, int(n * x / sum(w))) for x in w]
+    for i in range(n - sum(cnt)): cnt[i] += 1
+    assert sum(cnt) == n and cnt == sorted(cnt, reverse=True), (n, cnt)
+    plan = [o for o, c in zip(ids, cnt) for _ in range(c)]
+    RO.shuffle(plan)
+    return plan
+
+
 def season_dates(si):
     s = dt.datetime.fromtimestamp(SEASONS[si]['start'] / 1000, TZ).date()
     e = LAST_DAY if SEASONS[si]['end'] is None else dt.datetime.fromtimestamp(SEASONS[si]['end'] / 1000, TZ).date()
@@ -246,7 +260,6 @@ def gen_roster(rid, prof):
     rare_counts = RARE_COUNTS[rid]
     # offre de wars ponctuelles : adversaires tirés dans le pool du roster, un à un
     oneoff = list(ONEOFF[rid]); R.shuffle(oneoff)
-    oo = 0
     wars, meta = [], {}
     # --- 1. Squelette de chaque saison : horaires, scénarios, résultats, attributs ---
     seasons = []
@@ -303,14 +316,14 @@ def gen_roster(rid, prof):
     for m, (si, i) in zip(pending, R.sample(slots, len(pending))):
         seasons[si][1][i]['inject'] = m
     # --- 2. Génération des wars ---
+    plan = iter(opp_plan(opps, oneoff, sum(1 for _, ss in seasons for sp in ss if not sp.get('opp')), prof['nopp'], prof['zipf']))
     for si, (times, specs) in enumerate(seasons):
         for i, sp in enumerate(specs):
             wid = times[i]
             if sp.get('opp'): opp = sp['opp']
-            elif R.random() < prof['oneoff'] and oneoff:
-                opp = oneoff[oo % len(oneoff)][0]; oo += 1
             else:
-                opp = wsample([o[0] for o in opps], [o[2] for o in opps], 1)[0]
+                opp = next(plan)
+                if R.random() >= prof['oneoff']: R.random()  # legacy: "oneoff" ne sert plus qu'à consommer R (ne pas supprimer, décalerait le flux)
             war = gen_war(rid, pl, pool, allies, opp, wid, sp, si, prof_c)
             wars.append(war)
             meta[wid] = sp['tags']
