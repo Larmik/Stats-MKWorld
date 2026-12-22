@@ -2,7 +2,7 @@
 
 Généré par `gen_rtdb.py` (déterministe, graine fixe) : `python3 docs/recette/test-data/gen_rtdb.py`.
 Les JSON et `ATTENDUS.md` ne sont pas versionnés : lancer le script pour les produire avant l'import.
-Valeurs de référence des stats : `ATTENDUS.md`. Cas de test chiffrés : `../CAHIER_TESTS.md` (pôle « Exactitude des statistiques »).
+Valeurs de référence des stats : `ATTENDUS.md` (avec le tableau situations de données → wars scénario). Cas de test chiffrés : `../CAHIER_TESTS.md` (pôle « Exactitude des statistiques »). Joueurs simulables via Debug › Matrix : `JOUEURS_MATRICE.md`.
 
 ## Import (console Firebase › Realtime Database)
 
@@ -12,16 +12,20 @@ en entier (toutes équipes), pas seulement les équipes 874 et 2601.
 
 | Fichier | Nœud cible | Contenu |
 |---|---|---|
-| `seasons.json` | `/seasons` | `874`, `2601` et `3240` : 4 saisons chacune (la 4ᵉ en cours, sans `end`) |
-| `users.json` | `/users` | `874` : 17 joueurs du roster 3931 (Leader : 18595, 13963 ; Admin : 5052, 26648) ; `2601` : 27 joueurs (Leader : 28695, 8787 ; Admin : 20230) ; `3240` : 6 joueurs du roster 4031 (Leader : 16304 Hope) |
-| `newAllies.json` | `/newAllies` | `874` : 10 alliés ; `2601` : 5 alliés ; `3240` : 6 alliés |
-| `wars.json` | `/wars` | `3931` : 52 wars (S1 8, S2 20, S3 14, S4 10) ; `4642` : 36 (6, 12, 10, 8) ; `4217` : 32 (6, 10, 9, 7) ; `4031` : 30 (6, 10, 8, 6) |
+| `seasons.json` | `/seasons` | `874`, `2601`, `3240` et `3266` : 4 saisons chacune (la 4ᵉ en cours, sans `end`) |
+| `users.json` | `/users` | `874` : 17 joueurs du roster 3931 (Leader : 18595, 13963 ; Admin : 5052, 26648) ; `2601` : 27 joueurs (rosters 4642, 4217 et 3963 ; Leader : 28695, 8787 ; Admin : 20230) ; `3240` : 6 joueurs du roster 4031 (Leader : 16304 Hope) ; `3266` : 3 joueurs du roster 4076 (Leader : 62790 iKamZ) |
+| `newAllies.json` | `/newAllies` | `874` : 10 alliés ; `2601` : 5 alliés ; `3240` : 6 alliés ; `3266` : 4 alliés |
+| `wars.json` | `/wars` | `3931` : 440 wars (S1 100, S2 120, S3 115, S4 105) ; `4642` : 224 (52, 62, 58, 52) ; `4217` : 216 (50, 58, 57, 51) ; `4031` : 430 (98, 118, 112, 102) ; `4076` : 8 (0, 1, 3, 4). Fichier de ~6 Mo : importer plutôt par sous-nœud (`/wars/3931`, etc.) si la console est lente |
 
 Ne touche ni `currentWars`, ni `tags`, ni `debug`. Pour ne remplacer qu'une équipe, importer le sous-nœud
 (ex. `/wars/3931`) avec le contenu de la clé correspondante.
 
 ## Points d'attention
 
+- **Volumes et réalisme** : 400 à 500 wars 12p par équipe (874 : 440 ; 2601 : 440 en deux rosters ; 3240 : 430), 2 nuls par équipe, taux de victoire par saison entre 42 et 58 %, 0 à 5 pénalités par saison (presque toujours 20 pts, toujours avec un circuit rejoué), 0 à 5 éclairs par war (rarement 6-7, jamais plus d'un par course), remplacements simples ou doubles, circuits à poids inégaux (au moins 2 jamais joués, 3 joués 1 ou 2 fois par roster). Adversaires : 22 à 40 par roster (3931 : 40, 4642 : 22, 4217 : 31, 4031 : 35), occurrences en décroissance progressive (loi de Zipf décalée, sans falaise entre les plus joués et les autres ; quelques équipes à 1 ou 2 wars). Les proportions tournoi / amical et horaires sont des estimations (pas de données réelles disponibles).
+- **Équipe 3266 (Vp0)** : 3 membres, wars complétées par des alliés ; saison 1 vide, saison 2 à 1 war, saison 3 à 3 défaites.
+- **Roster 3963** (Leaf Blade, équipe 2601, 4 membres) : aucune war, voulu (« dernier roster sans war »).
+- **Wars scénario** : les situations dont dépendent les cas du cahier sont portées par des wars identifiées (tag) dans `gen_rtdb.py` (`sc(...)`), tracées dans `ATTENDUS.md`.
 - **Mapping des joueurs matrice** : MKCentral place 28695 (Sheidow) dans le roster **4642** et 20230 (Fraude) dans le roster **4217** (l'inverse de ce qui avait été annoncé). Les wars suivent MKCentral.
 - **Joueurs sans avatar** : Hope (16304, aucun Discord lié) et mattias08 (54894, Discord sans avatar) sont membres du roster 4031 de l'équipe 3240 (Silent Whisper) ; ils sont aussi alliés de l'équipe 874 (`newAllies/874`). Matrice : 16304 (Leader) ou 54894 (Membre).
 - `discordId` est vide partout : l'app le renseigne à la connexion. Les noms sont ceux de MKCentral.

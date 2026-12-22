@@ -11,8 +11,8 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Démarrage rapide** : le [test de fumée](#1-test-de-fumée) (16 cas, ~15 min) valide l'essentiel avant une recette complète.
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
-- **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** sur jeu de données est reportée à une itération ultérieure.
-- **Périmètre actuel** : 408 cas, 65 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277 et #294) plus les lots #248 et #249.
+- **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
+- **Périmètre actuel** : 408 cas, 66 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279 et #294) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -33,12 +33,12 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **C-Membre** | Session joueur Membre (rôle 0) | menu Debug › session par joueur / rôle (ex. 54894 mattias08, équipe 3240 ; ou 71991 AFtt11, équipe 874 : rôle Membre) | 🔧 T-SESSION (session Debug par joueur et rôle) |
 | **C-Admin** | Session Admin (rôle 1) | idem (ex. 5052 Guyal ou 26648 Nosta, équipe 874) | 🔧 T-SESSION |
 | **C-Leader** | Session Leader MKCentral (rôle 2) | idem (ex. 18595 Larii ou 13963 Marss, équipe 874 ; 28695 Sheidow, 8787 Kuru, équipe 2601 ; 16304 Hope, équipe 3240) | 🔧 T-SESSION |
-| **E-Multi** | Équipe avec ≥ 2 rosters mkworld, roster du compte non dernier | équipe 2601 du jeu de test (rosters 4642 et 4217), session sur 28695 Sheidow (roster 4642) ou 20230 Fraude (roster 4217, Admin) | 🔧 T-SESSION |
+| **E-Multi** | Équipe avec ≥ 2 rosters mkworld, roster du compte non dernier | équipe 2601 du jeu de test (rosters 3963 sans war, 4217 et 4642), session sur 28695 Sheidow (roster 4642) ou 20230 Fraude (roster 4217, Admin) | 🔧 T-SESSION |
 | **E-Mono** | Équipe mono-roster | équipe 874 (roster 3931, ex. 18595 Larii) ou 3240 (roster 4031, ex. 16304 Hope) | 🔧 T-SESSION |
-| **C-SansRoster** | Joueur MKCentral sans roster mkworld | aucun id du jeu de test confirmé sans roster (candidats non vérifiés : 12374, 43429, 251, 374, équipe 2601) ; cas `manuel`/`semi` en attendant | 🔧 T-SESSION + 🔧 D-SansRoster (§ 0.6) |
+| **C-SansRoster** | Joueur MKCentral sans roster mkworld | ids vérifiés sur MKCentral sans roster mkworld : 17360, 22094, 13110, 4511, 58431 (équipe 874, roster mk8dx seulement ; liste complète : `test-data/JOUEURS_MATRICE.md`) ; matrice : toast « Pas de roster mkworld » ; cas `manuel`/`semi` (le login OAuth reste non simulable) | 🔧 T-SESSION + 🔧 D-SansRoster (§ 0.6) |
 | **C-DiscordNonLié** | Compte Discord non lié à MKCentral | session Debug simulant un `discordId` non lié ; sinon `semi` | 🔧 T-SESSION |
 | **C-SansAvatar** | Joueurs sans avatar : Hope (16304), mattias08 (54894) | sessions Debug sur 16304 / 54894 (équipe 3240, roster 4031) | 🔧 T-SESSION |
-| **S-Matrice** | Mode matrice (compte multi-équipes) | bascule de session Debug entre joueurs du jeu de test (ex. 28695 Sheidow, 20230 Fraude, 18595 Larii) | 🔧 T-SESSION |
+| **S-Matrice** | Mode matrice (compte multi-équipes) | bascule de session Debug entre joueurs du jeu de test (ex. 28695 Sheidow, 20230 Fraude, 18595 Larii) ; profils disponibles : `test-data/JOUEURS_MATRICE.md` | 🔧 T-SESSION |
 | **T-Dédiée** | Équipe dédiée aux cas destructifs (saisons, purge, rôles) | équipe 3240 (6 joueurs : 20624, 16304, 54894, 19923, 16291, 4955 ; 4 saisons) ; remise à zéro = réimport de ses nœuds (`/wars/4031`, `/seasons/3240`, `/users/3240`, `/newAllies/3240`) | 🔧 T-IMPORT (réimport par équipe) |
 | **I-Neuf** | Installation neuve / données effacées | `adb uninstall` puis `install`, ou `pm clear` | — |
 | **I-Ancienne** | Mise à jour par-dessus une ancienne version | `adb install -r` de deux APK successifs | APK ancien à fournir |
@@ -47,18 +47,18 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **W-EnCours** | War en cours (état de reprise) | créée par l'agent en UI, ou `currentWars` posé via REST | — |
 | **X-Locale** | Langue du téléphone | `adb shell cmd locale set-app-locales fr.harmoniamk.statsmkworld --locales en` ; thème : `adb shell cmd uimode night yes|no` | — |
 | **X-Horloge** | Heure / fuseau du téléphone | `adb shell settings put global auto_time 0` puis `date` ; `adb shell service call alarm 3 s16 <TZ>` | — |
-| **D-Volumineux** | Équipe de 200+ wars | générateur dédié du jeu de test | 🔧 T-VOLUME (option de `gen_rtdb.py`) |
+| **D-Volumineux** | Équipe de 200+ wars | équipes 874, 2601 et 3240 du jeu de test (400 à 500 wars chacune, #279) | — |
 | **B-Release** | Build release signé | fourni par l'humain | hors agent |
 | **Console** | Console Firebase (Auth, règles, RTDB) | lecture REST / `firebase` CLI quand c'est possible, sinon `semi` | 🔧 T-CONSOLE (accès service account) |
 
 ### 0.2 Données de départ
 
-- Base de test : jeu de `test-data/` importé (équipes 874, 2601, 3240 ; 12p uniquement). Il contient : saisons closes + en cours, plusieurs dizaines de wars (amicales / officielles, V/N/D, pénalités, joueurs remplacés), alliés.
+- Base de test : jeu de `test-data/` importé (équipes 874, 2601, 3240, 3266 ; 12p uniquement). Il contient : saisons closes + en cours, 400 à 500 wars 12p par équipe (≈ 100 à 125 par saison ; amicales / officielles, V/N/D, 2 nuls par équipe, pénalités, joueurs remplacés, circuits inégaux), alliés, plus l'équipe 3266 (3 membres : saison vide, saison à 1 war). Chaque situation de données dont dépend un cas est portée par une war « scénario » tracée dans `ATTENDUS.md`.
 - **État initial** : l'agent capture (dump UI + capture) l'Accueil et les Classements avant chaque grappe sensible, pour comparaison.
 
 #### Joueurs du jeu de test
 
-Source : `test-data/users.json` (nœud `/users`, rôle) ; roster d'après `test-data/gen_rtdb.py` (`P3931`, `P4642`, `P4217`, `P4031`). Les prérequis `C-*`, `E-*`, `S-Matrice`, `T-Dédiée` citent ces **id**. `discordId` est vide partout (renseigné par l'app à la connexion).
+Source : `test-data/users.json` (nœud `/users`, rôle) ; roster d'après `test-data/gen_rtdb.py` (`P3931`, `P4642`, `P4217`, `P3963`, `P4031`, `P4076`). Les prérequis `C-*`, `E-*`, `S-Matrice`, `T-Dédiée` citent ces **id**. `discordId` est vide partout (renseigné par l'app à la connexion).
 
 | id | Pseudo | Équipe | Roster mkworld | Rôle |
 |---|---|---|---|---|
@@ -102,10 +102,13 @@ Source : `test-data/users.json` (nœud `/users`, rôle) ; roster d'après `test-
 | 9944 | RhayKou | 2601 | 4217 | Membre |
 | 9643 | wox | 2601 | 4217 | Membre |
 | 42065 | Yotano / Grotono | 2601 | 4217 | Membre |
-| 12374 | Gohna | 2601 | aucun (non vérifiable) | Membre |
-| 43429 | key | 2601 | aucun (non vérifiable) | Membre |
-| 251 | Phenix | 2601 | aucun (non vérifiable) | Membre |
-| 374 | Tøopa | 2601 | aucun (non vérifiable) | Membre |
+| 12374 | Gohna | 2601 | 3963 (Leaf Blade, sans war) | Membre |
+| 43429 | key | 2601 | 3963 (Leaf Blade, sans war) | Membre |
+| 251 | Phenix | 2601 | 3963 (Leaf Blade, sans war) | Membre |
+| 374 | Tøopa | 2601 | 3963 (Leaf Blade, sans war) | Membre |
+| 62790 | iKamZ | 3266 | 4076 | Leader |
+| 76090 | Kira | 3266 | 4076 | Membre |
+| 9478 | Razmo | 3266 | 4076 | Membre |
 | 20624 | citystar | 3240 | 4031 | Membre |
 | 16304 | Hope | 3240 | 4031 | Leader |
 | 54894 | mattias08 | 3240 | 4031 | Membre |
@@ -113,7 +116,7 @@ Source : `test-data/users.json` (nœud `/users`, rôle) ; roster d'après `test-
 | 16291 | Syan | 3240 | 4031 | Membre |
 | 4955 | Xiconnu/Orochi | 3240 | 4031 | Membre |
 
-**Joueur sans roster mkworld (`C-SansRoster`)** : le jeu de test n'en contient **aucun confirmé**. Les 4 joueurs de l'équipe 2601 sans roster dans `gen_rtdb.py` (12374 Gohna, 43429 key, 251 Phenix, 374 Tøopa) n'ont aucune war, mais leur absence de roster côté MKCentral n'est documentée nulle part : ce ne sont que des **candidats**, à vérifier. Tant que ce n'est pas fait, CT-3.12 est `manuel` et CT-3.13 reste `semi` (voir `D-SansRoster`, § 0.6).
+**Joueur sans roster mkworld (`C-SansRoster`)** : des joueurs MKCentral sans roster mkworld sont identifiés et vérifiés (17360 LRDB, 22094 Daraen, 13110 KirxshA, 4511 MXL, 58431 Shogui : roster mk8dx de l'équipe 874 uniquement ; cf. `test-data/JOUEURS_MATRICE.md`), mais ils n'ont pas de données RTDB et le login OAuth reste non simulable : CT-3.12 reste `manuel` et CT-3.13 `semi`. Les 4 joueurs de l'équipe 2601 listés au roster 3963 (12374 Gohna, 43429 key, 251 Phenix, 374 Tøopa) **ont** un roster mkworld (Leaf Blade, sans aucune war : cas « dernier roster sans war »).
 
 ### 0.3 Grappes, ordre et isolation
 
@@ -175,10 +178,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | 🔧 **T-RC** — publication Remote Config | Poser `minimumVersion` | CT-2.1 à CT-2.3 |
 | 🔧 **T-2EMU** — lancement de 2 émulateurs | Cas multi-appareils | `A2`, CT-24.2, CT-24.11 |
 | 🔧 **T-CONSOLE** — lecture Auth / règles via service account | Pôle 23 et cas 🔥 | CT-23.1, CT-23.2 |
-| 🔧 **T-VOLUME** — option « gros historique » de `gen_rtdb.py` | 200+ wars | CT-21.6 |
 | 🔧 **Vider le DataStore** (menu Debug) | | CT-8.3, CT-15.17 |
 | 🔧 **Révoquer / invalider le token Discord** (menu Debug) | | CT-3.17 |
-| 🔧 **D-SansRoster** — joueur de test sans roster mkworld | Ajouter au jeu de test (ou identifier dans MKCentral) un id sans roster mkworld, puis le déclarer dans `gen_rtdb.py` | `C-SansRoster`, CT-3.12, CT-3.13 |
+| 🔧 **D-SansRoster** — joueur de test sans roster mkworld | Ids identifiés dans MKCentral (cf. `JOUEURS_MATRICE.md`) ; reste à simuler une connexion OAuth pour l'un d'eux | `C-SansRoster`, CT-3.12, CT-3.13 |
 | 🔧 Réinitialiser l'état d'un joueur (rôle, `currentWar`) | confort, reprise | cas de droits et de reprise |
 
 ### 0.7 Limites de l'environnement de test
@@ -359,7 +361,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Prérequis** : C-SansRoster.
 - **Étapes** : 1. Se connecter. 2. Console : chercher un nœud `users/null`.
 - **Attendu** : **aucun** nœud `users/null` créé ; l'app ne plante pas ; Accueil atteignable.
-- **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `C-SansRoster`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : aucun joueur sans roster mkworld confirmé dans le jeu de test (outil/donnée `D-SansRoster` à ticketer) ; repasser en `auto-script` une fois l'id fourni
+- **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `C-SansRoster`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : le login OAuth d'un joueur sans roster mkworld n'est pas simulable (ids disponibles : `test-data/JOUEURS_MATRICE.md`, `D-SansRoster` à ticketer) ; repasser en `auto-script` une fois un outil de session fourni
 - [ ] OK [ ] KO
 
 ### CT-3.13 — Joueur sans roster MKWorld : inscription refusée  📱🔥 `#166` `#178` `#186`
@@ -534,7 +536,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-4.15 — Rafraîchir les données : nominal  📱 `#294`
 - **Étapes** : 1. Session `C-Leader`, Stats équipe : noter le nombre de wars (dump). 2. Profil › « Rafraîchir les données » ; dump immédiat. 3. Attendre la fin (dump : plus de « Récupération… »). 4. Stats équipe : dump. 5. Alliés : dump de la liste.
-- **Attendu** : après 2 : un indicateur de progression (« Récupération… ») est présent ; après 4 : nombre de wars identique à l'étape 1 (**52** sur tout l'historique) ; après 5 : aucun pseudo d'allié en double.
+- **Attendu** : après 2 : un indicateur de progression (« Récupération… ») est présent ; après 4 : nombre de wars identique à l'étape 1 (**440** sur tout l'historique) ; après 5 : aucun pseudo d'allié en double.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -677,7 +679,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-6.8 — Bascule Moi / Équipe  📱 `#294`
 - **Étapes** : 1. Session `C-Leader` Larii (18595), attendre l'Accueil. 2. Appuyer sur « Équipe » ; dump UI. 3. Appuyer sur « Moi » ; dump UI. 4. Répéter 2 et 3 deux fois. 5. Comparer les dumps entre eux.
-- **Attendu** : dump « Équipe » : saison 4 à 10 wars, 6-1-3, 60 % (ATTENDUS.md, équipe 874) ; dump « Moi » : valeurs de Larii (section « joueur de référence Larii » d'ATTENDUS.md) ; Momentum, chiffres clés, série et 3 dernières wars **différents** entre les deux dumps ; chaque dump « Équipe » (resp. « Moi ») est identique au précédent de même scope ; 3ᵉ chiffre clé : % de courses gagnées en « Équipe », position moyenne en « Moi ».
+- **Attendu** : dump « Équipe » : saison 4 à 105 wars, 55-0-50, 52,38 % (ATTENDUS.md, équipe 874) ; dump « Moi » : valeurs de Larii (section « joueur de référence Larii » d'ATTENDUS.md) ; Momentum, chiffres clés, série et 3 dernières wars **différents** entre les deux dumps ; chaque dump « Équipe » (resp. « Moi ») est identique au précédent de même scope ; 3ᵉ chiffre clé : % de courses gagnées en « Équipe », position moyenne en « Moi ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -819,8 +821,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-7.10 — Détail de war : carte de score  📱 `#294`
-- **Étapes** : 1. Session `C-Leader` Larii. 2. Wars › war du 04/08/2026 contre Dash Team (S3, n° 37 d'ATTENDUS.md) ; dump + capture. 3. Retour ; ouvrir la war du 11/11/2026 contre Les Singes en Balade (S4, n° 47) ; dump + capture.
-- **Attendu** : war 04/08/2026 : brut 519 – 465, pénalités 10 (nous) / 15 (eux), scores nets **509 – 450**, écart **+59** affiché en vert (capture), 3 éclairs ; war 11/11/2026 : brut 500 – 484, pénalités 20 / 0, nets **480 – 484**, écart **-4** en rouge (capture), 0 éclair.
+- **Étapes** : 1. Session `C-Leader` Larii. 2. Wars › war du 14/11/2025 contre Hades (S2, n° 129 d'ATTENDUS.md) ; dump + capture. 3. Retour ; ouvrir la war du 26/10/2025 contre Black Soldiers (S2, n° 121) ; dump + capture.
+- **Attendu** : war 14/11/2025 : brut 560 – 424, pénalités 10 (nous) / 15 (eux), scores nets **550 – 409**, écart **+141** affiché en vert (capture), 3 éclairs ; war 26/10/2025 : brut 500 – 484, pénalités 30 / 0, nets **470 – 484**, écart **-14** en rouge (capture), 0 éclair.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : couleur de l'écart (vert / rouge) jugée sur capture ; textes et valeurs assertés dans le dump
 - [ ] OK [ ] KO
 
@@ -1533,8 +1535,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-13.6 — Génération HLorenzi : nominal et aperçu  📱 `#294`
-- **Étapes** : 1. Session `C-Leader`. 2. Wars › war du 04/08/2026 contre Dash Team (n° 37). 3. Appuyer sur « Générer le Tab (PDF) ». 4. Saisir 6 lignes adverses : « Adv1 » 100, « Adv2 » 90, « Adv3 » 85, « Adv4 » 80, « Adv5 » 60, « Adv6 » 50 (total 465). 5. Appuyer sur « Générer le tab (HLorenzi) ». 6. Attendre « Aperçu du tab » ; dump + capture.
-- **Attendu** : le dump contient « Aperçu du tab » et **pas** « Générateur HLorenzi injoignable » ni « Les scores des joueurs sont incorrects » ; la capture montre : tags/noms de rosters, joueurs et scores, pénalités 10 / 15, écart +59, classement individuel, circuit au meilleur score en fond (verdict visuel).
+- **Étapes** : 1. Session `C-Leader`. 2. Wars › war du 14/11/2025 contre Hades (n° 129). 3. Appuyer sur « Générer le Tab (PDF) ». 4. Saisir 6 lignes adverses : « Adv1 » 100, « Adv2 » 90, « Adv3 » 85, « Adv4 » 80, « Adv5 » 39, « Adv6 » 30 (total 424). 5. Appuyer sur « Générer le tab (HLorenzi) ». 6. Attendre « Aperçu du tab » ; dump + capture.
+- **Attendu** : le dump contient « Aperçu du tab » et **pas** « Générateur HLorenzi injoignable » ni « Les scores des joueurs sont incorrects » ; la capture montre : tags/noms de rosters, joueurs et scores, pénalités 10 / 15, écart +141, classement individuel, circuit au meilleur score en fond (verdict visuel).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : contenu de l'aperçu = image générée, absent du dump : jugé sur capture ; accès au service HLorenzi requis
 - [ ] OK [ ] KO
 
@@ -1652,7 +1654,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-14.7 — Bilan : winrate et V/N/D  📱 `#294`
 - **Étapes** : 1. Session `C-Leader`, Stats › équipe. 2. Filtrer sur la saison 4 ; dump UI. 3. Filtrer sur « Tout l'historique » ; dump UI. 4. Wars : compter les wars de l'historique filtré (une par dump défilé), dans chaque filtre.
-- **Attendu** : saison 4 : 10 wars, **6-1-3**, winrate **60 %** ; tout l'historique : 52 wars, **26-5-21**, **50 %** (ATTENDUS.md, équipe 874) ; V + N + D = wars jouées dans les deux filtres ; nombre de wars comptées en 4 = bilan ; winrate = V / total (un nul n'est pas une victoire : 6/10 et non 7/10) ; proportions de la barre V/N/D cohérentes (capture).
+- **Attendu** : saison 4 : 105 wars, **55-0-50**, winrate **52,38 %** ; tout l'historique : 440 wars, **217-2-221**, **49,32 %** (ATTENDUS.md, équipe 874) ; V + N + D = wars jouées dans les deux filtres ; nombre de wars comptées en 4 = bilan ; winrate = V / total (un nul n'est pas une victoire : 217/440 et non 219/440) ; proportions de la barre V/N/D cohérentes (capture).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2547,7 +2549,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-24.7 — War 12 joueurs complète vs ATTENDUS.md  📱🎯 `#277`
 - **Prérequis** : `D-Import`, session `C-Leader` (Larii 18595, équipe 874), saison 4 sans war en cours. Référence : `test-data/ATTENDUS.md` (équipe 874, saison 4).
 - **Étapes** : 1. Dump UI de l'Accueil, noter V-N-D, winrate, score moyen saison 4. 2. Wars › « + » › adversaire « Dash Team » › 6 joueurs de l'équipe › Démarrer. 3. Saisir 12 courses aux scores fixés par le script (jeu fixe : à chaque course, les 6 joueurs de l'équipe terminent aux positions 1, 3, 5, 8, 10 et 12 ; aucune pénalité). 4. Valider la war. 5. Dump UI du détail de war : scores, écart. 6. Dump UI de l'Accueil et des Stats équipe saison 4.
-- **Attendu** : par course 15+10+8+5+3+1 = 42 points, soit un score brut de **504 – 480** (984 − 504) sur 12 courses, net identique (aucune pénalité), écart **+24**, résultat **Victoire**. Saison 4 (ATTENDUS.md : 10 wars, 6-1-3, 60 %, score moyen 516 sur 5 166 points) devient **11 wars, 7-1-3, 63,64 %, score moyen 515** (5 670 / 11 = 515,45) ; la war est la plus récente de l'historique.
+- **Attendu** : par course 15+10+8+5+3+1 = 42 points, soit un score brut de **504 – 480** (984 − 504) sur 12 courses, net identique (aucune pénalité), écart **+24**, résultat **Victoire**. Saison 4 (ATTENDUS.md : 105 wars, 55-0-50, 52,38 %, score moyen 504) devient **106 wars, 56-0-50, 52,83 %, score moyen 504** (53429 / 106 = 504.05) ; la war est la plus récente de l'historique.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -2590,7 +2592,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ## 25. Exactitude des statistiques (jeu de données) — itération suivante
 
-> **Périmètre** : **Reporté** : à jouer quand le jeu de données sera plus robuste et représentatif des différents cas. Les cas « position moyenne / moyenne décimale / joueur remplacé » (anciennement § 12) y sont rattachés ; ils nécessitent un jeu de données adapté. Attendus détaillés : `docs/recette/test-data/ATTENDUS.md`.
+> **Périmètre** : jeu de données étoffé (#279 : 400 à 500 wars 12p par équipe, wars scénario tracées) ; valeurs recalées sur `test-data/ATTENDUS.md` (régénéré par `gen_rtdb.py`). Les cas « position moyenne / moyenne décimale / joueur remplacé » (anciennement § 12) y sont rattachés ; ils nécessitent un jeu de données adapté. Attendus détaillés : `docs/recette/test-data/ATTENDUS.md`.
 
 ### CT-25.1 — Joueur remplacé : stats war vs circuit  📱 `#181`
 - **Prérequis** : joueur remplacé **après 4 courses**.
@@ -2630,219 +2632,219 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.7 — Jeu importé : volumes et saisons  📱🎯
-- **Prérequis** : import des 3 jeux de wars, des saisons, `users` et `newAllies` effectué, synchro faite en **Larii**.
+### CT-25.7 — Jeu importé : volumes et saisons  📱🎯 `#279`
+- **Prérequis** : import des jeux de wars (`wars.json`, ~6 Mo), des saisons, `users` et `newAllies` effectué, synchro faite en **Larii**.
 - **Étapes** : Pôle Wars : lire le titre pour « Tout l'historique » puis pour chaque saison ; menu de saison.
-- **Attendu** : Titre : 52 wars (tout l'historique) ; S1 : 8, S2 : 20, S3 : 14, S4 : 10. Quatre saisons au menu, **S4 sélectionnée par défaut** (en cours). Saisons : Juin–Sept 2025 · Sept 2025–Mai 2026 · Mai–Oct 2026 · depuis le 19/10/2026.
+- **Attendu** : Titre : 440 wars (tout l'historique) ; S1 : 100, S2 : 120, S3 : 115, S4 : 105. Quatre saisons au menu, **S4 sélectionnée par défaut** (en cours). Saisons : Juin–Sept 2025 · Sept 2025–Mai 2026 · Mai–Oct 2026 · depuis le 19/10/2026.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.8 — Bilan d'équipe par saison (Stats › Équipe)  📱
+### CT-25.8 — Bilan d'équipe par saison (Stats › Équipe)  📱 `#279`
 - **Prérequis** : Stats › Équipe, période « Saison » (1ᵉʳ onglet), filtres Amicaux + Officiels cochés.
 - **Étapes** : Parcourir S1, S2, S3, S4 puis « Tout l'historique ».
-- **Attendu** : V-N-D (winrate) — S1 : 3-1-4 (37,5 %); S2 : 11-2-7 (55 %); S3 : 6-1-7 (42,86 %); S4 : 6-1-3 (60 %); Historique : 26-5-21 (50 %). La barre proportionnelle suit ces valeurs.
+- **Attendu** : V-N-D (winrate) — S1 : 46-1-53 (46 %); S2 : 67-0-53 (55,83 %); S3 : 49-1-65 (42,61 %); S4 : 55-0-50 (52,38 %); Historique : 217-2-221 (49,32 %). La barre proportionnelle suit ces valeurs.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.9 — Score, amplitude, régularité et marges d'équipe  📱🎯
+### CT-25.9 — Score, amplitude, régularité et marges d'équipe  📱🎯 `#279`
 - **Prérequis** : Stats › Équipe.
 - **Étapes** : Lire score moyen, amplitude min–max, régularité, marges de victoire et de défaite, en S4 puis en « Tout l'historique ».
-- **Attendu** : S4 : moyenne 516 → écart affiché +48, min–max 419 – 589, régularité ± 53, marge de victoire +120, marge de défaite -93. Historique : moyenne 508 → +32, min–max 419 – 599, régularité ± 50, marge de victoire +116, marge de défaite -70. (Scores **bruts**, pénalités non déduites ; marges **nettes**.)
+- **Attendu** : S4 : moyenne 504 → écart affiché +24, min–max 391 – 599, régularité ± 53, marge de victoire +112, marge de défaite -74. Historique : moyenne 504 → +24, min–max 365 – 639, régularité ± 51, marge de victoire +114, marge de défaite -64. (Scores **bruts**, pénalités non déduites ; marges **nettes**.)
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.10 — Bilan de Larii (Stats › Individuelles) : wars jouées en entier seulement  📱🎯
+### CT-25.10 — Bilan de Larii (Stats › Individuelles) : wars jouées en entier seulement  📱🎯 `#279`
 - **Étapes** : Stats › Individuelles : relever « Wars jouées » et le bilan pour chaque saison.
-- **Attendu** : S1 : 7 wars, 3-1-3 (42,86 %); S2 : 17 wars, 9-2-6 (52,94 %); S3 : 12 wars, 4-1-7 (33,33 %); S4 : 7 wars, 4-1-2 (57,14 %); Historique : 43 wars, 20-5-18 (46,51 %). Les wars où Larii a été remplacé, ou est entré en cours de route, n'y figurent **pas** (total équipe : 52, Larii en a 47 avec ≥ 1 course et 43 en entier).
+- **Attendu** : S1 : 92 wars, 41-1-50 (44,57 %); S2 : 101 wars, 53-0-48 (52,48 %); S3 : 99 wars, 42-1-56 (42,42 %); S4 : 101 wars, 52-0-49 (51,49 %); Historique : 393 wars, 188-2-203 (47,84 %). Les wars où Larii a été remplacé, ou est entré en cours de route, n'y figurent **pas** (total équipe : 440, Larii en a 401 avec ≥ 1 course et 393 en entier).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.11 — Larii : position moyenne, points par war, éclairs par war  📱
+### CT-25.11 — Larii : position moyenne, points par war, éclairs par war  📱 `#279`
 - **Étapes** : Stats › Individuelles : S4 puis « Tout l'historique ».
-- **Attendu** : S4 : position moyenne 6,21, points/war 86, éclairs/war 0,29. Historique : position moyenne 6,25, points/war 85, éclairs/war 0,28, régularité ± 18, min–max 48 – 121. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
+- **Attendu** : S4 : position moyenne 6,16, points/war 86, éclairs/war 0,47. Historique : position moyenne 6,20, points/war 86, éclairs/war 0,47, régularité ± 17, min–max 42 – 132. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.12 — Contribution de Larii  📱🎯
+### CT-25.12 — Contribution de Larii  📱🎯 `#279`
 - **Étapes** : Stats › Individuelles › « Ta contribution », « Tout l'historique ».
-- **Attendu** : Part des points d'équipe ≈ 16,94 % (points de Larii 3685 / équipe 21747, wars entières) ; part des éclairs ≈ 14,12 % (12 / 85). Tolérance : ± 0,1 point (arrondis).
+- **Attendu** : Part des points d'équipe ≈ 17,14 % (points de Larii 33845 / équipe 197492, wars entières) ; part des éclairs ≈ 21,53 % (183 / 850). Tolérance : ± 0,1 point (arrondis).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.13 — Séries (équipe)  📱🎯
+### CT-25.13 — Séries (équipe)  📱🎯 `#279`
 - **Prérequis** : Stats › Équipe › Records & séries ; Accueil › bandeau de série (vue Équipe).
 - **Étapes** : Relever série en cours, records et « invaincu depuis », par saison. Un nul **en tête** est ignoré, un nul **dans** la série la coupe.
-- **Attendu** : S1 : en cours +1, record V 1, record D 2, invaincu depuis 1 war(s); S2 : en cours -1, record V 4, record D 2, invaincu depuis 0 war(s); S3 : en cours +1, record V 2, record D 2, invaincu depuis 1 war(s); S4 : en cours +2, record V 2, record D 1, invaincu depuis 2 war(s); Historique : en cours +2, record V 4, record D 3, invaincu depuis 2 war(s). (En cours : + = victoires, − = défaites.) Accueil, saison S4 : flamme verte « Série de 2 victoires ».
+- **Attendu** : S1 : en cours +1, record V 5, record D 8, invaincu depuis 1 war(s); S2 : en cours -2, record V 6, record D 5, invaincu depuis 0 war(s); S3 : en cours +1, record V 4, record D 6, invaincu depuis 2 war(s); S4 : en cours +3, record V 5, record D 5, invaincu depuis 3 war(s); Historique : en cours +3, record V 6, record D 8, invaincu depuis 3 war(s). (En cours : + = victoires, − = défaites.) S3 se termine par un nul (16/10/2026 22:15, après pénalité) **ignoré** en tête : la série en cours est celle d'avant le nul. Accueil, saison S4 : flamme verte « Série de 3 victoires ».
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.14 — Top 6 / Bot 6 (manches parfaites / ratées)  📱🎯
+### CT-25.14 — Top 6 / Bot 6 (manches parfaites / ratées)  📱🎯 `#279`
 - **Étapes** : Stats › Équipe › Records & séries, « Tout l'historique » puis chaque saison.
-- **Attendu** : Historique : Top 6 = 8, Bot 6 = 4 ; par saison (Top/Bot) : S1 1/0, S2 2/2, S3 2/1, S4 3/1. Manches Top 6 : 10/09/2025 22:00 (course 5), 27/02/2026 20:15 (course 6), 27/02/2026 20:15 (course 8), 30/05/2026 20:45 (course 4), 24/06/2026 21:15 (course 3), 07/11/2026 22:15 (course 10), 14/11/2026 20:30 (course 4), 16/11/2026 20:45 (course 3). Manches Bot 6 : 17/11/2025 20:00 (course 8), 24/02/2026 20:30 (course 9), 10/07/2026 20:45 (course 3), 02/11/2026 21:30 (course 8). Parts affichées sommant 100 %.
+- **Attendu** : Historique : Top 6 = 34, Bot 6 = 12 ; par saison (Top/Bot) : S1 7/2, S2 12/5, S3 8/3, S4 7/2. Liste datée complète : `ATTENDUS.md` (roster 3931, « Manches Top 6 et Bot 6 »). Manches repères : war 20/11/2025 23:45 (deux Top 6), war 02/09/2026 20:30 (une Bot 6), war 05/12/2026 22:30 (une Top 6). Parts affichées sommant 100 %.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.15 — Manches gagnées et score moyen par manche (équipe)  📱
+### CT-25.15 — Manches gagnées et score moyen par manche (équipe)  📱 `#279`
 - **Étapes** : Stats › Équipe, S2 puis « Tout l'historique ».
-- **Attendu** : S2 : 58,33 % de manches gagnées (> 41), score moyen par manche 42 → écart (2 × (42 − 41) = 2). Historique : 55,93 %, score moyen par manche 42.
+- **Attendu** : S2 : 55,9 % de manches gagnées (> 41), score moyen par manche 42 → écart (2 × (42 − 41) = 2). Historique : 52,67 %, score moyen par manche 42.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.16 — Pénalités : points perdus et affichage  📱🎯
+### CT-25.16 — Pénalités : points perdus et affichage  📱🎯 `#279`
 - **Étapes** : Stats › Équipe › « Points perdus en pénalités » par saison ; ouvrir les wars à pénalités de S2 (détail de war).
-- **Attendu** : Points perdus (pénalités **subies**) : S1 65, S2 70, S3 50, S4 60, historique 245. Wars à pénalités en S2 (4) : 30/01/2026 21:15 nous 10+eux 15; 16/02/2026 20:30 nous 10; 10/04/2026 22:30 nous 20+nous 10; 10/05/2026 23:58 nous 20. Chaque pénalité déduite **une seule fois** du bon camp sur la carte de score.
+- **Attendu** : Points perdus (pénalités **subies**) : S1 60, S2 60, S3 30, S4 80, historique 230. Wars à pénalités en S2 (3) : 26/10/2025 22:30 nous 20+nous 10; 14/11/2025 23:15 nous 10+eux 15; 10/05/2026 23:58 nous 20. Chaque pénalité déduite **une seule fois** du bon camp sur la carte de score ; chaque war pénalisée contient un circuit rejoué (repick).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.17 — War gagnée en brut mais perdue après pénalité  📱🎯
-- **Étapes** : Ouvrir 10/05/2026 23:58 et 11/11/2026 20:30 (liste Wars, détail).
-- **Attendu** : 10/05/2026 23:58 : brut 496 – 488, pénalité nous 20, net -12 → **Défaite** (rouge) ; 11/11/2026 20:30 : brut 500 – 484, pénalité nous 20, net -4 → **Défaite** (rouge). Comptée comme défaite partout (liste, bilan, séries, Accueil).
+### CT-25.17 — War gagnée en brut mais perdue après pénalité  📱🎯 `#279`
+- **Étapes** : Ouvrir 10/05/2026 23:58 et 02/12/2026 22:45 (liste Wars, détail).
+- **Attendu** : 10/05/2026 23:58 : brut 497 – 487, pénalité nous 20, net -10 → **Défaite** (rouge) ; 02/12/2026 22:45 : brut 495 – 489, pénalité nous 20, net -14 → **Défaite** (rouge). Comptée comme défaite partout (liste, bilan, séries, Accueil).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.18 — Matchs nuls, dont un après pénalité  📱🎯
+### CT-25.18 — Matchs nuls, dont un après pénalité  📱🎯 `#279`
 - **Étapes** : Filtre « Nuls » du pôle Wars ; ouvrir les nuls.
-- **Attendu** : 5 nuls : 05/08/2025 22:45 (492 – 492, pénalités 0/0), 16/02/2026 20:30 (497 – 487, pénalités 10/0), 21/03/2026 22:15 (492 – 492, pénalités 0/0), 24/06/2026 21:15 (492 – 492, pénalités 0/0), 07/11/2026 22:15 (492 – 492, pénalités 0/0). Écart « 0 » en blanc, pastille blanche, nul non compté comme victoire.
+- **Attendu** : 2 nuls : 03/08/2025 23:30 (492 – 492, pénalités 0/0), 16/10/2026 22:15 (497 – 487, pénalités 10/0). Écart « 0 » en blanc, pastille blanche, nul non compté comme victoire.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.19 — Forme récente : 5 et 10 dernières wars (équipe)  📱🎯
+### CT-25.19 — Forme récente : 5 et 10 dernières wars (équipe)  📱🎯 `#279`
 - **Prérequis** : Stats › Équipe, période « 5 dern. » puis « 10 dern. », « Tout l'historique » ; Accueil › Momentum.
 - **Étapes** : Relever winrate, score moyen, % de manches gagnées, éclairs/war et leurs flèches d'évolution.
-- **Attendu** : 5 dernières : 4-0-1, winrate 80 % (+30.00 pt vs historique), score moyen 540 (+32 vs 508), manches gagnées 70 %, éclairs/war 2,00 ; 10 dernières : 6-1-3, winrate 60 % (+10.00 pt vs historique), score moyen 516 (+8 vs 508), manches gagnées 58,33 %, éclairs/war 1,80. Éclairs : évolution **sans couleur**.
+- **Attendu** : 5 dernières : 3-0-2, winrate 60 % (+10.68 pt vs historique), score moyen 519 (+15 vs 504), manches gagnées 61,67 %, éclairs/war 2,40 ; 10 dernières : 7-0-3, winrate 70 % (+20.68 pt vs historique), score moyen 521 (+17 vs 504), manches gagnées 66,67 %, éclairs/war 2,20. Éclairs : évolution **sans couleur**.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.20 — Classement des adversaires  📱🎯
+### CT-25.20 — Classement des adversaires  📱🎯 `#279`
 - **Étapes** : Classements › Adversaires, « Tout l'historique » ; tri par nombre ; curseur « occurrences minimum » à 3 puis 6.
-- **Attendu** : Les Singes en Balade : 11 wars, 4-1-6 (36,36 %); Dry Shell : 10 wars, 4-1-5 (40 %); Dash Team : 9 wars, 5-1-3 (55,56 %); Butiteam : 9 wars, 3-2-4 (33,33 %); Hades : 8 wars, 8-0-0 (100 %); Brigade Fantôme : 2 wars, 1-0-1 (50 %); Hades (id d'équipe) : 1 wars, 0-0-1 (0 %); adversaire inconnu : 1 wars, 0-0-1 (0 %); 6v6 Squad : 1 wars, 1-0-0 (100 %). Curseur à 3 : les adversaires à moins de 3 wars disparaissent ; à 6 : Les Singes en Balade, Dry Shell, Dash Team, Butiteam, Hades restent.
+- **Attendu** : classement progressif (40 adversaires) : Butiteam : 106 wars, 55-0-51 (51,89 %); Dash Team : 65 wars, 35-0-30 (53,85 %); Hades : 45 wars, 15-0-30 (33,33 %); Dry Shell : 33 wars, 17-1-15 (51,52 %); Brigade Fantôme : 26 wars, 14-1-11 (53,85 %); Les Singes en Balade : 20 wars, 12-0-8 (60 %); Talentless : 17 wars, 9-0-8 (52,94 %) ; viennent ensuite altomare 14, airship gang 12, brilliant 11, Bing bong bots 9, etc., jusqu'à 6 adversaires à 2 wars et 12 à 1 war (égalités à départager ; dont Hades (id d'équipe), adversaire inconnu et 6v6 Squad, 1 war chacun). Curseur à 3 : 22 adversaires restent (le dernier à 3 wars : Arcanum Spearhead, Chicos que Lloran) ; à 6 : 16 adversaires (jusqu'à AfterDark et Addams Family, 6 wars chacun).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.21 — Adversaires atypiques  📱🎯
+### CT-25.21 — Adversaires atypiques  📱🎯 `#279`
 - **Étapes** : Classements › Adversaires ; ouvrir les wars correspondantes (liste Wars).
-- **Attendu** : Id d'équipe historique `3176` : affiché sous le nom de l'équipe Hades (niveau équipe, **à côté** du roster Hades `3929`, cf. B11) ; id `99999` : « Équipe inconnue » avec scores intacts ; id `123456789` : « 6v6 Squad » (wars amicales sans adversaire MKCentral). Dates : Hades (id d'équipe) 24/06/2025 22:30, adversaire inconnu 20/07/2025 21:15, 6v6 Squad 11/08/2025 22:00.
+- **Attendu** : Id d'équipe historique `3176` : affiché sous le nom de l'équipe Hades (niveau équipe, **à côté** du roster Hades `3929`, cf. B11) ; id `99999` : « Équipe inconnue » avec scores intacts ; id `123456789` : « 6v6 Squad » (wars amicales sans adversaire MKCentral). Dates : Hades (id d'équipe) 31/08/2025 23:00, adversaire inconnu 03/08/2025 19:30, 6v6 Squad 25/08/2025 21:30.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.22 — Classement des circuits et seuil des podiums  📱🎯
+### CT-25.22 — Classement des circuits et seuil des podiums  📱🎯 `#279`
 - **Étapes** : Classements › Circuits ; Stats › Équipe › podium Circuits (tri par fois joué, winrate, score).
-- **Attendu** : Plus joués : CC ×31, rDKP ×30, rSGB ×28. Circuits à moins de 3 manches (absents des podiums winrate / score, présents en tri « fois joué ») : SSS2 ×1, rAF2 ×1. Jamais joués : rDKP2, rKTB2. Jamais le même circuit en Top et en Flop.
+- **Attendu** : Plus joués : rCI1 ×382, rWSh ×348, rGV3 ×343. Circuits à moins de 3 manches (absents des podiums winrate / score, présents en tri « fois joué ») : rGV2 ×1, rMC3 ×1, rGV1 ×2. Jamais joués : DBB, rMC2. Jamais le même circuit en Top et en Flop.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.23 — Fiche circuit CC (vue équipe)  📱
-- **Étapes** : Classements › Circuits › CC.
-- **Attendu** : Joué 31 fois ; manches gagnées 58,06 % ; score moyen de manche 43 ; éclairs 6. Somme des positions du circuit = somme des courses de la liste.
+### CT-25.23 — Fiche circuit rCI1 (vue équipe)  📱 `#279`
+- **Étapes** : Classements › Circuits › rCI1.
+- **Attendu** : rCI1 joué 382 fois ; manches gagnées 51,05 % ; score moyen de manche 41 ; éclairs 82. Somme des positions du circuit = somme des courses de la liste.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.24 — Fiche circuit rDKP en vue joueur (Larii)  📱🎯
-- **Prérequis** : Classements › Circuits › rDKP, sélecteur Joueur.
+### CT-25.24 — Fiche circuit rCI1 en vue joueur (Larii)  📱🎯 `#279`
+- **Prérequis** : Classements › Circuits › rCI1, sélecteur Joueur.
 - **Étapes** : Lire « fois joué » et position moyenne ; comparer avec la vue Équipe.
-- **Attendu** : Courses réellement courues par Larii : 26 (vue équipe : 30) ; position moyenne 7,92. Les manches d'une war où Larii a été remplacé comptent **uniquement** si c'est lui qui les a courues.
+- **Attendu** : Courses réellement courues par Larii : 350 (vue équipe : 382) ; position moyenne 6,58. Les manches d'une war où Larii a été remplacé comptent **uniquement** si c'est lui qui les a courues.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.25 — Classement des joueurs, membres et alliés  📱🎯
+### CT-25.25 — Classement des joueurs, membres et alliés  📱🎯 `#279`
 - **Étapes** : Classements › Joueurs (Membres puis Alliés), « Tout l'historique ».
-- **Attendu** : Wars jouées en entier (≥ 1 course) : Larii 43 (47), Aiko 30 (32), Guyal 29 (30), Marss 24 (28), Vava / Ahri / Spirit 22 (26), Spara 23 (25), Nosta 17 (22), Symen 14 (15). Sans aucune war : AFtt11, Louloutre, Zρh (membres sans war présents, alliés sans war à vérifier : absents ou à 0). Alliés listés : 10 dans la liste.
+- **Attendu** : Wars jouées en entier (≥ 1 course) : Larii 393 (401), Guyal 258 (267), Aiko 238 (245), Vava / Ahri / Spirit 228 (235), Marss 220 (231), Nosta 209 (214), Spara 184 (186), Symen 84 (86). Une seule war : Avend. Sans aucune war : AFtt11, Louloutre, Zρh (membres présents dans la liste à 0 war ; alliés sans war à vérifier : absents ou à 0). Alliés listés : 10 dans la liste.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.26 — Larii remplacé en cours de war  📱🎯
-- **Étapes** : Ouvrir la war du 04/03/2026 20:45 ; fiche Larii ; fiche circuit d'un circuit couru par Larii dans cette war.
-- **Attendu** : Larii a couru 4 courses sur 12 ; l'entrant a couru les 8 autres. La war est **exclue** de ses stats de war (wars jouées, winrate, points/war) mais ses 4 courses comptent dans ses stats de circuit. Sur le tab : « Larii (4) ».
+### CT-25.26 — Larii remplacé en cours de war  📱🎯 `#279`
+- **Étapes** : Ouvrir la war du 04/09/2025 19:45 ; fiche Larii ; fiche circuit d'un circuit couru par Larii dans cette war.
+- **Attendu** : Larii a couru 4 courses sur 12 ; l'entrant (Symen) a couru les 8 autres. La war est **exclue** de ses stats de war (wars jouées, winrate, points/war) mais ses 4 courses comptent dans ses stats de circuit. Sur le tab : « Larii (4) ».
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.27 — Larii entrant en cours de war  📱🎯
-- **Étapes** : Ouvrir la war du 20/10/2025 21:45.
-- **Attendu** : Larii a couru 5 courses (les dernières) ; même exclusion des stats de war ; ses courses comptent dans les circuits.
+### CT-25.27 — Larii entrant en cours de war  📱🎯 `#279`
+- **Étapes** : Ouvrir la war du 22/12/2025 21:30.
+- **Attendu** : Larii a couru 7 courses (les dernières) ; même exclusion des stats de war ; ses courses comptent dans les circuits.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.28 — Double remplacement dans une même war  📱🎯
-- **Étapes** : Ouvrir la war du 07/11/2026 22:15 (détail, classement des joueurs, tab).
-- **Attendu** : Joueurs et courses courues : Syan 5, Miku/Kirara/Jacopo 2, Nosta 5. Le joueur entré puis ressorti apparaît avec ses courses ; total équipe = brut 492.
+### CT-25.28 — Double remplacement dans une même war  📱🎯 `#279`
+- **Étapes** : Ouvrir la war du 05/12/2026 21:30 (détail, classement des joueurs, tab), puis celle du 12/12/2026 20:15 (un remplaçant ne court qu'une course).
+- **Attendu** : Courses courues par les joueurs concernés : Marss 7, Miku/Kirara/Jacopo 3, Aiko 2 (le joueur entré puis ressorti apparaît avec ses courses) ; total équipe = brut 578. Seconde war : Vava / Ahri / Spirit 4, Leviossah 7, Arthug 1, dont un joueur à **1 seule course**, brut 549. Jamais de triple remplacement.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.29 — Bornes de saison à la minute près  📱🎯
+### CT-25.29 — Bornes de saison à la minute près  📱🎯 `#279`
 - **Étapes** : Menu de saison S2 puis S3 ; ouvrir les wars du 10/05/2026 23:58 et du 11/05/2026 00:03.
-- **Attendu** : La war du 10/05/2026 23:58 est en **S2** (dernière de la saison, résultat D), celle du 11/05/2026 00:03 en **S3** (première, résultat D) ; aucune n'est dans les deux ; S2 = 20 wars, S3 = 14. Même chose pour la war du 19/10/2026 20:30, première de S4.
+- **Attendu** : La war du 10/05/2026 23:58 est en **S2** (dernière de la saison, résultat D), celle du 11/05/2026 00:03 en **S3** (première, résultat D) ; aucune n'est dans les deux ; S2 = 120 wars, S3 = 115. Même chose pour la war du 19/10/2026 20:30, première de S4.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.30 — Deux wars le même jour (Voir par période)  📱🎯
+### CT-25.30 — Deux wars le même jour (Voir par période)  📱🎯 `#279`
 - **Étapes** : Wars › Voir par période › Du 04/01/2026 Au 04/01/2026.
-- **Attendu** : 2 wars (22:30, 23:30) : onglet Wars = ces 2 wars ; onglet Joueurs : Marss 1/2, Spara 1/2, Vava / Ahri / Spirit 1/2, Larii 2/2, Chris / Xooo 1/2, Aiko 1/2. Bornes en jours entiers (minuit → fin de journée).
+- **Attendu** : 2 wars (22:30, 23:30) : onglet Wars = ces 2 wars ; onglet Joueurs : Guyal 1/2, Leviossah 1/2, Spara 1/2, Vava / Ahri / Spirit 2/2, Larii 1/2, citystar 2/2, Aiko 2/2, Nosta 2/2. Bornes en jours entiers (minuit → fin de journée).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.31 — Période à cheval sur deux saisons  📱🎯
+### CT-25.31 — Période à cheval sur deux saisons  📱🎯 `#279`
 - **Étapes** : Wars › Voir par période › Du 10/05/2026 Au 11/05/2026.
-- **Attendu** : 2 wars (celles de 23:58 et 00:03), 0-0-2 ; la plage couvre deux saisons sans doublon.
+- **Attendu** : 2 wars (celles de 23:58 et 00:03), résultats D et D → 0-0-2 ; la plage couvre deux saisons sans doublon.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.32 — Filtres Amicaux / Officiels  📱🎯
+### CT-25.32 — Filtres Amicaux / Officiels  📱🎯 `#279`
 - **Étapes** : Pôle Wars et Stats : Amicaux seul, Officiels seul, puis les deux.
-- **Attendu** : Amicaux : 42 wars (22-3-17) ; Officiels : 10 wars (4-2-4) ; par tournoi : ATLAS_LEAGUE 4 (2-1-1), EUROLEAGUE 1 (0-0-1), LOW_DIV_CUP 3 (1-1-1), MKC_FRONTIER 2 (1-0-1). Les wars de S1 sont toutes amicales. Les chiffres de Stats et Classements suivent le filtre.
+- **Attendu** : Amicaux : 360 wars (171-2-187) ; Officiels : 80 wars (46-0-34) ; par tournoi : ATLAS_LEAGUE 42 (23-0-19); EUROLEAGUE 15 (9-0-6); LOW_DIV_CUP 13 (9-0-4); MKC_FRONTIER 10 (5-0-5). Les wars de S1 sont toutes amicales. Les chiffres de Stats et Classements suivent le filtre.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.33 — Wars à 6 ou 7 éclairs, un maximum par course  📱🎯
-- **Étapes** : Ouvrir 04/03/2026 20:45, 28/08/2026 22:00, 13/09/2026 20:30 (détail, tuiles de courses).
-- **Attendu** : 04/03/2026 20:45 : 6 éclairs, 28/08/2026 22:00 : 6 éclairs, 13/09/2026 20:30 : 6 éclairs. Jamais plus d'**un** éclair par course : les tuiles affichent une icône sans compteur ×N ; le total de la carte = somme des courses. Les autres wars en ont 0 à 5.
+### CT-25.33 — Wars à 6 ou 7 éclairs, un maximum par course  📱🎯 `#279`
+- **Étapes** : Ouvrir 09/12/2025 19:30, 04/07/2026 22:45, 25/11/2026 22:45 (détail, tuiles de courses).
+- **Attendu** : 09/12/2025 19:30 : 6 éclairs, 04/07/2026 22:45 : 7 éclairs, 25/11/2026 22:45 : 6 éclairs. Au total 9 wars à 6 éclairs ou plus (liste : `ATTENDUS.md`). Jamais plus d'**un** éclair par course : les tuiles affichent une icône sans compteur ×N ; le total de la carte = somme des courses. Les autres wars en ont 0 à 5.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.34 — Circuit répété dans une war  📱🎯
-- **Étapes** : Ouvrir la war du 11/11/2026 20:30 ; fiche du circuit répété.
-- **Attendu** : Circuit rCM joué deux fois dans la war ; la fiche circuit compte les **deux** manches.
+### CT-25.34 — Circuit répété dans une war  📱🎯 `#279`
+- **Étapes** : Ouvrir la war du 02/12/2026 22:45 (pénalisée : contient un repick) ; fiche du circuit répété.
+- **Attendu** : Circuit rGV3 joué deux fois dans la war ; la fiche circuit compte les **deux** manches. Toute war pénalisée contient un circuit rejoué (pas forcément de suite).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.35 — Équipe 2601 : un roster ou les deux (mode matrice + Multi-roster)  📱🎯
+### CT-25.35 — Équipe 2601 : un roster ou les deux (mode matrice + Multi-roster)  📱🎯 `#279`
 - **Prérequis** : Debug › Matrix avec 28695 (roster 4642) puis 20230 (roster 4217).
 - **Étapes** : Dans chaque matrice : Accueil / Stats › Équipe en saison S4 puis « Tout l'historique » ; activer le Multi-roster, **redémarrer**, relire.
-- **Attendu** : 4642 seul (matrice 28695) : 36 wars, 18-4-14 (50 %), score moyen 507 ; 4217 seul (matrice 20230) : 32 wars, 17-3-12 (53,12 %), score moyen 501 ; Multi-roster activé : 68 wars, 35-7-26 (51,47 %), score moyen 504. Par roster : S1 4642 6 / 4217 6 ; S2 4642 12 / 4217 10 ; S3 4642 10 / 4217 9 ; S4 4642 8 / 4217 7. Multi-roster : les wars des deux rosters s'additionnent sans doublon ; sortir de la matrice (retour Larii) restitue les stats de l'équipe 874.
+- **Attendu** : 4642 seul (matrice 28695) : 224 wars, 113-1-110 (50,45 %), score moyen 500 ; 4217 seul (matrice 20230) : 216 wars, 104-1-111 (48,15 %), score moyen 498 ; Multi-roster activé : 440 wars, 217-2-221 (49,32 %), score moyen 499. Par roster : S1 4642 52 / 4217 50; S2 4642 62 / 4217 58; S3 4642 58 / 4217 57; S4 4642 52 / 4217 51. Multi-roster : les wars des deux rosters s'additionnent sans doublon ; sortir de la matrice (retour Larii) restitue les stats de l'équipe 874. Le roster 3963 (Leaf Blade) n'a aucune war.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.36 — Joueur matrice 28695 (Sheidow / Useless) : stats individuelles  📱
+### CT-25.36 — Joueur matrice 28695 (Sheidow / Useless) : stats individuelles  📱 `#279`
 - **Prérequis** : Matrice 28695.
 - **Étapes** : Stats › Individuelles, « Tout l'historique ».
-- **Attendu** : 31 wars entières, 15-3-13 (48,39 %), position moyenne 6,02, points/war 88, éclairs/war 0,68.
+- **Attendu** : 213 wars entières, 109-1-103 (51,17 %), position moyenne 5,82, points/war 91, éclairs/war 0,45.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.37 — Joueur matrice 20230 (Fraude) : stats individuelles  📱
+### CT-25.37 — Joueur matrice 20230 (Fraude) : stats individuelles  📱 `#279`
 - **Prérequis** : Matrice 20230.
 - **Étapes** : Stats › Individuelles, « Tout l'historique ».
-- **Attendu** : 28 wars entières, 14-3-11 (50 %), position moyenne 6,06, points/war 87, éclairs/war 0,43.
+- **Attendu** : 197 wars entières, 93-1-103 (47,21 %), position moyenne 6,10, points/war 87, éclairs/war 0,57.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.38 — Matrice 16304 (Hope) : joueur sans avatar, roster 4031  📱🎯
+### CT-25.38 — Matrice 16304 (Hope) : joueur sans avatar, roster 4031  📱🎯 `#279`
 - **Prérequis** : Debug › Matrix avec 16304 (Hope : aucun Discord lié, aucun avatar).
 - **Étapes** : Accueil, Profil › Joueur, Profil › Équipe › Membres, Classements › Joueurs, détail d'une war, Stats › Individuelles (« Tout l'historique »).
-- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 28 wars entières, 13-4-11 (46,43 %), position moyenne 6,04, points/war 88, éclairs/war 0,39. Rôle : Leader (2).
+- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 406 wars entières, 203-2-201 (50 %), position moyenne 6,04, points/war 88, éclairs/war 0,47. Rôle : Leader (2).
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-Leader`, `C-SansAvatar`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.39 — Matrice 54894 (mattias08) : joueur sans avatar, roster 4031  📱🎯
+### CT-25.39 — Matrice 54894 (mattias08) : joueur sans avatar, roster 4031  📱🎯 `#279`
 - **Prérequis** : Debug › Matrix avec 54894 (mattias08 : Discord sans avatar).
 - **Étapes** : Accueil, Profil › Joueur, Profil › Équipe › Membres, Classements › Joueurs, détail d'une war, Stats › Individuelles (« Tout l'historique »).
-- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 25 wars entières, 11-4-10 (44 %), position moyenne 7,04, points/war 73, éclairs/war 0,60. Rôle : Membre (0).
+- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 348 wars entières, 178-2-168 (51,15 %), position moyenne 7,06, points/war 74, éclairs/war 0,51. Rôle : Membre (0).
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-SansAvatar`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.40 — Équipe 3240 (roster 4031) : volumes et bilan  📱
+### CT-25.40 — Équipe 3240 (roster 4031) : volumes et bilan  📱 `#279`
 - **Prérequis** : Matrice Hope (16304).
 - **Étapes** : Pôle Wars et Stats › Équipe, chaque saison puis « Tout l'historique ».
-- **Attendu** : 30 wars : S1 6 wars (2-1-3); S2 10 wars (6-1-3); S3 8 wars (3-1-4); S4 6 wars (3-1-2). Historique : 14-4-12 (46,67 %), score moyen 495 → écart +6, éclairs/war 2,27, Top 6 5, Bot 6 4, pénalités subies 270. Équipe d'exactement 6 membres : tout remplacement se fait avec un **allié**.
+- **Attendu** : 430 wars : S1 98 wars (42-1-55), S2 118 wars (60-0-58), S3 112 wars (64-0-48), S4 102 wars (49-1-52). Historique : 215-2-213 (50 %), score moyen 494 → écart +4, éclairs/war 2,38, Top 6 10, Bot 6 11, pénalités subies 130. Équipe d'exactement 6 membres : tout remplacement se fait avec un **allié**.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3073,7 +3075,6 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - Automatiser les cas de **données corrompues** (anciennement § 4) en tests unitaires.
 - Ajouter au menu Debug : vider le DataStore, révoquer le token Discord (§ 0.6).
 - Se procurer un **second compte Discord** (non lié / sans avatar) pour débloquer CT-3.2, CT-3.5, CT-3.12, CT-3.20, CT-3.16.
-- Étoffer le **jeu de données** (`docs/recette/test-data/`) pour jouer le pôle « Exactitude des statistiques ».
 
 ---
 
@@ -3170,9 +3171,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #268 | Écarts mineurs de recette (courses des remplaçants, remplacement bloqué après la 12ᵉ course, déconnexion) | CT-3.22, CT-7.12, CT-10.13 |
 | #270 | Super-ticket bugs priorité 3 (adversaire, recherches, filtre, saisons, notification) | CT-2.4, CT-5.8, CT-7.27, CT-8.5, CT-8.8, CT-8.21, CT-8.22, CT-11.1, CT-16.3, CT-16.4, CT-17.7, CT-18.2, CT-19.9 |
 | #275 | Placeholders des avatars et logos d'équipe hors-ligne | CT-21.7 |
-| #277 | Cahier exécutable par un agent de recette (classes d'exécution, E2E de bout en bout) | CT-24.7, CT-24.8, CT-24.9, CT-24.10, CT-24.11, CT-24.12 | | #294 | Cahier : étapes et attendus du test de fumée au format exécutable | CT-2.3, CT-3.9, CT-3.22, CT-4.13, CT-4.15, CT-6.8, CT-7.10, CT-8.5, CT-9.2, CT-10.5, CT-11.2, CT-11.5, CT-12.2, CT-13.6, CT-14.7, CT-15.2 |
+| #277 | Cahier exécutable par un agent de recette (classes d'exécution, E2E de bout en bout) | CT-24.7, CT-24.8, CT-24.9, CT-24.10, CT-24.11, CT-24.12 |
+| #279 | Jeu de données de test réaliste et complet (400-500 wars/équipe), liste des joueurs matrice | CT-25.7 à CT-25.40 |
+| #294 | Cahier : étapes et attendus du test de fumée au format exécutable | CT-2.3, CT-3.9, CT-3.22, CT-4.13, CT-4.15, CT-6.8, CT-7.10, CT-8.5, CT-9.2, CT-10.5, CT-11.2, CT-11.5, CT-12.2, CT-13.6, CT-14.7, CT-15.2 |
 
-**Total : 64 tickets référencés.**
+**Total : 66 tickets référencés.**
 
 ---
 
