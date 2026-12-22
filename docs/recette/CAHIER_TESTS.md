@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 68 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 et #297) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 69 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296, #297 et #298) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -447,83 +447,83 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Chaîne de synchro (multi-roster, matrice, rafraîchissement manuel), purges, lecture tolérante, transferts MKCentral et worker journalier. Les cas de données corrompues sont en annexe (candidats à l'automatisation).
 
-### CT-4.1 — Multi-roster : toutes les wars présentes  📱 `#104` `#144`
-- **Prérequis** : E-Multi, compte dont le roster n'est **pas** le dernier de la liste.
-- **Étapes** : 1. Profil › **Rafraîchir les données**. 2. Aller sur **Accueil**, **Wars**, **Stats**, **Classements**.
-- **Attendu** : les wars **du roster du joueur** sont présentes (pas de liste vide ou tronquée) ; les stats correspondent à l'historique attendu.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
+### CT-4.1 — Multi-roster : toutes les wars présentes  📱 `#104` `#144` `#298`
+- **Prérequis** : option **Multi-roster désactivée** (Profil, interrupteur « Multi-roster » éteint).
+- **Étapes** : 1. Session `E-Multi` : joueur 28695 Sheidow (équipe 2601, roster 4642, non dernier de la liste). 2. Profil › « Rafraîchir les données ». 3. Attendre la fin de la synchro (dump : plus de « Récupération… »). 4. Onglet Accueil : dump. 5. Onglet Wars : dump. 6. Onglet Stats, vue Équipe, « Tout l'historique » : dump. 7. Onglet Classements : dump.
+- **Attendu** : après 3 : aucune « Récupération… » ; après 4 : le dump contient « Momentum » ; après 5 et 6 : le nombre de wars est **224** (roster 4642, `ATTENDUS.md` § Roster 4642), ni liste vide ni tronquée ; après 7 : le dump contient le pseudo « Sheidow » ou « Useless » et au moins un autre joueur du roster 4642.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-4.2 — Multi-roster : option « Multi-roster » activée  📱 `#104`
+### CT-4.2 — Multi-roster : option « Multi-roster » activée  📱 `#104` `#298`
 - **Prérequis** : CT-4.1.
-- **Étapes** : 1. Activer **Multi-roster** (Profil). 2. Redémarrer l'app. 3. Consulter Wars / Stats.
-- **Attendu** : les wars de **tous** les rosters sont présentes (pas seulement d'un seul).
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+- **Étapes** : 1. Session `E-Multi` (28695 Sheidow), Profil. 2. Appuyer sur la ligne « Multi-roster » ; dump. 3. Appuyer sur « OK » dans le dialogue. 4. `adb shell am force-stop fr.harmoniamk.statsmkworld` puis `monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 5. Attendre l'Accueil (dump : « Momentum »). 6. Onglet Wars : dump. 7. Onglet Stats, vue Équipe, « Tout l'historique » : dump. 8. Remettre l'option à l'état initial : Profil › « Multi-roster », « OK », relancer l'app (étape 4).
+- **Attendu** : après 2 : le dump contient le titre « Multi-roster » et « Un redémarrage de l'application est nécessaire » ; après 6 et 7 : le nombre de wars est **440** (224 du roster 4642 + 216 du roster 4217, `ATTENDUS.md` § Équipe 2601 multi-roster), et non plus 224 ; après 8 : retour à **224**.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-4.3 — Dernier roster sans war  📱 `#104`
-- **Prérequis** : E-Multi dont le dernier roster n'a **aucune** war.
-- **Étapes** : 1. Rafraîchir.
-- **Attendu** : la table n'est **pas** vidée : les wars des autres rosters restent.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE`
+### CT-4.3 — Dernier roster sans war  📱 `#104` `#298`
+- **Prérequis** : `E-Multi` : le roster 3963 (Leaf Blade, équipe 2601, 4 membres, aucune war) est le dernier de la liste ; option Multi-roster désactivée.
+- **Étapes** : 1. Session `E-Multi` (28695 Sheidow). 2. Onglet Wars : dump (noter le nombre de wars). 3. Profil › « Rafraîchir les données ». 4. Attendre la fin de la synchro (dump : plus de « Récupération… »). 5. Onglet Wars : dump. 6. Onglet Stats, vue Équipe, « Tout l'historique » : dump.
+- **Attendu** : après 2 : **224** wars ; après 5 et 6 : toujours **224** wars (la table n'est pas vidée ; les wars du roster 4642 restent) ; le dump de 5 n'est pas l'état « aucune war ».
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-4.4 — Purge unique : war supprimée côté Firebase  📱🔥 `#104` `#144`
-- **Étapes** : 1. Console : supprimer une war (`wars/{rosterId}/{warId}`). 2. Rafraîchir dans l'app.
-- **Attendu** : la war **disparaît** localement ; toutes les autres sont conservées.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `X-Locale`, `Console` · **Grappe** : `G-DESTRUCTIF`
+### CT-4.4 — Purge unique : war supprimée côté Firebase  📱🔥 `#104` `#144` `#298`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240, roster 4031). 2. Stats équipe, « Tout l'historique » : dump (nombre de wars). 3. REST : `GET <RTDB_URL>/wars/4031.json?shallow=true` ; retenir une clé `<warId>`. 4. REST : `DELETE <RTDB_URL>/wars/4031/<warId>.json` (`Console`). 5. Profil › « Rafraîchir les données ». 6. Attendre la fin de la synchro (dump : plus de « Récupération… »). 7. Stats équipe, « Tout l'historique » : dump. 8. REST : `GET <RTDB_URL>/wars/4031.json?shallow=true`. 9. Remise à zéro : réimporter `/wars/4031` (`T-Dédiée`).
+- **Attendu** : après 2 : **430** wars ; après 7 : **429** wars (la war supprimée a disparu, les 429 autres sont conservées) ; après 8 : la clé `<warId>` est absente et le nœud compte 429 clés.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.5 — Mono-roster : non-régression  📱 `#104`
-- **Prérequis** : E-Mono.
-- **Étapes** : 1. Rafraîchir. 2. Comparer Accueil, Stats, liste Wars avec l'état initial.
-- **Attendu** : identiques.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `E-Mono` · **Grappe** : `G-LECTURE`
+### CT-4.5 — Mono-roster : non-régression  📱 `#104` `#298`
+- **Prérequis** : `E-Mono`.
+- **Étapes** : 1. Session `E-Mono` : 18595 Larii (équipe 874, roster 3931). 2. Dumps de référence : Accueil, onglet Wars, Stats équipe « Tout l'historique ». 3. Profil › « Rafraîchir les données ». 4. Attendre la fin de la synchro (dump : plus de « Récupération… »). 5. Mêmes trois dumps qu'en 2.
+- **Attendu** : le nombre de wars est **440** avant et après ; Stats équipe : winrate **49,32 %**, score moyen **504** (`ATTENDUS.md` § Roster 3931) avant et après ; les trois dumps d'après sont identiques à ceux d'avant (mêmes textes et valeurs ; seule l'heure de « Dernière mise à jour » peut varier).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Mono` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-4.6 — Même résultat depuis les 4 points d'entrée  📱 `#144`
-- **Étapes** : 1. Lancer une synchro depuis : (a) Profil › Rafraîchir, (b) inscription d'un nouveau compte, (c) mode matrice (Debug), (d) tâche de fond (forcer via Debug ou attendre). 2. Comparer à chaque fois : nombre de wars, saisons, alliés, date de dernière synchro.
-- **Attendu** : résultats **identiques** ; les **saisons** sont aussi synchronisées depuis le Profil (ce n'était pas le cas avant) ; la date de dernière synchro est mise à jour.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-DESTRUCTIF`
+### CT-4.6 — Même résultat depuis les 4 points d'entrée  📱 `#144` `#298`
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session 18595 Larii (`S-Matrice`). 2. **(a) Profil** : « Rafraîchir les données », attendre la fin ; relever (dumps) : nombre de wars (Stats équipe, « Tout l'historique »), entrées du menu de saison de l'Accueil, nombre d'alliés (Profil › Équipe › « Alliés »), ligne « Dernière mise à jour ». 3. **(b) Inscription d'un nouveau compte** : `pm clear`, **humain** : connexion Discord complète (onboarding jusqu'à « Tout est prêt ! ») ; mêmes relevés qu'en 2 ; capture de l'Accueil, **humain** : verdict visuel (données de l'équipe affichées, aucune zone vide ni message d'erreur). 4. **(c) Mode matrice** : Profil › « Debug / Matrice », taper « 18595 », « Entrer dans la matrice », attendre la fin de la synchro ; mêmes relevés. 5. **(d) Tâche de fond** : `adb shell dumpsys jobscheduler`, repérer le job de `UpdateDataWorker` (`<jobId>`), `adb shell cmd jobscheduler run -f fr.harmoniamk.statsmkworld <jobId>`, attendre 30 s ; mêmes relevés.
+- **Attendu** : pour (a), (b), (c) et (d), relevés **identiques** : **440** wars, **4** saisons (« Saison 1 » à « Saison 4 »), **10** alliés (`IMPORT.md`), et « Dernière mise à jour : » **postérieure** à celle de la passe précédente ; les saisons sont bien présentes après (a) (synchronisées depuis le Profil).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : (b) exige l'OAuth Discord interactif (identifiants réels) : l'humain fait 3 et juge la capture de l'Accueil après (b), l'agent exécute et compare le reste
 - [ ] OK [ ] KO
 
-### CT-4.7 — Progression affichée au rafraîchissement  📱 `#144`
-- **Étapes** : 1. Lancer Profil › Rafraîchir et observer le dialogue.
-- **Attendu** : le dialogue indique les **étapes successives** puis se ferme à la fin.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-4.7 — Progression affichée au rafraîchissement  📱 `#144` `#298`
+- **Étapes** : 1. Session `C-Leader`, Profil. 2. `adb shell screenrecord --time-limit 40 /sdcard/sync.mp4 &`. 3. Appuyer sur « Rafraîchir les données ». 4. Boucle : `uiautomator dump` toutes les 1 s pendant 30 s, en notant chaque libellé de dialogue vu. 5. `adb pull /sdcard/sync.mp4` ; capture du Profil final.
+- **Attendu** : le dialogue affiche, dans cet ordre, parmi « Récupération du joueur… », « Récupération de l'équipe… », « Récupération des allies… », « Récupération des adversaires… », « Récupération des wars… », « Récupération des saisons… », puis « Synchronisation terminée » ; le dernier dump ne contient aucun de ces libellés (dialogue fermé).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : certaines étapes durent moins d'une seconde et échappent à un dump (≈ 1 s par dump) : l'ordre des étapes se juge sur la vidéo
 - [ ] OK [ ] KO
 
-### CT-4.8 — Synchro coupée : wars, saisons, alliés conservés  📱 `#229` `#190`
-- **Étapes** : 1. Noter nombre de wars / saisons / alliés. 2. Lancer Rafraîchir, **couper le réseau** en cours de route (ou mode avion avant). 3. Constater, puis rétablir le réseau.
-- **Attendu** : message d'échec ; dialogue **fermé** ; wars, saisons, alliés **inchangés** (rien de vidé).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `N-Avion` · **Grappe** : `G-DESTRUCTIF`
+### CT-4.8 — Synchro coupée : wars, saisons, alliés conservés  📱 `#229` `#190` `#298`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240). 2. Relever (dumps) : nombre de wars (Stats équipe, « Tout l'historique »), entrées du menu de saison de l'Accueil, nombre d'alliés (Profil › Équipe › « Alliés »). 3. `adb shell cmd connectivity airplane-mode enable`. 4. Profil › « Rafraîchir les données ». 5. Attendre 20 s (lecture RTDB bornée à 10 s) ; dump. 6. `adb shell cmd connectivity airplane-mode disable`. 7. Mêmes relevés qu'en 2.
+- **Attendu** : après 5 : le dump ne contient plus aucun libellé « Récupération… » (dialogue **fermé**) ; après 7 : **430** wars, **4** saisons, **6** alliés, identiques à 2 (rien de vidé). Message d'échec : voir CT-4.14.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `N-Avion` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.9 — Allié devenu membre : plus de doublon  📱🔥 `#229` `#226`
-- **Étapes** : 1. Un allié de l'équipe rejoint le roster MKCentral (ou le faire côté données). 2. Rafraîchir **réseau OK**. 3. Rafraîchir en **mode avion** (échec).
-- **Attendu** : 2. le joueur apparaît **Membre** (et non plus Allié) ; un allié ne peut **pas** être effacé autrement ; 3. un échec de lecture laisse les listes membres/alliés **intactes**.
+### CT-4.9 — Allié devenu membre : plus de doublon  📱🔥 `#229` `#226` `#298`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240). 2. REST : `PUT <RTDB_URL>/newAllies/3240/4955.json` avec `{"id":"4955","role":0,"discordId":"","name":"Xiconnu/Orochi"}` (4955 est déjà membre du roster 4031). 3. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 4. Profil › Équipe › « Alliés » : dump. 5. REST : `GET <RTDB_URL>/newAllies/3240/4955.json`. 6. `adb shell cmd connectivity airplane-mode enable` ; Profil › « Rafraîchir les données » ; attendre 20 s ; `airplane-mode disable`. 7. Profil › Équipe › « Alliés » : dump. 8. Remise à zéro : réimporter `/newAllies/3240` (`T-Dédiée`).
+- **Attendu** : après 4 : « Xiconnu/Orochi » n'apparaît **pas** dans « Alliés » (il est Membre : présent dans la liste des membres du Profil › Équipe, une seule fois) ; après 5 : la réponse est `null` (nœud doublon nettoyé) ; après 7 : la liste des alliés est identique à celle de 4 (échec de lecture : listes **intactes**).
 - **Constat recette 20/12** : L'ancienne version (suppression d'un allié dans `newAllies`) n'avait pas de sens : un allié ne disparaît jamais, il devient Membre en rejoignant le roster.
-- **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : nécessite un build release signé / une ancienne version installée par l'humain
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `N-Avion` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.10 — Alliés sans `currentWar` bien récupérés  📱🔥 `#226`
-- **Prérequis** : alliés et users **sans** `currentWar` en RTDB (cas normal : champ omis).
-- **Étapes** : 1. Rafraîchir. 2. **Profil › Équipe › Alliés** ; Annuaire / sélection des joueurs à la création de war.
-- **Attendu** : **tous** les alliés/membres de `newAllies/{teamId}` et `users/{teamId}` sont listés (pas une liste quasi vide).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `W-EnCours` · **Grappe** : `G-LECTURE`
+### CT-4.10 — Alliés sans `currentWar` bien récupérés  📱🔥 `#226` `#298`
+- **Prérequis** : les nœuds `newAllies/874` et `users/874` du jeu importé n'ont **aucun** champ `currentWar` (vérifié par `GET <RTDB_URL>/newAllies/874.json`, cas normal : champ omis).
+- **Étapes** : 1. Session `C-Leader` : 18595 Larii (équipe 874). 2. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 3. Profil › Équipe › « Alliés » : dump.
+- **Attendu** : après 3 : les **10** alliés de `newAllies/874` sont listés (citystar, Hope, mattias08, Miku/Kirara/Jacopo, Syan, Xiconnu/Orochi, iKamZ, Kira, Razmo, Matsiouzy / SW4G), pas une liste quasi vide. La sélection des joueurs à la création de war est couverte par CT-8.11.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-4.11 — Nœud user sans `id`  🔥 `#226` `#179`
-- **Étapes** : 1. Console : créer sous `users/{teamId}` un nœud sans champ `id`. 2. Rafraîchir.
-- **Attendu** : le nœud est **ignoré** sans crash ; les autres users sont chargés.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : lecture/écriture console Firebase (accès humain ou script REST à fournir)
+### CT-4.11 — Nœud user sans `id`  🔥 `#226` `#179` `#298`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240). 2. `adb logcat -c`. 3. REST : `PUT <RTDB_URL>/users/3240/sans-id.json` avec `{"name":"SansId","role":0,"discordId":""}`. 4. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 5. `adb shell pidof fr.harmoniamk.statsmkworld` ; `adb logcat -d -s AndroidRuntime`. 6. Stats équipe, « Tout l'historique » : dump. 7. Remise à zéro : `DELETE <RTDB_URL>/users/3240/sans-id.json`.
+- **Attendu** : après 5 : un pid est renvoyé et le logcat `AndroidRuntime` est vide (aucun crash) ; après 6 : **430** wars et le dump contient les pseudos des autres users (Hope, mattias08, citystar…) ; le dump ne contient pas « SansId » (nœud **ignoré**).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.12 — Échec de synchro en mode matrice  📱 `#230`
-- **Prérequis** : accès Debug ; joueur MKCentral **introuvable** (id invalide ou réseau coupé).
-- **Étapes** : 1. Debug › activer le **mode matrice**.
-- **Attendu** : **toast d'erreur** ; le mode matrice n'est **pas** activé (pas de toast « Matrice activée »).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-RESEAU`
+### CT-4.12 — Échec de synchro en mode matrice  📱 `#230` `#298`
+- **Prérequis** : accès Debug (Profil › « Debug / Matrice »).
+- **Étapes** : 1. Session `S-Matrice` (18595 Larii), Profil › « Debug / Matrice ». 2. Taper « 99999999 » (id MKCentral inexistant) dans le champ d'id joueur. 3. Appuyer sur « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s (toast éphémère). 4. Attendre 15 s ; dump. 5. Variante réseau : `adb shell cmd connectivity airplane-mode enable` ; taper « 28695 » ; « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s ; attendre 20 s ; dump ; `airplane-mode disable`.
+- **Attendu** : après 3 et 5 : une capture montre un toast « Échec de la synchro (étape … » et aucune ne montre « Matrice activée » ; après 4 et 5 : le dump contient le bouton « Entrer dans la matrice » et le champ d'id (mode matrice **non** activé), pas « Sortir de la matrice ».
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture
 - [ ] OK [ ] KO
 
 ### CT-4.13 — Mode matrice nominal  📱 `#230` `#144` `#294`
@@ -532,10 +532,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture
 - [ ] OK [ ] KO
 
-### CT-4.14 — Échec de rafraîchissement du Profil : message  📱 `#230` `#190`
-- **Étapes** : 1. Mode avion. 2. Profil › Rafraîchir.
-- **Attendu** : message « Échec de la synchronisation… » ; dialogue de chargement **fermé** ; wars locales **toujours là**.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `N-Avion`, `X-Locale` · **Grappe** : `G-RESEAU`
+### CT-4.14 — Échec de rafraîchissement du Profil : message  📱 `#230` `#190` `#298`
+- **Étapes** : 1. Session `C-Leader` : 18595 Larii ; Stats équipe, « Tout l'historique » : dump (nombre de wars). 2. `adb shell cmd connectivity airplane-mode enable`. 3. Profil › « Rafraîchir les données » ; captures à 1 s, 2 s, 4 s, 8 s (toast éphémère). 4. Attendre 20 s ; dump. 5. `adb shell cmd connectivity airplane-mode disable`. 6. Stats équipe, « Tout l'historique » : dump.
+- **Attendu** : après 3 : une capture montre le toast « Échec de la synchronisation, réessaie plus tard » ; après 4 : le dump ne contient aucun libellé « Récupération… » (dialogue **fermé**) ; après 6 : **440** wars, comme en 1 (wars locales toujours là).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : le message est un toast éphémère absent du dump UI : à juger sur capture ; le reste est assertable
 - [ ] OK [ ] KO
 
 ### CT-4.15 — Rafraîchir les données : nominal  📱 `#294`
@@ -544,29 +544,29 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-4.16 — Rafraîchir : double appui  📱🎯
-- **Étapes** : 1. Appuyer plusieurs fois rapidement.
-- **Attendu** : une seule synchro à la fois ; pas de crash ni de message d'erreur parasite.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+### CT-4.16 — Rafraîchir : double appui  📱🎯 `#298`
+- **Étapes** : 1. Session `C-Leader` : 18595 Larii ; Profil ; `adb logcat -c`. 2. Relever dans le dump les bornes de « Rafraîchir les données ». 3. Enchaîner 4 appuis sur ce centre en une seule commande : `adb shell "input tap <x> <y>; input tap <x> <y>; input tap <x> <y>; input tap <x> <y>"`, avec captures à 0,5 s, 1 s, 2 s, 4 s. 4. Attendre la fin (dump : plus de « Récupération… »), puis 10 s de plus. 5. `adb shell pidof fr.harmoniamk.statsmkworld` ; `adb logcat -d -s AndroidRuntime`. 6. Stats équipe, « Tout l'historique » : dump.
+- **Attendu** : après 4 : le dialogue est fermé (aucun libellé « Récupération… ») ; après 5 : un pid est renvoyé, logcat `AndroidRuntime` vide ; après 6 : **440** wars ; les captures de 3 ne montrent **aucun** toast « Échec de la synchronisation » et un seul dialogue de synchro.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : l'absence de toast d'erreur parasite (éphémère, hors dump) se juge sur les captures ; crash, dialogue et valeurs sont assertés par l'agent
 - [ ] OK [ ] KO
 
-### CT-4.17 — Rafraîchir : coupure réseau en cours  📱🎯 `#259`
-- **Étapes** : 1. Lancer le rafraîchissement, activer le mode avion aussitôt.
-- **Attendu** : « Échec de la synchronisation, réessaie plus tard » ; données locales conservées (CT-4.8) ; la popup de synchro **se ferme** (pas de blocage indéfini) : chaque lecture RTDB est bornée à 10 s.
+### CT-4.17 — Rafraîchir : coupure réseau en cours  📱🎯 `#259` `#298`
+- **Étapes** : 1. Session `C-Leader` : 18595 Larii ; Profil ; relever les bornes de « Rafraîchir les données ». 2. En une seule commande : `adb shell "input tap <x> <y>; cmd connectivity airplane-mode enable"`. 3. Captures à 1 s, 2 s, 4 s, 8 s ; puis, toutes les 2 s pendant 30 s, un dump (réseau **toujours coupé**). 4. `adb shell cmd connectivity airplane-mode disable`. 5. Stats équipe, « Tout l'historique » : dump.
+- **Attendu** : au plus **25 s** après 2, et réseau toujours coupé, le dump ne contient plus aucun libellé « Récupération… » (pas de blocage jusqu'au retour du réseau) ; une capture montre le toast « Échec de la synchronisation, réessaie plus tard » ; après 5 : **440** wars (données locales conservées, cf. CT-4.8). Si « Synchronisation terminée » est apparu avant la coupure, le cas est non concluant : le rejouer.
 - **Constat recette 20/12** : KO. On reste bloqué sur la popup de synchro jusqu'au retour du réseau.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `N-Avion`, `X-Locale` · **Grappe** : `G-RESEAU`
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture ; la fermeture du dialogue est assertée par l'agent
 - [ ] OK [ ] KO
 
-### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163`
-- **Étapes** : 1. Console : un Admin/Leader présent dans un roster mkworld. 2. Relancer la synchro (rafraîchir).
-- **Attendu** : `users/{teamId}/{id}.role` inchangé ; plus de remise à 0.
-- **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `C-Admin`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : action réservée à l'admin MKCentral (production)
+### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163` `#298`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240, roster 4031). 2. REST : `GET <RTDB_URL>/users/3240/16304/role.json` (Leader). 3. REST : `PUT <RTDB_URL>/users/3240/54894/role.json` avec `1` (mattias08 passé Admin ; membre du roster mkworld). 4. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 5. REST : `GET` des rôles `users/3240/16304/role.json` et `users/3240/54894/role.json`. 6. Remise à zéro : réimporter `/users/3240` (`T-Dédiée`).
+- **Attendu** : après 2 : `2` ; après 5 : `2` pour 16304 et `1` pour 54894 (rôles **inchangés**, aucune remise à `0`).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.19 — Synchro journalière (worker) : délai et exécution  🧰 `#203`
-- **Étapes** : 1. Observer le worker (Logcat / WorkManager) à l'installation de nuit, puis de jour. 2. Laisser tourner une journée.
-- **Attendu** : délai initial adapté (nuit / journée) ; la synchro journalière s'exécute et notifie si les notifications sont actives.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : vérification code/logs : grep + logcat
+### CT-4.19 — Synchro journalière (worker) : délai et exécution  🧰 `#203` `#298`
+- **Étapes** : 1. `adb shell settings put global auto_time 0` ; régler l'heure de l'émulateur à **02:30** (`X-Horloge`). 2. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session `C-Leader`, notifications activées (Profil). 3. `adb shell dumpsys jobscheduler | grep -B2 -A12 UpdateDataWorker` : relever `<jobId>` et « Minimum latency ». 4. Refaire 1 à 3 avec l'heure à **10:00**. 5. `adb shell cmd jobscheduler run -f fr.harmoniamk.statsmkworld <jobId>` ; attendre 30 s. 6. `adb shell dumpsys notification --noredact | grep "Données mises à jour"`. 7. Restaurer l'heure (`auto_time 1`).
+- **Attendu** : après 3 : latence initiale ≈ **2 h** (le worker vise 4 h : `(24 + 4 − heure) % 24`) ; après 4 : ≈ **18 h** ; après 5 : le job passe à l'état en cours puis terminé (`dumpsys jobscheduler`, sans erreur) ; après 6 : la notification « Données mises à jour » est présente (notifications actives) ; le job est contraint au réseau connecté.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Horloge` · **Grappe** : `G-SYSTEME` · **Raison** : l'exécution quotidienne réelle est remplacée par un lancement forcé du job (`cmd jobscheduler run -f`)
 - [ ] OK [ ] KO
 
 ---
@@ -3180,8 +3180,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #294 | Cahier : étapes et attendus du test de fumée au format exécutable | CT-2.3, CT-3.9, CT-3.22, CT-4.13, CT-4.15, CT-6.8, CT-7.10, CT-8.5, CT-9.2, CT-10.5, CT-11.2, CT-11.5, CT-12.2, CT-13.6, CT-14.7, CT-15.2 |
 | #296 | Cahier §2 : Démarrage, mise à jour et compatibilité au format exécutable | CT-2.1 à CT-2.7 |
 | #297 | Cahier §3 : Connexion Discord et inscription au format exécutable | CT-3.1 à CT-3.23 |
+| #298 | Cahier §4 : Synchronisation et cohérence des données au format exécutable | CT-4.1 à CT-4.12, CT-4.14, CT-4.16 à CT-4.19 |
 
-**Total : 68 tickets référencés.**
+**Total : 69 tickets référencés.**
 
 ---
 
