@@ -21,6 +21,8 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 
 > **Cahier exécutable** : chaque cas porte un bloc de métadonnées (`Exécution`, `Prérequis réf.`, `Grappe`, `Raison` si manuel). Un agent de recette (adb + `uiautomator dump` + captures sur émulateur, aucun code de test dans l'app) lit ce bloc ; un humain l'ignore ou s'en sert comme filtre dans le HTML.
 
+> **Lancement** : skill `/recette` (`tout`, `pôle <N>`, `CT-x.y` ou classe), qui déroule l'agent `recette-runner` sur émulateur. Base de test Firebase : `project_id` **`stats-mkworld-debug`** (celui du build debug). L'agent s'arrête avant le premier cas WAR / DESTRUCTIF si le `project_id` affiché par `prepare` en diffère (jamais d'écriture en production).
+
 ### 0.1 Catalogue des prérequis
 
 Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation » = ce que fait l'agent ; 🔧 = outil à créer (§ 0.6).
@@ -163,7 +165,7 @@ Le HTML exporte un JSON `{ "r": { "CT-x.y": {…} }, "m": {…} }` (identique à
 | `cap` | chemin / URL | capture d'écran du moment de l'assertion |
 | `dump` | texte | extrait du `uiautomator dump` ayant servi à l'assertion |
 
-`m` : `date`, `version`, `tester` (= `agent <modèle>` pour l'agent), `decision`. Un cas non joué (grappe sautée, prérequis KO) est simplement absent. Les clés inconnues sont conservées à l'export.
+`m` : `date`, `version`, `tester` (= `agent <modèle>` pour l'agent), `decision`. Clé top-level `x` (facultative) : `{ "CT-x.y": { "etat": "bloque" | "non-execute", "raison": "…" } }` pour les cas que l'agent n'a pas joués (`bloque` : prérequis irréalisable, outil 🔧 manquant ; `non-execute` : cas `manuel`) ; ils restent absents de `r`. Un cas non joué sans entrée `x` (grappe sautée, prérequis KO) est simplement absent. Les clés inconnues sont conservées à l'export.
 
 Le HTML filtre par classe (`auto` / `auto-script` / `semi` / `manuel`) et affiche `by`, `cap` et `dump` quand ils sont présents.
 
@@ -339,7 +341,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Prérequis** : C-Admin (`role = 1` en RTDB).
 - **Étapes** : 1. Session `C-Admin` Guyal (5052) : capture Profil (pastille de rôle). 2. Profil › « Déconnection » › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion. 4. Se reconnecter avec le même compte Discord (**action humaine**, OAuth). 5. Attendre l'Accueil. 6. Profil : dump + capture. 7. REST : `GET users/874/5052/role.json`.
 - **Attendu** : après 7 : la réponse REST vaut `1` ; après 6 : le dump contient « Admin » dans la pastille de rôle (couleur bleue : jugée sur la capture) ; les actions réservées Admin sont encore présentes dans le dump.
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : reconnexion OAuth Discord interactive (étape 4) ; couleur de la pastille jugée sur capture
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : session Admin (Guyal 5052) : le compte Discord de l'appareil n'est pas Admin, reconnexion à faire à la main
 - [ ] OK [ ] KO
 
 ### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177` `#256`
@@ -981,7 +983,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Attendu** : après 5 : le récapitulatif liste « Dash Team » et les 6 joueurs ; pendant 6 : un loader remplace le contenu de l'assistant et **aucune capture ne montre l'étape 1** (jugé sur captures) ; après 7 : l'écran « War en cours » est affiché ; après 8 : la bannière « En direct » de la war est présente sur A2 ; RTDB `currentWars` contient la war.
 - **Constat recette 20/12** : OK mais léger glitch à la transition vers la war en cours : l'écran précédent revient à l'étape 1 avant de disparaître.
 - **Note #270** : pendant la création, le contenu de l'assistant est remplacé par un loader (plus de retour visuel à l'étape 1).
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : absence du retour visuel à l'étape 1 jugée sur série de captures
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : 2ᵉ appareil requis (`A2`) : non automatisé
 - [ ] OK [ ] KO
 
 ### CT-8.6 — Barre d'étapes  📱
@@ -1112,7 +1114,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-9.2 — Apparition et mise à jour en direct  📱 `#165` `#294`
 - **Étapes** : 1. A1 sur l'Accueil (pas de war) ; dump. 2. Sur A2 : créer une war contre « Dash Team » (6 joueurs). 3. Attendre ≤ 10 s ; dump A1. 4. Sur A2 : saisir une course (circuit au choix, positions 1, 3, 5, 8, 10, 12). 5. Attendre ≤ 10 s ; dump A1 (Accueil). 6. Sur A2 : Plus d'actions › Pénalités › −10 sur nous › Valider. 7. Attendre ≤ 10 s ; dump A1. 8. Sur A1 : appuyer sur la bannière ; dump. 9. Sur A1 : Wars ; dump.
 - **Attendu** : après 1 : pas de bannière « En direct » ; après 3 : bannière « En direct » présente ; après 5 : score affiché à 1 course = 42 – 40 ; après 7 : pénalité de 10 visible ; après 8 : l'écran « War en cours » reflète 1 course et la pénalité ; après 9 : la liste ne contient **pas** la war en cours (aucune « Dash Team » à la date du jour).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : 2ᵉ appareil requis (`A2`) : non automatisé
 - [ ] OK [ ] KO
 
 ### CT-9.3 — Écoute limitée à la war de l'équipe  📱🔥🧰 `#165`
