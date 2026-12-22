@@ -21,6 +21,8 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 
 > **Cahier exécutable** : chaque cas porte un bloc de métadonnées (`Exécution`, `Prérequis réf.`, `Grappe`, `Raison` si manuel). Un agent de recette (adb + `uiautomator dump` + captures sur émulateur, aucun code de test dans l'app) lit ce bloc ; un humain l'ignore ou s'en sert comme filtre dans le HTML.
 
+> **Lancement** : skill `/recette` (`tout`, `pôle <N>`, `CT-x.y` ou classe), qui déroule l'agent `recette-runner` sur émulateur. Base de test Firebase : `project_id` **`stats-mkworld-debug`** (celui du build debug). L'agent s'arrête avant le premier cas WAR / DESTRUCTIF si le `project_id` affiché par `prepare` en diffère (jamais d'écriture en production).
+
 ### 0.1 Catalogue des prérequis
 
 Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation » = ce que fait l'agent ; 🔧 = outil à créer (§ 0.6).
@@ -163,7 +165,7 @@ Le HTML exporte un JSON `{ "r": { "CT-x.y": {…} }, "m": {…} }` (identique à
 | `cap` | chemin / URL | capture d'écran du moment de l'assertion |
 | `dump` | texte | extrait du `uiautomator dump` ayant servi à l'assertion |
 
-`m` : `date`, `version`, `tester` (= `agent <modèle>` pour l'agent), `decision`. Un cas non joué (grappe sautée, prérequis KO) est simplement absent. Les clés inconnues sont conservées à l'export.
+`m` : `date`, `version`, `tester` (= `agent <modèle>` pour l'agent), `decision`. Clé top-level `x` (facultative) : `{ "CT-x.y": { "etat": "bloque" | "non-execute", "raison": "…" } }` pour les cas que l'agent n'a pas joués (`bloque` : prérequis irréalisable, outil 🔧 manquant ; `non-execute` : cas `manuel`) ; ils restent absents de `r`. Un cas non joué sans entrée `x` (grappe sautée, prérequis KO) est simplement absent. Les clés inconnues sont conservées à l'export.
 
 Le HTML filtre par classe (`auto` / `auto-script` / `semi` / `manuel`) et affiche `by`, `cap` et `dump` quand ils sont présents.
 

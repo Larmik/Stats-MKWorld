@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Pilotage adb pour l'agent recette-runner (debug uniquement, aucun code de test dans l'app).
+
+Usage : recette_adb.py [-s SERIAL] <cmd> [args]   (SERIAL par défaut : $ANDROID_SERIAL ou l'unique appareil)
+  devices                      liste des appareils
+  prepare [--dir D]            master à jour (worktree tmp/recette-master) + assembleDebug + install -r + lancement
+  launch | stop | clear        lancer / arrêter / vider les données de l'app debug
+  dump [--grep TXT]            dump UI (texte + content-desc + bounds), filtré par TXT si donné
+  has TXT                      code 0 si TXT est affiché (texte ou content-desc), 1 sinon
+  tap TXT | tap X Y            tape l'élément (texte ou content-desc exact, sinon contient) ou des coordonnées
+  text TXT                     saisit du texte dans le champ focalisé
+  key NOM                      KEYCODE (BACK, HOME, ENTER...)
+  swipe X1 Y1 X2 Y2 [MS]       geste
+  shot FICHIER                 capture PNG
+  airplane on|off              mode avion
+  locale CODE                  langue de l'app (fr, en)
+  night [yes|no|auto]          thème sombre (sans argument : affiche le mode courant)
+  logcat [N]                   N dernières lignes (défaut 200) filtrées sur l'app
+"""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+PKG = "fr.harmoniamk.statsmkworld.debug"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+serial = os.environ.get("ANDROID_SERIAL", "")
+
+
+def adb(*a, check=True, raw=False):
+    cmd = ["adb"] + (["-s", serial] if serial else []) + list(a)
+    r = subprocess.run(cmd, capture_output=True, text=not raw)
+    if check and r.returncode:
+        sys.exit(f"adb {' '.join(a)} : {r.stderr.strip() if not raw else r.stderr}")
+    return r.stdout
+
+
+def dump_xml():
+    for _ in range(2):
+        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        xml = adb("shell", "cat", "/sdcard/ui.xml")
+        if "<" in xml:
+            return ET.fromstring(xml[xml.index("<"):])
+    sys.exit("dump UI indisponible")
+
+
+def nodes():
+    out = []
+    for n in dump_xml().iter("node"):
+        t, d = n.get("text", ""), n.get("content-desc", "")
+        m = re.findall(r"\d+", n.get("bounds", ""))
+        if (t or d) and len(m) == 4:
+            x1, y1, x2, y2 = map(int, m)
+            out.append((t, d, (x1 + x2) // 2, (y1 + y2) // 2, n.get("clickable") == "true"))
+    return out
+
+
+def find(txt):
+    ns = nodes()
+    for pred in (lambda t, d: txt in (t, d), lambda t, d: txt in t or txt in d):
+        hit = [n for n in ns if pred(n[0], n[1])]
+        if hit:
+            return hit[0]
+
+
+def prepare(d):
+    wt = os.path.join(d, "tmp", "recette-master")
+    run = lambda *a: subprocess.run(a, check=True)
+    run("git", "-C", d, "fetch", "origin", "master")
+    if os.path.isdir(wt):
+        run("git", "-C", wt, "checkout", "--detach", "origin/master")
+    else:
+        run("git", "-C", d, "worktree", "add", "--detach", wt, "origin/master")
+    lp = os.path.join(d, "local.properties")
+    if os.path.exists(lp):
+        run("cp", lp, wt)
+    # Le client .debug vit dans app/src/debug (non versionné) : à copier aussi dans le worktree.
+    for rel in ("app/src/debug", "app"):
+        gs = os.path.join(d, rel, "google-services.json")
+        if os.path.exists(gs):
+            os.makedirs(os.path.join(wt, rel), exist_ok=True)
+            run("cp", gs, os.path.join(wt, rel))
+    gs = os.path.join(d, "app", "src", "debug", "google-services.json")
+    if not os.path.exists(gs):
+        gs = os.path.join(d, "app", "google-services.json")
+    if os.path.exists(gs):
+        pid = re.search(r'"project_id"\s*:\s*"([^"]+)"', open(gs).read())
+        print("project_id", pid.group(1) if pid else "introuvable")
+    m = adb("shell", "cmd", "uimode", "night").strip().split()[-1:]
+    print("night", m[0] if m and m[0] in ("yes", "no", "auto") else "auto")
+    try:
+        run(os.path.join(wt, "gradlew"), "-q", "-p", wt, "assembleDebug")
+    except subprocess.CalledProcessError:
+        sys.exit("build debug en échec (voir la sortie gradle ci-dessus)")
+    apk = os.path.join(wt, "app/build/outputs/apk/debug/app-debug.apk")
+    adb("install", "-r", apk)
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    print("OK", PKG, "master", subprocess.run(["git", "-C", wt, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip())
+
+
+def main():
+    global serial
+    a = sys.argv[1:]
+    if a[:1] == ["-s"]:
+        serial, a = a[1], a[2:]
+    if not a:
+        sys.exit(__doc__)
+    c, r = a[0], a[1:]
+    if c == "devices":
+        print(adb("devices", "-l"))
+    elif c == "prepare":
+        prepare(r[r.index("--dir") + 1] if "--dir" in r else ROOT)
+    elif c == "launch":
+        adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    elif c == "stop":
+        adb("shell", "am", "force-stop", PKG)
+    elif c == "clear":
+        adb("shell", "pm", "clear", PKG)
+    elif c == "dump":
+        g = r[r.index("--grep") + 1] if "--grep" in r else ""
+        for t, d, x, y, k in nodes():
+            if g in t or g in d:
+                print(f"{'*' if k else ' '} ({x},{y}) text={t!r} desc={d!r}")
+    elif c == "has":
+        sys.exit(0 if find(r[0]) else 1)
+    elif c == "tap":
+        if len(r) == 2 and all(s.lstrip("-").isdigit() for s in r):
+            x, y = r
+        else:
+            n = find(r[0])
+            if not n:
+                sys.exit(f"introuvable : {r[0]}")
+            x, y = n[2], n[3]
+        adb("shell", "input", "tap", str(x), str(y))
+    elif c == "text":
+        adb("shell", "input", "text", re.sub(r"([^A-Za-z0-9 ])", r"\\\1", r[0]).replace(" ", "%s"))
+    elif c == "key":
+        adb("shell", "input", "keyevent", "KEYCODE_" + r[0].upper())
+    elif c == "swipe":
+        adb("shell", "input", "swipe", *r[:4], *(r[4:5] or ["300"]))
+    elif c == "shot":
+        os.makedirs(os.path.dirname(os.path.abspath(r[0])), exist_ok=True)
+        open(r[0], "wb").write(adb("exec-out", "screencap", "-p", raw=True))
+    elif c == "airplane":
+        adb("shell", "cmd", "connectivity", "airplane-mode", "enable" if r[0] == "on" else "disable")
+        time.sleep(3)
+    elif c == "locale":
+        adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", r[0])
+    elif c == "night":
+        o = adb("shell", "cmd", "uimode", "night", *r[:1])
+        if not r:
+            print(o.strip())
+    elif c == "logcat":
+        n = r[0] if r else "200"
+        out = adb("logcat", "-d", "-t", n)
+        print("\n".join(l for l in out.splitlines() if "statsmkworld" in l or "AndroidRuntime" in l))
+    else:
+        sys.exit(__doc__)
+
+
+main()
