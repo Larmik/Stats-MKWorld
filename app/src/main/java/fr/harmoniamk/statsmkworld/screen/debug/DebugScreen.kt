@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,16 +13,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
@@ -31,18 +35,22 @@ import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.OpponentResolution
+import fr.harmoniamk.statsmkworld.model.local.TestWarParams
 import fr.harmoniamk.statsmkworld.model.local.UnknownOpponentDiagnostic
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKBottomSheet
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKDialog
 import fr.harmoniamk.statsmkworld.ui.MKLoaderDialog
+import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRow
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
+import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -63,7 +71,8 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
     // War en attente de confirmation de suppression (hostRosterId, warId) ; null = pas de dialog.
     var warToDelete by remember { mutableStateOf<Pair<String, Long>?>(null) }
 
-    BackHandler { onBack() }
+    val sheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.sharedToast.collect {
@@ -112,8 +121,36 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
         )
     }
 
+    MKBottomSheet(
+        sheetState = sheetState,
+        onBack = onBack,
+        sheetContent = {
+            TestWarSheet(onGenerate = {
+                viewModel.onCreateTestWar(it)
+                scope.launch { sheetState.hide() }
+            })
+        }
+    ) {
     BaseScreen(title = "Debug", onBack = onBack) {
         LazyColumn {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { scope.launch { sheetState.show() } }) {
+                    MKText(
+                        text = "Créer une war de test",
+                        font = Fonts.Urbanist,
+                        modifier = Modifier.padding(vertical = 20.dp)
+                    )
+                }
+                Spacer(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(Colors.blackAlphaed)
+                )
+            }
             item {
                 Row(
                     modifier = Modifier
@@ -365,6 +402,60 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                 }
             }
 
+        }
+    }
+    }
+}
+
+@Composable
+private fun TestWarSheet(onGenerate: (TestWarParams) -> Unit) {
+    var finished by remember { mutableIntStateOf(0) }
+    var win by remember { mutableIntStateOf(0) }
+    var shocks by remember { mutableStateOf("0") }
+    var penaltyIndex by remember { mutableIntStateOf(0) }
+    var penaltyOnHost by remember { mutableIntStateOf(0) }
+    var withSub by remember { mutableIntStateOf(0) }
+    val penaltyAmounts = listOf(0, 10, 15, 20)
+
+    BaseScreen(title = "Créer une war de test") {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            MKText(text = "État", font = Fonts.NunitoBD, fontSize = 13)
+            MKSegmentedSelector(items = listOf("En cours", "Terminée non validée"), page = finished, onClick = { finished = it })
+            MKText(text = "Résultat", font = Fonts.NunitoBD, fontSize = 13)
+            MKSegmentedSelector(items = listOf("Victoire", "Défaite"), page = win, onClick = { win = it })
+            MKText(text = "Éclairs", font = Fonts.NunitoBD, fontSize = 13)
+            MKTextField(
+                backgroundColor = Colors.blackAlphaed,
+                value = shocks,
+                onValueChange = { shocks = it.filter(Char::isDigit).take(3) },
+                keyboardType = KeyboardType.Number
+            )
+            MKText(text = "Pénalité", font = Fonts.NunitoBD, fontSize = 13)
+            MKSegmentedSelector(
+                items = penaltyAmounts.map { if (it == 0) "Aucune" else "-$it" },
+                page = penaltyIndex,
+                onClick = { penaltyIndex = it }
+            )
+            if (penaltyIndex > 0)
+                MKSegmentedSelector(items = listOf("Notre équipe", "Adversaire"), page = penaltyOnHost, onClick = { penaltyOnHost = it })
+            MKText(text = "Remplacement", font = Fonts.NunitoBD, fontSize = 13)
+            MKSegmentedSelector(items = listOf("Aucun", "Aléatoire"), page = withSub, onClick = { withSub = it })
+            MKButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Générer",
+                onClick = {
+                    onGenerate(
+                        TestWarParams(
+                            finished = finished == 1,
+                            win = win == 0,
+                            shocks = shocks.toIntOrNull() ?: 0,
+                            penaltyAmount = penaltyAmounts[penaltyIndex],
+                            penaltyOnHost = penaltyOnHost == 0,
+                            withSub = withSub == 1
+                        )
+                    )
+                }
+            )
         }
     }
 }

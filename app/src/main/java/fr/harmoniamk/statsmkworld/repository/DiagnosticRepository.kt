@@ -8,12 +8,22 @@ import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.extension.opponentTeams
+import fr.harmoniamk.statsmkworld.extension.withTracks
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
+import fr.harmoniamk.statsmkworld.model.firebase.Shock
+import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
+import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
+import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
+import fr.harmoniamk.statsmkworld.model.firebase.WarScore
+import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.local.CandidateRoster
+import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.MkworldCandidate
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.OpponentResolution
+import fr.harmoniamk.statsmkworld.model.local.TestWarParams
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.UnknownOpponentDiagnostic
 import fr.harmoniamk.statsmkworld.model.local.UnresolvedOpponent
@@ -43,6 +53,8 @@ interface DiagnosticRepositoryInterface {
     suspend fun findOfficialWarCandidates(): List<OfficialWarCandidate>
     /** Écrit le `tournamentId` des [candidates] sur Firebase puis rafraîchit Room ; nb de wars migrées par tournoi. */
     suspend fun migrateOfficialWars(candidates: List<OfficialWarCandidate>): Map<Tournament, Int>
+    /** Génère une war en cours aléatoire (roster courant uniquement) ; `false` si impossible (roster < 6, aucun adversaire, score inatteignable). */
+    suspend fun createTestWar(params: TestWarParams): Boolean
 }
 
 @Module
@@ -335,6 +347,70 @@ class DiagnosticRepository @Inject constructor(
     // Ajoute un allié en local ET sur Firebase newAllies (cf. AllyRepository).
     override suspend fun addMissingPlayerAsAlly(playerId: String) {
         mkCentralDataSource.getPlayer(playerId).successResponse?.let { allyRepository.addAlly(it) }
+    }
+
+    // War 12p aléatoire par tirage-rejet : positions tirées au hasard jusqu'à ce que le score
+    // (pénalités comprises) donne le résultat demandé. Écrite comme une vraie war en cours.
+    override suspend fun createTestWar(params: TestWarParams): Boolean {
+        val player = dataStoreRepository.mkcPlayer.firstOrNull() ?: return false
+        val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return false
+        val rosterId = player.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString() ?: return false
+        val roster = databaseRepository.getPlayers().firstOrNull().orEmpty().filter { it.rosterId == rosterId }.shuffled()
+        if (roster.size < if (params.withSub) 7 else 6) return false
+        val opponent = databaseRepository.getTeams().firstOrNull().orEmpty()
+            .flatMap { it.rosters }.filter { it.id != rosterId }.randomOrNull()?.id ?: return false
+
+        val lineup = roster.take(6)
+        val trackCount = if (params.finished) ScoringConstants.TRACKS_PER_WAR else (3..9).random()
+        // Remplacement : un titulaire sort à la course [subAt], le 7e joueur entre.
+        val subAt = (1 until trackCount).random()
+        val outPlayer = lineup.random()
+        val warId = System.currentTimeMillis()
+        val penaltyTeam = if (params.penaltyOnHost) rosterId else opponent
+        val penalties = if (params.penaltyAmount > 0) listOf(WarPenalty(penaltyTeam, params.penaltyAmount)) else emptyList()
+        val hostPenalty = penalties.filter { it.teamId == rosterId }.sumOf { it.amount }
+        val opponentPenalty = penalties.filter { it.teamId == opponent }.sumOf { it.amount }
+        val maps = Maps.entries.shuffled()
+
+        repeat(1000) {
+            val tracks = (0 until trackCount).map { i ->
+                val players = if (params.withSub && i >= subAt) lineup - outPlayer + roster[6] else lineup
+                val positions = (1..12).shuffled().take(6)
+                WarTrack(
+                    id = warId + i,
+                    index = listOf(maps[i].ordinal.toString()),
+                    positions = players.zip(positions) { p, pos -> WarPosition(id = warId + i * 10 + pos, playerId = p.id, position = pos) }
+                )
+            }
+            val war = War(
+                id = warId, playerHostId = player.id, teamHost = rosterId, teamOpponent = listOf(opponent), tracks = emptyList(),
+                penalties = penalties, scores = listOf(WarScore(rosterId, 0), WarScore(opponent, 0))
+            ).withTracks(tracks)
+            val hostScore = war.scores.first { it.teamId == rosterId }.score
+            val diff = hostScore - hostPenalty - (trackCount * ScoringConstants.MAX_POINTS_PER_TRACK_12P - hostScore - opponentPenalty)
+            if ((diff > 0) != params.win || diff == 0) return@repeat
+
+            // Éclairs répartis au hasard sur les courses et les joueurs présents.
+            val shocks = mutableMapOf<Pair<Int, String>, Int>()
+            repeat(params.shocks) {
+                val key = tracks.indices.random().let { t -> t to tracks[t].positions.random().playerId }
+                shocks[key] = (shocks[key] ?: 0) + 1
+            }
+            val finalWar = war.copy(tracks = tracks.mapIndexed { i, t ->
+                t.copy(shocks = shocks.filterKeys { it.first == i }.map { (k, v) -> Shock(k.second, v) }.takeIf { it.isNotEmpty() })
+            })
+
+            val active = if (params.withSub) lineup - outPlayer + roster[6] else lineup
+            roster.forEach { p ->
+                val current = if (p in active) warId.toString() else ""
+                databaseRepository.updateUser(p.id, current)
+                firebaseRepository.updateUserCurrentWar(teamId, User(p.id, current, p.role, p.discordId, p.name))
+            }
+            firebaseRepository.writeCurrentWar(finalWar)
+            dataStoreRepository.setCurrentWar(finalWar)
+            return true
+        }
+        return false
     }
 
 }
