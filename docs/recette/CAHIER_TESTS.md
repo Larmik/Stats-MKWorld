@@ -181,6 +181,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | 🔧 **Vider le DataStore** (menu Debug) | | CT-8.3, CT-15.17 |
 | 🔧 **Révoquer / invalider le token Discord** (menu Debug) | | CT-3.17 |
 | 🔧 **D-SansRoster** — joueur de test sans roster mkworld | Ids identifiés dans MKCentral (cf. `JOUEURS_MATRICE.md`) ; reste à simuler une connexion OAuth pour l'un d'eux | `C-SansRoster`, CT-3.12, CT-3.13 |
+| ✅ **Créer une war de test** (menu Debug, #281) — en cours ou terminée non validée, résultat, éclairs, pénalité, remplacement | Prépare une war en cours sans saisie manuelle. Passe par l'UI du menu Debug (bottomsheet « Créer une war de test » : terminée ou non, victoire / défaite, éclairs, pénalité, remplacement) ; **écrase sans confirmation** une war en cours existante | cas de war en cours, de validation et de stats |
 | 🔧 Réinitialiser l'état d'un joueur (rôle, `currentWar`) | confort, reprise | cas de droits et de reprise |
 
 ### 0.7 Limites de l'environnement de test

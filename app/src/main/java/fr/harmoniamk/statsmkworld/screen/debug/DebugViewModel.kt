@@ -10,6 +10,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
+import fr.harmoniamk.statsmkworld.model.local.TestWarParams
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.UnknownOpponentDiagnostic
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
@@ -289,6 +290,15 @@ class DebugViewModel @Inject constructor(
 
     fun onCancelOfficialWars() {
         _officialWars.value = OfficialWarsState()
+    }
+
+    fun onCreateTestWar(params: TestWarParams) {
+        viewModelScope.launch {
+            _sharedLoading.emit("Création de la war de test...")
+            val created = diagnosticRepository.createTestWar(params)
+            _sharedLoading.emit(null)
+            _sharedToast.emit(if (created) "War de test créée" else "Création impossible (roster < 6 joueurs, aucun adversaire ou score inatteignable)")
+        }
     }
 
     fun loadWRs() {

@@ -1120,6 +1120,8 @@ Le fond (circuit de la course au meilleur score d'équipe, repli `rsl`) est port
 
 Accès depuis le Profil, affiché pour le joueur `ScoringConstants.DEBUG_PLAYER_ID` ou en mode matrice. Outre les diagnostics, migrations et transferts (§ 6, § 13) : mise à jour du nœud `tags` (`onUpdateTags`), mode matrice (`onMatrix`/`onMatrixEnd` : synchro en se faisant passer pour un autre joueur), notification de test (`onNotif`), et « Mettre à jour les données LariisBot » (`onUpdateBotData` : réécrit `name` et `discordId` de chaque `users/{teamId}/{id}` depuis MKCentral, pour le bot Discord externe LariisBot).
 
+**Création rapide d'une war de test** — l'entrée « Créer une war de test » ouvre un `MKBottomSheet` (`TestWarSheet`, `DebugScreen`) qui construit un `TestWarParams` (`finished`, `win`, `shocks`, `penaltyAmount` ∈ {0 = aucune, 10, 15, 20}, `penaltyOnHost`, `withSub`) et appelle `DebugViewModel.onCreateTestWar` (loader puis toast de résultat). `DiagnosticRepository.createTestWar(params): Boolean` génère une war 12p du roster mkworld courant : 6 titulaires tirés au hasard, adversaire aléatoire parmi les rosters en cache, 3 à 9 courses (12 si `finished`), positions tirées au hasard par **tirage-rejet** (jusqu'à 1000 essais) jusqu'à ce que le score, pénalités comprises, donne la victoire/défaite demandée ; éclairs répartis au hasard ; avec `withSub`, un titulaire est remplacé par le 7e joueur à une course aléatoire. Écrit comme une vraie war en cours : `currentWar` des joueurs (Room + `updateUserCurrentWar`), `FirebaseRepository.writeCurrentWar`, `DataStoreRepository.setCurrentWar`. Retourne `false` si roster < 6 (7 avec remplacement), aucun adversaire ou score inatteignable.
+
 ---
 
 ## 18. Build, signature & configuration
