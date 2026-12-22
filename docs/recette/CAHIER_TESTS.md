@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 66 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279 et #294) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 67 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294 et #296) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -227,53 +227,49 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Lancement de l'app, écran « mise à jour requise », démarrage hors-ligne, versions d'Android et mises à jour avec données existantes.
 
-### CT-2.1 — Mise à jour requise : splash relâché  📱🔥 `#116`
-- **Prérequis** : Remote Config : `minimumVersion` **supérieur** au `versionCode` installé, publié.
-- **Étapes** : 1. Tuer l'app. 2. La lancer.
-- **Attendu** : le splash **disparaît** ; le dialogue « mise à jour requise » est visible (jamais figé sur le splash).
-- Note : …
-- **Exécution** : `auto-script` · **Prérequis réf.** : `RC-MinVer` · **Grappe** : `G-LECTURE`
+### CT-2.1 — Mise à jour requise : splash relâché  📱🔥 `#116` `#296`
+- **Étapes** : 1. Publier `minimumVersion` = `versionCode` installé + 1 (REST Remote Config, `RC-MinVer`). 2. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 3. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 4. Attendre 10 s ; dump UI ; capture.
+- **Attendu** : après 4 : le dump contient « Mise à jour nécessaire » et « L'application a besoin d'une mise à jour pour continuer à fonctionner correctement. » ; il contient les boutons « Mettre à jour » et « Fermer » ; l'écran n'est pas resté figé sur le splash (le dump n'est pas vide de texte). Restaurer ensuite `minimumVersion` ≤ `versionCode`.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `RC-MinVer`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-2.2 — Mise à jour requise : boutons  📱 `#116`
-- **Prérequis** : CT-2.1.
-- **Étapes** : 1. Appuyer sur **Play Store**. 2. Revenir, rouvrir l'app, appuyer sur **Fermer**.
-- **Attendu** : 1. Ouverture de la fiche Play Store de l'app. 2. L'app se ferme.
-- **Exécution** : `manuel` · **Prérequis réf.** : — · **Grappe** : `G-LECTURE` · **Raison** : ouverture du Play Store : app tierce hors émulateur sans Google Play
+### CT-2.2 — Mise à jour requise : boutons  📱 `#116` `#296`
+- **Prérequis** : CT-2.1 (dialogue affiché).
+- **Étapes** : 1. Appuyer sur « Mettre à jour » ; dump et capture. 2. Revenir à l'app (`adb shell input keyevent KEYCODE_BACK`), la rouvrir si besoin. 3. Appuyer sur « Fermer » ; `adb shell pidof fr.harmoniamk.statsmkworld`.
+- **Attendu** : après 1 : le Play Store s'ouvre sur la fiche de l'app (verdict visuel) ; après 3 : l'app n'est plus au premier plan (dump hors de l'app, ou `pidof` vide).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `RC-MinVer`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : l'ouverture du Play Store (app tierce, absente d'un émulateur sans Google Play) se juge à la capture par un humain ; le bouton « Fermer » est vérifiable seul
 - [ ] OK [ ] KO
 
-### CT-2.3 — Démarrage nominal inchangé  📱 `#116` `#294`
+### CT-2.3 — Démarrage nominal inchangé  📱 `#116` `#294` `#296`
 - **Prérequis** : `minimumVersion` ≤ `versionCode`.
 - **Étapes** : 1. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 2. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 3. Attendre l'écran Accueil (dump : texte « Momentum »). 4. Dump UI complet. 5. Profil › « Déconnection » › (dialogue) « Déconnection ». 6. Répéter 1 et 2. 7. Attendre l'écran de connexion (dump).
 - **Attendu** : après 3 : le dump contient « Momentum » ; après 4 : il ne contient ni « Mise à jour nécessaire » ni « L'application a besoin d'une mise à jour » ; après 7 : l'écran de connexion est affiché (aucun « Momentum »).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `RC-MinVer`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-2.4 — Lancement hors-ligne  📱🎯 `#270`
-- **Étapes** : 1. Mode avion. 2. Tuer l'app et la lancer.
-- **Attendu** : l'app démarre sur l'Accueil avec les données locales ; pas de blocage sur le splash.
-- **Constat recette 20/12** : KO. Le splash n'est pas bloqué mais l'Accueil « tourne dans le vide » (loader sans fin).
-- **Note #270** : le listener de war en cours est amorcé à vide ; hors ligne, l'Accueil sort du loader avec les données Room.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `N-Avion`, `X-Locale`, `W-EnCours` · **Grappe** : `G-RESEAU`
+### CT-2.4 — Lancement hors-ligne  📱🎯 `#270` `#296`
+- **Étapes** : 1. Session `C-Leader`, Accueil affiché (dump contenant « Momentum »). 2. `adb shell cmd connectivity airplane-mode enable`. 3. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 4. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 5. Attendre 15 s ; dump UI ; capture. 6. `adb shell cmd connectivity airplane-mode disable`.
+- **Attendu** : après 5 : le dump contient « Momentum » (Accueil sorti du loader, données Room) et au moins un pseudo de joueur du jeu de test ; il ne contient pas « Mise à jour nécessaire » ; `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (aucun crash).
+- **Note #270** : le listener de war en cours est amorcé à vide ; hors ligne, l'Accueil sort du loader avec les données Room. Le constat KO du 20/12 (loader sans fin) est corrigé par #270.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-2.5 — Premier lancement hors-ligne  📱🎯
-- **Étapes** : 1. Installation neuve, mode avion, ouvrir l'app.
-- **Attendu** : onboarding possible ; erreur de connexion claire avec « Réessayer » ; aucun crash.
-- **Constat recette 20/12** : Écart accepté : la page OAuth Discord ne s'affiche pas, on reste sur le Log in.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `N-Avion`, `I-Neuf` · **Grappe** : `G-RESEAU`
+### CT-2.5 — Premier lancement hors-ligne  📱🎯 `#296`
+- **Étapes** : 1. `adb uninstall fr.harmoniamk.statsmkworld` puis `adb install` de l'APK debug (`I-Neuf`). 2. `adb shell cmd connectivity airplane-mode enable`. 3. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 4. Attendre 10 s ; dump UI ; capture. 5. `adb shell pidof fr.harmoniamk.statsmkworld`. 6. `adb shell cmd connectivity airplane-mode disable`.
+- **Attendu** : après 4 : le dump contient le bouton « Connexion » (langue app = fr) ; il ne contient pas « Momentum » ; après 5 : un pid est renvoyé (aucun crash, aucun dialogue « … has stopped »). Écart accepté (recette 20/12) : hors ligne, la page OAuth Discord ne s'affiche pas et l'écran reste sur « Connexion » ; aucun message d'erreur n'est exigé.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `I-Neuf`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-2.6 — Mise à jour de l'app avec données existantes  📱🎯
-- **Étapes** : 1. Installer l'ancienne version, utiliser, puis installer la nouvelle par-dessus (sans désinstaller).
-- **Attendu** : migration Room et DataStore sans perte ; pas de crash au 1ᵉʳ lancement (schémas `app/schemas/`).
-- **Exécution** : `manuel` · **Prérequis réf.** : `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : nécessite un build release signé / une ancienne version installée par l'humain
+### CT-2.6 — Mise à jour de l'app avec données existantes  📱🎯 `#296`
+- **Étapes** : 1. Installer l'ancienne version, utiliser, puis installer la nouvelle par-dessus (sans désinstaller). 2. Lancer l'app.
+- **Attendu** : migration Room et DataStore sans perte ; pas de crash au 1ᵉʳ lancement (schémas `app/schemas/`) ; Accueil et statistiques identiques à avant la mise à jour.
+- **Exécution** : `manuel` · **Prérequis réf.** : `I-Ancienne`, `B-Release` · **Grappe** : `G-LECTURE` · **Raison** : l'ancien APK et le build release signé sont fournis par l'humain (aucun APK ancien disponible pour l'agent, § 0.1)
 - [ ] OK [ ] KO
 
-### CT-2.7 — Plusieurs versions d'Android  📱
-- **Étapes** : 1. Créer 4 AVD (`avdmanager`) : Android 9 (minSdk 28), 12, 14 et la dernière ; installer l'APK sur chacun (`adb -s <avd> install -r`). 2. Sur chaque AVD, dérouler le parcours 18.1.
-- **Attendu** : mêmes résultats ; permissions, notifications, stockage et retour adaptés à chaque version.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1` (APK installé sur chaque AVD, § 0.1) · **Grappe** : `G-LECTURE`
+### CT-2.7 — Plusieurs versions d'Android  📱 `#296`
+- **Étapes** : 1. Créer 4 AVD (`avdmanager`) : Android 9 (minSdk 28), 12, 14 et la dernière ; installer l'APK sur chacun (`adb -s <avd> install -r`). 2. Sur chaque AVD, dérouler le test de fumée (§ 1).
+- **Attendu** : sur chaque AVD, tous les cas du test de fumée sont OK, comme sur l'émulateur principal ; aucun crash (`adb -s <avd> logcat -d -s AndroidRuntime` vide) ; la demande de permission de notification n'apparaît que sur Android 13+ (cf. CT-5.3, CT-5.5).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1` (APK installé sur chaque AVD, § 0.1), `C-Leader`, `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ---
@@ -3177,8 +3173,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #277 | Cahier exécutable par un agent de recette (classes d'exécution, E2E de bout en bout) | CT-24.7, CT-24.8, CT-24.9, CT-24.10, CT-24.11, CT-24.12 |
 | #279 | Jeu de données de test réaliste et complet (400-500 wars/équipe), liste des joueurs matrice | CT-25.7 à CT-25.40 |
 | #294 | Cahier : étapes et attendus du test de fumée au format exécutable | CT-2.3, CT-3.9, CT-3.22, CT-4.13, CT-4.15, CT-6.8, CT-7.10, CT-8.5, CT-9.2, CT-10.5, CT-11.2, CT-11.5, CT-12.2, CT-13.6, CT-14.7, CT-15.2 |
+| #296 | Cahier §2 : Démarrage, mise à jour et compatibilité au format exécutable | CT-2.1 à CT-2.7 |
 
-**Total : 66 tickets référencés.**
+**Total : 67 tickets référencés.**
 
 ---
 
