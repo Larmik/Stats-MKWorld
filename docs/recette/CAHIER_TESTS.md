@@ -230,14 +230,14 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-2.1 — Mise à jour requise : splash relâché  📱🔥 `#116` `#296`
 - **Étapes** : 1. Publier `minimumVersion` = `versionCode` installé + 1 (REST Remote Config, `RC-MinVer`). 2. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 3. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 4. Attendre 10 s ; dump UI ; capture.
 - **Attendu** : après 4 : le dump contient « Mise à jour nécessaire » et « L'application a besoin d'une mise à jour pour continuer à fonctionner correctement. » ; il contient les boutons « Mettre à jour » et « Fermer » ; l'écran n'est pas resté figé sur le splash (le dump n'est pas vide de texte). Restaurer ensuite `minimumVersion` ≤ `versionCode`.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `RC-MinVer`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `RC-MinVer`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : la publication de `minimumVersion` (Remote Config) est faite par l'humain, aucun outil REST côté agent
 - [ ] OK [ ] KO
 
 ### CT-2.2 — Mise à jour requise : boutons  📱 `#116` `#296`
 - **Prérequis** : CT-2.1 (dialogue affiché).
 - **Étapes** : 1. Appuyer sur « Mettre à jour » ; dump et capture. 2. Revenir à l'app (`adb shell input keyevent KEYCODE_BACK`), la rouvrir si besoin. 3. Appuyer sur « Fermer » ; `adb shell pidof fr.harmoniamk.statsmkworld`.
 - **Attendu** : après 1 : le Play Store s'ouvre sur la fiche de l'app (verdict visuel) ; après 3 : l'app n'est plus au premier plan (dump hors de l'app, ou `pidof` vide).
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `RC-MinVer`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : l'ouverture du Play Store (app tierce, absente d'un émulateur sans Google Play) se juge à la capture par un humain ; le bouton « Fermer » est vérifiable seul
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `RC-MinVer`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : dépend de CT-2.1 (`minimumVersion` publié par l'humain) ; l'ouverture du Play Store se juge à la capture
 - [ ] OK [ ] KO
 
 ### CT-2.3 — Démarrage nominal inchangé  📱 `#116` `#294` `#296`
@@ -256,7 +256,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-2.5 — Premier lancement hors-ligne  📱🎯 `#296`
 - **Étapes** : 1. `adb uninstall fr.harmoniamk.statsmkworld` puis `adb install` de l'APK debug (`I-Neuf`). 2. `adb shell cmd connectivity airplane-mode enable`. 3. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 4. Attendre 10 s ; dump UI ; capture. 5. `adb shell pidof fr.harmoniamk.statsmkworld`. 6. `adb shell cmd connectivity airplane-mode disable`.
-- **Attendu** : après 4 : le dump contient le bouton « Connexion » (langue app = fr) ; il ne contient pas « Momentum » ; après 5 : un pid est renvoyé (aucun crash, aucun dialogue « … has stopped »). Écart accepté (recette 20/12) : hors ligne, la page OAuth Discord ne s'affiche pas et l'écran reste sur « Connexion » ; aucun message d'erreur n'est exigé.
+- **Attendu** : après 4 : le dump affiche l'onboarding (« Bienvenue ! », bouton « Suivant ») ; il ne contient pas « Momentum » ; après 5 : un pid est renvoyé (aucun crash, aucun dialogue « … has stopped »). Écart accepté (recette 20/12) : hors ligne, la page OAuth Discord ne s'affiche pas et l'écran reste sur l'onboarding ; aucun message d'erreur n'est exigé.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `I-Neuf`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
@@ -269,7 +269,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-2.7 — Plusieurs versions d'Android  📱 `#296`
 - **Étapes** : 1. Créer 4 AVD (`avdmanager`) : Android 9 (minSdk 28), 12, 14 et la dernière ; installer l'APK sur chacun (`adb -s <avd> install -r`). 2. Sur chaque AVD, dérouler le test de fumée (§ 1).
 - **Attendu** : sur chaque AVD, tous les cas du test de fumée sont OK, comme sur l'émulateur principal ; aucun crash (`adb -s <avd> logcat -d -s AndroidRuntime` vide) ; la demande de permission de notification n'apparaît que sur Android 13+ (cf. CT-5.3, CT-5.5).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1` (APK installé sur chaque AVD, § 0.1), `C-Leader`, `D-Import` · **Grappe** : `G-LECTURE`
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1` (APK installé sur chaque AVD, § 0.1), `C-Leader`, `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : création et pilotage de 4 AVD par l'humain (l'agent ne dispose que de l'appareil fourni)
 - [ ] OK [ ] KO
 
 ---
