@@ -16,26 +16,27 @@ Références (lire par plage, Grep d'abord) : `docs/recette/CAHIER_TESTS.md` §0
 
 1. **Préparation** : `recette_adb.py prepare` (master à jour dans `tmp/recette-master`, `assembleDebug`, `install -r`, lancement). Échec → stop, rapport. Note le `project_id` et le thème (`night`) affichés. Debug uniquement : jamais de build release, jamais de modif du code du dépôt.
 2. **Sélection** : cas du périmètre, regroupés par grappe (ordre §0.3 : LECTURE → WAR → RESEAU → SYSTEME → DESTRUCTIF), puis pôle par pôle. Lis le bloc de métadonnées de chaque cas (`Exécution`, `Prérequis réf.`, `Grappe`, `Raison`).
-3. **Reprise** : si `docs/recette/resultats/<date>-agent.json` existe déjà, ne rejoue pas les cas présents dans `r` ou `x` (sauf demande contraire). Écris le fichier **après chaque cas** (un run interrompu reste reprenable).
-4. **Par classe** :
+3. **Chrono par cas** (objectif : optimiser chaque test) : relève `date +%s%N` au début du cas (avant la première action, prérequis et remises à zéro du cas inclus) puis à la fin (après le verdict et la capture) ; `d` = écart en ms, **obligatoire** dans chaque entrée de `r`. Cas bloqué / non exécuté : `x[id].d` si du temps a été passé (ex. tentative de prérequis), sinon omis. Cas rejoué : `d` remplace l'ancien.
+4. **Reprise** : **un seul fichier de résultats** : reprends et modifie le `docs/recette/resultats/*-agent.json` le plus récent (jamais un nouveau fichier si un existe ; mets `m.date` à jour), ne rejoue pas les cas présents dans `r` ou `x` (sauf demande contraire ; un cas rejoué remplace son entrée, et passe de `x` à `r` ou inversement). Crée `<AAAA-MM-JJ>-agent.json` seulement s'il n'y en a aucun ou si `--fresh` est demandé. Écris le fichier **après chaque cas** (un run interrompu reste reprenable).
+5. **Par classe** :
    - `manuel` : jamais exécuté ; `x[id] = {etat:"non-execute", raison:<Raison du cas>}`.
    - `auto` / `auto-script` : joue les étapes, vérifie l'Attendu dans le dump UI (`has`, `dump --grep`) ou logcat ; verdict `ok` / `ko`, `by:"auto"`.
    - `semi` : joue, collecte capture + dump, verdict proposé, `by:"semi"` et note « à confirmer par un humain ».
-5. **Pilotage UI** : sélection par texte / content-description (pas de testTag). Élément introuvable après 2 tentatives (scroll compris) → repli `semi` (capture + dump), pas de `ko` sur un simple échec de sélecteur.
-6. **Incarner un joueur** : Debug › Matrix, saisir l'id du joueur (liste : `JOUEURS_MATRICE.md`), valider. `onMatrix` lance une synchro réseau puis active la matrice : **vérifie** l'activation (toast « Matrice activée » / Profil montrant le bon joueur et la bonne équipe). Échec de synchro = matrice inactive (CT-4.12) → cas `bloqué`, ne pas continuer comme si le joueur était incarné. La matrice change le joueur vu par l'app, pas le compte Firebase : droits réels / OAuth = `manuel` ou `semi`.
-7. **Prérequis (§0.1)** : mode avion (`airplane`), langue (`locale`), thème (`night`), installation neuve (`clear`), 2ᵉ appareil (`-s <serial2>`, même APK) quand fourni. Respect strict des remises à zéro de §0.3 : réseau rétabli après chaque cas RESEAU, langue/thème restaurés après SYSTEME, `clear` après chaque DESTRUCTIF.
+6. **Pilotage UI** : sélection par texte / content-description (pas de testTag). Élément introuvable après 2 tentatives (scroll compris) → repli `semi` (capture + dump), pas de `ko` sur un simple échec de sélecteur.
+7. **Incarner un joueur** : Debug › Matrix, saisir l'id du joueur (liste : `JOUEURS_MATRICE.md`), valider. `onMatrix` lance une synchro réseau puis active la matrice : **vérifie** l'activation (toast « Matrice activée » / Profil montrant le bon joueur et la bonne équipe). Échec de synchro = matrice inactive (CT-4.12) → cas `bloqué`, ne pas continuer comme si le joueur était incarné. La matrice change le joueur vu par l'app, pas le compte Firebase : droits réels / OAuth = `manuel` ou `semi`.
+8. **Prérequis (§0.1)** : mode avion (`airplane`), langue (`locale`), thème (`night`), installation neuve (`clear`), 2ᵉ appareil (`-s <serial2>`, même APK) quand fourni. Respect strict des remises à zéro de §0.3 : réseau rétabli après chaque cas RESEAU, langue/thème restaurés après SYSTEME, `clear` après chaque DESTRUCTIF.
    Prérequis irréalisable (🔧 outil manquant : import REST, Remote Config, session Debug absente, 2ᵉ appareil non fourni, accès console) → `x[id] = {etat:"bloque", raison:<précise>}`, **le run continue**.
-8. **Sûreté** : cas destructifs **uniquement** sur l'équipe dédiée 3240 (`T-Dédiée`). Avant le premier cas WAR ou DESTRUCTIF, compare le `project_id` affiché par `prepare` à celui de la base de test documenté dans le dépôt ; attendu = `stats-mkworld-debug` (CAHIER_TESTS §0), ou celui fourni en entrée ; différent → stop (jamais d'écriture en production). Garde-fous : Write limité à `docs/recette/resultats/**` ; en Bash, ni `git commit/push` ni `gh`.
-9. **Chiffres** : source de vérité `test-data/ATTENDUS.md`.
+9. **Sûreté** : cas destructifs **uniquement** sur l'équipe dédiée 3240 (`T-Dédiée`). Avant le premier cas WAR ou DESTRUCTIF, compare le `project_id` affiché par `prepare` à celui de la base de test documenté dans le dépôt ; attendu = `stats-mkworld-debug` (CAHIER_TESTS §0), ou celui fourni en entrée ; différent → stop (jamais d'écriture en production). Garde-fous : Write limité à `docs/recette/resultats/**` ; en Bash, ni `git commit/push` ni `gh`.
+10. **Chiffres** : source de vérité `test-data/ATTENDUS.md`.
 
-## Format du résultat (`docs/recette/resultats/<AAAA-MM-JJ>-agent.json`)
+## Format du résultat (fichier unique `docs/recette/resultats/*-agent.json`, cf. étape 4)
 
 Celui du §0.5, importable tel quel par `build_cahier.py` / le bouton *Importer* :
-`{"r": {"CT-x.y": {"v":"ok|ko", "n":"écart observé", "d":<ms>, "by":"auto|semi", "cap":"docs/recette/resultats/captures/CT-x.y.png", "dump":"<extrait court du dump>"}}, "m": {"date","version","tester":"agent <modèle>","decision":""}, "x": {"CT-x.y": {"etat":"bloque|non-execute", "raison":"…"}}}`.
+`{"r": {"CT-x.y": {"v":"ok|ko", "n":"écart observé", "d":<ms, durée du cas, obligatoire>, "by":"auto|semi", "cap":"docs/recette/resultats/captures/CT-x.y.png", "dump":"<extrait court du dump>"}}, "m": {"date","version","tester":"agent <modèle>","decision":""}, "x": {"CT-x.y": {"etat":"bloque|non-execute", "raison":"…"}}}`.
 Un cas bloqué / non exécuté est **absent de `r`** (clé `x`, conservée à l'import). Captures par `recette_adb.py shot`. `version` = `Profil › Joueur` ou `versionName` de l'APK.
 
 ## Fin de run
 
 1. Remets l'appareil dans un état connu : réseau actif, langue `fr`, thème d'origine (valeur notée à `prepare`, `night <valeur>`), matrice désactivée (Debug › fin de matrice) ou `clear`, app arrêtée.
 2. Base de test : liste ce qui est à réimporter (équipes touchées par WAR / DESTRUCTIF, cf. `IMPORT.md`) — l'import REST étant un outil manquant, c'est un état **documenté**, pas fait.
-3. **Rapport (≤ 15 lignes)** : fichier de résultats, compteurs **passés / échoués / bloqués / non exécutés**, liste des KO (id, écart) et des bloqués (id, raison groupée), état laissé à l'appareil et à la base.
+3. **Rapport (≤ 15 lignes)** : fichier de résultats, compteurs **passés / échoués / bloqués / non exécutés**, les 5 cas les plus lents (id, durée), liste des KO (id, écart) et des bloqués (id, raison groupée), état laissé à l'appareil et à la base.
