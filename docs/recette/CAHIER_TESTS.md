@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 87 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #316) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 88 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2481,23 +2481,23 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Auth anonyme, règles RTDB, parcours release.
 
-### CT-23.1 — Auth anonyme activée  🔥 `#129`
-- **Étapes** : 1. Console › Authentication › Sign-in method.
-- **Attendu** : fournisseur **Anonymous** activé.
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : lecture/écriture console Firebase (accès humain ou script REST à fournir)
+### CT-23.1 — Auth anonyme activée  🔥 `#129` `#317`
+- **Étapes** : 1. REST : `POST https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=<API_KEY>` avec `{"returnSecureToken":true}` (clé Web du projet de test, lue dans `google-services.json`, jamais écrite dans le cahier) ; retenir `idToken` → `<idToken>`. 2. REST : `POST https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=<API_KEY>` avec `{"idToken":"<idToken>"}`. 3. Nettoyage : `POST https://identitytoolkit.googleapis.com/v1/accounts:delete?key=<API_KEY>` avec `{"idToken":"<idToken>"}`.
+- **Attendu** : après 1 : HTTP 200, réponse avec `idToken` et `localId` non vides (pas d'erreur `OPERATION_NOT_ALLOWED` ni `ADMIN_ONLY_OPERATION`) ; après 2 : `users[0].providerUserInfo` est vide (compte anonyme, aucun fournisseur) ; après 3 : HTTP 200.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-23.2 — Règles RTDB `auth != null`  🔥 `#129`
-- **Étapes** : 1. Console › RTDB › Règles. 2. Simulateur : lecture et écriture **non authentifiées** sur `wars/...`, puis authentifiées.
-- **Attendu** : règles `.read` / `.write` exigent `auth != null` ; non authentifié **refusé**, authentifié accepté.
-- **Constat recette 20/12** : OK mais Firebase envoie toujours le mail « règles non sécurisées » : trouver comment le faire cesser (durcissement par équipe).
-- **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : lecture/écriture console Firebase (accès humain ou script REST à fournir)
+### CT-23.2 — Règles RTDB `auth != null`  🔥 `#129` `#317`
+- **Étapes** : 1. REST : `POST https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=<API_KEY>` avec `{"returnSecureToken":true}` ; retenir `idToken` → `<idToken>`. 2. REST non authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true` ; `PUT <RTDB_URL>/debug/ct232.json` avec `1`. 3. REST authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true&auth=<idToken>` ; `PUT <RTDB_URL>/debug/ct232.json?auth=<idToken>` avec `1` ; `GET <RTDB_URL>/debug/ct232.json?auth=<idToken>`. 4. Règles déployées : `GET <RTDB_URL>/.settings/rules.json` avec l'en-tête `Authorization: Bearer <access_token service account>`. 5. Nettoyage : `DELETE <RTDB_URL>/debug/ct232.json?auth=<idToken>` ; supprimer le compte anonyme : `POST https://identitytoolkit.googleapis.com/v1/accounts:delete?key=<API_KEY>` avec `{"idToken":"<idToken>"}`.
+- **Attendu** : après 2 : les deux requêtes renvoient HTTP **401** (`Permission denied`) et `debug/ct232` reste absent ; après 3 : le `GET` renvoie HTTP **200** avec des clés de wars, le `PUT` HTTP **200**, le dernier `GET` renvoie `1` ; après 4 : les règles contiennent `".read": "auth != null"` et `".write": "auth != null"` à la racine (aucun `true`).
+- **Constat recette 20/12** : OK mais Firebase envoie toujours le mail « règles non sécurisées » : trouver comment le faire cesser (durcissement par équipe) ; hors assertion de ce cas.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-23.3 — Parcours complet sur build release  📱 `#129`
-- **Étapes** : 1. Installer un **build release**. 2. Connexion, war en cours temps réel, historique, alliés, saisons, tags, outils Debug.
-- **Attendu** : toutes les fonctions opérationnelles avec les nouvelles règles.
-- **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `B-Release`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : nécessite un build release signé / une ancienne version installée par l'humain
+### CT-23.3 — Parcours complet sur build release  📱 `#129` `#317`
+- **Étapes** : 1. Installer un **build release** signé (`B-Release`). 2. Se connecter avec le compte Discord de test. 3. Sur l'appareil 1, démarrer une war. 4. Ouvrir cette war en cours sur l'appareil 2 et la suivre en temps réel. 5. Ouvrir l'historique des wars, les alliés, les saisons, les tags et les outils Debug.
+- **Attendu** : toutes les fonctions opérationnelles avec les nouvelles règles : connexion réussie, war en cours synchronisée sur les deux appareils, historique / alliés / saisons / tags chargés, aucun message « Permission denied » ni d'erreur de synchronisation.
+- **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `B-Release`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : nécessite un build release signé (clé de signature) fourni par l'humain, et une connexion Discord OAuth2 interactive ; non automatisable par l'agent ; nécessite aussi un second appareil connecté au même compte
 - [ ] OK [ ] KO
 
 ---
@@ -3196,6 +3196,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #314 | Cahier §20 : Affichage : langues, thèmes et écrans au format exécutable | CT-20.1 à CT-20.9 |
 | #315 | Cahier §21 : Robustesse : réseau, interruptions et système au format exécutable | CT-21.1 à CT-21.7 |
 | #316 | Cahier §22 : Cas limites transverses au format exécutable | CT-22.1 à CT-22.3 |
+| #317 | Cahier §23 : Sécurité Firebase (console) au format exécutable | CT-23.1, CT-23.2, CT-23.3 |
 
 **Total : 87 tickets référencés.**
 
