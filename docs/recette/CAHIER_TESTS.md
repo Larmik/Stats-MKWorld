@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / N/A et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 88 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 89 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1054,10 +1054,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-8.17 — Création : droits selon le rôle  📱🎯 `#302`
+### CT-8.17 — Création : droits selon le rôle  📱🎯 `#302` `#207`
 - **Étapes** : 1. Session `C-Membre` AFtt11 (71991, équipe 874) ; onglet Wars ; dump → `membre`. 2. Session `C-Admin` Guyal (5052) ; onglet Wars ; dump → `admin`. 3. Session `C-Leader` Larii ; onglet Wars ; dump → `leader`.
 - **Attendu** : `membre` ne contient **pas** le bouton « + » ; `admin` et `leader` le contiennent.
-- **Constat recette 20/12** : KO. Le « + » est affiché pour un Membre : ne pas l'afficher.
+- **Note** : création aussi refusée côté ViewModel (aucune écriture) pour un rôle < Admin ; le rôle est relu via `CurrentRoleUseCase` (repli Membre si rôle introuvable).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2093,9 +2093,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.13 — Matrice des droits par rôle  📱🎯 `#311`
+### CT-17.13 — Matrice des droits par rôle  📱🎯 `#311` `#207`
 - **Étapes** : 1. Pour chaque session (`C-Membre` AFtt11, `C-Admin` Guyal, `C-Leader` Larii) : (a) onglet Wars ; dump ; (b) Profil › « Équipe » › « Alliés » ; dump ; (c) fiche du Registre (« Gohna ») ; dump ; (d) fiche d'un Membre (« Aiko ») ; dump ; (e) Profil › « Équipe » ; dump (ligne « Démarrer une nouvelle saison »). 2. Remplir la matrice des présences.
-- **Attendu** : Membre : « + » (Wars), « Ajouter un ally », « Ajouter en tant qu'ally », « Basculer… » et « Démarrer une nouvelle saison » **tous absents** ; Admin : « + », « Ajouter un ally » et « Ajouter en tant qu'ally » **présents**, « Basculer… » et « Démarrer une nouvelle saison » absents ; Leader : **tout présent**. **Écarts connus B45** : « + » (CT-8.17) et bouton de fiche joueur encore visibles pour tous : noter chaque écart comme KO.
+- **Attendu** : Membre : « + » (Wars), « Ajouter un ally », « Ajouter en tant qu'ally », « Basculer… » et « Démarrer une nouvelle saison » **tous absents** ; Admin : « + », « Ajouter un ally » et « Ajouter en tant qu'ally » **présents**, « Basculer… » et « Démarrer une nouvelle saison » absents ; Leader : **tout présent**.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2851,7 +2851,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-25.41 — Rôles importés et droits (matrice sur d'autres membres)  📱🎯
 - **Étapes** : Profil › Équipe › Membres ; matrice sur Guyal (5052), puis Royal45 (7617).
-- **Attendu** : Rôles (équipe 3240 : Hope Leader, les autres Membre) : Larii 18595 **Leader (2)**, Marss 13963 **Leader (2)**, Guyal 5052 et Nosta 26648 **Admin (1)**, tous les autres Membre (0). Guyal : peut créer une war et ajouter un allié, pas « Changer le rôle » ni « Nouvelle saison ». Royal45 : ni l'un ni l'autre (écart B45 : boutons encore visibles, cf. CT-17.13).
+- **Attendu** : Rôles (équipe 3240 : Hope Leader, les autres Membre) : Larii 18595 **Leader (2)**, Marss 13963 **Leader (2)**, Guyal 5052 et Nosta 26648 **Admin (1)**, tous les autres Membre (0). Guyal : peut créer une war et ajouter un allié, pas « Changer le rôle » ni « Nouvelle saison ». Royal45 : ni l'un ni l'autre (cf. CT-17.13).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Admin`, `C-Leader`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3003,7 +3003,6 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | 🟠 Bug | CT-8.2, CT-8.16 | Clics successifs sur « Démarrer la war » : comportements étranges ; hors-ligne : rien ne se passe. | Bouton bloqué pendant la requête ; message clair hors-ligne. |
 | 🟠 Bug | CT-8.22 | Pas assez de joueurs : création impossible mais aucun message. | Message explicite. |
 | 🟠 Bug | CT-8.21 | On peut créer une war contre sa propre équipe. | Mono-roster : équipe masquée. Multi-roster : notre roster non sélectionnable. |
-| 🟠 Bug (B45) | CT-8.17 | Le « + » de création est visible pour un Membre. | Masqué pour un Membre. |
 | 🟡 Bug | CT-8.8 | Retour à la sélection d'équipe : barre remplie mais liste non filtrée. | Liste filtrée (ou champ vidé). |
 | 🟡 Bug | CT-17.7 | Ajout d'allié en échec : aucun retour ; recherche et résultats non réinitialisés à la réouverture. | Erreur affichée + bottomsheet fermé ; état réinitialisé à chaque ouverture. |
 | 🟡 Bug | CT-4.17 | Rafraîchissement sans réseau : popup de synchro bloquée jusqu'au retour du réseau. | Échec signalé, popup fermée. |
@@ -3155,6 +3154,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #203 | Worker : délai initial | CT-4.19 |
 | #204 | Compose : onDismiss et MKText | CT-3.15, CT-20.8, CT-20.9 |
 | #206 | Popup Multi-roster | CT-17.20, CT-17.21, CT-17.22 |
+| #207 | Droits Admin / Leader : création de war et ajout d'allié | CT-8.17, CT-17.13 |
 | #226 | `toUser` écarte les users sans `currentWar` | CT-4.9, CT-4.10, CT-4.11 |
 | #227 | `listenToCurrentWar` : fin de war | CT-9.1, CT-9.4 |
 | #228 | `getSeasons` ne renvoie jamais null | CT-18.1, CT-18.6, CT-18.7, CT-18.12 |
@@ -3198,7 +3198,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | #316 | Cahier §22 : Cas limites transverses au format exécutable | CT-22.1 à CT-22.3 |
 | #317 | Cahier §23 : Sécurité Firebase (console) au format exécutable | CT-23.1, CT-23.2, CT-23.3 |
 
-**Total : 87 tickets référencés.**
+**Total : 88 tickets référencés.**
 
 ---
 

@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
@@ -23,6 +24,7 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +48,7 @@ class AddWarViewModel @AssistedInject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
+    private val currentRoleUseCase: CurrentRoleUseCaseInterface,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -354,8 +357,10 @@ class AddWarViewModel @AssistedInject constructor(
         }
     }
 
-    /** Retourne true si la war est créée ; false sur tout refus ou échec (toast émis). */
+    /** Retourne true si la war est créée ; false sur tout refus ou échec (refus de droits silencieux, toast sur échec). */
     private suspend fun createWarInternal(): Boolean {
+        // Garde de droits : Admin/Leader seulement, aucune écriture sinon.
+        if (currentRoleUseCase.currentRole() < Role.ADMIN) return false
         val roster = dataStoreRepository.mkcPlayer.firstOrNull()
             ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
         if (roster == null) {

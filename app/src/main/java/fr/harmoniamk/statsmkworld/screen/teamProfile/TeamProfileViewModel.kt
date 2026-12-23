@@ -21,6 +21,7 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -49,7 +50,8 @@ class TeamProfileViewModel @AssistedInject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
-    private val allyRepository: AllyRepositoryInterface) : ViewModel() {
+    private val allyRepository: AllyRepositoryInterface,
+    private val currentRoleUseCase: CurrentRoleUseCaseInterface) : ViewModel() {
 
     @AssistedFactory
     interface Factory {
@@ -125,16 +127,14 @@ class TeamProfileViewModel @AssistedInject constructor(
                 "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                 else -> listOf()
             }
-            val role = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let { playerId ->
-                firebaseRepository.getUser(team.id.toString(), playerId.toString())?.role
-            } ?: Role.MEMBER.firebaseValue
+            val role = currentRoleUseCase.currentRole()
             State(
                 team = team,
                 members = resolveMembers(team),
-                addAllyVisible = role > Role.MEMBER.firebaseValue,
+                addAllyVisible = role >= Role.ADMIN,
                 // Action saison réservée au leader STRICT (role == 2) de MON équipe.
                 // Garde « war en cours » dans onConfirmNewSeason (lecture RTDB hors du chemin d'affichage).
-                newSeasonVisible = role == Role.LEADER.firebaseValue && id == "me",
+                newSeasonVisible = role == Role.LEADER && id == "me",
                 allyList = allyList
             )
         }
@@ -182,6 +182,7 @@ class TeamProfileViewModel @AssistedInject constructor(
 
     fun addAlly(player: MKCPlayer) {
         viewModelScope.launch {
+            if (currentRoleUseCase.currentRole() < Role.ADMIN) return@launch
             if (allyRepository.addAlly(player)) {
                 val allyList = when (id) {
                     "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
@@ -211,6 +212,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         viewModelScope.launch {
             // Dialogue fermé d'emblée : les lectures/écritures RTDB (jusqu'à 10 s hors ligne) ne le laissent plus ouvert.
             _state.emit(state.value.copy(newSeasonDialog = false))
+            if (currentRoleUseCase.currentRole() != Role.LEADER) return@launch
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             when {
                 // Lecture échouée (null) traitée comme war en cours : refus.

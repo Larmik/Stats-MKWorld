@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.format
 import fr.harmoniamk.statsmkworld.extension.get
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -20,6 +21,7 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,7 +51,8 @@ class WarListViewModel @AssistedInject constructor(
     firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val seasonRepository: SeasonRepositoryInterface
+    private val seasonRepository: SeasonRepositoryInterface,
+    private val currentRoleUseCase: CurrentRoleUseCaseInterface
 ) : ViewModel() {
 
     @AssistedFactory
@@ -70,7 +73,9 @@ class WarListViewModel @AssistedInject constructor(
         val seasons: List<SeasonEntity> = listOf(),
         val selectedSeasonNumber: Int? = null,
         // Filtre Amicaux / Officiels (#103).
-        val kindFilter: WarKindFilter = WarKindFilter()
+        val kindFilter: WarKindFilter = WarKindFilter(),
+        // Admin/Leader seulement : affiche le « + » de création de war.
+        val canCreateWar: Boolean = false
     )
 
     private val currentRosterId = dataStoreRepository.mkcPlayer
@@ -143,7 +148,8 @@ class WarListViewModel @AssistedInject constructor(
                     playerName = playerName,
                     seasons = seasons,
                     selectedSeasonNumber = activeSeason?.number,
-                    kindFilter = kindFilter
+                    kindFilter = kindFilter,
+                    canCreateWar = currentRoleUseCase.currentRole() >= Role.ADMIN
                 )
             }
         }

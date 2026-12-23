@@ -84,7 +84,7 @@ fun WarListScreen(
         subtitle = subtitle,
         onBack = onBack,
         // « Créer une war » (#50), affichée seulement s'il n'y a pas de war en cours.
-        onSearch = { onAddWar(false) }.takeIf { state.value.currentWar == null },
+        onSearch = { onAddWar(false) }.takeIf { state.value.currentWar == null && state.value.canCreateWar },
         actionIcon = R.drawable.ic_add,
         actionContentDescription = stringResource(R.string.nouvelle_war),
         // Header trailing (#70 + #80) : « Voir par période » (si onPeriodView fourni) + dropdown

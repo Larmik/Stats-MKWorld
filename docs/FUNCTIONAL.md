@@ -319,7 +319,7 @@ Deux onglets :
 
 C'est la fonctionnalité centrale de l'application : suivre une war en direct. Voici le parcours complet.
 
-> **Qui peut créer une war ?** Les **Admins et Leaders**, dès qu'il n'y a **aucune war en cours** (écart connu : le bouton apparaît encore pour tous, audit B45).
+> **Qui peut créer une war ?** Les **Admins et Leaders**, dès qu'il n'y a **aucune war en cours**.
 
 ### Lancer une nouvelle war
 
@@ -542,8 +542,8 @@ Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la
 
 Concrètement :
 
-- Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours. (Écart connu : il apparaît encore pour tous les rôles, audit B45.)
-- L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un ally »** de l'onglet Équipe. (Écart connu : le bouton du profil d'un joueur apparaît encore pour tous les rôles, audit B45.)
+- Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours.
+- L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un ally »** de l'onglet Équipe.
 - Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader.
 - **« Démarrer une nouvelle saison »** est réservé aux **Leaders** (pas aux Admins).
 
