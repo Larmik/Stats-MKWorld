@@ -21,6 +21,7 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
@@ -49,7 +50,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val authDataSource: DiscordDataSourceInterface,
     private val mkCentralDataSource: MKCentralDataSourceInterface,
     private val notificationRepository: NotificationRepositoryInterface,
-    private val allyRepository: AllyRepositoryInterface
+    private val allyRepository: AllyRepositoryInterface,
+    private val currentRoleUseCase: CurrentRoleUseCaseInterface
 ) : ViewModel() {
 
     @AssistedFactory
@@ -96,9 +98,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
         .map {
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             val fbUser = team?.let { t -> firebaseRepository.getUser(t.id.toString(), it.id.toString()) }
-            val isLeader = team?.let { t ->
-                _state.value.currentPlayer?.id?.let { me -> firebaseRepository.getUser(t.id.toString(), me.toString()) }
-            }?.role == Role.LEADER.firebaseValue
+            val currentRole = currentRoleUseCase.currentRole()
+            val isLeader = currentRole == Role.LEADER
 
             val mkWorldRosters = team?.rosters?.filter { it.game == "mkworld" }.orEmpty()
 
@@ -130,7 +131,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             State(
                 player = it,
-                buttonVisible = canAlly && !isAlly,
+                buttonVisible = canAlly && !isAlly && currentRole >= Role.ADMIN,
                 isAlly = isAlly,
                 role = role.takeIf { _ -> it.rosters?.any { it.teamID.toString() == team?.id.toString() } == true },
                 showMenu = id == "me",
@@ -160,6 +161,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onAddAlly() {
         viewModelScope.launch {
+            if (currentRoleUseCase.currentRole() < Role.ADMIN) return@launch
             state.value.player?.let {
                 when (allyRepository.addAlly(it)) {
                     true -> _state.value = state.value.copy(buttonVisible = false, isAlly = true)
@@ -171,6 +173,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onSwitchRole() {
         viewModelScope.launch {
+            if (currentRoleUseCase.currentRole() != Role.LEADER) return@launch
             val newRole = when (state.value.role) {
                 Role.MEMBER.labelRes -> Role.ADMIN.firebaseValue
                 else -> Role.MEMBER.firebaseValue

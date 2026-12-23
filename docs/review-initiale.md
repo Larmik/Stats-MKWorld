@@ -209,7 +209,7 @@ foi).
 
 Tranchés par l'utilisateur (la doc décrit la cible, l'écart code est suivi dans `AUDIT.md`) :
 
-- Création de war réservée aux Admin et Leader → B45 (aucune garde aujourd'hui).
+- Création de war réservée aux Admin et Leader (appliqué).
 - « Leader » affiché pour un leader ou un manager MKCentral, droits de Leader au seul leader :
   comportement validé tel quel.
 - Scores de war affichés nets de pénalités, une pénalité déduite une seule fois en 12p comme en
@@ -224,5 +224,5 @@ Tranchés par l'utilisateur (la doc décrit la cible, l'écart code est suivi da
   comme à la désactivation ; aujourd'hui jamais affichée (`showHelpPopup` jamais passé à `true`) → B50.
 - Seed des saisons S1–S3 supprimé : plus aucune écriture automatique des saisons → B41.
 - Ajout d'allié réservé aux Admin et Leader, depuis le profil d'un joueur comme depuis l'onglet
-  Équipe → B45.
+  Équipe (appliqué).
 - Debug « records du monde » : retiré (code et données) → G3.

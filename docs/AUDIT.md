@@ -2,7 +2,7 @@
 
 > Revue du projet : sécurité, bugs/correctness, performance, duplication, best practices, tests/outillage, dette technique.
 > Analyse statique de `app/src/main/java/fr/harmoniamk/statsmkworld/` et de la config du module ; décrit le code courant (version : [TECHNICAL.md § 1](TECHNICAL.md#1-vue-densemble)).
-> Revue complète zone par zone (🔴/🟠/🔵, constats non repris ici) : [review-initiale.md](review-initiale.md). Ses 🔴 non encore suivis sont reportés ci-dessous (B43-B44), ses points produits tranchés aussi (B45-B48) ; ses 🟠/🔵 y restent jusqu'à leur passage en issue.
+> Revue complète zone par zone (🔴/🟠/🔵, constats non repris ici) : [review-initiale.md](review-initiale.md). Ses 🔴 non encore suivis sont reportés ci-dessous (B43-B44), ses points produits tranchés aussi (B46-B48) ; ses 🟠/🔵 y restent jusqu'à leur passage en issue.
 
 **Légende de sévérité** : 🔴 Bloquant/critique · 🟠 Important · 🟡 Moyen · 🟢 Cosmétique/confort.
 **Statut** : `[ ]` ouvert · `[~]` partiellement traité (le reste est décrit).
@@ -39,7 +39,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 - [ ] 🟠 **B29 — Écran « mise à jour requise » masqué par le splash (à confirmer sur device).** `setKeepOnScreenCondition { true }` n'est relâché que dans la branche `startDestination` ([MainActivity.kt:45,54-80](../app/src/main/java/fr/harmoniamk/statsmkworld/activity/MainActivity.kt)) ; la branche `needUpdate` pose le `MKDialog` sans libérer le splash → l'app reste figée sur le splash. → Relâcher le splash dans les deux branches. *Prévention : `kotlin-style.md` (`when` et états).* **Suivi : #116.**
 - [ ] 🟡 **B35 — Stats circuits 24p : moyennes non corrigées par #102.** Dans `trackStatsOf` ([ListExtension.kt:233-260](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)), (a) le `teamScore` d'une course avec intermission (2 index, 24p) est une **somme** et non une moyenne par manche (onglet Circuits des Classements en 24p, tri par score faussé) ; (b) en vue joueur 24p, toutes les manches des wars du joueur sont agrégées, y compris celles qu'il n'a pas courues (`totalPlayed`, winrate, `playerScore` dilués). Le 12p est corrigé (#102) ; le 24p est volontairement laissé en l'état (« 12p first, 24p deferred »). → Appliquer le filtre `hasPlayer` et la moyenne au 24p. *Prévention : `stats-calculs.md` § classements et positions moyennes.* **Suivi : #31.**
-- [ ] 🟠 **B45 — Création de war et ajout d'allié ouverts à tous les rôles.** Le « + » de [WarListScreen.kt:85](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/warList/WarListScreen.kt) ne dépend que de l'absence de war en cours, et `AddWarViewModel` ne vérifie aucun rôle ; l'ajout d'allié depuis le profil d'un joueur est ouvert à tous (`PlayerProfileViewModel.onAddAlly`), et celui de l'onglet Équipe n'est gardé que côté UI (`TeamProfileViewModel.kt:170`). Les deux sont réservés aux Admin et Leader (rôle ≥ 1, décision utilisateur). → Masquer les boutons et garder côté VM. *Prévention : `data-firebase-users.md`.*
 - [~] 🟢 **B11 — Adversaires multi-rosters historiques restés en `teamId`.** Création de war en `rosterId`, affichage/classements par roster et migration RTDB des équipes mono-roster faits. **Limite assumée** : les wars historiques contre une équipe multi-rosters restent en `teamId` (roster joué inconnu) → un item de classement « niveau équipe » subsiste à côté des rosters. Pas d'action prévue sans source de vérité. *Prévention : `ui-roster-player.md`.*
 
 ---
@@ -131,7 +130,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 ### Lot 1 — Correctness & sécurité (≈ 1-2 j)
 1. **D26** (#144) : chaîne de synchro unifiée.
 3. **B29** (#116) : relâcher le splash sur la branche « mise à jour requise ».
-4. **B45**-**B49** (décisions produit) : correctifs ponctuels.
+4. **B46**-**B49** (décisions produit) : correctifs ponctuels.
 5. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A5** (#128 — règles de backup), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
@@ -164,7 +163,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Requêtes concurrentes à la saisie  | `launch` par frappe sans annulation | `viewmodel.md` § recherche à la saisie |
 | État mutable partagé, saisie, nullables (C15) | `var` capturée, `toInt()`/`toLong()`, `?.toString()`, garde `if (… == null) return` | `kotlin-style.md` |
 | Rôle membre écrasé | Écriture `users` par `setValue` complet (`User(player)`) sur un membre existant | `data-firebase-users.md` |
-| Droits et nettoyage non appliqués (B45) | Garde de rôle absente, état local oublié à la déconnexion | `data-firebase-users.md` § rôles ; `data-proto-datastore.md` § déconnexion |
+| Droits et nettoyage non appliqués (B48) | Garde de rôle absente, état local oublié à la déconnexion | `data-firebase-users.md` § rôles ; `data-proto-datastore.md` § déconnexion |
 | Overlay OBS cassé en silence | Format RTDB lu par WarOverlay modifié côté app sans le signaler | `data-war-overlay.md` |
 | Adversaire effacé (B11) | `mapNotNull` sur une résolution | `ui-roster-player.md` (`TeamEntity.unknown`) |
 | Filtre d'écran non hérité par les enfants | Segment de route ajouté à une partie seulement des écrans enfants | `viewmodel-filtres.md` |
