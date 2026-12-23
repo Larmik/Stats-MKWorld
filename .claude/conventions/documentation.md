@@ -29,6 +29,8 @@ Référence lue à la demande, appliquée par l'agent `doc-updater` (étape doc 
 
 ## Cahier de tests : `docs/recette/`
 
+- Annexe A › « Anomalies ouvertes » : le ticket qui corrige une anomalie retire sa ligne (par `CT-x.y`) dans sa PR ; les non traitées restent. « Résultats du dernier import » est généré par `.claude/scripts/recette_annexe.py`, jamais à la main.
+
 - `docs/recette/CAHIER_TESTS.md` est la **source** ; `CAHIER_TESTS.html` se génère par
   `python3 docs/recette/build_cahier.py` et n'est **jamais édité à la main**. Toute modification du
   `.md` est suivie de la regénération, les deux fichiers sont commités ensemble.
