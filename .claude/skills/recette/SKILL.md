@@ -13,7 +13,7 @@ Argument : `tout` (défaut) | `pôle <N>` (ou numéro seul) | `CT-x.y` | classe 
 
 1. `python3 <dir>/.claude/scripts/recette_adb.py devices` : aucun appareil `device` → stop, le dire. Plusieurs → demander lequel est principal (émulateur ou physique) et si un 2ᵉ est fourni (cas `A2`, sinon bloqués). Un seul → le prendre.
 2. Lancer l'agent **`recette-runner`** avec `<dir>` (racine du projet), `<serial>`, `<serial2>` éventuel, le `project_id` attendu si fourni et le périmètre. `--fresh` : le dire à l'agent (créer un nouveau fichier au lieu de reprendre l'existant).
-3. Restituer son rapport : passés / échoués / bloqués / non exécutés, chemin du `docs/recette/resultats/*-agent.json` (fichier unique, repris et complété d'un run à l'autre).
+3. Vérifier que l'agent a régénéré l'Annexe A (`recette_annexe.py`). Restituer son rapport : passés / échoués / bloqués / non exécutés, chemin du `docs/recette/resultats/*-agent.json` (fichier unique, repris et complété d'un run à l'autre).
 
 ## Garde-fous
 
