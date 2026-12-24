@@ -182,6 +182,32 @@ class DebugViewModel @Inject constructor(
         }
     }
 
+    // Vide seulement l'équipe MKCentral (DataStore) ; joueur et token conservés.
+    fun onClearDataStore() {
+        viewModelScope.launch {
+            dataStoreRepository.clearTeam()
+            _sharedToast.emit("Équipe vidée")
+        }
+    }
+
+    fun onDeleteRoomPlayer(playerId: String) {
+        viewModelScope.launch {
+            if (playerId.isEmpty()) {
+                _sharedToast.emit("Il faut un ID de joueur pour cela")
+                return@launch
+            }
+            databaseRepository.deletePlayer(playerId)
+            _sharedToast.emit("Joueur $playerId supprimé de Room")
+        }
+    }
+
+    fun onInvalidateToken() {
+        viewModelScope.launch {
+            dataStoreRepository.setAccessToken("invalid_token")
+            _sharedToast.emit("Token Discord invalidé")
+        }
+    }
+
     fun onNotif() {
         viewModelScope.launch {
             if (dataStoreRepository.notifEnabled.firstOrNull() == true)

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
@@ -57,6 +58,7 @@ import java.time.format.DateTimeFormatter
 fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit) {
     val context = LocalContext.current
     val playerId = remember { mutableStateOf("") }
+    val roomPlayerId = remember { mutableStateOf("") }
     val matrixMode = viewModel.sharedMatrixMode.collectAsState(false)
     val loading = viewModel.sharedLoading.collectAsState()
     val diagnostics by viewModel.diagnostics.collectAsState()
@@ -402,6 +404,69 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                 }
             }
 
+            // Outils de recette : build debug uniquement.
+            if (BuildConfig.DEBUG) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.onClearDataStore() }) {
+                        MKText(
+                            text = "Vider l'équipe (DataStore)",
+                            font = Fonts.Urbanist,
+                            modifier = Modifier.padding(vertical = 20.dp)
+                        )
+                    }
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Colors.blackAlphaed)
+                    )
+                }
+                item {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(Modifier.weight(1f).clickable { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }) {
+                            MKText(
+                                text = "Supprimer un joueur de Room",
+                                font = Fonts.Urbanist,
+                                modifier = Modifier.padding(vertical = 20.dp)
+                            )
+                        }
+                        MKTextField(
+                            modifier = Modifier.width(100.dp),
+                            value = roomPlayerId.value,
+                            backgroundColor = Colors.blackAlphaed,
+                            onValueChange = { roomPlayerId.value = it },
+                            placeHolderRes = R.string.id_joueur
+                        )
+                    }
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Colors.blackAlphaed)
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.onInvalidateToken() }) {
+                        MKText(
+                            text = "Invalider le token Discord",
+                            font = Fonts.Urbanist,
+                            modifier = Modifier.padding(vertical = 20.dp)
+                        )
+                    }
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Colors.blackAlphaed)
+                    )
+                }
+            }
         }
     }
     }
