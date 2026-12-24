@@ -4,7 +4,14 @@ Généré par `gen_rtdb.py` (déterministe, graine fixe) : `python3 docs/recette
 Les JSON et `ATTENDUS.md` ne sont pas versionnés : lancer le script pour les produire avant l'import.
 Valeurs de référence des stats : `ATTENDUS.md` (avec le tableau situations de données → wars scénario). Cas de test chiffrés : `../CAHIER_TESTS.md` (pôle « Exactitude des statistiques »). Joueurs simulables via Debug › Matrix : `JOUEURS_MATRICE.md`.
 
-## Import (console Firebase › Realtime Database)
+## Import par script
+
+`python3 .claude/scripts/rtdb.py import --team 3240` (équipe dédiée) ; `--allow-team <id>` pour une autre équipe ;
+`import --allow-team all` remplace les 4 nœuds en entier. `export [--team T]` produit un snapshot JSON de référence.
+Config : `RTDB_SA_JSON` (JSON du compte de service, hors dépôt) et `RTDB_URL` (base de test) en variable d'environnement ou dans `local.properties`.
+Gardes : `RTDB_URL` doit être en https sur l'hôte exact `stats-mkworld-debug…` (sinon refus, le jeton ne part pas) ; `python3 .claude/scripts/rtdb.py selftest` les vérifie sans réseau. Sans `--team`, `import` cible l'équipe 3240.
+
+## Import manuel (console Firebase › Realtime Database)
 
 Sur la **base de test uniquement**. Pour chaque ligne : ⋮ à côté du nœud › *Importer un fichier JSON*.
 L'import **remplace tout le nœud visé** : `/wars`, `/seasons`, `/users` et `/newAllies` sont écrasés

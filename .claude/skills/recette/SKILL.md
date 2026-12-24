@@ -17,4 +17,6 @@ Argument : `tout` (défaut) | `pôle <N>` (ou numéro seul) | `CT-x.y` | classe 
 
 ## Garde-fous
 
+RTDB : `.claude/scripts/rtdb.py` (compte de service, `RTDB_SA_JSON` + `RTDB_URL`) pour lire, écrire, exporter, réimporter ; écriture hors équipe 3240 refusée sans `--allow-team` (sauf `currentWars/<rosterId>` d'un roster de test, toujours autorisé).
+
 Build debug de `master` uniquement (worktree `tmp/recette-master`), aucune modif de code, aucun commit / push / PR. Import des résultats : `python3 docs/recette/build_cahier.py` puis bouton *Importer* du HTML (les résultats ne sont versionnés que sur demande de l'utilisateur).
