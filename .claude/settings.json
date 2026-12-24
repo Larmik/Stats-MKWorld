@@ -71,7 +71,8 @@
       "Read(**/google-services.json)",
       "Read(**/local.properties)",
       "Read(**/secrets.properties)",
-      "Read(**/service-account*.json)"
+      "Read(**/service-account*.json)",
+      "Read(**/docs/recette/sessions/**)"
     ],
     "additionalDirectories": [
       ".."
