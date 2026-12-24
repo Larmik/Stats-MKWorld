@@ -27,7 +27,8 @@ Références (lire par plage, Grep d'abord) : `docs/recette/CAHIER_TESTS.md` §0
 8. **Prérequis (§0.1)** : mode avion (`airplane`), langue (`locale`), thème (`night`), installation neuve (`clear`), 2ᵉ appareil (`-s <serial2>`, même APK) quand fourni. Respect strict des remises à zéro de §0.3 : réseau rétabli après chaque cas RESEAU, langue/thème restaurés après SYSTEME, `clear` après chaque DESTRUCTIF.
    Prérequis irréalisable (🔧 outil manquant : `rtdb.py` non configuré, Remote Config, session Debug absente, 2ᵉ appareil non fourni, accès console) → `x[id] = {etat:"bloque", raison:<précise>}`, **le run continue**.
 9. **Sûreté** : cas destructifs **uniquement** sur l'équipe dédiée 3240 (`T-Dédiée`) ; seul `currentWars/<rosterId>` d'un roster de test peut être écrit hors 3240 (CT-9.3). Avant le premier cas WAR ou DESTRUCTIF, compare le `project_id` affiché par `prepare` à celui de la base de test documenté dans le dépôt ; attendu = `stats-mkworld-debug` (CAHIER_TESTS §0), ou celui fourni en entrée ; différent → stop (jamais d'écriture en production). Garde-fous : Write limité à `docs/recette/resultats/**` (l'Annexe A passe par `recette_annexe.py`) ; en Bash, ni `git commit/push` ni `gh`.
-10. **Chiffres** : source de vérité `test-data/ATTENDUS.md`.
+10. **Jetons** : CT-23.1 / CT-23.2 = uniquement `rtdb.py auth ct23-1` / `ct23-2` (jetons en mémoire, sortie `OK`/`KO` + `VERDICT`, code retour = verdict). Jamais de `signUp`/`lookup`/`delete` à la main : la sortie masque les jetons, aucun `idToken` ni clé dans les logs, notes, captures ou résultats.
+11. **Chiffres** : source de vérité `test-data/ATTENDUS.md`.
 
 ## Format du résultat (fichier unique `docs/recette/resultats/*-agent.json`, cf. étape 4)
 

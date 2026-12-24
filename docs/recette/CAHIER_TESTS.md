@@ -2988,12 +2988,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 Recette du 2026-12-24.
 
-> Import de `2026-12-22-agent.json` · version : debug master 19e7752 · testeur : agent claude-sonnet-5-5 · ✅ 254 · ❌ 43 · ⛔ 79 · ⏭ 32 · durée totale **694:01.663** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
+> Import de `2026-12-22-agent.json` · version : debug master 19e7752 · testeur : agent claude-sonnet-5-5 · ✅ 260 · ❌ 43 · ⛔ 77 · ⏭ 28 · durée totale **697:23.918** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
 
 | Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |
 |---|---|---|---|---|
-| CT-2.1 | Mise à jour requise : splash relâché | ⏭ Non exécuté | — | cas manuel (décision utilisateur) : Prérequis RC-MinVer irréalisable : publication REST Remote Config (minimumVersion) non disponible, outil manquant |
-| CT-2.2 | Mise à jour requise : boutons | ⏭ Non exécuté | — | cas manuel (décision utilisateur) : Prérequis RC-MinVer irréalisable : publication REST Remote Config (minimumVersion) non disponible, outil manquant (dépend de CT-2.1) |
+| CT-2.1 | Mise à jour requise : splash relâché | ✅ OK | 01:40.000 | minimumVersion=28 (versionCode 27) publié via rtdb.py rc ; dialogue « Mise à jour nécessaire » + texte + boutons « Mettre à jour » / « Fermer » affichés (1re tentative sans dialogue : propagation RC, OK au relancement) ; minimumVersion restauré à 1 |
+| CT-2.2 | Mise à jour requise : boutons | ✅ OK | 00:21.464 | « Mettre à jour » ouvre le Play Store (fiche « Élément introuvable » : id debug, normal) ; « Fermer » : app hors premier plan (launcher). À confirmer par un humain (verdict visuel Play Store). |
 | CT-2.3 | Démarrage nominal inchangé | ✅ OK | 00:00.000 | Accueil avec Momentum, aucun écran « mise à jour » ; déconnexion puis relance : écran Bienvenue/connexion sans Momentum ; reconnexion OAuth Discord (page Autoriser, compte déjà connecté larmik_, aucun identifiant saisi) : session Larii / Harmonia / Leader restaurée. |
 | CT-2.4 | Lancement hors-ligne | ✅ OK | 00:25.514 | Accueil hors ligne : MOMENTUM, 'Salut, Larii', Harmonia affichés ; pas de 'Mise à jour nécessaire' ; pid présent (9094). Note : dump en casse MAJUSCULE 'MOMENTUM'. |
 | CT-2.5 | Premier lancement hors-ligne | ✅ OK | 00:45.000 | Onboarding « Bienvenue ! » hors ligne, pas de crash : comportement attendu (cahier aligné, validé par l'utilisateur). |
@@ -3292,8 +3292,8 @@ Recette du 2026-12-24.
 | CT-18.9 | Nouvelle saison indisponible pendant une war en cours | ⛔ Bloqué | — | écritures sur seasons/3240 (T-Dédiée) + GET/DELETE/réimport REST requis : outil d'import REST absent ; mode avion + war de test (W-EnCours) |
 | CT-18.10 | War validée le jour de création de saison | ⛔ Bloqué | — | écritures sur seasons/3240 (T-Dédiée) + GET/DELETE/réimport REST requis : outil d'import REST absent ; mode avion + war de test (W-EnCours) |
 | CT-18.11 | Nouvelle saison hors-ligne | ⛔ Bloqué | — | écritures sur seasons/3240 (T-Dédiée) + GET/DELETE/réimport REST requis : outil d'import REST absent ; mode avion + war de test (W-EnCours) |
-| CT-18.12 | Lecture `seasons/` en échec ≠ écrasement  🔥 | ⏭ Non exécuté | — | exige de modifier les règles RTDB de la base de test (console Firebase, accès humain) |
-| CT-18.13 | Écriture refusée par les règles  🔥 | ⏭ Non exécuté | — | exige de modifier les règles RTDB de la base de test (console Firebase, accès humain) |
+| CT-18.12 | Lecture `seasons/` en échec ≠ écrasement  🔥 | ✅ OK | 00:38.163 | règle seasons/3240 .read=false : dialogue fermé, écran Équipe, toast « Impossible de démarrer une nouvelle saison : lecture ou écriture des saiso… » visible ; seasons/3240 identique avant/après (cmp) ; menu Saison 1-4 sans Saison 5 ; règles restaurées. Un 1er essai sans règle effective (erreur de script) a écrit la saison 5 : réimport --team 3240 + rafraîchissement. |
+| CT-18.13 | Écriture refusée par les règles  🔥 | ✅ OK | 00:38.648 | règle seasons/3240 .write=false : toast d'erreur visible, menu Saison 1-4 sans Saison 5, seasons/3240 identique avant/après (cmp, 4 saisons) ; règles restaurées |
 | CT-18.14 | Parcours nominal inchangé | ⛔ Bloqué | — | écritures sur seasons/3240 (T-Dédiée) + GET/DELETE/réimport REST requis : outil d'import REST absent ; mode avion + war de test (W-EnCours) |
 | CT-19.1 | Barre du bas : les cinq pôles | ✅ OK | 01:43.489 | Chaque appui sélectionne le bon pôle (nœud selected=true, un seul) avec contenu propre : Accueil « MOMENTUM », Wars « 440 wars », Statistiques « Individuelles », Classements « Joueurs », Profil « Rafraîchir les données » |
 | CT-19.2 | Mémoire de position par pôle | ✅ OK | 01:16.502 | La barre du bas est masquée sur les écrans de détail (détail de war, Course 1) : le pôle ne peut donc pas être quitté depuis « Course 1 » comme décrit au cahier. Variante jouée : liste Wars défilée (07/12/2026 en tête) → Statistiques → Wars : même position (dumps identiques). Détail de war + course : retour par BACK. Cahier à ajuster (étape 1-3) ; à confirmer par un humain |
@@ -3326,8 +3326,8 @@ Recette du 2026-12-24.
 | CT-22.1 | Joueur au pseudo exotique | ⛔ Bloqué | — | exige PUT REST sur /newAllies/3240 (import REST / Console absent) |
 | CT-22.2 | Deux joueurs de même pseudo | ⛔ Bloqué | — | exige PUT REST sur /newAllies/3240 (import REST / Console absent) |
 | CT-22.3 | Score exactement aux bornes | ✅ OK | 15:39.391 | max : 732 – 252, +480, V (12/12 maps) ; min : 252 – 732, -480, D (0/12) ; scores affichés en entier, aucun dépassement. Wars créées avec Aiko/Arthug/Chris/Guyal/Larii/Marss, amicales (écrit /wars/3931, à réimporter) |
-| CT-23.1 | Auth anonyme activée  🔥 | ⛔ Bloqué | — | lecture de google-services.json (clé API Web) refusée par les règles de permission : appel REST Auth impossible |
-| CT-23.2 | Règles RTDB `auth != null`  🔥 | ⛔ Bloqué | — | même blocage (clé API Web + token service account non disponibles pour le REST) |
+| CT-23.1 | Auth anonyme activée  🔥 | ✅ OK | 00:01.606 | rtdb.py auth ct23-1 (branche 334) : OK signUp (idToken/localId non vides), OK lookup anonyme, OK compte supprimé, VERDICT OK |
+| CT-23.2 | Règles RTDB `auth != null`  🔥 | ✅ OK | 00:02.374 | rtdb.py auth ct23-2 (branche 334, commit 5bbb931, script tel quel sans contournement) : signUp OK, anonyme GET/PUT = 401, authentifié shallow 200 / PUT 200 / GET = 1, règles racine auth != null (virgules finales tolérées), debug/ct232 absent, compte supprimé, VERDICT OK |
 | CT-23.3 | Parcours complet sur build release | ⏭ Non exécuté | — | nécessite un build release signé (clé de signature) fourni par l'humain, et une connexion  |
 | CT-24.1 | Premier lancement → première war validée | ⛔ Bloqué | — | exige une installation neuve + connexion Discord OAuth2 interactive (compte C-Admin) |
 | CT-24.2 | Même war vue sur deux appareils en direct | ⛔ Bloqué | — | 2ᵉ appareil (A2) non fourni |
@@ -3556,8 +3556,6 @@ Recette du 2026-12-24.
 | CT-20.7 | Après « pm clear » la session C-SansAvatar (Hope 16304) exige une connexion Discord OAuth, non pilotable par adb. | Session Debug préservée à l'installation neuve, ou compte Discord de test + saisie manuelle du code. |
 | CT-21.4, CT-21.5 | exige adb root (appareil de recette retail non rootable) pour iptables / horloge / remplissage de /data | AVD rootable (adb root) |
 | CT-22.1, CT-22.2 | exige PUT REST sur /newAllies/3240 (import REST / Console absent) | outil d'import REST RTDB + accès Console |
-| CT-23.1 | lecture de google-services.json (clé API Web) refusée par les règles de permission : appel REST Auth impossible | autoriser la lecture de la clé Web du projet de test (ou la fournir) pour le REST identitytoolkit |
-| CT-23.2 | même blocage (clé API Web + token service account non disponibles pour le REST) | clé Web du projet de test + accès console / token service account |
 | CT-24.1 | exige une installation neuve + connexion Discord OAuth2 interactive (compte C-Admin) | session Discord de test fournie par un humain |
 | CT-24.5 | exige déconnexion puis reconnexion Discord OAuth2 interactive | session Discord de test fournie par un humain |
 
