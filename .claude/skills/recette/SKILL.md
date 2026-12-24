@@ -15,6 +15,10 @@ Argument : `tout` (défaut) | `pôle <N>` (ou numéro seul) | `CT-x.y` | classe 
 2. Lancer l'agent **`recette-runner`** avec `<dir>` (racine du projet), `<serial>`, `<serial2>` éventuel, le `project_id` attendu si fourni et le périmètre. `--fresh` : le dire à l'agent (créer un nouveau fichier au lieu de reprendre l'existant).
 3. Vérifier que l'agent a régénéré l'Annexe A (`recette_annexe.py`). Restituer son rapport : passés / échoués / bloqués / non exécutés, chemin du `docs/recette/resultats/*-agent.json` (fichier unique, repris et complété d'un run à l'autre).
 
+## Session Discord
+
+`pm clear` détruit la session. Une fois connecté (OAuth humaine), `python3 <dir>/.claude/scripts/recette_session.py save <nom>` ; après tout `clear` et pour les prérequis `C-*` : `restore <nom>` (arrête l'app, non relancée ; archive hors dépôt, contient un token : ne jamais l'afficher ni la logger). Archive absente → demander à l'utilisateur de se connecter puis `save`.
+
 ## Garde-fous
 
 RTDB : `.claude/scripts/rtdb.py` (compte de service, `RTDB_SA_JSON` + `RTDB_URL`) pour lire, écrire, exporter, réimporter ; écriture hors équipe 3240 refusée sans `--allow-team` (sauf `currentWars/<rosterId>` d'un roster de test, toujours autorisé).

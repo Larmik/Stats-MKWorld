@@ -42,6 +42,7 @@ __pycache__/
 # Recette : fichiers générés ou personnels (regénérer avec build_cahier.py / gen_rtdb.py)
 docs/recette/CAHIER_TESTS.html
 docs/recette/resultats/
+docs/recette/sessions/
 docs/recette/test-data/*.json
 service-account*.json
 docs/recette/test-data/ATTENDUS.md
