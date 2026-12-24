@@ -2988,7 +2988,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 Recette du 2026-12-24.
 
-> Import de `2026-12-22-agent.json` · version : debug master 19e7752 · testeur : agent claude-sonnet-5-5 · ✅ 253 · ❌ 43 · ⛔ 80 · ⏭ 32 · durée totale **695:22.715** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
+> Import de `2026-12-22-agent.json` · version : debug master 19e7752 · testeur : agent claude-sonnet-5-5 · ✅ 254 · ❌ 43 · ⛔ 79 · ⏭ 32 · durée totale **694:01.663** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
 
 | Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |
 |---|---|---|---|---|
@@ -3121,7 +3121,7 @@ Recette du 2026-12-24.
 | CT-8.22 | Nombre de joueurs insuffisant pour démarrer | ⛔ Bloqué | — | Engager des joueurs par REST (PATCH /users/3266) impossible ; pas d'accès REST. |
 | CT-9.1 | Fin de war propagée | ⛔ Bloqué | — | 2e appareil (A2) non fourni |
 | CT-9.2 | Apparition et mise à jour en direct | ⛔ Bloqué | — | 2e appareil non fourni (A2) ; en plus cas WAR sur équipe 874 non dédiée (écriture dans currentWars / wars de la base de test) |
-| CT-9.3 | Écoute limitée à la war de l'équipe | ⛔ Bloqué | 03:37.266 | écriture currentWars/9999 refusée par rtdb.py (hors équipe 3240, --allow-team interdit) |
+| CT-9.3 | Écoute limitée à la war de l'équipe | ✅ OK | 02:16.214 | delta rx wifi = 72 o sur 20 PUT (~2 Ko) vs 2443 o à vide sur 60 s (bruit de fond) ; < 10 Ko ; Accueil identique avant/après (dump). Granularité netstats grossière : à confirmer par un humain. |
 | CT-9.4 | War live malformée  🔥 | ⛔ Bloqué | — | PUT/DELETE REST sur currentWars/3931 impossibles (pas d'accès REST). |
 | CT-9.5 | Carte de score en cours | ✅ OK | 15:00.000 | c0 (war assistant) : « 12 courses restantes », écart 0, aucun NaN ; war de test Debug (7 courses) : « 5 courses restantes », pénalités visibles, net = brut − pénalités (297 → 267), écart cohérent. Test Debug non paramétrable (4 courses / 1 pénalité / 2 éclairs non réalisés exactement). |
 | CT-9.6 | Grille des courses jouées | ✅ OK | 02:00.004 | 7 tuiles de course (war de test Debug : 7 courses, pas 5), hauteur identique 271 px pour les 7 ; 3ᵉ tuile → écran COURSE « Course 3 » |
@@ -3534,7 +3534,6 @@ Recette du 2026-12-24.
 | CT-8.4 | PATCH REST /users/874/54540 impossible (pas d'accès REST écriture). | Accès REST RTDB (Console) |
 | CT-8.15 | Valide une war dans l'historique de l'équipe 874 (irréversible, pas de réimport REST). | Outil d'import REST (T-IMPORT) |
 | CT-8.22 | Engager des joueurs par REST (PATCH /users/3266) impossible ; pas d'accès REST. | Accès REST RTDB (Console) |
-| CT-9.3 | Écritures REST sur currentWars/9999 impossibles (pas d'accès REST). | Accès REST RTDB (Console) |
 | CT-9.4 | PUT/DELETE REST sur currentWars/3931 impossibles (pas d'accès REST). | Accès REST RTDB (Console) |
 | CT-9.8 | `adb uninstall` puis reconnexion OAuth Discord humaine impossible pour l'agent. | Session OAuth rejouable (compte Discord humain) |
 | CT-11.14 | RTDB currentWars non lisible (accès REST authentifié / T-CONSOLE absent) : le critère « aucun Shock écrit » ne se vérifie pas dans l'UI. A débloquer avec un accès lecture RTDB. | lecture RTDB (T-CONSOLE : GET currentWars/<roster>.json) |
