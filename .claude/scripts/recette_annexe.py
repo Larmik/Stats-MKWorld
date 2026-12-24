@@ -35,7 +35,7 @@ cel = lambda s: str(s or "").replace("|", "\\|").replace("\n", " ")
 rows, total = [], 0
 for c, e in j["r"].items():
     total += e.get("d") or 0
-    rows.append((c, {"ok": "✅ OK", "ko": "❌ KO", "na": "N/A"}.get(e.get("v"), "—"), e.get("d"), e.get("n")))
+    rows.append((c, {"ok": "✅ OK", "ko": "❌ KO", "na": "Non exécuté"}.get(e.get("v"), "—"), e.get("d"), e.get("n")))
 for c, e in j.get("x", {}).items():
     total += e.get("d") or 0
     rows.append((c, "⛔ Bloqué" if e["etat"] == "bloque" else "⏭ Non exécuté", e.get("d"), e.get("raison")))
