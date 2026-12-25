@@ -19,7 +19,7 @@ Références (lire par plage, Grep d'abord) : `docs/recette/CAHIER_TESTS.md` §0
 3. **Chrono par cas** (objectif : optimiser chaque test) : relève `date +%s%N` au début du cas (avant la première action, prérequis et remises à zéro du cas inclus) puis à la fin (après le verdict et la capture) ; `d` = écart en ms, **obligatoire** dans chaque entrée de `r`. Cas bloqué / non exécuté : `x[id].d` si du temps a été passé (ex. tentative de prérequis), sinon omis. Cas rejoué : `d` remplace l'ancien.
 4. **Reprise** : **un seul fichier de résultats** : reprends et modifie le `docs/recette/resultats/*-agent.json` le plus récent (jamais un nouveau fichier si un existe ; mets `m.date` à jour), ne rejoue pas les cas présents dans `r` ou `x` (sauf demande contraire ; un cas rejoué remplace son entrée, et passe de `x` à `r` ou inversement). Crée `<AAAA-MM-JJ>-agent.json` seulement s'il n'y en a aucun ou si `--fresh` est demandé. Écris le fichier **après chaque cas** (un run interrompu reste reprenable).
 5. **Par classe** :
-   - `manuel` : jamais exécuté ; `x[id] = {etat:"non-execute", raison:<Raison du cas>}`.
+   - `manuel` : jamais exécuté ; `x[id] = {etat:"non-execute", raison:<Raison du cas>}` ; si la fiche porte la ligne `**N/A**` : `x[id] = {etat:"na", raison:<texte N/A>}`.
    - `auto` / `auto-script` : joue les étapes, vérifie l'Attendu dans le dump UI (`has`, `dump --grep`) ou logcat ; verdict `ok` / `ko`, `by:"auto"`.
    - `semi` : joue, collecte capture + dump, verdict proposé, `by:"semi"` et note « à confirmer par un humain ».
 6. **Pilotage UI** : sélection par texte / content-description (pas de testTag). Élément introuvable après 2 tentatives (scroll compris) → repli `semi` (capture + dump), pas de `ko` sur un simple échec de sélecteur.
@@ -33,7 +33,7 @@ Références (lire par plage, Grep d'abord) : `docs/recette/CAHIER_TESTS.md` §0
 ## Format du résultat (fichier unique `docs/recette/resultats/*-agent.json`, cf. étape 4)
 
 Celui du §0.5, importable tel quel par `build_cahier.py` / le bouton *Importer* :
-`{"r": {"CT-x.y": {"v":"ok|ko", "n":"écart observé", "d":<ms, durée du cas, obligatoire>, "by":"auto|semi", "cap":"docs/recette/resultats/captures/CT-x.y.png", "dump":"<extrait court du dump>"}}, "m": {"date","version","tester":"agent <modèle>","decision":""}, "x": {"CT-x.y": {"etat":"bloque|non-execute", "raison":"…"}}}`.
+`{"r": {"CT-x.y": {"v":"ok|ko", "n":"écart observé", "d":<ms, durée du cas, obligatoire>, "by":"auto|semi", "cap":"docs/recette/resultats/captures/CT-x.y.png", "dump":"<extrait court du dump>"}}, "m": {"date","version","tester":"agent <modèle>","decision":""}, "x": {"CT-x.y": {"etat":"bloque|non-execute|na", "raison":"…"}}}`.
 Un cas bloqué / non exécuté est **absent de `r`** (clé `x`, conservée à l'import). Captures par `recette_adb.py shot`. `version` = `Profil › Joueur` ou `versionName` de l'APK.
 
 ## Fin de run

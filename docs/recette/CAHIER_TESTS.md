@@ -46,6 +46,7 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **I-Neuf** | Installation neuve / données effacées | `adb uninstall` puis `install`, ou `pm clear` | — |
 | **I-Ancienne** | Mise à jour par-dessus une ancienne version | `adb install -r` de deux APK successifs | APK ancien à fournir |
 | **N-Avion** | Réseau coupé / rétabli, réseau instable | `adb shell cmd connectivity airplane-mode enable|disable` (ou `svc wifi/data`) | — |
+| **P-Proxy** | Proxy HTTP(S) sur l'hôte (mitmproxy) pour compter ou bloquer les requêtes vers `mkcentral.net` | `mitmdump --listen-port 8080` sur l'hôte ; émulateur : `adb shell settings put global http_proxy 10.0.2.2:8080` (appareil physique : IP de l'hôte) ; retrait : `adb shell settings put global http_proxy :0`. **Comptage** : lignes `mkcentral.net` de la sortie de `mitmdump` (sans CA système, l'app refuse le TLS : on ne compte que les connexions `CONNECT`, une par requête sans keep-alive ; verdict confirmé par un humain). **Blocage** : addon `mitmdump -s` qui coupe (hook `http_connect`, kill du `CONNECT`) les seuls flux `mkcentral.net`, la RTDB Firebase continuant de répondre | outil hôte, hors scripts du dépôt |
 | **RC-MinVer** | Remote Config `minimumVersion` > ou ≤ `versionCode` | publication via l'API REST Remote Config | 🔧 T-RC (script de publication) |
 | **W-EnCours** | War en cours (état de reprise) | créée par l'agent en UI, ou `currentWars` posé via REST | — |
 | **X-Locale** | Langue du téléphone | `adb shell cmd locale set-app-locales fr.harmoniamk.statsmkworld --locales en` ; thème : `adb shell cmd uimode night yes|no` | — |
@@ -159,14 +160,14 @@ Le HTML exporte un JSON `{ "r": { "CT-x.y": {…} }, "m": {…} }` (identique à
 
 | Clé de `r["CT-x.y"]` | Type | Sens |
 |---|---|---|
-| `v` | `ok` \| `ko` \| `na` \| `` | verdict (comme avant) |
+| `v` | `ok` \| `ko` \| `na` \| `` | verdict ; `na` = **N/A v1** (hors périmètre, exclu des totaux) |
 | `n` | texte | note : écart observé |
 | `d` | entier | durée du cas en ms (affichée en mm:ss.SSS dans l'Annexe A) |
 | `by` | `auto` \| `semi` \| `manuel` | **qui a rendu le verdict** (un cas `auto` confirmé par un humain : `semi`) |
 | `cap` | chemin / URL | capture d'écran du moment de l'assertion |
 | `dump` | texte | extrait du `uiautomator dump` ayant servi à l'assertion |
 
-`m` : `date`, `version`, `tester` (= `agent <modèle>` pour l'agent), `decision`. Clé top-level `x` (facultative) : `{ "CT-x.y": { "etat": "bloque" | "non-execute", "raison": "…" } }` pour les cas que l'agent n'a pas joués (`bloque` : prérequis irréalisable, outil 🔧 manquant ; `non-execute` : cas `manuel`) ; ils restent absents de `r`. Un cas non joué sans entrée `x` (grappe sautée, prérequis KO) est simplement absent. Les clés inconnues sont conservées à l'export.
+`m` : `date`, `version`, `tester` (= `agent <modèle>` pour l'agent), `decision`. Clé top-level `x` (facultative) : `{ "CT-x.y": { "etat": "bloque" | "non-execute" | "na", "raison": "…" } }` pour les cas que l'agent n'a pas joués (`bloque` : prérequis irréalisable, outil 🔧 manquant ; `non-execute` : cas `manuel` ; `na` : hors périmètre v1 ou non atteignable, exclu des totaux) ; ils restent absents de `r`. Un cas non joué sans entrée `x` (grappe sautée, prérequis KO) est simplement absent. Les clés inconnues sont conservées à l'export.
 
 Le HTML filtre par classe (`auto` / `auto-script` / `semi` / `manuel`) et affiche `by`, `cap` et `dump` quand ils sont présents.
 
@@ -194,7 +195,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Pas de roster MKWorld** : l'inscription aboutit (Accueil atteint) sans écriture sous `users/` ; la création de war est bloquée par un toast (CT-3.13).
 - **Actions réservées à l'admin MKCentral** (renommage de joueur, tag d'équipe, départ de roster, transferts) : le site MKCentral tourne en production, ces cas ne peuvent pas être testés (`manuel`).
 - **OAuth Discord réel** : non automatisable ; les cas d'identité passent par la session Debug (`T-SESSION`) ou restent `semi`.
-- **24p** et **accessibilité** non gérés : cas regroupés dans deux pôles à part, `manuel` (hors périmètre v1).
+- **24p** et **accessibilité** non gérés : cas regroupés dans deux pôles à part, **N/A v1** (hors périmètre, exclus des totaux).
 - **Rédaction des cas** : les pôles 1 à 22 sont réécrits au format exécutable (actions atomiques, assertions observables) ; les pôles 23 à 27 (sécurité, parcours, exactitude, 24p, accessibilité) restent à réécrire et un agent les interprète.
 - **Une seule personne édite une war** (son créateur) : pas de cas de saisie concurrente.
 
@@ -836,6 +837,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-7.12 — Détail de war : joueur remplacé  📱🎯 `#268` `#301`
+- **Prérequis** : jeu importé conforme à `test-data/ATTENDUS.md` (réimport `IMPORT.md` si besoin) ; contrôler d'abord que la war n° 89 est celle du 04/09/2025 contre Butiteam, 551 – 433 (si elle est contre Hades, 541 – 443, sans « (n) » : jeu divergent, réimporter).
 - **Étapes** : 1. Wars › war n° 89 (04/09/2025, Butiteam, `REMPL-LARII-SORT`) ; dump. 2. Faire défiler jusqu'à « Classement joueurs » ; dump.
 - **Attendu** : le dump contient « Larii (4) » et « Symen (8) » (nombre de courses entre parenthèses), les autres joueurs sans parenthèses ; la somme des points des lignes = **551** (brut équipe).
 - **Note #268** : « (n) » affiché pour tout joueur ayant couru moins de courses que la war (`WarPlayerRankingCard`).
@@ -887,9 +889,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-7.20 — Fiche tournoi : infos jamais récupérées  📱🎯 `#301`
 - **Prérequis** : installation neuve ; aucune fiche tournoi encore synchronisée ; MKCentral injoignable (ou réseau coupé après l'import des wars).
-- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session `C-Leader` Larii. 2. Bloquer l'accès à MKCentral avant la 1ʳᵉ synchro des tournois (DNS / proxy sur l'hôte `mkcentral.net`). 3. Wars › war n° 433 › logo du tournoi ; dump + capture.
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session `C-Leader` Larii. 2. Bloquer seulement `mkcentral.net` avant la 1ʳᵉ synchro des tournois (proxy hôte `P-Proxy`, la RTDB répond toujours). 3. Wars › war n° 433 › logo du tournoi ; dump + capture.
 - **Attendu** : le dump contient « Informations officielles indisponibles pour l'instant » ; l'app reste au premier plan (`pidof` non vide).
-- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `I-Neuf`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : l'état « jamais récupéré » exige de couper seulement MKCentral pendant que la RTDB répond ; le mode avion coupe les deux, et l'agent n'a pas d'outil de blocage par hôte (hors § 0.1)
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `I-Neuf`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : P-Proxy (proxy hôte, hors scripts du dépôt) bloquant seulement `mkcentral.net`
 - [ ] OK [ ] KO
 
 ### CT-7.21 — Voir par période : onglets Wars et Joueurs  📱 `#301`
@@ -1561,6 +1563,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-13.10 — Tab : war avec joueur remplacé et pénalités  📱🎯 `#307`
+- **Prérequis** : jeu importé conforme à `test-data/ATTENDUS.md` (réimport `IMPORT.md` si besoin) ; la war n° 89 doit exister (04/09/2025, Butiteam, 551 – 433).
 - **Étapes** : 1. Wars › war n° 89 (04/09/2025, Butiteam, remplacements Larii (4) / Symen (8)) ; dump du classement joueurs → `d89`. 2. « Générer le Tab (PDF) » ; saisir 6 lignes (total 433) ; « Générer le tab (HLorenzi) » ; capture. 3. Répéter pour la war n° 129 (pénalités 10 / 15) ; capture.
 - **Attendu** : `d89` contient « Larii (4) » et « Symen (8) ». **Verdict humain sur capture** : le tab n° 89 affiche « Larii (4) » et « Symen (8) » ; le tab n° 129 affiche les scores nets **550 – 409** et les pénalités ; cohérent avec le détail. Date de la war : date de création (cf. CT-12.9).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : contenu de l'image jugé sur capture ; classement du détail assertable
@@ -1995,7 +1998,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. `adb logcat -c` ; Registre › « Joueurs » ; taper « m », « ma » (1 s entre chaque) ; `adb logcat -d | grep -c -i "mkcentral"` → `n1`. 2. Taper en continu « rio » (150 ms entre chaque caractère) puis s'arrêter ; attendre 10 s ; `adb logcat -d | grep -c -i "mkcentral"` → `n2`. 3. Taper un 4ᵉ caractère puis un 5ᵉ en moins de 300 ms ; attendre 10 s ; compteur → `n3`.
 - **Attendu** : `n1` = 0 (aucune requête sous 3 caractères) ; `n2 − n1` = **1 requête** pour la recherche stabilisée (une seule, pas une par caractère) ; `n3 − n2` = 1 (la précédente est annulée à l'arrivée du nouveau terme).
 - **Constat recette 20/12** : Debounce difficile à observer car la recherche est très lente.
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-RESEAU` · **Raison** : le build debug ne garantit pas de journal HTTP : si `logcat` est muet, un proxy sur l'hôte (hors § 0.1) est nécessaire et le comptage est confirmé par un humain
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : le build debug ne garantit pas de journal HTTP : si `logcat` est muet, un proxy sur l'hôte (`P-Proxy`, mitmproxy, § 0.1) est nécessaire et le comptage est confirmé par un humain
 - [ ] OK [ ] KO
 
 ### CT-16.11 — Fiche équipe : alliés déjà présents exclus  📱 `#118` `#192` `#310` `#345`
@@ -2397,7 +2400,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-20.8 — Animation Lottie : `onDismiss` une seule fois  📱🧰 `#204` `#314`
 - **Étapes** : 1. `grep -rn "LottieAnimComposable(" app/src/main/java` ; relever les appelants et leurs arguments `iterations` / `onDismiss`. 2. Parcourir l'onboarding jusqu'à une page animée (`pm clear` puis lancement) ; dump.
 - **Attendu** : le composant `LottieAnimComposable` appelle `onDismiss` **une fois** quand le progrès atteint 1 (`LaunchedEffect(finished)`) ; or aucun appelant n'utilise `iterations = 1` ni `onDismiss` (seul `TutorialPage`, en boucle infinie) : le comportement n'est pas atteignable depuis l'UI. Constater et conclure sur le code.
-- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : aucun écran de l'app ne déclenche l'animation à `iterations = 1` avec un `onDismiss` ; le callback est interne et sans trace observable (ni log, ni élément d'UI) : vérification par lecture du code ou test unitaire hors périmètre
+- **N/A** : aucun écran de l'app ne déclenche l'animation à `iterations = 1` avec un `onDismiss` ; callback interne sans trace observable (ni log, ni élément d'UI) : exclu des totaux, à rouvrir si un écran l'utilise.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : non atteignable depuis l'UI (voir N/A)
 - [ ] OK [ ] KO
 
 ### CT-20.9 — `MKText` : taille retrouvée  📱 `#204` `#314`
@@ -2878,12 +2882,14 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Éditer et valider une course dans une war 24 joueurs.
 - **Attendu** : aucune position perdue.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.2 — Saisie 24p : scores adverses conservés  📱 `#182`
 - **Étapes** : 1. War 24p ; saisir les scores finaux des équipes adverses. 2. Saisir une nouvelle course (ou en éditer une).
 - **Attendu** : les scores adverses saisis **ne sont pas supprimés**.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.3 — Validation 24p : scores bruts stockés, nets affichés  📱🔥 `#182`
@@ -2891,12 +2897,14 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. « Saisir & valider ». 2. Console : `wars/.../{id}` scores. 3. Consulter la cellule (historique, détail).
 - **Attendu** : valeurs **brutes** stockées ; affichage **net** ; classement et écarts cohérents partout (historique, war en cours, détail).
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.4 — Écart et score adverse 24p  📱 `#182`
 - **Étapes** : 1. Ouvrir une war 24p validée.
 - **Attendu** : écart calculé sur le barème 24p ; **aucune** war 24p comptée « nul » par erreur.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.5 — Victoire = top 2 net en 24p  📱 `#182`
@@ -2904,30 +2912,35 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Compter les victoires (hôte dans le **top 2** net) dans la liste. 2. Comparer au **bilan V/N/D** (Stats), au **winrate de forme** et aux **séries**.
 - **Attendu** : mêmes victoires comptées partout.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.6 — Identifiant d'équipe hôte du score  📱🔥 `#178` `#182`
 - **Étapes** : 1. Valider une war 24p. 2. Console : `WarScore` de l'hôte.
 - **Attendu** : `teamId` du score hôte = **rosterId hôte** de la war (jamais `"null"`).
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.7 — Stats circuits : liste mixte 12p / 24p  📱 `#120`
 - **Étapes** : 1. Équipe avec wars 12p **et** 24p sur un même circuit. 2. Fiche Circuit et classement Circuits.
 - **Attendu** : chaque manche est comptée avec le barème de **sa** war (points, différence de score) ; pas de barème de la dernière war appliqué à toutes.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.8 — Stats circuits : non-régression mono-mode  📱 `#120`
 - **Étapes** : 1. Comparer classement Circuits 12p, 24p et stats circuits de la fiche avec les captures d'avant (§ 0.2).
 - **Attendu** : valeurs strictement identiques.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.9 — Détail de war 24p : boutons  📱
 - **Étapes** : 1. War 24p : repérer « Générer le Tab (PDF) » et « Voir l'adversaire ».
 - **Attendu** : pas de bouton Tab ; « Voir l'adversaire » présent.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.10 — Course avec intermission (24p)  📱🎯
@@ -2935,6 +2948,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Ouvrir la course.
 - **Attendu** : seul le circuit d'arrivée est affiché, sans tag.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.11 — 24p : carte de saisie des scores adverses  📱
@@ -2942,18 +2956,21 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Après 12 courses, lire l'écran de fin.
 - **Attendu** : carte « score final de chaque équipe adverse », bouton « Saisir & valider ».
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.12 — 24p : cohérence des scores  📱🎯
 - **Étapes** : 1. Saisir des scores dont le total est incohérent. 2. Puis cohérents.
 - **Attendu** : refus avec message en 1 ; enregistrement en 2 (cf. CT-26.2 à 10.4).
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.13 — 24p : égalité à la 2ᵉ place  📱🎯
 - **Étapes** : 1. Saisir des scores faisant égaliser notre équipe avec la 2ᵉ / 3ᵉ.
 - **Attendu** : règle de départage cohérente avec « top 2 net = victoire » ; noter le résultat observé.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-26.14 — Wars 24p exclues des stats de war  📱🎯
@@ -2961,6 +2978,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Comparer « Wars jouées » avec le nombre de wars 12p seulement.
 - **Attendu** : le bilan ne compte que les 12p (stats de circuits : manche par manche selon la war, cf. CT-26.7).
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ---
@@ -2973,18 +2991,21 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Taille de police et taille d'affichage au maximum. 2. Parcourir Accueil, Stats, saisie de course, Tab.
 - **Attendu** : pas de texte coupé sur les actions essentielles ; défilement possible partout ; CT-27.3 respecté.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-27.2 — TalkBack  📱🎯
 - **Étapes** : 1. Activer TalkBack, parcourir boutons, tuiles de positions, interrupteurs.
 - **Attendu** : éléments interactifs annoncés avec un libellé ; icônes utiles décrites ; ordre de focus logique.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ### CT-27.3 — Tuiles fiche joueur : libellés lisibles  📱 `#197`
 - **Étapes** : 1. Fiche joueur. 2. Police système à l'échelle 1 puis au maximum.
 - **Attendu** : libellés sur 2 lignes entièrement visibles ; toutes les tuiles d'une grille gardent la même hauteur.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
 ---
@@ -2995,7 +3016,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 Recette du 2026-12-25.
 
-> Import de `2026-12-22-agent.json` · version : debug branche 345_registre_multiroster_ally_filtres 2853c77 (PR #367 ; CT-8.12, CT-8.21, CT-16.11, CT-17.8) · testeur : agent claude-sonnet-5-5 · ✅ 277 · ❌ 37 · ⛔ 66 · ⏭ 28 · durée totale **743:41.064** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
+> Import de `2026-12-22-agent.json` · version : debug branche 345_registre_multiroster_ally_filtres 2853c77 (PR #367 ; CT-8.12, CT-8.21, CT-16.11, CT-17.8) · testeur : agent claude-sonnet-5-5 · ✅ 277 · ❌ 37 · ⛔ 66 · ⏭ 10 · ➖ 18 (hors totaux) · durée totale **743:41.064** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
 
 | Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |
 |---|---|---|---|---|
@@ -3095,7 +3116,7 @@ Recette du 2026-12-25.
 | CT-7.17 | Fiche tournoi : contenu | ✅ OK | 03:20.001 | Fiche Atlas League (via logo, war du 15/12/2026) : nom, « Du 24/01/2027 au 21/03/2027 » (dates futures ?), « Traduit automatiquement », DESCRIPTION, RÈGLEMENT, « Voir sur MKCentral » ouvre Chrome ; retour OK. À confirmer par un humain (mise en forme). |
 | CT-7.18 | Fiche tournoi : traduction automatique | ❌ KO | 04:53.816 | À confirmer par un humain. d1 (1 s après ouverture, après pm clear + session restaurée) contient déjà « Traduit automatiquement » + texte français : le module ML Kit survit à pm clear, prérequis « module non téléchargé » non réalisable. d2/d3/d4 conformes (d3 : « Voir la traduction » + anglais ; d4 : « Voir l'original » + français). d5 : après force-stop + avion + relance à froid, Wars affiche « 0 wars » et aucun menu de saison (saisons non chargées hors-ligne) : la fiche tournoi n'est pas rouvrable ; pas de crash (pidof non vide). |
 | CT-7.19 | Fiche tournoi : règlement identique à la description | ✅ OK | 01:00.000 | Seule la fiche Atlas League a été contrôlée : Règlement distinct de la Description (liens). Les 3 autres tournois (EuroLeague, Low-Div Cup, Frontier) non localisés dans les wars officielles. |
-| CT-7.20 | Fiche tournoi : infos jamais récupérées | ⏭ Non exécuté | — | l'état « jamais récupéré » exige de couper seulement MKCentral pendant que la RTDB répond  |
+| CT-7.20 | Fiche tournoi : infos jamais récupérées | ⏭ Non exécuté | — | à rejouer avec le proxy hôte (prérequis P-Proxy, mitmproxy) qui bloque seulement `mkcentral.net` |
 | CT-7.21 | Voir par période : onglets Wars et Joueurs | ✅ OK | 01:30.002 | Onglet Wars : « 105 wars sur la période » ; Joueurs : lignes avec Wars / Participation / Score moyen / Shocks, Larii présent (102, 97,14 %) ; retour Wars OK |
 | CT-7.22 | Période : plage d'un seul jour et minuit | ⛔ Bloqué | — | X-Horloge : `adb root` indisponible sur appareil physique, réglage de l'heure impossible. |
 | CT-7.23 | Période sans war | ✅ OK | 01:30.001 | Période 01–07/01/2020 : « Aucune war sur cette période » dans Wars et Joueurs ; aucun NaN/Infinity ; app vivante |
@@ -3321,7 +3342,7 @@ Recette du 2026-12-25.
 | CT-20.5 | Zones tactiles | ✅ OK | 00:41.151 | Partiel (densité 420) : Stats (boutons ⓘ), Accueil/Wars/Classements (cases Amicaux/Officiels) : 0 nœud cliquable < 48 dp. Accueil : 2 autres nœuds cliquables < 48 dp (69x44 dp en (856,1923) ; 379x34 dp en (42,2039)), hors ⓘ/cases, à identifier. Boutons « − » / « + » d'éclairs NON vérifiés : « Créer une war de test » non joué (écriture war hors équipe dédiée 3240). À confirmer par un humain |
 | CT-20.6 | Mode plein écran / encoche / barre de gestes | ✅ OK | 04:50.147 | Overlay encoche « tall » activé (navbar gestural déjà actif nativement) : barre d'état h=136 px ; sur Accueil, Wars, Stats, Classements, Profil le texte le plus haut est à y=168-172 (> 136) et le bas du dernier cliquable (onglet barre du bas) à 2337 avant la zone de geste ; overlay « tall » désactivé ensuite (gestural laissé : état d'origine). Rendu edge-to-edge à confirmer par un humain (captures non conservées) |
 | CT-20.7 | Images : logos d'équipes et avatars | ✅ OK | 02:49.664 | À confirmer par un humain (verdict visuel sur captures). pm clear + session Larii restaurée (recette_session.py) puis matrice 16304 Hope (effectuée avant le mode avion : onMatrix exige le réseau, CT-4.12) ; mode avion on : Accueil, Classements › Joueurs et Adversaires, Profil › Équipe › Membres : aucun « null » dans les dumps, pseudos présents avec initiales de repli (aucune image cassée sur CT-20.7-classJoueurs.png), pidof non vide ; réseau rétabli + 15 s : recapture CT-20.7-retour-reseau.png. Écart : session réelle = Larii, Hope incarné par la matrice (avatars non téléchargés hors-ligne car cache vierge après pm clear non garanti). |
-| CT-20.8 | Animation Lottie : `onDismiss` une seule fois | ⏭ Non exécuté | — | aucun écran de l'app ne déclenche l'animation à `iterations = 1` avec un `onDismiss` ; le  |
+| CT-20.8 | Animation Lottie : `onDismiss` une seule fois | ➖ N/A | — | non atteignable depuis l'UI : aucun appelant n'utilise `iterations = 1` avec `onDismiss` (composant couvert par la revue de code) |
 | CT-20.9 | `MKText` : taille retrouvée | ✅ OK | 01:29.742 | Accueil › Équipe : « 52,38 % » h=78 px (largeur 219) en saison 4 au départ ; après Saison 1 → Tout l'historique → Saison 4 : h=78 (identique, h4 = h0) ; Wars : cellule « vs Dash Team / 17/12/2026 » 234x50 / 152x39 avant et après défilement rapide aller-retour (c1 = c0) |
 | CT-21.1 | Réseau instable (coupe / reprend) | ⛔ Bloqué | — | relevé RTDB currentWars/3931 (GET REST / Console) impossible, saisie réseau instable non vérifiable côté serveur |
 | CT-21.2 | Wi-Fi sans accès Internet (portail captif) | ⛔ Bloqué | — | exige adb root (iptables) et GET REST currentWars : appareil retail non rootable, accès Console absent |
@@ -3390,23 +3411,23 @@ Recette du 2026-12-25.
 | CT-25.40 | Équipe 3240 (roster 4031) : volumes et bilan | ✅ OK | 07:08.537 | Matrice Hope (3240, roster 4031) : 430 wars ; S1 98 (42-1-55) ; S2 118 (60-0-58) ; S3 112 (64-0-48) ; S4 102 (49-1-52) ; hist. 215-2-213 (50 %), +4, éclairs/war 2,4, Top6 10, Bot6 11, pénalités -130 : conformes ; équipe 6 membres + 6 alliés (Profil › Équipe) |
 | CT-25.41 | Rôles importés et droits (matrice sur d'autres membres) | ✅ OK | 07:54.553 | Équipe 874 (17 membres) : Larii et Marss LEADER ; Guyal et Nosta ADMIN ; les 13 autres MEMBRE ; matrice Guyal : « Nouvelle war » et « Ajouter un ally » présents, pas de « Démarrer une nouvelle saison », pas de « Changer le rôle » ; matrice Royal45 : aucun des deux. Équipe 3240 : Hope LEADER, autres MEMBRE |
 | CT-25.42 | Cohérences croisées sur tout le jeu | ✅ OK | 00:00.027 | 8 wars contrôlées (04/09/2025, 26/10/2025, 14/11/2025, 10/05/2026, 25/11/2026, 02/12/2026, 05/12/2026, 12/12/2026) : brut hôte + adverse = 984 ; somme des points des joueurs = brut hôte ; écart net cohérent avec pénalités ; V+N+D = wars ; Accueil (Équipe, hist.) = Stats (Équipe) : 49,32 %, +24, 52,67 % ; unicité des places non contrôlée course par course (répartition rCI1 somme 2292 = 382×6) |
-| CT-26.1 | Validation d'une course 24p sans perte | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.2 | Saisie 24p : scores adverses conservés | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.3 | Validation 24p : scores bruts stockés, nets affichés | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.4 | Écart et score adverse 24p | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.5 | Victoire = top 2 net en 24p | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.6 | Identifiant d'équipe hôte du score | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.7 | Stats circuits : liste mixte 12p / 24p | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.8 | Stats circuits : non-régression mono-mode | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.9 | Détail de war 24p : boutons | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.10 | Course avec intermission (24p) | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.11 | 24p : carte de saisie des scores adverses | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.12 | 24p : cohérence des scores | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.13 | 24p : égalité à la 2ᵉ place | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-26.14 | Wars 24p exclues des stats de war | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-27.1 | Police au maximum | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-27.2 | TalkBack | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
-| CT-27.3 | Tuiles fiche joueur : libellés lisibles | ⏭ Non exécuté | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.1 | Validation d'une course 24p sans perte | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.2 | Saisie 24p : scores adverses conservés | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.3 | Validation 24p : scores bruts stockés, nets affichés | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.4 | Écart et score adverse 24p | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.5 | Victoire = top 2 net en 24p | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.6 | Identifiant d'équipe hôte du score | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.7 | Stats circuits : liste mixte 12p / 24p | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.8 | Stats circuits : non-régression mono-mode | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.9 | Détail de war 24p : boutons | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.10 | Course avec intermission (24p) | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.11 | 24p : carte de saisie des scores adverses | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.12 | 24p : cohérence des scores | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.13 | 24p : égalité à la 2ᵉ place | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-26.14 | Wars 24p exclues des stats de war | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-27.1 | Police au maximum | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-27.2 | TalkBack | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
+| CT-27.3 | Tuiles fiche joueur : libellés lisibles | ➖ N/A | — | hors périmètre v1 (24p / accessibilité, non livrés) |
 
 ### Anomalies ouvertes
 
@@ -3513,9 +3534,8 @@ Recette du 2026-12-25.
 | CT-5.5 | Pas d'appareil sous Android 12 ou moins | Appareil ou émulateur Android ≤ 12 (le minSdk passera à 12) |
 | CT-2.7 | Idem : plusieurs versions d'Android | Émulateurs, une fois le minSdk relevé |
 | CT-2.6 | À tester à la prochaine release | Release avec données existantes |
-| CT-7.20 | Installation hors-ligne impossible : le parcours de connexion bloque sur OAuth | Dépend de l'anomalie sur la connexion (CT-3.1, CT-3.3) |
+| CT-7.20 | Blocage de `mkcentral.net` seul (RTDB joignable) non joué | Proxy hôte `P-Proxy` (mitmproxy, § 0.1) ; session Debug (`C-Leader`) sans OAuth |
 | CT-21.1, CT-21.2, CT-21.3 | Réseau instable, portail captif et stockage plein trop difficiles à simuler | Outil de simulation réseau (Network Link Conditioner, proxy) et émulateur à stockage limité |
-| CT-27.1, CT-27.2, CT-27.3 | Accessibilité non gérée | Livraison de l'accessibilité (pôle 27) |
 | CT-8.5, CT-9.2 | 2e appareil non fourni (A2) ; en plus cas WAR sur équipe 874 non dédiée (écriture dans currentWars / wars de la base de test) | À préciser |
 | CT-3.11 | Exige un login (OAuth, reconnexion OAuth Discord = clic « Autoriser » sur le compte réel de l'utilisateur (Chrome connecté en larmik_), non effectué par l'agent) avec lecture users/ en échec : modification des règles RTDB (Console) ou coupure réseau synchronisée avec l'écriture, non pilotable ; mode avion seul fait échouer l'échange du token (cf. CT-3.3), pas la lecture users/. | À préciser |
 | CT-3.14 | Exige un token Discord valide (OAuth humain) pour atteindre la récupération d'équipe MKCentral, puis un échec réseau ciblé + surveillance de newAllies/null (Console / lecture RTDB refusée). Remarque : le cahier ne décrit pas de cause précise d'échec (« mode avion au bon moment ou compte sans équipe »), prérequis flou ; le constat 20/12 dépendait de CT-3.3, désormais OK, donc cas de nouveau jouable avec un humain. | À préciser |
@@ -3525,7 +3545,7 @@ Recette du 2026-12-25.
 | CT-6.2, CT-6.6, CT-7.1, CT-9.1, CT-24.2, CT-24.11, CT-24.12 | 2e appareil (A2) non fourni | fournir un second appareil avec le même APK |
 | CT-6.14 | Joué partiellement : « Série de 3 défaites » vérifié pour iKamZ S3 (Larii S4 « Série de 3 victoires, record 5 » et S1 OK). L'étape 4 impose de valider une war de test (écriture irréversible dans l'historique de l'équipe 874, pas de réimport REST). | Outil d'import REST (T-IMPORT) pour réimporter /wars/3931 après la validation |
 | CT-6.20, CT-10.8 | Valide une war de test dans l'historique de l'équipe 874 (écriture irréversible, pas de réimport REST). | Outil d'import REST (T-IMPORT) pour réimporter /wars/3931 |
-| CT-7.12 | Données divergentes du cahier : la war du 04/09/2025 (S1) est contre Hades, 541-443, sans joueur remplacé (aucun « (n) ») ; la war REMPL-LARII-SORT n'est pas identifiable (adversaire/date différents). | Réimporter le jeu de test de référence (IMPORT.md) pour retrouver la war n° 89 |
+| CT-7.12 | Données divergentes du cahier : la war du 04/09/2025 (S1) est contre Hades, 541-443, sans joueur remplacé (aucun « (n) ») ; la war REMPL-LARII-SORT n'est pas identifiable (adversaire/date différents). | Réimporter le jeu de test de référence (IMPORT.md, conforme à ATTENDUS.md) pour retrouver la war n° 89 |
 | CT-7.22 | X-Horloge : `adb root` indisponible sur appareil physique, réglage de l'heure impossible. | Appareil rooté / émulateur AVD userdebug |
 | CT-7.25 | X-Horloge : fuseau/heure non modifiables sans root (le fuseau Europe/Paris est déjà actif mais les wars 220/221 du cahier sont absentes du jeu réel). | Appareil rooté / émulateur AVD ; jeu de données conforme à ATTENDUS |
 | CT-7.27 | DESTRUCTIF : suppression de /seasons/3240 par REST impossible (pas d'accès REST écriture à la RTDB). | Accès REST RTDB (T-IMPORT) sur T-Dédiée 3240 |
@@ -3539,7 +3559,7 @@ Recette du 2026-12-25.
 | CT-13.10 | war n° 89 (04/09/2025, Butiteam) introuvable dans les saisons 1 à 3 de la session Larii (date absente du défilement) ; tab n° 129 (550 – 409, pénalités −10 / −15) vérifié en CT-13.3/13.15 | retrouver la war du 04/09/2025 (ou fournir son saison/numéro) |
 | CT-15.20 | écriture REST sur /users/3266 (ajout d'alliés) puis réimport : import REST non disponible | Outil d'import REST (ou accès console) sur la base de test |
 | CT-16.5 | exige un compte C-Admin réel, un compte C-Membre et une écriture/suppression REST (/newAllies) : console / import REST indisponibles | Outil REST (PUT/DELETE newAllies) + sessions Admin/Membre réelles |
-| CT-16.10 | non joué : comptage des requêtes MKCentral impossible (logcat muet sur le HTTP, proxy hôte requis, § 0.1) ; à confirmer par un humain | Proxy HTTP sur l'hôte (hors § 0.1) ou journal HTTP en debug |
+| CT-16.10 | non joué : comptage des requêtes MKCentral impossible (logcat muet sur le HTTP, proxy hôte requis, § 0.1) ; à confirmer par un humain | Proxy hôte `P-Proxy` (mitmproxy, § 0.1) ou journal HTTP en debug |
 | CT-17.6 | DELETE puis réimport de /newAllies/3240 (REST) + sessions Hope/mattias08 réelles | Outil d'import / lecture REST sur la base de test (ou accès console) |
 | CT-17.7 | ajout d'allié réel (écriture sur 874) puis DELETE REST de /newAllies/874/12374 + mode avion : aucun nettoyage possible sans REST | Outil d'import / lecture REST sur la base de test (ou accès console) |
 | CT-17.9 | ETag REST (curl) et console Firebase › Usage requis | Outil d'import / lecture REST sur la base de test (ou accès console) |
@@ -3689,15 +3709,15 @@ Recette du 2026-12-25.
 | 17 Profil, équipe, rôles et droits | 22 | | | | |
 | 18 Saisons | 14 | | | | |
 | 19 Navigation, filtres et état | 12 | | | | |
-| 20 Affichage : langues, thèmes et écrans | 9 | | | | |
+| 20 Affichage : langues, thèmes et écrans | 8 (1 N/A) | | | | |
 | 21 Robustesse : réseau, interruptions et système | 7 | | | | |
 | 22 Cas limites transverses | 3 | | | | |
 | 23 Sécurité Firebase (console) | 3 | | | | |
 | 24 Parcours de bout en bout | 12 | | | | |
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
-| 26 Mode 24 joueurs (24p) — hors périmètre v1 | 14 | | | | |
-| 27 Accessibilité — hors périmètre v1 | 3 | | | | |
-| **Total** | **409** | | | | |
+| 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
+| 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
+| **Total (hors N/A)** | **391** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

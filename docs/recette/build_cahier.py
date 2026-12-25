@@ -96,6 +96,8 @@ def parse(md):
             m = re.match(r'- \*\*(.+?)\*\* : (.*)', line)
             if m:
                 test['fields'].append([m.group(1), m.group(2)])
+                if m.group(1).startswith('N/A'):
+                    test['na'] = True
                 if m.group(1) == 'Exécution' and (e := re.match(r'`([\w-]+)`', m.group(2))):
                     test['exec'] = e.group(1)
             elif test['fields'] and line.strip():
@@ -119,12 +121,12 @@ def render(title, intro, sections):
             f = ''.join(f'<div class="f"><span>{inline(k)}</span><div>{inline(v)}</div></div>' for k, v in t['fields'])
             tk = ''.join(f'<span class="tk">{x}</span>' for x in t['tickets'])
             cid = t['id'].lower().replace('.', '-')
-            cards += f'''<article class="t" id="{cid}" data-id="{t['id']}" data-s="{s['n']}" data-icons="{t['icons']}" data-smoke="{1 if t['id'] in smoke else 0}" data-exec="{t['exec']}">
+            cards += f'''<article class="t" id="{cid}" data-id="{t['id']}" data-s="{s['n']}" data-icons="{t['icons']}" data-smoke="{1 if t['id'] in smoke else 0}" data-exec="{t['exec']}" data-na="{1 if t.get('na') else 0}">
 <header><span class="cid">{t['id']}</span><h4>{inline(t['name'])}</h4><span class="ic">{t['icons']}</span>{tk}</header>
 {f}
 <div class="res"></div>
 <div class="act"><div class="seg" role="radiogroup">
-<button data-v="ok" title="OK">✓ OK</button><button data-v="ko" title="KO">✗ KO</button><button data-v="bl" title="Bloqué">Bloqué</button><button data-v="ne" title="Non exécuté">Non exécuté</button></div>
+<button data-v="ok" title="OK">✓ OK</button><button data-v="ko" title="KO">✗ KO</button><button data-v="bl" title="Bloqué">Bloqué</button><button data-v="ne" title="Non exécuté">Non exécuté</button><button data-v="na" title="Hors périmètre v1, exclu des totaux">N/A</button></div>
 <textarea placeholder="Note : écart observé, appareil, version, capture…" rows="1"></textarea></div></article>'''
         if live:
             extra = '<div id="synth"></div><div id="meta"><label>Date de recette <input data-k="date" type="date"></label><label>Version testée <input data-k="version"></label><label>Testeur <input data-k="tester"></label><label class="dec">Décision <select data-k="decision"><option value="">—</option><option>Recette validée</option><option>Corrections à faire (voir KO)</option></select></label></div>'
@@ -162,7 +164,7 @@ main{flex:1;min-width:0;padding:16px 20px 80px}
 section{margin-bottom:26px}h3{font-size:16px;margin:16px 0 4px}h2{font-size:19px;margin:24px 0 10px;display:flex;align-items:center;gap:8px}h2 .cnt{margin-left:auto}
 .fold{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;padding:0 4px;transition:transform .15s}section.shut .fold{transform:rotate(-90deg)}section.shut .sb{display:none}
 .t{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--bd);border-radius:8px;padding:10px 14px;margin:10px 0}
-.t.ok{border-left-color:var(--ok)}.t.ko{border-left-color:var(--ko);background:color-mix(in srgb,var(--ko) 6%,var(--card))}.t.bl{border-left-color:var(--bl)}.t.ne{border-left-color:var(--ne);opacity:.8}
+.t.ok{border-left-color:var(--ok)}.t.ko{border-left-color:var(--ko);background:color-mix(in srgb,var(--ko) 6%,var(--card))}.t.bl{border-left-color:var(--bl)}.t.ne{border-left-color:var(--ne);opacity:.8}.t.na{border-left-color:var(--ne);opacity:.5}
 .t header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}.t h4{margin:0;font-size:15px}.cid{font:600 12px ui-monospace,monospace;background:var(--code);border-radius:4px;padding:2px 6px}
 .tk{font-size:12px;color:var(--mut);border:1px solid var(--bd);border-radius:10px;padding:0 7px}.ic{margin-left:auto}
 .f{display:flex;gap:10px;margin:4px 0;font-size:14px}.f>span{flex:0 0 84px;color:var(--mut);font-weight:600}.f>div{flex:1}
@@ -181,7 +183,7 @@ a.ref{font:12px ui-monospace,monospace}
 </style></head><body>
 <div id="top"><h1>__TITLE__</h1><div id="bar"><i class="o"></i><i class="k"></i><i class="b"></i><i class="n"></i></div><span id="pct"></span>
 <input type="search" id="q" placeholder="Rechercher (CT, mot, #ticket)…">
-<div class="chips" id="fs"><button class="chip on" data-f="all">Tous</button><button class="chip" data-f="todo">À faire</button><button class="chip" data-f="ok">OK</button><button class="chip" data-f="ko">KO</button><button class="chip" data-f="bl">Bloqué</button><button class="chip" data-f="ne">Non exécuté</button><button class="chip" data-f="smoke" title="Test de fumée">Fumée</button></div>
+<div class="chips" id="fs"><button class="chip on" data-f="all">Tous</button><button class="chip" data-f="todo">À faire</button><button class="chip" data-f="ok">OK</button><button class="chip" data-f="ko">KO</button><button class="chip" data-f="bl">Bloqué</button><button class="chip" data-f="ne">Non exécuté</button><button class="chip" data-f="na">N/A</button><button class="chip" data-f="smoke" title="Test de fumée">Fumée</button></div>
 <div class="chips" id="ft"><button class="chip" data-t="📱">📱</button><button class="chip" data-t="🔥">🔥</button><button class="chip" data-t="🧰">🧰</button><button class="chip" data-t="🎯">🎯</button><button class="chip" data-t="🔧">🔧</button></div>
 <div class="chips" id="fe" title="Classe d'exécution"><button class="chip" data-e="auto">auto</button><button class="chip" data-e="auto-script">auto-script</button><button class="chip" data-e="semi">semi</button><button class="chip" data-e="manuel">manuel</button></div>
 <button class="btn" id="exp" title="Télécharger les résultats (JSON)">Exporter</button><button class="btn" id="imp">Importer</button><button class="btn" id="md" title="Copier les KO et notes en Markdown">Copier le rapport</button><button class="btn" id="rst">Réinitialiser</button><input type="file" id="file" accept=".json" class="hide">
@@ -193,22 +195,23 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}S.r=S.r||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const cards=$$('.t'),state={f:'all',t:new Set(),e:new Set(),q:''};
-const get=id=>S.r[id]||{v:'',n:''};
-function paint(c){const r=get(c.dataset.id);c.classList.remove('ok','ko','bl','ne');if(r.v)c.classList.add(r.v);
+const NA=new Set(cards.filter(c=>c.dataset.na==='1').map(c=>c.dataset.id));
+const get=id=>S.r[id]||{v:NA.has(id)?'na':'',n:''};
+function paint(c){const r=get(c.dataset.id);c.classList.remove('ok','ko','bl','ne','na');if(r.v)c.classList.add(r.v);
  $$('.seg button',c).forEach(b=>b.classList.toggle('on',b.dataset.v===r.v));const x=$('.res',c);x.innerHTML='';if(r.by||r.cap||r.dump){x.append(Object.assign(document.createElement('b'),{textContent:'Exécuté : '+(r.by||'?')}));if(r.cap){const a=document.createElement('a');if(/^(https?:\/\/|[\w.\/-]+$)/.test(r.cap))a.href=r.cap;a.textContent=' · capture';x.append(a)}if(r.dump)x.append(Object.assign(document.createElement('pre'),{textContent:r.dump}))}
  const ta=$('textarea',c);if(ta.value!==r.n)ta.value=r.n;grow(ta)}
 function grow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,260)+'px'}
-function stats(){const secs={};let o=0,k=0,b=0,n=0;
- cards.forEach(c=>{const s=c.dataset.s,v=get(c.dataset.id).v;secs[s]=secs[s]||{t:0,ok:0,ko:0,bl:0,ne:0};secs[s].t++;if(v){secs[s][v]++;}if(v==='ok')o++;if(v==='ko')k++;if(v==='bl')b++;if(v==='ne')n++});
- const T=cards.length;$('#bar .o').style.width=o/T*100+'%';$('#bar .k').style.width=k/T*100+'%';$('#bar .b').style.width=b/T*100+'%';$('#bar .n').style.width=n/T*100+'%';
- $('#pct').textContent=`${o+k+b+n}/${T} renseignés · ${o} OK · ${k} KO · ${b} Bloqué · ${n} Non exécuté`;
+function stats(){const secs={};let o=0,k=0,b=0,n=0,a=0;
+ cards.forEach(c=>{const s=c.dataset.s,v=get(c.dataset.id).v;secs[s]=secs[s]||{t:0,ok:0,ko:0,bl:0,ne:0,na:0};if(v==='na'){secs[s].na++;a++;return}secs[s].t++;if(v){secs[s][v]++;}if(v==='ok')o++;if(v==='ko')k++;if(v==='bl')b++;if(v==='ne')n++});
+ const T=cards.length-a;$('#bar .o').style.width=o/T*100+'%';$('#bar .k').style.width=k/T*100+'%';$('#bar .b').style.width=b/T*100+'%';$('#bar .n').style.width=n/T*100+'%';
+ $('#pct').textContent=`${o+k+b+n}/${T} renseignés · ${o} OK · ${k} KO · ${b} Bloqué · ${n} Non exécuté · ${a} N/A (exclus)`;
  for(const s in secs){const x=secs[s],d=x.ok+x.ko+x.bl+x.ne,txt=`${d}/${x.t}`;
   const a=$(`nav a[data-s="${s}"]`);if(a){$('.cnt',a).textContent=txt;a.classList.toggle('done',d===x.t&&!x.ko);a.classList.toggle('bad',x.ko>0)}
   const h=$(`section[data-s="${s}"] h2 .cnt`);if(h)h.textContent=x.t?txt+(x.ko?` · ${x.ko} KO`:''):''}
  const names={};$$('nav a').forEach(a=>names[a.dataset.s]=a.firstChild.textContent);
- let h='<table><thead><tr><th>Section</th><th>Cas</th><th>OK</th><th>KO</th><th>Bloqué</th><th>Non exécuté</th><th>Restant</th></tr></thead><tbody>';
- for(const s in secs){const x=secs[s];h+=`<tr><td>${names[s]}</td><td>${x.t}</td><td>${x.ok}</td><td>${x.ko}</td><td>${x.bl}</td><td>${x.ne}</td><td>${x.t-x.ok-x.ko-x.bl-x.ne}</td></tr>`}
- h+=`<tr><th>Total</th><th>${T}</th><th>${o}</th><th>${k}</th><th>${b}</th><th>${n}</th><th>${T-o-k-b-n}</th></tr></tbody></table>`;$('#synth').innerHTML=h}
+ let h='<table><thead><tr><th>Section</th><th>Cas</th><th>OK</th><th>KO</th><th>Bloqué</th><th>Non exécuté</th><th>N/A</th><th>Restant</th></tr></thead><tbody>';
+ for(const s in secs){const x=secs[s];h+=`<tr><td>${names[s]}</td><td>${x.t}</td><td>${x.ok}</td><td>${x.ko}</td><td>${x.bl}</td><td>${x.ne}</td><td>${x.na}</td><td>${x.t-x.ok-x.ko-x.bl-x.ne}</td></tr>`}
+ h+=`<tr><th>Total</th><th>${T}</th><th>${o}</th><th>${k}</th><th>${b}</th><th>${n}</th><th>${a}</th><th>${T-o-k-b-n}</th></tr></tbody></table>`;$('#synth').innerHTML=h}
 function filter(){const q=state.q.toLowerCase();
  cards.forEach(c=>{const v=get(c.dataset.id).v;let show=true;
   if(state.f==='todo')show=!v||v==='ne';else if(state.f==='smoke')show=c.dataset.smoke==='1';else if(state.f!=='all')show=v===state.f;
@@ -229,10 +232,10 @@ $('#q').oninput=e=>{state.q=e.target.value;filter()};
 $$('.fold').forEach(b=>b.onclick=()=>b.closest('section').classList.toggle('shut'));
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='resultats-cahier-tests-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
 $('#imp').onclick=()=>$('#file').click();
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.r)throw 0;const L={bloque:'bl','non-execute':'ne'};for(const i in j.r)if(j.r[i].v==='na')j.r[i].v='ne';for(const i in j.x||{}){const e=j.x[i];if(!(j.r[i]&&j.r[i].v)&&L[e.etat])j.r[i]={v:L[e.etat],n:e.raison||'',by:'agent'}}if(!confirm('Remplacer les résultats actuels par ceux du fichier ?'))return;S=j;S.m=S.m||{};save();location.reload()}catch(x){alert('Fichier invalide.')}})};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.r)throw 0;const L={bloque:'bl','non-execute':'ne',na:'na'};for(const i in j.x||{}){const e=j.x[i];if(!(j.r[i]&&j.r[i].v)&&L[e.etat])j.r[i]={v:L[e.etat],n:e.raison||'',by:'agent'}}if(!confirm('Remplacer les résultats actuels par ceux du fichier ?'))return;S=j;S.m=S.m||{};save();location.reload()}catch(x){alert('Fichier invalide.')}})};
 $('#rst').onclick=()=>{if(confirm('Effacer TOUS les résultats et notes de ce navigateur ?')){localStorage.removeItem(KEY);location.reload()}};
 $('#md').onclick=()=>{let o=`# Rapport de recette — ${S.m.date||''} — version ${S.m.version||'?'} — ${S.m.tester||''}\n\n`;let any=false;
- cards.forEach(c=>{const r=get(c.dataset.id);if(r.v==='ko'||r.n){any=true;o+=`- [${r.v==='ok'?'x':r.v==='ko'?'!':' '}] **${c.dataset.id}** ${$('h4',c).textContent}${r.v==='bl'?' (Bloqué)':r.v==='ne'?' (Non exécuté)':''}${r.n?' — '+r.n.replace(/\n/g,' '):''}\n`}});
+ cards.forEach(c=>{const r=get(c.dataset.id);if(r.v==='ko'||r.n){any=true;o+=`- [${r.v==='ok'?'x':r.v==='ko'?'!':' '}] **${c.dataset.id}** ${$('h4',c).textContent}${r.v==='bl'?' (Bloqué)':r.v==='ne'?' (Non exécuté)':r.v==='na'?' (N/A)':''}${r.n?' — '+r.n.replace(/\n/g,' '):''}\n`}});
  if(!any)o+='Aucun KO ni note.\n';navigator.clipboard.writeText(o).then(()=>alert('Rapport copié dans le presse-papiers.'),()=>prompt('Copier :',o))};
 const links=$$('nav a');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-80px 0px -75% 0px'});
 $$('section').forEach(s=>io.observe(s));

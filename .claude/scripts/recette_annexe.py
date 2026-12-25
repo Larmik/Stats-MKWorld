@@ -35,10 +35,10 @@ cel = lambda s: str(s or "").replace("|", "\\|").replace("\n", " ")
 rows, total = [], 0
 for c, e in j["r"].items():
     total += e.get("d") or 0
-    rows.append((c, {"ok": "✅ OK", "ko": "❌ KO", "na": "Non exécuté"}.get(e.get("v"), "—"), e.get("d"), e.get("n")))
+    rows.append((c, {"ok": "✅ OK", "ko": "❌ KO", "na": "➖ N/A"}.get(e.get("v"), "—"), e.get("d"), e.get("n")))
 for c, e in j.get("x", {}).items():
     total += e.get("d") or 0
-    rows.append((c, "⛔ Bloqué" if e["etat"] == "bloque" else "⏭ Non exécuté", e.get("d"), e.get("raison")))
+    rows.append((c, {"bloque": "⛔ Bloqué", "na": "➖ N/A"}.get(e["etat"], "⏭ Non exécuté"), e.get("d"), e.get("raison")))
 rows.sort(key=lambda r: key(r[0]))
 
 m = j.get("m", {})
@@ -46,7 +46,7 @@ n = lambda v: sum(1 for r in rows if r[1] == v)
 out = [
     f"Recette du {m.get('date', '?')}.", "",
     f"> Import de `{src.name}` · version : {m.get('version', '?')} · testeur : {m.get('tester', '?')} · "
-    f"✅ {n('✅ OK')} · ❌ {n('❌ KO')} · ⛔ {n('⛔ Bloqué')} · ⏭ {n('⏭ Non exécuté')} · durée totale **{hhmm(total)}** (mm:ss.SSS). "
+    f"✅ {n('✅ OK')} · ❌ {n('❌ KO')} · ⛔ {n('⛔ Bloqué')} · ⏭ {n('⏭ Non exécuté')} · ➖ {n('➖ N/A')} (hors totaux) · durée totale **{hhmm(total)}** (mm:ss.SSS). "
     "Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).", "",
     "| Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |", "|---|---|---|---|---|",
 ] + [f"| {c} | {cel(titres.get(c))} | {v} | {hhmm(d)} | {cel(t)} |" for c, v, d, t in rows]
@@ -57,7 +57,7 @@ assert "### Résultats du dernier import" in md, "Annexe A introuvable"
 # Annexe C : retire les cas désormais joués, ajoute les bloqués
 mc = re.search(r"(## 30\. Annexe C.*?\| Cas \| Blocage \| Pour le débloquer \|\n\|---\|---\|---\|\n)(.*?)(?=\n\n|\Z)", new, re.S)
 assert mc, "Annexe C introuvable"
-joues = set(j["r"])
+joues = set(j["r"]) | {c for c, e in j.get("x", {}).items() if e["etat"] == "na"}  # N/A : sort de l'Annexe C
 lignes, connus = [], set()
 for l in mc.group(2).splitlines():
     c, b, d = [x.strip() for x in re.split(r"(?<!\\)\|", l.strip("|"))][:3]
