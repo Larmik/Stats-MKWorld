@@ -35,6 +35,7 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKChip
 import fr.harmoniamk.statsmkworld.ui.MKHeaderChip
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
@@ -132,6 +133,10 @@ fun WarListScreen(
                         )
                     }
                 }
+            }
+
+            if (state.value.wars.all { (_, list) -> list.none { it.matches(filter) } }) item {
+                MKEmptyState(if (state.value.wars.isEmpty()) R.string.empty_wars else R.string.search_no_result)
             }
 
             // 2. Historique groupé par mois (sticky headers), filtré par résultat.

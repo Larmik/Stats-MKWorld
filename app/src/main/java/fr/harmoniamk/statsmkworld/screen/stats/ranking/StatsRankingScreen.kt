@@ -37,6 +37,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
@@ -135,6 +136,11 @@ fun StatsRankingScreen(
             state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
+            when (state.tab) {
+                RankingTab.PLAYERS -> state.playerSections.isEmpty()
+                RankingTab.OPPONENTS -> state.opponents.isEmpty()
+                RankingTab.TRACKS -> state.tracks.isEmpty()
+            } -> MKEmptyState(if (state.search.isNotBlank() || state.minOccurrences > 1) R.string.search_no_result else R.string.empty_wars)
             // Liste par onglet — PodiumCell (3/ligne) sur cadre transparent-noir (#50 pt.7).
             else -> LazyColumn(
                 Modifier

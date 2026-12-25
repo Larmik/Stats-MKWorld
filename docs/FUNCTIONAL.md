@@ -191,6 +191,7 @@ L'écran propose :
 - **Le filtre « Amicaux » / « Officiels »** (cf. [chapitre 5](#wars-amicales-et-wars-officielles)).
 - **L'historique complet** de tes wars, **regroupé par mois** et trié de la plus récente à la plus ancienne. Les deux formats (12 et 24 joueurs) apparaissent ensemble. Une war de tournoi affiche le **logo du tournoi** à côté de sa date. Appuie sur une war pour ouvrir son **détail**.
 - **Un menu de saison** en haut pour n'afficher que les wars d'une saison donnée. Le compteur de wars s'ajuste à ta sélection.
+- **Un message d'état vide** quand la liste est vide : « Aucune war sur cette saison » si la saison n'a aucune war, « Aucun résultat » si les filtres (résultat, Amicaux / Officiels) écartent toutes les wars.
 
 ### Voir par période
 
@@ -253,6 +254,8 @@ Sur beaucoup d'indicateurs, un petit **bouton d'information (ⓘ)** ouvre une ex
 
 Un lien **« Résultats → »** te renvoie vers l'historique des wars filtré sur le joueur concerné.
 
+Quand la période choisie ne contient aucune war, l'écran affiche « Aucune war sur cette saison » à la place des cartes de bilan à 0 %, en vue Individuelle comme en vue Équipe.
+
 ---
 
 ## 8. Le pôle Classements — comparer joueurs, adversaires et circuits
@@ -264,6 +267,8 @@ L'écran propose trois onglets :
 1. **Joueurs** — La liste de tous les joueurs, séparée en **Membres** (ceux de ton équipe) et **Alliés**. Pour chacun : nombre de wars jouées, **taux de participation**, winrate et score moyen. Appuie sur un joueur pour ouvrir ses **statistiques individuelles**.
 2. **Adversaires** — La liste des équipes que tu as affrontées, avec le nombre de confrontations, le winrate face à elles et le score moyen. Appuie sur une équipe pour ouvrir sa **fiche détaillée**.
 3. **Circuits** — La liste des circuits joués, avec le nombre de fois joué, le winrate et le score moyen. Appuie sur un circuit pour ouvrir sa **fiche détaillée**.
+
+Quand un onglet n'a rien à lister, un message le dit : « Aucune war sur cette saison » sans donnée, « Aucun résultat » si la recherche ou le curseur « Minimum » écarte tout.
 
 Sur chaque onglet, tu disposes de :
 
@@ -310,8 +315,8 @@ L'**Annuaire** te permet de chercher n'importe quel joueur ou équipe enregistr�
 
 Deux onglets :
 
-- **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien ou un message d'erreur réseau (par exemple hors connexion) ; la recherche ne remonte que les premiers résultats, affine le terme pour cibler un joueur. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
-- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs) ; la recherche ignore la casse et les accents. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs). Les textes saisis dans les deux onglets sont conservés : au retour d'un profil, les champs et les listes filtrées sont retrouvés.
+- **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Un loader s'affiche pendant la recherche, puis le message « Aucun résultat » s'il n'y a rien ou un message d'erreur réseau (par exemple hors connexion) ; la recherche ne remonte que les premiers résultats, affine le terme pour cibler un joueur. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
+- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs) ; la recherche ignore la casse et les accents. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs). Une requête sans équipe correspondante affiche « Aucun résultat ». Les textes saisis dans les deux onglets sont conservés : au retour d'un profil, les champs et les listes filtrées sont retrouvés.
 
 ---
 
