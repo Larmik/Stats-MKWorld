@@ -481,11 +481,11 @@ Cœur dans `extension/ListExtension.kt` (`withFullStats`, `withTrackStats`, `wit
 >
 > **Classement des sites.** Passent par `percentShares` (parts affichées ensemble d'un même
 > total) : Top 6 / Bot 6 de `DistributionFooter` (positions 1-6 / 7-12 sur toutes les positions,
-> soit 100 % en 12p), parts de points des contributeurs (total = points des membres, 100 %), parts
-> de shocks des contributeurs et des baggeurs des fiches Circuit/Adversaire (total = shocks de
+> soit 100 % en 12p), parts
+> de shocks des baggeurs des fiches Circuit/Adversaire (total = shocks de
 > l'équipe, alliés compris : ceux-ci forment la part implicite). Restent en `percentOf`
 > (pourcentages isolés) : winrates (bilan, classements, podiums, pilotes, adversaires, circuits),
-> taux de participation (chaque joueur sur le nombre de wars de l'équipe, pas une répartition),
+> parts de points et de shocks des contributeurs (dénominateur propre à chaque joueur, cf. « Cohérence indiv ↔ équipe »), taux de participation (chaque joueur sur le nombre de wars de l'équipe, pas une répartition),
 > `% maps gagnées` et leurs deltas. V/N/D et histogramme des positions : comptes, sans %.
 >
 > Les champs de pourcentage sont des **`Double`** dès le modèle (`FormStats.winrate`/
@@ -605,12 +605,10 @@ Point d'entrée du calcul d'un bloc `Stats` (stats joueur, équipe, adversaire o
 > du joueur (`isMe`) dans `contributorsByWindow`/`baggersByWindow`** (produits par
 > `computeContributors`). Le % (points **et** shocks) y est donc **strictement identique** à
 > celui du même joueur dans les classements équipe « Contributeurs »/« Meilleurs baggeurs ».
-> Les deux vues agrègent sur **toutes les wars de la fenêtre** (même dénominateur) :
-> `computeContributors` est la source unique de la contribution.
-> `computeContributors` calcule `pointsShare` =
-> les points des membres `.percentShares()` (somme exacte à 100 %) et `shockShare` =
-> les `windowWars.totalShocks(membre)` `.percentShares(windowWars.totalShocks())` sur **la même fenêtre de
-> wars d'équipe** pour tous les membres. La contribution indiv ne s'affiche que pour un
+> `computeContributors` est la source unique de la contribution. Pour chaque membre, sur **ses
+> wars entières de la fenêtre** (`playedWholeWar`) : `pointsShare` = ses points ÷ `scoreHost` de
+> l'équipe sur ces wars, `shockShare` = `totalShocks(membre)` ÷ `totalShocks()` de l'équipe sur ces
+> mêmes wars (`percentOf`). Le dénominateur dépend du joueur : les parts de points ne somment pas à 100 %. La contribution indiv ne s'affiche que pour un
 > **membre du roster** (ligne `isMe` présente).
 
 ### 9.5 `List<WarEntity>.withTrackStats(userId?, teamId?)` → `List<TrackStats>`

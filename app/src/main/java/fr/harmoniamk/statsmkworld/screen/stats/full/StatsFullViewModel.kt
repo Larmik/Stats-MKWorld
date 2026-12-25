@@ -16,7 +16,6 @@ import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.percentOf
-import fr.harmoniamk.statsmkworld.extension.percentShares
 import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.withFullStats
 import fr.harmoniamk.statsmkworld.extension.withFullTeamStats
@@ -361,20 +360,21 @@ class StatsFullViewModel @AssistedInject constructor(
                 ?.takeIf { it.warStats.warsPlayed > 0 }
                 ?.let { player to it }
         }
-        val pointsByPlayer = perPlayer.map { (_, stats) -> stats.warScores.sumOf { it.score } }
-        if (pointsByPlayer.sum() <= 0) return listOf()
-        // Plus grand reste (#99) : parts de points des membres = 100 % pile. Dénominateur shocks
-        // (#69) = total équipe sur la fenêtre (les shocks des alliés forment la part implicite).
-        val pointsShares = pointsByPlayer.percentShares()
-        val shockShares = perPlayer
-            .map { (player, _) -> windowWars.totalShocks(player.id) }
-            .percentShares(windowWars.totalShocks())
+        // Contribution = part du joueur dans SES wars entières : points et éclairs ÷ total équipe
+        // sur ces mêmes wars (les parts de points ne somment donc plus à 100 % entre joueurs).
+        val shares = perPlayer.map { (player, stats) ->
+            val wholeWars = windowWars.filter { it.war.playedWholeWar(player.id) }
+            val points = stats.warScores.sumOf { it.score }
+            val pointsShare = points.percentOf(wholeWars.sumOf { it.scoreHost })
+            val shockShare = wholeWars.totalShocks(player.id).percentOf(wholeWars.totalShocks())
+            pointsShare to shockShare
+        }
         return perPlayer
             .mapIndexed { index, (player, stats) ->
                 Contributor(
                     player = player,
-                    pointsShare = pointsShares[index],
-                    shockShare = shockShares[index],
+                    pointsShare = shares[index].first,
+                    shockShare = shares[index].second,
                     winrate = stats.allTimeForm?.winrate ?: 0.0,
                     isMe = player.id == meId
                 )
