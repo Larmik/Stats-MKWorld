@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 94 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #345) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 95 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -991,17 +991,17 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱 `#302`
+### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱 `#302` `#344`
 - **Étapes** : 1. Wars › « + » ; taper « dash » dans le champ de recherche ; dump → `d1`. 2. Effacer ; taper « DASH TEAM » ; dump → `d2`. 3. Effacer ; taper le tag de l'équipe (visible dans la ligne « Dash Team » du dump `d1`) ; dump → `d3`. 4. Effacer ; taper « Fantôme » puis « fantome » ; dumps → `d4a`, `d4b`. 5. Effacer ; taper « zzzzqx » ; dump → `d5`.
 - **Attendu** : `d1`, `d2`, `d3` contiennent « Dash Team » ; `d4a` et `d4b` contiennent « Brigade Fantôme » (insensible à la casse et aux accents) ; `d5` contient « Aucun résultat » et aucune ligne d'équipe.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.8 — Adversaire multi-roster : sélecteur  📱 `#270` `#302`
+### CT-8.8 — Adversaire multi-roster : sélecteur  📱 `#270` `#302` `#344`
 - **Étapes** : 1. Session `C-Leader` Larii (équipe 874) ; Wars › « + » ; taper le nom d'une équipe à plusieurs rosters mkworld (ligne portant « 2 rosters mkworld » dans le dump) ; appuyer dessus ; dump → `d1`. 2. Appuyer sur le 2ᵉ roster ; dump → `d2`. 3. Appuyer sur « Précédent » ; dump → `d3`. 4. Rouvrir l'équipe, choisir l'autre roster ; dump → `d4`.
 - **Attendu** : `d1` : titre « Choisir le roster » et les rosters sous le nom de l'équipe ; `d2` : « 2 · Joueurs » ; `d3` : la barre de recherche contient le texte tapé **et** la liste ne contient que les équipes qui le correspondent (pas la liste entière) ; `d4` : le roster retenu est le 2ᵉ choisi.
 - **Constat recette 20/12** : KO. Au retour, la barre de recherche est remplie mais la liste n'est pas filtrée (liste entière).
-- **Note #270** : le terme de recherche est conservé par le VM et réappliqué à la liste.
+- **Note #270** : le terme de recherche est conservé par le VM et réappliqué à la liste. **#344** : la recherche d'équipes ignore casse et accents.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1972,9 +1972,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-16.8 — Profil d'équipe (Annuaire)  📱 `#310`
+### CT-16.8 — Profil d'équipe (Annuaire)  📱 `#310` `#344`
 - **Étapes** : 1. Registre › « Equipes » ; taper « dash » ; appuyer sur « Dash Team » ; dump + capture → `eq`. 2. Appuyer sur un joueur de la fiche ; dump → `jo`. 3. `adb shell input keyevent KEYCODE_BACK` ; dump → `retour1`. 4. `KEYCODE_BACK` ; dump → `retour2`. 5. `KEYCODE_BACK` ; dump → `retour3`.
-- **Attendu** : `eq` : titre « Profil équipe », nom, rosters et joueurs ; `jo` : le pseudo choisi ; `retour1` = `eq` ; `retour2` = liste « Equipes » avec « dash » ; `retour3` : sortie du Registre. **Verdict humain sur capture** : fiche équipe lisible (logo, rosters).
+- **Attendu** : `eq` : titre « Profil équipe », nom, rosters et joueurs ; `jo` : le pseudo choisi ; `retour1` = `eq` ; `retour2` = liste « Equipes » filtrée **et** champ de recherche contenant « dash » (requête conservée, pas le placeholder) ; `retour3` : sortie du Registre. **Verdict humain sur capture** : fiche équipe lisible (logo, rosters).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : logo et mise en page jugés sur capture ; navigation de retour assertable
 - [ ] OK [ ] KO
 
@@ -3650,6 +3650,7 @@ Recette du 2026-12-25.
 | #341 | Saisie de course : plafond d'éclairs et caractères invalides dans les scores | CT-11.13, CT-13.5 |
 | #342 | Comparaisons d'identifiants `?.id?.toString()` (pas de chaîne « null ») | CT-17.18 |
 | #343 | Synchro hors-ligne : dialogue au-delà de 25 s et toast « Joueur introuvable » trompeur | CT-4.12, CT-4.17 |
+| #344 | Registre : recherche insensible aux accents, requête conservée au retour | CT-8.7, CT-8.8, CT-16.8 |
 | #345 | Registre : option multi-roster respectée, rosters du compte et membres exclus des sélecteurs | CT-8.12, CT-8.21, CT-16.11, CT-17.8 |
 
 **Total : 91 tickets référencés.**

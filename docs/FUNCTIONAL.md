@@ -311,7 +311,7 @@ L'**Annuaire** te permet de chercher n'importe quel joueur ou équipe enregistr�
 Deux onglets :
 
 - **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien ou un message d'erreur réseau (par exemple hors connexion) ; la recherche ne remonte que les premiers résultats, affine le terme pour cibler un joueur. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
-- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs). Appuie sur un résultat pour ouvrir son profil (rosters et joueurs).
+- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs) ; la recherche ignore la casse et les accents. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs). Les textes saisis dans les deux onglets sont conservés : au retour d'un profil, les champs et les listes filtrées sont retrouvés.
 
 ---
 
