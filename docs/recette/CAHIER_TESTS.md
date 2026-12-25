@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 100 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #374) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 101 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #374) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -182,7 +182,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | 🔧 **T-RC** — publication Remote Config | Poser `minimumVersion` | CT-2.1 à CT-2.3 |
 | 🔧 **T-2EMU** — lancement de 2 émulateurs | Cas multi-appareils | `A2`, CT-24.2, CT-24.11 |
 | 🔧 **T-CONSOLE** — lecture Auth / règles via service account | Pôle 23 et cas 🔥 | CT-23.1, CT-23.2 |
-| ✅ **Vider l'équipe (DataStore)** (menu Debug, #338) | Efface le seul proto équipe MKCentral (`mkc_team.pb`) ; joueur, token, préférences et war en cours conservés (pas de déconnexion) ; toast « Équipe vidée » | CT-8.3, CT-15.17 |
+| ✅ **Vider l'équipe (DataStore)** (menu Debug, #338) | Efface le seul proto équipe MKCentral (`mkc_team.pb`) ; joueur, token, préférences et war en cours conservés (pas de déconnexion) ; toast « Équipe vidée » | CT-15.17 |
+| ✅ **Vider l'équipe au prochain démarrage de war** (menu Debug, #361) | Arme un drapeau (toast « Équipe vidée au prochain démarrage de war ») ; le proto équipe est vidé au clic sur « Démarrer la war » (puis drapeau désarmé), l'assistant restant utilisable | CT-8.3 |
 | ✅ **T-RevokeDiscord** — « Invalider le token Discord » (menu Debug, #338) | Remplace le token par `invalid_token` : force le chemin « token expiré » | CT-3.17 |
 | ✅ **Supprimer un joueur de Room** (menu Debug, #338) | Supprime le joueur dont l'id est saisi dans le champ de la ligne (Room seule, pas la RTDB) | CT-11.20 |
 | 🔧 **D-SansRoster** — joueur de test sans roster mkworld | Ids identifiés dans MKCentral (cf. `JOUEURS_MATRICE.md`) ; reste à simuler une connexion OAuth pour l'un d'eux | `C-SansRoster`, CT-3.12, CT-3.13 |
@@ -965,12 +966,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture ; absence de war et unicité assertables
 - [ ] OK [ ] KO
 
-### CT-8.3 — Démarrer sans équipe en base  📱🔧 `#186` `#302` `#338`
+### CT-8.3 — Démarrer sans équipe en base  📱🔧 `#186` `#302` `#338` `#361`
 - **Prérequis** : équipe absente du DataStore (état après échec de synchro / données vidées en Debug).
-- **Étapes** : 1. Session `C-Leader` Larii ; Wars › « + » ; choisir « Dash Team » puis 6 joueurs jusqu'au récap. 2. Profil › Debug › « Vider l'équipe (DataStore) » (§ 0.6). 3. Revenir au récap ; appuyer sur « Démarrer la war » ; dump + capture ; `GET currentWars/3931.json`.
+- **Étapes** : 1. Session `C-Leader` Larii ; Profil › Debug › « Vider l'équipe au prochain démarrage de war » (§ 0.6). 2. Wars › « + » ; choisir « Dash Team » puis 6 joueurs jusqu'au récap. 3. Appuyer sur « Démarrer la war » ; dump + capture ; `GET currentWars/3931.json`.
 - **Attendu** : le dump reste au récap ou revient à l'Accueil sans « WAR EN COURS » ; `GET` renvoie `null` ; `pidof` non vide (pas de crash). **Verdict humain sur capture** : toast « Impossible de démarrer la war : équipe introuvable ».
-- **Outil requis** : Debug › **Vider l'équipe (DataStore)** (cf. § 0.6).
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump ; l'outil Debug « Vider l'équipe (DataStore) » est disponible (#338)
+- **Outil requis** : Debug › **Vider l'équipe au prochain démarrage de war** (cf. § 0.6).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump ; l'outil Debug « Vider l'équipe au prochain démarrage de war » est disponible (#361)
 - [ ] OK [ ] KO
 
 ### CT-8.4 — Étape Joueurs rafraîchie  📱 `#186` `#302`
@@ -3682,9 +3683,10 @@ Recette du 2026-12-25.
 | #347 | Stats : décimales de la position moyenne, flèche de winrate, delta de position, compteur après filtre | CT-6.4, CT-7.4, CT-14.10, CT-14.27 |
 | #348 | Stats : contribution sur les wars entières du joueur ; causes des écarts adversaires (données) | CT-14.16, CT-14.17, CT-15.7, CT-25.12, CT-25.20 |
 | #350 | Cahier de tests : attendus alignés sur l'app et le jeu de données | CT-6.1, CT-7.24, CT-14.5, CT-14.13, CT-14.18, CT-14.24, CT-15.21, CT-24.9, CT-24.10 |
+| #361 | Debug : vidage différé de l'équipe au démarrage de war | CT-8.3 |
 | #374 | Droits : le rôle RTDB prime sur le rôle MKCentral (leader/manager = Leader) | CT-17.12, CT-17.14 |
 
-**Total : 91 tickets référencés.**
+**Total : 92 tickets référencés.**
 
 ---
 

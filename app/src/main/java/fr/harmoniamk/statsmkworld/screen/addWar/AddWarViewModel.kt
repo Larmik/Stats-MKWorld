@@ -410,6 +410,8 @@ class AddWarViewModel @AssistedInject constructor(
             scores = teams.map { WarScore(teamId = it, score = 0) },
             tournamentId = currentState.tournament?.name
         )
+        // Debug : vidage différé armé depuis le menu Debug (CT-8.3).
+        if (dataStoreRepository.consumeClearTeamOnWarStart()) dataStoreRepository.clearTeam()
         val team = dataStoreRepository.mkcTeam.firstOrNull()
         if (team == null) {
             _toast.emit(R.string.addwar_error_no_team)

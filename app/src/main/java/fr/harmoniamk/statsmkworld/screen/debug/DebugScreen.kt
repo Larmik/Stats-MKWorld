@@ -425,6 +425,24 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                     )
                 }
                 item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.onArmClearTeamOnWarStart() }) {
+                        MKText(
+                            text = "Vider l'équipe au prochain démarrage de war",
+                            font = Fonts.Urbanist,
+                            modifier = Modifier.padding(vertical = 20.dp)
+                        )
+                    }
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Colors.blackAlphaed)
+                    )
+                }
+                item {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Row(Modifier.weight(1f).clickable { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }) {
                             MKText(
