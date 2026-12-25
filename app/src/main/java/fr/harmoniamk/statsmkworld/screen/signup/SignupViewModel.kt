@@ -5,19 +5,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.datasource.network.DiscordDataSourceInterface
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.emit
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
-import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
+import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +20,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -37,10 +30,7 @@ class SignupViewModel @AssistedInject constructor(
     private val authDataSource: DiscordDataSourceInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val mkCentralDataSource: MKCentralDataSourceInterface,
-    private val firebaseRepository: FirebaseRepositoryInterface,
-    private val fetchUseCase: FetchUseCaseInterface,
-    private val databaseRepository: DatabaseRepositoryInterface,
-    private val seasonRepository: SeasonRepositoryInterface,
+    private val loginUseCase: LoginUseCaseInterface,
     private val notificationRepository: NotificationRepositoryInterface
 ) : ViewModel() {
 
@@ -95,33 +85,8 @@ class SignupViewModel @AssistedInject constructor(
             _state.value = _state.value.copy(currentPage = 6)
             return
         }
+        loginUseCase.login(player, player.discord?.discordID.orEmpty())
 
-        // Connexion anonyme Firebase (accès RTDB) à chaque login (UID non stable après
-        // réinstallation). Échec réseau toléré : log Crashlytics, on poursuit.
-        if (!firebaseRepository.signInAnonymously())
-            FirebaseCrashlytics.getInstance().log("signInAnonymously failed")
-
-        //Set player dans datastore puis écriture sur Firebase (si non existant)
-        dataStoreRepository.setMKCPlayer(player)
-        val user = User(player.id.toString(), discordId = player.discord?.discordID.orEmpty(), name = player.name)
-
-        // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster)
-        fetchUseCase.fetchData(player.id.toString(), null)
-
-        val team = dataStoreRepository.mkcTeam.firstOrNull()
-        val rosters = team?.rosters?.filter { it.game == "mkworld" }
-        val rosterPlayer = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
-
-        // Joueur sans roster mkworld : rien n'est écrit sous users/.
-        if (team != null && rosterPlayer != null) {
-            firebaseRepository.upsertUser(team.id.toString(), user, rosterPlayer.leader == true)
-            databaseRepository.writePlayer(PlayerEntity(
-                player = rosterPlayer,
-                rosterId = rosters.orEmpty().singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id?.toString().orEmpty()
-            ))
-        }
-
-        dataStoreRepository.setLastUpdate(Date().time)
         _state.value = _state.value.copy(currentPage = 5)
         delay(2000.milliseconds)
         _onNext.emit(Unit)

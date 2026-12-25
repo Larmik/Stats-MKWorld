@@ -26,7 +26,9 @@ import fr.harmoniamk.statsmkworld.screen.addWar.AddWarScreen
 import fr.harmoniamk.statsmkworld.screen.addWar.AddWarViewModel
 import fr.harmoniamk.statsmkworld.screen.currentWar.CurrentWarActionsScreen
 import fr.harmoniamk.statsmkworld.screen.currentWar.CurrentWarScreen
+import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.screen.debug.DebugScreen
+import fr.harmoniamk.statsmkworld.screen.debug.DebugSessionScreen
 import fr.harmoniamk.statsmkworld.screen.editTab.EditTabScreen
 import fr.harmoniamk.statsmkworld.screen.editTab.EditTabViewModel
 import fr.harmoniamk.statsmkworld.screen.editTrack.EditTrackScreen
@@ -112,8 +114,14 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 onBack = onBack,
-                onNext = { navController.navigate("Home") }
+                onNext = { navController.navigate("Home") },
+                onDebug = { navController.navigate("Signup/Debug") }
             )
+        }
+
+        // Session sans OAuth : route atteignable seulement via le bouton Debug (build debug).
+        if (BuildConfig.DEBUG) composable(route = "Signup/Debug") {
+            DebugSessionScreen(onSession = { navController.navigate("Home") { popUpTo(0) { inclusive = true } } })
         }
 
         composable(route = "Home") {

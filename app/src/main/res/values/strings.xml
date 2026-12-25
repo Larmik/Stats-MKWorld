@@ -532,4 +532,9 @@
     <string name="search_no_result">No results found</string>
     <string name="search_error">A network error occurred, try again</string>
     <string name="addwar_error_not_enough_players">Not enough players available to start a war (6 needed)</string>
+    <string name="debug_session_title">Debug session</string>
+    <string name="debug_session_player_id">MKCentral player ID</string>
+    <string name="debug_session_discord_unlinked">Discord not linked</string>
+    <string name="debug_session_login">Log in</string>
+    <string name="debug_button">Debug</string>
 </resources>

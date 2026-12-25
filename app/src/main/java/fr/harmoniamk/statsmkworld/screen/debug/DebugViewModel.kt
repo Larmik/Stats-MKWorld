@@ -1,13 +1,11 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
-import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.TestWarParams
@@ -22,6 +20,7 @@ import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorldRecordsRepositoryInterface
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
+import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,6 +43,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DebugViewModel @Inject constructor(
     private val fetchUseCase: FetchUseCaseInterface,
+    private val loginUseCase: LoginUseCaseInterface,
     private val diagnosticRepository: DiagnosticRepositoryInterface,
     private val mkCentralDataSource: MKCentralDataSourceInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
@@ -62,6 +62,9 @@ class DebugViewModel @Inject constructor(
     private val _missingPlayers = MutableStateFlow<List<MissingPlayer>>(emptyList())
     private val _officialWars = MutableStateFlow(OfficialWarsState())
     private val _officialWarsMigrated = MutableSharedFlow<Map<Tournament, Int>>()
+
+    private val _sessionStarted = MutableSharedFlow<Unit>()
+    val sessionStarted = _sessionStarted.asSharedFlow()
 
     val sendNotif = _sendNotif.asSharedFlow()
     val sharedToast = _sharedToast.asSharedFlow()
@@ -94,36 +97,13 @@ class DebugViewModel @Inject constructor(
                 _sharedToast.emit("Joueur introuvable")
                 return@launch
             }
-            val user = User(
-                player.id.toString(),
-                discordId = player.discord?.discordID.orEmpty(),
-                name = player.name
-            )
-            val team = player.rosters?.firstOrNull { it.game == "mkworld" }
-            if (team == null) {
+            if (player.rosters?.any { it.game == "mkworld" } != true) {
                 _sharedLoading.emit(null)
                 _sharedToast.emit("Pas de roster mkworld")
                 return@launch
             }
-            val fetchedTeam = fetchUseCase.fetchTeam(team.teamID.toString())
-            if (fetchedTeam == null) {
-                _sharedLoading.emit(null)
-                _sharedToast.emit("Équipe introuvable")
-                return@launch
-            }
 
-            val teamId = fetchedTeam.id.toString()
-            if (firebaseRepository.getUser(teamId, user.id) == null) {
-                val role = when (fetchedTeam.rosters.filter { it.game == "mkworld" }
-                    .flatMap { it.players }
-                    .singleOrNull { it.playerId == user.id }?.leader) {
-                    true -> Role.LEADER.firebaseValue
-                    else -> Role.MEMBER.firebaseValue
-                }
-                firebaseRepository.writeUser(teamId, user.copy(role = role))
-            }
-
-            val syncedTeamId = fetchUseCase.fetchData(playerId, object : SyncProgressCallback {
+            val syncedTeamId = loginUseCase.login(player, player.discord?.discordID.orEmpty(), object : SyncProgressCallback {
                 override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
@@ -150,6 +130,23 @@ class DebugViewModel @Inject constructor(
                 dataStoreRepository.setMatrixMode(true)
                 _sharedToast.emit("Matrice activée")
             }
+        }
+    }
+
+    // Session sans OAuth depuis l'écran de connexion : même chemin que le login réel.
+    // unlinkedDiscord : discordId vide (C-DiscordNonLié).
+    fun onSession(playerId: String, unlinkedDiscord: Boolean) {
+        viewModelScope.launch {
+            val player = playerId.takeIf { it.isNotEmpty() }?.let { fetchUseCase.fetchPlayer(it) }
+            if (player?.rosters?.any { it.game == "mkworld" } != true) {
+                _sharedToast.emit("Joueur introuvable ou sans roster mkworld")
+                return@launch
+            }
+            _sharedLoading.emit("Connexion...")
+            val discordId = if (unlinkedDiscord) "" else player.discord?.discordID.orEmpty()
+            val teamId = loginUseCase.login(player, discordId)
+            _sharedLoading.emit(null)
+            if (teamId == null) _sharedToast.emit("Échec de la synchro") else _sessionStarted.emit(Unit)
         }
     }
 
