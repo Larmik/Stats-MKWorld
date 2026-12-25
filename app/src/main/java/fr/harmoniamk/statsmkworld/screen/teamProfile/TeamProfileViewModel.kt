@@ -107,8 +107,9 @@ class TeamProfileViewModel @AssistedInject constructor(
                 .distinctUntilChanged()
                 .mapLatest { term ->
                     if (term.length >= 3) {
-                        val allyIds = state.value.allyList.map { it.id }
-                        mkCentralDataSource.searchAllPlayers(term).orEmpty().filterNot { allyIds.contains(it.id.toString()) }
+                        // Membres et alliés = joueurs Room, comparés par id (jamais par nom).
+                        val knownIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
+                        mkCentralDataSource.searchAllPlayers(term).orEmpty().filterNot { knownIds.contains(it.id.toString()) }
                     } else listOf()
                 }
                 .collect { _state.emit(state.value.copy(playerList = it)) }

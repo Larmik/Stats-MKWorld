@@ -297,7 +297,7 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche.
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre.
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -330,14 +330,14 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 ### Étape 1 — Choisir l'adversaire
 
 - Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; si tu reviens à cette étape, la liste reste filtrée selon le texte du champ.
-- **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais ton propre roster n'est pas sélectionnable.
+- **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun de tes rosters n'est sélectionnable.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
   - Si elle a **plusieurs rosters**, un petit sélecteur s'ouvre juste sous son nom : choisis le bon roster.
 
 ### Étape 2 — Composer ton équipe
 
-- Sélectionne **exactement 6 joueurs** parmi ton roster (et tes alliés). Une pastille verte ✓ apparaît sur chaque joueur choisi ; un compteur « n / 6 » suit ta progression.
+- Sélectionne **exactement 6 joueurs** parmi ton roster (et tes alliés) ; avec l'option **Multi-roster** activée, parmi les joueurs de tous les rosters de l'équipe (l'option est relue à chaque ouverture de l'assistant). Une pastille verte ✓ apparaît sur chaque joueur choisi ; un compteur « n / 6 » suit ta progression.
 - Si ton équipe (membres et alliés) compte moins de 6 joueurs disponibles, un message l'indique dès le choix de l'adversaire.
 - Dès que les 6 joueurs sont sélectionnés, l'assistant passe **automatiquement** à l'étape suivante. (Retirer un joueur te ramène en arrière.)
 

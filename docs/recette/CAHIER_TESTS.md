@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 93 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 94 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #345) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1023,10 +1023,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.12 — Sélection : multi-roster activé  📱🎯 `#302`
+### CT-8.12 — Sélection : multi-roster activé  📱🎯 `#302` `#345`
 - **Prérequis** : **E-Multi** (équipe 2601, rosters 4642 et 4217), option Multi-roster désactivée puis activée.
 - **Étapes** : 1. Session `E-Multi` 28695 Sheidow ; Profil : « Multi-roster » éteint ; Wars › « + » › adversaire « Dash Team » ; étape « 2 · Joueurs » ; dump → `off` ; quitter l'assistant. 2. Profil › « Multi-roster » › « OK » ; relancer l'app (`force-stop` + `monkey`) ; Wars › « + » › « Dash Team » ; dump → `on`. 3. Remettre l'option initiale (CT-4.2, étape 8).
-- **Attendu** : `off` : uniquement des joueurs du roster 4642 (12 membres dont Sheidow, **pas** Fraude ni Kuru) ; `on` : joueurs des rosters 4642 **et** 4217 (Fraude, Kuru présents) ; dans `on`, aucun joueur n'apparaît deux fois.
+- **Attendu** : `off` : uniquement des joueurs du roster 4642 (12 membres dont Sheidow, **pas** Fraude ni Kuru), plus les alliés ; l'option est relue à chaque ouverture de l'assistant ; `on` : joueurs des rosters 4642 **et** 4217 (Fraude, Kuru présents) ; dans `on`, aucun joueur n'apparaît deux fois.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1081,9 +1081,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.21 — Adversaire = notre propre équipe ou un de nos rosters  📱🎯 `#270` `#302`
+### CT-8.21 — Adversaire = notre propre équipe ou un de nos rosters  📱🎯 `#270` `#302` `#345`
 - **Étapes** : 1. Mono-roster : session `C-Leader` Larii (équipe 874, roster unique) ; Wars › « + » ; taper le nom de l'équipe 874 ; dump → `mono`. 2. Multi-roster : session `E-Multi` 28695 Sheidow (équipe 2601, rosters 4642 / 4217) ; Wars › « + » ; taper le nom de l'équipe 2601 ; appuyer dessus ; dump → `multi`.
-- **Attendu** : `mono` : l'équipe 874 n'apparaît pas dans la liste (« Aucun résultat » ou autres équipes seules) ; `multi` : l'équipe 2601 apparaît mais le sélecteur ne propose **pas** le roster 4642 (le nôtre), seulement 4217 (et 3963).
+- **Attendu** : `mono` : l'équipe 874 n'apparaît pas dans la liste (« Aucun résultat » ou autres équipes seules) ; `multi` : l'équipe 2601 apparaît mais le sélecteur ne propose **pas** le roster 4642 (le nôtre), seulement 4217 (et 3963) ; aucun des rosters mkworld du compte n'est proposé.
 - **Constat recette 20/12** : KO. La création d'une war contre soi-même se passe normalement.
 - **Note #270** : mono-roster : équipe filtrée de la liste ; multi-roster : notre roster retiré du sélecteur.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Mono`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
@@ -1992,9 +1992,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-RESEAU` · **Raison** : le build debug ne garantit pas de journal HTTP : si `logcat` est muet, un proxy sur l'hôte (hors § 0.1) est nécessaire et le comptage est confirmé par un humain
 - [ ] OK [ ] KO
 
-### CT-16.11 — Fiche équipe : alliés déjà présents exclus  📱 `#118` `#192` `#310`
+### CT-16.11 — Fiche équipe : alliés déjà présents exclus  📱 `#118` `#192` `#310` `#345`
 - **Étapes** : 1. Session `C-Admin` Guyal ; Profil › « Équipe » › « Alliés » ; dump → `liste` (ex. « Hope », « mattias08 »). 2. Appuyer sur « Ajouter un ally » ; taper « Hope » ; attendre 10 s ; dump (page 1) ; défiler ; dump (page 2). 3. Idem avec « mattias » .
-- **Attendu** : « Hope » (16304) et « mattias08 » (54894), déjà alliés de l'équipe 874, n'apparaissent sur **aucune** page de résultats, première page comprise ; d'autres joueurs au pseudo voisin, eux, apparaissent.
+- **Attendu** : « Hope » (16304) et « mattias08 » (54894), déjà alliés de l'équipe 874, n'apparaissent sur **aucune** page de résultats, première page comprise (exclusion par id, jamais par nom) ; d'autres joueurs au pseudo voisin, eux, apparaissent.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2063,9 +2063,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; reste assertable
 - [ ] OK [ ] KO
 
-### CT-17.8 — Ajouter un allié déjà membre ou déjà allié  📱🎯 `#311`
+### CT-17.8 — Ajouter un allié déjà membre ou déjà allié  📱🎯 `#311` `#345`
 - **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un ally » ; taper « Hope » (déjà allié) ; dump → `a`. 2. Taper « Guyal » (déjà membre) ; dump → `b`. 3. Registre › « Joueurs » › « Hope » ; ouvrir la fiche ; dump → `fa`. 4. Registre › « Joueurs » › « Guyal » ; dump → `fb`.
-- **Attendu** : `a` et `b` : aucune ligne « Hope » / « Guyal » dans les résultats (cf. CT-16.11) ; `fa` : « Ce joueur est un ally de l'équipe » et **pas** de bouton « Ajouter en tant qu'ally » ; `fb` : pas de bouton « Ajouter en tant qu'ally ».
+- **Attendu** : `a` et `b` : aucune ligne « Hope » / « Guyal » dans les résultats, membres comme alliés exclus par id (cf. CT-16.11) ; `fa` : « Ce joueur est un ally de l'équipe » et **pas** de bouton « Ajouter en tant qu'ally » ; `fb` : pas de bouton « Ajouter en tant qu'ally ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2989,7 +2989,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 Recette du 2026-12-25.
 
-> Import de `2026-12-22-agent.json` · version : debug branche 343_synchro_hors_ligne_timeout_global 0ce52ec (CT-4.12, CT-4.17) · testeur : agent claude-sonnet-5-5 · ✅ 273 · ❌ 41 · ⛔ 66 · ⏭ 28 · durée totale **751:08.870** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
+> Import de `2026-12-22-agent.json` · version : debug branche 345_registre_multiroster_ally_filtres 2853c77 (PR #367 ; CT-8.12, CT-8.21, CT-16.11, CT-17.8) · testeur : agent claude-sonnet-5-5 · ✅ 277 · ❌ 37 · ⛔ 66 · ⏭ 28 · durée totale **743:41.064** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
 
 | Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |
 |---|---|---|---|---|
@@ -3109,7 +3109,7 @@ Recette du 2026-12-25.
 | CT-8.9 | Adversaire mono-roster : passage automatique | ✅ OK | 00:30.001 | Dash Team (roster unique) : passage direct à « 2 · Joueurs » avec « TON ROSTER · HARMONIA » (affiché en capitales), sans « Choisir le roster » |
 | CT-8.10 | Sélection de joueurs : exactement 6 | ✅ OK | 01:00.000 | 1 joueur → « 1 / 6 », 5 → « 5 / 6 », 6ᵉ → passage automatique au récap. Étapes 4-5 (7ᵉ, retrait) sans objet : le passage auto empêche un 7ᵉ appui ; le retour (« Précédent ») remet à 0 / 6 (cf. CT-8.13). |
 | CT-8.11 | Sélection : alliés disponibles | ✅ OK | 03:20.002 | Membres du roster (Larii, Guyal…) en tête ; section ALLIES avec 10 alliés (Xiconnu, Razmo, Syan, Hope, Miku, citystar, Matsiouzy, mattias08, iKamZ, Kira) ; 5 membres + 1 allié (Razmo) → passage au récap, allié présent dans la line-up |
-| CT-8.12 | Sélection : multi-roster activé | ❌ KO | 11:40.001 | Option Multi-roster d'abord activée (état initial de la session Sheidow) puis désactivée + relance de l'app : l'étape « 2 · Joueurs » de l'assistant liste dans les deux cas 3 rosters (TON ROSTER · LEAF BLADE / BLOOM / RISE, dont Fraude et Kuru), alors que « off » devrait ne montrer que le roster 4642 (12 membres). |
+| CT-8.12 | Sélection : multi-roster activé | ✅ OK | 02:44.590 | Branche 345 (2853c77). on (init, Sheidow/2601) : étape « 2 · Joueurs » = 3 rosters (Blade, Bloom, Rise) avec Fraude et Kuru, aucun doublon. off (bascule Profil, SANS relance de l'app) : uniquement TON ROSTER · LEAF RISE (4642), 12 membres dont Sheidow, ni Fraude ni Kuru. Option rétablie sur on. |
 | CT-8.13 | Retour arrière : remise à zéro | ✅ OK | 02:30.001 | Récap (Atlas League) → retour : « 0 / 6 » ; retour : étape adversaire sans équipe retenue ; nouveau parcours : tournoi « Aucun (amical) » coché. Remarque : au retour le champ garde « Dash » mais la liste n'est pas filtrée. |
 | CT-8.14 | Récap : tournoi par défaut et choix | ✅ OK | 01:00.000 | Défaut « Aucun (amical) » coché ; à chaque appui seule l'option touchée porte la coche (Atlas, Low-Div, Frontier, EuroLeague, Aucun) ; récap Dash Team + 6 joueurs conservé. Logo/mise en évidence à confirmer par un humain. |
 | CT-8.15 | Tournoi : choix conservé à la validation | ⛔ Bloqué | — | Valide une war dans l'historique de l'équipe 874 (irréversible, pas de réimport REST). |
@@ -3118,7 +3118,7 @@ Recette du 2026-12-25.
 | CT-8.18 | Une war déjà en cours : création impossible | ⏭ Non exécuté | — | 2ᵉ appareil (`A2`) et reproduction de l'état « non synchronisé » (cache local sans la war) |
 | CT-8.19 | Interruption pendant la création | ✅ OK | 01:00.001 | Force-stop à l'étape récap (assistant) puis relance : pas de bannière « En direct » ; Wars › « + » repart à « 1 · Adversaire », sans équipe présélectionnée. GET RTDB currentWars non exécuté (pas d'outil REST) : null déduit de l'absence de bannière. |
 | CT-8.20 | Même adversaire plusieurs fois le même jour | ✅ OK | 03:20.001 | Wars 433 (538 - 446, V) et 432 (427 - 557, D) le 13/12/2026, distinctes et antéchronologiques ; fiche adversaire : 28 confrontations. L'adversaire réel est « Butiteam » (le cahier dit Dash Team). |
-| CT-8.21 | Adversaire = notre propre équipe ou un de nos rosters | ❌ KO | 03:20.001 | Mono (Larii) : « Harmonia » → aucune équipe proposée (874 filtrée, sans message « Aucun résultat »). Multi (Sheidow, équipe 2601) : l'équipe Leaf (3 rosters) apparaît et le sélecteur propose « Leaf Blade » (notre propre roster, « TON ROSTER · LEAF BLADE ») et « Leaf Bloom » ; attendu #270 : notre roster retiré du sélecteur. |
+| CT-8.21 | Adversaire = notre propre équipe ou un de nos rosters | ✅ OK | 02:33.382 | Branche 345 (2853c77). Mono (Larii, 874) : « Harmonia » → aucune équipe listée (874 filtrée). Multi (Sheidow, 2601) : équipe Leaf puis sélecteur = Leaf Blade (3963) et Leaf Bloom (4217) seulement ; Leaf Rise (4642, notre roster) absent. |
 | CT-8.22 | Nombre de joueurs insuffisant pour démarrer | ⛔ Bloqué | — | Engager des joueurs par REST (PATCH /users/3266) impossible ; pas d'accès REST. |
 | CT-9.1 | Fin de war propagée | ⛔ Bloqué | — | 2e appareil (A2) non fourni |
 | CT-9.2 | Apparition et mise à jour en direct | ⛔ Bloqué | — | 2e appareil non fourni (A2) ; en plus cas WAR sur équipe 874 non dédiée (écriture dans currentWars / wars de la base de test) |
@@ -3257,7 +3257,7 @@ Recette du 2026-12-25.
 | CT-16.8 | Profil d'équipe (Annuaire) | ❌ KO | 00:55.144 | Proposé ko (à confirmer par un humain) : fiche « Profil équipe » OK (Dash Team, tag DASH, 11 membres, logo, joueurs, rôles) ; appui sur « blubi » → « Profil joueur » ; retour1 = fiche équipe ✓ ; retour2 = liste « Equipes » filtrée (Dash Attack Cancel Up Smash, Dash Team) mais champ affichant le placeholder « Rechercher une équipe… » au lieu de « dash » ; retour3 : sortie du Registre vers l'Accueil ✓. Capture non conservée (barre d'état de l'appareil) |
 | CT-16.9 | Recherche de joueurs : dernier terme gagnant | ✅ OK | 00:30.854 | Registre : « mar » puis « io » sans attendre → champ « mario », 15 s : 100 % des lignes contiennent « mario » (3T mario, 8Bit Simomario, Adexmario…), aucune ligne « Marss »/« Mark » ; bottomsheet « Ajouter un ally » (Larii leader) : idem. Note : « Dmario » apparaît 2 fois (probablement 2 comptes distincts) |
 | CT-16.10 | Recherche : debounce et seuil de 3 caractères | ⛔ Bloqué | — | non joué : comptage des requêtes MKCentral impossible (logcat muet sur le HTTP, proxy hôte requis, § 0.1) ; à confirmer par un humain |
-| CT-16.11 | Fiche équipe : alliés déjà présents exclus | ❌ KO | 02:10.885 | Matrice 5052 (Guyal, Admin, équipe 874) : alliés = Xiconnu, Razmo, Syan, Hope, Miku, citystar, Matsiouzy, mattias08, iKamZ, Kira. Recherche « mattias » : mattias08 absent ✓ (Mattias, mattias voisins présents). Recherche « Hope » : une ligne « Hope » (🇵🇪) figure en 1re position alors que Hope est déjà ally ✗ (homonyme possible : id de la ligne non vérifiable via le dump). Page 2 non défilée. À confirmer par un humain |
+| CT-16.11 | Fiche équipe : alliés déjà présents exclus | ✅ OK | 04:01.884 | Branche 345 (2853c77). Matrice 5052 Guyal (Harmonia, 10 alliés dont Hope et mattias08). Recherche « Hope » (pages 1 et 2 défilées) : aucune ligne « Hope » ; seuls des pseudos voisins (hope minuscule JP, HopeForYou, hopegon…). Recherche « mattias » : mattias08 absent, « Mattias » (AT) présent. Nuance : la ligne « hope » (minuscule, JP) est supposée être un autre joueur (id non visible dans le dump). |
 | CT-16.12 | Annuaire : la recherche joueurs ne vide pas Équipes | ✅ OK | 01:22.001 | Après « lar » (10 s) côté Joueurs, onglet Equipes : champ vide (« Rechercher une équipe… »), liste complète alphabétique non filtrée (17 manieren…, 25 Points, Acabados team… ; Butiteam et Hades vus en défilant, Dash Team non revu au défilement) |
 | CT-16.13 | Recherche de joueurs : temps de réponse | ✅ OK | 00:21.263 | Registre Joueurs « mar » : résultats présents au 1er relevé, ≈ 6 s après la saisie (t1−t0 ≤ 10 s, dump compris) ; ProgressBar non observé (trop bref) ; pas d'ANR. Étape 3 (ajout d'allié en C-Admin) non rejouée : même recherche testée en C-Leader dans CT-16.9 (résultats en < 15 s) |
 | CT-17.1 | Onglet Joueur : carte et informations | ✅ OK | 00:54.862 | Profil › Joueur (Larii) : pseudo « Larii », « PROFIL MKCENTRAL », libellés Équipe (Harmonia, tag HR), Membre depuis, Code ami, Discord, Inscription, Rôle = Leader, drapeau FR. Photo/pastille/bio non jugées (aucune capture conservée : barre d'état de l'appareil). À confirmer par un humain |
@@ -3267,7 +3267,7 @@ Recette du 2026-12-25.
 | CT-17.5 | Membres : groupés par roster, rôles réels | ✅ OK | 02:16.601 | Matrice 28695 (équipe Leaf, 28 membres) : Membres groupés en LEAF BLADE (Gohna, key, Phenix, Tøopa = 4), LEAF BLOOM (12 dont Fraude ADMIN, Kuru LEADER), LEAF RISE (12 dont Sheidow LEADER) ; appui sur Fraude → « Profil joueur » ADMIN. Écart : le cahier annonce 11 joueurs dans le roster 4217 (BLOOM : 12 comptés, compteur Membres = 28 au lieu de 27). Pastilles à confirmer par un humain |
 | CT-17.6 | Alliés : liste vide | ⛔ Bloqué | — | DELETE puis réimport de /newAllies/3240 (REST) + sessions Hope/mattias08 réelles |
 | CT-17.7 | Ajouter un allié : nominal et échec | ⛔ Bloqué | — | ajout d'allié réel (écriture sur 874) puis DELETE REST de /newAllies/874/12374 + mode avion : aucun nettoyage possible sans REST |
-| CT-17.8 | Ajouter un allié déjà membre ou déjà allié | ❌ KO | 02:55.514 | Sheet « Ajouter un ally » : « Hope » (déjà allié) absent des résultats ✓ ; « Guyal » (déjà MEMBRE de Harmonia) APPARAÎT dans les résultats (ligne FR « Guyal ») ✗ ; fiche Registre Hope : « Ce joueur est un ally de l'équipe », pas de bouton ✓ ; fiche Guyal : pas de bouton « Ajouter en tant qu'ally » ✓ (rôle affiché « Leader » dans la fiche registre alors que Profil › Équipe indique ADMIN : à vérifier) |
+| CT-17.8 | Ajouter un allié déjà membre ou déjà allié | ✅ OK | 03:18.739 | Branche 345 (2853c77). Matrice 5052 Guyal (Harmonia). Sheet « Ajouter un ally » : « Hope » (allié) → aucune ligne « Hope » (seulement BenchoPE, hope JP, HopeForYou…) ; « Guyal » (membre) → aucun résultat. Registre : fiche Hope (FR, id 16304) « Ce joueur est un ally de l'équipe », pas de bouton « Ajouter en tant qu'ally » ; fiche Guyal : pas de bouton. Rôle fiche Guyal = Leader (MKCentral). |
 | CT-17.9 | Ajout d'allié : pas de réécriture parasite | ⛔ Bloqué | — | ETag REST (curl) et console Firebase › Usage requis |
 | CT-17.10 | Ajouts successifs | ⛔ Bloqué | — | ajouts d'alliés sur 874 + GET shallow / DELETE REST requis |
 | CT-17.11 | Ajout d'allié : deux points d'entrée, même comportement | ⛔ Bloqué | — | créations/suppressions d'allié + GET/DELETE REST requis |
@@ -3422,7 +3422,6 @@ Recette du 2026-12-25.
 | 🟠 Comportement | CT-12.5 | Validation hors-ligne : rien ne se passe, puis validation silencieuse au retour du réseau. | Valider en local, rediriger vers l'Accueil, synchroniser plus tard. |
 | 🟠 Bug | CT-8.2, CT-8.16 | Clics successifs sur « Démarrer la war » : comportements étranges ; hors-ligne : rien ne se passe. | Bouton bloqué pendant la requête ; message clair hors-ligne. |
 | 🟠 Bug | CT-8.22 | Pas assez de joueurs : création impossible mais aucun message. | Message explicite. |
-| 🟠 Bug | CT-8.21 | On peut créer une war contre sa propre équipe. | Mono-roster : équipe masquée. Multi-roster : notre roster non sélectionnable. |
 | 🟡 Bug | CT-8.8 | Retour à la sélection d'équipe : barre remplie mais liste non filtrée. | Liste filtrée (ou champ vidé). |
 | 🟡 Bug | CT-17.7 | Ajout d'allié en échec : aucun retour ; recherche et résultats non réinitialisés à la réouverture. | Erreur affichée + bottomsheet fermé ; état réinitialisé à chaque ouverture. |
 | 🟡 Bug | CT-16.3, CT-16.4 | Annuaire : ni loader ni message (aucun résultat / hors-ligne), écran vide. | Loader + messages explicites. |
@@ -3651,6 +3650,7 @@ Recette du 2026-12-25.
 | #341 | Saisie de course : plafond d'éclairs et caractères invalides dans les scores | CT-11.13, CT-13.5 |
 | #342 | Comparaisons d'identifiants `?.id?.toString()` (pas de chaîne « null ») | CT-17.18 |
 | #343 | Synchro hors-ligne : dialogue au-delà de 25 s et toast « Joueur introuvable » trompeur | CT-4.12, CT-4.17 |
+| #345 | Registre : option multi-roster respectée, rosters du compte et membres exclus des sélecteurs | CT-8.12, CT-8.21, CT-16.11, CT-17.8 |
 
 **Total : 91 tickets référencés.**
 
