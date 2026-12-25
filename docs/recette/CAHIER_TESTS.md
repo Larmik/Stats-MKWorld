@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 89 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 90 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #338) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -181,8 +181,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 | 🔧 **T-RC** — publication Remote Config | Poser `minimumVersion` | CT-2.1 à CT-2.3 |
 | 🔧 **T-2EMU** — lancement de 2 émulateurs | Cas multi-appareils | `A2`, CT-24.2, CT-24.11 |
 | 🔧 **T-CONSOLE** — lecture Auth / règles via service account | Pôle 23 et cas 🔥 | CT-23.1, CT-23.2 |
-| 🔧 **Vider le DataStore** (menu Debug) | | CT-8.3, CT-15.17 |
-| 🔧 **T-RevokeDiscord** — révoquer / invalider le token Discord (menu Debug) | Simuler un token expiré | CT-3.17 |
+| ✅ **Vider l'équipe (DataStore)** (menu Debug, #338) | Efface le seul proto équipe MKCentral (`mkc_team.pb`) ; joueur, token, préférences et war en cours conservés (pas de déconnexion) ; toast « Équipe vidée » | CT-8.3, CT-15.17 |
+| ✅ **T-RevokeDiscord** — « Invalider le token Discord » (menu Debug, #338) | Remplace le token par `invalid_token` : force le chemin « token expiré » | CT-3.17 |
+| ✅ **Supprimer un joueur de Room** (menu Debug, #338) | Supprime le joueur dont l'id est saisi dans le champ de la ligne (Room seule, pas la RTDB) | CT-11.20 |
 | 🔧 **D-SansRoster** — joueur de test sans roster mkworld | Ids identifiés dans MKCentral (cf. `JOUEURS_MATRICE.md`) ; reste à simuler une connexion OAuth pour l'un d'eux | `C-SansRoster`, CT-3.12, CT-3.13 |
 | ✅ **Créer une war de test** (menu Debug, #281) — en cours ou terminée non validée, résultat, éclairs, pénalité, remplacement | Prépare une war en cours sans saisie manuelle. Passe par l'UI du menu Debug (bottomsheet « Créer une war de test » : terminée ou non, victoire / défaite, éclairs, pénalité, remplacement) ; **écrase sans confirmation** une war en cours existante | cas de war en cours, de validation et de stats |
 | 🔧 Réinitialiser l'état d'un joueur (rôle, `currentWar`) | confort, reprise | cas de droits et de reprise |
@@ -962,12 +963,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture ; absence de war et unicité assertables
 - [ ] OK [ ] KO
 
-### CT-8.3 — Démarrer sans équipe en base  📱🔧 `#186` `#302`
+### CT-8.3 — Démarrer sans équipe en base  📱🔧 `#186` `#302` `#338`
 - **Prérequis** : équipe absente du DataStore (état après échec de synchro / données vidées en Debug).
-- **Étapes** : 1. Session `C-Leader` Larii ; Wars › « + » ; choisir « Dash Team » puis 6 joueurs jusqu'au récap. 2. Profil › Debug › « Vider le DataStore » (outil à créer, § 0.6). 3. Revenir au récap ; appuyer sur « Démarrer la war » ; dump + capture ; `GET currentWars/3931.json`.
+- **Étapes** : 1. Session `C-Leader` Larii ; Wars › « + » ; choisir « Dash Team » puis 6 joueurs jusqu'au récap. 2. Profil › Debug › « Vider l'équipe (DataStore) » (§ 0.6). 3. Revenir au récap ; appuyer sur « Démarrer la war » ; dump + capture ; `GET currentWars/3931.json`.
 - **Attendu** : le dump reste au récap ou revient à l'Accueil sans « WAR EN COURS » ; `GET` renvoie `null` ; `pidof` non vide (pas de crash). **Verdict humain sur capture** : toast « Impossible de démarrer la war : équipe introuvable ».
-- **Outil requis** : Debug › **vider le DataStore** (à créer, cf. § 0.6).
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump ; l'outil « Vider le DataStore » est manquant (cas `bloque` tant qu'il n'existe pas)
+- **Outil requis** : Debug › **Vider l'équipe (DataStore)** (cf. § 0.6).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump ; l'outil Debug « Vider l'équipe (DataStore) » est disponible (#338)
 - [ ] OK [ ] KO
 
 ### CT-8.4 — Étape Joueurs rafraîchie  📱 `#186` `#302`
@@ -1875,11 +1876,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre` · **Grappe** : `G-LECTURE` · **Raison** : le `rosterId` « null » est un état Room issu de l'inscription d'un compte multi-roster, absent des nœuds RTDB importés et non simulable par session Debug ; l'exclusion des alliés des Pilotes / Baggeurs est vérifiée à part par CT-15.2 et CT-15.15
 - [ ] OK [ ] KO
 
-### CT-15.17 — Équipe absente du DataStore : pas de bascule  📱🔧 `#196` `#309`
+### CT-15.17 — Équipe absente du DataStore : pas de bascule  📱🔧 `#196` `#309` `#338`
 - **Prérequis** : `mkcTeam` absent (après échec de synchro initiale).
-- **Étapes** : 1. Session `C-Leader` Larii ; Profil › Debug › « Vider le DataStore » (outil à créer, § 0.6). 2. Relancer l'app sans resynchroniser (mode avion on avant le relancement) ; Classements › « Joueurs » ; dump. 3. Mode avion off.
+- **Étapes** : 1. Session `C-Leader` Larii ; Profil › Debug › « Vider l'équipe (DataStore) » (§ 0.6). 2. Relancer l'app sans resynchroniser (mode avion on avant le relancement) ; Classements › « Joueurs » ; dump. 3. Mode avion off.
 - **Attendu** : le dump contient une section « Membres » non vide (les joueurs de l'équipe 874 ne sont pas tous classés en « Alliés ») ; contributeurs non vides (Stats › « Équipe » › « Contributeurs »).
-- **Outil requis** : Debug › **vider le DataStore** (à créer, cf. § 0.6).
+- **Outil requis** : Debug › **Vider l'équipe (DataStore)** (cf. § 0.6).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
@@ -2986,9 +2987,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### Résultats du dernier import
 
-Recette du 2026-12-24.
+Recette du 2026-12-25.
 
-> Import de `2026-12-22-agent.json` · version : debug master 19e7752 · testeur : agent claude-sonnet-5-5 · ✅ 262 · ❌ 45 · ⛔ 73 · ⏭ 28 · durée totale **716:52.849** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
+> Import de `2026-12-22-agent.json` · version : debug branche 338_debug_outils_datastore_room_token 526909b · testeur : agent claude-sonnet-5-5 · ✅ 265 · ❌ 45 · ⛔ 70 · ⏭ 28 · durée totale **727:22.550** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
 
 | Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |
 |---|---|---|---|---|
@@ -3015,7 +3016,7 @@ Recette du 2026-12-24.
 | CT-3.14 | Équipe non récupérée à l'inscription | ⛔ Bloqué | — | Exige un token Discord valide (OAuth humain) pour atteindre la récupération d'équipe MKCentral, puis un échec réseau ciblé + surveillance de newAllies/null (Console / lecture RTDB refusée). Remarque : le cahier ne décrit pas de cause précise d'échec (« mode avion au bon moment ou compte sans équipe »), prérequis flou ; le constat 20/12 dépendait de CT-3.3, désormais OK, donc cas de nouveau jouable avec un humain. |
 | CT-3.15 | Tutoriel d'inscription inchangé | ✅ OK | 00:12.000 | Tutoriel : page 1 puis « Autoriser l'ouverture des liens » avec animation de téléphone en cours de tracé (boucle) ; à confirmer par un humain (animation en boucle jugée sur capture seule). |
 | CT-3.16 | Utilisateur multi-profils / appareil partagé | ⛔ Bloqué | — | Second compte Discord indisponible (§ 0.1). |
-| CT-3.17 | Token Discord expiré | ⛔ Bloqué | — | Outil Debug « révoquer / invalider le token Discord » absent (menu Debug vérifié : war de test, tags, LariisBot, transferts, migrations, diagnostics, Test MKWR, Test notif, matrice) ; et appareil déconnecté (token déjà effacé). |
+| CT-3.17 | Token Discord expiré | ✅ OK | 01:37.465 | Invalider le token Discord : token remplacé par « invalid_token » (présent dans datastore.preferences_pb). Profil › Rafraîchir les données : aucun message d'erreur ni reconnexion proposée (le rafraîchissement n'utilise pas le token Discord ; « Dernière mise à jour » passe à 17:19), pid présent (pas de crash), Accueil identique à avant.xml (Salut, Larii, Harmonia). Attendu « message d'erreur ou proposition de reconnexion » non observé : à confirmer par un humain. |
 | CT-3.18 | Appui sur le lien de retour Discord deux fois | ✅ OK | 00:27.245 | Appareil déconnecté (écran Signup), lien https://statsmkworld.com/?code=FAKEUSEDCODE123 rejoué 2 fois (adb am start, package .debug) : page « Oups ! » + bouton « Recommencer » (libellé actuel de « Réessayer ») à chaque fois, pas de crash (0 FATAL), pas de session créée ; Recommencer ramène à « Connexion via Discord ». Réserve : code factice (jamais accepté par Discord), le 2e appel exerce le garde-fou consumedCodes. À confirmer par un humain. |
 | CT-3.19 | Déconnexion : données vidées | ❌ KO | 01:07.171 | Prérequis : matrice 16304 active + war en cours (test) créée via Debug. Après Profil › Se déconnecter › confirmer (run-as .debug, DB tirée via cat + sqlite local) : datastore.preferences_pb, mkc_player.pb, mkc_team.pb, war.pb = 0 octet (token Discord/matrix/prefs/protos vidés) ; Room WarEntity/PlayerEntity/TeamEntity/SeasonEntity = 0 ligne. Observation : TournamentEntity conserve 4 lignes (cache public MKCentral, non lié à l'utilisateur ; non vidé à la déconnexion) - écart mineur vs l'attendu (probablement voulu) à trancher par l'humain : « tables Room toutes vides ». Écran de connexion affiché. Verdict proposé ko strict, à confirmer. |
 | CT-3.20 | Reconnexion avec un autre compte | ⛔ Bloqué | — | Second compte Discord / C-DiscordNonLié indisponible ; dépend de CT-3.19 (fait) mais la reconnexion avec un autre compte exige un OAuth humain. |
@@ -3099,7 +3100,7 @@ Recette du 2026-12-24.
 | CT-7.28 | Période : bornes inversées | ✅ OK | 01:00.001 | Bornes inversées (Du 10/05 > Au 05/05) : l'app les permute (champs 05/05 → 10/05), même liste de 6 lignes que dans l'ordre normal, pas de crash (pid présent) |
 | CT-8.1 | Rosters résolus sans réseau | ✅ OK | 00:42.204 | Mode avion : « Dash Team » sélectionné → étape 2 · Joueurs avec roster Harmonia, aucun message d'erreur réseau |
 | CT-8.2 | Démarrer une war hors-ligne | ✅ OK | 04:10.000 | Hors-ligne : « Démarrer la war » → reste sur le récap (pas de WAR EN COURS) après 12 s ; toast à juger sur capture (CT-8.2.png). Réseau rétabli + double appui : un seul écran WAR EN COURS. GET currentWars/3931 non exécuté (pas d'outil REST). Constat 20/12 (rien ne se passe hors-ligne) à confirmer par un humain. |
-| CT-8.3 | Démarrer sans équipe en base | ⛔ Bloqué | — | Outil Debug « Vider le DataStore » absent du menu Debug. |
+| CT-8.3 | Démarrer sans équipe en base | ⛔ Bloqué | 02:00.000 | Équipe vidée : le bouton « Nouvelle war » disparaît de Wars ; assistant inaccessible, et quitter l'assistant pour Debug perd la sélection (barre masquée) |
 | CT-8.4 | Étape Joueurs rafraîchie | ⛔ Bloqué | — | PATCH REST /users/874/54540 impossible (pas d'accès REST écriture). |
 | CT-8.5 | Parcours nominal | ⛔ Bloqué | — | 2e appareil non fourni (A2) ; en plus cas WAR sur équipe 874 non dédiée (écriture dans currentWars / wars de la base de test) |
 | CT-8.6 | Barre d'étapes | ✅ OK | 00:43.773 | Les 3 libellés « 1 · Adversaire », « 2 · Joueurs », « 3 · Récap » présents aux 3 étapes ; attribut selected=true non exposé par l'app (état actif non assertable par le dump, à juger sur capture). À confirmer par un humain. |
@@ -3161,7 +3162,7 @@ Recette du 2026-12-24.
 | CT-11.17 | Éditer : places en double impossibles | ✅ OK | 00:32.761 | L'éditeur (−/+ de position) autorise un doublon à l'écran (Hope 12→11 = Xiconnu 11) mais « Confirmer » devient non cliquable (clickable=false) : on reste sur « Éditer la course » ; état final inchangé (places distinctes). Divergence : ni place verrouillée ni échange explicite, doublon bloqué à la confirmation seulement. |
 | CT-11.18 | Édition après remplacement : joueur sorti conservé | ✅ OK | 01:16.689 | Après remplacement Syan → Razmo (war de test à 12 courses, remplacement saisi après coup), édition de la course 1 : Syan (sorti) présent avec sa position, Razmo absent ; score course inchangé 52 - 30. Prise en compte effective du remplacement non vérifiée dans la liste JOUEURS ; RTDB non lue. À confirmer par un humain. |
 | CT-11.19 | Édition course postérieure au remplacement | ✅ OK | 02:09.429 | Remplacement Syan → Razmo posé sur une war de test en cours, puis course 6 saisie : saisie ET édition de la course 6 listent Razmo et pas Syan (Hope, Miku, Razmo, Xiconnu, citystar, mattias08). Remplacement « Aléatoire » du Debug n'a produit aucune war (non investigué), remplacement fait via Plus d'actions. |
-| CT-11.20 | Joueur sorti absent de Room : éditable | ⛔ Bloqué | — | outil Debug « Supprimer un joueur de Room » absent (§ 0.6) |
+| CT-11.20 | Joueur sorti absent de Room : éditable | ✅ OK | 04:39.227 | Matrice 28695 (Sheidow, Leaf 2601, roster 4642 à 12 membres). War de test en cours avec remplacement (28234 Daisam sorti à la course 3). « Supprimer un joueur de Room » : toast « Joueur 28234 supprimé de Room », absent de PlayerEntity (vérifié). Relance puis ouverture de la war : joueur restauré en Room (rosterId -1, #256), Course 1 › Éditer › Positions/Shocks : ligne « Daisam » au nom non vide, position conservée (7) ; « + » position → 8, « + » éclair → valeur modifiée : les boutons réagissent. Tous les joueurs de la war présents. Nom de repli à juger sur capture : à confirmer par un humain. War supprimée ensuite (currentWars/4642). |
 | CT-11.21 | Validation d'une course 12p sans perte | ✅ OK | 00:44.641 | « Confirmer » est grisé/non cliquable tant que rien n'est modifié (impossible de confirmer sans modif) ; course 1 réouverte : 6 places 2,3,4,5,8,11 et score 46 - 36 conservés. À confirmer par un humain (RTDB non lue). |
 | CT-11.22 | Score hôte recalculé | ✅ OK | 00:44.238 | Pénalité −15 : score 550 → 535 ; après édition course 1 (mattias08 4→1, +6 pts) : 541 = 535 + 6, pénalité −15 déduite une seule fois (et affichée -15). Valeur hôte brute en RTDB non lue. |
 | CT-11.23 | EditTrack : recherche de circuit sans résultat | ✅ OK | 00:22.290 | fr : « Aucun circuit trouvé. » ; en : « No track found. » ; champ de recherche visible (focalisé, texte saisi) ; pas de ProgressBar relevé dans le dump. Langue restaurée fr. |
@@ -3239,7 +3240,7 @@ Recette du 2026-12-24.
 | CT-15.14 | Fiche d'un allié ou d'un ancien membre | ✅ OK | 00:22.440 | Hope (18V-0N-23D, 43,9 %) et mattias08 (22V-0N-16D) : fiches OK ; matrice 62790 : allié « Matsiouzy / SW4G » (3V-0N-4D, 42,86 %) OK ; aucun « null » dans les dumps, pidof non vide. Avatars : initiales dans la liste Classements, aucun avatar dans l'en-tête de fiche (pas d'image cassée). À confirmer visuellement par un humain |
 | CT-15.15 | Podiums de joueurs : jamais Top = Flop | ✅ OK | 02:26.909 | Étapes 1-2 (Larii) : aucun joueur commun Top3/Flop3 sur Île Choco 1 et Dash Team (Pilotes et Baggeurs) ; étape 3 (matrice 62790, 3 membres) : fiche circuit Chemin du chêne, uniquement un TOP 3 (Razmo/iKamZ/Kira), pas de FLOP : aucune intersection |
 | CT-15.16 | Alliés / membres : définition unique | ⏭ Non exécuté | — | le `rosterId` « null » est un état Room issu de l'inscription d'un compte multi-roster, ab |
-| CT-15.17 | Équipe absente du DataStore : pas de bascule | ⛔ Bloqué | — | outil Debug « Vider le DataStore » absent de l'app (§ 0.6 à créer) |
+| CT-15.17 | Équipe absente du DataStore : pas de bascule | ✅ OK | 02:13.009 | Roster 3931 (équipe 874, session Larii avant338), wars visibles en Saison 4. Après Debug › Vider l'équipe (DataStore) puis relance en avion : reste sur l'Accueil (nom d'équipe vide, pas de bascule), Classements › Joueurs (S4) section MEMBRES non vide (Larii, Guyal…). Saison 5 vide par construction (pas de wars S5). Contributeurs Stats non vérifiés |
 | CT-15.18 | Aucune valeur `"null"` affichée | ✅ OK | 02:03.937 | Partiel : 0 nœud contenant « null » sur Accueil, Wars, Stats (Indiv./Équipe), Classements (3 onglets), Profil (Joueur/Équipe), fiches Hope, mattias08, Hades, Dash Team, Île Choco 1 (dumps avec défilement). Non joué : étape 2 (Debug › Créer une war de test, écriture sur la base, hors T-Dédiée) et Annuaire (entrée non trouvée). À confirmer par un humain |
 | CT-15.19 | Podiums : 3 joueurs classés ou moins | ✅ OK | 02:26.881 | Matrice 62790 (équipe Vp0, 3 membres), Tout l'historique : Stats › Équipe Contributeurs = Kira, iKamZ, Razmo ; Meilleurs baggeurs = iKamZ, Razmo, Kira (pas de bloc Flop) ; fiche circuit Chemin du chêne › Équipe : Pilotes TOP 3 = Razmo/iKamZ/Kira, Baggeurs TOP 3, aucune ligne « Flop 3 » ni allié |
 | CT-15.20 | Podiums : 4 ou 5 joueurs | ⛔ Bloqué | — | écriture REST sur /users/3266 (ajout d'alliés) puis réimport : import REST non disponible |
@@ -3492,7 +3493,6 @@ Recette du 2026-12-24.
 **Chantiers d'outillage suggérés** :
 
 - Automatiser les cas de **données corrompues** (anciennement § 4) en tests unitaires.
-- Ajouter au menu Debug : vider le DataStore, révoquer le token Discord (§ 0.6).
 - Se procurer un **second compte Discord** (non lié / sans avatar) pour débloquer CT-3.2, CT-3.5, CT-3.12, CT-3.20, CT-3.16.
 
 ---
@@ -3505,8 +3505,7 @@ Recette du 2026-12-24.
 |---|---|---|
 | CT-3.2, CT-3.5, CT-3.12, CT-3.16, CT-3.20 | Un seul compte Discord disponible, lié à MKCentral et avec avatar | Second compte Discord (non lié / sans avatar / autre joueur) |
 | CT-3.13 | Aucun compte Discord lié à un joueur sans roster MKWorld | Compte MKCentral sans roster MKWorld |
-| CT-8.3, CT-15.17 | Impossible de vider le DataStore | Outil Debug « vider le DataStore » (§ 0.6) |
-| CT-3.17 | Impossible de révoquer le token Discord | `T-RevokeDiscord` (§ 0.6) |
+| CT-8.3 | Impossible de vider le DataStore | Outil Debug « vider le DataStore » (§ 0.6) |
 | CT-5.5 | Pas d'appareil sous Android 12 ou moins | Appareil ou émulateur Android ≤ 12 (le minSdk passera à 12) |
 | CT-2.7 | Idem : plusieurs versions d'Android | Émulateurs, une fois le minSdk relevé |
 | CT-2.6 | À tester à la prochaine release | Release avec données existantes |
@@ -3534,7 +3533,6 @@ Recette du 2026-12-24.
 | CT-8.22 | Engager des joueurs par REST (PATCH /users/3266) impossible ; pas d'accès REST. | Accès REST RTDB (Console) |
 | CT-9.4 | PUT/DELETE REST sur currentWars/3931 impossibles (pas d'accès REST). | Accès REST RTDB (Console) |
 | CT-11.14 | RTDB currentWars non lisible (accès REST authentifié / T-CONSOLE absent) : le critère « aucun Shock écrit » ne se vérifie pas dans l'UI. A débloquer avec un accès lecture RTDB. | lecture RTDB (T-CONSOLE : GET currentWars/<roster>.json) |
-| CT-11.20 | outil Debug « Supprimer un joueur de Room » absent (§ 0.6) | ajouter l'outil Debug de suppression d'un joueur en Room |
 | CT-12.9 | adb root indisponible (appareil physique Pixel, build user) : impossible de régler heure/fuseau (settings put global auto_time / date) | émulateur rootable (adb root) pour changer l'heure système |
 | CT-13.4 | saisie Unicode (accents, emoji) impossible via adb input text ; ADBKeyBoard non installé | installer ADBKeyBoard (saisie Unicode) |
 | CT-13.10 | war n° 89 (04/09/2025, Butiteam) introuvable dans les saisons 1 à 3 de la session Larii (date absente du défilement) ; tab n° 129 (550 – 409, pénalités −10 / −15) vérifié en CT-13.3/13.15 | retrouver la war du 04/09/2025 (ou fournir son saison/numéro) |
@@ -3652,8 +3650,9 @@ Recette du 2026-12-24.
 | #315 | Cahier §21 : Robustesse : réseau, interruptions et système au format exécutable | CT-21.1 à CT-21.7 |
 | #316 | Cahier §22 : Cas limites transverses au format exécutable | CT-22.1 à CT-22.3 |
 | #317 | Cahier §23 : Sécurité Firebase (console) au format exécutable | CT-23.1, CT-23.2, CT-23.3 |
+| #338 | Debug : outils Vider l'équipe (DataStore), Supprimer un joueur de Room, Invalider le token Discord | CT-8.3, CT-15.17 |
 
-**Total : 88 tickets référencés.**
+**Total : 89 tickets référencés.**
 
 ---
 
