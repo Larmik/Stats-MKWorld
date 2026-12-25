@@ -35,3 +35,8 @@ val String.mkcentralUrl: String
         startsWith("http") -> this
         else -> "https://mkcentral.com$this"
     }
+
+private val DIACRITICS = Regex("\\p{Mn}+")
+
+// Insensible à la casse et aux accents.
+fun String.normalized() = java.text.Normalizer.normalize(this, java.text.Normalizer.Form.NFD).replace(DIACRITICS, "").lowercase()

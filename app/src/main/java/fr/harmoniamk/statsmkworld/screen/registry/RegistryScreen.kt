@@ -12,7 +12,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,11 +37,11 @@ fun RegistryScreen(
     onPlayerProfile: (String) -> Unit,
     onTeamProfile: (String) -> Unit
 ) {
-    val teamSearch = remember { mutableStateOf("") }
-    val playerSearch = remember { mutableStateOf("") }
     val pagerState = rememberPagerState(pageCount = { 2 })
     val scope = rememberCoroutineScope()
     val state = viewModel.state.collectAsStateWithLifecycle()
+    val playerQuery = viewModel.playerQuery.collectAsStateWithLifecycle()
+    val teamQuery = viewModel.teamQuery.collectAsStateWithLifecycle()
     BaseScreen(title = stringResource(R.string.registre), onBack = onBack) {
 
         MKSegmentedSelector(
@@ -70,9 +69,8 @@ fun RegistryScreen(
                         MKTextField(
                             backgroundColor = Colors.blackAlphaed,
                             placeHolderRes = R.string.rechercher_un_joueur,
-                            value = playerSearch.value,
+                            value = playerQuery.value,
                             onValueChange = {
-                                playerSearch.value = it
                                 viewModel.onSearchPlayers(it)
                             }
                         )
@@ -100,9 +98,8 @@ fun RegistryScreen(
                         MKTextField(
                             backgroundColor = Colors.blackAlphaed,
                             placeHolderRes = R.string.search_team,
-                            value = teamSearch.value,
+                            value = teamQuery.value,
                             onValueChange = {
-                                teamSearch.value = it
                                 viewModel.onSearchTeams(it)
                             }
                         )

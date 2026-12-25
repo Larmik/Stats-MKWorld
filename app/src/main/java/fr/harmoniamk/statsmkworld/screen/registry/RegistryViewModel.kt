@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
+import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -51,14 +53,21 @@ class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKC
             } else flowOf(listOf<MKCPlayer>() to SearchStatus.IDLE)
         }
 
+    // Flows directs pour les champs de saisie (pas de passage par combine/Room : curseur stable).
+    val teamQuery = _teamQuery.asStateFlow()
+    val playerQuery = _playerTerm.asStateFlow()
+
     val state = combine(databaseRepository.getTeams(), _teamQuery, _playerResults.onStart { emit(listOf<MKCPlayer>() to SearchStatus.IDLE) }) { teams, query, (players, status) ->
         State(
             playerList = players,
             playerStatus = status,
             teamList = when (query.isEmpty()) {
                 true -> teams
-                else -> teams.filter { it.name.lowercase().contains(query.lowercase()) || it.tag.lowercase().contains(query.lowercase()) }
-            }
+                else -> {
+                    val q = query.normalized()
+                    teams.filter { it.name.normalized().contains(q) || it.tag.normalized().contains(q) }
+                }
+            },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
 
