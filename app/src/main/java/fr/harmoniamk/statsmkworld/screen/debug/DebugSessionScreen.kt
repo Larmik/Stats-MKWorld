@@ -26,7 +26,7 @@ import fr.harmoniamk.statsmkworld.ui.MKTextField
 
 /** Session par joueur sans OAuth (build debug) : ids dans docs/recette/test-data/JOUEURS_MATRICE.md. */
 @Composable
-fun DebugSessionScreen(viewModel: DebugViewModel = hiltViewModel(), onSession: () -> Unit) {
+fun DebugSessionScreen(viewModel: DebugSessionViewModel = hiltViewModel(), onSession: () -> Unit) {
     val context = LocalContext.current
     var playerId by remember { mutableStateOf("") }
     var unlinkedDiscord by remember { mutableStateOf(false) }

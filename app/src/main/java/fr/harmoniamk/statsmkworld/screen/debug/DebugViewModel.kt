@@ -63,9 +63,6 @@ class DebugViewModel @Inject constructor(
     private val _officialWars = MutableStateFlow(OfficialWarsState())
     private val _officialWarsMigrated = MutableSharedFlow<Map<Tournament, Int>>()
 
-    private val _sessionStarted = MutableSharedFlow<Unit>()
-    val sessionStarted = _sessionStarted.asSharedFlow()
-
     val sendNotif = _sendNotif.asSharedFlow()
     val sharedToast = _sharedToast.asSharedFlow()
     val sharedLoading = _sharedLoading.asStateFlow()
@@ -130,23 +127,6 @@ class DebugViewModel @Inject constructor(
                 dataStoreRepository.setMatrixMode(true)
                 _sharedToast.emit("Matrice activée")
             }
-        }
-    }
-
-    // Session sans OAuth depuis l'écran de connexion : même chemin que le login réel.
-    // unlinkedDiscord : discordId vide (C-DiscordNonLié).
-    fun onSession(playerId: String, unlinkedDiscord: Boolean) {
-        viewModelScope.launch {
-            val player = playerId.takeIf { it.isNotEmpty() }?.let { fetchUseCase.fetchPlayer(it) }
-            if (player?.rosters?.any { it.game == "mkworld" } != true) {
-                _sharedToast.emit("Joueur introuvable ou sans roster mkworld")
-                return@launch
-            }
-            _sharedLoading.emit("Connexion...")
-            val discordId = if (unlinkedDiscord) "" else player.discord?.discordID.orEmpty()
-            val teamId = loginUseCase.login(player, discordId)
-            _sharedLoading.emit(null)
-            if (teamId == null) _sharedToast.emit("Échec de la synchro") else _sessionStarted.emit(Unit)
         }
     }
 
