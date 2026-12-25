@@ -257,7 +257,7 @@ fun ColumnScope.PlayerProfileContent(
                 // Réglages (profil « me » uniquement) : carte à lignes setrow.
                 if (state.value.showMenu) {
                     item {
-                        val showDebug = state.value.player?.id.toString() == ScoringConstants.DEBUG_PLAYER_ID || state.value.isMatrixMode
+                        val showDebug = state.value.player?.id?.toString() == ScoringConstants.DEBUG_PLAYER_ID || state.value.isMatrixMode
                         StatCard(title = stringResource(R.string.reglages)) {
                             ProfileSettingRow(
                                 title = stringResource(R.string.refresh),

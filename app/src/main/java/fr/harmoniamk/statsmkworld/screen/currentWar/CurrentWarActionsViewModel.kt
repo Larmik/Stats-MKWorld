@@ -64,6 +64,7 @@ class CurrentWarActionsViewModel @Inject constructor(
         .mapNotNull {
             val war = dataStoreRepository.war.firstOrNull()
             val players = databaseRepository.getPlayers().firstOrNull()
+            val warId = war?.id?.toString()
             val mkcTeam = dataStoreRepository.mkcTeam.firstOrNull()
             val roster = mkcTeam?.rosters?.singleOrNull { it.id.toString() == war?.teamHost }
             // Avatar de l'équipe parente, nom/tag du roster hôte.
@@ -83,8 +84,8 @@ class CurrentWarActionsViewModel @Inject constructor(
                     .map { PenaltySelector(it, false) },
                 teamHost = teamHost,
                 teamOpponent = teamOpponents,
-                currentPlayers = players?.filter { it.currentWar == war?.id.toString() }?.map { PlayerSelector(it, false) },
-                otherPlayers = players?.filterNot { it.currentWar == war?.id.toString() }?.map { PlayerSelector(it, false) }
+                currentPlayers = players?.filter { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, false) },
+                otherPlayers = players?.filterNot { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, false) }
             )
         }
         .mergeWith(_state)

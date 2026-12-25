@@ -133,16 +133,16 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 player = it,
                 buttonVisible = canAlly && !isAlly && currentRole >= Role.ADMIN,
                 isAlly = isAlly,
-                role = role.takeIf { _ -> it.rosters?.any { it.teamID.toString() == team?.id.toString() } == true },
+                role = role.takeIf { _ -> it.rosters?.any { it.teamID.toString() == team?.id?.toString() } == true },
                 showMenu = id == "me",
                 lastUpdate = lastUpdate,
                 adminButtonLabel = role.takeIf { role ->
                     role != R.string.leader
                             && isLeader == true
                             && id != "me"
-                            && id != _state.value.currentPlayer?.id.toString()
+                            && id != _state.value.currentPlayer?.id?.toString()
                             && it.rosters?.filter { it.game == "mkworld" }
-                        ?.any { it.teamID.toString() == team?.id.toString() } == true
+                        ?.any { it.teamID.toString() == team?.id?.toString() } == true
                 }?.let {
                     when (it) {
                         R.string.admin -> R.string.basculer_en_tant_que_membre

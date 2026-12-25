@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 91 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 92 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2127,9 +2127,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.18 — Absence de littéraux en code  🧰 `#107` `#178` `#311`
-- **Étapes** : 1. `grep -rn '"123456789"\|"-1"' app/src/main/java` (hors définition unique). 2. `grep -rn "?.id.toString()\|?.teamID.toString()\|?.rosterID.toString()" app/src/main/java`.
-- **Attendu** : aucune occurrence hors de la définition unique ; aucun site utilisé comme clé Firebase/identifiant.
+### CT-17.18 — Absence de littéraux en code  🧰 `#107` `#178` `#311` `#342`
+- **Étapes** : 1. `grep -rn '"123456789"\|"-1"' app/src/main/java` (hors définition unique). 2. `grep -rn "?.id.toString()\|?.teamID.toString()\|?.rosterID.toString()" app/src/main/java | grep -v RootScreen.kt`.
+- **Attendu** : aucune occurrence hors de la définition unique ; aucun site utilisé comme clé Firebase/identifiant ni dans une comparaison d'identifiants (les clés Compose de `RootScreen.kt` sont exclues).
 - **Exécution** : `auto-script` · **Prérequis réf.** : aucun (lecture du code source, aucun appareil) · **Grappe** : `G-LECTURE` · **Raison** : vérification code/logs : grep + logcat
 - [ ] OK [ ] KO
 
@@ -3651,8 +3651,9 @@ Recette du 2026-12-25.
 | #337 | Debug : session sans OAuth, accessible déconnecté (T-SESSION) | CT-3.8, CT-5.4, CT-5.6, CT-5.7, CT-5.8 |
 | #338 | Debug : outils Vider l'équipe (DataStore), Supprimer un joueur de Room, Invalider le token Discord | CT-8.3, CT-15.17 |
 | #341 | Saisie de course : plafond d'éclairs et caractères invalides dans les scores | CT-11.13, CT-13.5 |
+| #342 | Comparaisons d'identifiants `?.id?.toString()` (pas de chaîne « null ») | CT-17.18 |
 
-**Total : 90 tickets référencés.**
+**Total : 91 tickets référencés.**
 
 ---
 
