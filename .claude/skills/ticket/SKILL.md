@@ -34,9 +34,14 @@ Keep only the runner's summary; never open its report unless the user asks.
 4. **Reprise?** — `git branch -a --list '<n>_*' '*/<n>_*'`. An unmerged branch →
    reprise mode: pass the user's new instruction (ask if none). Never replay a
    handled ticket from scratch unless asked.
-5. **Runner** — launch `ticket-runner` in the foreground with: number, title,
+5. **Runner** — launch `ticket-runner` with `run_in_background: false` with: number, title,
    content, base, reprise flag + instruction. Wait without doing anything; if
-   backgrounded, end your turn.
+   backgrounded, end your turn and wait for its notification.
+   **Faux rapport** : un retour sans `PR:` ni `Result: converged|capped|failed`
+   réel (ex. « worker lancé en arrière-plan », « pas de résultat ») n'est pas final :
+   le runner s'est arrêté trop tôt. Ne pas conclure `failed` : `git status` /
+   `git log <base>..HEAD`, puis le reprendre une fois (`SendMessage`, « continue au
+   step suivant, workers en foreground ») ; seul un second échec est rapporté.
 
 ## Report
 

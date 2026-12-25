@@ -10,6 +10,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.harmoniamk.statsmkworld.worker.MKWorkerBuilder
+import fr.harmoniamk.statsmkworld.worker.UpdateDataWorker
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,6 +29,9 @@ interface WorkerRepositoryInterface {
      * @param data Données d'entrée optionnelles passées au worker.
      */
     fun <T : ListenableWorker> launchBackgroundTask(workerClass: Class<T>, tag: String, data: Data?)
+
+    /** Lance immédiatement `UpdateDataWorker` une fois (debug), hors planning périodique. */
+    fun launchUpdateDataNow()
 }
 
 @Module
@@ -52,5 +57,7 @@ class WorkerRepository @Inject constructor(@ApplicationContext val context: Cont
         manager.cancelAllWorkByTag(tag)
         manager.enqueue(request)
     }
+
+    override fun launchUpdateDataNow() = MKWorkerBuilder.enqueueOneTime<UpdateDataWorker>(context)
 
 }
