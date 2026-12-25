@@ -163,6 +163,7 @@ Le HTML exporte un JSON `{ "r": { "CT-x.y": {…} }, "m": {…} }` (identique à
 | `v` | `ok` \| `ko` \| `na` \| `` | verdict ; `na` = **N/A v1** (hors périmètre, exclu des totaux) |
 | `n` | texte | note : écart observé |
 | `d` | entier | durée du cas en ms (affichée en mm:ss.SSS dans l'Annexe A) |
+| `adb` | `{ "n", "ms" }` | appels `recette_adb.py` du cas et temps adb cumulé en ms (`recette_timing.py case <id>`) ; facultatif, agent seulement |
 | `by` | `auto` \| `semi` \| `manuel` | **qui a rendu le verdict** (un cas `auto` confirmé par un humain : `semi`) |
 | `cap` | chemin / URL | capture d'écran du moment de l'assertion |
 | `dump` | texte | extrait du `uiautomator dump` ayant servi à l'assertion |
