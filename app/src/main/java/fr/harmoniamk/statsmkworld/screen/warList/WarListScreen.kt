@@ -77,9 +77,11 @@ fun WarListScreen(
     var filter by rememberSaveable { mutableStateOf(WarFilter.ALL) }
 
     // Sous-titre : « wars de <joueur> » si filtré sur un joueur (#65), sinon « N wars ».
+    // Compteur calculé après le filtre de résultat.
+    val warCount = state.value.wars.sumOf { (_, list) -> list.count { it.matches(filter) } }
     val subtitle = state.value.playerName
-        ?.let { stringResource(R.string.wars_of_player, it, state.value.warCount) }
-        ?: stringResource(R.string.wars_count, state.value.warCount)
+        ?.let { stringResource(R.string.wars_of_player, it, warCount) }
+        ?: stringResource(R.string.wars_count, warCount)
     BaseScreen(
         title = stringResource(R.string.wars),
         subtitle = subtitle,

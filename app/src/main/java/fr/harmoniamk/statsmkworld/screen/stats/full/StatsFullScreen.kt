@@ -251,7 +251,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
         )
     }
     // 2. Bilan (#65 : lien « Résultats → » toujours visible → historique filtré sur le joueur).
-    item { BalanceCard(stats, showResultsLink = true, onResults = onResults) }
+    item { BalanceCard(stats, showResultsLink = true, onResults = onResults, winrateDelta = allTimeStats.windowForm(selectors.windowIndex)?.winrateDelta) }
     // 3. Indicateurs — vue joueur (points/war, position, marges, pénalités, maps, shocks…).
     item {
         IndicatorsCard(
@@ -345,7 +345,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
         )
     }
     // 2. Bilan équipe.
-    item { BalanceCard(stats, showResultsLink = false, onResults = null) }
+    item { BalanceCard(stats, showResultsLink = false, onResults = null, winrateDelta = allTimeStats.windowForm(selectors.windowIndex)?.winrateDelta) }
     // 3. Détails équipe — score = écart de points (warScoreToDiff), score/manche, marges, pénalités…
     item { IndicatorsCard(stats = allTimeStats, isPlayer = false, selectors = selectors) }
     // 4. Forme & séries équipe (série = all-time) + Records.
@@ -417,7 +417,7 @@ private fun IndicatorsCard(
                 true -> {
                     // Vue joueur : points/war (brut) + position moyenne.
                     add(MetricTile(stringResource(R.string.stats_points_per_war), window?.averageScore?.toString() ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_points_per_war)))
-                    add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toCompactString() ?: "-", if (showDelta) window?.positionDelta else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
+                    add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toCompactString(2) ?: "-", if (showDelta) window?.positionDelta else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
                     // Participation (#78) : % de wars de l'équipe jouées par le joueur sur la fenêtre.
                     participationByWindow?.let { byWindow ->
                         val participation = byWindow[selectors.windowIndex]
@@ -498,12 +498,15 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
                 modifier = if (tile.info != null) Modifier.padding(end = 24.dp) else Modifier
             )
             // Ligne de progression à hauteur réservée (même vide) → hauteur de tuile figée.
+            // Seul le delta de position (LOWER) est décimal ; masqué s'il arrondit à 0,0.
+            val isPositionDelta = tile.polarity == DeltaPolarity.LOWER
             Box(Modifier.height(DeltaSlotHeight).padding(top = 3.dp)) {
-                tile.delta?.takeIf { it != 0.0 && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
+                tile.delta?.takeIf { it != 0.0 && (!isPositionDelta || kotlin.math.round(it * 10) != 0.0) && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
                     val improved = if (tile.polarity == DeltaPolarity.LOWER) delta < 0 else delta > 0
                     val arrow = if (delta > 0) "↗" else "↘"
-                    val deltaText = when (tile.isPercentDelta) {
-                        true -> delta.toPercentString(signed = true)
+                    val deltaText = when {
+                        tile.isPercentDelta -> delta.toPercentString(signed = true)
+                        isPositionDelta -> "${if (delta > 0) "+" else ""}${delta.toCompactString()}"
                         else -> "${if (delta > 0) "+" else ""}${delta.toInt()}"
                     }
                     MKText(
@@ -578,7 +581,7 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
     val toEntry: (fr.harmoniamk.statsmkworld.model.local.TrackStats) -> PodiumEntry = { track ->
         val map = track.map.orEmpty().displayedMap()
         val scoreValue = when {
-            userId != null -> track.averagePosition?.toCompactString() ?: "-"
+            userId != null -> track.averagePosition?.toCompactString(2) ?: "-"
             else -> track.teamScore?.trackScoreToDiff(false) ?: "-"
         }
         PodiumEntry(
@@ -710,7 +713,7 @@ private fun HeaderCard(name: String, subtitle: String, color: Color, logo: Strin
 
 /** Carte « bilan » : gros winrate + V/N/D + barre V/N/D (+ lien Résultats optionnel). */
 @Composable
-private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -> Unit)?) {
+private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -> Unit)?, winrateDelta: Double? = null) {
     val won = stats.warStats.warsWon
     val tied = stats.warStats.warsTied
     val loss = stats.warStats.warsLoss
@@ -731,7 +734,18 @@ private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -
         }
         Spacer(Modifier.height(11.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            MKText(text = winrate.toPercentString(), font = Fonts.Urbanist, textColor = Colors.green, fontSize = 30, textAlign = TextAlign.Start)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MKText(text = winrate.toPercentString(), font = Fonts.Urbanist, textColor = Colors.green, fontSize = 30, textAlign = TextAlign.Start)
+                winrateDelta?.takeIf { it != 0.0 }?.let { delta ->
+                    MKText(
+                        text = "${delta.toPercentString(signed = true)} ${if (delta > 0) "↗" else "↘"}",
+                        font = Fonts.NunitoBD,
+                        textColor = if (delta > 0) Colors.green else Colors.red,
+                        fontSize = 12,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                }
+            }
             MKText(text = "$won V · $tied N · $loss D", textColor = Colors.white66, fontSize = 12)
         }
         Spacer(Modifier.height(11.dp))

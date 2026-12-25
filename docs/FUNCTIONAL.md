@@ -190,7 +190,7 @@ L'écran propose :
 - **Des filtres de résultat** : « Tous » (par défaut), « Victoires », « Nuls », « Défaites ». Ils affinent la liste sans quitter l'écran.
 - **Le filtre « Amicaux » / « Officiels »** (cf. [chapitre 5](#wars-amicales-et-wars-officielles)).
 - **L'historique complet** de tes wars, **regroupé par mois** et trié de la plus récente à la plus ancienne. Les deux formats (12 et 24 joueurs) apparaissent ensemble. Une war de tournoi affiche le **logo du tournoi** à côté de sa date. Appuie sur une war pour ouvrir son **détail**.
-- **Un menu de saison** en haut pour n'afficher que les wars d'une saison donnée. Le compteur de wars s'ajuste à ta sélection.
+- **Un menu de saison** en haut pour n'afficher que les wars d'une saison donnée. Le compteur de wars s'ajuste à ta sélection, y compris au filtre de résultat (Victoires / Nuls / Défaites).
 - **Un message d'état vide** quand la liste est vide : « Aucune war sur cette saison » si la saison n'a aucune war, « Aucun résultat » si les filtres (résultat, Amicaux / Officiels) écartent toutes les wars.
 
 ### Voir par période
@@ -237,7 +237,7 @@ Ces deux réglages sont complémentaires : la saison choisit **quelles** wars co
 
 Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuelles » ou en « Équipe ») :
 
-- **Le bilan** : ton **winrate** en grand, le décompte **Victoires / Nuls / Défaites** et une barre proportionnelle.
+- **Le bilan** : ton **winrate** en grand, le décompte **Victoires / Nuls / Défaites** et une barre proportionnelle. Sur les périodes « 5 dern. » et « 10 dern. », une flèche ↗ / ↘ avec un pourcentage indique l'évolution du winrate (rien en « Saison » ni « Tout l'historique »).
 - **Les indicateurs** : une grille de tuiles (score par war, position moyenne, régularité, marges, pénalités, éclairs, taux de participation…). Beaucoup affichent une **flèche d'évolution** par rapport à ta moyenne de toujours. Chaque indicateur est expliqué au [chapitre 12](#12-comprendre-tes-statistiques).
 - **Ta contribution** (en vue Individuelles) : la part des points de l'équipe que tu apportes, et ta part d'éclairs (ton poids dans le bagging collectif).
 - **Forme & séries** puis **Records & séries** : ta dynamique du moment, tes meilleurs et pires passages, tes courses parfaites (Top 6) et complètement ratées (Bot 6).
@@ -424,7 +424,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 ### Les stats de course
 
-- **Position moyenne** (toi) — Ta place moyenne sur une course, affichée en **décimal** (ex. « 4,5 ») et calculée sur les courses que tu as réellement courues. Plus tu es **proche de la 1ʳᵉ place**, mieux c'est. C'est le seul cas où un chiffre **plus bas** est meilleur.
+- **Position moyenne** (toi) — Ta place moyenne sur une course, affichée en **décimal**, sur 2 décimales au plus et sans zéro final (ex. « 4,5 », « 6,18 » ; 6,20 s'affiche « 6,2 »), et calculée sur les courses que tu as réellement courues. Plus tu es **proche de la 1ʳᵉ place**, mieux c'est. C'est le seul cas où un chiffre **plus bas** est meilleur.
 - **Score moyen par course** (équipe) — Les points moyens marqués par l'équipe sur une course, exprimés en écart. Plus c'est haut, mieux c'est.
 - **Maps gagnées** — La part des **courses** remportées par l'équipe. C'est utile pour repérer une équipe qui gagne les courses mais perd les wars serrées (ou l'inverse).
 - **Répartition des positions** — Un histogramme montrant à quelles places tu finis le plus souvent. Concentré près de la 1ʳᵉ place = joueur de tête ; étalé = résultats variables.
@@ -469,8 +469,8 @@ Ce sont des cas **exacts** : une course répartie entre le haut et le bas du cla
 
 Plusieurs écrans comparent ta forme **récente** à ta moyenne **de toujours**, sous forme d'une flèche colorée avec un chiffre :
 
-- pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ;
-- pour la **position moyenne** : une **baisse** est bonne (couleur inversée), puisqu'être plus proche de la 1ʳᵉ place est meilleur ;
+- pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ; la flèche du winrate n'apparaît que sur les périodes « 5 dern. » et « 10 dern. » ;
+- pour la **position moyenne** : une **baisse** est bonne (couleur inversée), puisqu'être plus proche de la 1ʳᵉ place est meilleur ; son écart s'affiche avec **une décimale** (ex. « +0,3 ») et disparaît s'il s'arrondit à 0 ;
 - pour les **éclairs** : l'évolution est affichée **sans couleur** (voir plus haut).
 
 **Petit échantillon :** si tu as joué moins de wars que la fenêtre demandée (par exemple 3 wars pour une fenêtre de 10), l'app affiche ce qu'elle a et **n'invente pas** d'évolution trompeuse.
