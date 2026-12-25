@@ -1,0 +1,52 @@
+package fr.harmoniamk.statsmkworld.screen.debug
+
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.ui.BaseScreen
+import fr.harmoniamk.statsmkworld.ui.MKButton
+import fr.harmoniamk.statsmkworld.ui.MKCheckbox
+import fr.harmoniamk.statsmkworld.ui.MKLoaderDialog
+import fr.harmoniamk.statsmkworld.ui.MKTextField
+
+/** Session par joueur sans OAuth (build debug) : ids dans docs/recette/test-data/JOUEURS_MATRICE.md. */
+@Composable
+fun DebugSessionScreen(viewModel: DebugSessionViewModel = hiltViewModel(), onSession: () -> Unit) {
+    val context = LocalContext.current
+    var playerId by remember { mutableStateOf("") }
+    var unlinkedDiscord by remember { mutableStateOf(false) }
+    val loading = viewModel.sharedLoading.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.sharedToast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+    }
+    LaunchedEffect(Unit) { viewModel.sessionStarted.collect { onSession() } }
+
+    loading.value?.let { MKLoaderDialog(it) }
+
+    BaseScreen(title = stringResource(R.string.debug_session_title)) {
+        Column(
+            Modifier.fillMaxSize().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            MKTextField(value = playerId, onValueChange = { playerId = it }, placeHolder = stringResource(R.string.debug_session_player_id))
+            MKCheckbox(label = stringResource(R.string.debug_session_discord_unlinked), checked = unlinkedDiscord, onClick = { unlinkedDiscord = !unlinkedDiscord })
+            MKButton(text = stringResource(R.string.debug_session_login), onClick = { viewModel.onSession(playerId, unlinkedDiscord) })
+        }
+    }
+}

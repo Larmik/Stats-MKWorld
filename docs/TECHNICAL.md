@@ -165,10 +165,16 @@ when {
 
 - **URL d'autorisation** : `DiscordApi.authorizeUrl`, construite avec `BuildConfig.DISCORD_API_CLIENT`, `DiscordApi.REDIRECT_URI` (aussi utilisé par `getToken`), `response_type=code` et le seul scope `identify` (id Discord).
 - **Clé du VM** : `RootScreen` crée `SignupViewModel` avec `key = code` (sans horodatage) : une recomposition ne le recrée pas.
-- **Login** : `init { viewModelScope.launch { login() } }`, séquentiel : échange du code (ou token local si pas de code) → `getUser` → `findPlayer` → `getPlayer` → Firebase / fetch. Page 4 après le token, 5 en succès (puis `_onNext` après 2 s).
+- **Login** : `init { viewModelScope.launch { login() } }`, séquentiel : échange du code (ou token local si pas de code) → `getUser` → `findPlayer` → `getPlayer` → `LoginUseCase.login`. Page 4 après le token, 5 en succès (puis `_onNext` après 2 s).
 - **Code consommé** : `consumedCodes` (`ConcurrentHashMap` en `companion`) mémorise les codes déjà échangés ; un VM recréé avec le même code ne refait pas d'échange (code à usage unique) et passe directement en page 6 (erreur).
 - **Échecs** : token, utilisateur Discord, joueur MKCentral introuvables → page 6 (erreur) ; `onRetry` vide le token et revient à la page 3 (authentification).
 - **Notifications** : `requestNotifications()` émet `_showNotif(alreadyRequested)` (lu via `NotificationRepository.notifAlreadyRequested`) ; `SignupScreen` appelle `MainActivity.requestNotificationPermission(...)` (`onNotificationRequested` pose le flag ; refus définitif → `onNotificationResult`, onboarding non bloqué), et le résultat (accordée, refusée, ou déjà tranchée) appelle `onNotificationResult()` → page 3 (AUTH). `SignupViewModel` n'utilise `NotificationRepositoryInterface` que pour lire / poser ce flag.
+
+### Ouverture de session (`LoginUseCase`) et session Debug
+
+- **`LoginUseCaseInterface.login(player, discordId, callback?)`** (`usecase/LoginUseCase.kt`, `@Singleton`) : connexion anonyme Firebase (échec toléré, log Crashlytics), `setMKCPlayer`, `FetchUseCase.fetchData`, puis `upsertUser` + `writePlayer` si le joueur figure dans un roster mkworld de l'équipe (sinon rien sous `users/`), `setLastUpdate`. Renvoie l'id d'équipe synchronisé, `null` si la synchro échoue. Partagé par `SignupViewModel` (login Discord, `discordId` du profil MKCentral) et `DebugViewModel` (matrice) et `DebugSessionViewModel` (session Debug) : une seule règle de rôle / écriture `users/`.
+- **Session Debug sans OAuth** : `DebugSessionViewModel.onSession(playerId, unlinkedDiscord)` (VM dédié à `DebugSessionScreen`) charge le joueur (`fetchPlayer`), exige un roster mkworld (toast sinon), appelle `login` avec `discordId` vide si `unlinkedDiscord` (cas compte Discord non lié), puis émet `sessionStarted`. `DebugSessionScreen` (champ id joueur MKCentral, case « Discord non lié », bouton « Se connecter ») navigue alors vers `Home` en vidant la pile.
+- **Accès** : `SignupScreen` affiche un bouton « Debug » (coin haut droit) seulement si `BuildConfig.DEBUG` ; la route `Signup/Debug` n'est enregistrée dans `RootScreen` que sous `BuildConfig.DEBUG`. Accessible déconnecté.
 
 ### Graphe `RootScreen.kt`
 
@@ -177,6 +183,7 @@ when {
 | Route | Écran | Argument(s) |
 |---|---|---|
 | `Signup` | Onboarding + Discord OAuth | `code` (clé VM = le code seul) |
+| `Signup/Debug` | Session Debug sans OAuth (build debug seulement) | — |
 | `Home` | Conteneur 5 pôles (Welcome / WarList / Stats / Rankings / Profil) | — |
 | `Home/Registry` | Annuaire joueurs/équipes (via icône recherche) | — |
 | `Home/AddWar/{is24p}` | Segmenté 12/24 + choix adversaire(s) + composition | `Bool` |

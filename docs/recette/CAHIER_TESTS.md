@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 90 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #338) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 90 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -32,16 +32,16 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **A1** | Émulateur principal, build debug à jour | `adb install -r` de l'APK debug, `adb -s emulator-5554` | — |
 | **A2** | Second appareil, **même équipe** (temps réel, synchro) | 2ᵉ émulateur `emulator-5556`, même APK, session Debug d'un autre joueur de l'équipe ; actions croisées par `adb -s` | 🔧 T-2EMU (script de lancement des 2 AVD) |
 | **D-Import** | Jeu de test importé dans la RTDB de test | `gen_rtdb.py` puis import REST des nœuds `/wars`, `/seasons`, `/users`, `/newAllies` (cf. `test-data/IMPORT.md`) ; valeurs de référence : `ATTENDUS.md` | ✅ T-IMPORT (`rtdb.py import`, § 0.6) |
-| **C-Membre** | Session joueur Membre (rôle 0) | menu Debug › session par joueur / rôle (ex. 54894 mattias08, équipe 3240 ; ou 71991 AFtt11, équipe 874 : rôle Membre) | 🔧 T-SESSION (session Debug par joueur et rôle) |
-| **C-Admin** | Session Admin (rôle 1) | idem (ex. 5052 Guyal ou 26648 Nosta, équipe 874) | 🔧 T-SESSION |
-| **C-Leader** | Session Leader MKCentral (rôle 2) | idem (ex. 18595 Larii ou 13963 Marss, équipe 874 ; 28695 Sheidow, 8787 Kuru, équipe 2601 ; 16304 Hope, équipe 3240) | 🔧 T-SESSION |
-| **E-Multi** | Équipe avec ≥ 2 rosters mkworld, roster du compte non dernier | équipe 2601 du jeu de test (rosters 3963 sans war, 4217 et 4642), session sur 28695 Sheidow (roster 4642) ou 20230 Fraude (roster 4217, Admin) | 🔧 T-SESSION |
-| **E-Mono** | Équipe mono-roster | équipe 874 (roster 3931, ex. 18595 Larii) ou 3240 (roster 4031, ex. 16304 Hope) | 🔧 T-SESSION |
-| **C-SansRoster** | Joueur MKCentral sans roster mkworld | ids vérifiés sur MKCentral sans roster mkworld : 17360, 22094, 13110, 4511, 58431 (équipe 874, roster mk8dx seulement ; liste complète : `test-data/JOUEURS_MATRICE.md`) ; matrice : toast « Pas de roster mkworld » ; cas `manuel`/`semi` (le login OAuth reste non simulable) | 🔧 T-SESSION + 🔧 D-SansRoster (§ 0.6) |
-| **C-DiscordNonLié** | Compte Discord non lié à MKCentral | session Debug simulant un `discordId` non lié ; sinon `semi` | 🔧 T-SESSION |
+| **C-Membre** | Session joueur Membre (rôle 0) | écran de connexion › bouton « Debug » (build debug) › id joueur MKCentral › « Se connecter » (ex. 54894 mattias08, équipe 3240 ; ou 71991 AFtt11, équipe 874 : rôle Membre) | ✅ T-SESSION (session Debug par joueur et rôle, #337) |
+| **C-Admin** | Session Admin (rôle 1) | idem (ex. 5052 Guyal ou 26648 Nosta, équipe 874) | ✅ T-SESSION |
+| **C-Leader** | Session Leader MKCentral (rôle 2) | idem (ex. 18595 Larii ou 13963 Marss, équipe 874 ; 28695 Sheidow, 8787 Kuru, équipe 2601 ; 16304 Hope, équipe 3240) | ✅ T-SESSION |
+| **E-Multi** | Équipe avec ≥ 2 rosters mkworld, roster du compte non dernier | équipe 2601 du jeu de test (rosters 3963 sans war, 4217 et 4642), session sur 28695 Sheidow (roster 4642) ou 20230 Fraude (roster 4217, Admin) | ✅ T-SESSION |
+| **E-Mono** | Équipe mono-roster | équipe 874 (roster 3931, ex. 18595 Larii) ou 3240 (roster 4031, ex. 16304 Hope) | ✅ T-SESSION |
+| **C-SansRoster** | Joueur MKCentral sans roster mkworld | ids vérifiés sur MKCentral sans roster mkworld : 17360, 22094, 13110, 4511, 58431 (équipe 874, roster mk8dx seulement ; liste complète : `test-data/JOUEURS_MATRICE.md`) ; matrice : toast « Pas de roster mkworld » ; cas `manuel`/`semi` (le login OAuth reste non simulable) | ✅ T-SESSION + 🔧 D-SansRoster (§ 0.6) |
+| **C-DiscordNonLié** | Compte Discord non lié à MKCentral | session Debug avec la case « Discord non lié » cochée (`discordId` vide) | ✅ T-SESSION |
 | **T-RevokeDiscord** | Outil Debug « Révoquer le token Discord » | menu Debug / Matrice (absent du code) | 🔧 T-RevokeDiscord (§ 0.6) |
-| **C-SansAvatar** | Joueurs sans avatar : Hope (16304), mattias08 (54894) | sessions Debug sur 16304 / 54894 (équipe 3240, roster 4031) | 🔧 T-SESSION |
-| **S-Matrice** | Mode matrice (compte multi-équipes) | bascule de session Debug entre joueurs du jeu de test (ex. 28695 Sheidow, 20230 Fraude, 18595 Larii) ; profils disponibles : `test-data/JOUEURS_MATRICE.md` | 🔧 T-SESSION |
+| **C-SansAvatar** | Joueurs sans avatar : Hope (16304), mattias08 (54894) | sessions Debug sur 16304 / 54894 (équipe 3240, roster 4031) | ✅ T-SESSION |
+| **S-Matrice** | Mode matrice (compte multi-équipes) | bascule de session Debug entre joueurs du jeu de test (ex. 28695 Sheidow, 20230 Fraude, 18595 Larii) ; profils disponibles : `test-data/JOUEURS_MATRICE.md` | ✅ T-SESSION |
 | **T-Dédiée** | Équipe dédiée aux cas destructifs (saisons, purge, rôles) | équipe 3240 (6 joueurs : 20624, 16304, 54894, 19923, 16291, 4955 ; 4 saisons) ; remise à zéro = réimport de ses nœuds (`/wars/4031`, `/seasons/3240`, `/users/3240`, `/newAllies/3240`) | ✅ T-IMPORT (`rtdb.py import --team 3240`) |
 | **I-Neuf** | Installation neuve / données effacées | `adb uninstall` puis `install`, ou `pm clear` | — |
 | **I-Ancienne** | Mise à jour par-dessus une ancienne version | `adb install -r` de deux APK successifs | APK ancien à fournir |
@@ -176,7 +176,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 | Outil | Rôle | Cas concernés |
 |---|---|---|
-| 🔧 **T-SESSION** — session Debug par joueur et rôle | Se connecter comme un joueur du jeu de test avec le rôle voulu, sans OAuth | prérequis `C-*`, `E-*`, `S-Matrice` (≈ 150 cas) |
+| ✅ **T-SESSION** — session Debug par joueur et rôle (#337) | Écran de connexion › « Debug » › id joueur › « Se connecter » (option « Discord non lié ») ; même `LoginUseCase` que le login réel, build debug seulement | prérequis `C-*`, `E-*`, `S-Matrice` (≈ 150 cas) |
 | ✅ **T-IMPORT** — `.claude/scripts/rtdb.py` (compte de service : `get`/`put`/`patch`/`delete`, `export`, `import` global ou `--team`) ; config `RTDB_SA_JSON` + `RTDB_URL` (env ou `local.properties`) ; écriture limitée à l'équipe 3240 sauf `--allow-team` (exception : `currentWars/<rosterId>` d'un roster de test, toujours autorisé) ; clé à générer par l'utilisateur | Préparer et remettre à zéro la base de test, lire/écrire la RTDB (cas 🔥) | `D-Import`, `T-Dédiée`, grappes `G-WAR` / `G-DESTRUCTIF` |
 | 🔧 **T-RC** — publication Remote Config | Poser `minimumVersion` | CT-2.1 à CT-2.3 |
 | 🔧 **T-2EMU** — lancement de 2 émulateurs | Cas multi-appareils | `A2`, CT-24.2, CT-24.11 |
@@ -330,11 +330,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : l'avatar se compare à la capture
 - [ ] OK [ ] KO
 
-### CT-3.8 — Première connexion d'un Membre : rôle  📱🔥 `#177` `#297`
-- **Prérequis** : joueur du jeu de test dont le compte Discord est celui de l'humain, absent de `users/{teamId}`.
-- **Étapes** : 1. REST : `DELETE users/3240/<id>.json` puis `GET users/3240/<id>.json` (renvoie `null`). 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Lancer l'app, onboarding, « Connexion » ; **humain** : autoriser l'app. 4. Attendre « Momentum ». 5. REST : `GET users/3240/<id>/role.json`.
+### CT-3.8 — Première connexion d'un Membre : rôle  📱🔥 `#177` `#297` `#337`
+- **Prérequis** : joueur du jeu de test absent de `users/{teamId}`.
+- **Étapes** : 1. REST : `DELETE users/3240/<id>.json` puis `GET users/3240/<id>.json` (renvoie `null`). 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Lancer l'app ; sur l'écran de connexion, « Debug » ; saisir l'id du joueur ; « Se connecter ». 4. Attendre « Momentum ». 5. REST : `GET users/3240/<id>/role.json`.
 - **Attendu** : après 5 : la réponse vaut `0` pour un Membre (`2` si le joueur est leader ou manager MKCentral, ex. 16304 Hope) ; le nœud existe.
-- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : l'OAuth doit se faire avec un compte Discord lié à ce joueur précis (non simulable) ; la session Debug n'exerce pas la création du nœud à la connexion
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF`
+- **Note #337** : la session Debug passe par `LoginUseCase`, comme le login réel (création du nœud `users/` et rôle)
 - [ ] OK [ ] KO
 
 ### CT-3.9 — Reconnexion d'un Admin : rôle conservé  📱🔥 `#177` `#294` `#297`
@@ -595,8 +596,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-5.4 — Notifications : refus définitif → popup réglages  📱 `#114` `#299`
-- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session `C-Membre` (54894 mattias08) ; Profil. 2. Appuyer sur la ligne « Notifications » ; appuyer sur « Ne pas autoriser ». 3. Appuyer de nouveau sur « Notifications » ; appuyer sur « Ne pas autoriser » (2ᵉ refus : définitif). 4. Appuyer une 3ᵉ fois sur « Notifications » ; dump. 5. Appuyer sur « Ouvrir les paramètres » ; dump ; `adb shell input keyevent KEYCODE_BACK`. 6. Signup : `adb shell pm clear fr.harmoniamk.statsmkworld` ; `adb shell pm set-permission-flags fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS user-set user-fixed` ; lancer l'app (`monkey`) et avancer comme en CT-5.1 (étapes 2 à 4) ; appuyer sur « Activer » ; attendre 3 s ; dump.
+### CT-5.4 — Notifications : refus définitif → popup réglages  📱 `#114` `#299` `#337`
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session `C-Membre` (54894 mattias08, écran de connexion › « Debug ») ; Profil. 2. Appuyer sur la ligne « Notifications » ; appuyer sur « Ne pas autoriser ». 3. Appuyer de nouveau sur « Notifications » ; appuyer sur « Ne pas autoriser » (2ᵉ refus : définitif). 4. Appuyer une 3ᵉ fois sur « Notifications » ; dump. 5. Appuyer sur « Ouvrir les paramètres » ; dump ; `adb shell input keyevent KEYCODE_BACK`. 6. Signup : `adb shell pm clear fr.harmoniamk.statsmkworld` ; `adb shell pm set-permission-flags fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS user-set user-fixed` ; lancer l'app (`monkey`) et avancer comme en CT-5.1 (étapes 2 à 4) ; appuyer sur « Activer » ; attendre 3 s ; dump.
 - **Attendu** : après 4 : aucun dialogue système ; le dump contient « Activer les notifications », « Tu dois activer les notifications dans les paramètres » et « Ouvrir les paramètres » ; après 5 : le dump est celui des réglages de l'app (paquet `com.android.settings`) ; après 6 : aucun popup, le dump contient « Connexion via Discord » (passage à l'étape suivante **sans popup** : comportement confirmé par `SignupScreen`, qui enchaîne vers l'authentification).
 - **Limite** : la branche « réglages » de Signup avec le drapeau « déjà demandée » posé n'est pas atteignable seule (le DataStore est vidé à la déconnexion et `pm clear` vide aussi le drapeau) ; l'étape 6 couvre le refus définitif système (drapeau `user-fixed`), qui passe par le même retour vers l'authentification.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
@@ -608,21 +609,21 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : exige un AVD Android ≤ 12 absent du catalogue § 0.1 (l'émulateur de recette est en API 33+) ; à jouer sur un appareil ou un AVD ancien
 - [ ] OK [ ] KO
 
-### CT-5.6 — Interrupteur Notifications  📱 `#299`
+### CT-5.6 — Interrupteur Notifications  📱 `#299` `#337`
 - **Prérequis** : Android 13+, permission accordée.
 - **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Membre` (54894 mattias08) ; Profil › ligne « Notifications » ; dump. 2. Appuyer sur la ligne « Notifications » ; dump. 3. Appuyer de nouveau ; dump. 4. Appuyer une 3ᵉ fois ; dump. 5. `adb shell run-as fr.harmoniamk.statsmkworld sh -c 'cat files/datastore/datastore.preferences_pb | grep -a -A1 notificationsEnabled'`.
 - **Attendu** : le `Switch` de la ligne « Notifications » vaut `checked=true` après 1 (défaut), `false` après 2, `true` après 3, `false` après 4 ; aucun dialogue ni popup ; après 5 : la clé `notificationsEnabled` est présente. Cas de permission : CT-5.3 et CT-5.4.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-5.7 — Notifications coupées depuis les réglages Android  📱🎯 `#299`
+### CT-5.7 — Notifications coupées depuis les réglages Android  📱🎯 `#299` `#337`
 - **Prérequis** : CT-5.6 (permission accordée, interrupteur actif).
 - **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Membre` ; Profil ; dump (interrupteur « Notifications » actif). 2. `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.harmoniamk.statsmkworld` ; dump. 3. Appuyer sur le premier interrupteur (`android:id/switch_widget`, notifications de l'app) pour le passer à `checked=false` ; dump. 4. `adb shell input keyevent KEYCODE_BACK` jusqu'au retour dans l'app (ou `monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`) ; attendre « Réglages » ; dump. 5. Remise à zéro : refaire 2 et 3 pour réactiver, ou `pm grant`.
 - **Attendu** : après 1 : `checked=true` sur la ligne « Notifications » ; après 3 : interrupteur des réglages système `checked=false` ; après 4 : le `Switch` de la ligne « Notifications » vaut `checked=false` (état réel relu au retour au premier plan).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
-### CT-5.8 — Ouverture depuis une notification  📱 `#270` `#299`
+### CT-5.8 — Ouverture depuis une notification  📱 `#270` `#299` `#337`
 - **Prérequis** : notifications activées (CT-5.6) ; synchro de nuit déclenchée à la main.
 - **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Leader` (18595 Larii) ; Profil : vérifier « Notifications » actif. 2. `adb shell dumpsys jobscheduler | grep -B2 -A12 fr.harmoniamk.statsmkworld` (WorkManager enregistre des jobs `androidx.work.impl.background.systemjob.SystemJobService` sans nom de worker : prendre le job de ce service pour le package, celui de `UpdateDataWorker` si plusieurs, sinon le plus récent) : relever `<jobId>`. 3. `adb shell am force-stop fr.harmoniamk.statsmkworld`, puis `adb shell cmd jobscheduler run -f fr.harmoniamk.statsmkworld <jobId>` ; attendre 30 s. 4. `adb shell cmd statusbar expand-notifications` ; dump. 5. Appuyer sur la notification « Données mises à jour » (titre « Stats MKWorld ») ; attendre 5 s ; dump ; `adb shell dumpsys notification --noredact | grep "Données mises à jour"`. 6. Variante en arrière-plan : lancer l'app (Profil), `adb shell input keyevent KEYCODE_HOME`, rejouer 3 (sans `force-stop`) et 4, appuyer sur la notification ; dump.
 - **Attendu** : après 4 : le dump contient « Stats MKWorld » et « Données mises à jour » ; après 5 : l'app est au premier plan (paquet `fr.harmoniamk.statsmkworld`), le dump contient « Momentum » (Accueil), et la notification a disparu (`grep` vide : fermée au clic) ; après 6 : l'app revient au premier plan (paquet `fr.harmoniamk.statsmkworld` dans le dump).
@@ -2989,7 +2990,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 Recette du 2026-12-25.
 
-> Import de `2026-12-22-agent.json` · version : debug branche 338_debug_outils_datastore_room_token 526909b · testeur : agent claude-sonnet-5-5 · ✅ 265 · ❌ 45 · ⛔ 70 · ⏭ 28 · durée totale **727:22.550** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
+> Import de `2026-12-22-agent.json` · version : debug branche 337_debug_session_sans_oauth 7da0202 (CT-5.4/5.6/5.7/5.8/3.8) · testeur : agent claude-sonnet-5-5 · ✅ 269 · ❌ 45 · ⛔ 66 · ⏭ 28 · durée totale **735:58.870** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
 
 | Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |
 |---|---|---|---|---|
@@ -3007,7 +3008,7 @@ Recette du 2026-12-25.
 | CT-3.5 | Inscription sans `global_name` ni avatar | ⛔ Bloqué | — | Compte Discord sans global_name/avatar absent + OAuth interactif ; la matrice (CT-3.6) ne passe pas par l'inscription. |
 | CT-3.6 | Joueur sans avatar : aucune image cassée | ✅ OK | 02:30.000 | Matrice 16304 Hope (Leader, Silent Whisper 3240) : initiale « H » dans un cercle vert (pas d'image cassée), idem dans Équipe › Membres (H Hope, M mattias08) ; relecture après force-stop/relance : sans crash (0 FATAL). Mineur : champ DISCORD affiche « @ » seul (discordId vide) - hors critère. À confirmer par un humain (jugement visuel). |
 | CT-3.7 | Joueur avec tous les champs : valeurs inchangées | ✅ OK | 00:17.871 | Profil Larii (FR, @larmik_, code ami 7643-8170-4622, rôle Leader) identique avant/après force-stop+relance. Avatar : initiale « L » avant et après (aucune photo observable) - à confirmer par un humain. |
-| CT-3.8 | Première connexion d'un Membre : rôle | ⛔ Bloqué | — | Chemin de login (Signup) non rejouable : reconnexion OAuth Discord = clic « Autoriser » sur le compte réel de l'utilisateur (Chrome connecté en larmik_), non effectué par l'agent ; la matrice écrit users/ avec la même règle de rôle mais par une copie de code dans DebugViewModel.onMatrix, et aucun joueur de l'équipe 3240 n'est absent de users/3240 (6/6 présents) ; lecture REST de users/ refusée (Permission denied). Manque : compte Discord d'un joueur absent de users/ + lecture RTDB (Console). |
+| CT-3.8 | Première connexion d'un Membre : rôle | ✅ OK | 00:25.880 | users/3240/54894 supprimé (GET = null), pm clear, session Debug sur 54894 : « Momentum » affiché, puis GET users/3240/54894/role = 0 et le nœud existe (discordId, id, name, role). Rôle Membre conforme. |
 | CT-3.9 | Reconnexion d'un Admin : rôle conservé | ⏭ Non exécuté | — | manuel : session Admin Guyal (5052) et reconnexion OAuth réelle non simulables (la matrice change le joueur vu par l'app, pas le compte Discord ; lecture REST users/874/5052/role refusée) |
 | CT-3.10 | Reconnexion en pleine war : `currentWar` conservé | ✅ OK | 04:13.890 | Rejoué avec vraie reconnexion OAuth : matrice 16304 (Hope, 3240) → war en cours « vs Clarity » 408-330 visible ; Se déconnecter puis reconnexion Discord réelle (Larii) puis matrice 16304 : war toujours en cours, « Course suivante » › circuit › Positions : sélection de position acceptée (Joueur 1/6 Hope → 2/6). Course non validée (abandon). Limite : la reconnexion réelle concerne Larii (874), pas un joueur de la war (3240) : currentWar des joueurs 3240 non touché. |
 | CT-3.11 | Login avec lecture `users/` en échec | ⛔ Bloqué | — | Exige un login (OAuth, reconnexion OAuth Discord = clic « Autoriser » sur le compte réel de l'utilisateur (Chrome connecté en larmik_), non effectué par l'agent) avec lecture users/ en échec : modification des règles RTDB (Console) ou coupure réseau synchronisée avec l'écriture, non pilotable ; mode avion seul fait échouer l'échange du token (cf. CT-3.3), pas la lecture users/. |
@@ -3045,11 +3046,11 @@ Recette du 2026-12-25.
 | CT-5.1 | Permission de notification : accepter | ✅ OK | 00:54.534 | RAS : AUTH après Autoriser, granted=true |
 | CT-5.2 | Permission de notification : refuser | ✅ OK | 00:39.892 | RAS : AUTH, granted=false |
 | CT-5.3 | Notifications : première demande (Android 13+) | ✅ OK | 00:53.366 | Dialogue système vu ; clé firstTimeAskingNotifications présente après (relue via cat/strings ; la commande grep -c du cahier renvoie 0 à cause du quoting adb, avant=fichier absent après pm clear) |
-| CT-5.4 | Notifications : refus définitif → popup réglages | ⛔ Bloqué | 00:28.471 | Session C-Membre impossible (🔧 T-SESSION : menu Debug accessible seulement connecté, OAuth Discord non automatisable) ; étapes 2-5 (Profil) non jouées. Étape 6 (Signup, drapeau user-fixed) jouée : pas de popup, « Connexion via Discord » affiché (conforme). |
+| CT-5.4 | Notifications : refus définitif → popup réglages | ✅ OK | 02:11.414 | Build 337 : session Debug sans OAuth (écran de connexion › Debug › 54894 › Se connecter) OK. Après 2 refus : « Activer les notifications », « Tu dois activer les notifications dans les paramètres », « Ouvrir les paramètres » sans dialogue système ; réglages = com.android.settings ; étape 6 (user-fixed) : pas de popup, « Connexion via Discord ». Note : paquet testé .debug. |
 | CT-5.5 | Notifications : Android ≤ 12 inchangé | ⏭ Non exécuté | — | Exige un appareil/AVD Android ≤ 12 ; appareil de recette en API 37 |
-| CT-5.6 | Interrupteur Notifications | ⛔ Bloqué | — | Session C-Membre indisponible (🔧 T-SESSION : Debug/Matrix inaccessible sans connexion Discord) |
-| CT-5.7 | Notifications coupées depuis les réglages Android | ⛔ Bloqué | — | Session C-Membre indisponible (🔧 T-SESSION : Debug/Matrix inaccessible sans connexion Discord) |
-| CT-5.8 | Ouverture depuis une notification | ⛔ Bloqué | — | Session C-Leader indisponible (🔧 T-SESSION : Debug/Matrix inaccessible sans connexion Discord) |
+| CT-5.6 | Interrupteur Notifications | ✅ OK | 00:57.348 | Switch Notifications true (défaut) / false / true / false ; aucun dialogue ; clé notificationsEnabled présente dans le DataStore. Session via Debug (#337). |
+| CT-5.7 | Notifications coupées depuis les réglages Android | ✅ OK | 00:38.920 | Réglages système : switch_widget true puis false ; au retour dans l'app le Switch Notifications vaut false. Réactivé ensuite dans les réglages. |
+| CT-5.8 | Ouverture depuis une notification | ⛔ Bloqué | 04:51.229 | Session C-Leader (Larii 18595) via Debug OK, mais la notification n'est pas déclenchable : `cmd jobscheduler run -f -n androidx.work.systemjobscheduler` sur UpdateDataWorker est accepté, WorkManager répond « executed before schedule » (périodique ~17 h), aucune notification postée ; force-stop supprime le job. |
 | CT-6.1 | Joueur avec roster : war live affichée | ❌ KO | 05:00.000 | Bannière présente : « En direct · 12 joueurs », « vs Trial Chambers Diamant », score « 297 - 277 », écart « +20 », mais le libellé annonce 12 joueurs (6 de chaque équipe) au lieu de « 6 joueurs » attendu par le cahier (écart d'attendu probable). Test war créée par Debug (7 courses). |
 | CT-6.2 | Accueil réactif aux wars synchronisées | ⛔ Bloqué | — | 2e appareil (A2) non fourni |
 | CT-6.3 | Filtres de l'Accueil inchangés | ✅ OK | 01:00.005 | d2a=d2b, d3a=d3b (stables), d2a≠d1 (saison 3 : 50 % vs 52,38 %), d4=d1 |
@@ -3513,13 +3514,10 @@ Recette du 2026-12-25.
 | CT-21.1, CT-21.2, CT-21.3 | Réseau instable, portail captif et stockage plein trop difficiles à simuler | Outil de simulation réseau (Network Link Conditioner, proxy) et émulateur à stockage limité |
 | CT-27.1, CT-27.2, CT-27.3 | Accessibilité non gérée | Livraison de l'accessibilité (pôle 27) |
 | CT-8.5, CT-9.2 | 2e appareil non fourni (A2) ; en plus cas WAR sur équipe 874 non dédiée (écriture dans currentWars / wars de la base de test) | À préciser |
-| CT-3.8 | Chemin de login (Signup) non rejouable : reconnexion OAuth Discord = clic « Autoriser » sur le compte réel de l'utilisateur (Chrome connecté en larmik_), non effectué par l'agent ; la matrice écrit users/ avec la même règle de rôle mais par une copie de code dans DebugViewModel.onMatrix, et aucun joueur de l'équipe 3240 n'est absent de users/3240 (6/6 présents) ; lecture REST de users/ refusée (Permission denied). Manque : compte Discord d'un joueur absent de users/ + lecture RTDB (Console). | À préciser |
 | CT-3.11 | Exige un login (OAuth, reconnexion OAuth Discord = clic « Autoriser » sur le compte réel de l'utilisateur (Chrome connecté en larmik_), non effectué par l'agent) avec lecture users/ en échec : modification des règles RTDB (Console) ou coupure réseau synchronisée avec l'écriture, non pilotable ; mode avion seul fait échouer l'échange du token (cf. CT-3.3), pas la lecture users/. | À préciser |
 | CT-3.14 | Exige un token Discord valide (OAuth humain) pour atteindre la récupération d'équipe MKCentral, puis un échec réseau ciblé + surveillance de newAllies/null (Console / lecture RTDB refusée). Remarque : le cahier ne décrit pas de cause précise d'échec (« mode avion au bon moment ou compte sans équipe »), prérequis flou ; le constat 20/12 dépendait de CT-3.3, désormais OK, donc cas de nouveau jouable avec un humain. | À préciser |
 | CT-4.4, CT-4.9, CT-4.11, CT-4.18 | Écriture/lecture REST RTDB (Console) indisponible : lecture refusée (Permission denied), aucun outil d'écriture ni de réimport (§0.6) | À préciser |
 | CT-4.19 | X-Horloge irréalisable : réglage de l'heure impossible sans root sur appareil physique (auto_time/date) | À préciser |
-| CT-5.4 | Session C-Membre impossible (🔧 T-SESSION : menu Debug accessible seulement connecté, OAuth Discord non automatisable) ; étapes 2-5 (Profil) non jouées. Étape 6 (Signup, drapeau user-fixed) jouée : pas de popup, « Connexion via Discord » affiché (conforme). | À préciser |
-| CT-5.6, CT-5.7 | Session C-Membre indisponible (🔧 T-SESSION : Debug/Matrix inaccessible sans connexion Discord) | À préciser |
 | CT-5.8 | Session C-Leader indisponible (🔧 T-SESSION : Debug/Matrix inaccessible sans connexion Discord) | À préciser |
 | CT-6.2, CT-6.6, CT-7.1, CT-9.1, CT-24.2, CT-24.11, CT-24.12 | 2e appareil (A2) non fourni | fournir un second appareil avec le même APK |
 | CT-6.14 | Joué partiellement : « Série de 3 défaites » vérifié pour iKamZ S3 (Larii S4 « Série de 3 victoires, record 5 » et S1 OK). L'étape 4 impose de valider une war de test (écriture irréversible dans l'historique de l'équipe 874, pas de réimport REST). | Outil d'import REST (T-IMPORT) pour réimporter /wars/3931 après la validation |
@@ -3650,9 +3648,10 @@ Recette du 2026-12-25.
 | #315 | Cahier §21 : Robustesse : réseau, interruptions et système au format exécutable | CT-21.1 à CT-21.7 |
 | #316 | Cahier §22 : Cas limites transverses au format exécutable | CT-22.1 à CT-22.3 |
 | #317 | Cahier §23 : Sécurité Firebase (console) au format exécutable | CT-23.1, CT-23.2, CT-23.3 |
+| #337 | Debug : session sans OAuth, accessible déconnecté (T-SESSION) | CT-3.8, CT-5.4, CT-5.6, CT-5.7, CT-5.8 |
 | #338 | Debug : outils Vider l'équipe (DataStore), Supprimer un joueur de Room, Invalider le token Discord | CT-8.3, CT-15.17 |
 
-**Total : 89 tickets référencés.**
+**Total : 90 tickets référencés.**
 
 ---
 

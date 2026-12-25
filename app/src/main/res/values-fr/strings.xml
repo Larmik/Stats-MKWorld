@@ -532,4 +532,9 @@
     <string name="search_no_result">Aucun résultat</string>
     <string name="search_error">Erreur réseau, réessaie</string>
     <string name="addwar_error_not_enough_players">Pas assez de joueurs disponibles pour lancer une war (6 requis)</string>
+    <string name="debug_session_title">Session debug</string>
+    <string name="debug_session_player_id">ID joueur MKCentral</string>
+    <string name="debug_session_discord_unlinked">Discord non lié</string>
+    <string name="debug_session_login">Se connecter</string>
+    <string name="debug_button">Debug</string>
 </resources>
