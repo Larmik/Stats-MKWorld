@@ -6,6 +6,8 @@ Usage : recette_adb.py [-s SERIAL] <cmd> [args]   (SERIAL par défaut : $ANDROID
   prepare [--dir D]            master à jour (worktree tmp/recette-master) + assembleDebug + install -r + lancement
   launch | stop | clear        lancer / arrêter / vider les données de l'app debug
   dump [--grep TXT]            dump UI (texte + content-desc + bounds), filtré par TXT si donné
+  wait TXT [--timeout S]       attend (dump en boucle) que TXT soit affiché, code 1 au bout de S s (défaut 10)
+  run "tap A; tap B; has C"    séquence en un seul appel, stop au premier échec (has = assertion)
   has TXT                      code 0 si TXT est affiché (texte ou content-desc), 1 sinon
   tap TXT | tap X Y            tape l'élément (texte ou content-desc exact, sinon contient) ou des coordonnées
   text TXT                     saisit du texte dans le champ focalisé
@@ -20,13 +22,14 @@ Usage : recette_adb.py [-s SERIAL] <cmd> [args]   (SERIAL par défaut : $ANDROID
 Chaque appel adb est journalisé (sous-commande + ms + $RECETTE_CASE) dans tmp/recette-timing.jsonl :
 préfixer par `RECETTE_CASE=CT-x.y` ; bilan par cas : recette_timing.py.
 """
-import json, os, re, subprocess, sys, time
+import json, os, re, shlex, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 PKG = "fr.harmoniamk.statsmkworld.debug"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 serial = os.environ.get("ANDROID_SERIAL", "")
 sub = ""  # sous-commande courante : seul son nom est journalisé (jamais les arguments : texte saisi, etc.)
+cache = None  # dump UI en cache, invalidé dès qu'un autre appel adb a lieu
 LOG = os.path.join(ROOT, "tmp", "recette-timing.jsonl")
 
 
@@ -37,6 +40,8 @@ def journal(ms):
 
 
 def adb(*a, check=True, raw=False):
+    global cache
+    cache = None
     cmd = ["adb"] + (["-s", serial] if serial else []) + list(a)
     t0 = time.monotonic()
     r = subprocess.run(cmd, capture_output=True, text=not raw)
@@ -47,11 +52,15 @@ def adb(*a, check=True, raw=False):
 
 
 def dump_xml():
+    global cache
+    if cache is not None:
+        return cache
     for _ in range(2):
-        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-        xml = adb("shell", "cat", "/sdcard/ui.xml")
-        if "<" in xml:
-            return ET.fromstring(xml[xml.index("<"):])
+        xml = adb("exec-out", "uiautomator", "dump", "/dev/tty", check=False)
+        if "<hierarchy" in xml and "</hierarchy>" in xml:
+            root = ET.fromstring(xml[xml.index("<hierarchy"):xml.rindex("</hierarchy>") + 12])
+            cache = root
+            return root
     sys.exit("dump UI indisponible")
 
 
@@ -109,16 +118,34 @@ def prepare(d):
     print("OK", PKG, "master", subprocess.run(["git", "-C", wt, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip())
 
 
-def main():
-    global serial, sub
-    a = sys.argv[1:]
-    if a[:1] == ["-s"]:
-        serial, a = a[1], a[2:]
-    if not a:
-        sys.exit(__doc__)
-    c, r = a[0], a[1:]
+def do(c, r):
+    global sub
     sub = c
-    if c == "devices":
+    if c == "run":
+        if not r:
+            sys.exit("usage : run \"cmd arg; cmd arg\"")
+        lex = shlex.shlex(r[0], posix=True, punctuation_chars=";")  # ';' entre guillemets préservé
+        lex.whitespace_split = True
+        step = []
+        for tok in list(lex) + [";"]:
+            if tok != ";":
+                step.append(tok)
+            elif step:
+                do(step[0], step[1:])
+                step = []
+    elif c == "wait":
+        t = float(r[r.index("--timeout") + 1]) if "--timeout" in r else 10
+        end = time.monotonic() + t
+        while True:
+            try:
+                if find(r[0]):
+                    break
+            except SystemExit:  # dump raté : on retente jusqu'au timeout
+                pass
+            if time.monotonic() > end:
+                sys.exit(f"timeout : {r[0]}")
+            adb("shell", "true")  # invalide le cache : nouveau dump au tour suivant
+    elif c == "devices":
         print(adb("devices", "-l"))
     elif c == "prepare":
         prepare(r[r.index("--dir") + 1] if "--dir" in r else ROOT)
@@ -134,7 +161,8 @@ def main():
             if g in t or g in d:
                 print(f"{'*' if k else ' '} ({x},{y}) text={t!r} desc={d!r}")
     elif c == "has":
-        sys.exit(0 if find(r[0]) else 1)
+        if not find(r[0]):
+            sys.exit(1)
     elif c == "tap":
         if len(r) == 2 and all(s.lstrip("-").isdigit() for s in r):
             x, y = r
@@ -155,7 +183,13 @@ def main():
         open(r[0], "wb").write(adb("exec-out", "screencap", "-p", raw=True))
     elif c == "airplane":
         adb("shell", "cmd", "connectivity", "airplane-mode", "enable" if r[0] == "on" else "disable")
-        time.sleep(3)
+        want = "1" if r[0] == "on" else "0"
+        for _ in range(20):  # attente active de l'état, au lieu d'un sleep fixe
+            if adb("shell", "settings", "get", "global", "airplane_mode_on").strip() == want:
+                break
+            time.sleep(0.25)
+        else:
+            sys.exit("airplane : état non atteint")
     elif c == "locale":
         adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", r[0])
     elif c == "night":
@@ -168,6 +202,16 @@ def main():
         print("\n".join(l for l in out.splitlines() if "statsmkworld" in l or "AndroidRuntime" in l))
     else:
         sys.exit(__doc__)
+
+
+def main():
+    global serial
+    a = sys.argv[1:]
+    if a[:1] == ["-s"]:
+        serial, a = a[1], a[2:]
+    if not a:
+        sys.exit(__doc__)
+    do(a[0], a[1:])
 
 
 main()
