@@ -59,6 +59,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionChart
@@ -200,6 +201,9 @@ fun StatsFullScreen(
             state.value.loading -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
+            // Aucune war sur la saison : message à la place des cartes à 0 %.
+            ((if (scopeIndex == 1) state.value.teamStatsByWindow else state.value.playerStatsByWindow)[0])
+                ?.let { it.warStats.warsPlayed == 0 } == true -> MKEmptyState(R.string.empty_wars)
             else -> LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(11.dp)

@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 95 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 96 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -991,9 +991,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱 `#302` `#344`
+### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱 `#302` `#344` `#346`
 - **Étapes** : 1. Wars › « + » ; taper « dash » dans le champ de recherche ; dump → `d1`. 2. Effacer ; taper « DASH TEAM » ; dump → `d2`. 3. Effacer ; taper le tag de l'équipe (visible dans la ligne « Dash Team » du dump `d1`) ; dump → `d3`. 4. Effacer ; taper « Fantôme » puis « fantome » ; dumps → `d4a`, `d4b`. 5. Effacer ; taper « zzzzqx » ; dump → `d5`.
-- **Attendu** : `d1`, `d2`, `d3` contiennent « Dash Team » ; `d4a` et `d4b` contiennent « Brigade Fantôme » (insensible à la casse et aux accents) ; `d5` contient « Aucun résultat » et aucune ligne d'équipe.
+- **Attendu** : `d1`, `d2`, `d3` contiennent « Dash Team » ; `d4a` et `d4b` contiennent « Brigade Fantôme » (insensible à la casse et aux accents) ; `d5` contient « Aucun résultat » (message d'état vide) et aucune ligne d'équipe ; la liste initiale (champ vide) n'affiche pas ce message.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1761,9 +1761,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.25 — Stats sans war  📱🎯 `#308`
+### CT-14.25 — Stats sans war  📱🎯 `#308` `#346`
 - **Étapes** : 1. Session `S-Matrice` 62790 iKamZ ; Stats › « Équipe » ; menu de saison › « Saison 1 » (aucune war) ; dump + capture. 2. « Individuelles » ; dump + capture.
-- **Attendu** : dumps sans « NaN », « Infinity » ni winrate « 0 % » présenté comme résultat ; « Aucune donnée pour cette période » ou état vide équivalent ; `pidof` non vide. **Verdict humain sur capture** : écran lisible, aucune section cassée.
+- **Attendu** : dumps sans « NaN », « Infinity » ni winrate « 0 % » présenté comme résultat ; message « Aucune war sur cette saison » à la place des cartes (Équipe comme Individuelles) ; `pidof` non vide. **Verdict humain sur capture** : écran lisible, aucune section cassée.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : lisibilité de l'état vide jugée sur capture ; absence de NaN assertable
 - [ ] OK [ ] KO
 
@@ -2327,9 +2327,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-19.11 — Tout décoché / tout filtré  📱🎯 `#313`
+### CT-19.11 — Tout décoché / tout filtré  📱🎯 `#313` `#346`
 - **Étapes** : 1. Session `S-Matrice` 62790 iKamZ (équipe 3266) ; menu de saison › « Saison 1 » (vide) ; décocher « Amicaux » (Officiels seul). 2. Pour chaque pôle (Accueil, Wars, Statistiques, Classements) ; dump. 3. Classements › « Joueurs » : curseur « Minimum » au maximum ; dump. `pidof` après chaque pôle.
-- **Attendu** : chaque dump contient un message d'état vide (« Aucune donnée sur cette période », « Tu n'as participé à aucune war sur cette période. », « Aucun résultat »…) et au moins un nœud de texte (jamais d'écran blanc) ; `pidof` non vide.
+- **Attendu** : chaque dump contient un message d'état vide (Wars, Statistiques, Classements : « Aucune war sur cette saison » ; « Aucun résultat » si une recherche ou le curseur « Minimum » filtre la liste ; Accueil : son message habituel) et au moins un nœud de texte (jamais d'écran blanc) ; `pidof` non vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3652,6 +3652,7 @@ Recette du 2026-12-25.
 | #343 | Synchro hors-ligne : dialogue au-delà de 25 s et toast « Joueur introuvable » trompeur | CT-4.12, CT-4.17 |
 | #344 | Registre : recherche insensible aux accents, requête conservée au retour | CT-8.7, CT-8.8, CT-16.8 |
 | #345 | Registre : option multi-roster respectée, rosters du compte et membres exclus des sélecteurs | CT-8.12, CT-8.21, CT-16.11, CT-17.8 |
+| #346 | États vides : Wars, Statistiques, Classements, recherche sans résultat | CT-8.7, CT-14.25, CT-19.11 |
 
 **Total : 91 tickets référencés.**
 

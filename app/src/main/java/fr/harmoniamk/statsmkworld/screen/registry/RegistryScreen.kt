@@ -24,6 +24,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerCell
@@ -80,7 +81,7 @@ fun RegistryScreen(
                             RegistryViewModel.SearchStatus.ERROR -> MKText(text = stringResource(R.string.search_error), textColor = Colors.white66, fontSize = 14, modifier = Modifier.padding(top = 20.dp))
                             RegistryViewModel.SearchStatus.DONE -> {
                                 if (state.value.playerList.isEmpty())
-                                    MKText(text = stringResource(R.string.search_no_result), textColor = Colors.white66, fontSize = 14, modifier = Modifier.padding(top = 20.dp))
+                                    MKEmptyState(R.string.search_no_result)
                             }
                             else -> Unit
                         }
@@ -103,6 +104,8 @@ fun RegistryScreen(
                                 viewModel.onSearchTeams(it)
                             }
                         )
+                        // Sans requête, la liste vide initiale (chargement Room) ne doit pas afficher « aucun résultat ».
+                        if (teamQuery.value.isNotEmpty() && state.value.teamList.isEmpty()) MKEmptyState(R.string.search_no_result)
                         LazyVerticalGrid(columns = GridCells.Adaptive(150.dp)) {
                             items(state.value.teamList, key = { it.id }) {
                                 TeamCell(team = it, onClick = { onTeamProfile(it.id) })
