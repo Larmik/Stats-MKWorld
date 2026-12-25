@@ -194,7 +194,7 @@ class StatsRankingViewModel @Inject constructor(
                 .copy(seasons = seasons, selectedSeasonNumber = activeSeason?.number)
             _state.value.copy(
                 loading = false,
-                currentUserId = currentUser?.id.toString(),
+                currentUserId = currentUser?.id?.toString(),
                 is24PEnabled = is24p
             ).recompute(resetOccurrences = true)
         }
@@ -239,7 +239,7 @@ class StatsRankingViewModel @Inject constructor(
 
         // Adversaires (perspective équipe : pas de switch indiv/équipe).
         val teams = databaseRepository.getTeams().firstOrNull().orEmpty()
-            .filterNot { it.id == currentTeam?.id.toString() }
+            .filterNot { it.id == currentTeam?.id?.toString() }
             .sortedBy { it.name }
         val opponents = teams
             .withFullTeamStats(wars = warDetailsList, is24p = is24p)
