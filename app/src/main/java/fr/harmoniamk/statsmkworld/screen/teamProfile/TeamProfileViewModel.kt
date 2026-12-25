@@ -70,6 +70,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         val rosterName: String,
         val rosterColor: Long,
         val role: Int,
+        val isManager: Boolean,
         val avatarUrl: String?
     )
 
@@ -161,8 +162,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                 async {
                     val role = firebaseRoles[player.playerId]
                         ?: when {
-                            player.leader -> Role.LEADER.firebaseValue
-                            player.manager -> Role.ADMIN.firebaseValue
+                            player.leader || player.manager -> Role.LEADER.firebaseValue
                             else -> Role.MEMBER.firebaseValue
                         }
                     val avatar = mkCentralDataSource.getPlayer(player.playerId).successResponse
@@ -174,6 +174,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                         rosterName = roster.name,
                         rosterColor = roster.color,
                         role = role,
+                        isManager = role == Role.LEADER.firebaseValue && player.manager && !player.leader,
                         avatarUrl = avatar
                     )
                 }

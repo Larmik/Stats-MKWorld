@@ -58,7 +58,7 @@ class LoginUseCase @Inject constructor(
 
         // Joueur sans roster mkworld : rien n'est écrit sous users/.
         if (team != null && rosterPlayer != null) {
-            firebaseRepository.upsertUser(team.id.toString(), user, rosterPlayer.leader == true)
+            firebaseRepository.upsertUser(team.id.toString(), user, rosterPlayer.leader || rosterPlayer.manager)
             databaseRepository.writePlayer(PlayerEntity(
                 player = rosterPlayer,
                 rosterId = rosters.orEmpty().singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id?.toString().orEmpty()

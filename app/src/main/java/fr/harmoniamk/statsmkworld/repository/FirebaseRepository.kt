@@ -54,6 +54,9 @@ interface FirebaseRepositoryInterface {
     suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
     suspend fun updateUserCurrentWar(teamId: String, user: User)
 
+    /** Met à jour le seul rôle d'un membre existant (`updateChildren`, les autres champs sont préservés). */
+    suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean
+
     /** Libère un joueur (ou allié) sans lecture préalable : l'écriture est mise en file par le SDK hors ligne. */
     fun releaseCurrentWar(teamId: String, playerId: String, isAlly: Boolean)
     suspend fun deleteUser(teamId: String, id: String): Boolean
@@ -210,6 +213,9 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun writeUser(teamId: String, user: User): Boolean =
         database.child("users").child(teamId).child(user.id).setValue(user).awaitWrite()
+
+    override suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean =
+        database.child("users").child(teamId).child(id).updateChildren(mapOf("role" to role)).awaitWrite()
 
     override suspend fun updateUserCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
         val ref = database.child("users").child(teamId).child(user.id)

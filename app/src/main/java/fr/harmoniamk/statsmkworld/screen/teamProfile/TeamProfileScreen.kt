@@ -301,6 +301,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.memberItems(
                 color = member.rosterColor.toInt().toTeamColor(),
                 name = member.name.displayName,
                 role = Role.fromFirebase(member.role),
+                roleText = stringResource(R.string.manager).takeIf { member.isManager },
                 avatarUrl = member.avatarUrl,
                 onClick = { onPlayerClick(member.playerId) }
             )

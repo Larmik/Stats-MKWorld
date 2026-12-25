@@ -128,6 +128,7 @@
     <string name="close">Fermer</string>
     <string name="admin">Admin</string>
     <string name="leader">Leader</string>
+    <string name="manager">Manager</string>
     <string name="membre">Membre</string>
     <string name="fetch_player">Récupération du joueur…</string>
     <string name="fetch_team">Récupération de l\'équipe…</string>

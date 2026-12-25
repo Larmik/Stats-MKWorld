@@ -287,7 +287,7 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 
 ### Onglet Joueur
 
-- **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin ou Leader) et ta bio.
+- **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin, Manager ou Leader) et ta bio.
 - **Tes informations** : ton équipe et son tag, ta date d'arrivée dans l'équipe, ton code ami, ton Discord, ta date d'inscription et ton rôle.
 - **Tes réglages** :
   - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées. Sans réseau, la synchro est abandonnée au bout de 25 s au plus : la fenêtre de progression se ferme et le message d'échec apparaît. En mode matrice (Debug), un échec affiche « Échec de la synchro (étape) », y compris quand le joueur n'a pas pu être récupéré.
@@ -301,11 +301,11 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **La carte d'identité de l'équipe** : logo (ou tag), nom, tag, date de création et bio.
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
-  - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche.
+  - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Manager, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche.
   - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
-Les **pastilles de rôle** ont chacune une couleur : **Leader** en or, **Admin** en bleu, **Membre / Allié** en blanc.
+Les **pastilles de rôle** ont chacune une couleur : **Leader** et **Manager** en or, **Admin** en bleu, **Membre / Allié** en blanc.
 
 ---
 
@@ -539,7 +539,7 @@ Chaque joueur a un **rôle** qui définit ce qu'il peut faire :
 | **Admin** | Créer une war, ajouter un allié (onglet Équipe du Profil ou profil d'un joueur). |
 | **Membre** | Consulter les stats, suivre les wars. |
 
-Le rôle **Leader** est celui du leader de l'équipe sur MKCentral. Le Profil affiche aussi « Leader » pour un **manager** MKCentral, mais seuls les droits du leader s'appliquent : un manager a les droits de son rôle dans l'app (Admin ou Membre).
+Le rôle **Leader** est celui du leader **et des managers** de l'équipe sur MKCentral : ils ont tous les droits du Leader, y compris un Admin de l'app devenu leader ou manager MKCentral. Un Leader qui n'a plus ce statut sur MKCentral redevient Membre à la synchronisation. Pour les autres, le rôle défini dans l'app (Admin ou Membre) fait foi. Un manager qui n'est pas leader garde les droits du Leader mais s'affiche **« Manager »** (au lieu de « Leader ») sur sa fiche joueur et dans la liste des membres de l'équipe.
 
 Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la manière d'un invité : il compte comme un simple membre et, ne faisant pas partie de l'équipe, ne peut pas la gérer.
 
@@ -549,7 +549,7 @@ Concrètement :
 
 - Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours.
 - L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un ally »** de l'onglet Équipe.
-- Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader.
+- Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader (ni manager MKCentral).
 - **« Démarrer une nouvelle saison »** est réservé aux **Leaders** (pas aux Admins).
 
 ### Les saisons

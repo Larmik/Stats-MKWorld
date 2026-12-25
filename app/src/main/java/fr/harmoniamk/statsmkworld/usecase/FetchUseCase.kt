@@ -11,6 +11,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.Tag
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
@@ -172,14 +173,24 @@ class FetchUseCase @Inject constructor(
             // équipe) → résolu PAR membre, SÉQUENTIELLEMENT (une rafale parallèle se
             // fait throttler par MKCentral → successResponse=null sans exception). Chaque appel
             // tolérant aux échecs (runCatching → avatar null = initiales), tous traités pareil.
-            val entities = it.rosters.filter { roster -> roster.game == "mkworld" }.flatMap { roster ->
+            val mkWorldRosters = it.rosters.filter { roster -> roster.game == "mkworld" }
+            // Rôle calculé par joueur : leader/manager dans un seul de ses rosters suffit.
+            val leaderIds = mkWorldRosters.flatMap { roster -> roster.players }.filter { player -> player.leader || player.manager }.map { player -> player.playerId }.toSet()
+            val entities = mkWorldRosters.flatMap { roster ->
                 roster.players.map { player ->
                     val user = users[player.playerId]
                     val avatar = runCatching {
                         mkCentralDataSource.getPlayer(player.playerId).successResponse
                             ?.userSettings?.avatar?.takeIf { avatar -> avatar.isNotEmpty() }
                     }.onFailure { error -> if (error is CancellationException) throw error }.getOrNull()
-                    PlayerEntity(player = player, role = user?.role ?: 0, currentWar = user?.currentWar.orEmpty(), discordId = user?.discordId.orEmpty(), rosterId = roster.id.toString(), avatar = avatar)
+                    // Leader/manager MKCentral = Leader RTDB ; leader déchu → Membre ; sinon RTDB fait foi (Admin).
+                    val role = when {
+                        player.playerId in leaderIds -> Role.LEADER.firebaseValue
+                        user?.role == Role.LEADER.firebaseValue -> Role.MEMBER.firebaseValue
+                        else -> user?.role ?: Role.MEMBER.firebaseValue
+                    }
+                    if (user != null && user.role != role) firebaseRepository.updateUserRole(teamId, user.id, role)
+                    PlayerEntity(player = player, role = role, currentWar = user?.currentWar.orEmpty(), discordId = user?.discordId.orEmpty(), rosterId = roster.id.toString(), avatar = avatar)
                 }
             }
             // Purge + écriture non annulables : un timeout ne laisse jamais la table vide ou partielle.

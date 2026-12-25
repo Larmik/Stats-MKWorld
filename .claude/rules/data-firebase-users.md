@@ -26,8 +26,9 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
 - Droits : créer une war et ajouter un allié (profil d'un joueur comme onglet Équipe) = Admin et
   Leader (rôle ≥ 1) ; bascule de rôle et nouvelle saison = Leader (rôle 2) seul. Garde dans le VM,
   pas seulement sur l'affichage du bouton ; rôle lu via `CurrentRoleUseCase` (point unique).
-- Le Profil affiche « Leader » pour un leader **ou** un manager MKCentral ; seul le leader reçoit
-  le rôle 2. Voulu : ne pas aligner l'un sur l'autre.
+- Un leader **ou** un manager MKCentral (dans l'un des rosters mkworld) est Leader RTDB (2),
+  répercuté lors de `fetchTeam` ; un leader déchu repasse Membre, un Admin (1) non leader MKCentral
+  est conservé.
 - `writeUser` écrase le nœud (`setValue`) : il **ne préserve pas** le rôle. Toute réécriture d'un
   membre existant passe par `updateChildren` des seuls champs modifiés, ou relit le rôle avant
   d'écrire. `updateUserCurrentWar` ne touche que `currentWar` si le membre existe.
