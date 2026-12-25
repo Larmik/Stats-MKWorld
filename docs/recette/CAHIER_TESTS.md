@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 97 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 98 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1707,15 +1707,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.16 — Contribution (Individuelles)  📱 `#308`
+### CT-14.16 — Contribution (Individuelles)  📱 `#308` `#348`
 - **Étapes** : 1. Stats › « Individuelles », « Saison 4 » ; dump. 2. « Tout l'historique » ; dump. 3. Session `C-Membre` AFtt11 (71991, aucune war) ; Stats › « Individuelles » ; dump.
-- **Attendu** : saison 4 : « 17,22 % des points de l'équipe » et « 20,61 % des shocks de l'équipe » ; tout l'historique : **17,14 %** et **21,53 %** ; AFtt11 : état vide, ni « NaN » ni « Infinity », `pidof` non vide.
+- **Attendu** : saison 4 : « 17,22 % des points de l'équipe » et « 20,61 % des shocks de l'équipe » ; tout l'historique : **17,14 %** (33845 / 197492 points) et **21,53 %** (183 / 850 shocks), parts calculées sur les wars entières de Larii ; AFtt11 : état vide, ni « NaN » ni « Infinity », `pidof` non vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.17 — Contributeurs et baggeurs (Équipe)  📱 `#308`
+### CT-14.17 — Contributeurs et baggeurs (Équipe)  📱 `#308` `#348`
 - **Étapes** : 1. Stats › « Équipe », « Tout l'historique » ; défiler jusqu'à « Contributeurs » ; dump. 2. Défiler jusqu'à « Meilleurs baggeurs » ; dump.
-- **Attendu** : dans chaque classement, les parts (« x % des points », « x % des shocks ») sont **décroissantes** de haut en bas ; leur somme sur l'ensemble des joueurs affichés vaut 100 % (± 0,05) ; « Symen » (joueur remplaçant, war n° 89) est présent avec une part > 0.
+- **Attendu** : dans chaque classement, les parts (« x % des points », « x % des shocks ») sont **décroissantes** de haut en bas ; pour les shocks des baggeurs la somme est de 100 % avec les alliés, mais les parts de points des contributeurs ne somment pas à 100 % (chaque part a pour dénominateur les wars entières du joueur) ; « Symen » (joueur remplaçant, war n° 89) est présent avec une part > 0.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1821,9 +1821,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.7 — Adversaires : équipe multi-roster et wars historiques  📱🎯 `#309`
+### CT-15.7 — Adversaires : équipe multi-roster et wars historiques  📱🎯 `#309` `#348`
 - **Étapes** : 1. Session `C-Leader` Larii ; Classements › « Adversaires » ; taper « Hades » ; dump. 2. Ouvrir la fiche « Hades » ; dump. 3. Même vérification pour une équipe à plusieurs rosters (ex. équipe 2601 vue depuis l'équipe 874, si elle est adversaire) ; dump.
-- **Attendu** : « Hades » : **une seule ligne** (45 wars, `ATTENDUS.md`), qui inclut la war n° 84 (« Hades (id d'équipe historique) » du 31/08/2025) ; une équipe multi-roster apparaît avec **un item par roster** ; aucune entrée « équipe » seule regroupant d'anciennes wars (plus de war historique au niveau équipe).
+- **Attendu** : « Hades » : **deux lignes distinctes**, comme le fournit le jeu de données (`ATTENDUS.md`) : Hades roster 3929 (45 wars) et Hades id d'équipe historique 3176 (1 war, war n° 84 du 31/08/2025), non fusionnées (la fusion se fait par `rosterId`) ; une équipe multi-roster apparaît avec **un item par roster** ; aucune entrée « équipe » seule regroupant d'anciennes wars (plus de war historique au niveau équipe).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2673,9 +2673,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.12 — Contribution de Larii  📱🎯 `#279`
+### CT-25.12 — Contribution de Larii  📱🎯 `#279` `#348`
 - **Étapes** : Stats › Individuelles › « Ta contribution », « Tout l'historique ».
-- **Attendu** : Part des points d'équipe ≈ 17,14 % (points de Larii 33845 / équipe 197492, wars entières) ; part des éclairs ≈ 21,53 % (183 / 850). Tolérance : ± 0,1 point (arrondis).
+- **Attendu** : Part des points d'équipe ≈ 17,14 % (points de Larii 33845 / équipe 197492, wars entières) ; part des éclairs ≈ 21,53 % (183 / 850, mêmes wars entières). Tolérance : ± 0,1 point (arrondis).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2723,9 +2723,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.20 — Classement des adversaires  📱🎯 `#279`
+### CT-25.20 — Classement des adversaires  📱🎯 `#279` `#348`
 - **Étapes** : Classements › Adversaires, « Tout l'historique » ; tri par nombre ; curseur « occurrences minimum » à 3 puis 6.
-- **Attendu** : classement progressif (40 adversaires) : Butiteam : 106 wars, 55-0-51 (51,89 %); Dash Team : 65 wars, 35-0-30 (53,85 %); Hades : 45 wars, 15-0-30 (33,33 %); Dry Shell : 33 wars, 17-1-15 (51,52 %); Brigade Fantôme : 26 wars, 14-1-11 (53,85 %); Les Singes en Balade : 20 wars, 12-0-8 (60 %); Talentless : 17 wars, 9-0-8 (52,94 %) ; viennent ensuite altomare 14, airship gang 12, brilliant 11, Bing bong bots 9, etc., jusqu'à 6 adversaires à 2 wars et 12 à 1 war (égalités à départager ; dont Hades (id d'équipe), adversaire inconnu et 6v6 Squad, 1 war chacun). Curseur à 3 : 22 adversaires restent (le dernier à 3 wars : Arcanum Spearhead, Chicos que Lloran) ; à 6 : 16 adversaires (jusqu'à AfterDark et Addams Family, 6 wars chacun).
+- **Attendu** : classement progressif (40 adversaires) : Butiteam : 106 wars, 55-0-51 (51,89 %); Dash Team : 65 wars, 35-0-30 (53,85 %); Hades : 45 wars, 15-0-30 (33,33 %); Dry Shell : 33 wars, 17-1-15 (51,52 %); Brigade Fantôme : 26 wars, 14-1-11 (53,85 %); Les Singes en Balade : 20 wars, 12-0-8 (60 %); Talentless : 17 wars, 9-0-8 (52,94 %) ; viennent ensuite altomare 14, airship gang 12, brilliant 11, Bing bong bots 9, etc., jusqu'à 6 adversaires à 2 wars et 12 à 1 war (égalités à départager ; dont Hades (id d'équipe), adversaire inconnu et 6v6 Squad, 1 war chacun). Écarts de données connus, hors calcul : l'id 3221 prend le nom du cache MKCentral de l'appareil (≠ Dry Shell) ; l'id 99999 (« Équipe inconnue ») n'est pas résoluble ; Urumyans (2 wars) a un id hors jeu de test. Curseur à 3 : 22 adversaires restent (le dernier à 3 wars : Arcanum Spearhead, Chicos que Lloran) ; à 6 : 16 adversaires (jusqu'à AfterDark et Addams Family, 6 wars chacun).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3660,6 +3660,7 @@ Recette du 2026-12-25.
 | #345 | Registre : option multi-roster respectée, rosters du compte et membres exclus des sélecteurs | CT-8.12, CT-8.21, CT-16.11, CT-17.8 |
 | #346 | États vides : Wars, Statistiques, Classements, recherche sans résultat | CT-8.7, CT-14.25, CT-19.11 |
 | #347 | Stats : décimales de la position moyenne, flèche de winrate, delta de position, compteur après filtre | CT-6.4, CT-7.4, CT-14.10, CT-14.27 |
+| #348 | Stats : contribution sur les wars entières du joueur ; causes des écarts adversaires (données) | CT-14.16, CT-14.17, CT-15.7, CT-25.12, CT-25.20 |
 
 **Total : 91 tickets référencés.**
 
