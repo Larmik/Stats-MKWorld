@@ -142,6 +142,9 @@ Règles complémentaires :
 2. Un cas `Prérequis : CT-x.y` n'est lancé que si `CT-x.y` est OK ; sinon il est `bloqué` (non joué).
 3. Une anomalie = n° du cas, appareil, version (`Profil › Joueur`), étapes, capture + extrait du dump UI.
 4. Aucun cas destructif sur une équipe de production.
+5. **Lots à état partagé** (regroupement en lots, pas une fusion de fiches : une fiche et un verdict par cas) : des cas qui lisent le même état se jouent d'une traite, sans `clear`, import ni changement de matrice entre eux, chacun gardant son verdict : CT-7.5 / 7.7 / 7.9, CT-15.4 / 15.5, CT-17.12 / 17.13, CT-25.39 / 40 / 41. Dans une grappe, regrouper aussi par matrice joueur (une incarnation par joueur) et par prérequis commun.
+6. **Captures** : réservées aux `ko` et aux `semi` ; un `ok` `auto` / `auto-script` n'en produit pas.
+7. **Bloqués d'avance** : un prérequis déjà constaté irréalisable (outil 🔧 manquant, 2ᵉ appareil absent…) marque d'emblée tous les cas qui en dépendent `bloque`, sans le retenter.
 
 ### 0.4 Classes d'exécution
 
