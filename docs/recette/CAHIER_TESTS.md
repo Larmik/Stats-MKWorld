@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 101 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #374) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 102 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -624,9 +624,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
-### CT-5.8 — Ouverture depuis une notification  📱 `#270` `#299` `#337`
-- **Prérequis** : notifications activées (CT-5.6) ; synchro de nuit déclenchée à la main.
-- **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Leader` (18595 Larii) ; Profil : vérifier « Notifications » actif. 2. `adb shell dumpsys jobscheduler | grep -B2 -A12 fr.harmoniamk.statsmkworld` (WorkManager enregistre des jobs `androidx.work.impl.background.systemjob.SystemJobService` sans nom de worker : prendre le job de ce service pour le package, celui de `UpdateDataWorker` si plusieurs, sinon le plus récent) : relever `<jobId>`. 3. `adb shell am force-stop fr.harmoniamk.statsmkworld`, puis `adb shell cmd jobscheduler run -f fr.harmoniamk.statsmkworld <jobId>` ; attendre 30 s. 4. `adb shell cmd statusbar expand-notifications` ; dump. 5. Appuyer sur la notification « Données mises à jour » (titre « Stats MKWorld ») ; attendre 5 s ; dump ; `adb shell dumpsys notification --noredact | grep "Données mises à jour"`. 6. Variante en arrière-plan : lancer l'app (Profil), `adb shell input keyevent KEYCODE_HOME`, rejouer 3 (sans `force-stop`) et 4, appuyer sur la notification ; dump.
+### CT-5.8 — Ouverture depuis une notification  📱 `#270` `#299` `#337` `#363`
+- **Prérequis** : notifications activées (CT-5.6) ; synchro déclenchée à la main via Debug › « Lancer la synchro (worker) » (build debug).
+- **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Leader` (18595 Larii) ; Profil : vérifier « Notifications » actif. 2. `adb shell am force-stop fr.harmoniamk.statsmkworld`, relancer l'app, session `C-Leader` ; Profil › Debug › « Lancer la synchro (worker) » (toast « Synchro (worker) demandée ») ; attendre 30 s. 3. (Étape réservée, numérotation conservée.) 4. `adb shell cmd statusbar expand-notifications` ; dump. 5. Appuyer sur la notification « Données mises à jour » (titre « Stats MKWorld ») ; attendre 5 s ; dump ; `adb shell dumpsys notification --noredact | grep "Données mises à jour"`. 6. Variante en arrière-plan : lancer l'app (Profil), `adb shell input keyevent KEYCODE_HOME`, relancer l'action Debug de 2 (sans `force-stop`) puis 4, appuyer sur la notification ; dump.
 - **Attendu** : après 4 : le dump contient « Stats MKWorld » et « Données mises à jour » ; après 5 : l'app est au premier plan (paquet `fr.harmoniamk.statsmkworld`), le dump contient « Momentum » (Accueil), et la notification a disparu (`grep` vide : fermée au clic) ; après 6 : l'app revient au premier plan (paquet `fr.harmoniamk.statsmkworld` dans le dump).
 - **Constat recette 20/12** : KO. L'app ne s'ouvre pas au clic sur la notification (rien ne se passe).
 - **Note #270** : la notification porte un `PendingIntent` (immuable) vers `MainActivity` et se ferme au clic.
@@ -3684,9 +3684,10 @@ Recette du 2026-12-25.
 | #348 | Stats : contribution sur les wars entières du joueur ; causes des écarts adversaires (données) | CT-14.16, CT-14.17, CT-15.7, CT-25.12, CT-25.20 |
 | #350 | Cahier de tests : attendus alignés sur l'app et le jeu de données | CT-6.1, CT-7.24, CT-14.5, CT-14.13, CT-14.18, CT-14.24, CT-15.21, CT-24.9, CT-24.10 |
 | #361 | Debug : vidage différé de l'équipe au démarrage de war | CT-8.3 |
+| #363 | Debug : lancer UpdateDataWorker à la demande | CT-5.8 |
 | #374 | Droits : le rôle RTDB prime sur le rôle MKCentral (leader/manager = Leader) | CT-17.12, CT-17.14 |
 
-**Total : 92 tickets référencés.**
+**Total : 93 tickets référencés.**
 
 ---
 

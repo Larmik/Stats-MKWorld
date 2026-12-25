@@ -6,6 +6,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ListenableWorker
 import androidx.work.NetworkType
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -14,6 +16,16 @@ import java.util.concurrent.TimeUnit
 import kotlin.reflect.jvm.jvmName
 
 object MKWorkerBuilder {
+
+    // Exécution immédiate, hors planning périodique (debug / recette).
+    inline fun <reified W : ListenableWorker> enqueueOneTime(context: Context) {
+        // KEEP : les taps répétés n'enfilent pas de worker concurrent.
+        WorkManager.getInstance(context = context).enqueueUniqueWork(
+            "debug_${W::class.jvmName}",
+            ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<W>().build()
+        )
+    }
 
     inline fun <reified W : ListenableWorker> enqueueUniquePeriodicWork(context: Context) {
 

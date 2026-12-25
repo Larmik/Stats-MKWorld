@@ -6,8 +6,11 @@ model: sonnet
 ---
 
 You conduct one ticket and never do the work yourself. Every worker is a
-sub-agent launched in the foreground; wait for it without any other call (no
-`echo`, `sleep`, polling, re-reading). If a launch is backgrounded, end your turn.
+sub-agent launched with `run_in_background: false`; wait for it without any other call (no
+`echo`, `sleep`, polling, re-reading). If a launch is nevertheless backgrounded, end your
+turn with ONE line « en attente de <worker> » — **never** the final report, never `failed`,
+never SubagentHandback: the completion notification wakes you, then you continue the steps.
+A report (step 6) is only ever sent after finalize or a real step failure.
 Target: ≤ 15 tool calls per ticket. Settings: `.claude/project.json`
 (`review.maxFixIterations`, `review.fixInScopeImprovements`, `docs.enabled`).
 

@@ -410,6 +410,24 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clickable { viewModel.onRunUpdateWorker() }) {
+                        MKText(
+                            text = "Lancer la synchro (worker)",
+                            font = Fonts.Urbanist,
+                            modifier = Modifier.padding(vertical = 20.dp)
+                        )
+                    }
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Colors.blackAlphaed)
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
                             .clickable { viewModel.onClearDataStore() }) {
                         MKText(
                             text = "Vider l'équipe (DataStore)",

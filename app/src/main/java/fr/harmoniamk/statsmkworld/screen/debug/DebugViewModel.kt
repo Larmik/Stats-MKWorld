@@ -17,6 +17,7 @@ import fr.harmoniamk.statsmkworld.repository.DiagnosticRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.PDFRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorldRecordsRepositoryInterface
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
@@ -51,7 +52,8 @@ class DebugViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
     private val worldRecordsRepository: WorldRecordsRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
-    private val pdfRepository: PDFRepositoryInterface
+    private val pdfRepository: PDFRepositoryInterface,
+    private val workerRepository: WorkerRepositoryInterface
 ) : ViewModel() {
 
     private val _sharedToast = MutableSharedFlow<String>()
@@ -199,6 +201,11 @@ class DebugViewModel @Inject constructor(
                 _sendNotif.emit(Unit)
         }
 
+    }
+
+    fun onRunUpdateWorker() {
+        workerRepository.launchUpdateDataNow()
+        viewModelScope.launch { _sharedToast.emit("Synchro (worker) demandée") }
     }
 
     fun onManageTransferts() {
