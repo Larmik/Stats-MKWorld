@@ -6,6 +6,9 @@ Usage : recette_adb.py [-s SERIAL] <cmd> [args]   (SERIAL par défaut : $ANDROID
   prepare [--dir D]            master à jour (worktree tmp/recette-master) + assembleDebug + install -r + lancement
   launch | stop | clear        lancer / arrêter / vider les données de l'app debug
   dump [--grep TXT]            dump UI (texte + content-desc + bounds), filtré par TXT si donné
+  scroll-dump [--max N]        défile jusqu'en bas (arrêt dès qu'un écran n'apporte rien, N écrans max, défaut 40) : textes dédupliqués
+  count REGEX                  nombre de textes de toute la liste (défilée) qui contiennent REGEX
+  sorted REGEX                 code 0 si le 1er groupe numérique de REGEX décroît le long de la liste, 1 sinon
   wait TXT [--timeout S]       attend (dump en boucle) que TXT soit affiché, code 1 au bout de S s (défaut 10)
   run "tap A; tap B; has C"    séquence en un seul appel, stop au premier échec (has = assertion)
   has TXT                      code 0 si TXT est affiché (texte ou content-desc), 1 sinon
@@ -81,6 +84,42 @@ def find(txt):
         hit = [n for n in ns if pred(n[0], n[1])]
         if hit:
             return hit[0]
+
+
+def screen_texts():
+    return [t for n in nodes() for t in dict.fromkeys(n[:2]) if t]
+
+
+def scroll_texts(mx=40):
+    """Textes dans l'ordre, du haut de la liste, en défilant jusqu'à ce qu'un écran n'apporte rien de nouveau."""
+    prev = None
+    for _ in range(mx):  # remontée en haut : swipe inverse jusqu'à écran stable
+        cur = screen_texts()
+        if cur == prev:
+            break
+        prev = cur
+        adb("shell", "input", "swipe", "540", "600", "540", "1700", "300")
+        time.sleep(0.4)
+    screens, prev = [], None
+    for _ in range(mx):
+        cur = [(t, n[3]) for n in nodes() for t in dict.fromkeys(n[:2]) if t]
+        if cur == prev:  # fin de liste
+            break
+        screens.append(cur)
+        prev = cur
+        adb("shell", "input", "swipe", "540", "1700", "540", "600", "300")
+        time.sleep(0.4)  # fin d'inertie avant le dump
+    # éléments fixes (top bar, bottom nav) : même texte au même y sur tous les écrans
+    # shortcut: un seul écran => top bar / bottom nav non filtrées, à améliorer si une liste courte gêne la recette
+    fixed = set.intersection(*map(set, screens)) if len(screens) > 1 else set()
+    out, prev = [], []
+    for sc in screens:
+        cur = [t for t, y in sc if (t, y) not in fixed]
+        # recouvrement : plus long suffixe de l'écran précédent = préfixe de l'écran courant
+        k = next((k for k in range(min(len(prev), len(cur)), 0, -1) if prev[-k:] == cur[:k]), 0)
+        out += cur[k:]
+        prev = cur
+    return out
 
 
 def prepare(d):
@@ -160,6 +199,17 @@ def do(c, r):
         for t, d, x, y, k in nodes():
             if g in t or g in d:
                 print(f"{'*' if k else ' '} ({x},{y}) text={t!r} desc={d!r}")
+    elif c == "scroll-dump":
+        print("\n".join(scroll_texts(int(r[r.index("--max") + 1]) if "--max" in r else 40)))
+    elif c == "count":
+        print(sum(bool(re.search(r[0], t)) for t in scroll_texts()))
+    elif c == "sorted":
+        if re.compile(r[0]).groups < 1:
+            sys.exit("sorted : le motif doit avoir un groupe de capture 1")
+        v = [float(m.group(1).replace(",", ".")) for t in scroll_texts() if (m := re.search(r[0], t))]
+        print(len(v), "valeurs")
+        if not v or any(a < b for a, b in zip(v, v[1:])):
+            sys.exit(1)
     elif c == "has":
         if not find(r[0]):
             sys.exit(1)

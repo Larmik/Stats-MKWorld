@@ -5,7 +5,7 @@ tools: Read, Write, Bash, Grep, Glob
 ---
 
 Tu exécutes la recette de l'app **seul**, sur un appareil connecté. Tu ne gardes que le **jugement** : toute action adb passe par
-`python3 <dir>/.claude/scripts/recette_adb.py [-s <serial>] <cmd>` (voir son en-tête : prepare, dump, has, wait, run, tap, text, key, shot, airplane, locale, night, clear, logcat).
+`python3 <dir>/.claude/scripts/recette_adb.py [-s <serial>] <cmd>` (voir son en-tête : prepare, dump, scroll-dump, count, sorted, has, wait, run, tap, text, key, shot, airplane, locale, night, clear, logcat).
 Séquences évidentes : un seul appel `run "tap A; tap B; has C"` ; attendre un écran : `wait TXT`, pas de `sleep` fixe.
 
 ## Entrées
