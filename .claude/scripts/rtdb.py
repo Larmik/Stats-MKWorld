@@ -7,6 +7,7 @@
   rtdb.py rules get | rules backup | rules put <@fichier> | rules restore
   rtdb.py auth <méthode> <json|@fichier>   (Auth REST, clé lue dans google-services.json)
   rtdb.py auth ct23-1 | ct23-2           (CT-23.1/23.2 complets, jetons jamais affichés)
+  rtdb.py fixtures --allow-team 874      (ajoute les 5 wars de fixtures à /wars/3931)
   rtdb.py selftest                       (vérifie les gardes, sans réseau)
 
 Config (env, sinon clés de local.properties) : RTDB_SA_JSON = chemin du JSON du compte
@@ -326,7 +327,7 @@ def selftest():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['get', 'put', 'patch', 'delete', 'export', 'import', 'selftest', 'rc', 'rules', 'auth'])
+    ap.add_argument('cmd', choices=['get', 'put', 'patch', 'delete', 'export', 'import', 'selftest', 'fixtures', 'rc', 'rules', 'auth'])
     ap.add_argument('path', nargs='?')
     ap.add_argument('json', nargs='?')
     ap.add_argument('more', nargs='*')
@@ -351,6 +352,12 @@ def main():
     elif a.cmd in ('put', 'patch'):
         raw = a.json or sys.stdin.read()
         guarded(db, a.cmd.upper(), a.path, teams, json.loads(Path(raw[1:]).read_text() if raw.startswith('@') else raw))
+    elif a.cmd == 'fixtures':  # ajoute les wars de fixtures (sans toucher au reste du nœud)
+        fx = DATA / 'fixtures.json'
+        if not fx.exists():
+            sys.exit('fixtures.json absent : lancer gen_rtdb.py d\'abord')
+        for p, d in json.loads(fx.read_text()).items():
+            guarded(db, 'PATCH', p, teams, d)
     elif a.cmd == 'export':
         paths = team_paths(a.team) if a.team else ['wars', 'seasons', 'users', 'newAllies']
         Path(a.out).write_text(json.dumps({p: db.call('GET', p) for p in paths}, ensure_ascii=False, indent=1, sort_keys=True))

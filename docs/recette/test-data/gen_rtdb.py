@@ -763,6 +763,38 @@ def check(all_wars, meta):
             assert len(cs) < 48 and any(len(v) <= 2 for v in cs.values()), rid
 
 
+# Fixtures : wars explicites (sans aléa) importées à la demande (`rtdb.py fixtures`) pour que les cas de lecture
+# partent de l'état final sans saisie. Hors wars.json : les volumes d'ATTENDUS.md restent ceux du jeu de base.
+FIX_SIX = [23402, 6108, 5052, 18595, 13963, 17470]   # Aiko, Arthug, Guyal, Larii, Marss, Vava
+FIX_REPL = 23217                                       # Chris remplace Vava
+POS_A, POS_B = [1, 3, 5, 8, 10, 12], [2, 4, 6, 7, 9, 11]
+
+
+def fix_war(tag, wid, opp, pos, pens=(), shocks=(), repl_at=None):
+    """pos : positions des 6 joueurs par course (liste de 12) ; repl_at : course où Vava cède sa place à Chris."""
+    tracks = []
+    for t in range(12):
+        ids = [FIX_REPL if repl_at is not None and t >= repl_at and p == 17470 else p for p in FIX_SIX]
+        tid = wid + 240000 * (t + 1)
+        tr = {'id': tid, 'index': [str(t)], 'positions': [{'id': tid + j, 'playerId': str(ids[j]), 'position': pos[t][j]} for j in range(6)]}
+        if t in shocks: tr['shocks'] = [{'playerId': str(ids[0]), 'count': 1}]
+        tracks.append(tr)
+    war = {'id': wid, 'teamHost': '3931', 'teamOpponent': [opp], 'tracks': tracks,
+           'scores': [{'teamId': '3931', 'score': sum(PTS[p] for r in pos for p in r)}]}
+    if pens: war['penalties'] = [{'teamId': '3931' if side == 'host' else opp, 'amount': a} for side, a in pens]
+    return tag, war
+
+
+def fixtures():
+    d = lambda h: ms(2026, 12, 18, h)
+    return [fix_war('CT-24.7 / CT-24.9 : 504 – 480, aucune pénalité', d(10), '4086', [POS_A] * 12),
+            fix_war('CT-12.4 : nul 492 – 492', d(11), '4575', [POS_A] * 6 + [POS_B] * 6),
+            fix_war('CT-24.3 : pénalité 15 de chaque camp, Vava → Chris à la course 5, 4 éclairs', d(12), '3929', [POS_A] * 12,
+                    pens=[('host', 15), ('opp', 15)], shocks=(0, 1, 2, 3), repl_at=4),
+            fix_war('CT-22.3 : maximum 732 – 252', d(13), '3221', [[1, 2, 3, 4, 5, 6]] * 12),
+            fix_war('CT-22.3 : minimum 252 – 732', d(14), '4919', [[7, 8, 9, 10, 11, 12]] * 12)]
+
+
 def main():
     global CIRC
     CIRC = {rid: circuit_profile(rid) for rid in list(PROFILES) + list(SMALL)}
@@ -821,6 +853,15 @@ def main():
     doc.append('\n### Chronologie\n')
     doc += WAR_HEAD
     for n, w in enumerate(all_wars['4076'], 1): doc.append(war_row(n, w, names, opp_names))
+    fx = fixtures()
+    dump('fixtures.json', {'wars/3931': {str(w['id']): w for _, w in fx}})
+    s4 = [w for w in all_wars['3931'] if season_of(w['id']) == 4]
+    st, sa = team_stats(s4 + [w for _, w in fx]), team_stats(all_wars['3931'] + [w for _, w in fx])
+    doc.append('## Fixtures (`rtdb.py fixtures --allow-team 874`) : wars ajoutées à /wars/3931\n')
+    doc += WAR_HEAD
+    for (tag, w) in fx: doc.append(war_row(tag.split(' :')[0], w, names, opp_names))
+    doc.append(f'\nAprès import des 5 fixtures : saison 4 = {st["n"]} wars, {st["V"]}-{st["N"]}-{st["D"]}, score moyen {st["avg"]} ; '
+               f'tout l\'historique = {sa["n"]} wars, {sa["V"]}-{sa["N"]}-{sa["D"]}.\n')
     (OUT / 'ATTENDUS.md').write_text('\n'.join(doc) + '\n')
     print({r: len(w) for r, w in all_wars.items()})
     return all_wars, metas

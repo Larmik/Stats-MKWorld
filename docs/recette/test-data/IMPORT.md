@@ -11,6 +11,10 @@ Valeurs de référence des stats : `ATTENDUS.md` (avec le tableau situations de 
 Config : `RTDB_SA_JSON` (JSON du compte de service, hors dépôt) et `RTDB_URL` (base de test) en variable d'environnement ou dans `local.properties`.
 Gardes : `RTDB_URL` doit être en https sur l'hôte exact `stats-mkworld-debug…` (sinon refus, le jeton ne part pas) ; `python3 .claude/scripts/rtdb.py selftest` les vérifie sans réseau. Sans `--team`, `import` cible l'équipe 3240.
 
+## Fixtures de wars (lecture sans saisie)
+
+`python3 .claude/scripts/rtdb.py fixtures --allow-team 874` ajoute 5 wars à `/wars/3931` (18/12/2026, saison 4) sans toucher aux autres : 504-480 (CT-24.7, CT-24.9), nul 492-492 (CT-12.4), pénalité + remplacement + 4 éclairs (CT-24.3), 732-252 et 252-732 (CT-22.3). Générées sans aléa par `gen_rtdb.py` (`fixtures.json`), détaillées en fin de `ATTENDUS.md`. Elles décalent les stats de 874 (saison 4 : 110 wars, 58-1-51) : à lancer après l'import de base, remise à zéro = réimport de `/wars/3931`. Ordre : à injecter en **dernier** (grappe `G-FIXTURES` du cahier, § 0.3), après les cas qui citent S4 = 105 wars, puis réimporter `/wars/3931`.
+
 ## Import manuel (console Firebase › Realtime Database)
 
 Sur la **base de test uniquement**. Pour chaque ligne : ⋮ à côté du nœud › *Importer un fichier JSON*.

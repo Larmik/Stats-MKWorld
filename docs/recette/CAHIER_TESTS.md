@@ -32,6 +32,7 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **A1** | Émulateur principal, build debug à jour | `adb install -r` de l'APK debug, `adb -s emulator-5554` | — |
 | **A2** | Second appareil, **même équipe** (temps réel, synchro) | 2ᵉ émulateur `emulator-5556`, même APK, session Debug d'un autre joueur de l'équipe ; actions croisées par `adb -s` | 🔧 T-2EMU (script de lancement des 2 AVD) |
 | **D-Import** | Jeu de test importé dans la RTDB de test | `gen_rtdb.py` puis import REST des nœuds `/wars`, `/seasons`, `/users`, `/newAllies` (cf. `test-data/IMPORT.md`) ; valeurs de référence : `ATTENDUS.md` | ✅ T-IMPORT (`rtdb.py import`, § 0.6) |
+| **D-Fixtures** | 5 wars pré-injectées dans `/wars/3931` (saison 4, 18/12/2026) en plus de `D-Import` ; **injectées en dernier** (grappe `G-FIXTURES`, § 0.3), `/wars/3931` réimporté ensuite | `rtdb.py fixtures --allow-team 874` (cf. `test-data/IMPORT.md`) ; détail en fin de `ATTENDUS.md` : saison 4 = 110 wars, 58-1-51, score moyen 503 ; historique = 445 wars | ✅ T-IMPORT |
 | **C-Membre** | Session joueur Membre (rôle 0) | écran de connexion › bouton « Debug » (build debug) › id joueur MKCentral › « Se connecter » (ex. 54894 mattias08, équipe 3240 ; ou 71991 AFtt11, équipe 874 : rôle Membre) | ✅ T-SESSION (session Debug par joueur et rôle, #337) |
 | **C-Admin** | Session Admin (rôle 1) | idem (ex. 5052 Guyal ou 26648 Nosta, équipe 874) | ✅ T-SESSION |
 | **C-Leader** | Session Leader MKCentral (rôle 2) | idem (ex. 18595 Larii ou 13963 Marss, équipe 874 ; 28695 Sheidow, 8787 Kuru, équipe 2601 ; 16304 Hope, équipe 3240) | ✅ T-SESSION |
@@ -133,10 +134,11 @@ L'agent regroupe les cas par **grappe** (champ `Grappe`) et lance les grappes da
 | `G-RESEAU` | Coupures réseau, mode avion, portail captif | **rétablir le réseau** (`airplane-mode disable`) avant le cas suivant, quel que soit le résultat |
 | `G-SYSTEME` | Langue, thème, heure, fuseau | restaurer langue, thème, `auto_time` / fuseau après chaque cas |
 | `G-DESTRUCTIF` | Saisons, purge, rôles, déconnexion, suppression | **uniquement sur `T-Dédiée`** ; réimport complet de l'équipe dédiée + `pm clear` après chaque cas |
+| `G-FIXTURES` | Cas de lecture sur les wars pré-injectées (`D-Fixtures`) : CT-12.4, CT-22.3, CT-24.3, 24.5, 24.7, 24.9, 24.13, 24.14 | **injecter** les fixtures au début de la grappe (`rtdb.py fixtures --allow-team 874`) ; **à la fin**, réimporter `/wars/3931` (elles décalent la saison 4 : 105 → 110 wars) |
 
 Règles complémentaires :
 
-1. Ordre des grappes : `G-LECTURE` → `G-WAR` → `G-RESEAU` → `G-SYSTEME` → `G-DESTRUCTIF` ; les parcours du pôle 24 en dernier (ils réimportent tout au départ).
+1. Ordre des grappes : `G-LECTURE` → `G-WAR` → `G-RESEAU` → `G-SYSTEME` → `G-DESTRUCTIF` → `G-FIXTURES` ; les parcours du pôle 24 en dernier (ils réimportent tout au départ). `G-FIXTURES` passe après tous les cas qui citent les volumes du jeu de base (S4 = 105 wars, 55-0-50) : jamais de fixtures injectées avant.
 2. Un cas `Prérequis : CT-x.y` n'est lancé que si `CT-x.y` est OK ; sinon il est `bloqué` (non joué).
 3. Une anomalie = n° du cas, appareil, version (`Profil › Joueur`), étapes, capture + extrait du dump UI.
 4. Aucun cas destructif sur une équipe de production.
@@ -1468,9 +1470,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-12.4 — Nul exact 12p  📱🎯 `#306`
-- **Étapes** : 1. Wars › « + » › « Dash Team » › 6 joueurs › « Démarrer la war ». 2. Saisir 6 fois `SC(1,3,5,8,10,12)` (252) puis 6 fois `SC(2,4,6,7,9,11)` (240) : brut 492. 3. « Valider la war » ; confirmer ; dump → `d`. 4. Wars › « Nuls » ; dump. 5. Accueil, « Équipe », saison 4 ; dump + capture.
-- **Attendu** : `d` : **492 – 492**, écart **0**, résultat « Nul » ; la war est dans « Nuls » ; le bilan de la saison 4 passe de 55-0-50 à **55-1-50** (compté dans le total, pas dans les victoires) ; winrate = 55 / 106. **Verdict humain sur capture** : pastille blanche dans Momentum.
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR` · **Raison** : couleur de la pastille jugée sur capture ; scores, bilan et filtre assertables
+- **Étapes** : 1. Sans saisie (`D-Fixtures`) : la war du 18/12/2026 11:00 contre Butiteam (6×`SC(1,3,5,8,10,12)` + 6×`SC(2,4,6,7,9,11)`) est déjà importée. 2. Wars › tuile de cette war : dump du détail → `d`. 3. Wars › « Nuls » ; dump. 4. Accueil, « Équipe », saison 4 ; dump + capture.
+- **Attendu** : `d` : **492 – 492**, écart **0**, résultat « Nul » ; la war est dans « Nuls » ; le bilan de la saison 4 est **58-1-51** (110 wars avec les 5 fixtures ; le nul est compté dans le total, pas dans les victoires) ; winrate = 58 / 110. **Verdict humain sur capture** : pastille blanche dans Momentum.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `D-Fixtures`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-FIXTURES` · **Raison** : couleur de la pastille jugée sur capture ; scores, bilan et filtre assertables
 - [ ] OK [ ] KO
 
 ### CT-12.5 — Validation hors-ligne  📱🎯 `#260` `#306`
@@ -2483,9 +2485,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-22.3 — Score exactement aux bornes  📱🎯 `#316`
-- **Étapes** : 1. Session `C-Leader` Larii (équipe 874, roster 3931). Wars › « + » › « Dash Team » › 6 joueurs › « Démarrer la war ». 2. Saisir 12 fois `SC(1,2,3,4,5,6)` (61 pts par course, brut 732). 3. « Valider la war » ; confirmer ; Wars › tuile de la war la plus récente : dump du détail → `max`. 4. Wars › « + » › « Dash Team » › 6 joueurs › « Démarrer la war ». 5. Saisir 12 fois `SC(7,8,9,10,11,12)` (21 pts par course, brut 252). 6. « Valider la war » ; confirmer ; Wars › tuile de la war la plus récente : dump du détail → `min`. 7. Remise à zéro : réimporter `/wars/3931` (`G-WAR`).
-- **Attendu** : `max` : **732 – 252**, écart **+480** (2 × 732 − 984), résultat « Victoire » ; `min` : **252 – 732**, écart **-480**, résultat « Défaite » ; aucun score supérieur à 732 ni inférieur à 252 dans les dumps ; pas de texte tronqué sur les scores (« 732 », « 252 » lisibles en entier dans le dump).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
+- **Étapes** : 1. Session `C-Leader` Larii (équipe 874, roster 3931), `D-Fixtures` : deux wars sont déjà importées, sans saisie (18/12/2026 13:00 contre Dry Shell : 12 × `SC(1,2,3,4,5,6)`, 61 pts par course, brut 732 ; 14:00 contre Brigade Fantôme : 12 × `SC(7,8,9,10,11,12)`, 21 pts par course, brut 252). 2. Wars › tuile de la war de 13:00 : dump du détail → `max`. 3. Wars › tuile de la war de 14:00 : dump du détail → `min`.
+- **Attendu** : `max` : **732 – 252**, écart **+480** (2 × 732 − 984), résultat « Victoire » ; `min` : **252 – 732**, écart **-480**, résultat « Défaite » ; la saisie réelle d'une war complète reste couverte par CT-24.1 et CT-24.8 ; aucun score supérieur à 732 ni inférieur à 252 dans les dumps ; pas de texte tronqué sur les scores (« 732 », « 252 » lisibles en entier dans le dump).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `D-Fixtures`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-FIXTURES`
 - [ ] OK [ ] KO
 
 ---
@@ -2518,6 +2520,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ## 24. Parcours de bout en bout
 
 > **Périmètre** : Scénarios complets à dérouler après les pôles : à faire en dernier.
+>
+> **Wars pré-injectées (`D-Fixtures`)** : CT-24.3, CT-24.5, CT-24.7, CT-24.9, CT-24.13 et CT-24.14 (avec CT-12.4 et CT-22.3) partent de wars déjà importées : aucune saisie course par course (grappe `G-FIXTURES`). CT-24.6 et CT-24.10 passent par Debug › « Créer une war de test » (terminée), sans saisie mais hors fixtures.
+> **Cas de saisie réelle conservés (références)** : CT-24.1 (12 courses, 1er lancement), CT-24.8 (saisie, kill, reprise) ; CT-24.2, CT-24.11 et CT-24.12 saisissent en direct pour la synchro ; CT-24.4 saisit 2 courses pour l'annulation.
 
 ### CT-24.1 — Premier lancement → première war validée  📱🎯
 - **Prérequis** : app désinstallée puis réinstallée ; compte **C-Admin** ; réseau OK.
@@ -2534,11 +2539,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-24.3 — War 12 courses avec pénalité, remplacement et éclairs  📱🎯 `#255`
-- **Étapes** : 1. Saisir 4 courses avec éclairs. 2. Remplacer un joueur. 3. Pénalité −15 à chaque camp. 4. Saisir les 8 dernières. 5. Valider. 6. Ouvrir le détail et générer le tab.
-- **Attendu** : scores, pénalités (une seule déduction), éclairs, joueur remplacé (courses jouées entre parenthèses sur le tab) cohérents partout.
+- **Étapes** : 1. Sans saisie (`D-Fixtures`) : la war du 18/12/2026 12:00 contre Hades est déjà importée (12 courses, 4 éclairs sur les courses 1 à 4, Vava remplacé par Chris à la course 5, pénalité −15 à chaque camp). 2. Ouvrir son détail ; dump. 3. Générer le tab.
+- **Attendu** : brut **504 – 480**, pénalités 15 / 15 (une seule déduction), écart **+24**, 4 éclairs, « VAVA (4) » et « CHRIS (8) » (courses jouées entre parenthèses sur le tab) ; somme des points des joueurs = 504 ; cohérents partout. Contrôle de cohérence : total affiché = ligne « CT-24.3 » de la table des fixtures d'`ATTENDUS.md`.
 - **Constat recette 20/12** : KO. Les pénalités sont déduites plusieurs fois sur le tab, pour chaque équipe (−45 au lieu de −15). Le reste est correct.
 - **Note #255** : cause non reproduite en code (somme unique `WarDetails.penaltyOf`, une seule déduction) ; **à confirmer sur appareil**.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-WAR`
+- **Exécution** : `auto` · **Prérequis réf.** : `D-Import`, `D-Fixtures` · **Grappe** : `G-FIXTURES`
 - [ ] OK [ ] KO
 
 ### CT-24.4 — Annulation d'une war en cours  📱
@@ -2548,23 +2553,23 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-24.5 — Déconnexion puis reconnexion complète  📱
-- **Étapes** : 1. Profil › Déconnexion. 2. Se reconnecter avec le même compte. 3. Comparer Accueil / Stats avec les captures d'avant.
-- **Attendu** : toutes les données reviennent à l'identique après la synchro initiale.
-- **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
+- **Étapes** : 1. Session `C-Leader` Larii (équipe 874), `D-Fixtures` : dump de Wars (saison 4) et de l'Accueil. 2. Profil › Déconnexion. 3. Se reconnecter avec le même compte. 4. Dump de Wars (saison 4) et de l'Accueil.
+- **Attendu** : toutes les données reviennent à l'identique après la synchro initiale : 110 wars en saison 4, les 5 wars du 18/12/2026 (504 – 480, 492 – 492, 504 – 480 pénalisée, 732 – 252, 252 – 732) présentes avec les mêmes scores, bilan 58-1-51 inchangé.
+- **Exécution** : `auto` · **Prérequis réf.** : `D-Import`, `D-Fixtures`, `C-Leader` · **Grappe** : `G-FIXTURES`
 - [ ] OK [ ] KO
 
 ### CT-24.6 — Fin de saison : nouvelle saison puis consultation  📱🔥🎯
 - **Prérequis** : **C-Leader**, équipe de test.
-- **Étapes** : 1. Équipe › Démarrer une nouvelle saison › confirmer. 2. Consulter le menu de saison partout. 3. Créer une war.
+- **Étapes** : 1. Équipe › Démarrer une nouvelle saison › confirmer. 2. Consulter le menu de saison partout. 3. Debug › « Créer une war de test » (terminée) puis « Valider la war » (sans saisie).
 - **Attendu** : la saison précédente est close, la nouvelle est sélectionnée par défaut ; les stats « saison » repartent à vide ; la war créée est rattachée à la nouvelle saison. **Une war validée le jour même de la création de saison** (le changement prend effet le lendemain) compte pour la saison qui vient de se terminer.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Leader` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-24.7 — War 12 joueurs complète vs ATTENDUS.md  📱🎯 `#277`
-- **Prérequis** : `D-Import`, session `C-Leader` (Larii 18595, équipe 874), saison 4 sans war en cours. Référence : `test-data/ATTENDUS.md` (équipe 874, saison 4).
-- **Étapes** : 1. Dump UI de l'Accueil, noter V-N-D, winrate, score moyen saison 4. 2. Wars › « + » › adversaire « Dash Team » › 6 joueurs de l'équipe › Démarrer. 3. Saisir 12 courses aux scores fixés par le script (jeu fixe : à chaque course, les 6 joueurs de l'équipe terminent aux positions 1, 3, 5, 8, 10 et 12 ; aucune pénalité). 4. Valider la war. 5. Dump UI du détail de war : scores, écart. 6. Dump UI de l'Accueil et des Stats équipe saison 4.
-- **Attendu** : par course 15+10+8+5+3+1 = 42 points, soit un score brut de **504 – 480** (984 − 504) sur 12 courses, net identique (aucune pénalité), écart **+24**, résultat **Victoire**. Saison 4 (ATTENDUS.md : 105 wars, 55-0-50, 52,38 %, score moyen 504) devient **106 wars, 56-0-50, 52,83 %, score moyen 504** (53429 / 106 = 504.05) ; la war est la plus récente de l'historique.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
+- **Prérequis** : `D-Import`, `D-Fixtures`, session `C-Leader` (Larii 18595, équipe 874), saison 4 sans war en cours. Référence : `test-data/ATTENDUS.md` (équipe 874, saison 4).
+- **Étapes** : 1. Dump UI de l'Accueil, noter V-N-D, winrate, score moyen saison 4. 2. Sans saisie (`D-Fixtures`) : la war du 18/12/2026 10:00 contre Dash Team est déjà importée (12 courses, à chacune les 6 joueurs aux positions 1, 3, 5, 8, 10 et 12 ; aucune pénalité). 3. Dump UI du détail de cette war : scores, écart. 4. Dump UI de l'Accueil et des Stats équipe saison 4.
+- **Attendu** : par course 15+10+8+5+3+1 = 42 points, soit un score brut de **504 – 480** (984 − 504) sur 12 courses, net identique (aucune pénalité), écart **+24**, résultat **Victoire**. Saison 4 (ATTENDUS.md, après les 5 fixtures) : **110 wars, 58-1-51**, score moyen **503** ; la war de 18/12 10:00 est la plus ancienne des fixtures. Le contrôle de cohérence compare ces totaux à ceux d'`ATTENDUS.md`.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `D-Fixtures`, `C-Leader` · **Grappe** : `G-FIXTURES`
 - [ ] OK [ ] KO
 
 ### CT-24.8 — Reprise d'une war après kill de l'app  📱🎯 `#277`
@@ -2575,15 +2580,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-24.9 — Édition d'une course validée  📱🎯 `#277` `#350`
-- **Prérequis** : `D-Import`, session `C-Leader`, war validée de l'équipe 874 (ex. CT-24.7).
+- **Prérequis** : `D-Import`, session `C-Leader`, `D-Fixtures` (war du 18/12/2026 10:00, équipe 874).
 - **Étapes** : 1. Ouvrir le détail de la war validée. 2. Ouvrir le détail de la course 3. 3. Relever les positions et le score de war ; revenir aux Stats joueur et relever la position moyenne.
 - **Attendu** : aucun bouton « Éditer la course » (les courses d'une war validée ne sont plus modifiables, `FUNCTIONAL.md` ; l'édition n'est possible qu'avant validation) ; positions, score de war et position moyenne du joueur inchangés.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Leader` · **Grappe** : `G-WAR`
+- **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `D-Fixtures`, `C-Leader` · **Grappe** : `G-FIXTURES`
 - [ ] OK [ ] KO
 
 ### CT-24.10 — Clôture de saison puis cohérence des stats  📱🎯 `#277` `#350`
 - **Prérequis** : `T-Dédiée` (équipe 3240), session `C-Leader` (Hope 16304), 4 saisons dont la 4ᵉ en cours.
-- **Étapes** : 1. Dump UI du menu de saison et des stats « saison » (3240). 2. Équipe › Démarrer une nouvelle saison › confirmer. 3. Dump UI du menu de saison. 4. Dump UI des stats « saison » et « tout l'historique ». 5. Créer une war et la valider (12 courses). 6. Dump UI de Wars.
+- **Étapes** : 1. Dump UI du menu de saison et des stats « saison » (3240). 2. Équipe › Démarrer une nouvelle saison › confirmer. 3. Dump UI du menu de saison. 4. Dump UI des stats « saison » et « tout l'historique ». 5. Debug › « Créer une war de test » (terminée) puis « Valider la war » (sans saisie). 6. Dump UI de Wars.
 - **Attendu** : 5 saisons dont la 4ᵉ close (avec `end`) ; la 5ᵉ sélectionnée par défaut ; stats saison à 0 wars ; « tout l'historique » inchangé avant la war ; la war créée et validée le jour même (règle de CT-24.6) est comptée dans la saison 4 (+1 war), la saison 5 reste à 0 et « tout l'historique » gagne 1 war ; une war d'un autre jour que la création relèverait de la saison 5 (horloge `X-Horloge`).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `T-Dédiée`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
@@ -2600,6 +2605,20 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Démarrer une war (réseau OK). 2. `airplane-mode enable`. 3. Saisir 3 courses. 4. Dump UI : score et courses. 5. `airplane-mode disable`, attendre 15 s. 6. Observer A2 (ou lire `currentWars` par REST).
 - **Attendu** : après 4 : les 3 courses sont visibles localement, aucun message bloquant ; après 6 : la war distante contient exactement 3 courses (ni perte ni doublon) avec le même score ; le réseau est rétabli à la fin (§ 0.3).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `N-Avion`, `A2`, `C-Admin`, `W-EnCours` · **Grappe** : `G-RESEAU`
+- [ ] OK [ ] KO
+
+### CT-24.13 — Bilan et filtres après les fixtures (nul compris)  📱🎯
+- **Prérequis** : `D-Import`, `D-Fixtures`, session `C-Leader` (Larii 18595, équipe 874), saison 4.
+- **Étapes** : 1. Sans saisie (`D-Fixtures`) : Wars, saison 4 ; dump du titre. 2. Filtres « Victoires », « Nuls », « Défaites » ; dump du titre de chacun. 3. Stats › Équipe, saison 4 ; dump du bilan.
+- **Attendu** : titre **110 wars** ; filtres : **58** victoires, **1** nul (492 – 492 du 18/12 11:00), **51** défaites ; Stats › Équipe : **58-1-51**, winrate 58 / 110 ; « Tout l'historique » : **445 wars**, 220-3-222. Contrôle : mêmes totaux que la fin d'`ATTENDUS.md`.
+- **Exécution** : `auto` · **Prérequis réf.** : `D-Import`, `D-Fixtures`, `C-Leader` · **Grappe** : `G-FIXTURES`
+- [ ] OK [ ] KO
+
+### CT-24.14 — Extrêmes et séries après les fixtures  📱🎯
+- **Prérequis** : `D-Import`, `D-Fixtures`, session `C-Leader` (Larii 18595, équipe 874), saison 4.
+- **Étapes** : 1. Sans saisie (`D-Fixtures`) : Stats › Équipe, saison 4 ; dump de l'amplitude min–max et de Records & séries.
+- **Attendu** : amplitude min–max **252 – 732** (wars 18/12 14:00 et 13:00) ; série en cours **-1** (la war de 14:00 est une défaite ; le nul de 11:00 est à l'intérieur de la série précédente) ; records inchangés (V 5, D 5) ; Accueil : plus de flamme « Série de 3 victoires ».
+- **Exécution** : `auto` · **Prérequis réf.** : `D-Import`, `D-Fixtures`, `C-Leader` · **Grappe** : `G-FIXTURES`
 - [ ] OK [ ] KO
 
 ---
