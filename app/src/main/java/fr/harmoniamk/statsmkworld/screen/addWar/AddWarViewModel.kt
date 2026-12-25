@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -113,6 +114,8 @@ class AddWarViewModel @AssistedInject constructor(
     private var teams = listOf<TeamEntity>()
     private var hostTeamId: String? = null
     private var hostRosterId: String? = null
+    // Tous les rosters mkworld du compte : aucun n'est proposé comme adversaire.
+    private var ownRosterIds = setOf<String>()
     // Terme de recherche conservé : la liste reste filtrée au retour sur l'étape Adversaire.
     private var searchQuery = ""
     private var players = listOf<PlayerEntity>()
@@ -129,23 +132,28 @@ class AddWarViewModel @AssistedInject constructor(
         .combine(databaseRepository.getPlayers()) { teams, players ->
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             hostTeamId = team?.id?.toString()
-            hostRosterId = dataStoreRepository.mkcPlayer.firstOrNull()
-                ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+            val ownRosters = dataStoreRepository.mkcPlayer.firstOrNull()
+                ?.rosters?.filter { it.game == "mkworld" }.orEmpty()
+            hostRosterId = ownRosters.firstOrNull()?.rosterID?.toString()
+            ownRosterIds = ownRosters.map { it.rosterID.toString() }.toSet()
+            // Option off : seul le roster du compte est listé (relue à chaque ouverture) ; alliés conservés.
+            val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
+            val visiblePlayers = players.filter { multiRoster || it.isAlly || it.rosterId == hostRosterId }
             // Équipe mono-roster : sa propre équipe n'est pas proposée comme adversaire.
             val hostIsMono = (team?.mkWorldRosters()?.size ?: 0) <= 1
             val teams = teams.filterNot { hostIsMono && it.id == hostTeamId }
             this.teams = teams
-            this.players = players
+            this.players = visiblePlayers
             this.currentTeam = team
             State(
                 is24p = is24p,
                 teamList = visibleTeams(listOf()),
                 isCreating = _state.value.isCreating,
-                playerList = players.map { PlayerSelector(it, false) }.groupBy { selector ->
+                playerList = visiblePlayers.map { PlayerSelector(it, false) }.groupBy { selector ->
                     val roster = team?.rosters?.firstOrNull { it.id.toString() == selector.player.rosterId }
                     roster?.name.orEmpty()
                 },
-                playerAvatars = players.mapNotNull { player ->
+                playerAvatars = visiblePlayers.mapNotNull { player ->
                     player.avatar?.let { player.id to "https://mkcentral.com$it" }
                 }.toMap()
             )
@@ -250,7 +258,7 @@ class AddWarViewModel @AssistedInject constructor(
             team.rosters.size > 1 -> _state.value = state.value.copy(
                 expandedRosterTeamId = team.id.takeIf { it != state.value.expandedRosterTeamId },
                 // Notre propre roster n'est pas sélectionnable comme adversaire.
-                expandedRosters = team.rosters.filterNot { it.id == hostRosterId }
+                expandedRosters = team.rosters.filterNot { it.id in ownRosterIds }
             )
             // Un seul roster (ou aucun → fallback teamId) : retenu directement.
             else -> commitTeam(team, team.rosters.firstOrNull())
