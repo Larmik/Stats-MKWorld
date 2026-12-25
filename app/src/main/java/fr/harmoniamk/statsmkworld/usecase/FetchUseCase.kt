@@ -21,10 +21,15 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
@@ -76,11 +81,30 @@ class FetchUseCase @Inject constructor(
     private val seasonRepository: SeasonRepositoryInterface
 ) : FetchUseCaseInterface, CoroutineScope {
 
+    private companion object {
+        const val SYNC_TIMEOUT_MS = 25_000L
+    }
+
     override suspend fun fetchData(
         playerId: String,
         callback: SyncProgressCallback?
     ): String? {
-        fun step(s: SyncStep) = callback?.onStep(s)
+        var current = SyncStep.FETCH_PLAYER
+        return try {
+            withTimeout(SYNC_TIMEOUT_MS) { syncAll(playerId, callback) { current = it } }
+        } catch (e: TimeoutCancellationException) {
+            // Données locales conservées : chaque purge + réécriture Room est non annulable, faite après lecture complète.
+            callback?.onError(current)
+            null
+        }
+    }
+
+    private suspend fun syncAll(
+        playerId: String,
+        callback: SyncProgressCallback?,
+        onCurrent: (SyncStep) -> Unit
+    ): String? {
+        fun step(s: SyncStep) { onCurrent(s); callback?.onStep(s) }
 
         // 1. Joueur
         step(SyncStep.FETCH_PLAYER)
@@ -144,21 +168,24 @@ class FetchUseCase @Inject constructor(
             dataStoreRepository.setMKCTeam(it)
             // Une seule lecture RTDB (délai borné) plutôt qu'une par joueur : rôle et currentWar.
             val users = runCatching { firebaseRepository.getUsers(teamId) }.getOrDefault(emptyList()).associateBy { user -> user.id }
-            databaseRepository.clearPlayers()
             // Avatar des membres (#50) : seul registry/players/{id} le porte (pas les endpoints
             // équipe) → résolu PAR membre, SÉQUENTIELLEMENT (une rafale parallèle se
             // fait throttler par MKCentral → successResponse=null sans exception). Chaque appel
             // tolérant aux échecs (runCatching → avatar null = initiales), tous traités pareil.
-            it.rosters.filter { roster -> roster.game == "mkworld" }.forEach { roster ->
-                roster.players.forEach { player ->
+            val entities = it.rosters.filter { roster -> roster.game == "mkworld" }.flatMap { roster ->
+                roster.players.map { player ->
                     val user = users[player.playerId]
                     val avatar = runCatching {
                         mkCentralDataSource.getPlayer(player.playerId).successResponse
                             ?.userSettings?.avatar?.takeIf { avatar -> avatar.isNotEmpty() }
-                    }.getOrNull()
-                    val playerEntity = PlayerEntity(player = player, role = user?.role ?: 0, currentWar = user?.currentWar.orEmpty(), discordId = user?.discordId.orEmpty(), rosterId = roster.id.toString(), avatar = avatar)
-                    databaseRepository.writePlayer(playerEntity)
+                    }.onFailure { error -> if (error is CancellationException) throw error }.getOrNull()
+                    PlayerEntity(player = player, role = user?.role ?: 0, currentWar = user?.currentWar.orEmpty(), discordId = user?.discordId.orEmpty(), rosterId = roster.id.toString(), avatar = avatar)
                 }
+            }
+            // Purge + écriture non annulables : un timeout ne laisse jamais la table vide ou partielle.
+            withContext(NonCancellable) {
+                databaseRepository.clearPlayers()
+                entities.forEach { entity -> databaseRepository.writePlayer(entity) }
             }
         }
         return team
@@ -229,20 +256,22 @@ class FetchUseCase @Inject constructor(
         // reliquats périmés → doublons de registre). GARDE-FOU anti-wipe : on ne purge que si la
         // page 1 est revenue non nulle (sinon rien, pour ne pas effacer sur erreur réseau).
         firstResponse.second?.let {
-            databaseRepository.clearTeams()
-            // Pas d'équipe sans roster mkworld (non résoluble à la granularité roster).
-            databaseRepository.writeTeams(teams.filter { it.rosters.isNotEmpty() })
-            // « 6v6 Squad » (wars amicales sans adversaire MKCentral) conservée hors filtre roster.
-            databaseRepository.writeTeams(listOf(
-                TeamEntity(
-                    name = "6v6 Squad",
-                    tag = "SQ",
-                    // Id fixe de « 6v6 Squad » : porté par les wars amicales, un seul site : pas de constante.
-                    id = "123456789",
-                    color = null,
-                    logo = null
-                )
-            ))
+            withContext(NonCancellable) {
+                databaseRepository.clearTeams()
+                // Pas d'équipe sans roster mkworld (non résoluble à la granularité roster).
+                databaseRepository.writeTeams(teams.filter { it.rosters.isNotEmpty() })
+                // « 6v6 Squad » (wars amicales sans adversaire MKCentral) conservée hors filtre roster.
+                databaseRepository.writeTeams(listOf(
+                    TeamEntity(
+                        name = "6v6 Squad",
+                        tag = "SQ",
+                        // Id fixe de « 6v6 Squad » : porté par les wars amicales, un seul site : pas de constante.
+                        id = "123456789",
+                        color = null,
+                        logo = null
+                    )
+                ))
+            }
         }
         return dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString().orEmpty()
     }
@@ -251,8 +280,10 @@ class FetchUseCase @Inject constructor(
         if (rosterIds.isEmpty()) return
         // Tous les rosters sont lus avant la purge : un échec laisse le cache intact.
         val wars = rosterIds.flatMap { firebaseRepository.getWars(it) ?: return }
-        databaseRepository.clearWars()
-        databaseRepository.writeWars(wars.map { WarEntity(it) })
+        withContext(NonCancellable) {
+            databaseRepository.clearWars()
+            databaseRepository.writeWars(wars.map { WarEntity(it) })
+        }
     }
 
     // tags/ (lu par l'overlay WarOverlay, #164) résout un rosterId de war vers le tag du roster :

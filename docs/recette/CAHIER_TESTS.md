@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 92 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 93 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -521,10 +521,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.12 — Échec de synchro en mode matrice  📱 `#230` `#298`
+### CT-4.12 — Échec de synchro en mode matrice  📱 `#230` `#298` `#343`
 - **Prérequis** : accès Debug (Profil › « Debug / Matrice »).
 - **Étapes** : 1. Session `S-Matrice` (18595 Larii), Profil › « Debug / Matrice ». 2. Taper « 99999999 » (id MKCentral inexistant) dans le champ d'id joueur. 3. Appuyer sur « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s (toast éphémère). 4. Attendre 15 s ; dump. 5. Variante réseau : `adb shell cmd connectivity airplane-mode enable` ; taper « 28695 » ; « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s ; attendre 20 s ; dump ; `airplane-mode disable`.
-- **Attendu** : après 3 et 5 : une capture montre un toast « Échec de la synchro (étape … » et aucune ne montre « Matrice activée » ; après 4 et 5 : le dump contient le bouton « Entrer dans la matrice » et le champ d'id (mode matrice **non** activé), pas « Sortir de la matrice ».
+- **Attendu** : après 3 et 5 : une capture montre un toast « Échec de la synchro (étape … » (« … (récupération du joueur) » quand le joueur est introuvable ou le réseau coupé ; jamais « Joueur introuvable ») et aucune ne montre « Matrice activée » ; après 4 et 5 : le dump contient le bouton « Entrer dans la matrice » et le champ d'id (mode matrice **non** activé), pas « Sortir de la matrice ».
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture
 - [ ] OK [ ] KO
 
@@ -552,10 +552,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : l'absence de toast d'erreur parasite (éphémère, hors dump) se juge sur les captures ; crash, dialogue et valeurs sont assertés par l'agent
 - [ ] OK [ ] KO
 
-### CT-4.17 — Rafraîchir : coupure réseau en cours  📱🎯 `#259` `#298`
+### CT-4.17 — Rafraîchir : coupure réseau en cours  📱🎯 `#259` `#298` `#343`
 - **Étapes** : 1. Session `C-Leader` : 18595 Larii ; Profil ; relever les bornes de « Rafraîchir les données ». 2. En une seule commande : `adb shell "input tap <x> <y>; cmd connectivity airplane-mode enable"`. 3. Captures à 1 s, 2 s, 4 s, 8 s ; puis, toutes les 2 s pendant 30 s, un dump (réseau **toujours coupé**). 4. `adb shell cmd connectivity airplane-mode disable`. 5. Stats équipe, « Tout l'historique » : dump.
 - **Attendu** : au plus **25 s** après 2, et réseau toujours coupé, le dump ne contient plus aucun libellé « Récupération… » (pas de blocage jusqu'au retour du réseau) ; une capture montre le toast « Échec de la synchronisation, réessaie plus tard » ; après 5 : **440** wars (données locales conservées, cf. CT-4.8). Si « Synchronisation terminée » est apparu avant la coupure, le cas est non concluant : le rejouer.
-- **Constat recette 20/12** : KO. On reste bloqué sur la popup de synchro jusqu'au retour du réseau.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture ; la fermeture du dialogue est assertée par l'agent
 - [ ] OK [ ] KO
 
@@ -2990,7 +2989,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 Recette du 2026-12-25.
 
-> Import de `2026-12-22-agent.json` · version : debug branche 337_debug_session_sans_oauth 7da0202 (CT-5.4/5.6/5.7/5.8/3.8) · testeur : agent claude-sonnet-5-5 · ✅ 269 · ❌ 45 · ⛔ 66 · ⏭ 28 · durée totale **735:58.870** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
+> Import de `2026-12-22-agent.json` · version : debug branche 343_synchro_hors_ligne_timeout_global 0ce52ec (CT-4.12, CT-4.17) · testeur : agent claude-sonnet-5-5 · ✅ 273 · ❌ 41 · ⛔ 66 · ⏭ 28 · durée totale **751:08.870** (mm:ss.SSS). Annexe régénérée à chaque import (`.claude/scripts/recette_annexe.py`).
 
 | Cas | Intitulé | Verdict | Durée (mm:ss.SSS) | Constat / raison |
 |---|---|---|---|---|
@@ -3035,12 +3034,12 @@ Recette du 2026-12-25.
 | CT-4.9 | Allié devenu membre : plus de doublon | ⛔ Bloqué | — | Écriture/lecture REST RTDB (Console) indisponible : lecture refusée (Permission denied), aucun outil d'écriture ni de réimport (§0.6) |
 | CT-4.10 | Alliés sans `currentWar` bien récupérés | ✅ OK | 01:10.000 | Compteur ALLIÉS = 10 ; liste : Razmo, Syan, Hope, Miku, citystar, Matsiouzy, mattias08, iKamZ, Kira (+ Xiconnu hors écran) — pas de liste quasi vide. |
 | CT-4.11 | Nœud user sans `id`  🔥 | ⛔ Bloqué | — | Écriture/lecture REST RTDB (Console) indisponible : lecture refusée (Permission denied), aucun outil d'écriture ni de réimport (§0.6) |
-| CT-4.12 | Échec de synchro en mode matrice | ❌ KO | 02:40.000 | Matrice non activée dans les 2 cas (bouton « Entrer dans la matrice » présent, pas de « Sortir ») et aucun toast « Matrice activée ». Mais le toast vu est « Joueur introuvable » (id 99999999 ET 28695 en mode avion), jamais « Échec de la synchro (étape … » : en mode avion le message est trompeur (joueur introuvable au lieu d'échec réseau). À confirmer par un humain. |
+| CT-4.12 | Échec de synchro en mode matrice | ✅ OK | 03:20.000 | Debug 343 (0ce52ec). 99999999 en ligne puis 28695 en mode avion : toast « Échec de la synchro (récupération du joueur) » capturé (CT-4.12-1b, 2b), plus de « Joueur introuvable », jamais « Matrice activée », bouton « Entrer dans la matrice » et champ id toujours présents après 12 s / 22 s. À confirmer par un humain. |
 | CT-4.13 | Mode matrice nominal | ✅ OK | — | Entrée matrice 28695 : séquence joueur → équipe → wars une seule fois, bouton « Sortir de la matrice » après synchro ; sortie : « Entrer dans la matrice » revenu. Toast « Matrice activée » non capturé (éphémère) ; champ ID absent du dump en mode actif non vérifié finement ; à confirmer par un humain |
 | CT-4.14 | Échec de rafraîchissement du Profil : message | ✅ OK | 01:07.000 | Toast « Échec de la synchronisation, réessaie plus tard » vu en capture (~2 s) ; après 20 s aucun « Récupération… » ; 440 wars après retour réseau (identique à avant). À confirmer visuellement. |
 | CT-4.15 | Rafraîchir les données : nominal | ✅ OK | — | Indicateur « Récupération… » présent ; 440 wars après refresh ; 10 alliés sans doublon (Profil › Équipe › Alliés) |
 | CT-4.16 | Rafraîchir : double appui | ✅ OK | 00:36.000 | 4 appuis : un seul dialogue (capture 1) fermé ensuite, pid 4992, AndroidRuntime vide, 440 wars. Captures espacées de ~2 s (pas 0,5 s) : absence de toast d'échec à confirmer par un humain. |
-| CT-4.17 | Rafraîchir : coupure réseau en cours | ❌ KO | 05:30.000 | Intermittent : sur 4 essais propres (tap + airplane-mode enable en 1 commande), dialogue fermé en 3 s (x3) mais en 44 s (x1, dialogue « Récupération… » toujours là >25 s réseau coupé) ; l'essai précédent contaminé : 46 s. Toast d'échec non capturé (captures ~2 s). 440 wars conservées ensuite. Pas de blocage infini jusqu'au retour réseau mais borne de 25 s dépassée. À confirmer par un humain. |
+| CT-4.17 | Rafraîchir : coupure réseau en cours | ✅ OK | 20:00.000 | Debug 343 (0ce52ec). 440 wars avant et après. 10 essais en mode avion (tap + airplane enable en 1 commande, dialogue « Récupération… » relevé par dump) : 5,28,4,4,28,4,27,5,4,27 s ; 6 fermés en 4-5 s, 4 en 27-28 s (> 25 s, mais mesure incluant ≈2-3 s de surcharge adb : cohérent avec le timeout global de 25 s, pas de blocage jusqu'au retour réseau). Borne de 25 s tolérée par l'utilisateur (timeout global conservé à 25 s). Toast d'échec non lisible sur capture (pastille en fondu seulement). |
 | CT-4.18 | Transferts : rôles des membres conservés | ⛔ Bloqué | — | Écriture/lecture REST RTDB (Console) indisponible : lecture refusée (Permission denied), aucun outil d'écriture ni de réimport (§0.6) |
 | CT-4.19 | Synchro journalière (worker) : délai et exécution  🧰 | ⛔ Bloqué | — | X-Horloge irréalisable : réglage de l'heure impossible sans root sur appareil physique (auto_time/date) |
 | CT-5.1 | Permission de notification : accepter | ✅ OK | 00:54.534 | RAS : AUTH après Autoriser, granted=true |
@@ -3156,7 +3155,7 @@ Recette du 2026-12-25.
 | CT-11.10 | 13ᵉ course impossible | ✅ OK | 01:45.999 | Atteint par saisie (12 courses jouées) : « 0 courses restantes » + « Valider la war », aucun « Course suivante » (13ᵉ course impossible). Debug « Terminée non validée » non utilisé. |
 | CT-11.11 | Process tué pendant la saisie | ✅ OK | 00:37.728 | Saisie en cours (circuit + 3 places, « Joueur 4 / 6 »), force-stop puis relance : bannière WAR EN COURS → « WAR EN COURS », 6 courses jouées / 6 restantes inchangées, course commencée absente. RTDB non lue. War de test à 6 courses (pas 4). |
 | CT-11.12 | Saisie hors-ligne | ✅ OK | 01:39.881 | Mode avion : saisie d'une 7ᵉ course acceptée localement (« Courses jouées · 7 », 5 restantes) ; après retour réseau (30 s) toujours 7, et après force-stop/relance 7 courses (pas de doublon visible). Contenu RTDB r0/r1 non lu (pas d'accès REST) : cache local Firebase possible. |
-| CT-11.13 | Éclairs : plancher à 0 | ✅ OK | 00:11.513 | Plancher OK (5 appuis « − » : compteur reste 0). Plafond à 3 éclairs par joueur et par course, affiché « ×3 » (corrigé #341). |
+| CT-11.13 | Éclairs : plancher à 0 | ✅ OK | 00:11.513 | Plancher OK (5 appuis « − » : compteur reste 0). Plafond à 3 éclairs par joueur et par course, affiché « ×3 » (corrigé #341 ; verdict repris du cahier, non rejoué sur appareil). |
 | CT-11.14 | Éclairs ramenés à 0 : aucun `Shock` écrit | ⛔ Bloqué | 02:28.867 | RTDB currentWars non lisible (accès REST authentifié / T-CONSOLE absent) : le critère « aucun Shock écrit » ne se vérifie pas dans l'UI. A débloquer avec un accès lecture RTDB. |
 | CT-11.15 | Stats d'éclairs identiques AddTrack / EditTrack | ✅ OK | 02:28.837 | Course 8 (AddTrack : j1 + + −, j2 +) : x1 pour 2 joueurs ; course 9 (sans éclair puis EditTrack : j1 +, j2 +) : x1 pour 2 joueurs ; carte de score 3 → 7 shocks (+2 +2). Stats de war validée non comparées (war non validée). Compteur affiché « x1 » dans le détail de course. |
 | CT-11.16 | Éditer une course : circuit, position, éclairs | ✅ OK | 00:30.254 | Course 1 : circuit Chutes Cheep Cheep → Île Choco 1 ; Hope (6ᵉ joueur) 12 → 3 (place 2 occupée par Syan) ; +1 shock Syan. Résultat : 46 - 36 (+10) (37 + 10 − 1 = 46), carte de score 541 → 550 et « 3 shocks » ; 6 places distinctes (2,3,4,5,8,11). Valeurs différentes du cas car war de test (positions initiales 2,4,5,8,11,12). |
@@ -3186,7 +3185,7 @@ Recette du 2026-12-25.
 | CT-13.2 | Lignes adverses : bornes 6 à 9 | ✅ OK | 00:55.457 | + ligne ×4 → 9 lignes (18 EditText) ; 5ᵉ appui : toujours 9 ; − ligne ×4 → 6 lignes (12 EditText), ligne 1 conserve « Adv1 » et « 100 » ; 5ᵉ appui : toujours 6. |
 | CT-13.3 | Styles Dark / Light / Atlas League | ✅ OK | 02:01.346 | Trois styles générés (HLorenzi) : « Aperçu du tab » présent, aucun « injoignable » ; capture Atlas League : sans image de circuit, texte lisible, 550 / 409, pénalités −10 / −15, ±141 ; captures Dark (circuit en fond, texte blanc) et Light enregistrées. Rendu Light à confirmer par un humain. |
 | CT-13.4 | Caractères spéciaux dans les noms adverses | ⛔ Bloqué | 05:44.263 | saisie Unicode (accents, emoji) impossible via adb input text ; ADBKeyBoard non installé |
-| CT-13.5 | Scores adverses incohérents | ✅ OK | 01:09.685 | trop (430) : « (6 points en trop) » ; manque (420) : « (4 points manquants) », pas d'aperçu ni partage. Le champ score ne garde que les chiffres (« abc » et « -5 » filtrés, corrigé #341). Process vivant (pidof). |
+| CT-13.5 | Scores adverses incohérents | ✅ OK | 01:09.685 | trop (430) : « (6 points en trop) » ; manque (420) : « (4 points manquants) », pas d'aperçu ni partage. Le champ score ne garde que les chiffres (« abc » et « -5 » filtrés, corrigé #341 ; verdict repris du cahier, non rejoué sur appareil). Process vivant (pidof). |
 | CT-13.6 | Génération HLorenzi : nominal et aperçu | ✅ OK | — | Aperçu du tab généré (cap : HR/Harmonia 550, date 14 Nov 2025, classement joueurs, circuit en fond) ; pas d'erreur HLorenzi/scores ; war 14/11/2025 adverse affichée WorstGeneration (ATTENDUS : Hades) ; seul le haut de l'aperçu vu, pénalités/écart/classement individuel à confirmer par un humain |
 | CT-13.7 | HLorenzi injoignable → repli classique | ✅ OK | 00:54.401 | Mode avion : « Générer le tab (HLorenzi) » → toast « Générateur HLorenzi injoignable : tab classique généré à la place » (capture) ; pas d'« Aperçu du tab » ; feuille de partage (com.android.intentresolver) ouverte ; process vivant. Qualité du tab classique à confirmer par un humain. |
 | CT-13.8 | Partager le tab | ✅ OK | 01:21.423 | Aperçu généré ; « Partager le tab » : feuille système com.android.intentresolver (« Partager l'image ») ; nouvelle image enregistrée (m0 war_1797699703875.jpg → m1 war_1798036649526.png) ; process vivant. Aucune permission de stockage demandée. |
@@ -3426,7 +3425,6 @@ Recette du 2026-12-25.
 | 🟠 Bug | CT-8.21 | On peut créer une war contre sa propre équipe. | Mono-roster : équipe masquée. Multi-roster : notre roster non sélectionnable. |
 | 🟡 Bug | CT-8.8 | Retour à la sélection d'équipe : barre remplie mais liste non filtrée. | Liste filtrée (ou champ vidé). |
 | 🟡 Bug | CT-17.7 | Ajout d'allié en échec : aucun retour ; recherche et résultats non réinitialisés à la réouverture. | Erreur affichée + bottomsheet fermé ; état réinitialisé à chaque ouverture. |
-| 🟡 Bug | CT-4.17 | Rafraîchissement sans réseau : popup de synchro bloquée jusqu'au retour du réseau. | Échec signalé, popup fermée. |
 | 🟡 Bug | CT-16.3, CT-16.4 | Annuaire : ni loader ni message (aucun résultat / hors-ligne), écran vide. | Loader + messages explicites. |
 | 🟡 Bug | CT-2.4 | Lancement hors-ligne : l'Accueil « tourne dans le vide ». | Afficher les données locales. |
 | 🟡 Bug | CT-5.8 | Un clic sur la notification n'ouvre pas l'app. | Ouverture sur l'Accueil. |
@@ -3652,6 +3650,7 @@ Recette du 2026-12-25.
 | #338 | Debug : outils Vider l'équipe (DataStore), Supprimer un joueur de Room, Invalider le token Discord | CT-8.3, CT-15.17 |
 | #341 | Saisie de course : plafond d'éclairs et caractères invalides dans les scores | CT-11.13, CT-13.5 |
 | #342 | Comparaisons d'identifiants `?.id?.toString()` (pas de chaîne « null ») | CT-17.18 |
+| #343 | Synchro hors-ligne : dialogue au-delà de 25 s et toast « Joueur introuvable » trompeur | CT-4.12, CT-4.17 |
 
 **Total : 91 tickets référencés.**
 

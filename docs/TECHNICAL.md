@@ -1042,6 +1042,8 @@ suspend fun fetchData(playerId) {
 
 Les étapes réseau lisent `mkCentralDataSource.getX(...).successResponse` (`null` ⇒ étape ignorée).
 
+**Timeout global** : `fetchData` enveloppe la chaîne (`syncAll`) dans `withTimeout(SYNC_TIMEOUT_MS = 25 s)`. Au dépassement (`TimeoutCancellationException`), il appelle `callback.onError(étape en cours)` et renvoie `null` : le dialogue de progression se ferme donc au plus 25 s après le départ, même hors ligne. Une `CancellationException` n'est jamais avalée (l'avatar membre en `runCatching` la relance). **Garantie sur le cache local** : chaque lecture réseau est terminée avant l'écriture Room, et chaque purge + réécriture (`clearPlayers`+`writePlayer`, `clearTeams`+`writeTeams`, `clearWars`+`writeWars`) s'exécute dans `withContext(NonCancellable)` : un timeout ne laisse jamais une table vide ou partielle.
+
 Méthodes annexes :
 - `restoreCurrentWarPlayers(war)` : rétablit en Room le `currentWar` des joueurs engagés d'après RTDB (`users` + `newAllies` dont `currentWar == war.id`) et ajoute comme alliés (`addAlly`, repli MKCentral `getPlayer`, erreur réseau ignorée) les joueurs référencés par les courses ou engagés mais absents de Room. Appelée par `fetchData` (étape 6 bis) et par `CurrentWarViewModel` quand un joueur d'une course est absent de Room.
 - `fetchTeam` : lit `users/{teamId}` **une seule fois** (`getUsers`, délai borné) puis fusionne le `User` Firebase (role, currentWar, discordId) et écrit un `PlayerEntity`.
