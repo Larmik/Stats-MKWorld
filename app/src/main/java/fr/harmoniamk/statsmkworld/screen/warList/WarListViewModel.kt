@@ -63,8 +63,6 @@ class WarListViewModel @AssistedInject constructor(
     data class State(
         // Historique groupé par mois (sticky headers) — TOUS les modes (12j ET 24j).
         val wars: List<Pair<String, List<WarDetails>>> = listOf(),
-        // Nombre total de wars affichées (sous-titre « N wars »).
-        val warCount: Int = 0,
         // War en cours (bannière « En direct ») ; null → CTA « Nouvelle war ».
         val currentWar: War? = null,
         // Nom du joueur filtré (sous-titre « wars de … ») ; null = pas de filtre joueur.
@@ -143,7 +141,6 @@ class WarListViewModel @AssistedInject constructor(
                 }
                 State(
                     wars = grouped,
-                    warCount = details.size,
                     currentWar = currentWar,
                     playerName = playerName,
                     seasons = seasons,

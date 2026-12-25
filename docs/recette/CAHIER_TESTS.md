@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 96 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 97 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -657,15 +657,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-6.4 — Position moyenne : jamais « 0 »  📱 `#160` `#300`
+### CT-6.4 — Position moyenne : jamais « 0 »  📱 `#160` `#300` `#347`
 - **Étapes** : 1. Accueil, « Moi », « Tout l'historique » ; dump. 2. Ouvrir le menu de saison, choisir « Saison 1 » ; dump. 3. Choisir « Saison 4 » ; dump.
-- **Attendu** : la tuile de position moyenne vaut **6,20** (après 1), **6,18** (après 2), **6,16** (après 3) (`ATTENDUS.md` § Larii par saison) ; elle n'est jamais « 0 » ni une plage (`4 - 5`). Le cas « positions 1 puis 2 → 1,5 » est couvert par CT-25.3.
+- **Attendu** : la tuile de position moyenne vaut **6,2** (après 1 ; 6,20 sans zéro final), **6,18** (après 2), **6,16** (après 3) (`ATTENDUS.md` § Larii par saison) ; elle n'est jamais « 0 » ni une plage (`4 - 5`). Le cas « positions 1 puis 2 → 1,5 » est couvert par CT-25.3.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-6.5 — Forme récente : moyenne décimale  📱 `#183` `#300`
 - **Étapes** : 1. Accueil, « Moi », « Tout l'historique », « 10 dernières » ; dump. 2. « 5 dernières » ; dump.
-- **Attendu** : le dump contient la légende « forme 10 wars vs moyenne globale » (puis « forme 5 wars… ») ; la valeur de position de la tuile et celle de forme ont une **virgule et une partie décimale** (motif `\d,\d`), jamais un entier seul ; la position moyenne « Tout l'historique » vaut 6,20.
+- **Attendu** : le dump contient la légende « forme 10 wars vs moyenne globale » (puis « forme 5 wars… ») ; la valeur de position de la tuile et celle de forme ont une **virgule et une partie décimale** (motif `\d,\d`), jamais un entier seul ; la position moyenne « Tout l'historique » vaut 6,2 (6,20 sans zéro final).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -787,9 +787,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : « même rendu » jugé sur capture ; position (`bounds`) assertable
 - [ ] OK [ ] KO
 
-### CT-7.4 — Titre et compteur  📱 `#301`
+### CT-7.4 — Titre et compteur  📱 `#301` `#347`
 - **Étapes** : 1. Wars, saison 4 ; dump. 2. Menu de saison › « Tout l'historique » ; dump. 3. Appuyer sur « Victoires » ; dump. 4. Appuyer sur « Défaites » ; dump.
-- **Attendu** : le compteur vaut **105** (après 1), **440** (après 2), **217** (après 3), **221** (après 4) (`ATTENDUS.md` § Équipe par saison).
+- **Attendu** : le compteur vaut **105** (après 1), **440** (après 2), **217** (après 3), **221** (après 4) (`ATTENDUS.md` § Équipe par saison) : le compteur suit le filtre de résultat (« Victoires », « Défaites ») ; avec « Nuls », il vaut **2** en « Tout l'historique ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1618,7 +1618,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-14.1 — Saison transmise : Classements → fiche joueur  📱 `#193` `#308`
 - **Étapes** : 1. Onglet Classements › « Joueurs » ; menu de saison › « Saison 3 » ; appuyer sur la ligne « Larii » ; dump → `s3`. 2. Retour ; menu de saison › « Tout l'historique » ; rouvrir « Larii » ; dump → `all`.
-- **Attendu** : `s3` : la fiche est sur « Saison 3 » avec winrate **42,42 %** et position moyenne **6,37** ; `all` : « Tout l'historique », winrate **47,84 %**, position **6,20** (`ATTENDUS.md` § Larii par saison).
+- **Attendu** : `s3` : la fiche est sur « Saison 3 » avec winrate **42,42 %** et position moyenne **6,37** ; `all` : « Tout l'historique », winrate **47,84 %**, position **6,2** (6,20 sans zéro final ; `ATTENDUS.md` § Larii par saison).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1671,9 +1671,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs jugées sur capture ; présence des flèches assertable
 - [ ] OK [ ] KO
 
-### CT-14.10 — Position moyenne : décimale  📱 `#308`
+### CT-14.10 — Position moyenne : décimale  📱 `#308` `#347`
 - **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; dump. 2. Menu de saison › « Saison 1 » ; dump. 3. « Saison 4 » ; dump.
-- **Attendu** : position moyenne **6,20**, **6,18**, **6,16** (deux décimales, virgule), jamais « 0 » ni un entier tronqué (cf. CT-6.4 ; la valeur exacte 4,5 sur 2 courses : CT-25.3).
+- **Attendu** : position moyenne **6,2**, **6,18**, **6,16** (jusqu'à deux décimales, virgule, zéros finaux retirés : 6,20 s'affiche 6,2), jamais « 0 » ni un entier tronqué (cf. CT-6.4 ; la valeur exacte 4,5 sur 2 courses : CT-25.3).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1773,6 +1773,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
+### CT-14.27 — Flèche de winrate et delta de position  📱🎯 `#347`
+- **Étapes** : 1. Stats › « Individuelles », « Saison 4 », « 10 dern. » ; dump + capture. 2. « 5 dern. » ; dump. 3. « Saison » ; dump. 4. Menu de saison › « Tout l'historique », onglet « Historique » ; dump. 5. Répéter 1 en « Équipe ».
+- **Attendu** : en « 10 dern. » et « 5 dern. », le winrate du bilan est suivi d'un écart en % avec ↗ (vert) ou ↘ (rouge), absent si l'écart est nul ; **aucune** flèche près du winrate en « Saison » ni « Historique ». Le delta de la tuile de position moyenne a **une décimale** (ex. « +0,3 ») et n'apparaît pas s'il s'arrondit à 0,0. **Verdict humain sur capture** : couleurs et alignement.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs jugées sur capture ; présence des flèches assertable
+- [ ] OK [ ] KO
+
 ---
 
 ## 15. Classements et fiches détaillées
@@ -1853,7 +1859,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-15.13 — Fiche joueur (stats)  📱 `#309`
 - **Étapes** : 1. Classements › « Joueurs » › « Larii » ; dump → `fiche`. 2. Stats › « Individuelles », « Tout l'historique » ; dump → `stats`. 3. Dans la fiche : « Résultats → » ; dump.
-- **Attendu** : `fiche` et `stats` donnent les mêmes valeurs : winrate **47,84 %**, position **6,20**, points / war **86**, éclairs / war 0,47 ; « Résultats → » ouvre « Wars de Larii · 393 ».
+- **Attendu** : `fiche` et `stats` donnent les mêmes valeurs : winrate **47,84 %**, position **6,2**, points / war **86**, éclairs / war 0,47 ; « Résultats → » ouvre « Wars de Larii · 393 ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2663,7 +2669,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-25.11 — Larii : position moyenne, points par war, éclairs par war  📱 `#279`
 - **Étapes** : Stats › Individuelles : S4 puis « Tout l'historique ».
-- **Attendu** : S4 : position moyenne 6,16, points/war 86, éclairs/war 0,47. Historique : position moyenne 6,20, points/war 86, éclairs/war 0,47, régularité ± 17, min–max 42 – 132. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
+- **Attendu** : S4 : position moyenne 6,16, points/war 86, éclairs/war 0,47. Historique : position moyenne 6,2, points/war 86, éclairs/war 0,47, régularité ± 17, min–max 42 – 132. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3653,6 +3659,7 @@ Recette du 2026-12-25.
 | #344 | Registre : recherche insensible aux accents, requête conservée au retour | CT-8.7, CT-8.8, CT-16.8 |
 | #345 | Registre : option multi-roster respectée, rosters du compte et membres exclus des sélecteurs | CT-8.12, CT-8.21, CT-16.11, CT-17.8 |
 | #346 | États vides : Wars, Statistiques, Classements, recherche sans résultat | CT-8.7, CT-14.25, CT-19.11 |
+| #347 | Stats : décimales de la position moyenne, flèche de winrate, delta de position, compteur après filtre | CT-6.4, CT-7.4, CT-14.10, CT-14.27 |
 
 **Total : 91 tickets référencés.**
 
@@ -3674,7 +3681,7 @@ Recette du 2026-12-25.
 | 11 Saisie et édition d'une course | 29 | | | | |
 | 12 Validation d'une war et scores (12p) | 9 | | | | |
 | 13 Tab (PDF) | 17 | | | | |
-| 14 Stats (Mes stats / Équipe) | 26 | | | | |
+| 14 Stats (Mes stats / Équipe) | 27 | | | | |
 | 15 Classements et fiches détaillées | 23 | | | | |
 | 16 Annuaire | 13 | | | | |
 | 17 Profil, équipe, rôles et droits | 22 | | | | |
@@ -3688,7 +3695,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 14 | | | | |
 | 27 Accessibilité — hors périmètre v1 | 3 | | | | |
-| **Total** | **408** | | | | |
+| **Total** | **409** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)
