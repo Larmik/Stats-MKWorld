@@ -108,7 +108,7 @@ fun PlayerShockCell(
                             modifier = Modifier.size(20.dp)
                         )
                         MKText(
-                            text = shockCount.toString(),
+                            text = "×$shockCount",
                             font = Fonts.Urbanist,
                             textColor = Colors.white,
                             fontSize = 13,

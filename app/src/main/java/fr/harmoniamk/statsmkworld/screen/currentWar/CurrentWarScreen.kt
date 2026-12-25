@@ -312,7 +312,7 @@ private fun ScoreSetRow(team: TeamEntity, value: String, onValueChange: (String)
         )
         MKTextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = { onValueChange(it.filter { c -> c in '0'..'9' }) },
             keyboardType = KeyboardType.Number,
             textColor = Colors.white,
             borderColor = Colors.whiteBorderSoft,

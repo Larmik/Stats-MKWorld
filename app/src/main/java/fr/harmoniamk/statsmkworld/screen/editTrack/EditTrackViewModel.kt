@@ -11,6 +11,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.withTracks
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
@@ -125,7 +126,7 @@ class EditTrackViewModel @AssistedInject constructor(
 
     fun onAddShock(id: String) {
         val shocks = state.value.shocks.toMutableMap()
-        shocks[id]?.let { shocks[id] = it + 1 } ?: run { shocks[id] = 1 }
+        shocks[id] = ((shocks[id] ?: 0) + 1).coerceAtMost(ScoringConstants.MAX_SHOCKS)
         edited = true
         _state.value = state.value.copy(shocks = shocks, buttonEnabled = state.value.positionsAllDistinct)
     }
