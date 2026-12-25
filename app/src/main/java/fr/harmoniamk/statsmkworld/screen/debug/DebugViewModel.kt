@@ -91,7 +91,7 @@ class DebugViewModel @Inject constructor(
             val player = fetchUseCase.fetchPlayer(playerId)
             if (player == null) {
                 _sharedLoading.emit(null)
-                _sharedToast.emit("Joueur introuvable")
+                _sharedToast.emit("Échec de la synchro (récupération du joueur)")
                 return@launch
             }
             if (player.rosters?.any { it.game == "mkworld" } != true) {
