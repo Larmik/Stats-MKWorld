@@ -16,18 +16,31 @@ Usage : recette_adb.py [-s SERIAL] <cmd> [args]   (SERIAL par défaut : $ANDROID
   locale CODE                  langue de l'app (fr, en)
   night [yes|no|auto]          thème sombre (sans argument : affiche le mode courant)
   logcat [N]                   N dernières lignes (défaut 200) filtrées sur l'app
+
+Chaque appel adb est journalisé (sous-commande + ms + $RECETTE_CASE) dans tmp/recette-timing.jsonl :
+préfixer par `RECETTE_CASE=CT-x.y` ; bilan par cas : recette_timing.py.
 """
-import os, re, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 PKG = "fr.harmoniamk.statsmkworld.debug"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 serial = os.environ.get("ANDROID_SERIAL", "")
+sub = ""  # sous-commande courante : seul son nom est journalisé (jamais les arguments : texte saisi, etc.)
+LOG = os.path.join(ROOT, "tmp", "recette-timing.jsonl")
+
+
+def journal(ms):
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write(json.dumps({"cmd": sub, "ms": ms, "case": os.environ.get("RECETTE_CASE", "")}) + "\n")
 
 
 def adb(*a, check=True, raw=False):
     cmd = ["adb"] + (["-s", serial] if serial else []) + list(a)
+    t0 = time.monotonic()
     r = subprocess.run(cmd, capture_output=True, text=not raw)
+    journal(round((time.monotonic() - t0) * 1000))
     if check and r.returncode:
         sys.exit(f"adb {' '.join(a)} : {r.stderr.strip() if not raw else r.stderr}")
     return r.stdout
@@ -97,13 +110,14 @@ def prepare(d):
 
 
 def main():
-    global serial
+    global serial, sub
     a = sys.argv[1:]
     if a[:1] == ["-s"]:
         serial, a = a[1], a[2:]
     if not a:
         sys.exit(__doc__)
     c, r = a[0], a[1:]
+    sub = c
     if c == "devices":
         print(adb("devices", "-l"))
     elif c == "prepare":
