@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 99 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #374) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 100 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #374) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -638,10 +638,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Carte de salutation, momentum, chiffres clés, bandeau de série, dernières wars, bannière « En direct » et réactivité. Sauf mention, session `C-Leader` Larii (18595, équipe 874, roster 3931), Accueil, saison 4 (en cours), valeurs de `ATTENDUS.md` § Roster 3931. Bascule « Moi » / « Équipe » : boutons « Moi » et « Équipe » ; fenêtre : « 5 dernières » / « 10 dernières » ; chaque lecture = un `uiautomator dump`.
 
-### CT-6.1 — Joueur avec roster : war live affichée  📱 `#166` `#165` `#300`
+### CT-6.1 — Joueur avec roster : war live affichée  📱 `#166` `#165` `#300` `#350`
 - **Prérequis** : war en cours pour l'équipe (`W-EnCours`).
 - **Étapes** : 1. Session `C-Leader` Larii ; Profil › Debug › « Créer une war de test » (non terminée, 4 courses) ; revenir à l'onglet Accueil. 2. Attendre « Momentum » ; dump.
-- **Attendu** : le dump contient « En direct · 6 joueurs » (bannière de war en cours), « vs » suivi du nom de l'adversaire, un score et un écart signé (`+n` / `-n`).
+- **Attendu** : le dump contient « En direct · 12 joueurs » (6 par équipe ; bannière de war en cours), « vs » suivi du nom de l'adversaire, un score et un écart signé (`+n` / `-n`).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -912,8 +912,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-7.24 — Période : taux de participation  📱 `#301`
-- **Étapes** : 1. Wars › « Voir par période » ; « Du » = 11/05/2026, « Au » = 10/10/2026 (saison 3 entière) › « Appliquer » ; dump onglet « Wars » → `N`. 2. Onglet « Joueurs » ; dump. 3. Pour 3 joueurs (Larii, Avend, Symen), relever k (colonne « Wars ») et le taux.
+### CT-7.24 — Période : taux de participation  📱 `#301` `#350`
+- **Étapes** : 1. Wars › « Voir par période » ; « Du » = 11/05/2026, « Au » = 18/10/2026 (saison 3 entière, bornes de `seasons.json` : 11/05 → 18/10/2026) › « Appliquer » ; dump onglet « Wars » → `N`. 2. Onglet « Joueurs » ; dump. 3. Pour 3 joueurs (Larii, Avend, Symen), relever k (colonne « Wars ») et le taux.
 - **Attendu** : `N` = **115** (saison 3, `ATTENDUS.md`) ; pour chaque joueur, taux = k / 115 arrondi, k ≤ 115 ; la liste est triée de façon cohérente avec la colonne triée. Le traitement d'un joueur remplacé en cours de war est noté en commentaire ; l'exactitude fine est vérifiée au pôle 25.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
@@ -1644,9 +1644,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.5 — Sélecteurs Individuelles / Équipe  📱 `#308`
+### CT-14.5 — Sélecteurs Individuelles / Équipe  📱 `#308` `#350`
 - **Étapes** : 1. Stats › « Individuelles » ; dump → `i`. 2. « Équipe » ; dump → `e`.
-- **Attendu** : `i` contient « Contribution » et « Distribution des positions », et **pas** « Contributeurs » ni « Meilleurs baggeurs » ; `e` contient « Contributeurs » et « Meilleurs baggeurs », et **pas** « Distribution des positions » ; aucune section d'en-tête sans contenu.
+- **Attendu** : `i` contient les sections « INDICATEURS », « FORME & SÉRIES » et « RECORDS & SÉRIES » et la tuile de contribution (« % des shocks de l'équipe »), et **pas** « Contributeurs » ni « Meilleurs baggeurs » ; `e` contient « Contributeurs » et « Meilleurs baggeurs », et **pas** la tuile de contribution ni l'histogramme des positions ; aucune section d'en-tête sans contenu.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1692,9 +1692,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.13 — Séries : ordre réel des wars  📱🎯 `#308`
-- **Étapes** : 1. Stats › « Équipe » ; menu de saison › « Saison 4 » ; dump → `s4`. 2. « Saison 3 » ; dump → `s3`. 3. « Saison 2 » ; dump → `s2`.
-- **Attendu** : `s4` : série en cours **3 victoires**, record de victoires 5, **invaincu depuis 3 wars** ; `s3` (dernière war précédée d'un nul) : série en cours **1 victoire**, invaincu depuis **2 wars** (le nul ne remet pas « Invaincu » à zéro mais casse la série) ; `s2` : série en cours **2 défaites**, invaincu depuis **0** (`ATTENDUS.md`).
+### CT-14.13 — Séries : ordre réel des wars  📱🎯 `#308` `#350`
+- **Étapes** : 1. Stats › « Équipe » ; menu de saison › « Saison 4 » ; dump → `s4`.
+- **Attendu** : l'onglet Équipe n'affiche que les records (RECORDS & SÉRIES), sans série en cours ni « invaincu depuis » : `s4` : record de victoires 5, record de défaites 5 (`ATTENDUS.md` § Équipe, roster 3931, saison 4) ; la série en cours et « invaincu depuis » se lisent en vue Individuelles (joueur de référence Larii `18595`, `ATTENDUS.md`). Le calcul exact des séries est vérifié en CT-25.30.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1722,9 +1722,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.18 — Histogramme des positions (vue Individuelles)  📱 `#308`
-- **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; défiler jusqu'à « Distribution des positions » ; dump. 2. « Équipe » ; dump.
-- **Attendu** : 1 : **12** barres (positions 1 à 12) dont la somme des valeurs = **4761** courses courues (`ATTENDUS.md`) ; 2 : le dump ne contient pas « Distribution des positions » (pas d'histogramme en Équipe, comportement attendu).
+### CT-14.18 — Histogramme des positions (vue Individuelles)  📱 `#308` `#350`
+- **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; défiler jusqu'à l'histogramme des positions (sans titre) ; dump. 2. « Équipe » ; dump.
+- **Attendu** : 1 : **12** barres (positions 1 à 12) dont la somme des valeurs = **4716** (393 wars entières × 12 courses ; `ATTENDUS.md` § Joueur de référence Larii, par saison : les 4761 courses jouées incluent les wars partielles, non comptées) ; 2 : le dump ne contient pas l'histogramme (pas d'histogramme en Équipe, comportement attendu).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1758,9 +1758,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.24 — Stats avec une seule war  📱🎯 `#308`
+### CT-14.24 — Stats avec une seule war  📱🎯 `#308` `#350`
 - **Étapes** : 1. Session `S-Matrice` 62790 iKamZ (équipe 3266) ; Stats › « Équipe » ; menu de saison › « Saison 2 » (1 war) ; appuyer sur « 5 dern. » ; dump.
-- **Attendu** : bilan **1-0-0** ; régularité **± 0** ; amplitude min = max = **538** ; aucun « NaN » ; `pidof` non vide.
+- **Attendu** : bilan **1-0-0** ; régularité « - » et aucune tuile Score min / max (indéfinis avec 1 seule war, comportement voulu) ; aucun « NaN » ; `pidof` non vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1911,9 +1911,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-15.21 — Podiums : 6 joueurs et plus, toutes fiches  📱 `#194` `#309`
-- **Étapes** : 1. Session `C-Leader` Larii (17 membres) ; Stats › « Équipe » › « Contributeurs » et « Meilleurs baggeurs » ; dump. 2. Classements › « Circuits » › « Île Choco 1 » › « Équipe » › Pilotes et Baggeurs ; dump. 3. Classements › « Adversaires » › « Dash Team » › « Équipe » › Pilotes et Baggeurs ; dump.
-- **Attendu** : dans chacun des 6 podiums, « Top 3 » et « Flop 3 » comptent 3 joueurs chacun, sans aucun joueur commun.
+### CT-15.21 — Podiums : 6 joueurs et plus, toutes fiches  📱 `#194` `#309` `#350`
+- **Étapes** : 1. Session `C-Leader` Larii (17 membres) ; Stats › « Équipe » › « Contributeurs » et « Meilleurs baggeurs » (classements de tous les membres, 1 à 17, pas de Top 3 / Flop 3) ; dump. 2. Classements › « Circuits » › « Île Choco 1 » › « Équipe » › Pilotes et Baggeurs ; dump. 3. Classements › « Adversaires » › « Dash Team » › « Équipe » › Pilotes et Baggeurs ; dump.
+- **Attendu** : après 1 : les deux listes classent les 17 membres ; après 2 et 3, dans chacun des 4 podiums (Pilotes et Baggeurs des fiches Circuit et Adversaire), « Top 3 » et « Flop 3 » comptent 3 joueurs chacun, sans aucun joueur commun.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2572,17 +2572,17 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Admin`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-24.9 — Édition d'une course validée  📱🎯 `#277`
+### CT-24.9 — Édition d'une course validée  📱🎯 `#277` `#350`
 - **Prérequis** : `D-Import`, session `C-Leader`, war validée de l'équipe 874 (ex. CT-24.7).
-- **Étapes** : 1. Ouvrir le détail de la war. 2. Ouvrir la course 3 en édition. 3. Changer la position d'un joueur (ex. 4ᵉ → 1ʳᵉ). 4. Enregistrer. 5. Revenir au détail puis aux Stats joueur.
-- **Attendu** : le score de la course 3 et le score de war sont recalculés (écart = barème nouveau − ancien pour ce joueur, des deux côtés cohérents) ; le détail et le tab affichent la nouvelle position ; les stats du joueur (position moyenne) intègrent la modification ; aucune autre course modifiée.
+- **Étapes** : 1. Ouvrir le détail de la war validée. 2. Ouvrir le détail de la course 3. 3. Relever les positions et le score de war ; revenir aux Stats joueur et relever la position moyenne.
+- **Attendu** : aucun bouton « Éditer la course » (les courses d'une war validée ne sont plus modifiables, `FUNCTIONAL.md` ; l'édition n'est possible qu'avant validation) ; positions, score de war et position moyenne du joueur inchangés.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `C-Leader` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-24.10 — Clôture de saison puis cohérence des stats  📱🎯 `#277`
+### CT-24.10 — Clôture de saison puis cohérence des stats  📱🎯 `#277` `#350`
 - **Prérequis** : `T-Dédiée` (équipe 3240), session `C-Leader` (Hope 16304), 4 saisons dont la 4ᵉ en cours.
 - **Étapes** : 1. Dump UI du menu de saison et des stats « saison » (3240). 2. Équipe › Démarrer une nouvelle saison › confirmer. 3. Dump UI du menu de saison. 4. Dump UI des stats « saison » et « tout l'historique ». 5. Créer une war et la valider (12 courses). 6. Dump UI de Wars.
-- **Attendu** : 5 saisons dont la 4ᵉ close (avec `end`) ; la 5ᵉ sélectionnée par défaut ; stats saison à 0 wars ; « tout l'historique » inchangé avant la war ; la war créée apparaît dans la saison 5 uniquement ; les totaux de la saison 4 sont inchangés (comparer à l'étape 1).
+- **Attendu** : 5 saisons dont la 4ᵉ close (avec `end`) ; la 5ᵉ sélectionnée par défaut ; stats saison à 0 wars ; « tout l'historique » inchangé avant la war ; la war créée et validée le jour même (règle de CT-24.6) est comptée dans la saison 4 (+1 war), la saison 5 reste à 0 et « tout l'historique » gagne 1 war ; une war d'un autre jour que la création relèverait de la saison 5 (horloge `X-Horloge`).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `T-Dédiée`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
@@ -3681,6 +3681,7 @@ Recette du 2026-12-25.
 | #346 | États vides : Wars, Statistiques, Classements, recherche sans résultat | CT-8.7, CT-14.25, CT-19.11 |
 | #347 | Stats : décimales de la position moyenne, flèche de winrate, delta de position, compteur après filtre | CT-6.4, CT-7.4, CT-14.10, CT-14.27 |
 | #348 | Stats : contribution sur les wars entières du joueur ; causes des écarts adversaires (données) | CT-14.16, CT-14.17, CT-15.7, CT-25.12, CT-25.20 |
+| #350 | Cahier de tests : attendus alignés sur l'app et le jeu de données | CT-6.1, CT-7.24, CT-14.5, CT-14.13, CT-14.18, CT-14.24, CT-15.21, CT-24.9, CT-24.10 |
 | #374 | Droits : le rôle RTDB prime sur le rôle MKCentral (leader/manager = Leader) | CT-17.12, CT-17.14 |
 
 **Total : 91 tickets référencés.**
