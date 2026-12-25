@@ -25,6 +25,7 @@ import fr.harmoniamk.statsmkworld.serializers.mkcTeamDataStore
 import fr.harmoniamk.statsmkworld.serializers.warDataStore
 import fr.harmoniamk.statsmkworld.worker.InitStatsWorker
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,6 +50,10 @@ interface DataStoreRepositoryInterface {
     suspend fun clearAll()
     /** Efface le seul proto équipe MKCentral. */
     suspend fun clearTeam()
+    /** Debug : arme (ou désarme) le vidage de l'équipe au prochain démarrage de war. */
+    suspend fun setClearTeamOnWarStart(armed: Boolean)
+    /** Retourne le drapeau de vidage différé et le désarme. */
+    suspend fun consumeClearTeamOnWarStart(): Boolean
 
     suspend fun set24PEnabled(enabled: Boolean)
 
@@ -126,6 +131,18 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
         context.mkcTeamDataStore.updateData {
             MKCTeamProto.newBuilder().build()
         }
+    }
+
+    override suspend fun setClearTeamOnWarStart(armed: Boolean) {
+        val key = booleanPreferencesKey("clearTeamOnWarStart")
+        context.dataStore.edit { it[key] = armed }
+    }
+
+    override suspend fun consumeClearTeamOnWarStart(): Boolean {
+        val key = booleanPreferencesKey("clearTeamOnWarStart")
+        val armed = context.dataStore.data.first()[key] == true
+        if (armed) setClearTeamOnWarStart(false)
+        return armed
     }
 
     override suspend fun set24PEnabled(enabled: Boolean) {

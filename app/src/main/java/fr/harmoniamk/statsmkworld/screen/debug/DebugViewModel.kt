@@ -167,6 +167,14 @@ class DebugViewModel @Inject constructor(
         }
     }
 
+    // Armé ici, le vidage a lieu au clic sur « Démarrer la war » (assistant sans accès au menu Debug).
+    fun onArmClearTeamOnWarStart() {
+        viewModelScope.launch {
+            dataStoreRepository.setClearTeamOnWarStart(true)
+            _sharedToast.emit("Équipe vidée au prochain démarrage de war")
+        }
+    }
+
     fun onDeleteRoomPlayer(playerId: String) {
         viewModelScope.launch {
             if (playerId.isEmpty()) {
