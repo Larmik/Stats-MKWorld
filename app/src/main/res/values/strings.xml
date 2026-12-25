@@ -127,6 +127,7 @@
     <string name="close">Close</string>
     <string name="admin">Admin</string>
     <string name="leader">Leader</string>
+    <string name="manager">Manager</string>
     <string name="membre">Member</string>
     <string name="fetch_player">Fetching player…</string>
     <string name="fetch_team">Fetching team…</string>

@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 98 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 99 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #374) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2094,9 +2094,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; création / absence du nœud assertables
 - [ ] OK [ ] KO
 
-### CT-17.12 — Changer le rôle : droits  📱🎯 `#311`
-- **Étapes** : 1. Session `C-Leader` Larii ; Profil › « Équipe » › « Membres » ; ouvrir « Aiko » (Membre) ; dump → `l_membre`. 2. Ouvrir « Guyal » (Admin) ; dump → `l_admin`. 3. Ouvrir « Marss » (Leader) ; dump → `l_leader`. 4. Session `C-Admin` Guyal ; ouvrir « Aiko », « Nosta » (Admin), « Larii » ; dumps → `a_*`. 5. Session `C-Membre` AFtt11 ; ouvrir « Aiko » ; dump → `m`.
-- **Attendu** : `l_membre` contient « Basculer en tant qu'admin » ; `l_admin` contient « Basculer en tant que membre » ; `l_leader` n'en contient **aucun** ; tous les dumps `a_*` et `m` ne contiennent ni « Basculer en tant qu'admin » ni « Basculer en tant que membre ».
+### CT-17.12 — Changer le rôle : droits  📱🎯 `#311` `#374`
+- **Étapes** : 1. Session `C-Leader` Larii ; Profil › « Équipe » › « Membres » ; ouvrir « Aiko » (Membre) ; dump → `l_membre`. 2. Ouvrir un Admin RTDB non leader/manager MKCentral ; dump → `l_admin`. Ouvrir « Guyal » (Admin RTDB, leader/manager MKCentral) ; dump → `l_guyal`. 3. Ouvrir « Marss » (Leader) ; dump → `l_leader`. 4. Session `C-Admin` Guyal ; ouvrir « Aiko », « Nosta » (Admin), « Larii » ; dumps → `a_*`. 5. Session `C-Membre` AFtt11 ; ouvrir « Aiko » ; dump → `m`.
+- **Attendu** : `l_membre` contient « Basculer en tant qu'admin » ; `l_admin` contient « Basculer en tant que membre » ; `l_leader` et `l_guyal` n'en contiennent **aucun** (leader/manager MKCentral = Leader, rôle 2 répercuté en RTDB) ; tous les dumps `a_*` et `m` ne contiennent ni « Basculer en tant qu'admin » ni « Basculer en tant que membre ».
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2106,10 +2106,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.14 — Manager MKCentral = Leader  📱🔥🎯 `#311`
+### CT-17.14 — Manager MKCentral = Leader  📱🔥🎯 `#311` `#374`
 - **Prérequis** : compte manager (non leader) d'une équipe MKCentral.
-- **Étapes** : 1. Se connecter (OAuth Discord) avec le compte manager ; attendre « Momentum ». 2. Profil › « Joueur » ; dump + capture. 3. Profil › « Équipe » ; dump.
-- **Attendu** : la ligne « Rôle » vaut « Leader » (role = 2 en RTDB) ; le dump « Équipe » contient « Démarrer une nouvelle saison » (droits Leader, nouvelle saison comprise).
+- **Étapes** : 1. Se connecter (OAuth Discord) avec le compte manager ; attendre « Momentum ». 2. Profil › « Joueur » ; dump + capture. 3. Profil › « Équipe » › « Membres » ; dump ; ouvrir sa propre fiche ; dump.
+- **Attendu** : la pastille de rôle du profil « Joueur » et la ligne du manager dans « Membres » valent « Manager » (et « Leader » pour un leader MKCentral ; role = 2 en RTDB dans les deux cas, y compris pour un Admin RTDB devenu manager) ; le dump « Équipe » contient « Démarrer une nouvelle saison » (droits Leader, nouvelle saison comprise).
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : exige un compte manager MKCentral réel non leader et l'OAuth Discord, non simulables (§ 0.7) ; les droits d'un Leader sont couverts par CT-17.13
 - [ ] OK [ ] KO
 
@@ -3661,6 +3661,7 @@ Recette du 2026-12-25.
 | #346 | États vides : Wars, Statistiques, Classements, recherche sans résultat | CT-8.7, CT-14.25, CT-19.11 |
 | #347 | Stats : décimales de la position moyenne, flèche de winrate, delta de position, compteur après filtre | CT-6.4, CT-7.4, CT-14.10, CT-14.27 |
 | #348 | Stats : contribution sur les wars entières du joueur ; causes des écarts adversaires (données) | CT-14.16, CT-14.17, CT-15.7, CT-25.12, CT-25.20 |
+| #374 | Droits : le rôle RTDB prime sur le rôle MKCentral (leader/manager = Leader) | CT-17.12, CT-17.14 |
 
 **Total : 91 tickets référencés.**
 

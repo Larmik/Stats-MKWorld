@@ -121,7 +121,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 else -> Role.fromFirebase(fbUser?.role ?: Role.MEMBER.firebaseValue)
             }
 
-            val role = roleValue.labelRes
+            // Affichage seul : un manager MKCentral non leader garde les droits du rôle RTDB 2.
+            val role = when {
+                roleValue == Role.LEADER && rolePlayer?.leader != true && rolePlayer?.manager == true -> R.string.manager
+                else -> roleValue.labelRes
+            }
 
             val lastUpdate =
                 dataStoreRepository.lastUpdate.map { Date(it).displayedString("dd/MM/yyyy - HH:mm") }
@@ -137,7 +141,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 showMenu = id == "me",
                 lastUpdate = lastUpdate,
                 adminButtonLabel = role.takeIf { role ->
-                    role != R.string.leader
+                    role != R.string.leader && role != R.string.manager
                             && isLeader == true
                             && id != "me"
                             && id != _state.value.currentPlayer?.id?.toString()

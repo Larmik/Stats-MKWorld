@@ -177,6 +177,7 @@ fun ColumnScope.PlayerProfileContent(
             val roster = player.rosters?.firstOrNull { it.game == "mkworld" }
             val avatar = player.userSettings?.avatar?.let { "https://mkcentral.com$it" }
             val role = Role.entries.firstOrNull { it.labelRes == state.value.role }
+                ?: Role.LEADER.takeIf { state.value.role == R.string.manager }
 
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
@@ -198,7 +199,7 @@ fun ColumnScope.PlayerProfileContent(
                         MKText(text = player.countryCode.uppercase(), fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f), resizable = false)
                         role?.let {
                             MKText(text = "·", fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f), resizable = false)
-                            RolePill(it)
+                            RolePill(it, stringResource(R.string.manager).takeIf { _ -> state.value.role == R.string.manager })
                         }
                     }
                 }
