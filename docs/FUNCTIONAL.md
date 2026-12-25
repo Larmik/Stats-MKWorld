@@ -215,9 +215,9 @@ Depuis l'historique, appuie sur une war pour ouvrir son détail :
 Depuis le détail d'une war, appuie sur une course pour l'ouvrir :
 
 - **Le circuit** joué, avec le score de la course et l'écart.
-- **Les positions de chaque joueur**, avec le nombre d'éclairs obtenus si applicable.
+- **Les positions de chaque joueur**, avec le nombre d'éclairs obtenus si applicable (affiché « ×n », 3 au maximum par joueur et par course).
 
-Tant qu'une war **n'est pas encore validée**, tu peux **éditer** n'importe laquelle de ses courses (bouton « Éditer la course ») : corriger le circuit, une position, ou le nombre d'éclairs. Une fois la war validée, les courses ne sont plus modifiables.
+Tant qu'une war **n'est pas encore validée**, tu peux **éditer** n'importe laquelle de ses courses (bouton « Éditer la course ») : corriger le circuit, une position, ou le nombre d'éclairs (3 au maximum par joueur). Une fois la war validée, les courses ne sont plus modifiables.
 
 ---
 
@@ -366,7 +366,7 @@ Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
 1. **Circuit** — Cherche et choisis le circuit joué (« Aucun résultat » s'affiche si la recherche ne trouve rien).
 2. **Positions** — Saisis la position d'arrivée **joueur par joueur** : pour chaque joueur, appuie sur sa place (de 1 à 12). Les places déjà prises sont verrouillées. Après la dernière position, tu passes au résumé. Une erreur de saisie ? Le **retour** (bouton retour du téléphone ou flèche **←** en haut) annule la **dernière position saisie** : la place redevient libre et c'est de nouveau au joueur concerné. Répète-le pour annuler plusieurs positions, dans l'ordre inverse ; sans aucune position saisie, le retour te ramène à l'étape précédente. Le bouton **« Précédent »**, lui, revient directement à l'étape précédente et efface toute la saisie.
-3. **Résumé** — L'app affiche le **score de la course** (calculé automatiquement) et te permet, pour chaque joueur, d'**ajouter ou retirer des éclairs** avec les boutons « − » et « + ». Appuie sur **« Confirmer »** pour enregistrer la course.
+3. **Résumé** — L'app affiche le **score de la course** (calculé automatiquement) et te permet, pour chaque joueur, d'**ajouter ou retirer des éclairs** (3 au maximum par joueur et par course) avec les boutons « − » et « + ». Appuie sur **« Confirmer »** pour enregistrer la course.
 
 > En 24 joueurs, une étape **Intermission** s'ajoute (un second circuit enchaîné, optionnel).
 

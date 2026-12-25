@@ -298,7 +298,7 @@ class AddTrackViewModel @AssistedInject constructor(
 
     fun onAddShock(id: String) {
         val shocks = state.value.shocks.toMutableMap()
-        shocks[id]?.let { shocks[id] = it + 1 } ?: run { shocks[id] = 1 }
+        shocks[id] = ((shocks[id] ?: 0) + 1).coerceAtMost(ScoringConstants.MAX_SHOCKS)
         _state.value = state.value.copy(shocks = shocks)
     }
 

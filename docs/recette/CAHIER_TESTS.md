@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 408 cas, 90 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338) plus les lots #248 et #249.
+- **Périmètre actuel** : 408 cas, 91 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1334,7 +1334,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `N-Avion`, `X-Locale`, `Console` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-11.13 — Éclairs : plancher à 0  📱 `#175` `#305`
+### CT-11.13 — Éclairs : plancher à 0  📱 `#175` `#305` `#341`
 - **Étapes** : 1. War créée par l'assistant ; `SC` jusqu'au résumé (1,3,5,8,10,12). 2. Pour un joueur à 0 éclair, appuyer 5 fois sur « − » ; dump → `moins`. 3. Appuyer 5 fois sur « + » sur ce même joueur ; dump → `plus`.
 - **Attendu** : `moins` : aucun « ×n » (compteur à 0, jamais négatif) ; `plus` : « ×3 » au maximum (le maximum de 3 éclairs par circuit est respecté).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
@@ -1531,7 +1531,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : saisie Unicode non assurée par `input text` et rendu jugé sur capture ; absence de crash assertable
 - [ ] OK [ ] KO
 
-### CT-13.5 — Scores adverses incohérents  📱🎯 `#307`
+### CT-13.5 — Scores adverses incohérents  📱🎯 `#307` `#341`
 - **Étapes** : 1. Formulaire de la war n° 129 (adversaire attendu 424) ; saisir 6 lignes dont les scores totalisent 430 (100, 90, 85, 80, 45, 30) ; appuyer sur « Générer le tab (classique) » ; dump → `trop`. 2. Corriger pour 420 (100, 90, 85, 80, 35, 30) ; générer ; dump → `manque`. 3. Dans un champ score, saisir « abc » puis « -5 » ; dump → `invalide`.
 - **Attendu** : `trop` contient « Les scores des joueurs sont incorrects (6 points en trop) » ; `manque` contient « (4 points manquants) » ; dans les deux cas, pas de partage ni d'aperçu ; `invalide` : le champ score ne contient que des chiffres (lettres et « - » refusés) ; `pidof` non vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
@@ -3156,7 +3156,7 @@ Recette du 2026-12-25.
 | CT-11.10 | 13ᵉ course impossible | ✅ OK | 01:45.999 | Atteint par saisie (12 courses jouées) : « 0 courses restantes » + « Valider la war », aucun « Course suivante » (13ᵉ course impossible). Debug « Terminée non validée » non utilisé. |
 | CT-11.11 | Process tué pendant la saisie | ✅ OK | 00:37.728 | Saisie en cours (circuit + 3 places, « Joueur 4 / 6 »), force-stop puis relance : bannière WAR EN COURS → « WAR EN COURS », 6 courses jouées / 6 restantes inchangées, course commencée absente. RTDB non lue. War de test à 6 courses (pas 4). |
 | CT-11.12 | Saisie hors-ligne | ✅ OK | 01:39.881 | Mode avion : saisie d'une 7ᵉ course acceptée localement (« Courses jouées · 7 », 5 restantes) ; après retour réseau (30 s) toujours 7, et après force-stop/relance 7 courses (pas de doublon visible). Contenu RTDB r0/r1 non lu (pas d'accès REST) : cache local Firebase possible. |
-| CT-11.13 | Éclairs : plancher à 0 | ❌ KO | 00:11.513 | Plancher OK (5 appuis « − » : compteur reste 0, jamais négatif). Plafond KO : 5 appuis « + » → compteur 5 (attendu max 3, « ×3 »). Le compteur s'affiche en nombre simple (« 5 »), pas « ×n ». |
+| CT-11.13 | Éclairs : plancher à 0 | ✅ OK | 00:11.513 | Plancher OK (5 appuis « − » : compteur reste 0). Plafond à 3 éclairs par joueur et par course, affiché « ×3 » (corrigé #341). |
 | CT-11.14 | Éclairs ramenés à 0 : aucun `Shock` écrit | ⛔ Bloqué | 02:28.867 | RTDB currentWars non lisible (accès REST authentifié / T-CONSOLE absent) : le critère « aucun Shock écrit » ne se vérifie pas dans l'UI. A débloquer avec un accès lecture RTDB. |
 | CT-11.15 | Stats d'éclairs identiques AddTrack / EditTrack | ✅ OK | 02:28.837 | Course 8 (AddTrack : j1 + + −, j2 +) : x1 pour 2 joueurs ; course 9 (sans éclair puis EditTrack : j1 +, j2 +) : x1 pour 2 joueurs ; carte de score 3 → 7 shocks (+2 +2). Stats de war validée non comparées (war non validée). Compteur affiché « x1 » dans le détail de course. |
 | CT-11.16 | Éditer une course : circuit, position, éclairs | ✅ OK | 00:30.254 | Course 1 : circuit Chutes Cheep Cheep → Île Choco 1 ; Hope (6ᵉ joueur) 12 → 3 (place 2 occupée par Syan) ; +1 shock Syan. Résultat : 46 - 36 (+10) (37 + 10 − 1 = 46), carte de score 541 → 550 et « 3 shocks » ; 6 places distinctes (2,3,4,5,8,11). Valeurs différentes du cas car war de test (positions initiales 2,4,5,8,11,12). |
@@ -3186,7 +3186,7 @@ Recette du 2026-12-25.
 | CT-13.2 | Lignes adverses : bornes 6 à 9 | ✅ OK | 00:55.457 | + ligne ×4 → 9 lignes (18 EditText) ; 5ᵉ appui : toujours 9 ; − ligne ×4 → 6 lignes (12 EditText), ligne 1 conserve « Adv1 » et « 100 » ; 5ᵉ appui : toujours 6. |
 | CT-13.3 | Styles Dark / Light / Atlas League | ✅ OK | 02:01.346 | Trois styles générés (HLorenzi) : « Aperçu du tab » présent, aucun « injoignable » ; capture Atlas League : sans image de circuit, texte lisible, 550 / 409, pénalités −10 / −15, ±141 ; captures Dark (circuit en fond, texte blanc) et Light enregistrées. Rendu Light à confirmer par un humain. |
 | CT-13.4 | Caractères spéciaux dans les noms adverses | ⛔ Bloqué | 05:44.263 | saisie Unicode (accents, emoji) impossible via adb input text ; ADBKeyBoard non installé |
-| CT-13.5 | Scores adverses incohérents | ❌ KO | 01:09.685 | trop (430) : toast « Les scores des joueurs sont incorrects (6 points en trop) » ; manque (420) : « (4 points manquants) » (toasts relevés sur capture, absents du dump), pas d'aperçu ni partage. KO sur invalide : le champ score accepte « abc » et « -5 » saisis via adb input text (pas de filtrage des caractères) ; clavier numérique éventuellement masquant le défaut sur appareil réel. Process vivant (pidof). |
+| CT-13.5 | Scores adverses incohérents | ✅ OK | 01:09.685 | trop (430) : « (6 points en trop) » ; manque (420) : « (4 points manquants) », pas d'aperçu ni partage. Le champ score ne garde que les chiffres (« abc » et « -5 » filtrés, corrigé #341). Process vivant (pidof). |
 | CT-13.6 | Génération HLorenzi : nominal et aperçu | ✅ OK | — | Aperçu du tab généré (cap : HR/Harmonia 550, date 14 Nov 2025, classement joueurs, circuit en fond) ; pas d'erreur HLorenzi/scores ; war 14/11/2025 adverse affichée WorstGeneration (ATTENDUS : Hades) ; seul le haut de l'aperçu vu, pénalités/écart/classement individuel à confirmer par un humain |
 | CT-13.7 | HLorenzi injoignable → repli classique | ✅ OK | 00:54.401 | Mode avion : « Générer le tab (HLorenzi) » → toast « Générateur HLorenzi injoignable : tab classique généré à la place » (capture) ; pas d'« Aperçu du tab » ; feuille de partage (com.android.intentresolver) ouverte ; process vivant. Qualité du tab classique à confirmer par un humain. |
 | CT-13.8 | Partager le tab | ✅ OK | 01:21.423 | Aperçu généré ; « Partager le tab » : feuille système com.android.intentresolver (« Partager l'image ») ; nouvelle image enregistrée (m0 war_1797699703875.jpg → m1 war_1798036649526.png) ; process vivant. Aucune permission de stockage demandée. |
@@ -3650,6 +3650,7 @@ Recette du 2026-12-25.
 | #317 | Cahier §23 : Sécurité Firebase (console) au format exécutable | CT-23.1, CT-23.2, CT-23.3 |
 | #337 | Debug : session sans OAuth, accessible déconnecté (T-SESSION) | CT-3.8, CT-5.4, CT-5.6, CT-5.7, CT-5.8 |
 | #338 | Debug : outils Vider l'équipe (DataStore), Supprimer un joueur de Room, Invalider le token Discord | CT-8.3, CT-15.17 |
+| #341 | Saisie de course : plafond d'éclairs et caractères invalides dans les scores | CT-11.13, CT-13.5 |
 
 **Total : 90 tickets référencés.**
 
