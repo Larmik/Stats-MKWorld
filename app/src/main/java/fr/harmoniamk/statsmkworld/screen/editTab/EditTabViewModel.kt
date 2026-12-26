@@ -27,12 +27,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -131,27 +125,23 @@ class EditTabViewModel @AssistedInject constructor(
 
     fun generateClassicPdf(rows: List<Pair<String, String>>) {
         val filename = tabFileName()
-        flowOf(details)
-            .mapNotNull { it }
-            .mapNotNull { warDetails ->
-                opponentScores(warDetails, rows)?.let { opponentScores ->
-                    val war = warDetails.war
-                    val teamHost = hostTeam(war)
-                    // opponentTeams garde le rosterId comme id (appariement des scores du PDF) et dégrade en « Équipe inconnue ».
-                    val teamOpponent = databaseRepository.opponentTeams(war).firstOrNull()
-                    val (teamWin, teamLose) = when (warDetails.scoreHostWithPenalties >= warDetails.scoreOpponentWithPenalties) {
-                        true -> teamHost to teamOpponent
-                        else -> teamOpponent to teamHost
-                    }
-                    pdfRepository.generatePdf(warDetails, teamWin, teamLose, hostScores(war), opponentScores)
+        viewModelScope.launch {
+            val warDetails = details ?: return@launch
+            val pdf = opponentScores(warDetails, rows)?.let { opponentScores ->
+                val war = warDetails.war
+                val teamHost = hostTeam(war)
+                // opponentTeams garde le rosterId comme id (appariement des scores du PDF) et dégrade en « Équipe inconnue ».
+                val teamOpponent = databaseRepository.opponentTeams(war).firstOrNull()
+                val (teamWin, teamLose) = when (warDetails.scoreHostWithPenalties >= warDetails.scoreOpponentWithPenalties) {
+                    true -> teamHost to teamOpponent
+                    else -> teamOpponent to teamHost
                 }
-            }
-            .flatMapLatest { pdfRepository.write(it, filename) }
-            .onEach { uri ->
-                uri?.let { _share.emit(SharedTab(it, PDFRepositoryInterface.MIME_JPEG)) }
-                    ?: _toast.emit(TabMessage(R.string.tab_write_error))
-            }
-            .launchIn(scope = viewModelScope)
+                pdfRepository.generatePdf(warDetails, teamWin, teamLose, hostScores(war), opponentScores)
+            } ?: return@launch
+            pdfRepository.write(pdf, filename)
+                ?.let { _share.emit(SharedTab(it, PDFRepositoryInterface.MIME_JPEG)) }
+                ?: _toast.emit(TabMessage(R.string.tab_write_error))
+        }
     }
 
     /**

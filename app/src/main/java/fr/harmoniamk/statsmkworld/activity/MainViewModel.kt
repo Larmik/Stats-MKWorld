@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.BuildConfig
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 
@@ -51,8 +50,7 @@ class MainViewModel @Inject constructor(
                 else -> _state.value.copy(startDestination = "Signup")
             }
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.Lazily, _state.value)
+        .mergedStateIn(viewModelScope, _state, SharingStarted.Lazily)
 
     /**
      * Retour OAuth Discord : lit le paramètre `code` du deep link (Discord ajoute d'autres

@@ -22,9 +22,6 @@ import fr.harmoniamk.statsmkworld.model.local.PlayerScoreForTab
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.render.TabRendererInterface
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -39,7 +36,7 @@ interface PDFRepositoryInterface {
         const val MIME_PNG = "image/png"
     }
 
-    fun write(pdfDocument: PdfDocument, fileName: String): Flow<Uri?>
+    suspend fun write(pdfDocument: PdfDocument, fileName: String): Uri?
     /** Enregistre une image déjà encodée (ex. PNG HLorenzi) dans Pictures ; `null` si l'écriture échoue. */
     suspend fun writeImage(bytes: ByteArray, fileName: String, mimeType: String): Uri?
     fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>): PdfDocument
@@ -62,15 +59,16 @@ class PDFRepository @Inject constructor(
     override fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>) =
         tabRenderer.generatePdf(details, teamWin, teamLose, hostScores, opponentScores)
 
-    override fun write(pdfDocument: PdfDocument, fileName: String) = flow {
-        try {
-            saveToPictures(fileName, PDFRepositoryInterface.MIME_JPEG) { pdfToJpg(pdfDocument, it) }?.let { emit(it) }
-        } catch (_: IOException) {
-            emit(value = null)
-        } finally {
-            pdfDocument.close()
+    override suspend fun write(pdfDocument: PdfDocument, fileName: String): Uri? =
+        withContext(Dispatchers.IO) {
+            try {
+                saveToPictures(fileName, PDFRepositoryInterface.MIME_JPEG) { pdfToJpg(pdfDocument, it) }
+            } catch (_: IOException) {
+                null
+            } finally {
+                pdfDocument.close()
+            }
         }
-    }.flowOn(context = Dispatchers.IO)
 
     override suspend fun writeImage(bytes: ByteArray, fileName: String, mimeType: String): Uri? =
         withContext(Dispatchers.IO) {

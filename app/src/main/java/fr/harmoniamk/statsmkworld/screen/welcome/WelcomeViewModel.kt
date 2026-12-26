@@ -7,7 +7,7 @@ import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.safeSubList
 import fr.harmoniamk.statsmkworld.extension.withFullStats
@@ -26,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -34,7 +33,6 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -127,11 +125,9 @@ class WelcomeViewModel @Inject constructor(
                     // Vues équipe (userId = null) et joueur calculées d'emblée sur les wars de la saison.
                     State(
                         teamStats = wars.takeIf { it.isNotEmpty() }
-                            ?.withFullStats(is24p = false)
-                            ?.firstOrNull(),
+                            ?.withFullStats(is24p = false),
                         playerStats = wars.takeIf { it.isNotEmpty() }
-                            ?.withFullStats(userId = player.id.toString(), is24p = false)
-                            ?.firstOrNull(),
+                            ?.withFullStats(userId = player.id.toString(), is24p = false),
                         teamRecentResults = wars.safeSubList(0, 3),
                         // Vue Moi (#98) : même critère de participation que `playerStats` (`playedWholeWar`).
                         playerRecentResults = wars
@@ -154,8 +150,7 @@ class WelcomeViewModel @Inject constructor(
                 )
             }
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
+        .mergedStateIn(viewModelScope, _state)
 
     /** Sélection de saison (null = tout l'historique). Pose `loading` immédiatement (#73) ; le
      * `combine` émet ensuite `loading = false`. */

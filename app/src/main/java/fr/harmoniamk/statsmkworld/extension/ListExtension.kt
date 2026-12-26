@@ -14,10 +14,8 @@ import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.local.RankedWarScore
 import fr.harmoniamk.statsmkworld.model.local.WarStats
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 
 /** Circuit représentant une course : le dernier (arrivée) si intermission (`index` = [intermission, circuit]). */
 fun List<Maps>.displayedMap(): Maps? = lastOrNull()
@@ -43,7 +41,7 @@ fun List<*>.sizeOrOne(): Int = size.takeIf { it > 0 } ?: 1
  * Stats (joueur [userId] / face à [teamId] / équipe) des wars. Calcul pur en mémoire, sans
  * lecture Room : à appeler sous `withContext(Dispatchers.Default)`.
  */
-fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = null, is24p: Boolean = false): Flow<Stats> {
+fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = null, is24p: Boolean = false): Stats {
 
     val warScores = mutableListOf<RankedWarScore>()
     val averageForMaps = mutableListOf<TrackStats>()
@@ -90,17 +88,15 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
         userId = userId
     )
 
-    return flowOf(
-        Stats(
-            // WarStats sur la liste FILTRÉE (warList) : V/N/D & nb de wars ne comptent que
-            // les wars pertinentes (jouées par le joueur / face à l'adversaire). En vue
-            // équipe (userId/teamId null), warList == this → comportement inchangé.
-            warStats = WarStats(warList, is24p = is24p),
-            warScores = warScores,
-            maps = maps,
-            averageForMaps = averageForMaps,
-            userId = userId
-        )
+    return Stats(
+        // WarStats sur la liste FILTRÉE (warList) : V/N/D & nb de wars ne comptent que
+        // les wars pertinentes (jouées par le joueur / face à l'adversaire). En vue
+        // équipe (userId/teamId null), warList == this → comportement inchangé.
+        warStats = WarStats(warList, is24p = is24p),
+        warScores = warScores,
+        maps = maps,
+        averageForMaps = averageForMaps,
+        userId = userId
     )
 }
 
@@ -152,7 +148,7 @@ fun List<TeamEntity>.withFullTeamStats(
     wars: List<WarDetails>,
     userId: String? = null,
     is24p: Boolean = false
-) = flow {
+): List<Pair<TeamEntity, Stats>> {
     // Index id d'équipe → wars en une passe (même règle que `War.hasTeam` : hôte ou opposant),
     // au lieu de rescanner toutes les wars pour chaque roster/équipe du cache (#90).
     val warsByTeamId = mutableMapOf<String, MutableList<WarDetails>>()
@@ -161,14 +157,13 @@ fun List<TeamEntity>.withFullTeamStats(
             warsByTeamId.getOrPut(id) { mutableListOf() }.add(war)
         }
     }
-    val rankingItems = this@withFullTeamStats
+    return this
         .flatMap { team ->
             team.rosters.mapNotNull { roster ->
                 warsByTeamId[roster.id]?.let { team.copy(id = roster.id, name = roster.name, tag = roster.tag) to it }
             } + listOfNotNull(warsByTeamId[team.id]?.let { team to it })
         }
-        .map { (display, opponentWars) -> display to opponentWars.withFullStats(userId, is24p = is24p).first() }
-    emit(rankingItems)
+        .map { (display, opponentWars) -> display to opponentWars.withFullStats(userId, is24p = is24p) }
 }
 
 fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = null): List<TrackStats> {

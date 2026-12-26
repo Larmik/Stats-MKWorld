@@ -13,7 +13,7 @@ import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.isAlly
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.withFullStats
@@ -33,12 +33,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -198,8 +196,7 @@ class StatsRankingViewModel @Inject constructor(
                 is24PEnabled = is24p
             ).recompute(resetOccurrences = true)
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
+        .mergedStateIn(viewModelScope, _state)
 
     /**
      * Recalcule les listes brutes (membres/alliés/adversaires/circuits) sur les [wars] filtrées
@@ -227,8 +224,7 @@ class StatsRankingViewModel @Inject constructor(
                 // `withFullStats` filtre déjà les wars jouées par `userId`.
                 warDetailsList
                     .withFullStats(userId = user.id, is24p = is24p)
-                    .firstOrNull()
-                    ?.takeIf { it.warStats.warsPlayed > 0 }
+                    .takeIf { it.warStats.warsPlayed > 0 }
                     ?.let { stats ->
                         RankingItem.PlayerRanking(user, stats, stats.warStats.warsPlayed.percentOf(teamWarsCount))
                     }
@@ -243,8 +239,6 @@ class StatsRankingViewModel @Inject constructor(
             .sortedBy { it.name }
         val opponents = teams
             .withFullTeamStats(wars = warDetailsList, is24p = is24p)
-            .firstOrNull()
-            .orEmpty()
             .sortedByDescending { it.second.warStats.warsPlayed }
             .map { RankingItem.OpponentRanking(it.first, it.second) }
         Rankings(

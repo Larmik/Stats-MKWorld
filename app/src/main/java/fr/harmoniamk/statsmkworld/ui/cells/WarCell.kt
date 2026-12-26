@@ -41,7 +41,7 @@ import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 fun WarCell(modifier: Modifier = Modifier, viewModel: WarCellViewModel, details: WarDetails, onClick: (WarDetails) -> Unit) {
     LaunchedEffect(details) { viewModel.onWarChanged(details) }
     val state = viewModel.state.collectAsState()
-    val is24p = state.value.teamOpponent.orEmpty().size > 1
+    val is24p = state.value.header.teamOpponent.orEmpty().size > 1
     when (is24p) {
         true -> WarCell24p(modifier, state.value, onClick = { onClick(viewModel.details) })
         else -> WarCell12p(modifier, state.value, onClick = { onClick(viewModel.details) })
@@ -51,8 +51,8 @@ fun WarCell(modifier: Modifier = Modifier, viewModel: WarCellViewModel, details:
 /** Rendu 12p : ligne de résultat stylée + nombre de maps gagnées. */
 @Composable
 private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClick: () -> Unit) {
-    val opponent = state.teamOpponent?.firstOrNull()
-    val diff = state.diff.orEmpty()
+    val opponent = state.header.teamOpponent?.firstOrNull()
+    val diff = state.header.diff.orEmpty()
     val outcome = when {
         diff.startsWith("+") -> 1
         diff.startsWith("-") -> -1
@@ -81,7 +81,7 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
             }
         }
         Column(horizontalAlignment = Alignment.End) {
-            MKText(text = state.score.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, maxLines = 1)
+            MKText(text = state.header.score.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, maxLines = 1)
             if (diff.isNotEmpty()) {
                 MKText(text = diff, textColor = Colors.white55, fontSize = 11, maxLines = 1)
             }
@@ -98,8 +98,8 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
  */
 @Composable
 private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClick: () -> Unit) {
-    val scores = state.details?.scores?.sortedByDescending { it.score }.orEmpty()
-    val hostInTop2 = scores.take(2).map { it.teamId }.contains(state.rosterId)
+    val scores = state.header.details?.scores?.sortedByDescending { it.score }.orEmpty()
+    val hostInTop2 = scores.take(2).map { it.teamId }.contains(state.header.rosterId)
     val borderColor = if (hostInTop2) Colors.green else Colors.red
     Column(
         modifier
@@ -123,7 +123,7 @@ private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClic
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 scores.forEach { score ->
-                    val team = state.teamOpponent.orEmpty().firstOrNull { it.id == score.teamId } ?: state.teamHost
+                    val team = state.header.teamOpponent.orEmpty().firstOrNull { it.id == score.teamId } ?: state.header.teamHost
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1f)
@@ -141,7 +141,7 @@ private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClic
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
-                state.details?.diffs?.forEach {
+                state.header.details?.diffs?.forEach {
                     MKText(
                         modifier = Modifier.weight(3f),
                         text = it,

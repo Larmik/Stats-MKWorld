@@ -208,12 +208,11 @@ class DebugViewModel @Inject constructor(
     }
 
     fun onManageTransferts() {
-        flowOf(Unit)
-            .onEach { _sharedLoading.emit(DebugMessage(R.string.debug_loading_transfers)) }
-            .flatMapLatest { diagnosticRepository.manageTransferts() }
-            .onEach {
-                _sharedLoading.emit(null)
-            }.launchIn(viewModelScope)
+        viewModelScope.launch {
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_transfers))
+            diagnosticRepository.manageTransferts()
+            _sharedLoading.emit(null)
+        }
     }
 
     fun onDiagnoseUnknownOpponents() {

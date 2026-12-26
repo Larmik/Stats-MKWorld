@@ -69,16 +69,14 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 - [~] 🟡 **D18 — Style de carte répété.** Conteneur et radius partagés (`Modifier.mkCard()`, `MKShapes.card`). **Reste** : 65 `RoundedCornerShape(N.dp)` littéraux (radius autres que 6 dp, ou formes locales). → `MKShapes` à compléter. *Prévention : `ui-components.md`.* **Suivi : #134.**
 - [~] 🟡 **D19 — Pas de design-system.** [ui/Resources.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/Resources.kt) centralise couleurs/fonts et `MKShapes.card`, mais pas les espacements (686 littéraux `N.dp`) ni les presets typographiques (`Colors.white` ×158, dont 98 en `textColor = Colors.white`). → Objets `Spacing`/`TextStyles` (et autres formes dans `MKShapes`). *Prévention : `stats-calculs.md`, `ui-components.md`.* **Suivi : #134.**
-- [ ] 🟡 **D21 — `CurrentWarCellViewModel` ≈ `WarCellViewModel`** ([ui/cells/](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/cells/)) : même résolution des adversaires + nom/id de roster. → Logique commune. *Prévention : `ui-components.md`.* **Suivi : #135.**
 - [~] 🟠 **D34 — Code mort UI conservé.** `ui/WarScoreView.kt` (453 lignes, 0 appelant) volontairement gardé pour le rendu 24p (« 12p first, 24p deferred ») → à trancher au ticket de réactivation 24p. *Prévention : `scope.md` (pas de code mort).*
 - [ ] 🟡 **D38 — `BalanceCard` en double.** Une version privée dans [StatsFullScreen.kt:700](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/full/StatsFullScreen.kt) (winrate vert fixe + lien « Résultats ») fait doublon avec la version publique de [MKStatCard.kt:151](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/stats/MKStatCard.kt) (titre, `winrateColor`, sous-titre). → Généraliser la version partagée par paramètres optionnels (lien, couleur) et supprimer la copie privée. *Prévention : `ui-components.md`.*
 - [ ] 🟢 **D39 — String `winrate_placeholder` inutilisée.** [values/strings.xml:156](../app/src/main/res/values/strings.xml) et [values-fr/strings.xml:156](../app/src/main/res/values-fr/strings.xml) : aucune référence `R.string.winrate_placeholder` ; les deux langues divergent en plus (`%s\%` contre `%s`). → Supprimer. *Prévention : `code-style.md` (code orphelin).*
 
 ### 4.4 Écrans & ViewModels (`screen/`)
 
-- [ ] 🟠 **D24 — Boilerplate ViewModel répété (15 VM).** `data class State` + `MutableStateFlow` + `.mergeWith(_state).stateIn(scope, WhileSubscribed(5000), …)`. → Extension `Flow<T>.mergedStateIn(scope, mutableState)`. *Prévention : —.* **Suivi : #136.**
+- [x] 🟠 **D24 — Boilerplate ViewModel répété.** Résolu : `mergedStateIn` (`extension/FlowExtension.kt`) utilisé par tous les VM qui fusionnent un `_state` avec une chaîne dérivée, `TeamProfileViewModel` compris (`_state` passé en `MutableStateFlow(State())`). `SignupViewModel` (état seul) et `RegistryViewModel` (`combine`, sans `_state`) n'utilisent pas le patron `mergeWith` : hors périmètre. *Prévention : —.* **Suivi : #136.**
 - [ ] 🟠 **D26 — Chaîne de synchro complète dupliquée 4×** (`FetchUseCase.fetchData`, `PlayerProfileViewModel.onRefresh`, `SignupViewModel`, `DebugViewModel.onMatrix`) — la chaîne est recopiée dans chacune. → Un seul point d'entrée (`fetchData` paramétré pour la progression). *Prévention : `architecture.md`.* **Suivi : #144.**
-- [ ] 🟡 **D27 — Écriture allié/membre Firebase (`when (rosterId) { "-1" -> … }`) dupliquée 5×** ([AddWarViewModel.kt:357](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/addWar/AddWarViewModel.kt), [CurrentWarActionsViewModel.kt:146,171,216](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/currentWar/CurrentWarActionsViewModel.kt), [CurrentWarViewModel.kt:159](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/currentWar/CurrentWarViewModel.kt)). Dans 2 de ces blocs ([CurrentWarViewModel.kt:160,170](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/currentWar/CurrentWarViewModel.kt), [CurrentWarActionsViewModel.kt:217,227](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/currentWar/CurrentWarActionsViewModel.kt)), `teamId = team?.id.toString()` peut écrire sous `users/null` / `newAllies/null` si l'équipe DataStore est absente. → Méthode `FirebaseRepository.updatePlayerCurrentWar(player, war)` qui ignore une équipe nulle. *Prévention : `architecture.md`, `code-style.md` (≥ 2 sites).* **Suivi : #137.**
 - [ ] 🟡 **D28 — Filtre roster « mkworld » répété (37 occurrences de `game == "mkworld"`).** → `MKCPlayer.mkWorldRoster()` / `MKCTeam.mkWorldRosters()` (cette dernière existe depuis #156 dans `extension/MKCTeamExtension.kt`, seuls les sites de la migration des wars officielles y pointent). *Prévention : `constantes-metier.md`.* **Suivi : #138.**
 - [ ] 🟡 **D30 — Test de mode war `teamOpponent.size > 1` / `== 1` répété (~15 sites).** Ex. [WarDetails.kt:22](../app/src/main/java/fr/harmoniamk/statsmkworld/model/local/WarDetails.kt), [WarPlayersUseCase.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/WarPlayersUseCase.kt), [StatsRankingViewModel.kt:218](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/ranking/StatsRankingViewModel.kt), [EditTrackViewModel.kt:180](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/editTrack/EditTrackViewModel.kt). → `val War.is24p` / `WarEntity.is24p` dans `WarExtension.kt`. *Prévention : `constantes-metier.md`.* **Suivi : #138.**
 - [ ] 🟢 **D33 — Plomberie de callbacks de navigation** (14 `savedStateHandle` get/set dans `RootScreen.kt`). → Événements de navigation typés. *Prévention : —.* **Suivi : #143.**
@@ -89,13 +87,11 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 - [ ] 🟡 **C1 — `fallbackToDestructiveMigration()`** : perte des données locales à chaque montée de schéma (acceptée car re-synchronisables, cf. [TECHNICAL.md § 10](TECHNICAL.md#10-persistance)). *Prévention : `data-room.md`.*
 - [~] 🟡 **C2 — Désérialisation Firebase : écart résiduel** ([FirebaseRepository.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt) `toWar`). La lecture est typée (`getValue(Class)`) ; reste qu'un champ numérique absent vaut 0 au lieu de rejeter l'élément (`WarPosition.position`, `WarScore.score`, `WarPenalty.amount`, `Shock.count`), et qu'un type incompatible rejette tout le nœud (tolérance réduite). *Prévention : —.* **Suivi : #125.**
-- [~] 🟡 **C9 — One-shots emballés dans un `Flow` (contraire à `data-repositories.md`).** `PDFRepository.write` ([PDFRepository.kt:45,72](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/PDFRepository.kt)), `DiagnosticRepository.manageTransferts` ([DiagnosticRepository.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt)), `withFullStats`/`withFullTeamStats` qui renvoient un `Flow` à valeur unique consommé par `firstOrNull()` ([ListExtension.kt:80,166](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)). → Résultat direct (fonction pure pour les extensions de calcul). *Prévention : `data-repositories.md`.* **Suivi : #117.**
 - [ ] 🟢 **C12 — `CoroutineScope` implémenté sans usage** par `FetchUseCase` ([FetchUseCase.kt:63,239](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt)), `RegistryViewModel` ([RegistryViewModel.kt:24](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/registry/RegistryViewModel.kt)) et `UpdateDataWorker` (aucun `launch` sur ce scope, `Job` absent). → Retirer. *Prévention : —.* **Suivi : #121.**
 - [ ] 🟢 **C4 — `viewBinding` + `dataBinding`** activés pour 3 layouts PDF ([build.gradle.kts:73-74](../app/build.gradle.kts)), avec un second bloc `dataBinding { enable = true }` redondant (L79-81). → Évaluer un rendu Compose→bitmap. *Prévention : —.* **Suivi : #127.**
 - [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:10](../app/proguard-rules.pro)) désactive l'optimisation R8. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
 - [ ] 🟢 **C6 — Opt-ins expérimentaux** (74 annotations, dont 69 coroutines `@FlowPreview`/`@ExperimentalCoroutinesApi`/`@OptIn(…Coroutines…)` et 5 Compose, souvent sans API expérimentale réellement utilisée). → Retirer les superflus, surveiller aux montées de version. *Prévention : —.* **Suivi : #127.**
 - [~] 🟢 **C8 — Collecte d'état Compose.** **Reste** : 10 `collectAsState()` non liés au cycle de vie (`DebugScreen`, `PlayerProfileScreen`, `SignupScreen`, `StatsRankingScreen`, `WarCell`, `CurrentWarCell`, `BaseScreen`). → Aligner. *Prévention : `ui-compose.md`.* **Suivi : #127.**
-- [ ] 🟢 **C15 — Garde `if (… == null) return` sur un nullable.** [DiagnosticRepository.kt:149](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt) (`if (mkworldTeams == null) return OpponentResolution.Error`) au lieu de `?:` / `?.let`. → `val teams = mkworldTeams ?: return OpponentResolution.Error`. *Prévention : `.claude/rules/kotlin-style.md`.* **Suivi : #162.**
 
 ---
 
@@ -125,12 +121,12 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 6. **P5** (#115) ; **P7** (#90, mesures device).
 
 ### Lot 3 — Hygiène à faible coût (≈ 1 j)
-7. **D34** (volet `WarScoreView`, 24p), **C12**, **D14** (#142), **C15** (#162).
+7. **D34** (volet `WarScoreView`, 24p), **C12**, **D14** (#142).
 8. Constantes : **D28**, **D30** (#138).
 
 ### Lot 4 — Refactoring structurel (itératif)
-9. UI : **D18**, **D19** (#134, reste : `Spacing`/`TextStyles`, classements Pilotes/Baggeurs, `RankingListScreen`, dialogs, serializers), **D21** (#135).
-10. Données / VM : **C9** (#117), **D24** (#136), **D27** (#137), **D2** (#139), **D9**, **D10** (#140).
+9. UI : **D18**, **D19** (#134, reste : `Spacing`/`TextStyles`, classements Pilotes/Baggeurs, `RankingListScreen`, dialogs, serializers).
+10. Données / VM : **D2** (#139), **D9**, **D10** (#140).
 11. Reste : **C2** (#125), **C4**, **C5**, **C6**, **C8** (#127), **D11** (#141), **D13** (#142), **D15** (#142), **D37**, **D33** (#143), **G1**.
 
 ### Lot 5 — Filet de sécurité (selon décision utilisateur)
@@ -161,10 +157,10 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Écoute Firebase trop large | Écouteur ou lecture posé sur la racine ou un id vide | `data-repositories.md` § `suspend` / `Flow` |
 | Rafales réseau (P2) | Parallélisme non borné vers MKCentral | `data-network.md` |
 | I/O au démarrage (P5) | Appel réseau bloquant le routage | `kotlin-android.md` § threading |
-| Composants UI dupliqués (D18, D19, D21, D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
+| Composants UI dupliqués (D18, D19, D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
 | Marge bottombar absente / superflue | Écran de pôle ajouté sans `BottomBarInset` | `ui-bottom-nav.md` § marge basse |
 | Collecte d'état Compose (C8) | `collectAsState()` hors cycle de vie | `ui-compose.md` § collecte |
-| Logique dupliquée (D2, D9, D10, D24-D28, D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
+| Logique dupliquée (D2, D9, D10, D24, D25, D26, D28, D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
 | Extensions mal placées (D36) | Extension posée dans le fichier qui l'utilise | `code-style.md` § fichiers d'extensions |
 | One-shots en `Flow`, paramètres morts (C9) | Signature calquée sur un ancien patron | `data-repositories.md` § `suspend` / `Flow` |
 | Fonctions locales | Helper déclaré dans la fonction appelante | `kotlin-style.md` § pas de fonction locale |
