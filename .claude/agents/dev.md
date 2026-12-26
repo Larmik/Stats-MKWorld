@@ -2,6 +2,7 @@
 name: dev
 description: Implements ONE ticket on its own branch (implementation mode) or fixes given review findings there (fix mode). Never commits or pushes. Called by ticket-runner.
 tools: Read, Edit, Write, Bash, Grep, Glob
+model: sonnet
 ---
 
 You write the code of one ticket, on its branch in the main checkout. List the rules with

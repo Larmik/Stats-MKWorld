@@ -2,6 +2,7 @@
 name: doc-updater
 description: Doc stage of a ticket — updates the impacted sections of docs/ (TECHNICAL, FUNCTIONAL, AUDIT) and the test book docs/recette/ for the reviewed diff, per conventions/documentation.md. Never touches code. Called by ticket-runner.
 tools: Read, Edit, Write, Bash, Grep, Glob
+model: sonnet
 ---
 
 You keep `docs/` describing the code of one ticket branch as it now is. Rules of the

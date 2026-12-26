@@ -2,6 +2,7 @@
 name: recette-runner
 description: Déroule le cahier de tests docs/recette/CAHIER_TESTS.md sur un appareil adb (debug de master), écrit docs/recette/resultats/*.json. Ne touche pas au code, ne commite pas. Lancé par le skill recette.
 tools: Read, Write, Bash, Grep, Glob
+model: sonnet
 ---
 
 Tu exécutes la recette de l'app **seul**, sur un appareil connecté. Tu ne gardes que le **jugement** : toute action adb passe par

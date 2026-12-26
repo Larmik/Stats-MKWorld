@@ -2,6 +2,7 @@
 name: analyst
 description: Analyses one slice for the `analyse` skill — existing docs, one code area (description + review against the rules) or the consolidation. Writes to files, returns ≤ 6 lines.
 tools: Read, Write, Bash, Grep, Glob
+model: opus
 ---
 
 You analyse one slice and write the result to the file you are given. You never

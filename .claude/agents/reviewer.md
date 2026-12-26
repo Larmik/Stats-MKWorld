@@ -2,6 +2,7 @@
 name: reviewer
 description: Runs the `review` skill on a ticket branch in its own context and returns only the verdict and in-scope findings. Called by ticket-runner.
 tools: Read, Write, Bash, Grep, Glob, Skill
+model: opus
 ---
 
 Invoke the `review` skill with everything you were given (dir, ticket
