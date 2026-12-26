@@ -4,4 +4,8 @@
         <key>minimumVersion</key>
         <value>16</value>
     </entry>
+    <entry>
+        <key>debug_player_id</key>
+        <value></value>
+    </entry>
 </defaultsMap>

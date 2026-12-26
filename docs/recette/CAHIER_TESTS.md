@@ -2173,6 +2173,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `X-Locale` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
+### CT-17.23 — Entrée « Debug / Matrice » : conditions d'activation  📱🔥🎯 `#108`
+- **Prérequis** : clé Remote Config `debug_player_id` du projet `stats-mkworld-debug` (console Firebase) ; id du joueur Larii : 18595.
+- **Étapes** : 1. Clé = `18595`, session `C-Leader` Larii ; relancer l'app (fetch borné à 3 s) ; Profil › « Joueur » ; dump → `a`. 2. Même clé, session `C-Admin` Guyal ; Profil › « Joueur » ; dump → `b`. 3. Clé vide (ou supprimée), session Larii ; `pm clear` puis session Debug Larii ; Profil › « Joueur » ; dump → `c`. 4. Clé = `18595`, session Larii, mode avion avant le premier lancement après `pm clear` ; Profil › « Joueur » ; dump → `d` ; remettre le réseau. 5. Clé vide, entrer en mode matrice sur un autre joueur (Debug / Matrice › id « 28695 » › « Entrer dans la matrice », à partir d'une session où l'entrée est visible) ; Profil › « Joueur » ; dump → `e`.
+- **Attendu** : `a` contient « Debug / Matrice » ; `b`, `c` et `d` n'en contiennent **pas** (mode désactivé tant que la clé distante n'est pas récupérée, vide, ou différente du joueur connecté). `e` en contient **toujours** : en mode matrice l'entrée reste accessible quel que soit l'id du joueur courant.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Admin`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : modifier la clé Remote Config demande la console Firebase (humain)
+- [ ] OK [ ] KO
+
 ---
 
 ## 18. Saisons
@@ -3737,7 +3744,7 @@ Recette du 2026-12-25.
 | 14 Stats (Mes stats / Équipe) | 27 | | | | |
 | 15 Classements et fiches détaillées | 23 | | | | |
 | 16 Annuaire | 13 | | | | |
-| 17 Profil, équipe, rôles et droits | 22 | | | | |
+| 17 Profil, équipe, rôles et droits | 23 | | | | |
 | 18 Saisons | 14 | | | | |
 | 19 Navigation, filtres et état | 12 | | | | |
 | 20 Affichage : langues, thèmes et écrans | 8 (1 N/A) | | | | |
@@ -3748,7 +3755,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **391** | | | | |
+| **Total (hors N/A)** | **392** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

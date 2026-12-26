@@ -10,5 +10,4 @@ object ScoringConstants {
     const val TOTAL_24P_SCORE = 1728          // total de points d'une war 24 joueurs
     const val TRACKS_PER_WAR = 12             // nombre de courses par war
     const val MAX_SHOCKS = 3                  // plafond de shocks par joueur et par course
-    const val DEBUG_PLAYER_ID = "18595"       // identifiant du joueur debug (mode matrix)
 }

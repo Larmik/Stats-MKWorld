@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.countryFlag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.positionColor
@@ -177,7 +176,7 @@ fun PlayerCell(
 fun PlayerCellPreview() {
     PlayerCell(
         player = PlayerEntity(
-            id = ScoringConstants.DEBUG_PLAYER_ID,
+            id = "1",
             name = "Larii",
             country = "FR",
             role = Role.MEMBER.firebaseValue,
@@ -193,7 +192,7 @@ fun PlayerCellPreview() {
         onRemoveShock = {},
         playerRanking = RankingItem.PlayerRanking(
             player =  PlayerEntity(
-                id = ScoringConstants.DEBUG_PLAYER_ID,
+                id = "1",
                 name = "Larii",
                 country = "FR",
                 role = Role.MEMBER.firebaseValue,

@@ -16,10 +16,10 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DiagnosticRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.PDFRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorldRecordsRepositoryInterface
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
@@ -53,7 +53,8 @@ class DebugViewModel @Inject constructor(
     private val worldRecordsRepository: WorldRecordsRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
     private val pdfRepository: PDFRepositoryInterface,
-    private val workerRepository: WorkerRepositoryInterface
+    private val workerRepository: WorkerRepositoryInterface,
+    private val remoteConfigRepository: RemoteConfigRepositoryInterface
 ) : ViewModel() {
 
     private val _sharedToast = MutableSharedFlow<DebugMessage>()
@@ -134,8 +135,10 @@ class DebugViewModel @Inject constructor(
 
     fun onMatrixEnd() {
         viewModelScope.launch {
+            val debugPlayerId = remoteConfigRepository.debugPlayerId()
+            if (debugPlayerId.isEmpty()) return@launch
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_matrix_exit))
-            val syncedTeamId = fetchUseCase.fetchData(ScoringConstants.DEBUG_PLAYER_ID, object : SyncProgressCallback {
+            val syncedTeamId = fetchUseCase.fetchData(debugPlayerId, object : SyncProgressCallback {
                 override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
