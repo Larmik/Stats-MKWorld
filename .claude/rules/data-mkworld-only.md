@@ -1,6 +1,6 @@
 ---
 name: data-mkworld-only
-description: Domaine mkworld uniquement : aucun endpoint ni cache d'un autre jeu, mkWorldRosters(), endpoint liste sans joueurs, migration rosterId seulement si un roster unique.
+description: Domaine mkworld uniquement : aucun endpoint ni cache d'un autre jeu, mkWorldRosters(), endpoint liste sans joueurs.
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/api/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/datasource/network/**"
@@ -26,6 +26,8 @@ paths:
   `tournaments/series/{id}` d'une série mk8dx.
 - Conséquence voulue : dans `DiagnosticRepository.diagnoseUnknownOpponents`, un id mk8dx pur non
   couvert par `opponentOverrides` tombe en `NotFound` (override manuel ou suppression de war).
+- Toute écriture RTDB de prod (réattribution, suppression de war) est difficilement
+  réversible : confirmer avec l'utilisateur avant de l'exécuter.
 
 ## Endpoint liste MKCentral
 
@@ -34,12 +36,4 @@ paths:
   détail `registry/teams/{id}`.
 - Une feature qui a besoin du nombre de joueurs de chaque équipe exige une requête détail par
   équipe (des centaines par synchro) : l'écarter ou la chiffrer avant d'écrire le ticket.
-
-## Migration `teamId` → `rosterId` (`FetchUseCase.migrateOpponentsToRoster`)
-
-- `War.teamOpponent` n'est réécrit en `rosterId` que si l'équipe adverse a **exactement un**
-  roster mkworld et que ce `rosterId` se résout localement. Une équipe multi-rosters reste en
-  `teamId` (roster joué inconnu, audit B11).
-- Toute écriture RTDB de prod (migration, réattribution, suppression de war) est difficilement
-  réversible : confirmer avec l'utilisateur avant de l'exécuter.
 

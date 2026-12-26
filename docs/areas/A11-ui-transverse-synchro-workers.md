@@ -22,8 +22,7 @@ tâches de fond WorkManager et schémas Protobuf des caches DataStore.
 - `WarScoreView` : en-tête de score 12p/24p (logos, score, écart, éclairs, pénalités) — 0 appelant, gardé pour le 24p.
 - Synchro complète (`fetchData`) : joueur MKCentral → équipe + membres (rôle Firebase, avatar) → alliés →
   annuaire des équipes mkworld paginé (+ « 6v6 Squad ») → wars par roster → saisons → `lastUpdate`.
-- Actions Debug portées par le UseCase : transferts membres ↔ alliés, migration `teamId → rosterId` des
-  adversaires historiques, réécriture du nœud `tags/` lu par l'overlay OBS.
+- Actions Debug portées par le UseCase : transferts membres ↔ alliés, réécriture du nœud `tags/` lu par l'overlay OBS.
 - Synchro nocturne (~4 h, réseau requis, batterie non faible) + rafraîchissement des tournois + notification
   « Données mises à jour » si activée ; hydratation des saisons et tournois (ou de leur traduction) à chaque
   démarrage (`InitStatsWorker`) ; délai initial et planification : TECHNICAL.md § 14.
@@ -43,7 +42,7 @@ tâches de fond WorkManager et schémas Protobuf des caches DataStore.
 - `ui/TournamentBadge.kt` — logo `Tournament.logo` embarqué, hauteur fixe.
 - `ui/MKAnimation.kt`, `ui/LottieAnimComposable.kt`, `ui/OnLifecycleEvent.kt` — utilitaires d'animation et de cycle de vie.
 - `ui/WarScoreView.kt` — en-tête de score 12p/24p, code 24p différé sans appelant.
-- `usecase/FetchUseCase.kt` — interface + impl + module `@Binds @Singleton` ; synchro, transferts, migration, tags.
+- `usecase/FetchUseCase.kt` — interface + impl + module `@Binds @Singleton` ; synchro, transferts, tags.
 - `worker/MKCoroutineWorker.kt` — `MKWorkerBuilder.enqueueUniquePeriodicWork<W>()` (24 h, délai vers 4 h) + base `MKCoroutineWorker` (`task()` → `success`).
 - `worker/UpdateDataWorker.kt` — périodique : `fetchData`, `fetchTournaments`, notification.
 - `worker/InitStatsWorker.kt` — one-shot : `fetchSeasons`, puis `fetchTournaments` ou `translateTournaments`.
@@ -61,8 +60,8 @@ tâches de fond WorkManager et schémas Protobuf des caches DataStore.
   `MKMarkdownText` (fiche tournoi) ; `LottieAnimComposable` (`TutorialPage`) ; `WarScoreView` : aucun.
 - `FetchUseCase` → `FirebaseRepository`, `MKCentralDataSource`, `DataStoreRepository`, `DatabaseRepository`,
   `SeasonRepository`. Appelants : `UpdateDataWorker` (`fetchData`), `SignupViewModel`,
-  `PlayerProfileViewModel` (étapes une à une), `DebugViewModel` (tout, seul appelant de `manageTransferts`,
-  `migrateOpponentsToRoster`, `fetchTags`).
+  `PlayerProfileViewModel` (étapes une à une), `DebugViewModel` (tout, seul appelant de `manageTransferts`
+  et `fetchTags`).
 - Flux synchro : MKCentral `registry/players/{id}` → DataStore `mkc_player.pb` ; `registry/teams/{id}` →
   `mkc_team.pb` + `clearPlayers` + un `PlayerEntity` par membre (rôle/currentWar/discordId de
   `users/{teamId}`, avatar par appel séquentiel) ; `newAllies/{teamId}` → alliés Room ;
