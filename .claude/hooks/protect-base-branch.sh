@@ -20,6 +20,7 @@ case "$file_path" in
     */.claude/*) exit 0 ;;
     */docs/*) exit 0 ;;
     */.github/*) exit 0 ;;
+    */graphify-out/*) exit 0 ;;
     *CLAUDE.md) exit 0 ;;
     *build.gradle*) exit 0 ;;
     *gradle.properties*) exit 0 ;;
