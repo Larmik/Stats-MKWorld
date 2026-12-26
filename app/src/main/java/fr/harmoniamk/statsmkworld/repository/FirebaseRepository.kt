@@ -13,7 +13,6 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.parsePenalties
 import fr.harmoniamk.statsmkworld.extension.parseScores
 import fr.harmoniamk.statsmkworld.extension.parseTracks
@@ -35,7 +34,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.runCatching
-import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
@@ -90,7 +88,6 @@ interface FirebaseRepositoryInterface {
     suspend fun updateAllyCurrentWar(teamId: String, user: User)
     suspend fun deleteAlly(teamId: String, ally: String): Boolean
 
-    suspend fun log(message: String, type: String)
     suspend fun writeTags(tags: List<Tag>)
 }
 
@@ -301,11 +298,6 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun deleteAlly(teamId: String, ally: String): Boolean =
         database.child("newAllies").child(teamId).child(ally).removeValue().awaitWrite()
-
-    override suspend fun log(message: String, type: String) {
-        database.child("debug").child(Date().displayedString("dd-MM-yyyy")).child(type)
-            .child(Date().time.toString()).setValue(message)
-    }
 
     override suspend fun writeTags(tags: List<Tag>) {
         database.child("tags").setValue(tags)

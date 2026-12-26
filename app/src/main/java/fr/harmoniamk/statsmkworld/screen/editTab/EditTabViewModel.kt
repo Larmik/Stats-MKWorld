@@ -1,9 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.editTab
 
-import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.StrictMode
-import android.os.StrictMode.ThreadPolicy
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,7 +37,6 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.net.URL
 import java.util.Date
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -198,50 +194,4 @@ class EditTabViewModel @AssistedInject constructor(
         }
 
     private fun tabFileName() = "war_" + Date().time
-
-    /*
-    fun generateDetailedPdf(players: List<String>, scores: List<String>) {
-        val filename = "war_" + Date().time.toString()
-
-        flowOf(details)
-            .mapNotNull { it?.war }
-            .mapNotNull {
-                val details = WarDetails(it)
-                if (scores.mapNotNull { it.toIntOrNull() }.sum() == details.scoreOpponent) {
-                    val playerScores = it.withPlayersList(databaseRepository, firebaseRepository).map { PlayerScoreForTab(it) }
-                    val opponentScores = players.mapIndexed { index, player -> PlayerScoreForTab(player.displayName, scores[index].toInt(), 0) }
-                    val teamHost = dataStoreRepository.mkcTeam.map { TeamEntity(it) }.firstOrNull()
-                    val teamOpponent = databaseRepository.getTeam(it.teamOpponent).firstOrNull()
-
-                    val policy = ThreadPolicy.Builder().permitAll().build()
-
-                    StrictMode.setThreadPolicy(policy)
-                    val teamHostLogo = try {
-                        BitmapFactory.decodeStream(URL("https://mkcentral.com${teamHost?.logo}").openConnection().getInputStream())
-                    } catch (e: Exception) {
-                        null
-                    }
-                    val teamOpponentLogo = try {
-                        BitmapFactory.decodeStream(URL("https://mkcentral.com${teamOpponent?.logo}").openConnection().getInputStream())
-                    } catch (e: Exception) {
-                        null
-                    }
-                    pdfRepository.generateDetailedPdf(details, teamHost, teamOpponent, playerScores, opponentScores, teamHostLogo, teamOpponentLogo)
-                } else {
-                    val diff = scores.mapNotNull { it.toIntOrNull() }.sum() - details.scoreOpponent
-                    val secondaryLabel = when  {
-                        diff > 0 -> "$diff points en trop"
-                        else -> "${0-diff} points manquants"
-                    }
-                    _toast.emit("Les scores des joueurs sont incorrects ($secondaryLabel)")
-                    null
-                }
-            }
-            .flatMapLatest { pdfRepository.write(it, filename) }
-            .onEach { uri -> _uri.emit(uri) }
-            .launchIn(scope = viewModelScope)
-    }
-
-     */
-
 }

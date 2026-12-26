@@ -15,11 +15,9 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DiagnosticRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.PDFRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.WorldRecordsRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
@@ -50,9 +48,7 @@ class DebugViewModel @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val worldRecordsRepository: WorldRecordsRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
-    private val pdfRepository: PDFRepositoryInterface,
     private val workerRepository: WorkerRepositoryInterface,
     private val remoteConfigRepository: RemoteConfigRepositoryInterface
 ) : ViewModel() {
@@ -319,12 +315,6 @@ class DebugViewModel @Inject constructor(
             val created = diagnosticRepository.createTestWar(params)
             _sharedLoading.emit(null)
             _sharedToast.emit(if (created) DebugMessage(R.string.debug_toast_test_war_created) else DebugMessage(R.string.debug_toast_test_war_failed))
-        }
-    }
-
-    fun loadWRs() {
-        viewModelScope.launch {
-            worldRecordsRepository.getCurrentWRs()
         }
     }
 

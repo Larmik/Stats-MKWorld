@@ -22,5 +22,3 @@ paths:
   vérifier la réponse live avant de conclure qu'un endpoint ne l'a pas (`registry/teams/{id}` ne
   porte pas l'avatar des membres, `registry/players/{id}` si).
 - Peupler tous les éléments d'un listing ou aucun (cf. `ui-roster-player.md`).
-- `WorldRecordsRepository` (scraping `mkwrs.com`, écran Debug) est à retirer (audit G3) : ne pas
-  l'étendre ni ajouter de scraping.

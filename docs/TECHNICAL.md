@@ -22,7 +22,7 @@
 14. [Tâches de fond (WorkManager)](tâches-de-fond-workmanager)
 15. [Génération PDF](génération-pdf)
 16. [Notifications](notifications)
-17. [Records du monde (scraping)](records-du-monde-scraping)
+17. [Écran Debug](#17-écran-debug)
 18. [Build, signature & configuration](build-signature--configuration)
 19. [Sécurité & secrets](sécurité--secrets)
 20. [Annexe : circuits (enum Maps)](annexe--circuits-enum-maps)
@@ -38,8 +38,6 @@ Trois systèmes externes alimentent l'app :
 - **MKCentral** (`mkcentral.com`) — registre communautaire : identité du joueur, équipes, rosters. Aucune authentification.
 - **Discord OAuth2** — authentification de l'utilisateur (le `discord_id` sert à retrouver le joueur sur MKCentral).
 - **Firebase Realtime Database** — source de vérité des wars (live + historique), des utilisateurs d'équipe et des alliés.
-
-Un quatrième, **`mkwrs.com`**, est scrapé (Jsoup) pour les records du monde (fonction debug).
 
 | Paramètre | Valeur |
 |---|---|
@@ -61,11 +59,10 @@ Versions : `gradle/libs.versions.toml` fait foi (quelques dépendances et plugin
 | Domaine | Bibliothèques |
 |---|---|
 | UI Compose | BOM Compose, Material3 (+ Material2 pour `MKBottomSheet`), Navigation Compose, Coil 3, Lottie, `lifecycle-runtime-compose` (`collectAsStateWithLifecycle`) |
-| Vues XML | `tab_pdf.xml` rendu par `findViewById` (§ 15) ; `viewBinding`/`dataBinding` activés sans usage (audit C4) ; MPAndroidChart déclaré pour le tab détaillé, commenté (audit C14) |
+| Vues XML | `tab_pdf.xml` rendu par `findViewById` (§ 15) ; `viewBinding`/`dataBinding` activés sans usage (audit C4) |
 | DI | Hilt/Dagger, `hilt-navigation-compose`, `hilt-work` |
 | Async | Coroutines + Flow |
 | Réseau | Retrofit, OkHttp, Moshi (codegen KSP) |
-| Scraping | Jsoup |
 | Persistance | Room (KSP), Proto DataStore + Preferences DataStore, Protobuf Lite |
 | Firebase | BOM Firebase : Realtime Database, Auth (anonyme), Remote Config, Crashlytics, Analytics |
 | Background | WorkManager |
@@ -439,7 +436,7 @@ val displayedDiff = (scoreHostWithPenalties - scoreOpponentWithPenalties).let { 
 
 `WarTrackDetails` calcule par course : `teamScore = Σ positionToPoints(is24p)`, `opponentScore = maxPointsPerTrack − teamScore` (si ≠ 0, où `maxPointsPerTrack` vaut 82 en 12p / 144 en 24p), `diffScore = teamScore − opponentScore`, `displayedResult = "$teamScore - $opponentScore"`.
 
-Côté modèle firebase, `WarTrack.diffScore(is24p)` est une **fonction** appliquant la même logique mode-aware ; les appelants (`LineChartExtension`, `withTrackStats`) propagent `is24p`.
+Côté modèle firebase, `WarTrack.diffScore(is24p)` est une **fonction** appliquant la même logique mode-aware ; les appelants (`withTrackStats`…) propagent `is24p`.
 
 ### Calculs en 24p
 
@@ -884,16 +881,16 @@ Schémas `.proto` en `proto3`, option lite. `WarProto` (dont `tournament_id = 7`
 | `notificationsEnabled` | Boolean | `notifEnabled` / `setNotificationsEnabled` | **true** |
 | `multiRosterEnabled` | Boolean | `multiRosterEnabled` / `setMultiRosterEnabled` | **true** |
 | `firstTimeAskingNotifications` | Boolean | `notifAlreadyRequested` / `setNotifAlreadyRequested` | — |
-| `is24PEnabled` | Boolean | `is24PEnabled` / `set24PEnabled` | false |
+| `is24PEnabled` | Boolean | `is24PEnabled` | false |
 
-`set24PEnabled` déclenche `InitStatsWorker`, mais n'a aucun appelant : `is24PEnabled` reste `false`, donc les classements (`StatsRankingViewModel`) restent en 12p.
+`is24PEnabled` n'a plus de setter : il reste `false`, donc les classements (`StatsRankingViewModel`) restent en 12p.
 
 ---
 
 ## 11. Repositories
 
 ### DataStoreRepository
-Façade des deux DataStore (cf. §10). Setters `suspend`, getters `Flow`. Méthodes notables : `setCurrentWar(War)` (écrit `DatastoreWar(war).proto`), `deleteCurrentWar()`, `clearAll()` (déconnexion : vide toutes les préférences — token Discord, notifications, multi-roster, matrix, dernière synchro, 24p — puis réinitialise les protos joueur et équipe et supprime la war en cours ; `PlayerProfileViewModel.onLogout` l'appelle après la révocation du token et le vidage de Room). Seul écrivain qui déclenche un worker (`set24PEnabled`, sans appelant).
+Façade des deux DataStore (cf. §10). Setters `suspend`, getters `Flow`. Méthodes notables : `setCurrentWar(War)` (écrit `DatastoreWar(war).proto`), `deleteCurrentWar()`, `clearAll()` (déconnexion : vide toutes les préférences — token Discord, notifications, multi-roster, matrix, dernière synchro, 24p — puis réinitialise les protos joueur et équipe et supprime la war en cours ; `PlayerProfileViewModel.onLogout` l'appelle après la révocation du token et le vidage de Room).
 
 ### FirebaseRepository
 Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Boolean` (opération one-shot, `suspendCancellableCoroutine` sur le `Task` Firebase — cohérent avec `awaitSnapshot()` ; `true` sur succès, `false` sur échec, jamais d'exception propagée) déclenche `Firebase.auth.signInAnonymously()` pour obtenir un **UID Firebase** persistant sur l'appareil, référençable dans la variable `auth` des règles de sécurité RTDB. `isUserConnected(): Boolean` = `Firebase.auth.currentUser != null`. L'auth anonyme **ne remplace pas** Discord OAuth (identité métier MKCentral) ; elle ne sert qu'à autoriser l'accès RTDB. Appelée à chaque login (`SignupViewModel`) et au démarrage si `!isUserConnected()` (`MainViewModel`) — l'UID est perdu après une réinstallation, on ne le suppose donc jamais stable. Un échec (réseau) est logué dans Crashlytics mais **ne bloque pas** la navigation.
@@ -953,8 +950,8 @@ Ajout d'un allié, partagé par `TeamProfileViewModel` et `PlayerProfileViewMode
 ### WorkerRepository
 - `launchBackgroundTask(workerClass, tag, data?)` : `OneTimeWorkRequest` ; **annule d'abord** `cancelAllWorkByTag(tag)` puis `enqueue` (anti-doublon).
 
-### PDFRepository, LorenziRepository, WorldRecordsRepository
-Détaillés en §15 (tab local et tab HLorenzi) et §17.
+### PDFRepository, LorenziRepository
+Détaillés en §15 (tab local et tab HLorenzi).
 
 ---
 
@@ -1103,7 +1100,7 @@ Le fond (circuit de la course au meilleur score d'équipe, repli `rsl`) est port
 
 **Écran `EditTabScreen` (HLorenzi #105).** Titre `Tab (PDF)`. `LazyColumn` : **chips compteur** (composant partagé `MKChip` : `− ligne` / `N lignes` active / `+ ligne`, chips `±` grisées en butée min 6 / max 9) → lignes de saisie `Adversaire N` (large) + `Score` (étroit) en grille 2/1 (`MKTextField`, `key = index`, `ui-compose.md`) → **sélecteur de style** HLorenzi (`MKSegmentedSelector` partagé, ordre Dark / Light / Atlas League, Dark par défaut) → deux CTA de génération **empilés, au rendu identique** (`MKButton` pleine largeur, sans icône) : `Générer le tab (HLorenzi)` (désactivé et libellé `Génération…` pendant l'appel) puis `Générer le tab (classique)` (`R.string.tab_classic_cta`, génération locale + partage) — empilés plutôt que côte à côte car ces libellés ne tiennent pas en demi-largeur → **aperçu** `AsyncImage` du PNG (octets en mémoire) + `Partager le tab` (icône `ic_share`). L'état de saisie tient dans deux `mutableStateListOf` de **9 emplacements** (max) ; seules les `rows` premières lignes sont transmises (`take(rows)`), réduire le compteur ne détruit pas la saisie.
 
-`EditTabViewModel` expose un `State` (`rows`, `preset`, `isGenerating`, `lorenziTab: ByteArray?`), un flux `share` (`SharedTab(uri, mimeType)`) et un flux `toast` (`TabMessage(@StringRes, count)`, pas de libellé en dur, `viewmodel.md`). Les deux générations partagent `opponentScores` (valide `Σ scores adverses == scoreOpponent`, saisie en `toIntOrNull() ?: 0`, toast d'écart sinon), `hostScores` et `hostTeam` (nom/tag du roster de la war, id = rosterId). `generateLorenziTab` : le PNG reste en mémoire pour l'aperçu et n'est écrit dans Pictures (`writeImage`, `image/png`) qu'au partage ; si le service échoue, toast `tab_lorenzi_error` puis **repli automatique** sur `generateClassicPdf` (partage du JPEG local). Changer de style annule la génération en cours (`Job`) et efface l'aperçu. `generateClassicPdf` garde son rendu (gagnant/perdant via `scoreHostWithPenalties >= scoreOpponentWithPenalties`, adversaire résolu par `getTeam(rosterId)`) ; `generateDetailedPdf` reste **commenté** (C14).
+`EditTabViewModel` expose un `State` (`rows`, `preset`, `isGenerating`, `lorenziTab: ByteArray?`), un flux `share` (`SharedTab(uri, mimeType)`) et un flux `toast` (`TabMessage(@StringRes, count)`, pas de libellé en dur, `viewmodel.md`). Les deux générations partagent `opponentScores` (valide `Σ scores adverses == scoreOpponent`, saisie en `toIntOrNull() ?: 0`, toast d'écart sinon), `hostScores` et `hostTeam` (nom/tag du roster de la war, id = rosterId). `generateLorenziTab` : le PNG reste en mémoire pour l'aperçu et n'est écrit dans Pictures (`writeImage`, `image/png`) qu'au partage ; si le service échoue, toast `tab_lorenzi_error` puis **repli automatique** sur `generateClassicPdf` (partage du JPEG local). Changer de style annule la génération en cours (`Job`) et efface l'aperçu. `generateClassicPdf` garde son rendu (gagnant/perdant via `scoreHostWithPenalties >= scoreOpponentWithPenalties`, adversaire résolu par `getTeam(rosterId)`) .
 
 ---
 
@@ -1113,16 +1110,7 @@ Le fond (circuit de la course au meilleur score d'équipe, repli `rsl`) est port
 
 ---
 
-## 17. Records du monde (scraping)
-
-`WorldRecordsRepository.getCurrentWRs(): List<RecordDto>` (Jsoup) — seul appelant : `DebugViewModel.loadWRs()`, qui ignore le résultat (rien n'est affiché). **Cible tranchée** : fonction retirée, code et données (audit G3).
-
-- Base `https://mkwrs.com/mkworld/`, User-Agent `Mozilla/5.0 (Android) MKWorldFetcher/1.0`.
-- Page d'index : lignes `tr:has(a[href*='display.php?track='])` → nom du circuit, temps (lien `a[href*='youtu']` ou cellule), joueur, nation (alt de l'`img`), durée, perso, véhicule.
-- Page circuit (`display.php?track=…`) : **détection d'en-têtes par regex** (`.*date.*`, `.*time.*`, `.*player.*`, `.*nation.*`, `.*duration.*`, `.*lap.*`, `.*coin(s)?.*`, `.*shroom(s)?.*`) avec index par défaut de repli. Matching par date + temps (normalisés en chiffres).
-- `RecordDto(date, track, time, player, nation, durationDays?, character, vehicle, splits?)` ; `SplitsDto(laps, coinsPerLap, shroomsPerLap)`.
-- Cache `ConcurrentHashMap<String, HeaderInfo>` (détection d'en-têtes mémorisée par URL).
-- **Fragile** : dépend de la structure HTML de `mkwrs.com` ; un échec sur une page circuit fait échouer toute la liste.
+## 17. Écran Debug
 
 ### Autres outils de l'écran Debug
 
