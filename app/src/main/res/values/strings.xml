@@ -36,40 +36,23 @@
     <string name="rr">Rainbow Road</string>
     <string name="rechercher_un_circuit">Search for a track…</string>
     <string name="edittrack_no_circuit">No track found.</string>
-    <string name="pick_circuit">Select track</string>
-    <string name="pick_position">Select positions</string>
-    <string name="resume">Summary</string>
     <string name="confirmer">Confirm</string>
-    <string name="pick_opponent">Select an opponent</string>
-    <string name="pick_roster">Select a roster</string>
-    <string name="pick_lu">Select Line-up</string>
     <string name="allies">Allies</string>
     <string name="roster">Roster</string>
     <string name="actions">Actions</string>
-    <string name="penalty_placeholder">to %1$s</string>
-    <string name="current_race">Race %1$s/12</string>
     <string name="remaining_courses">Races left: %1$s</string>
     <string name="war_en_cours">Currently played</string>
     <string name="valider_la_war">Save war</string>
     <string name="course_suivante">Next race</string>
     <string name="more_actions">More actions</string>
-    <string name="player_courses">Races played (%1$s/12):</string>
     <string name="edition_circuit">Edit track</string>
     <string name="circuit">Track</string>
-    <string name="positions">Positions</string>
     <string name="edittrack_tab_positions_shocks">Positions/Shocks</string>
-    <string name="shocks">Shocks</string>
     <string name="shock_count_format">×%1$d</string>
     <string name="logout">Log out</string>
     <string name="logout_btn">Logout</string>
     <string name="back">Back</string>
     <string name="profil_joueur">Player profile</string>
-    <string name="inscrit_depuis_le">Registered since</string>
-    <string name="code_ami">Friend code</string>
-    <string name="tag_discord">Discord tag</string>
-    <string name="equipe_actuelle">Current team</string>
-    <string name="team_since">Join date</string>
-    <string name="role">Role</string>
     <string name="ajouter_en_tant_qu_ally">Add as ally</string>
     <string name="already_ally">This player is already an ally of the team</string>
     <string name="refresh">Refresh data</string>
@@ -100,10 +83,6 @@
     <string name="retry">Retry</string>
     <string name="tuto_7_second_text">Note: You must be registered on MKCentral to use the app.</string>
     <string name="team_profile">Team profile</string>
-    <string name="created_date">Creation date</string>
-    <string name="editer">Edit</string>
-    <string name="details_war">War details</string>
-    <string name="courses_jouees">Races played:</string>
     <string name="accueil">Home</string>
     <string name="wars">Wars</string>
     <string name="classements">Rankings</string>
@@ -113,7 +92,6 @@
     <string name="last_results">Latest results:</string>
     <string name="welcome_text">Your team hasn\'t yet recorded results on this app. To create a new war, click the button below if you have the appropriate role.\n\nIf you can\'t enter results, contact a team leader to grant you the correct role.</string>
     <string name="welcome_title">Welcome, MKWorld player!\n\n</string>
-    <string name="commencer">Start</string>
     <string name="cancel">Cancel</string>
     <string name="penalties">Penalties</string>
     <string name="penalties_hint">Apply a point penalty to a team.</string>
@@ -138,7 +116,6 @@
     <string name="fetch_done">Sync complete</string>
     <string name="logout_confirm">Are you sure you want to log out ?</string>
     <string name="maps_won">Courses won : %1$s/12</string>
-    <string name="cancel_confirm">By cancelling this war, you will lose all progress and stats provided. Are you sure you want to delete it ?</string>
     <string name="valider">Confirm</string>
     <string name="basculer_en_tant_que_membre">Switch as member</string>
     <string name="basculer_en_tant_qu_admin">Switch as admin</string>
@@ -147,43 +124,23 @@
     <string name="average_score">Average score: </string>
     <string name="average_position">Average position: </string>
     <string name="maps_gagn_es">Maps won</string>
-    <string name="moyenne_map">Average map</string>
-    <string name="wars_played">Wars played</string>
-    <string name="maps_played">Maps played</string>
     <string name="statistiques">Statistics</string>
-    <string name="statistiques_des_adversaires">Opponent statistics</string>
-    <string name="statistiques_des_circuits">Track statistics</string>
-    <string name="individuel">Individual</string>
-    <string name="equipe">Team</string>
     <string name="statistiques_du_joueur">Player statistics</string>
     <string name="statistiques_de_l_adversaire">Opponent statistics</string>
     <string name="statistiques_du_circuit">Track statistics</string>
-    <string name="winrate_placeholder">Winrate: %s\%</string>
     <string name="v">W</string>
     <string name="n">T</string>
     <string name="d">L</string>
     <!-- Stats enrichies : records/séries, maps & adversaires par winrate/score -->
     <string name="records_series">Records &amp; streaks</string>
-    <string name="current_streak">Current streak</string>
     <string name="best_win_streak">Best win streak</string>
     <string name="worst_loss_streak">Worst loss streak</string>
-    <string name="win_streak_value">%1$d wins</string>
-    <string name="loss_streak_value">%1$d losses</string>
     <string name="no_streak">None</string>
     <string name="top6_count">Top6 count</string>
     <string name="bot6_count">Bot6 count</string>
     <string name="best_maps_section">Best / worst tracks</string>
     <string name="best_opponents_section">Best / worst opponents</string>
-    <string name="best_winrate_maps">Best winrate</string>
-    <string name="worst_winrate_maps">Worst winrate</string>
-    <string name="best_score_maps">Best average score</string>
-    <string name="worst_score_maps">Worst average score</string>
-    <string name="best_winrate_vs">Best winrate against</string>
-    <string name="worst_winrate_vs">Worst winrate against</string>
-    <string name="best_score_vs">Best average score against</string>
-    <string name="worst_score_vs">Worst average score against</string>
     <!-- Rankings pole (#26) -->
-    <string name="rankings_hint">Sortable leaderboard. Tap a row to open its stats sheet.</string>
     <string name="rankings_tab_players">Players</string>
     <string name="rankings_tab_opponents">Opponents</string>
     <string name="rankings_tab_tracks">Tracks</string>
@@ -197,14 +154,7 @@
     <string name="rankings_section_members">Members</string>
     <string name="rankings_section_allies">Allies</string>
     <string name="rankings_min_occurrences">Minimum: %1$d</string>
-    <string name="rankings_wars_count">%1$s wars</string>
-    <string name="rankings_confrontations_count">%1$s confrontations</string>
-    <string name="rankings_played_count">Played %1$s times</string>
     <!-- Stats supplémentaires (bis) : forme récente, contribution, régularité… -->
-    <string name="recent_form_section">Recent form</string>
-    <string name="advanced_stats_section">Advanced indicators</string>
-    <string name="position_distribution_section">Position distribution</string>
-    <string name="last_n_wars">Last %1$d wars</string>
     <string name="last_n_short">Last %1$d</string>
     <string name="all_time">All-time</string>
     <string name="period_season">Season</string>
@@ -217,27 +167,13 @@
     <string name="average_position_short">Avg position</string>
     <string name="average_map_score_short">Avg score/map</string>
     <string name="shocks_per_war_short">Shocks/war</string>
-    <string name="small_sample">%1$d wars</string>
-    <string name="player_contribution">Team point contribution</string>
-    <string name="score_std_dev">Score consistency (std dev)</string>
-    <string name="score_amplitude">Score range (min–max)</string>
     <string name="avg_win_margin">Average win margin</string>
     <string name="avg_loss_margin">Average loss margin</string>
-    <string name="first_half_position">Avg position (1st half)</string>
-    <string name="second_half_position">Avg position (2nd half)</string>
-    <string name="unbeaten_streak">Unbeaten streak</string>
-    <string name="unbeaten_value">%1$d wars</string>
     <string name="penalty_points_lost">Points lost to penalties</string>
     <string name="joueur_sortant">Outgoing</string>
     <string name="remplacer">Substitute</string>
     <string name="joueur_entrant">Incoming</string>
     <string name="id_joueur">Player ID</string>
-    <string name="see_more">See more</string>
-    <string name="all_wars">All wars</string>
-    <string name="notif_enabled">Notifications enabled</string>
-    <string name="notif_disabled">Notifications disabled</string>
-    <string name="multi_roster_enabled">Multi-roster enabled</string>
-    <string name="multi_roster_disabled">Multi-roster disabled</string>
     <!-- Écran Accueil / dashboard -->
     <string name="home_greeting">Hi, %1$s</string>
     <string name="home_scope_me">Me</string>
@@ -260,7 +196,6 @@
     <string name="wars_count">%1$d wars</string>
     <string name="wars_of_player">%1$s\'s wars · %2$d</string>
     <string name="war_live">Live</string>
-    <string name="war_resume">Resume — %1$d tracks played</string>
     <string name="wars_filter_all">All</string>
     <string name="wars_filter_wins">Wins</string>
     <string name="wars_filter_ties">Ties</string>
@@ -278,7 +213,6 @@
     <string name="addwar_select_opponent">Select the opponent</string>
     <string name="addwar_roster_hint">Logo = team, name + tag = roster: as soon as a team has several mkworld rosters, you pick the roster.</string>
     <string name="addwar_pick_roster">Choose the roster</string>
-    <string name="addwar_roster_unique">roster unique</string>
     <string name="addwar_rosters_count">%1$d mkworld rosters</string>
     <string name="addwar_progress">%1$d / %2$d</string>
     <string name="addwar_progress_hint">Select the 6 players of your roster taking part in the war.</string>
@@ -479,28 +413,19 @@
     <string name="period_players_average_short">Avg score</string>
     <string name="period_players_shocks_short">Shocks</string>
     <!-- Stat indicator explanations (info button ⓘ, dialog) -->
-    <string name="info_average_score">Average points scored per war in the player view; in the team view, the average score gap versus the opponent (“+X / -X”). Higher = better; a positive team gap means you dominate, a negative one that you are dominated.</string>
     <string name="info_maps_won">Share of races won by the team (its race score exceeds half of the scale). Measures race-by-race consistency, regardless of the final war result. A race exactly at half is not counted as won.</string>
-    <string name="info_average_map">Player average finishing position on a race in the player view; in the team view, the team’s average points per race as a differential. Positions run from P1 to P12; a position close to P12 can come from a bagging choice. For the team race score, higher = better.</string>
     <string name="info_shocks_per_war">Average number of lightning items obtained per war. Reflects bagging, which depends on the situation (no fixed role). More or fewer lightnings is not a verdict, and it is unrelated to the final position.</string>
-    <string name="info_form_winrate">Percentage of wars won. A synthetic measure of success; higher = better (50 % = as many wins as losses). Ties count in the denominator but not as wins.</string>
     <string name="info_form_score_team">Average team score gap per war (“+X / -X”). Higher = better.</string>
-    <string name="info_form_score">Average score per war: the player’s raw points in the player view, the team score gap (“+X / -X”) in the team view. Higher = better.</string>
     <string name="info_average_position">Your average finishing position on a race (player view). Positions run from P1 (front) to P12 (back). A position close to P12 can come from a bagging choice, which depends on the situation.</string>
     <string name="info_average_map_score">The team’s average score per race, shown as a gap (“+X / -X”), in the team view. Higher = better.</string>
-    <string name="info_current_streak">Current win or loss streak. A tie or an opposite result breaks the streak; the calculation follows the real chronological order.</string>
     <string name="info_best_win_streak">The longest run of consecutive wins. A marker of the best stretch; depends on the selected window.</string>
     <string name="info_worst_loss_streak">The longest run of consecutive losses. A marker of the worst stretch; depends on the selected window.</string>
     <string name="info_top6_count">Number of races where the team’s 6 players hold positions 1 to 6. Counts perfect races. Exact case: a race split high/low is neither Top6 nor Bot6.</string>
     <string name="info_bot6_count">Number of races where the team’s 6 players finish from 7th to 12th place. Exact case (all 6 at the back).</string>
-    <string name="info_player_contribution">Average percentage of the team’s points you bring yourself, computed war by war then averaged. Example: 20 % = you score on average a fifth of the team’s points. Visible in the player view only.</string>
     <string name="info_score_std_dev">Standard deviation of your scores, measuring your consistency. The lower it is, the more regular your scores from one war to the next; the higher it is, the more erratic. Shown as “± X”. Requires at least 2 wars.</string>
     <string name="info_score_amplitude">Your worst and best score over the history (min – max), to visualise the gap between the two extremes. A single war can set the min or the max.</string>
     <string name="info_avg_win_margin">The average score gap when you win (e.g. “+45”). A high margin = wide wins. Gap = your score − opponent score (penalties included); ties are not counted.</string>
     <string name="info_avg_loss_margin">The average score gap when you lose (e.g. “-30”). A low margin = close losses. Separate from the win margin: losing heavily tells a different story than a plain winrate.</string>
-    <string name="info_first_half_position">Your average position over the first half of the war (early races), in the player view. Positions run from P1 to P12; a position close to P12 can come from a bagging choice. Compare with the second half to see how your war evolves.</string>
-    <string name="info_second_half_position">Your average position over the second half of the war (late races), in the player view. Positions run from P1 to P12; a position close to P12 can come from a bagging choice. Compare with the first half.</string>
-    <string name="info_unbeaten_streak">Number of consecutive wars without a loss (wins and ties) up to today.</string>
     <string name="info_penalty_points_lost">Total points removed from your team by penalties over the whole history. A marker of the cumulative cost of penalties; only counts your team’s penalties.</string>
     <string name="info_points_per_war">Raw points you score on average per war (player view), over the selected window. Higher is better.</string>
     <string name="info_participation_rate">Share of the team\'s wars you actually played over the selected window. 100% = you played every war; higher is better.</string>
@@ -558,7 +483,6 @@
     <string name="debug_migrate_opponents">Migrate opponents (teamId → roster)</string>
     <string name="debug_diag_opponents">Diagnose unknown opponents</string>
     <string name="debug_diag_players">Diagnose missing players</string>
-    <string name="debug_test_mkwr">MKWR test</string>
     <string name="debug_test_notif">Notification test</string>
     <string name="debug_matrix_exit">Leave the matrix</string>
     <string name="debug_matrix_enter">Enter the matrix</string>

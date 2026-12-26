@@ -23,7 +23,7 @@ Chaque fait détaillé vit dans un seul document de référence :
   stockage des rôles : [TECHNICAL.md § 11](TECHNICAL.md#11-repositories).
 - Fonctionnalités : 5 pôles (Accueil, Wars, Stats, Classements, Profil), Annuaire, saisie de war,
   Tab, fiches détaillées — [FUNCTIONAL.md](FUNCTIONAL.md) ; écran Debug —
-  [TECHNICAL.md § 17](TECHNICAL.md#17-records-du-monde-scraping).
+  [TECHNICAL.md § 17](TECHNICAL.md#17-écran-debug).
 
 ## Architecture
 

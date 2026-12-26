@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -20,14 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
-import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKTeamLogo
@@ -38,14 +32,9 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 fun TeamCell(
     modifier: Modifier = Modifier,
     team: TeamEntity?,
-    teamRanking: RankingItem.OpponentRanking? = null,
-    teamStatsLabel: String? = null,
-    userId: String? = null,
-    tagVisible: Boolean = true,
     onClick: (TeamEntity) -> Unit
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
-    val finalTeam = team ?: teamRanking?.team
 
     Column(
         modifier
@@ -53,73 +42,35 @@ fun TeamCell(
             .border(1.dp, Colors.white, RoundedCornerShape(5.dp))
             .clickable {
                 keyboardController?.hide()
-                finalTeam?.let(onClick)
+                team?.let(onClick)
             }, horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            MKTeamLogo(finalTeam, 50.dp, Modifier.clip(CircleShape))
+            MKTeamLogo(team, 50.dp, Modifier.clip(CircleShape))
             Spacer(Modifier.height(10.dp))
             MKText(
-                text = finalTeam?.name.orEmpty(),
+                text = team?.name.orEmpty(),
                 font = Fonts.NunitoBD,
                 textColor = Colors.white,
                 maxLines = 1
             )
-            if (tagVisible)
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = 60.dp)
-                        .background(
-                            color = finalTeam?.color.toTeamColor(),
-                            shape = RoundedCornerShape(5.dp)
-                        )
-                )
-                {
-                    MKText(
-                        text = finalTeam?.tag.orEmpty(),
-                        fontSize = 12,
-                        font = Fonts.NunitoBD,
-                        textColor = Colors.white,
-                        modifier = Modifier.padding(5.dp)
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .defaultMinSize(minWidth = 60.dp)
+                    .background(
+                        color = team?.color.toTeamColor(),
+                        shape = RoundedCornerShape(5.dp)
                     )
-                }
-
-            teamRanking?.let {
-                Row(Modifier.padding(vertical = 10.dp)) {
-                    Column {
-                        MKText(text = stringResource(R.string.wars_played), fontSize = 12, textColor = Colors.white)
-                        MKText(text = stringResource(R.string.winrate), fontSize = 12, textColor = Colors.white)
-                        MKText(text = stringResource(R.string.average_score), fontSize = 12, textColor = Colors.white)
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        MKText(
-                            text = it.warsPlayedLabel,
-                            font = Fonts.NunitoBdIt,
-                            fontSize = 12,
-                            textColor = Colors.white
-                        )
-                        MKText(
-                            text = it.winrateLabel,
-                            font = Fonts.NunitoBdIt,
-                            fontSize = 12,
-                            textColor = Colors.white
-                        )
-                        MKText(
-                            text = when (userId) {
-                                null -> it.averageLabel
-                                else -> it.stats.averagePoints.toString()
-                            },
-                            font = Fonts.NunitoBdIt,
-                            fontSize = 12,
-                            textColor = Colors.white
-                        )
-                    }
-                }
-            }
-            teamStatsLabel?.let {
-                MKText(text = it, fontSize = 12, textColor = Colors.white, modifier = Modifier.padding(top = 10.dp))
+            )
+            {
+                MKText(
+                    text = team?.tag.orEmpty(),
+                    fontSize = 12,
+                    font = Fonts.NunitoBD,
+                    textColor = Colors.white,
+                    modifier = Modifier.padding(5.dp)
+                )
             }
         }
     }
