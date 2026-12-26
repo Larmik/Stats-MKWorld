@@ -23,5 +23,5 @@ fun War.withTracks(tracks: List<WarTrack>): War {
     return copy(tracks = tracks, scores = newScores)
 }
 
-/** Le joueur est le créateur de la war ; war legacy (`playerHostId == 0`) : édition ouverte. */
+/** Le joueur est le créateur de la war ; `playerHostId == 0` = war du DataStore (absent du proto), propre au créateur. */
 fun War.isCreator(playerId: Long): Boolean = playerHostId == 0L || playerHostId == playerId

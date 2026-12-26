@@ -136,8 +136,8 @@ fun List<Int>.percentShares(total: Int = sum()): List<Double> {
 
 /**
  * Stats par adversaire : un item par ROSTER (wars où l'opposant = ce rosterId, nom/tag du roster
- * + avatar de l'équipe) puis un item ÉQUIPE pour les wars legacy (opposant = teamId). Seuls les
- * adversaires ayant au moins une war (jouée par [userId] si non-null) sont émis.
+ * + avatar de l'équipe). Seuls les adversaires ayant au moins une war (jouée par [userId] si
+ * non-null) sont émis.
  */
 fun List<TeamEntity>.withFullTeamStats(
     wars: List<WarDetails>,
@@ -156,7 +156,7 @@ fun List<TeamEntity>.withFullTeamStats(
         .flatMap { team ->
             team.rosters.mapNotNull { roster ->
                 warsByTeamId[roster.id]?.let { team.copy(id = roster.id, name = roster.name, tag = roster.tag) to it }
-            } + listOfNotNull(warsByTeamId[team.id]?.let { team to it })
+            }
         }
         .map { (display, opponentWars) -> display to opponentWars.withFullStats(userId, is24p = is24p) }
 }

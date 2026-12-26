@@ -323,7 +323,7 @@ def gen_roster(rid, prof):
             if sp.get('opp'): opp = sp['opp']
             else:
                 opp = next(plan)
-                if R.random() >= prof['oneoff']: R.random()  # legacy: "oneoff" ne sert plus qu'à consommer R (ne pas supprimer, décalerait le flux)
+                if R.random() >= prof['oneoff']: R.random()  # "oneoff" ne sert plus qu'à consommer R (ne pas supprimer, décalerait le flux)
             war = gen_war(rid, pl, pool, allies, opp, wid, sp, si, prof_c)
             wars.append(war)
             meta[wid] = sp['tags']

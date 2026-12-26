@@ -23,7 +23,7 @@ data class UnknownOpponentDiagnostic(
 )
 
 /**
- * Un id d'adversaire brut (rosterId ou teamId legacy) non résolu localement, et
+ * Un id d'adversaire brut (rosterId) non résolu localement, et
  * le résultat de sa résolution parmi les équipes mkworld actives 6+ joueurs.
  */
 data class UnresolvedOpponent(

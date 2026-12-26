@@ -17,7 +17,6 @@ Les wars sont rattachées au rosterId (hôte et adversaire). Dès que la distinc
 
 - nom et tag = ceux du **roster** (`MKCTeamRoster`, `RosterInfo` de `TeamEntity.rosters`) ;
 - avatar / logo = celui de l'**équipe parente** (un roster n'a pas de logo) ;
-- roster non identifiable (war legacy) → nom/tag de l'équipe (`roster?.name ?: team.name`) ;
 - vaut pour nom de war, en-têtes de line-up, preview d'adversaire, libellés de stats ;
 - résoudre via `TeamEntity.rosters`, sans appel réseau ; garder le rosterId comme id d'appariement
   score/pénalité.

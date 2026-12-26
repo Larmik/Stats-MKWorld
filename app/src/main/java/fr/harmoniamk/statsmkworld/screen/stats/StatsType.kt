@@ -39,7 +39,7 @@ sealed class StatsType(val title: Int, val is24PEnabled: Boolean) : Serializable
 
     /**
      * Statistiques face à un adversaire donné.
-     * @property teamId Identifiant de l'opposant (rosterId, ou teamId legacy).
+     * @property teamId Identifiant de l'opposant (rosterId).
      * @property userId Optionnel : restreint au point de vue de ce joueur (`null` = équipe).
      * @property is24p Portée 24 joueurs si `true`.
      * @property seasonNumber Saison à l'origine de la navigation : `null` = tout
