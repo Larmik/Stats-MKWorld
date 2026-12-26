@@ -8,21 +8,22 @@ import java.io.Serializable
 
 @Parcelize
 data class War(
-    val id: Long,
-    val teamHost: String,
-    val teamOpponent: List<String>,
-    val tracks: List<WarTrack>,
-    val penalties: List<WarPenalty>,
-    val scores: List<WarScore>,
+    // `var` + défauts : constructeur sans argument requis par `DataSnapshot.getValue`.
+    var id: Long = 0L,
+    var teamHost: String = "",
+    var teamOpponent: List<String> = emptyList(),
+    var tracks: List<WarTrack> = emptyList(),
+    var penalties: List<WarPenalty> = emptyList(),
+    var scores: List<WarScore> = emptyList(),
     /**
      * Id MKCentral du joueur créateur de la war. Vit uniquement sur Firebase
      * (nœud currentWars) et en mémoire : volontairement absent de war.proto
      * (DataStore) et de WarEntity (Room). Vaut 0L pour une war legacy ou pour
      * une war reconstruite depuis le DataStore / Room.
      */
-    val playerHostId: Long = 0L,
+    var playerHostId: Long = 0L,
     /** Tournoi officiel ([fr.harmoniamk.statsmkworld.model.local.Tournament.name]) ; `null` = war amicale (#103). Fixé à la création. */
-    val tournamentId: String? = null
+    var tournamentId: String? = null
 ): Serializable, Parcelable {
 
     constructor(war: DatastoreWar) : this(

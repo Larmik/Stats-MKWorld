@@ -6,7 +6,7 @@ import kotlinx.parcelize.Parcelize
 import java.io.Serializable
 
 @Parcelize
-data class WarPenalty(val teamId: String, val amount: Int): Serializable, Parcelable {
+data class WarPenalty(var teamId: String = "", var amount: Int = 0): Serializable, Parcelable {
 
     constructor(penalty: DatastoreWarPenalty) : this(
         teamId = penalty.teamId,

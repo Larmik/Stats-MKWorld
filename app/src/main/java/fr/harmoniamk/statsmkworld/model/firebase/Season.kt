@@ -8,13 +8,14 @@ import java.io.Serializable
 /**
  * Saison d'équipe (source de vérité RTDB `seasons/{teamId}`, cachée en Room via
  * [SeasonEntity]). Le nœud est un tableau indexé d'objets en ordre chronologique — la
- * dernière = la plus récente. [start]/[end] en epoch millis ; [end] `null` = en cours.
+ * dernière = la plus récente. `var` + défauts : constructeur sans argument requis par `getValue`.
+ * [start]/[end] en epoch millis ; [end] `null` = en cours.
  */
 @Parcelize
 data class Season(
-    val number: Int,
-    val start: Long,
-    val end: Long? = null
+    var number: Int = 0,
+    var start: Long = 0L,
+    var end: Long? = null
 ) : Serializable, Parcelable {
 
     constructor(entity: SeasonEntity) : this(

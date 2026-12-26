@@ -6,9 +6,9 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class WarPosition(
-    val id: Long,
-    val playerId: String,
-    val position: Int
+    var id: Long = 0L,
+    var playerId: String = "",
+    var position: Int = 0
 ): Parcelable {
     constructor(position: DatastoreWarPosition) : this(
         id = position.id,

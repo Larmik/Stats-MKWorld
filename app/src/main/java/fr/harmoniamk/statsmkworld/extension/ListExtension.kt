@@ -5,10 +5,7 @@ import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
-import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
-import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
-import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
@@ -21,61 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-
-@Suppress("UNCHECKED_CAST")
-fun Any?.toMapList(): List<Map<*, *>>? = this as? List<Map<*, *>>
-
-fun List<Map<*, *>>?.parseTracks(): List<WarTrack>? =
-    this?.mapNotNull { track ->
-        val id = track["id"]?.toString()?.toLongOrNull() ?: return@mapNotNull null
-        val index = track["index"] as? List<String> ?: listOf()
-        val positions = (track["positions"]?.toMapList())
-            ?.mapNotNull { pos ->
-                val positionId = pos["id"]?.toString()?.toLongOrNull() ?: return@mapNotNull null
-                val playerId = pos["playerId"]?.toString() ?: return@mapNotNull null
-                val position = pos["position"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
-                WarPosition(
-                    id = positionId,
-                    playerId = playerId,
-                    position = position
-                )
-            }.orEmpty()
-        val shocks = (track["shocks"]?.toMapList())
-            ?.mapNotNull { shock ->
-                val playerId = shock["playerId"]?.toString() ?: return@mapNotNull null
-                val count = shock["count"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
-                Shock(
-                    playerId = playerId,
-                    count = count
-                )
-            }
-        WarTrack(
-            id = id,
-            index = index,
-            positions = positions,
-            shocks = shocks
-        )
-    }
-
-fun List<Map<*, *>>?.parsePenalties(): List<WarPenalty>? =
-    this?.mapNotNull { item ->
-        val teamId = item["teamId"]?.toString() ?: return@mapNotNull null
-        val amount = item["amount"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
-        WarPenalty(
-            teamId = teamId,
-            amount = amount
-        )
-    }
-
-fun List<Map<*, *>>?.parseScores(): List<WarScore>? =
-    this?.mapNotNull { item ->
-        val teamId = item["teamId"]?.toString() ?: return@mapNotNull null
-        val score = item["score"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
-        WarScore(
-            teamId = teamId,
-            score = score
-        )
-    }
 
 /** Circuit représentant une course : le dernier (arrivée) si intermission (`index` = [intermission, circuit]). */
 fun List<Maps>.displayedMap(): Maps? = lastOrNull()
