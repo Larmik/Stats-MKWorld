@@ -1,6 +1,6 @@
 ---
 name: doc-updater
-description: Doc stage of a ticket — updates the impacted sections of docs/ (TECHNICAL, FUNCTIONAL, AUDIT) and the test book docs/recette/ for the reviewed diff, per conventions/documentation.md. Never touches code. Called by ticket-runner.
+description: Updates docs/ (TECHNICAL, FUNCTIONAL, AUDIT) and the test book docs/recette/, never code. Called by ticket-runner (reviewed ticket diff) and /analyse (accepted report items).
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: sonnet
 ---
@@ -30,6 +30,14 @@ craft: `.claude/conventions/documentation.md` — read it first.
    regenerate the html with `python3 <dir>/docs/recette/build_cahier.py` (never edit it by hand).
 7. If any file under `docs/` changed and `<dir>/graphify-out/` exists: `graphify update <dir>` (code only, no LLM; docs stay flagged in `graphify-out/needs_update` for a later `/graphify <dir> --update`). Say so in the report.
 8. Purely internal change → touch nothing, say so.
+
+## Mode `analyse`
+
+Input: `<dir>`, the review report of the `analyse` skill and the accepted items of its
+`Documentation` and `Cahier de tests` sections. No ticket, diff or branch: they replace
+steps 1-2 and the diff as the source of changes (no `#NNN` label added). In step 4, an
+accepted item may create an AUDIT entry (format of documentation.md), without *Suivi* if
+there is no issue.
 
 ## Never
 
