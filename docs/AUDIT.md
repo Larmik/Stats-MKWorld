@@ -31,7 +31,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 - [~] 🟠 **A2 — Règles de sécurité Firebase RTDB.** Volet applicatif fait (Firebase Anonymous Auth : `FirebaseRepository.signInAnonymously()`, re-tentée par `MainViewModel`) et règles `auth != null` versionnées ([database.rules.json](../database.rules.json), [firebase.json](../firebase.json)). **Reste hors-repo (console Firebase)** : activer *Anonymous*, publier les règles, relever `minimumVersion` (Remote Config) pour couper les anciennes versions sans auth, puis scoper les règles par équipe. Tant que les règles ne sont pas publiées, la base reste ouverte. *Prévention : `build-release-securite.md` (secrets & données côté client).* **Suivi : #129.**
 - [ ] 🟠 **A4 — Secret OAuth Discord embarqué dans l'APK.** `BuildConfig.DISCORD_API_SECRET` sert au `Credentials.basic(...)` de l'échange de code et de la révocation ([DiscordDataSource.kt:36,52](../app/src/main/java/fr/harmoniamk/statsmkworld/datasource/network/DiscordDataSource.kt)). Sorti du dépôt (`local.properties`), mais un `BuildConfig` se lit par décompilation : le secret est extractable de tout APK publié. → Déplacer l'échange `code → token` côté serveur (Cloud Function), puis faire tourner le secret. *Prévention : `build-release-securite.md`.* **Suivi : #126.**
-- [ ] 🟡 **A5 — Sauvegarde Android non filtrée.** `android:allowBackup="true"` avec des règles d'exemple vides (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`) : le token Discord (`access_token`, [DataStoreRepository.kt:78](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/DataStoreRepository.kt)), les DataStore proto et la base Room partent en sauvegarde cloud et se restaurent sur un autre appareil. → Exclure les DataStore/token (ou `allowBackup=false`, les données étant re-synchronisables). *Prévention : `build-release-securite.md`.* **Suivi : #128.**
 
 ---
 
@@ -130,7 +129,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 1. **D26** (#144) : chaîne de synchro unifiée.
 3. **B29** (#116) : relâcher le splash sur la branche « mise à jour requise ».
 4. **B46**-**B49** (décisions produit) : correctifs ponctuels.
-5. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A5** (#128 — règles de backup), **A2** (#129 — règles RTDB, console).
+5. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
 6. **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
@@ -155,7 +154,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 
 | Catégorie (entrées) | Cause générative | Prévention |
 |---|---|---|
-| Secrets / données sensibles côté client (A2, A4, A5) | Secret placé dans `BuildConfig`, sauvegarde par défaut | `build-release-securite.md` § secrets ; `settings.json` (deny lecture des secrets) |
+| Secrets / données sensibles côté client (A2, A4) | Secret placé dans `BuildConfig`, sauvegarde par défaut | `build-release-securite.md` § secrets ; `settings.json` (deny lecture des secrets) |
 | Écriture destructive mal placée (D26) | `clear*()` dans une méthode appelée par élément | `data-repositories.md` § écriture destructive ; `data-room.md` |
 | Dépendance UI dans la couche données (B28) | Repository qui manipule une `Activity` | `architecture.md` § couche données sans UI |
 | Branches d'état incomplètes (B29) | Seule la branche nominale traitée | `kotlin-style.md` § `when` et états |

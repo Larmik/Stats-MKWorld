@@ -24,7 +24,6 @@ les valeurs par défaut Remote Config et la traduction française de toutes les 
 - `app/proguard-rules.pro` — keeps R8 : modèles `model.firebase/local/network.**`, adapters Moshi, protobuf, DataStore, Retrofit ; beaucoup de règles héritées de templates.
 - `AndroidManifest.xml` — permissions, application `.application.MainApplication`, activité unique, 2 providers.
 - `res/xml/provider_paths.xml` — racines exposables par le FileProvider (`external-path .`, `files-path /`).
-- `res/xml/backup_rules.xml`, `data_extraction_rules.xml` — gabarits Android Studio vides (aucune inclusion/exclusion).
 - `res/xml/remote_config_defaults.xml` — défaut unique `minimumVersion`.
 - `res/values-fr/strings.xml` — traduction FR de toutes les chaînes.
 - `res/values-night/themes.xml` — fichier vide (aucun thème nuit défini).
@@ -40,7 +39,7 @@ les valeurs par défaut Remote Config et la traduction française de toutes les 
 ## Données et intégrations
 
 - Secrets (emplacements) : `local.properties` racine → `DISCORD_API_SECRET`, `DISCORD_API_CLIENT` (injectés dans `BuildConfig`), `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` (`build.gradle.kts:33-34, 43-46`) ; `app/google-services.json`.
-- Sauvegarde Android : `allowBackup="true"`, règles vides → tout le stockage (Room `mk_db`, DataStore dont `access_token`, `.pb`) part en sauvegarde cloud / transfert.
+- Sauvegarde Android : `allowBackup="false"` → aucun stockage (Room `mk_db`, DataStore dont `access_token`, `.pb`) n'est sauvegardé ni transféré ; plus de fichiers de règles `res/xml`.
 - FileProvider : racine du stockage externe et racine de `filesDir` exposables par URI accordée.
 - Remote Config : clé `minimumVersion`.
 - Domaine App Links : `statsmkworld.com` (redirect OAuth Discord).
