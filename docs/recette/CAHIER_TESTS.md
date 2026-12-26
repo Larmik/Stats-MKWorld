@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 103 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 104 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -257,10 +257,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `RC-MinVer`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-2.4 — Lancement hors-ligne  📱🎯 `#270` `#296`
+### CT-2.4 — Lancement hors-ligne  📱🎯 `#115` `#270` `#296`
 - **Étapes** : 1. Session `C-Leader`, Accueil affiché (dump contenant « Momentum »). 2. `adb shell cmd connectivity airplane-mode enable`. 3. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 4. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 5. Attendre 15 s ; dump UI ; capture. 6. `adb shell cmd connectivity airplane-mode disable`.
 - **Attendu** : après 5 : le dump contient « Momentum » (Accueil sorti du loader, données Room) et au moins un pseudo de joueur du jeu de test ; il ne contient pas « Mise à jour nécessaire » ; `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (aucun crash).
 - **Note #270** : le listener de war en cours est amorcé à vide ; hors ligne, l'Accueil sort du loader avec les données Room. Le constat KO du 20/12 (loader sans fin) est corrigé par #270.
+- **Note #115** : le gating de version active les valeurs Remote Config déjà fetchées puis borne le fetch à 3 s ; hors ligne, le routage n'attend donc pas plus de ~3 s et la dernière valeur `minimumVersion` connue (ou le défaut) s'applique.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
@@ -3609,6 +3610,7 @@ Recette du 2026-12-25.
 | #104 | Synchro multi-rosters | CT-4.1, CT-4.2, CT-4.3, CT-4.4, CT-4.5 |
 | #107 | Constantes métier (Role, sentinelle allié) | CT-17.15, CT-17.16, CT-17.17, CT-17.18 |
 | #114 | Permission de notification | CT-5.3, CT-5.4, CT-5.5 |
+| #115 | Gating de version au démarrage : cache, timeout 3 s, hors-ligne | CT-2.4 |
 | #116 | Écran « mise à jour requise » | CT-2.1, CT-2.2, CT-2.3 |
 | #118 | Recherche joueurs : résultats obsolètes | CT-16.9, CT-16.10, CT-16.11, CT-16.13 |
 | #120 | Mode 12/24 par manche | CT-26.7, CT-26.8 |
