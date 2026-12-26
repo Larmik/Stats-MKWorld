@@ -44,7 +44,7 @@ interface DatabaseRepositoryInterface {
      * (avatar/couleur de l'équipe conservés). L'`id` reste le **rosterId** (appariement
      * score/pénalité par identifiant, comme l'hôte).
      *
-     * **Non destructif** : un id irrésoluble (roster/équipe hors cache, war legacy)
+     * **Non destructif** : un id irrésoluble (roster/équipe hors cache)
      * n'est pas effacé mais dégradé via [TeamEntity.unknown].
      */
     suspend fun opponentTeams(war: War): List<TeamEntity>

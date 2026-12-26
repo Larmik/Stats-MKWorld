@@ -45,8 +45,8 @@ import kotlinx.coroutines.withContext
 /**
  * Fiche détail d'un adversaire. Deux modes : Équipe (toutes les wars face à eux)
  * et Individuel (celles du joueur courant). Mode = état réactif ([isIndiv]) semé par
- * [initialUserId], toggle sans re-nav. 12p uniquement. [teamId] = opposant (rosterId ou teamId
- * legacy) ; nom/tag du roster, avatar de l'équipe parente.
+ * [initialUserId], toggle sans re-nav. 12p uniquement. [teamId] = opposant (rosterId) ;
+ * nom/tag du roster, avatar de l'équipe parente.
  */
 @HiltViewModel(assistedFactory = OpponentDetailViewModel.Factory::class)
 class OpponentDetailViewModel @AssistedInject constructor(

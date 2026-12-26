@@ -640,8 +640,8 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     navController.pushPayload(TabDetailsPayload, it)
                     navController.navigate("Home/WarDetails/Tab")
                 },
-                // « Voir l'adversaire » → fiche adversaire. opponentId = rosterId (ou teamId
-                // legacy) ; userId « null » = portée Équipe.
+                // « Voir l'adversaire » → fiche adversaire. opponentId = rosterId ;
+                // userId « null » = portée Équipe.
                 onOpponent = { opponentId ->
                     // Depuis une war : pas de contexte de saison → tout l'historique (« all »).
                     navController.navigate("Opponent/$opponentId/null/all/${WarKindFilter().routeSegment}")

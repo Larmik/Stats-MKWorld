@@ -17,8 +17,8 @@ data class War(
     /**
      * Id MKCentral du joueur créateur de la war. Vit uniquement sur Firebase
      * (nœud currentWars) et en mémoire : volontairement absent de war.proto
-     * (DataStore) et de WarEntity (Room). Vaut 0L pour une war legacy ou pour
-     * une war reconstruite depuis le DataStore / Room.
+     * (DataStore) et de WarEntity (Room). Vaut 0L pour une war reconstruite
+     * depuis le DataStore / Room.
      */
     var playerHostId: Long = 0L,
     /** Tournoi officiel ([fr.harmoniamk.statsmkworld.model.local.Tournament.name]) ; `null` = war amicale. Fixé à la création. */
