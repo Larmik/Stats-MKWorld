@@ -13,6 +13,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
@@ -202,7 +203,7 @@ class StatsFullViewModel @AssistedInject constructor(
 
             // Wars 12p de l'équipe (host = notre roster, sauf multi-roster qui prend tout).
             val teamWarsMode = warEntities
-                .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
+                .forRoster(rosterId, multiRosterEnabled)
                 .filter { !it.is24p }
                 .map { WarDetails(War(it)) }
 

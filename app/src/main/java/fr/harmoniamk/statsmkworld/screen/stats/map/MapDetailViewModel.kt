@@ -4,22 +4,20 @@ package fr.harmoniamk.statsmkworld.screen.stats.map
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import fr.harmoniamk.statsmkworld.extension.is24p
-import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.percentOf
-import fr.harmoniamk.statsmkworld.extension.percentShares
+import fr.harmoniamk.statsmkworld.extension.rankBaggers
+import fr.harmoniamk.statsmkworld.extension.rankPilots
 import fr.harmoniamk.statsmkworld.extension.toCompactString
-import fr.harmoniamk.statsmkworld.extension.toPilotRanking
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.BaggerRanking
 import fr.harmoniamk.statsmkworld.model.local.MapDetails
@@ -154,38 +152,20 @@ class MapDetailViewModel @AssistedInject constructor(
         isIndiv.value = indiv
     }
 
-    /**
-     * Pilotes de l'équipe sur ce circuit, triés par position moyenne croissante. Winrate =
-     * manches en top 6 (points > 6) / total. Alliés exclus (rosterId « -1 »). Seuil
-     * [Stats.MIN_RANKING_SAMPLE] pour ne pas fausser le classement.
-     */
+    /** Pilotes sur ce circuit ; « joué » = manches sur le circuit. */
     private suspend fun computePilots(details: List<MapDetails>): List<PilotRanking> {
         val positionsByPlayer = details
             .flatMap { it.warTrack.track.positions }
             .groupBy({ it.playerId }, { it.position })
         if (positionsByPlayer.isEmpty()) return listOf()
-
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
-        return positionsByPlayer
-            .mapNotNull { (playerId, positions) ->
-                val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
-                // Exclure les alliés (rosterId sentinelle « -1 ») — membres uniquement.
-                if (player.isAlly) return@mapNotNull null
-                // Seuil d'échantillon : au moins MIN_RANKING_SAMPLE manches sur ce circuit.
-                if (positions.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
-                positions.toPilotRanking(player, played = positions.size)
-            }
-            .sortedBy { it.averagePosition }
+        return rankPilots(positionsByPlayer, positionsByPlayer.mapValues { it.value.size }, players)
     }
 
-    /**
-     * Baggeurs de l'équipe sur ce circuit : shockShare = ses shocks / total shocks équipe
-     * (total/total). Alliés exclus (rosterId « -1 »), baggeurs avec ≥ 1 shock seulement.
-     */
+    /** Baggeurs sur ce circuit ; « joué » = manches courues. */
     private suspend fun computeBaggers(details: List<MapDetails>): List<BaggerRanking> {
         val allShocks = details.flatMap { it.warTrack.track.shocks.orEmpty() }
         val totalTeamShocks = allShocks.sumOf { it.count }.takeIf { it > 0 } ?: return listOf()
-        // Nb de manches courues par joueur.
         val runsByPlayer = details
             .flatMap { it.warTrack.track.positions }
             .groupingBy { it.playerId }
@@ -193,28 +173,8 @@ class MapDetailViewModel @AssistedInject constructor(
         val shocksByPlayer = allShocks
             .groupBy { it.playerId }
             .mapValues { (_, shocks) -> shocks.sumOf { it.count } }
-
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
-        val baggers = shocksByPlayer
-            .mapNotNull { (playerId, shockCount) ->
-                if (shockCount == 0) return@mapNotNull null
-                val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
-                // Membres uniquement (alliés = rosterId sentinelle « -1 »).
-                if (player.isAlly) return@mapNotNull null
-                player to shockCount
-            }
-        // Plus grand reste : les parts affichées ensemble somment au total équipe (alliés = part implicite).
-        val shockShares = baggers.map { it.second }.percentShares(totalTeamShocks)
-        return baggers
-            .mapIndexed { index, (player, shockCount) ->
-                BaggerRanking(
-                    player = player,
-                    shockShare = shockShares[index],
-                    shockCount = shockCount,
-                    played = runsByPlayer[player.id] ?: 0
-                )
-            }
-            .sortedByDescending { it.shockShare }
+        return rankBaggers(shocksByPlayer, totalTeamShocks, runsByPlayer, players)
     }
 
     /**
@@ -236,14 +196,7 @@ class MapDetailViewModel @AssistedInject constructor(
                 val wonCount = tracks.count { it.trackOutcome() > 0 }
                 val winrate = wonCount.percentOf(tracks.size)
                 // Nom/tag du roster, logo de l'équipe parente ; non résolu → dégradé.
-                val team = databaseRepository.getTeam(opponentId)?.let { resolved ->
-                    val roster = resolved.rosters.firstOrNull { it.id == opponentId }
-                    resolved.copy(
-                        id = opponentId,
-                        name = roster?.name ?: resolved.name,
-                        tag = roster?.tag ?: resolved.tag
-                    )
-                } ?: TeamEntity.unknown(opponentId)
+                val team = databaseRepository.opponentTeam(opponentId)
                 OpponentRanking(
                     team = team,
                     averageTeamScore = averageTeamScore,

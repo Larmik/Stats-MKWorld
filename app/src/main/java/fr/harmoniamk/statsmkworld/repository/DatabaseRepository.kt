@@ -48,6 +48,9 @@ interface DatabaseRepositoryInterface {
      * n'est pas effacé mais dégradé via [TeamEntity.unknown].
      */
     suspend fun opponentTeams(war: War): List<TeamEntity>
+
+    /** Roster adverse résolu : nom/tag du roster, logo de l'équipe parente ; non résolu → `TeamEntity.unknown`. */
+    suspend fun opponentTeam(rosterId: String): TeamEntity
     suspend fun writeTeams(list: List<TeamEntity>)
     suspend fun clearTeams()
 
@@ -117,15 +120,15 @@ class DatabaseRepository @Inject constructor(
     override fun getTournament(id: String): Flow<TournamentEntity?> = tournamentLocalDataSource.getTournament(id).flowOn(Dispatchers.IO)
     override suspend fun writeTournament(tournament: TournamentEntity) = withContext(Dispatchers.IO) { tournamentLocalDataSource.upsert(tournament) }
 
-    override suspend fun opponentTeams(war: War): List<TeamEntity> =
-        war.teamOpponent.map { rosterId ->
-            getTeam(rosterId)?.let { team ->
-                val roster = team.rosters.firstOrNull { it.id == rosterId }
-                team.copy(
-                    id = rosterId,
-                    name = roster?.name ?: team.name,
-                    tag = roster?.tag ?: team.tag
-                )
-            } ?: TeamEntity.unknown(rosterId)
-        }
+    override suspend fun opponentTeam(rosterId: String): TeamEntity =
+        getTeam(rosterId)?.let { team ->
+            val roster = team.rosters.firstOrNull { it.id == rosterId }
+            team.copy(
+                id = rosterId,
+                name = roster?.name ?: team.name,
+                tag = roster?.tag ?: team.tag
+            )
+        } ?: TeamEntity.unknown(rosterId)
+
+    override suspend fun opponentTeams(war: War): List<TeamEntity> = war.teamOpponent.map { opponentTeam(it) }
 }

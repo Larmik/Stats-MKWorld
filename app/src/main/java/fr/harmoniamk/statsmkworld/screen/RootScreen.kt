@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -166,227 +167,52 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
         // Fiche détail ADVERSAIRE. teamId = id d'opposant ; userId (« null » = Équipe)
         // sème le mode initial Indiv/Équipe.
-        composable(
-            route = "Opponent/{teamId}/{userId}/{season}/{kind}",
-            arguments = listOf(
-                navArgument("teamId") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val teamId = it.arguments?.getString("teamId").orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
+        statsComposable("Opponent", "teamId") { args ->
             OpponentDetailScreen(
-                viewModel = hiltViewModel(
-                    key = "$teamId-$userId-$season-$kind",
-                    creationCallback = { factory: OpponentDetailViewModel.Factory ->
-                        factory.create(teamId = teamId, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
+                viewModel = args.opponentViewModel(),
                 onBack = { navController.popBackStack() },
                 onWarDetailsClick = {
                     navController.pushPayload(WarDetailsPayload, it)
                     navController.navigate("Home/WarDetails")
                 },
-                onTracksRanking = { navController.navigate("Opponent/$teamId/$userId/$season/$kind/Tracks") },
-                onPilotsRanking = { navController.navigate("Opponent/$teamId/$userId/$season/$kind/Pilots") },
-                onBaggersRanking = { navController.navigate("Opponent/$teamId/$userId/$season/$kind/Baggers") }
+                onTracksRanking = { navController.navigate("Opponent/${args.path}/Tracks") },
+                onPilotsRanking = { navController.navigate("Opponent/${args.path}/Pilots") },
+                onBaggersRanking = { navController.navigate("Opponent/${args.path}/Baggers") }
             )
         }
 
-        // Classement complet des circuits joués contre l'adversaire (« Voir en entier »).
-        composable(
-            route = "Opponent/{teamId}/{userId}/{season}/{kind}/Tracks",
-            arguments = listOf(
-                navArgument("teamId") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val teamId = it.arguments?.getString("teamId").orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
-            OpponentTracksRankingScreen(
-                viewModel = hiltViewModel(
-                    key = "$teamId-$userId-$season-$kind-tracks",
-                    creationCallback = { factory: OpponentDetailViewModel.Factory ->
-                        factory.create(teamId = teamId, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                onBack = { navController.popBackStack() }
-            )
+        // Classements complets face à l'adversaire (« Voir en entier »).
+        statsComposable("Opponent", "teamId", "/Tracks") { args ->
+            OpponentTracksRankingScreen(viewModel = args.opponentViewModel("-tracks"), onBack = { navController.popBackStack() })
         }
-
-        // Classement complet des pilotes ayant joué contre l'adversaire (« Voir en entier »).
-        composable(
-            route = "Opponent/{teamId}/{userId}/{season}/{kind}/Pilots",
-            arguments = listOf(
-                navArgument("teamId") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val teamId = it.arguments?.getString("teamId").orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
-            OpponentPilotsRankingScreen(
-                viewModel = hiltViewModel(
-                    key = "$teamId-$userId-$season-$kind-pilots",
-                    creationCallback = { factory: OpponentDetailViewModel.Factory ->
-                        factory.create(teamId = teamId, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                onBack = { navController.popBackStack() }
-            )
+        statsComposable("Opponent", "teamId", "/Pilots") { args ->
+            OpponentPilotsRankingScreen(viewModel = args.opponentViewModel("-pilots"), onBack = { navController.popBackStack() })
         }
-
-        // Classement complet des baggeurs face à l'adversaire (« Voir en entier »).
-        composable(
-            route = "Opponent/{teamId}/{userId}/{season}/{kind}/Baggers",
-            arguments = listOf(
-                navArgument("teamId") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val teamId = it.arguments?.getString("teamId").orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
-            OpponentBaggersRankingScreen(
-                viewModel = hiltViewModel(
-                    key = "$teamId-$userId-$season-$kind-baggers",
-                    creationCallback = { factory: OpponentDetailViewModel.Factory ->
-                        factory.create(teamId = teamId, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                onBack = { navController.popBackStack() }
-            )
+        statsComposable("Opponent", "teamId", "/Baggers") { args ->
+            OpponentBaggersRankingScreen(viewModel = args.opponentViewModel("-baggers"), onBack = { navController.popBackStack() })
         }
 
         // Fiche détail CIRCUIT. trackIndex = index(es) de map (CSV) ;
         // userId (« null » = Équipe) sème le mode initial.
-        composable(
-            route = "Map/{trackIndex}/{userId}/{season}/{kind}",
-            arguments = listOf(
-                navArgument("trackIndex") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val trackIndex = it.arguments?.getString("trackIndex")
-                ?.split(",")
-                ?.mapNotNull { part -> part.toIntOrNull() }
-                .orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
-            val csv = trackIndex.joinToString(",")
+        statsComposable("Map", "trackIndex", normalizeId = ::normalizeMapId) { args ->
             MapDetailScreen(
-                viewModel = hiltViewModel(
-                    key = "$csv-$userId-$season-$kind",
-                    creationCallback = { factory: MapDetailViewModel.Factory ->
-                        factory.create(trackIndex = trackIndex, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
+                viewModel = args.mapViewModel(),
                 onBack = { navController.popBackStack() },
-                onPilotsRanking = { navController.navigate("Map/$csv/$userId/$season/$kind/Pilots") },
-                onBaggersRanking = { navController.navigate("Map/$csv/$userId/$season/$kind/Baggers") },
-                onOpponentsRanking = { navController.navigate("Map/$csv/$userId/$season/$kind/Opponents") }
+                onPilotsRanking = { navController.navigate("Map/${args.path}/Pilots") },
+                onBaggersRanking = { navController.navigate("Map/${args.path}/Baggers") },
+                onOpponentsRanking = { navController.navigate("Map/${args.path}/Opponents") }
             )
         }
 
-        // Classement complet des pilotes sur le circuit (« Voir en entier »).
-        composable(
-            route = "Map/{trackIndex}/{userId}/{season}/{kind}/Pilots",
-            arguments = listOf(
-                navArgument("trackIndex") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val trackIndex = it.arguments?.getString("trackIndex")
-                ?.split(",")
-                ?.mapNotNull { part -> part.toIntOrNull() }
-                .orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
-            MapPilotsRankingScreen(
-                viewModel = hiltViewModel(
-                    key = "${trackIndex.joinToString(",")}-$userId-$season-$kind-pilots",
-                    creationCallback = { factory: MapDetailViewModel.Factory ->
-                        factory.create(trackIndex = trackIndex, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                onBack = { navController.popBackStack() }
-            )
+        // Classements complets sur le circuit (« Voir en entier »).
+        statsComposable("Map", "trackIndex", "/Pilots", ::normalizeMapId) { args ->
+            MapPilotsRankingScreen(viewModel = args.mapViewModel("-pilots"), onBack = { navController.popBackStack() })
         }
-
-        // Classement complet des baggeurs sur le circuit (« Voir en entier »).
-        composable(
-            route = "Map/{trackIndex}/{userId}/{season}/{kind}/Baggers",
-            arguments = listOf(
-                navArgument("trackIndex") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val trackIndex = it.arguments?.getString("trackIndex")
-                ?.split(",")
-                ?.mapNotNull { part -> part.toIntOrNull() }
-                .orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
-            MapBaggersRankingScreen(
-                viewModel = hiltViewModel(
-                    key = "${trackIndex.joinToString(",")}-$userId-$season-$kind-baggers",
-                    creationCallback = { factory: MapDetailViewModel.Factory ->
-                        factory.create(trackIndex = trackIndex, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                onBack = { navController.popBackStack() }
-            )
+        statsComposable("Map", "trackIndex", "/Baggers", ::normalizeMapId) { args ->
+            MapBaggersRankingScreen(viewModel = args.mapViewModel("-baggers"), onBack = { navController.popBackStack() })
         }
-
-        // Classement complet des adversaires rencontrés sur le circuit (« Voir en entier »).
-        composable(
-            route = "Map/{trackIndex}/{userId}/{season}/{kind}/Opponents",
-            arguments = listOf(
-                navArgument("trackIndex") { type = NavType.StringType },
-                navArgument("userId") { type = NavType.StringType; nullable = true },
-                navArgument("season") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
-            )
-        ) {
-            val trackIndex = it.arguments?.getString("trackIndex")
-                ?.split(",")
-                ?.mapNotNull { part -> part.toIntOrNull() }
-                .orEmpty()
-            val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
-            val kind = it.arguments?.getString("kind")
-            MapOpponentsRankingScreen(
-                viewModel = hiltViewModel(
-                    key = "${trackIndex.joinToString(",")}-$userId-$season-$kind-opponents",
-                    creationCallback = { factory: MapDetailViewModel.Factory ->
-                        factory.create(trackIndex = trackIndex, initialUserId = userId, seasonNumber = season.toSeasonNumber(), kindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                onBack = { navController.popBackStack() }
-            )
+        statsComposable("Map", "trackIndex", "/Opponents", ::normalizeMapId) { args ->
+            MapOpponentsRankingScreen(viewModel = args.mapViewModel("-opponents"), onBack = { navController.popBackStack() })
         }
 
         // Stats détaillées d'un joueur donné (variante « pour un joueur » des Individuelles).
@@ -731,6 +557,62 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
     }
 }
+
+/** Arguments communs des routes Opponent / Map : `<id>/{userId}/{season}/{kind}`. */
+private class StatsRouteArgs(val id: String, val userId: String?, val season: String?, val kind: String?) {
+    val path get() = "$id/$userId/$season/$kind"
+    val seasonNumber get() = season.toSeasonNumber()
+    val kindFilter get() = WarKindFilter.fromRouteSegment(kind)
+}
+
+private fun normalizeMapId(rawId: String): String =
+    rawId.split(",").mapNotNull { it.toIntOrNull() }.joinToString(",")
+
+/** Route `<base>/{<idArg>}/{userId}/{season}/{kind}<suffix>` ; pour Map, `normalizeId` normalise l'id (CSV pour Map). */
+private fun NavGraphBuilder.statsComposable(
+    base: String,
+    idArg: String,
+    suffix: String = "",
+    normalizeId: (String) -> String = { it },
+    content: @Composable (StatsRouteArgs) -> Unit
+) {
+    composable(
+        route = "$base/{$idArg}/{userId}/{season}/{kind}$suffix",
+        arguments = listOf(
+            navArgument(idArg) { type = NavType.StringType },
+            navArgument("userId") { type = NavType.StringType; nullable = true },
+            navArgument("season") { type = NavType.StringType },
+            navArgument("kind") { type = NavType.StringType }
+        )
+    ) {
+        val rawId = it.arguments?.getString(idArg).orEmpty()
+        val id = normalizeId(rawId)
+        content(
+            StatsRouteArgs(
+                id = id,
+                userId = it.arguments?.getString("userId"),
+                season = it.arguments?.getString("season"),
+                kind = it.arguments?.getString("kind")
+            )
+        )
+    }
+}
+
+@Composable
+private fun StatsRouteArgs.opponentViewModel(tag: String = ""): OpponentDetailViewModel = hiltViewModel(
+    key = "$id-$userId-$season-$kind$tag",
+    creationCallback = { factory: OpponentDetailViewModel.Factory ->
+        factory.create(teamId = id, initialUserId = userId, seasonNumber = seasonNumber, kindFilter = kindFilter)
+    }
+)
+
+@Composable
+private fun StatsRouteArgs.mapViewModel(tag: String = ""): MapDetailViewModel = hiltViewModel(
+    key = "$id-$userId-$season-$kind$tag",
+    creationCallback = { factory: MapDetailViewModel.Factory ->
+        factory.create(trackIndex = id.split(",").mapNotNull { it.toIntOrNull() }, initialUserId = userId, seasonNumber = seasonNumber, kindFilter = kindFilter)
+    }
+)
 
 /** Décode le segment de route « saison » : « all »/null → null (tout l'historique). */
 private fun String?.toSeasonNumber(): Int? = this?.takeIf { it != "all" }?.toIntOrNull()

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.is24p
@@ -119,7 +120,7 @@ class WelcomeViewModel @Inject constructor(
                     val wars = allWars
                         .filterBySeason(activeSeason)
                         .filterByKind(kindFilter)
-                        .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
+                        .forRoster(rosterId, multiRosterEnabled)
                         .map { War(it) }
                         .map { WarDetails(it) }
                         .filter { !it.war.is24p }

@@ -7,6 +7,7 @@ import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.local.Maps
+import fr.harmoniamk.statsmkworld.model.local.BaggerRanking
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
@@ -214,6 +215,57 @@ fun List<Int>.toPilotRanking(player: PlayerEntity, played: Int): PilotRanking = 
     played = played,
     winrate = count { it.positionToPoints(false) > 6 }.percentOf(size)
 )
+
+/** Wars du roster [rosterId] ; toutes les wars en mode multi-roster. */
+fun List<WarEntity>.forRoster(rosterId: String?, multiRoster: Boolean): List<WarEntity> =
+    if (multiRoster) this else filter { it.teamHost == rosterId }
+
+/**
+ * Classement des pilotes (membres uniquement, alliés rosterId « -1 » exclus), trié par position
+ * moyenne croissante. Seuil [Stats.MIN_RANKING_SAMPLE] manches ; [playedByPlayer] fournit la
+ * colonne « joué » propre à chaque fiche (manches sur le circuit, wars contre l'adversaire).
+ */
+fun rankPilots(
+    positionsByPlayer: Map<String, List<Int>>,
+    playedByPlayer: Map<String, Int>,
+    players: List<PlayerEntity>
+): List<PilotRanking> = positionsByPlayer
+    .mapNotNull { (playerId, positions) ->
+        val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
+        if (player.isAlly) return@mapNotNull null
+        if (positions.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
+        positions.toPilotRanking(player, played = playedByPlayer[playerId] ?: 0)
+    }
+    .sortedBy { it.averagePosition }
+
+/**
+ * Classement des baggeurs (membres uniquement, ≥ 1 shock), trié par part décroissante :
+ * part = shocks / [totalTeamShocks] (plus grand reste, alliés = part implicite).
+ */
+fun rankBaggers(
+    shocksByPlayer: Map<String, Int>,
+    totalTeamShocks: Int,
+    playedByPlayer: Map<String, Int>,
+    players: List<PlayerEntity>
+): List<BaggerRanking> {
+    val baggers = shocksByPlayer.mapNotNull { (playerId, shockCount) ->
+        if (shockCount == 0) return@mapNotNull null
+        val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
+        if (player.isAlly) return@mapNotNull null
+        player to shockCount
+    }
+    val shockShares = baggers.map { it.second }.percentShares(totalTeamShocks)
+    return baggers
+        .mapIndexed { index, (player, shockCount) ->
+            BaggerRanking(
+                player = player,
+                shockShare = shockShares[index],
+                shockCount = shockCount,
+                played = playedByPlayer[player.id] ?: 0
+            )
+        }
+        .sortedByDescending { it.shockShare }
+}
 
 /**
  * Circuits du meilleur au pire « score », critère aligné sur la valeur affichée : position

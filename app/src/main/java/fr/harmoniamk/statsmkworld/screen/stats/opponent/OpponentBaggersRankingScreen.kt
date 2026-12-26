@@ -1,29 +1,13 @@
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
-import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
-import fr.harmoniamk.statsmkworld.ui.MKShapes
-import fr.harmoniamk.statsmkworld.ui.MKText
-import fr.harmoniamk.statsmkworld.ui.Spacing
-import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.stats.RankingListScreen
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
@@ -35,27 +19,13 @@ fun OpponentBaggersRankingScreen(
     viewModel: OpponentDetailViewModel,
     onBack: () -> Unit
 ) {
-    BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    BaseScreen(title = stringResource(R.string.opponent_detail_baggers), onBack = onBack) {
-        when {
-            state.loading -> CircularProgressIndicator()
-            state.baggers.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
-            else -> LazyColumn(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .clip(MKShapes.card)
-                    .mkCard()
-                    .padding(Spacing.s10),
-                verticalArrangement = Arrangement.spacedBy(Spacing.s6)
-            ) {
-                podiumRows(
-                    items = state.baggers.map { bagger -> bagger.toPodiumEntry() to bagger },
-                    contentColor = Colors.white
-                )
-            }
-        }
+    RankingListScreen(
+        title = stringResource(R.string.opponent_detail_baggers),
+        onBack = onBack,
+        loading = state.loading,
+        isEmpty = state.baggers.isEmpty()
+    ) {
+        podiumRows(items = state.baggers.map { bagger -> bagger.toPodiumEntry() to bagger }, contentColor = Colors.white)
     }
 }

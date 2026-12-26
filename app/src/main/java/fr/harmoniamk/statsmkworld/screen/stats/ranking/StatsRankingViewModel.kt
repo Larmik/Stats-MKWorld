@@ -13,6 +13,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.is24p
@@ -213,7 +214,7 @@ class StatsRankingViewModel @Inject constructor(
         val allTeams = databaseRepository.getTeams().firstOrNull().orEmpty()
         return withContext(Dispatchers.Default) {
             val warList = warEntities
-                .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
+                .forRoster(rosterId, multiRosterEnabled)
                 .filter { it.is24p == is24p }
             val warDetailsList = warList.map { WarDetails(War(it)) }
 
