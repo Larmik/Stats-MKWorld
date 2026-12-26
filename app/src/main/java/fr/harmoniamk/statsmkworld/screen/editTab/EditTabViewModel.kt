@@ -11,15 +11,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
-import fr.harmoniamk.statsmkworld.extension.opponentTeams
-import fr.harmoniamk.statsmkworld.extension.withPlayersList
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.PlayerScoreForTab
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.network.lorenzi.LorenziStylePreset
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import fr.harmoniamk.statsmkworld.repository.LorenziRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.PDFRepositoryInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,7 +42,7 @@ import java.util.Date
 class EditTabViewModel @AssistedInject constructor(
     @Assisted val details: WarDetails?,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val firebaseRepository: FirebaseRepositoryInterface,
+    private val warPlayersUseCase: WarPlayersUseCaseInterface,
     private val pdfRepository: PDFRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val lorenziRepository: LorenziRepositoryInterface
@@ -99,7 +97,7 @@ class EditTabViewModel @AssistedInject constructor(
                 opponentScores(warDetails, rows)?.let { opponentScores ->
                     _state.update { it.copy(isGenerating = true, lorenziTab = null) }
                     val hostTeam = hostTeam(warDetails.war)
-                    val opponentTeam = warDetails.war.opponentTeams(databaseRepository).firstOrNull()
+                    val opponentTeam = databaseRepository.opponentTeams(warDetails.war).firstOrNull()
                     val tab = when (hostTeam != null && opponentTeam != null) {
                         true -> lorenziRepository.generateTab(
                             details = warDetails,
@@ -140,7 +138,7 @@ class EditTabViewModel @AssistedInject constructor(
                     val war = warDetails.war
                     val teamHost = hostTeam(war)
                     // opponentTeams garde le rosterId comme id (appariement des scores du PDF) et dégrade en « Équipe inconnue ».
-                    val teamOpponent = war.opponentTeams(databaseRepository).firstOrNull()
+                    val teamOpponent = databaseRepository.opponentTeams(war).firstOrNull()
                     val (teamWin, teamLose) = when (warDetails.scoreHostWithPenalties >= warDetails.scoreOpponentWithPenalties) {
                         true -> teamHost to teamOpponent
                         else -> teamOpponent to teamHost
@@ -183,7 +181,7 @@ class EditTabViewModel @AssistedInject constructor(
     }
 
     private suspend fun hostScores(war: War): List<PlayerScoreForTab> =
-        war.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository)
+        warPlayersUseCase.withPlayersList(war)
             .map { PlayerScoreForTab(it, war.tracks.size) }
 
     /** Équipe hôte au nom/tag du roster de la war ; id = rosterId pour l'appariement des pénalités. */

@@ -32,6 +32,9 @@ interface WorkerRepositoryInterface {
 
     /** Lance immédiatement `UpdateDataWorker` une fois (debug), hors planning périodique. */
     fun launchUpdateDataNow()
+
+    /** Enfile la synchro périodique quotidienne (`UpdateDataWorker`, unique, vers 4 h). */
+    fun enqueuePeriodicSync()
 }
 
 @Module
@@ -59,5 +62,7 @@ class WorkerRepository @Inject constructor(@ApplicationContext val context: Cont
     }
 
     override fun launchUpdateDataNow() = MKWorkerBuilder.enqueueOneTime<UpdateDataWorker>(context)
+
+    override fun enqueuePeriodicSync() = MKWorkerBuilder.enqueueUniquePeriodicWork<UpdateDataWorker>(context)
 
 }

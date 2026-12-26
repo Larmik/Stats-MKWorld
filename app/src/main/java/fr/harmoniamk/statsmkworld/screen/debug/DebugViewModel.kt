@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
@@ -44,7 +44,7 @@ class DebugViewModel @Inject constructor(
     private val fetchUseCase: FetchUseCaseInterface,
     private val loginUseCase: LoginUseCaseInterface,
     private val diagnosticRepository: DiagnosticRepositoryInterface,
-    private val mkCentralDataSource: MKCentralDataSourceInterface,
+    private val mkCentralRepository: MKCentralRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
@@ -74,7 +74,7 @@ class DebugViewModel @Inject constructor(
 
     fun onUpdateTags() {
         viewModelScope.launch {
-            fetchUseCase.fetchTags()
+            diagnosticRepository.fetchTags()
             _sharedToast.emit(DebugMessage(R.string.debug_toast_tags_updated))
         }
     }
@@ -210,7 +210,7 @@ class DebugViewModel @Inject constructor(
     fun onManageTransferts() {
         flowOf(Unit)
             .onEach { _sharedLoading.emit(DebugMessage(R.string.debug_loading_transfers)) }
-            .flatMapLatest { fetchUseCase.manageTransferts() }
+            .flatMapLatest { diagnosticRepository.manageTransferts() }
             .onEach {
                 _sharedLoading.emit(null)
             }.launchIn(viewModelScope)
@@ -312,7 +312,7 @@ class DebugViewModel @Inject constructor(
         dataStoreRepository.mkcTeam
             .onEach {
                 firebaseRepository.getUsers(it.id.toString()).forEach { user ->
-                    mkCentralDataSource.getPlayer(user.id).successResponse?.let { player ->
+                    mkCentralRepository.getPlayer(user.id).successResponse?.let { player ->
                         val newUser = user.copy(
                             discordId = player.discord?.discordID.orEmpty(),
                             name = player.name

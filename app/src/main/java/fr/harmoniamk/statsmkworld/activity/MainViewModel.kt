@@ -66,6 +66,7 @@ class MainViewModel @Inject constructor(
 
     fun initStats() {
         workerRepository.launchBackgroundTask(InitStatsWorker::class.java, "InitStats", null)
+        workerRepository.enqueuePeriodicSync()
     }
 
 

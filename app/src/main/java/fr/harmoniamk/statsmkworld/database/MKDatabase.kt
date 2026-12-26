@@ -1,8 +1,6 @@
 package fr.harmoniamk.statsmkworld.database
 
-import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import fr.harmoniamk.statsmkworld.database.converters.RosterInfoConverter
@@ -21,7 +19,6 @@ import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.TournamentEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
-import kotlinx.coroutines.FlowPreview
 
 @TypeConverters(value = [WarTrackConverter::class, WarPositionConverter::class, WarPenaltyConverter::class, StringConverter::class, WarScoreConverter::class, RosterInfoConverter::class])
 // v7 : PlayerEntity.avatar. v8 : SeasonEntity (#30). v9 : WarEntity.tournamentId (#103).
@@ -35,29 +32,4 @@ abstract class MKDatabase : RoomDatabase() {
     abstract fun warDao(): WarDao
     abstract fun seasonDao(): SeasonDao
     abstract fun tournamentDao(): TournamentDao
-
-    @FlowPreview
-    companion object {
-
-        @Volatile
-        private var instance: MKDatabase? = null
-
-        @Synchronized
-        fun getInstance(context: Context): MKDatabase {
-            return instance ?: synchronized(this) {
-                val newInstance = Room.databaseBuilder(
-                    context.applicationContext,
-                    MKDatabase::class.java,
-                    "mk_db"
-                )
-                    .fallbackToDestructiveMigration()
-                    .build()
-
-                instance = newInstance
-                newInstance
-            }
-        }
-
-
-    }
 }

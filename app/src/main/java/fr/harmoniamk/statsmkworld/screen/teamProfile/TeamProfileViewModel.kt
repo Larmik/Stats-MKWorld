@@ -10,7 +10,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
-import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
@@ -23,9 +23,6 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +43,7 @@ import kotlinx.coroutines.launch
 class TeamProfileViewModel @AssistedInject constructor(
     @Assisted val id: String,
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val mkCentralDataSource: MKCentralDataSourceInterface,
+    private val mkCentralRepository: MKCentralRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
@@ -110,7 +107,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                     if (term.length >= 3) {
                         // Membres et alliés = joueurs Room, comparés par id (jamais par nom).
                         val knownIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
-                        mkCentralDataSource.searchAllPlayers(term).orEmpty().filterNot { knownIds.contains(it.id.toString()) }
+                        mkCentralRepository.searchAllPlayers(term).orEmpty().filterNot { knownIds.contains(it.id.toString()) }
                     } else listOf()
                 }
                 .collect { _state.emit(state.value.copy(playerList = it)) }
@@ -121,7 +118,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         .mapNotNull {
             when (id) {
                 "me" -> dataStoreRepository.mkcTeam.firstOrNull()
-                else -> mkCentralDataSource.getTeam(id).successResponse
+                else -> mkCentralRepository.getTeam(id).successResponse
             }
         }
         .map { team ->
@@ -149,37 +146,33 @@ class TeamProfileViewModel @AssistedInject constructor(
 
     /**
      * Membres des rosters mkworld : rôle réel (nœud Firebase `users` pour mon équipe, sinon
-     * indicateurs MKCentral leader/manager) + avatar MKCentral résolu en parallèle.
+     * indicateurs MKCentral leader/manager) + avatar MKCentral (résolu en séquence par le repository).
      */
-    private suspend fun resolveMembers(team: MKCTeam): List<MemberInfo> = coroutineScope {
+    private suspend fun resolveMembers(team: MKCTeam): List<MemberInfo> {
         val rosters = team.rosters.filter { it.game == "mkworld" }
         val firebaseRoles = when (id) {
             "me" -> firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
             else -> emptyMap()
         }
-        rosters.flatMap { roster -> roster.players.map { roster to it } }
+        val avatars = mkCentralRepository.getAvatars(rosters.flatMap { roster -> roster.players.map { it.playerId } })
+        return rosters.flatMap { roster -> roster.players.map { roster to it } }
             .map { (roster, player) ->
-                async {
-                    val role = firebaseRoles[player.playerId]
-                        ?: when {
-                            player.leader || player.manager -> Role.LEADER.firebaseValue
-                            else -> Role.MEMBER.firebaseValue
-                        }
-                    val avatar = mkCentralDataSource.getPlayer(player.playerId).successResponse
-                        ?.userSettings?.avatar?.let { "https://mkcentral.com$it" }
-                    MemberInfo(
-                        playerId = player.playerId,
-                        name = player.name,
-                        rosterId = roster.id.toString(),
-                        rosterName = roster.name,
-                        rosterColor = roster.color,
-                        role = role,
-                        isManager = role == Role.LEADER.firebaseValue && player.manager && !player.leader,
-                        avatarUrl = avatar
-                    )
-                }
+                val role = firebaseRoles[player.playerId]
+                    ?: when {
+                        player.leader || player.manager -> Role.LEADER.firebaseValue
+                        else -> Role.MEMBER.firebaseValue
+                    }
+                MemberInfo(
+                    playerId = player.playerId,
+                    name = player.name,
+                    rosterId = roster.id.toString(),
+                    rosterName = roster.name,
+                    rosterColor = roster.color,
+                    role = role,
+                    isManager = role == Role.LEADER.firebaseValue && player.manager && !player.leader,
+                    avatarUrl = avatars[player.playerId]?.let { "https://mkcentral.com$it" }
+                )
             }
-            .awaitAll()
     }
 
     fun addAlly(player: MKCPlayer) {

@@ -14,6 +14,7 @@ import fr.harmoniamk.statsmkworld.datasource.local.SeasonLocalDataSourceInterfac
 import fr.harmoniamk.statsmkworld.datasource.local.TeamLocalDataSourceInterface
 import fr.harmoniamk.statsmkworld.datasource.local.TournamentLocalDataSourceInterface
 import fr.harmoniamk.statsmkworld.datasource.local.WarLocalDataSource
+import fr.harmoniamk.statsmkworld.model.firebase.War
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -39,6 +40,16 @@ interface DatabaseRepositoryInterface {
 
     fun getTeams(): Flow<List<TeamEntity>>
     suspend fun getTeam(id: String): TeamEntity?
+    /**
+     * Résout les adversaires d'une war pour l'affichage. Chaque `rosterId` de `teamOpponent`
+     * est remonté à son équipe parente : si le roster est identifiable, nom/tag du **roster**
+     * (avatar/couleur de l'équipe conservés). L'`id` reste le **rosterId** (appariement
+     * score/pénalité par identifiant, comme l'hôte).
+     *
+     * **Non destructif** : un id irrésoluble (roster/équipe hors cache, war legacy)
+     * n'est pas effacé mais dégradé via [TeamEntity.unknown].
+     */
+    suspend fun opponentTeams(war: War): List<TeamEntity>
     suspend fun writeTeams(list: List<TeamEntity>)
     suspend fun clearTeams()
 
@@ -112,4 +123,15 @@ class DatabaseRepository @Inject constructor(
     override fun getTournament(id: String): Flow<TournamentEntity?> = tournamentLocalDataSource.getTournament(id).flowOn(Dispatchers.IO)
     override suspend fun writeTournament(tournament: TournamentEntity) = withContext(Dispatchers.IO) { tournamentLocalDataSource.upsert(tournament) }
 
+    override suspend fun opponentTeams(war: War): List<TeamEntity> =
+        war.teamOpponent.map { rosterId ->
+            getTeam(rosterId)?.let { team ->
+                val roster = team.rosters.firstOrNull { it.id == rosterId }
+                team.copy(
+                    id = rosterId,
+                    name = roster?.name ?: team.name,
+                    tag = roster?.tag ?: team.tag
+                )
+            } ?: TeamEntity.unknown(rosterId)
+        }
 }

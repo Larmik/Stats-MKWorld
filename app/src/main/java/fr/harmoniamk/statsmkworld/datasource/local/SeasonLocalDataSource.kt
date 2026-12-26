@@ -1,12 +1,10 @@
 package fr.harmoniamk.statsmkworld.datasource.local
 
-import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.database.MKDatabase
+import fr.harmoniamk.statsmkworld.database.dao.SeasonDao
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -32,9 +30,7 @@ interface SeasonLocalDataSourceModule {
 
 @FlowPreview
 @ExperimentalCoroutinesApi
-class SeasonLocalDataSource @Inject constructor(@ApplicationContext private val context: Context) : SeasonLocalDataSourceInterface {
-
-    private val dao = MKDatabase.getInstance(context).seasonDao()
+class SeasonLocalDataSource @Inject constructor(private val dao: SeasonDao) : SeasonLocalDataSourceInterface {
 
     override fun getAll(): Flow<List<SeasonEntity>> = dao.getAll()
 

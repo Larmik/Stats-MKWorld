@@ -8,7 +8,6 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayedString
-import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
@@ -53,7 +52,7 @@ class WarCellViewModel @AssistedInject constructor(
 
     val state = combine(warDetails, dataStoreRepository.mkcTeam) { details, host -> details to host }
         .map { (details, host) ->
-            val opponents = details.war.opponentTeams(databaseRepository)
+            val opponents = databaseRepository.opponentTeams(details.war)
             val mapsWon = details.warTracks.filter { it.displayedDiff.startsWith("+") }.size
             val hostRoster = host.rosters.singleOrNull { it.id.toString() == details.war.teamHost }
             val rosterName = hostRoster?.name ?: host.name

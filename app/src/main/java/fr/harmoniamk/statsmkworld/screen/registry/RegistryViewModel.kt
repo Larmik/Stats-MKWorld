@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
-import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
-class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKCentralDataSourceInterface, databaseRepository: DatabaseRepositoryInterface) : ViewModel() {
+class RegistryViewModel @Inject constructor(private val mkCentralRepository: MKCentralRepositoryInterface, databaseRepository: DatabaseRepositoryInterface) : ViewModel() {
 
     enum class SearchStatus { IDLE, LOADING, DONE, ERROR }
 
@@ -45,7 +45,7 @@ class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKC
         .flatMapLatest { term ->
             if (term.length >= 3) flow {
                 emit(listOf<MKCPlayer>() to SearchStatus.LOADING)
-                val players = mkCentralDataSource.searchAllPlayers(term)
+                val players = mkCentralRepository.searchAllPlayers(term)
                 emit((players ?: listOf()) to if (players == null) SearchStatus.ERROR else SearchStatus.DONE)
             } else flowOf(listOf<MKCPlayer>() to SearchStatus.IDLE)
         }

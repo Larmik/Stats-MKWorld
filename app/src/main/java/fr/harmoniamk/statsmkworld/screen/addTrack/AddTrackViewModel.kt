@@ -13,7 +13,6 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergeWith
-import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
@@ -109,7 +108,7 @@ class AddTrackViewModel @AssistedInject constructor(
         .map { WarDetails(it) }
         .zip(dataStoreRepository.mkcTeam) { details, teamHost  ->
             this.details = details
-            val teamOpponents = details.war.opponentTeams(databaseRepository)
+            val teamOpponents = databaseRepository.opponentTeams(details.war)
             val hostRoster = teamHost.rosters.singleOrNull { it.id.toString() == details.war.teamHost }
             val rosterName = hostRoster?.name ?: teamHost.name
             val rosterId = hostRoster?.id ?: teamHost.id

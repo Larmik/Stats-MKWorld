@@ -6,8 +6,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.datasource.network.DiscordDataSourceInterface
-import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
+import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.emit
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
@@ -27,9 +27,9 @@ import kotlin.time.Duration.Companion.milliseconds
 @HiltViewModel(assistedFactory = SignupViewModel.Factory::class)
 class SignupViewModel @AssistedInject constructor(
     @Assisted val code: String,
-    private val authDataSource: DiscordDataSourceInterface,
+    private val discordRepository: DiscordRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val mkCentralDataSource: MKCentralDataSourceInterface,
+    private val mkCentralRepository: MKCentralRepositoryInterface,
     private val loginUseCase: LoginUseCaseInterface,
     private val notificationRepository: NotificationRepositoryInterface
 ) : ViewModel() {
@@ -68,7 +68,7 @@ class SignupViewModel @AssistedInject constructor(
                     _state.value = _state.value.copy(currentPage = 6)
                     return
                 }
-                authDataSource.getToken(code).successResponse?.accessToken?.takeIf { it.isNotEmpty() }
+                discordRepository.getToken(code).successResponse?.accessToken?.takeIf { it.isNotEmpty() }
                     ?.also {
                         _state.value = _state.value.copy(currentPage = 4)
                         dataStoreRepository.setAccessToken(it)
@@ -77,10 +77,10 @@ class SignupViewModel @AssistedInject constructor(
             //Récupération du token en local (user déjà connecté)
             else -> dataStoreRepository.accessToken.filterNot { it.isEmpty() }.firstOrNull() ?: return
         }
-        val discordId = token?.let { authDataSource.getUser(it).successResponse?.id }
+        val discordId = token?.let { discordRepository.getUser(it).successResponse?.id }
         //On recherche dans le registre avec l'ID Discord, puis on récupère le fullPlayer avec l'ID du résultat
-        val playerId = discordId?.let { mkCentralDataSource.findPlayer(it).successResponse?.playerList?.firstOrNull()?.id }
-        val player = playerId?.let { mkCentralDataSource.getPlayer(it.toString()).successResponse }
+        val playerId = discordId?.let { mkCentralRepository.findPlayer(it).successResponse?.playerList?.firstOrNull()?.id }
+        val player = playerId?.let { mkCentralRepository.getPlayer(it.toString()).successResponse }
         if (player == null) {
             _state.value = _state.value.copy(currentPage = 6)
             return

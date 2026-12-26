@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.usecase
 
-import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import dagger.Binds
@@ -12,8 +11,6 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.model.firebase.Role
-import fr.harmoniamk.statsmkworld.model.firebase.Tag
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
@@ -29,10 +26,8 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.zip
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -48,14 +43,12 @@ interface FetchUseCaseInterface {
     suspend fun fetchAllies(teamId: String)
     suspend fun fetchTeams(): String
     suspend fun fetchWars(rosterIds: List<String>)
-    suspend fun fetchTags()
 
     /**
      * Rétablit en Room l'engagement (`currentWar`) des joueurs de la [war] en cours d'après RTDB et
      * ajoute (comme alliés) les joueurs référencés par ses courses mais absents de Room.
      */
     suspend fun restoreCurrentWarPlayers(war: War)
-    fun manageTransferts(): Flow<Unit>
 }
 
 @FlowPreview
@@ -292,55 +285,6 @@ class FetchUseCase @Inject constructor(
             databaseRepository.writeWars(wars.map { WarEntity(it) })
         }
     }
-
-    // tags/ (lu par l'overlay WarOverlay, #164) résout un rosterId de war vers le tag du roster :
-    // une entrée par roster, jamais par équipe (ids distincts). Seule « 6v6 Squad », persistée
-    // sans roster, garde son id d'équipe (c'est l'id porté par ses wars).
-    override suspend fun fetchTags() {
-        val tags = databaseRepository.getTeams().firstOrNull()?.flatMap { team ->
-            when (team.rosters.isEmpty()) {
-                true -> listOf(Tag(tag = team.tag, teamId = team.id))
-                else -> team.rosters.map { roster -> Tag(tag = roster.tag, teamId = roster.id) }
-            }
-        }
-        // Cache vide (jamais synchronisé) : ne pas effacer tags/.
-        tags?.takeIf { it.isNotEmpty() }?.let { firebaseRepository.writeTags(it) }
-    }
-
-    override fun manageTransferts() = dataStoreRepository.mkcTeam
-        .map { mkCentralDataSource.getTeam(it.id.toString()).successResponse }
-        .zip(databaseRepository.getPlayers()) { team, players ->
-            // Un joueur de n'importe quel roster mkworld n'est jamais traité comme parti.
-            val memberIds = team?.mkWorldRosters()?.flatMap { it.players }?.map { it.playerId }?.toSet()?.takeIf { it.isNotEmpty() }
-            if (team != null && memberIds != null) players.forEach { player ->
-                if (player.id !in memberIds) {
-                    mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
-                        val fbUser = firebaseRepository.getUser(team.id.toString(), player.id)
-                        fbUser?.let {
-                            mkcPlayer.rosters?.firstOrNull { it.game == "mkworld" }?.teamID?.toString()?.let { newTeamId ->
-                                firebaseRepository.writeUser(newTeamId, it)
-                            }
-                            firebaseRepository.writeAlly(team.id.toString(), it)
-                            databaseRepository.updateUserRoster(it.id, rosterId = ALLY_ROSTER_ID)
-                            firebaseRepository.deleteUser(team.id.toString(), it.id)
-                        }
-                    }
-                } else {
-                    mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
-                        // Rôle conservé : écriture `role = 0` seulement pour un allié promu ou absent de users/.
-                        if (player.isAlly || firebaseRepository.getUser(team.id.toString(), player.id) == null) {
-                            val fbUser = User(mkcPlayer)
-                            firebaseRepository.writeUser(team.id.toString(), fbUser)
-                            firebaseRepository.deleteAlly(team.id.toString(), fbUser.id)
-                        }
-                        team.mkWorldRosters().firstOrNull { roster -> roster.players.any { it.playerId == player.id } }?.id?.toString()?.let { rosterId ->
-                            databaseRepository.updateUserRoster(mkcPlayer.id.toString(), rosterId = rosterId)
-                        }
-                    }
-                }
-            }
-        }
-
 
     private suspend fun getTeams(page: Int): Pair<Int?, MKCTeamList?> {
         val teams = mkCentralDataSource.getTeams(page).successResponse
