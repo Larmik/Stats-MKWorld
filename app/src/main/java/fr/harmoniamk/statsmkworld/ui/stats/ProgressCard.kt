@@ -1,5 +1,8 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,15 +26,15 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 @Composable
 fun ProgressCard(label: String, fraction: Float, hint: String? = null, font: Font = Fonts.NunitoBD, trackColor: Color = Colors.white30) {
     StatCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
             MKText(text = label, font = font, fontSize = 14, textColor = Colors.white, resizable = false)
-            Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(20.dp)).background(trackColor)) {
+            Box(Modifier.weight(1f).height(6.dp).clip(MKShapes.pill).background(trackColor)) {
                 Box(Modifier.fillMaxWidth(fraction).height(6.dp).background(Colors.green))
             }
         }
         hint?.let {
-            Spacer(Modifier.height(8.dp))
-            MKText(text = it, textColor = Colors.white55, fontSize = 12, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(Spacing.s8))
+            MKText(text = it, style = TextStyles.reg12White55, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
         }
     }
 }

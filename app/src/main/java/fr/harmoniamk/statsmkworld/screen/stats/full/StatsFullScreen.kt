@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -63,6 +62,8 @@ import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionChart
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionFooter
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
@@ -161,7 +162,7 @@ fun StatsFullScreen(
                 onSeasonSelected = viewModel::onSeasonSelected
             )
         },
-        modifier = Modifier.padding(bottom = if (viewModel.showTabs) BottomBarInset else 0.dp)
+        modifier = Modifier.padding(bottom = if (viewModel.showTabs) BottomBarInset else Spacing.s0)
     ) {
         // Le header reste toujours visible ; seule la zone de données passe en chargement au
         // recompute. Sélecteur 12j/24j désactivé (is24p figé false côté VM).
@@ -174,7 +175,7 @@ fun StatsFullScreen(
                 page = scopeIndex,
                 onClick = { scopeIndex = it }
             )
-            Spacer(Modifier.height(11.dp))
+            Spacer(Modifier.height(Spacing.s11))
         }
         // Sélecteur de période global, au-dessus de toutes les sections. onDark = false
         // (fond clair de BaseScreen). Change l'état ⇒ recompose les sections.
@@ -188,13 +189,13 @@ fun StatsFullScreen(
             page = windowIndex,
             onClick = { windowIndex = it }
         )
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         // Filtre Amicaux / Officiels, sous les sélecteurs existants.
         MKWarKindFilterRow(
             filter = state.value.kindFilter,
             onFilterChange = viewModel::onKindFilterChange
         )
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         val kindFilter = state.value.kindFilter
         val seasonNumber = state.value.selectedSeasonNumber
         when {
@@ -207,7 +208,7 @@ fun StatsFullScreen(
                 ?.let { it.warStats.warsPlayed == 0 } == true -> MKEmptyState(R.string.empty_wars)
             else -> LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.s11)
             ) {
                 when (scopeIndex) {
                     1 -> teamSections(
@@ -288,7 +289,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
                     )
                     // Part de shocks (comme « Baggeurs »), masquée si aucun shock sur la fenêtre.
                     if (contributor.shockShare > 0) {
-                        Spacer(Modifier.height(11.dp))
+                        Spacer(Modifier.height(Spacing.s11))
                         IconLine(
                             icon = R.drawable.shock,
                             accent = Colors.yellow,
@@ -473,8 +474,8 @@ private val LabelSlotHeight: Dp
 private fun ColumnScope.MetricTiles(tiles: List<MetricTile>, columns: Int = 3) {
     tiles.chunked(columns).forEach { rowTiles ->
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.fillMaxWidth().padding(bottom = Spacing.s8),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s8)
         ) {
             rowTiles.forEach { tile -> MetricTileCell(tile) }
             repeat(columns - rowTiles.size) { Spacer(Modifier.weight(1f)) }
@@ -487,20 +488,18 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
     // Contenu en Column ; bouton ⓘ optionnel ancré en haut-à-droite (Box). La valeur réserve
     // une marge à droite pour ne pas chevaucher le bouton.
     Box(Modifier.weight(1f).background(Colors.white30, MKShapes.card)) {
-        Column(Modifier.padding(10.dp)) {
+        Column(Modifier.padding(Spacing.s10)) {
             MKText(
                 text = tile.value,
-                font = Fonts.Urbanist,
-                textColor = Colors.white,
-                fontSize = 18,
+                style = TextStyles.urbanist18White,
                 textAlign = TextAlign.Start,
                 maxLines = 1,
-                modifier = if (tile.info != null) Modifier.padding(end = 24.dp) else Modifier
+                modifier = if (tile.info != null) Modifier.padding(end = Spacing.s24) else Modifier
             )
             // Ligne de progression à hauteur réservée (même vide) → hauteur de tuile figée.
             // Seul le delta de position (LOWER) est décimal ; masqué s'il arrondit à 0,0.
             val isPositionDelta = tile.polarity == DeltaPolarity.LOWER
-            Box(Modifier.height(DeltaSlotHeight).padding(top = 3.dp)) {
+            Box(Modifier.height(DeltaSlotHeight).padding(top = Spacing.s3)) {
                 tile.delta?.takeIf { it != 0.0 && (!isPositionDelta || round(it * 10) != 0.0) && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
                     val improved = if (tile.polarity == DeltaPolarity.LOWER) delta < 0 else delta > 0
                     val arrow = if (delta > 0) "↗" else "↘"
@@ -519,7 +518,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
                 }
             }
             // Libellé à hauteur réservée (2 lignes) → tuiles de même hauteur.
-            Box(Modifier.padding(top = 6.dp).height(LabelSlotHeight)) {
+            Box(Modifier.padding(top = Spacing.s6).height(LabelSlotHeight)) {
                 MKText(text = tile.label, textColor = Colors.white70, fontSize = TileSmallFontSize, textAlign = TextAlign.Start, maxLines = 2)
             }
         }
@@ -527,7 +526,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
             MKStatInfoButton(
                 title = tile.label,
                 message = info,
-                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
+                modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.s6)
             )
         }
     }
@@ -605,11 +604,11 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
             selectors.onTrackSortChange,
             scoreLabel = stringResource(if (userId != null) R.string.stats_sort_position else R.string.stats_sort_score)
         )
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         // Occurrences : « Plus / Moins joués », pas un classement de performance.
         val byCount = selectors.trackSortIndex == 0
         PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_played else R.string.stats_podium_top), top.map(toEntry))
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s8))
         PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_least_played else R.string.stats_podium_flop), flop.map(toEntry))
     }
 }
@@ -655,11 +654,11 @@ private fun OpponentsPodiumCard(
         titleTrailing = onSeeAll?.let { { SeeAllLink(it) } }
     ) {
         SortSelector(selectors.opponentSortIndex, selectors.onOpponentSortChange)
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         // Occurrences : « Plus / Moins affrontés », pas un classement de performance.
         val byCount = selectors.opponentSortIndex == 0
         PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_faced else R.string.stats_podium_top), top.map(toEntry))
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s8))
         PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_least_faced else R.string.stats_podium_flop), flop.map(toEntry))
     }
 }
@@ -688,9 +687,7 @@ private fun ColumnScope.SortSelector(
 private fun SeeAllLink(onClick: () -> Unit) {
     MKText(
         text = stringResource(R.string.stats_see_full_ranking),
-        font = Fonts.NunitoBD,
-        textColor = Colors.yellow,
-        fontSize = 12,
+        style = TextStyles.bold12Yellow,
         modifier = Modifier.clickable(onClick = onClick)
     )
 }
@@ -725,16 +722,14 @@ private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -
             if (showResultsLink && onResults != null) {
                 MKText(
                     text = stringResource(R.string.stats_results_link),
-                    font = Fonts.NunitoBD,
-                    textColor = Colors.yellow,
-                    fontSize = 12,
+                    style = TextStyles.bold12Yellow,
                     modifier = Modifier.clickable(onClick = onResults)
                 )
             }
         }
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 MKText(text = winrate.toPercentString(), font = Fonts.Urbanist, textColor = Colors.green, fontSize = 30, textAlign = TextAlign.Start)
                 winrateDelta?.takeIf { it != 0.0 }?.let { delta ->
                     MKText(
@@ -742,13 +737,13 @@ private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -
                         font = Fonts.NunitoBD,
                         textColor = if (delta > 0) Colors.green else Colors.red,
                         fontSize = 12,
-                        modifier = Modifier.padding(bottom = 4.dp)
+                        modifier = Modifier.padding(bottom = Spacing.s4)
                     )
                 }
             }
-            MKText(text = stringResource(R.string.stats_balance_vnd, won, tied, loss), textColor = Colors.white66, fontSize = 12)
+            MKText(text = stringResource(R.string.stats_balance_vnd, won, tied, loss), style = TextStyles.mutedCaption)
         }
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         WinTieLossBar(won, tied, loss)
     }
 }
@@ -760,7 +755,7 @@ private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -
  */
 @Composable
 private fun IconLine(icon: Int, accent: Color, title: String, subtitle: String, tinted: Boolean = true, iconSize: Dp = 22.dp) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
         Box(
             Modifier.size(44.dp).clip(CircleShape).background(accent.copy(alpha = 0.25f)).border(1.dp, accent.copy(alpha = 0.5f), CircleShape),
             contentAlignment = Alignment.Center
@@ -771,8 +766,8 @@ private fun IconLine(icon: Int, accent: Color, title: String, subtitle: String, 
             }
         }
         Column(Modifier.weight(1f)) {
-            MKText(text = title, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 15, textAlign = TextAlign.Start)
-            if (subtitle.isNotEmpty()) MKText(text = subtitle, textColor = Colors.white66, fontSize = 12, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 3.dp))
+            MKText(text = title, style = TextStyles.bold15White, textAlign = TextAlign.Start)
+            if (subtitle.isNotEmpty()) MKText(text = subtitle, style = TextStyles.mutedCaption, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s3))
         }
     }
 }
@@ -791,7 +786,7 @@ private fun FormStreakCard(stats: Stats, title: String) {
     val delta = stats.recentForm10?.winrateDelta
     val record = if (isWin) stats.bestWinStreak else stats.worstLossStreak
     StatCard(title = title) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(accent.copy(alpha = 0.25f)).border(1.dp, accent.copy(alpha = 0.5f), CircleShape),
                 contentAlignment = Alignment.Center
@@ -800,14 +795,13 @@ private fun FormStreakCard(stats: Stats, title: String) {
             }
             Column(Modifier.weight(1f)) {
                 // Texte de la série en blanc ; la flamme garde sa couleur V/D.
-                MKText(text = streakText, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 15, textAlign = TextAlign.Start)
+                MKText(text = streakText, style = TextStyles.bold15White, textAlign = TextAlign.Start)
                 val deltaText = delta?.let { stringResource(R.string.stats_form_delta, it.toPercentString(signed = true)) } ?: ""
                 MKText(
                     text = stringResource(R.string.stats_form_record, deltaText, record),
-                    textColor = Colors.white66,
-                    fontSize = 12,
+                    style = TextStyles.mutedCaption,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.padding(top = 3.dp)
+                    modifier = Modifier.padding(top = Spacing.s3)
                 )
             }
         }
@@ -846,7 +840,7 @@ private fun ContributorsCard(
     val contributors = byWindow[selectors.windowIndex].orEmpty()
     StatCard(title = title) {
         when {
-            contributors.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 12)
+            contributors.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedCaption)
             else -> contributors.forEachIndexed { index, contributor -> ContributorRow(index + 1, contributor, axis) }
         }
     }
@@ -855,9 +849,9 @@ private fun ContributorsCard(
 @Composable
 private fun ContributorRow(rank: Int, contributor: StatsFullViewModel.Contributor, axis: ContributionAxis) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        Modifier.fillMaxWidth().padding(vertical = Spacing.s5),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s10)
     ) {
         val rankColor = when (rank) {
             1 -> Colors.yellow
@@ -875,10 +869,10 @@ private fun ContributorRow(rank: Int, contributor: StatsFullViewModel.Contributo
             initialsFontSize = 12
         )
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MKText(text = contributor.player.name.displayName, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, textAlign = TextAlign.Start, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s6)) {
+                MKText(text = contributor.player.name.displayName, style = TextStyles.bold14White, textAlign = TextAlign.Start, maxLines = 1)
                 if (contributor.isMe) {
-                    Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Colors.yellow).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                    Box(Modifier.clip(MKShapes.tag).background(Colors.yellow).padding(horizontal = Spacing.s5, vertical = Spacing.s1)) {
                         MKText(text = stringResource(R.string.stats_me_tag), font = Fonts.NunitoBD, textColor = Colors.black, fontSize = 8)
                     }
                 }
@@ -887,10 +881,10 @@ private fun ContributorRow(rank: Int, contributor: StatsFullViewModel.Contributo
                 ContributionAxis.POINTS -> stringResource(R.string.stats_points_share, contributor.pointsShare.toPercentString())
                 ContributionAxis.SHOCKS -> stringResource(R.string.stats_shocks_share, contributor.shockShare.toPercentString())
             }
-            MKText(text = shareText, textColor = Colors.white66, fontSize = 11, textAlign = TextAlign.Start)
+            MKText(text = shareText, style = TextStyles.reg11White66, textAlign = TextAlign.Start)
         }
         Column(horizontalAlignment = Alignment.End) {
-            MKText(text = contributor.winrate.toPercentString(), font = Fonts.Urbanist, textColor = Colors.white, fontSize = 14)
+            MKText(text = contributor.winrate.toPercentString(), style = TextStyles.urbanist14White)
             MKText(text = stringResource(R.string.form_winrate).lowercase(), textColor = Colors.white55, fontSize = 9)
         }
     }

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +30,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 /**
@@ -54,10 +55,10 @@ fun RolePill(role: Role, text: String? = null) {
     }
     Box(
         Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(MKShapes.tag)
             .background(bg)
-            .border(1.dp, border, RoundedCornerShape(4.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .border(1.dp, border, MKShapes.tag)
+            .padding(horizontal = Spacing.s6, vertical = Spacing.s2)
     ) {
         MKText(
             text = (text ?: stringResource(role.labelRes)).uppercase(),
@@ -74,10 +75,10 @@ fun RolePill(role: Role, text: String? = null) {
 fun MkcBadge(labelRes: Int) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(MKShapes.cell)
             .background(Colors.blue.copy(alpha = 0.18f))
-            .border(1.dp, Colors.blue.copy(alpha = 0.5f), RoundedCornerShape(5.dp))
-            .padding(horizontal = 7.dp, vertical = 2.dp)
+            .border(1.dp, Colors.blue.copy(alpha = 0.5f), MKShapes.cell)
+            .padding(horizontal = Spacing.s7, vertical = Spacing.s2)
     ) {
         MKText(
             text = stringResource(labelRes).uppercase(),
@@ -109,7 +110,7 @@ fun ProfilePersonCard(
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s3)
         ) {
             // Médaillon mutualisé : photo/logo si dispo, initiales/tag sinon.
             PlayerMedallion(
@@ -121,8 +122,8 @@ fun ProfilePersonCard(
                 borderWidth = 3.dp,
                 borderColor = Colors.white85
             )
-            MKText(text = name, font = Fonts.Bungee, fontSize = 20, textColor = Colors.white, modifier = Modifier.padding(top = 8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            MKText(text = name, font = Fonts.Bungee, fontSize = 20, textColor = Colors.white, modifier = Modifier.padding(top = Spacing.s8))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s7)) {
                 metaContent()
             }
             bio?.takeIf { it.isNotBlank() }?.let {
@@ -131,11 +132,11 @@ fun ProfilePersonCard(
                     font = Fonts.NunitoIT,
                     fontSize = 12,
                     textColor = Colors.white.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Spacing.s8),
                     resizable = false
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.s8))
             MkcBadge(badgeRes)
         }
     }
@@ -153,20 +154,20 @@ fun ProfileInfoCard(infos: List<ProfileInfo>) {
     StatCard(title = stringResource(R.string.profile_information)) {
         infos.chunked(2).forEach { rowInfos ->
             Row(
-                Modifier.fillMaxWidth().padding(bottom = 9.dp),
-                horizontalArrangement = Arrangement.spacedBy(9.dp)
+                Modifier.fillMaxWidth().padding(bottom = Spacing.s9),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s9)
             ) {
                 rowInfos.forEach { info ->
                     Column(
                         Modifier.weight(1f)
                             .background(Colors.white30, MKShapes.card)
-                            .padding(11.dp)
+                            .padding(Spacing.s11)
                     ) {
-                        MKText(text = info.key.uppercase(), font = Fonts.NunitoBD, fontSize = 10, textColor = Colors.white66, textAlign = TextAlign.Start)
-                        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 5.dp)) {
-                            MKText(text = info.value, font = Fonts.Urbanist, fontSize = 15, textColor = Colors.white, textAlign = TextAlign.Start, maxLines = 1)
+                        MKText(text = info.key.uppercase(), style = TextStyles.bold10White66, textAlign = TextAlign.Start)
+                        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = Spacing.s5)) {
+                            MKText(text = info.value, style = TextStyles.urbanist15White, textAlign = TextAlign.Start, maxLines = 1)
                             info.valueSmall?.let {
-                                Spacer(Modifier.width(5.dp))
+                                Spacer(Modifier.width(Spacing.s5))
                                 MKText(text = it, font = Fonts.NunitoBD, fontSize = 11, textColor = Colors.white.copy(alpha = 0.6f), textAlign = TextAlign.Start, maxLines = 1)
                             }
                         }
@@ -219,12 +220,12 @@ fun ProfileSettingRow(
 ) {
     Column {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 11.dp),
+            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Spacing.s11),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(11.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
         ) {
             Box(
-                Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Colors.white30),
+                Modifier.size(32.dp).clip(MKShapes.tile).background(Colors.white30),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -243,7 +244,7 @@ fun ProfileSettingRow(
                     textAlign = TextAlign.Start
                 )
                 subtitle?.let {
-                    MKText(text = it, font = Fonts.NunitoRG, fontSize = 11, textColor = Colors.white55, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 2.dp))
+                    MKText(text = it, style = TextStyles.reg11White55, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s2))
                 }
             }
             trailing?.invoke() ?: Icon(
@@ -253,6 +254,6 @@ fun ProfileSettingRow(
                 modifier = Modifier.size(18.dp)
             )
         }
-        if (divider) Spacer(Modifier.fillMaxWidth().height(1.dp).background(Colors.white.copy(alpha = 0.14f)))
+        if (divider) Spacer(Modifier.fillMaxWidth().height(Spacing.s1).background(Colors.white.copy(alpha = 0.14f)))
     }
 }

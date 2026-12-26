@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -124,7 +123,7 @@ private fun WarScore24pView(
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s10),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val sortedScores = remember(details) {
@@ -158,7 +157,7 @@ private fun WarScore24pView(
                     }
 
                     else -> Column {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s5)) {
                             scores.forEach { score ->
                                 val team = teamOpponent?.singleOrNull { it.id == score.teamId } ?: teamHost
                                 team?.let {
@@ -173,10 +172,8 @@ private fun WarScore24pView(
                                         }, maxLines = 1)
                                         MKText(
                                             text = score.score.toString(),
-                                            fontSize = 24,
-                                            maxLines = 1,
-                                            font = Fonts.NunitoBD
-                                        )
+                                            style = TextStyles.bold24Black,
+                                            maxLines = 1)
                                     }
                                 }
                             }
@@ -188,8 +185,7 @@ private fun WarScore24pView(
                                     modifier = Modifier.weight(3f),
                                     text = it,
                                     textAlign = TextAlign.Center,
-                                    font = Fonts.NunitoBD
-                                )
+                                    style = TextStyles.bold14Black)
                             }
                             Spacer(Modifier.weight(1f))
                         }
@@ -197,18 +193,16 @@ private fun WarScore24pView(
                 }
             }
             details?.scores?.firstOrNull { it.teamId == rosterId }?.let {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Spacing.s10))
                 MKText(
                     text = it.score.toString(),
-                    fontSize = 24,
-                    maxLines = 1,
-                    font = Fonts.NunitoBD
-                )
+                    style = TextStyles.bold24Black,
+                    maxLines = 1)
             }
             ShocksSection(
                 totalShocks = totalShocks,
                 modifier = Modifier
-                    .padding(top = 5.dp)
+                    .padding(top = Spacing.s5)
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             )
@@ -266,7 +260,7 @@ private fun WarScore12pView(
                     )
                     ShocksSection(
                         totalShocks = totalShocks,
-                        modifier = Modifier.padding(top = 5.dp)
+                        modifier = Modifier.padding(top = Spacing.s5)
                     )
                 }
                 Column(
@@ -332,33 +326,33 @@ private fun PenaltiesSection(
     teamOpponent: List<TeamEntity>?
 ) {
     if (!hasPenalties) return
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(Spacing.s10))
     Column(
         modifier = Modifier
-            .background(Colors.blackAlphaed, RoundedCornerShape(5.dp))
-            .border(1.dp, Colors.white, RoundedCornerShape(5.dp)),
+            .background(Colors.blackAlphaed, MKShapes.cell)
+            .border(1.dp, Colors.white, MKShapes.cell),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(Spacing.s10),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            MKText(text = "Pénalités", textColor = Colors.white)
+            MKText(text = "Pénalités", style = TextStyles.reg14White)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s10)
             ) {
                 orderedTeamIds.forEach { teamId ->
                     val total = penaltyTotals[teamId] ?: 0
                     if (total > 0)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(10.dp)
+                            modifier = Modifier.padding(Spacing.s10)
                         ) {
                             val team = teamOpponent.orEmpty()
                                 .firstOrNull { it.id == teamId } ?: teamHost
                             MKTeamLogo(team, 20.dp)
-                            Spacer(Modifier.width(5.dp))
+                            Spacer(Modifier.width(Spacing.s5))
                             MKText(
                                 text = "-$total",
                                 font = Fonts.NunitoBD,

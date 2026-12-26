@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,18 +26,18 @@ fun MKChip(
         modifier
             .background(
                 if (active) Colors.white else Colors.white30,
-                RoundedCornerShape(20.dp)
+                MKShapes.pill
             )
             .border(
                 1.dp,
                 if (active) Colors.white else Colors.whiteBorderSoft,
-                RoundedCornerShape(20.dp)
+                MKShapes.pill
             )
             .then(
                 if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick)
                 else Modifier
             )
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = Spacing.s12, vertical = Spacing.s6)
     ) {
         MKText(
             text = label,

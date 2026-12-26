@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +34,7 @@ import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
 import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.ui.MKTeamLogo
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /**
  * Cellule « war en cours » calée sur les cellules de résultat ([WarCell12p]), avec le nombre de
@@ -58,34 +60,31 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
         modifier
             .mkCard()
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         TeamCrest(opponent, 32.dp, fontSize = 11, color = Colors.black, text = opponent?.tag.orEmpty())
         Column(Modifier.weight(1f)) {
             MKText(
                 text = stringResource(R.string.home_vs, opponent?.name.orEmpty()),
-                font = Fonts.NunitoBD,
-                textColor = Colors.white,
-                fontSize = 14,
+                style = TextStyles.bold14White,
                 textAlign = TextAlign.Start,
                 maxLines = 1
             )
             state.remaining?.let {
                 MKText(
                     text = stringResource(R.string.remaining_courses, it.toString()),
-                    textColor = Colors.white55,
-                    fontSize = 11,
+                    style = TextStyles.reg11White55,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.padding(top = Spacing.s2)
                 )
             }
         }
         Column(horizontalAlignment = Alignment.End) {
-            MKText(text = state.header.score.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, maxLines = 1)
+            MKText(text = state.header.score.orEmpty(), style = TextStyles.bold14White, maxLines = 1)
             state.header.diff?.takeIf { it.isNotEmpty() }?.let {
-                MKText(text = it, textColor = Colors.white55, fontSize = 11, maxLines = 1)
+                MKText(text = it, style = TextStyles.reg11White55, maxLines = 1)
             }
         }
     }
@@ -98,11 +97,11 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
         modifier
             .mkCard()
             .clickable(onClick = onClick)
-            .padding(12.dp),
+            .padding(Spacing.s12),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s10),
             verticalAlignment = Alignment.CenterVertically
         ) {
             (listOfNotNull(state.header.teamHost) + state.header.teamOpponent.orEmpty()).forEach { team ->
@@ -111,17 +110,17 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
                     modifier = Modifier.weight(1f)
                 ) {
                     MKTeamLogo(team, 30.dp)
-                    MKText(text = team.name, maxLines = 1, textColor = Colors.white, fontSize = 13)
+                    MKText(text = team.name, maxLines = 1, style = TextStyles.reg13White)
                 }
             }
         }
         state.header.details?.scores?.firstOrNull { it.teamId == state.header.rosterId }?.let { score ->
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.s8))
             MKText(text = score.score.toString(), fontSize = 20, maxLines = 1, font = Fonts.NunitoBD, textColor = Colors.white)
         }
         state.remaining?.let {
-            Spacer(Modifier.height(4.dp))
-            MKText(text = stringResource(R.string.remaining_courses, it.toString()), textColor = Colors.white55, fontSize = 11)
+            Spacer(Modifier.height(Spacing.s4))
+            MKText(text = stringResource(R.string.remaining_courses, it.toString()), style = TextStyles.reg11White55)
         }
     }
 }

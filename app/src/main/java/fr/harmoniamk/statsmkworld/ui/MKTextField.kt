@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -72,9 +71,9 @@ fun MKTextField(
         BasicTextField(
             value = value,
             modifier = modifier
-                .padding(vertical = 5.dp)
+                .padding(vertical = Spacing.s5)
                 .border(2.dp, borderColor)
-                .background(color = Colors.transparent, shape = RoundedCornerShape(5.dp))
+                .background(color = Colors.transparent, shape = MKShapes.cell)
                 .indicatorLine(true, false, interactionSource, colors)
                 .defaultMinSize(
                     minWidth = TextFieldDefaults.MinWidth,
@@ -117,7 +116,7 @@ fun MKTextField(
                     enabled = true,
                     interactionSource = interactionSource,
                     colors = colors,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+                    contentPadding = PaddingValues(horizontal = Spacing.s16, vertical = Spacing.s0)
                 )
             }
         )

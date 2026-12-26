@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import fr.harmoniamk.statsmkworld.extension.positionColor
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /**
  * Cellule joueur avec compteur de shocks et édition optionnelle de la position, partagée.
@@ -52,27 +54,25 @@ fun PlayerShockCell(
 ) {
     Column(
         modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(Colors.white30, RoundedCornerShape(6.dp))
-            .padding(11.dp),
+            .clip(MKShapes.card)
+            .background(Colors.white30, MKShapes.card)
+            .padding(Spacing.s11),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s9)
     ) {
         MKText(
             text = name,
-            font = Fonts.NunitoBD,
-            textColor = Colors.white,
-            fontSize = 13,
+            style = TextStyles.bold13White,
             maxLines = 1
         )
         // Grille 3 colonnes à rangées de hauteur fixe (steppers alignés) ; position = numéro coloré seul.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s8)
         ) {
             // Colonne des « − » : position (haut, optionnel) + shock (bas).
             Column(
-                verticalArrangement = Arrangement.spacedBy(9.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s9),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 StepperSlot(height = PositionRowHeight) {
@@ -84,7 +84,7 @@ fun PlayerShockCell(
             }
             // Colonne centrale : valeur de position (haut) + [icône shock + compteur] (bas).
             Column(
-                verticalArrangement = Arrangement.spacedBy(9.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s9),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 StepperSlot(height = PositionRowHeight) {
@@ -100,7 +100,7 @@ fun PlayerShockCell(
                     // Illustration du shock collée à GAUCHE du compteur.
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s4)
                     ) {
                         Image(
                             painter = painterResource(R.drawable.shock),
@@ -119,7 +119,7 @@ fun PlayerShockCell(
             }
             // Colonne des « + » : position (haut, optionnel) + shock (bas).
             Column(
-                verticalArrangement = Arrangement.spacedBy(9.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s9),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 StepperSlot(height = PositionRowHeight) {
@@ -156,13 +156,13 @@ private fun StepperButton(symbol: String, onClick: () -> Unit, enabled: Boolean 
     Box(
         Modifier
             .size(22.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(Colors.white30, RoundedCornerShape(6.dp))
-            .border(1.dp, Colors.whiteBorderSoft, RoundedCornerShape(6.dp))
+            .clip(MKShapes.card)
+            .background(Colors.white30, MKShapes.card)
+            .border(1.dp, Colors.whiteBorderSoft, MKShapes.card)
             .clickable(enabled = enabled, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center
     ) {
-        MKText(text = symbol, font = Fonts.Urbanist, textColor = Colors.white, fontSize = 15, resizable = false)
+        MKText(text = symbol, style = TextStyles.urbanist15White, resizable = false)
     }
 }

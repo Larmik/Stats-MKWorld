@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,13 +61,13 @@ fun CurrentWarBanner(
             )
             .border(1.dp, Colors.green, MKShapes.card)
             .clickable(onClick = onClick)
-            .padding(12.dp)
+            .padding(Spacing.s12)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s6)) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(Colors.green))
             MKText(text = eyebrow, font = Fonts.NunitoBD, textColor = Colors.green, fontSize = 11, textAlign = TextAlign.Start)
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.s6))
         CurrentWarCell(
             onClick = onClick,
             war = war,
@@ -76,7 +77,7 @@ fun CurrentWarBanner(
             )
         )
         callToAction?.let {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Spacing.s6))
             MKText(text = it, font = Fonts.NunitoBD, textColor = Colors.green, fontSize = 13, textAlign = TextAlign.Start)
         }
     }

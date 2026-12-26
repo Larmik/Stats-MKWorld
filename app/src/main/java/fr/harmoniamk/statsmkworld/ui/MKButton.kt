@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-private val ButtonRadius = RoundedCornerShape(10.dp)
 
 /**
  * Bouton **unique** de l'app : fond blanc translucide (`Colors.white30`), sans
@@ -62,14 +60,14 @@ fun MKButton(
             contentColor = Color.Transparent,
             disabledContentColor = Color.Transparent
         ),
-        shape = ButtonRadius,
+        shape = MKShapes.button,
     ) {
         Row(
             modifier = Modifier
-                .background(color = backgroundColor, shape = ButtonRadius)
-                .clip(ButtonRadius)
+                .background(color = backgroundColor, shape = MKShapes.button)
+                .clip(MKShapes.button)
                 .let { if (icon != null) it.height(46.dp) else it }
-                .padding(horizontal = if (icon != null) 12.dp else 16.dp, vertical = if (icon != null) 0.dp else 8.dp),
+                .padding(horizontal = if (icon != null) Spacing.s12 else Spacing.s16, vertical = if (icon != null) Spacing.s0 else Spacing.s8),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
@@ -79,7 +77,7 @@ fun MKButton(
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
-                Spacer(Modifier.size(8.dp))
+                Spacer(Modifier.size(Spacing.s8))
             }
             Box(contentAlignment = Alignment.Center) {
                 MKText(
@@ -87,7 +85,7 @@ fun MKButton(
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .clearAndSetSemantics { contentDescription = text }
-                        .let { if (icon == null) it.padding(horizontal = 16.dp) else it },
+                        .let { if (icon == null) it.padding(horizontal = Spacing.s16) else it },
                     font = Fonts.Urbanist,
                     fontSize = if (icon != null) 12 else 14,
                     maxLines = 1,

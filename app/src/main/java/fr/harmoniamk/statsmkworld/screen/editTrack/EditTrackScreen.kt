@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.editTrack
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -42,6 +43,7 @@ import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.MKTrackCell
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerShockCell
 
@@ -75,7 +77,7 @@ fun EditTrackScreen(
             page = tab,
             onClick = { tab = it }
         )
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(Spacing.s13))
 
         when (tab) {
             0 -> CircuitTab(
@@ -99,8 +101,8 @@ fun EditTrackScreen(
             )
         }
 
-        Spacer(Modifier.height(9.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Spacer(Modifier.height(Spacing.s9))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
             MKButton(
                 modifier = Modifier.weight(1f),
                 text = stringResource(R.string.cancel),
@@ -133,24 +135,23 @@ private fun ColumnScope.CircuitTab(
         placeHolderRes = R.string.rechercher_un_circuit,
         backgroundColor = Colors.blackAlphaed
     )
-    Spacer(Modifier.height(9.dp))
+    Spacer(Modifier.height(Spacing.s9))
     when (state.mapList.isEmpty()) {
         true -> MKText(
             text = stringResource(R.string.edittrack_no_circuit),
-            textColor = Colors.white66,
-            fontSize = 14,
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+            style = TextStyles.mutedBody,
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.s6)
         )
         else -> LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(11.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s8),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s8),
+            contentPadding = PaddingValues(Spacing.s11),
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Colors.blackAlphaed, RoundedCornerShape(6.dp))
+                .clip(MKShapes.card)
+                .background(Colors.blackAlphaed, MKShapes.card)
         ) {
             items(state.mapList, key = { it.name }) { map ->
                 MKTrackCell(
@@ -181,18 +182,18 @@ private fun ColumnScope.PositionsTab(
         }
         else -> Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s9)
         ) {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Colors.blackAlphaed, RoundedCornerShape(6.dp))
-                    .padding(11.dp),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
+                    .clip(MKShapes.card)
+                    .background(Colors.blackAlphaed, MKShapes.card)
+                    .padding(Spacing.s11),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s9)
             ) {
                 state.selectedPositions.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                         pair.forEach { playerPosition ->
                             val playerId = playerPosition.position.playerId
                             PlayerShockCell(

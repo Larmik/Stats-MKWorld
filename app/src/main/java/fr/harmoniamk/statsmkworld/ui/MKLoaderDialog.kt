@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,19 +24,18 @@ fun MKLoaderDialog(
             Modifier
                 .background(
                     color = Colors.white,
-                    shape = RoundedCornerShape(5.dp)
+                    shape = MKShapes.cell
                 )
-                .padding(10.dp)
+                .padding(Spacing.s10)
                 .fillMaxWidth()
                 .heightIn(min = 120.dp, max = 700.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s20)
         ) {
-            Spacer(Modifier.height(1.dp))
+            Spacer(Modifier.height(Spacing.s1))
             MKText(
                 text = title,
-                fontSize = 16,
-            )
+                style = TextStyles.reg16Black,)
            CircularProgressIndicator()
 
         }

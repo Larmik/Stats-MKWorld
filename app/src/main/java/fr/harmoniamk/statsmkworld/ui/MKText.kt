@@ -42,3 +42,7 @@ fun MKText(modifier: Modifier = Modifier, text: Any, font: Font = Fonts.NunitoRG
         }
     )
 }
+
+@Composable
+fun MKText(modifier: Modifier = Modifier, text: Any, style: MKTextStyle, maxLines: Int = Integer.MAX_VALUE, textAlign: TextAlign = TextAlign.Center, resizable: Boolean = true) =
+    MKText(modifier = modifier, text = text, font = style.font, fontSize = style.fontSize, textColor = style.textColor, maxLines = maxLines, textAlign = textAlign, resizable = resizable)

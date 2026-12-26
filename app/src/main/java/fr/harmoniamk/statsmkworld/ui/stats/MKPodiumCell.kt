@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +32,7 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 
 /**
@@ -66,7 +66,7 @@ fun ColumnScope.PodiumRow(
 ) {
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s6)
     ) {
         entries.forEachIndexed { index, entry ->
             PodiumCell(entry, contentColor = contentColor, onClick = onClick?.let { { it(index) } })
@@ -93,14 +93,14 @@ fun RowScope.PodiumCell(
             .fillMaxHeight()
             .background(Colors.white30, MKShapes.card)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
-            .padding(8.dp),
+            .padding(Spacing.s8),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         when {
             entry.pictureRes != null -> Image(
                 painter = painterResource(entry.pictureRes),
                 contentDescription = null,
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(5.dp))
+                modifier = Modifier.size(40.dp).clip(MKShapes.cell)
             )
             entry.logo != null -> MKAsyncImage(path = entry.logo, modifier = Modifier.size(40.dp).clip(CircleShape))
             // Médaillon mutualisé : photo si dispo, initiales sinon.
@@ -116,7 +116,7 @@ fun RowScope.PodiumCell(
                 modifier = Modifier.size(40.dp).clip(CircleShape)
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.s6))
         MKText(
             text = entry.labelRes?.let { stringResource(it) } ?: entry.name ?: "-",
             font = Fonts.NunitoBD,
@@ -130,11 +130,11 @@ fun RowScope.PodiumCell(
         }
         // Identité en haut, stats en bas : les lignes de stats de cellules voisines (même hauteur
         // via `PodiumRow`) restent alignées quelle que soit la longueur du nom/tag.
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.s6))
         Spacer(Modifier.weight(1f))
         entry.stats.forEach { (labelRes, value) ->
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 1.dp),
+                Modifier.fillMaxWidth().padding(vertical = Spacing.s1),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {

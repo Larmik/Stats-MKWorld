@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -50,6 +51,7 @@ import fr.harmoniamk.statsmkworld.ui.MKDialog
 import fr.harmoniamk.statsmkworld.ui.MKLoaderDialog
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.OnLifecycleEvent
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.MkcBadge
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfo
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfoCard
@@ -184,7 +186,7 @@ fun ColumnScope.PlayerProfileContent(
                 Modifier.fillMaxWidth().weight(1f),
                 // Marge basse : contenu partagé avec le pôle Profil (bottombar).
                 contentPadding = PaddingValues(bottom = BottomBarInset),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.s11)
             ) {
                 // Carte identité (pcard) : avatar, nom, pays + rôle, bio, badge MKCentral.
                 item {
@@ -196,10 +198,10 @@ fun ColumnScope.PlayerProfileContent(
                         badgeRes = R.string.profile_badge_player,
                         bio = player.userSettings?.aboutMe
                     ) {
-                        MKText(text = player.countryCode.countryFlag, fontSize = 16, resizable = false)
-                        MKText(text = player.countryCode.uppercase(), fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f), resizable = false)
+                        MKText(text = player.countryCode.countryFlag, style = TextStyles.reg16Black, resizable = false)
+                        MKText(text = player.countryCode.uppercase(), style = TextStyles.reg13WhiteA72, resizable = false)
                         role?.let {
-                            MKText(text = "·", fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f), resizable = false)
+                            MKText(text = "·", style = TextStyles.reg13WhiteA72, resizable = false)
                             RolePill(it, stringResource(R.string.manager).takeIf { _ -> state.value.role == R.string.manager })
                         }
                     }
@@ -242,7 +244,7 @@ fun ColumnScope.PlayerProfileContent(
                         font = Fonts.NunitoIT,
                         fontSize = 14,
                         textColor = Colors.black,
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = Spacing.s4)
                     )
                 }
                 state.value.adminButtonLabel?.takeIf { state.value.role != null }?.let { label ->
@@ -320,7 +322,7 @@ fun ColumnScope.PlayerProfileContent(
                                     text = stringResource(R.string.last_update, it),
                                     fontSize = 11,
                                     textColor = Colors.white.copy(alpha = 0.4f),
-                                    modifier = Modifier.padding(top = 4.dp)
+                                    modifier = Modifier.padding(top = Spacing.s4)
                                 )
                             }
                         }

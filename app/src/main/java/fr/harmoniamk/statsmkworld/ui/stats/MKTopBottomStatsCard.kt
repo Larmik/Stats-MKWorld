@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,7 +33,7 @@ fun ColumnScope.TopBottomColumns(
     bottoms: List<Pair<Int, Int>>,
     usePositionFont: Boolean = false
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s16)) {
         TopBottomColumn(title = stringResource(R.string.stats_tops), isTop = true, entries = tops, accent = Colors.green, usePositionFont = usePositionFont)
         TopBottomColumn(title = stringResource(R.string.stats_bottoms), isTop = false, entries = bottoms, accent = Colors.red, usePositionFont = usePositionFont)
     }
@@ -69,12 +71,12 @@ private fun androidx.compose.foundation.layout.RowScope.TopBottomColumn(
             textColor = accent,
             fontSize = 11,
             textAlign = TextAlign.Start,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s6)
         )
         displayed.forEach { (n, count) ->
             val label = stringResource(if (isTop) R.string.stats_top_n else R.string.stats_bot_n, n)
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                Modifier.fillMaxWidth().padding(vertical = Spacing.s3),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -82,7 +84,7 @@ private fun androidx.compose.foundation.layout.RowScope.TopBottomColumn(
                     true -> MKText(text = label, font = Fonts.MKPosition, textColor = Colors.white, fontSize = 16)
                     else -> MKText(text = label, textColor = Colors.white70, fontSize = 12, textAlign = TextAlign.Start)
                 }
-                MKText(text = count.toString(), font = Fonts.Urbanist, textColor = Colors.white, fontSize = 14)
+                MKText(text = count.toString(), style = TextStyles.urbanist14White)
             }
         }
     }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -60,6 +61,8 @@ import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.CurrentWarBanner
 import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
@@ -67,6 +70,7 @@ import fr.harmoniamk.statsmkworld.ui.cells.WarCell
 import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
+import fr.harmoniamk.statsmkworld.ui.stats.StatTileCell
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 
 @Composable
@@ -115,10 +119,10 @@ fun WelcomeScreen(
                     filter = state.value.kindFilter,
                     onFilterChange = viewModel::onKindFilterChange
                 )
-                Spacer(Modifier.height(11.dp))
+                Spacer(Modifier.height(Spacing.s11))
                 LazyColumn(
                     Modifier.fillMaxWidth().weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s11)
                 ) {
                     // 1. Carte de salutation + segmenté Moi/Équipe, toujours visible (invariant à
                     // la saison → reste affiché pendant le recalcul).
@@ -138,7 +142,7 @@ fun WelcomeScreen(
                         // Recalcul en cours : spinner sur la zone de données seulement (header +
                         // salutation restent affichés).
                         state.value.loading -> item {
-                            Box(Modifier.fillMaxWidth().padding(top = 24.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.fillMaxWidth().padding(top = Spacing.s24), contentAlignment = Alignment.Center) {
                                 CircularProgressIndicator()
                             }
                         }
@@ -147,7 +151,7 @@ fun WelcomeScreen(
                             state.value.currentWar?.let { war ->
                                 item {
                                     Eyebrow(stringResource(R.string.war_en_cours))
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(Spacing.s6))
                                     CurrentWarBanner(war = war, onClick = onCurrentWar)
                                 }
                             }
@@ -172,9 +176,9 @@ fun WelcomeScreen(
                             // Bienvenue seulement si l'équipe n'a aucune war ; vue Moi vide → message dédié.
                             when {
                                 state.value.teamRecentResults.isEmpty() -> item {
-                                    Column(Modifier.padding(top = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Column(Modifier.padding(top = Spacing.s15), horizontalAlignment = Alignment.CenterHorizontally) {
                                         MKText(text = stringResource(R.string.welcome_title), font = Fonts.NunitoBD, fontSize = 16)
-                                        MKText(text = stringResource(R.string.welcome_text), fontSize = 16)
+                                        MKText(text = stringResource(R.string.welcome_text), style = TextStyles.reg16Black)
                                     }
                                 }
                                 else -> {
@@ -194,9 +198,8 @@ fun WelcomeScreen(
                                         true -> item {
                                             MKText(
                                                 text = stringResource(R.string.home_no_player_results),
-                                                textColor = Colors.white66,
-                                                fontSize = 14,
-                                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                                                style = TextStyles.mutedBody,
+                                                modifier = Modifier.fillMaxWidth().padding(top = Spacing.s6)
                                             )
                                         }
                                         else -> items(selectedRecentResults, key = { it.war.id }) { war ->
@@ -235,7 +238,7 @@ private fun GreetingCard(
     onProfileChange: (Int) -> Unit
 ) {
     StatCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s12), verticalAlignment = Alignment.CenterVertically) {
             PlayerMedallion(
                 initials = initials,
                 avatarColor = crestColor,
@@ -247,11 +250,11 @@ private fun GreetingCard(
             )
             Column(Modifier.weight(1f)) {
                 MKText(text = greeting, font = Fonts.Bungee, textColor = Colors.white, fontSize = 18, textAlign = TextAlign.Start)
-                MKText(text = subtitle, textColor = Colors.white66, fontSize = 13, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 3.dp))
+                MKText(text = subtitle, style = TextStyles.mutedLabel, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s3))
                 // Saison en cours montrée par le dropdown du header.
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.s12))
         MKSegmentedSelector(
             items = listOf(stringResource(R.string.home_scope_me), stringResource(R.string.home_scope_team)),
             page = profileIndex,
@@ -274,33 +277,31 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
     val form = if (windowIndex == 0) stats.recentForm5 else stats.recentForm10
     StatCard {
         Eyebrow(stringResource(R.string.home_momentum))
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         MKSegmentedSelector(
             items = listOf(stringResource(R.string.home_last_5), stringResource(R.string.home_last_10)),
             page = windowIndex,
             onDark = true,
             onClick = onWindowChange
         )
-        Spacer(Modifier.height(11.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Spacer(Modifier.height(Spacing.s11))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s6)) {
             outcomes.forEach { OutcomeChip(it) }
             Spacer(Modifier.weight(1f))
             MKText(
                 text = stringResource(if (windowIndex == 0) R.string.home_last_5 else R.string.home_last_10),
-                textColor = Colors.white55,
-                fontSize = 11
-            )
+                style = TextStyles.reg11White55)
         }
         scores.takeIf { it.size >= 2 }?.let { values ->
             // Couleur de tendance : delta ≥ 0 (ou indisponible) → vert, sinon rouge.
             val trendColor = if ((form?.winrateDelta ?: 0.0) < 0) Colors.red else Colors.green
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.s12))
             // Deux demi-colonnes égales : gauche = sparkline + hint « évolution score »,
             // droite = delta de forme + hint. IntrinsicSize.Min + SpaceBetween → hints alignés en bas.
             Row(
                 Modifier.height(IntrinsicSize.Min),
                 verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s12)
             ) {
                 // Colonne GAUCHE : sparkline en haut, hint en bas.
                 Column(
@@ -311,10 +312,9 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
                     Sparkline(values, trendColor, Modifier.width(110.dp).height(44.dp))
                     MKText(
                         text = stringResource(R.string.home_score_evolution_cap, count),
-                        textColor = Colors.white66,
-                        fontSize = 12,
+                        style = TextStyles.mutedCaption,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = Spacing.s4)
                     )
                 }
                 // Colonne DROITE : delta en haut, hint en bas.
@@ -337,10 +337,9 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
                             if (isAllSeasons) R.string.home_form_delta_cap_all else R.string.home_form_delta_cap_season,
                             count
                         ),
-                        textColor = Colors.white66,
-                        fontSize = 12,
+                        style = TextStyles.mutedCaption,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = Spacing.s4)
                     )
                 }
             }
@@ -385,41 +384,27 @@ private fun Sparkline(values: List<Int>, trendColor: Color, modifier: Modifier =
     }
 }
 
+private val KeyTilePadding = PaddingValues(vertical = Spacing.s12, horizontal = Spacing.s8)
+
 /** Carte « Chiffres clés » : winrate · score moyen (joueur) / écart moyen (équipe) · 3ᵉ tuile selon la vue (position / maps gagnées). */
 @Composable
 private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
     StatCard {
         Eyebrow(stringResource(R.string.home_key_figures))
-        Spacer(Modifier.height(11.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            KeyTile(value = stats.allTimeForm?.winrate?.toPercentString() ?: "-", label = stringResource(R.string.form_winrate))
+        Spacer(Modifier.height(Spacing.s11))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
+            StatTileCell(value = stats.allTimeForm?.winrate?.toPercentString() ?: "-", label = stringResource(R.string.form_winrate), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
             when (isPlayer) {
                 true -> {
-                    KeyTile(value = stats.averagePoints.toString(), label = stringResource(R.string.form_score))
-                    KeyTile(value = stats.averagePlayerPosition?.toCompactString() ?: "-", label = stringResource(R.string.average_position_short))
+                    StatTileCell(value = stats.averagePoints.toString(), label = stringResource(R.string.form_score), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
+                    StatTileCell(value = stats.averagePlayerPosition?.toCompactString() ?: "-", label = stringResource(R.string.average_position_short), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
                 }
                 else -> {
-                    KeyTile(value = stats.averagePointsLabel, label = stringResource(R.string.form_score_team))
-                    KeyTile(value = stats.mapsWon ?: "-", label = stringResource(R.string.maps_gagn_es))
+                    StatTileCell(value = stats.averagePointsLabel, label = stringResource(R.string.form_score_team), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
+                    StatTileCell(value = stats.mapsWon ?: "-", label = stringResource(R.string.maps_gagn_es), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
                 }
             }
         }
-    }
-}
-
-/** Tuile d'un chiffre clé : grande valeur (blanche) + libellé. */
-@Composable
-private fun RowScope.KeyTile(value: String, label: String) {
-    Column(
-        Modifier
-            .weight(1f)
-            .background(Colors.white30, MKShapes.card)
-            .padding(vertical = 12.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // maxLines = 1 : MKText réduit la police au lieu de couper « 100,00 % » sur 2 lignes.
-        MKText(text = value, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 22, textAlign = TextAlign.Center, maxLines = 1)
-        MKText(text = label, textColor = Colors.white70, fontSize = 11, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
@@ -434,7 +419,7 @@ private fun StreakBanner(stats: Stats) {
     }
     val accent = if (isWin) Colors.green else Colors.red
     StatCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
             Box(
                 Modifier
                     .size(42.dp)
@@ -451,8 +436,8 @@ private fun StreakBanner(stats: Stats) {
                 )
             }
             Column(Modifier.weight(1f)) {
-                MKText(text = title, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 15, textAlign = TextAlign.Start)
-                MKText(text = stringResource(R.string.home_streak_record, record), textColor = Colors.white66, fontSize = 12, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 2.dp))
+                MKText(text = title, style = TextStyles.bold15White, textAlign = TextAlign.Start)
+                MKText(text = stringResource(R.string.home_streak_record, record), style = TextStyles.mutedCaption, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s2))
             }
         }
     }

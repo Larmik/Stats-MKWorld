@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /** Couleur stable de la pastille d'un joueur, dérivée de son id (palette équipe). */
 fun playerAvatarColor(id: String): Color = ((id.hashCode() and 0x7fffffff) % 32 + 1).toTeamColor()
@@ -59,9 +61,9 @@ fun MKListRow(
             .clip(MKShapes.card)
             .mkCard()
             .let { base -> onClick?.let { base.clickable(onClick = it) } ?: base }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         // Médaillon joueur mutualisé : photo si dispo, initiales sinon.
         when (leading) {
@@ -76,12 +78,12 @@ fun MKListRow(
             else -> leading()
         }
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MKText(text = name, font = Fonts.NunitoBD, fontSize = 14, textColor = Colors.white, textAlign = TextAlign.Start, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s6)) {
+                MKText(text = name, style = TextStyles.bold14White, textAlign = TextAlign.Start, maxLines = 1)
                 titleTrailing?.invoke(this)
             }
             subtitle?.let {
-                MKText(text = it, font = Fonts.Urbanist, fontSize = 11, textColor = Colors.white55, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
+                MKText(text = it, font = Fonts.Urbanist, fontSize = 11, textColor = Colors.white55, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s2), maxLines = 1)
             }
         }
         trailing?.invoke()
@@ -113,6 +115,6 @@ fun MKListRowCheck(selected: Boolean) {
             .border(2.dp, if (selected) Colors.green else Colors.whiteBorderSoft, CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        if (selected) MKText(text = "✓", font = Fonts.NunitoBD, fontSize = 12, textColor = Colors.black, resizable = false)
+        if (selected) MKText(text = "✓", style = TextStyles.bold12Black, resizable = false)
     }
 }

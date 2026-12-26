@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.profile
 
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.screen.Routes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
@@ -105,7 +106,7 @@ fun ProfileScreen(
                 page = tabIndex,
                 onClick = { tabIndex = it }
             )
-            Spacer(Modifier.height(11.dp))
+            Spacer(Modifier.height(Spacing.s11))
             when (tabIndex) {
                 1 -> TeamProfileContent(
                     viewModel = teamViewModel,

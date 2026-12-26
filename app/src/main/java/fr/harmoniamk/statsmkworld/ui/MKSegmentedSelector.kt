@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,20 +34,20 @@ fun MKSegmentedSelector(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(containerColor, RoundedCornerShape(10.dp))
-            .border(1.dp, Colors.whiteBorderSoft, RoundedCornerShape(10.dp))
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp)
+            .background(containerColor, MKShapes.button)
+            .border(1.dp, Colors.whiteBorderSoft, MKShapes.button)
+            .padding(Spacing.s3),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s3)
     ) {
         items.forEachIndexed { index, label ->
             val active = index == page
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(MKShapes.chip)
                     .background(if (active) Colors.white else Colors.transparent)
                     .clickable { onClick(index) }
-                    .padding(vertical = 9.dp),
+                    .padding(vertical = Spacing.s9),
                 contentAlignment = Alignment.Center
             ) {
                 MKText(

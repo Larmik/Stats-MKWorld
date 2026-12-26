@@ -23,6 +23,7 @@ import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKCheckbox
 import fr.harmoniamk.statsmkworld.ui.MKLoaderDialog
 import fr.harmoniamk.statsmkworld.ui.MKTextField
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /** Session par joueur sans OAuth (build debug) : ids dans docs/recette/test-data/JOUEURS_MATRICE.md. */
 @Composable
@@ -41,8 +42,8 @@ fun DebugSessionScreen(viewModel: DebugSessionViewModel = hiltViewModel(), onSes
 
     BaseScreen(title = stringResource(R.string.debug_session_title)) {
         Column(
-            Modifier.fillMaxSize().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            Modifier.fillMaxSize().padding(Spacing.s20),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s16)
         ) {
             MKTextField(value = playerId, onValueChange = { playerId = it }, placeHolder = stringResource(R.string.debug_session_player_id))
             MKCheckbox(label = stringResource(R.string.debug_session_discord_unlinked), checked = unlinkedDiscord, onClick = { unlinkedDiscord = !unlinkedDiscord })

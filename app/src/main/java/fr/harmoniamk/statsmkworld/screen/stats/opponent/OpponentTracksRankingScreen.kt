@@ -24,6 +24,8 @@ import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
@@ -42,19 +44,19 @@ fun OpponentTracksRankingScreen(
     BaseScreen(title = stringResource(R.string.opponent_detail_best_tracks), onBack = onBack) {
         when {
             state.loading -> CircularProgressIndicator()
-            state.allTracks.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
+            state.allTracks.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
             else -> {
                 // Sélecteur de tri sur fond clair (onDark false).
                 TracksSortSelector(state.tracksSort, isIndiv = state.isIndiv, onDark = false, onSelect = viewModel::onTracksSortSelected)
-                Spacer(Modifier.height(11.dp))
+                Spacer(Modifier.height(Spacing.s11))
                 LazyColumn(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
                         .clip(MKShapes.card)
                         .mkCard()
-                        .padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                        .padding(Spacing.s10),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s6)
                 ) {
                     podiumRows(
                         // Cellules blanches sur cadre transparent-noir.
