@@ -12,7 +12,7 @@ Run from the main checkout: `python3 .claude/scripts/pipeline.py <command> …`.
                                       print the rules whose `paths` match the changed (or given) files
   map [--max-lines N] [--exclude RE…] split the tracked code into areas of at most N lines
   finalize --dir D --ticket N --slug S --title T [--base B] [--result R]
-                                      rename branch, check scope, commit, push, draft PR, back to base
+                                      rename branch, check scope, commit, push, ready PR, back to base
 """
 from __future__ import annotations
 
