@@ -5,7 +5,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.War
 import java.time.ZonedDateTime
 
 /**
- * War amicale candidate à la migration rétroactive vers un tournoi officiel (#156), produite par
+ * War amicale candidate à la migration rétroactive vers un tournoi officiel, produite par
  * `DiagnosticRepository.findOfficialWarCandidates` (debug, lecture seule).
  */
 data class OfficialWarCandidate(

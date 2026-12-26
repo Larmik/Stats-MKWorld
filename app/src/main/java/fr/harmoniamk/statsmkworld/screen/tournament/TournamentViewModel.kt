@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.util.Date
 
-/** Fiche d'un tournoi officiel (#152), lue dans le cache Room (aucun appel réseau à l'ouverture). */
+/** Fiche d'un tournoi officiel, lue dans le cache Room (aucun appel réseau à l'ouverture). */
 @HiltViewModel(assistedFactory = TournamentViewModel.Factory::class)
 class TournamentViewModel @AssistedInject constructor(
     @Assisted id: String,

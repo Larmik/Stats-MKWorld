@@ -61,7 +61,7 @@ class MainActivity : AppCompatActivity() {
         val splashscreen = installSplashScreen()
         splashscreen.setKeepOnScreenCondition { true }
         super.onCreate(savedInstanceState)
-        // Edge-to-edge : BaseScreen compense l'inset haut sur son contenu seul (#50).
+        // Edge-to-edge : BaseScreen compense l'inset haut sur son contenu seul.
         enableEdgeToEdge()
         viewModel.processIntent(intent)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

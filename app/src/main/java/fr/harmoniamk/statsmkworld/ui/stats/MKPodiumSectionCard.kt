@@ -17,10 +17,10 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 /**
- * Carte « podium » Top3 / Flop3 (lignes de 3 `PodiumCell`), mutualisée (#27) par les fiches
+ * Carte « podium » Top3 / Flop3 (lignes de 3 `PodiumCell`), mutualisée par les fiches
  * Adversaire et Circuit. En-tête + lien optionnel « Voir le classement en entier » ([onSeeAll]).
  * [top]/[flop] = [PodiumEntry] déjà triées (3 max). [selector] optionnel rendu en tête.
- * [completeRowsOnly] (classements circuits/adversaires, #102) : carte toujours rendue, chaque ligne
+ * [completeRowsOnly] (classements circuits/adversaires) : carte toujours rendue, chaque ligne
  * dégrade en message sous 3 entrées ([PodiumOrMessage]) ; sinon (pilotes, baggeurs) podium
  * partiel, flop masqué si vide, rien si tout est vide.
  */
@@ -74,7 +74,7 @@ fun PodiumSectionCard(
 }
 
 /**
- * Podium sous label (#91 pt.1) : [PodiumRow] complète si 3 entrées, sinon message de
+ * Podium sous label : [PodiumRow] complète si 3 entrées, sinon message de
  * dégradation — jamais un podium tronqué (seuil d'échantillon, top/flop disjoints). Le label
  * reste affiché → la section ne disparaît pas au changement de période/tri.
  */

@@ -30,7 +30,7 @@ import javax.inject.Singleton
 
 interface LorenziRepositoryInterface {
     /**
-     * Tab PNG d'une war 12p rendu par gb2.hlorenzi.com (#105). Les pseudos et tags sont envoyés
+     * Tab PNG d'une war 12p rendu par gb2.hlorenzi.com. Les pseudos et tags sont envoyés
      * au service tiers. `null` si le service est injoignable, expire ou répond en erreur.
      */
     suspend fun generateTab(

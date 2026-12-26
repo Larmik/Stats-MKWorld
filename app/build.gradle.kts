@@ -4,11 +4,11 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
-    id("dagger.hilt.android.plugin")
+    alias(libs.plugins.hilt)
     alias(notation = libs.plugins.kotlin.compose.compiler)
-    id("com.google.gms.google-services")
-    id("com.google.protobuf") version "0.10.0"
-    id("com.google.firebase.crashlytics")
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.protobuf)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.kotlin.parcelize)
 }
 
@@ -27,7 +27,6 @@ android {
         targetSdk = 37
         versionCode = 27
         versionName = "4.1.1"
-        multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "DISCORD_API_SECRET", localProps.getProperty("DISCORD_API_SECRET", "\"\""))
@@ -70,13 +69,8 @@ android {
         }
     }
     buildFeatures {
-        viewBinding = true
-        dataBinding = true
         compose = true
         buildConfig = true
-    }
-    dataBinding {
-        enable = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -95,8 +89,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
-    implementation(libs.androidx.material3.android)
-    implementation(libs.androidx.ui.tooling.preview.android)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.ui.tooling.preview)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -116,13 +110,11 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.database)
     implementation(libs.firebase.auth)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.fragment.compose)
     implementation(libs.firebase.config)
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.analytics)
 
-    // Traduction sur l'appareil des textes officiels des tournois (#152)
+    // Traduction sur l'appareil des textes officiels des tournois
     implementation(libs.mlkit.translate)
 
 
@@ -149,7 +141,6 @@ dependencies {
 
     //Room
     implementation( libs.androidx.room.runtime)
-    implementation( libs.androidx.work.runtime)
     implementation( libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(dependencyNotation = libs.work.runtime)
@@ -160,7 +151,6 @@ dependencies {
     implementation(libs.protobuf.kotlin.lite)
     //Serialization
     implementation(libs.kotlinx.serialization.json)
-    ksp(dependencyNotation = libs.kotlin.metadata)
 
     // Splashscreen
     implementation(libs.androidx.core.splashscreen)

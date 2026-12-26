@@ -28,7 +28,6 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -41,7 +40,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Optional
 
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = AddWarViewModel.Factory::class)
 class AddWarViewModel @AssistedInject constructor(
     @Assisted initialIs24p: Boolean,
@@ -90,7 +88,7 @@ class AddWarViewModel @AssistedInject constructor(
         // Photos MKCentral des joueurs (playerId → url préfixée, depuis PlayerEntity.avatar) ;
         // initiales en fallback quand absentes.
         val playerAvatars: Map<String, String> = emptyMap(),
-        // Tournoi choisi au Récap (#103) ; null = war amicale (défaut).
+        // Tournoi choisi au Récap ; null = war amicale (défaut).
         val tournament: Tournament? = null,
         // Création en cours : bloque le bouton « Démarrer » (anti double-clic).
         val isCreating: Boolean = false
@@ -283,7 +281,7 @@ class AddWarViewModel @AssistedInject constructor(
 
     private fun commitTeam(team: TeamEntity, roster: RosterInfo?) {
         val current = state.value
-        // Garde d'unicité (#91 pt.9) : pas d'ajout en double (double-clic). État courant =
+        // Garde d'unicité : pas d'ajout en double (double-clic). État courant =
         // source de vérité unique → teamSelected/rostersSelected restent alignés.
         if (current.teamSelected.orEmpty().any { it.id == team.id }) return
         val selectedTeams = current.teamSelected.orEmpty() + team
@@ -392,7 +390,7 @@ class AddWarViewModel @AssistedInject constructor(
             _toast.emit(R.string.addwar_error_war_exists)
             return false
         }
-        // Ids d'opposant dérivés de l'état (#91 pt.9) : rosterId mkworld retenu, sinon
+        // Ids d'opposant dérivés de l'état : rosterId mkworld retenu, sinon
         // fallback teamId, alignés index par index sur teamSelected.
         val currentState = state.value
         val selectedTeams = currentState.teamSelected.orEmpty()

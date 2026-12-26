@@ -27,7 +27,7 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 /**
- * Histogramme de répartition des positions (P1→P12 en 12p), mutualisé (#27) entre Statistiques
+ * Histogramme de répartition des positions (P1→P12 en 12p), mutualisé entre Statistiques
  * et fiches Adversaire/Circuit. Barres ancrées sur une ligne de base commune, couleur par
  * position ([Int.positionColor]). [distribution] = liste (position → occurrences).
  */
@@ -66,7 +66,7 @@ fun ColumnScope.DistributionFooter(distribution: List<Pair<Int, Int>>) {
     val total = distribution.sumOf { it.second }
     val top6 = distribution.filter { it.first in 1..6 }.sumOf { it.second }
     val bot6 = distribution.filter { it.first in 7..12 }.sumOf { it.second }
-    // Plus grand reste (#99) : Top 6 + Bot 6 = 100 % pile quand ils couvrent toutes les positions (12p).
+    // Plus grand reste : Top 6 + Bot 6 = 100 % pile quand ils couvrent toutes les positions (12p).
     val (top6Percent, bot6Percent) = listOf(top6, bot6).percentShares(total)
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         DistributionFooterStat(top6, stringResource(R.string.stats_top_n, 6), top6Percent, Colors.green)

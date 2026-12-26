@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-option java_package = "fr.harmoniamk.statsmkworld.debug";
+option java_package = "fr.harmoniamk.statsmkworld.proto";
 option java_multiple_files = true;
 
 
@@ -37,7 +37,7 @@ message MKCTeamRosterProto {
 
 // Message principal pour un joueur
 message MKCTeamPlayerProto {
-    int32 player_id = 1;
+    int64 player_id = 1;
     string name = 2;
     string country_code = 3;
     bool is_banned = 4;
@@ -60,10 +60,10 @@ message DiscordProfile {
 
 // Code ami imbriqué
 message FriendCode {
-    int32 id = 1;
+    int64 id = 1;
     string fc = 2;
     string type = 3;
-    int32 player_id = 4;
+    int64 player_id = 4;
     bool is_verified = 5;
     bool is_primary = 6;
     int64 creation_date = 7;

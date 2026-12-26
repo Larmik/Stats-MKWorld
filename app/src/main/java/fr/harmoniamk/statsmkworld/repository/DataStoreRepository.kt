@@ -13,9 +13,9 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.debug.MKCPlayerProto
-import fr.harmoniamk.statsmkworld.debug.MKCTeamProto
-import fr.harmoniamk.statsmkworld.debug.WarProto
+import fr.harmoniamk.statsmkworld.proto.MKCPlayerProto
+import fr.harmoniamk.statsmkworld.proto.MKCTeamProto
+import fr.harmoniamk.statsmkworld.proto.WarProto
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.serializers.WarProtoMapper
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer

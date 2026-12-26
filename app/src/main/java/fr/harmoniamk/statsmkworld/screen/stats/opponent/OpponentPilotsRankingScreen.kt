@@ -23,14 +23,11 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 
 /**
- * Classement complet des pilotes contre un adversaire (#67), par score perso moyen décroissant.
+ * Classement complet des pilotes contre un adversaire, par score perso moyen décroissant.
  * Réutilise le même [OpponentDetailViewModel] et la grille `podiumRows`.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Composable
 fun OpponentPilotsRankingScreen(
     viewModel: OpponentDetailViewModel,

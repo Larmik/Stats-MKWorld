@@ -7,14 +7,12 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.TournamentEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.model.local.Tournament
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Données officielles des tournois de [Tournament] (#152) : synchro MKCentral → Room de leur
+ * Données officielles des tournois de [Tournament] : synchro MKCentral → Room de leur
  * dernière saison mkworld. Repository dédié (réseau + Room) plutôt que `FetchUseCase`.
  */
 interface TournamentRepositoryInterface {
@@ -25,8 +23,6 @@ interface TournamentRepositoryInterface {
     suspend fun translateTournaments()
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface TournamentRepositoryModule {
@@ -35,8 +31,6 @@ interface TournamentRepositoryModule {
     fun bindRepository(impl: TournamentRepository): TournamentRepositoryInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class TournamentRepository @Inject constructor(
     private val mkCentralDataSource: MKCentralDataSourceInterface,
     private val databaseRepository: DatabaseRepositoryInterface,

@@ -10,12 +10,10 @@ import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.TournamentRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.onEach
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltWorker
 class UpdateDataWorker @AssistedInject constructor(
     @Assisted private val context: Context,
@@ -28,7 +26,7 @@ class UpdateDataWorker @AssistedInject constructor(
     override suspend fun task() {
         dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let {
             fetchUseCase.fetchData(it.toString(), null)
-            // Nouvelle saison d'un tournoi officiel prise en compte sans release (#152).
+            // Nouvelle saison d'un tournoi officiel prise en compte sans release.
             tournamentRepository.fetchTournaments()
             if (dataStoreRepository.notifEnabled.firstOrNull() == true)
                 context.sendDebugNotification(context.getString(R.string.worker_data_updated))

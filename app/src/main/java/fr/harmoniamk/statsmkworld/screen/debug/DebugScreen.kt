@@ -17,7 +17,7 @@ import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
@@ -60,11 +60,11 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
     val context = LocalContext.current
     val playerId = rememberSaveable { mutableStateOf("") }
     val roomPlayerId = remember { mutableStateOf("") }
-    val matrixMode = viewModel.sharedMatrixMode.collectAsState(false)
-    val loading = viewModel.sharedLoading.collectAsState()
-    val diagnostics by viewModel.diagnostics.collectAsState()
-    val missingPlayers by viewModel.missingPlayers.collectAsState()
-    val officialWars by viewModel.officialWars.collectAsState()
+    val matrixMode = viewModel.sharedMatrixMode.collectAsStateWithLifecycle(false)
+    val loading = viewModel.sharedLoading.collectAsStateWithLifecycle()
+    val diagnostics by viewModel.diagnostics.collectAsStateWithLifecycle()
+    val missingPlayers by viewModel.missingPlayers.collectAsStateWithLifecycle()
+    val officialWars by viewModel.officialWars.collectAsStateWithLifecycle()
     // Aperçu de migration groupé par date de match (Paris), recalculé seulement à un nouvel aperçu.
     val officialWarsByDate = remember(officialWars.candidates) {
         officialWars.candidates.orEmpty().groupBy { it.createdAt.toLocalDate() }
@@ -190,7 +190,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .background(Colors.blackAlphaed)
                 )
             }
-                        item {
+            item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -259,7 +259,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                     onAddAsAlly = { viewModel.onAddMissingPlayerAsAlly(missingPlayer.playerId) }
                 )
             }
-            // Migration rétroactive des wars officielles (#156) : aperçu d'abord, écriture à la confirmation.
+            // Migration rétroactive des wars officielles : aperçu d'abord, écriture à la confirmation.
             item {
                 Row(
                     modifier = Modifier

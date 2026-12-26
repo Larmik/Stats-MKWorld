@@ -6,8 +6,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.dao.WarDao
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,8 +17,6 @@ interface WarLocalDataSourceInterface {
     suspend fun clear()
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface WarLocalDataSourceModule {
@@ -29,8 +25,6 @@ interface WarLocalDataSourceModule {
     fun bind(impl: WarLocalDataSource): WarLocalDataSourceInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class WarLocalDataSource @Inject constructor(private val dao: WarDao) : WarLocalDataSourceInterface {
 
     override fun getAll(): Flow<List<WarEntity>> = dao.getAll()

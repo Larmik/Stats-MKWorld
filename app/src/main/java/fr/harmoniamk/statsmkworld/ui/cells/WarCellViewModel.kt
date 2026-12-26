@@ -34,7 +34,9 @@ class WarCellViewModel @AssistedInject constructor(
         val header: WarCellHeader = WarCellHeader(),
         val date: String? = null,
         val mapsWon: Int? = null,
-        // Tournoi officiel (#103) ; null = amical (pas de badge).
+        // Issue de la war côté hôte : +1 victoire / -1 défaite / 0 nul.
+        val outcome: Int = 0,
+        // Tournoi officiel ; null = amical (pas de badge).
         val tournament: Tournament? = null
     )
 
@@ -45,12 +47,13 @@ class WarCellViewModel @AssistedInject constructor(
 
     val state = combine(warDetails, dataStoreRepository.mkcTeam) { details, host -> details to host }
         .map { (details, host) ->
-            val mapsWon = details.warTracks.filter { it.displayedDiff.startsWith("+") }.size
+            val mapsWon = details.warTracks.filter { it.trackOutcome() > 0 }.size
 
             State(
                 header = WarCellHeader.of(details, host, databaseRepository.opponentTeams(details.war)),
                 date = Date(details.war.id).displayedString("dd/MM/yyyy"),
                 mapsWon = mapsWon,
+                outcome = details.outcome(),
                 tournament = Tournament.fromId(details.war.tournamentId)
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())

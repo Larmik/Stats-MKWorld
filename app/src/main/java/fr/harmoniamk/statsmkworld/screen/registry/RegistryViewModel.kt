@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+
 package fr.harmoniamk.statsmkworld.screen.registry
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -10,8 +14,6 @@ import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -38,7 +40,6 @@ class RegistryViewModel @Inject constructor(private val mkCentralRepository: MKC
     private val _playerTerm = MutableStateFlow("")
 
     // Une seule recherche active : debounce, annulation du terme précédent, < 3 caractères = vide.
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private val _playerResults = _playerTerm
         .debounce(300)
         .distinctUntilChanged()

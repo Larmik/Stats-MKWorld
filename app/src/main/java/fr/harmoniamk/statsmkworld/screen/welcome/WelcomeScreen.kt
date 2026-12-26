@@ -42,7 +42,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.toCompactString
@@ -74,8 +74,8 @@ fun WelcomeScreen(
     viewModel: WelcomeViewModel = hiltViewModel(),
     onCurrentWar: () -> Unit,
     onWarDetailsClick: (WarDetails) -> Unit,
-    // `isPlayer` = vue Moi : historique filtré sur le joueur courant (#98), qui hérite du
-    // filtre Amicaux/Officiels courant (#103).
+    // `isPlayer` = vue Moi : historique filtré sur le joueur courant, qui hérite du
+    // filtre Amicaux/Officiels courant.
     onWarListClick: (isPlayer: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
     onSearch: () -> Unit
 ) {
@@ -87,7 +87,7 @@ fun WelcomeScreen(
         title = stringResource(R.string.accueil),
         modifier = Modifier.padding(bottom = BottomBarInset),
         onSearch = onSearch,
-        // Dropdown de saison (#70) : filtre tous les agrégats du dashboard.
+        // Dropdown de saison : filtre tous les agrégats du dashboard.
         headerTrailing = {
             MKSeasonDropdown(
                 seasons = state.value.seasons,
@@ -110,7 +110,7 @@ fun WelcomeScreen(
                     0 -> state.value.playerRecentResults
                     else -> state.value.teamRecentResults
                 }
-                // Filtre Amicaux / Officiels (#103), sous le sélecteur de saison.
+                // Filtre Amicaux / Officiels, sous le sélecteur de saison.
                 MKWarKindFilterRow(
                     filter = state.value.kindFilter,
                     onFilterChange = viewModel::onKindFilterChange
@@ -121,7 +121,7 @@ fun WelcomeScreen(
                     verticalArrangement = Arrangement.spacedBy(11.dp)
                 ) {
                     // 1. Carte de salutation + segmenté Moi/Équipe, toujours visible (invariant à
-                    // la saison → reste affiché pendant le recalcul, #73).
+                    // la saison → reste affiché pendant le recalcul).
                     item {
                         GreetingCard(
                             greeting = stringResource(R.string.home_greeting, state.value.playerName.orEmpty().displayName),
@@ -169,7 +169,7 @@ fun WelcomeScreen(
                             }
 
                             // 6. Derniers résultats (→ WarDetails) + « Voir tout » (→ historique).
-                            // Bienvenue seulement si l'équipe n'a aucune war ; vue Moi vide → message dédié (#98).
+                            // Bienvenue seulement si l'équipe n'a aucune war ; vue Moi vide → message dédié.
                             when {
                                 state.value.teamRecentResults.isEmpty() -> item {
                                     Column(Modifier.padding(top = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -248,7 +248,7 @@ private fun GreetingCard(
             Column(Modifier.weight(1f)) {
                 MKText(text = greeting, font = Fonts.Bungee, textColor = Colors.white, fontSize = 18, textAlign = TextAlign.Start)
                 MKText(text = subtitle, textColor = Colors.white66, fontSize = 13, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 3.dp))
-                // Saison en cours montrée par le dropdown du header (#70).
+                // Saison en cours montrée par le dropdown du header.
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -264,7 +264,7 @@ private fun GreetingCard(
 /**
  * Carte « Momentum » : eyebrow, segmenté 5/10 dernières, bande de pastilles V/N/D
  * (`chronologicalOutcomes`), puis ligne sparkline (`scoreTimeline`) + delta de forme.
- * `isAllSeasons` choisit la légende du delta (moyenne globale vs moyenne de la saison, #100).
+ * `isAllSeasons` choisit la légende du delta (moyenne globale vs moyenne de la saison).
  */
 @Composable
 private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, onWindowChange: (Int) -> Unit) {
@@ -295,7 +295,7 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
             // Couleur de tendance : delta ≥ 0 (ou indisponible) → vert, sinon rouge.
             val trendColor = if ((form?.winrateDelta ?: 0.0) < 0) Colors.red else Colors.green
             Spacer(Modifier.height(12.dp))
-            // Deux demi-colonnes égales (#91 pt.10) : gauche = sparkline + hint « évolution score »,
+            // Deux demi-colonnes égales : gauche = sparkline + hint « évolution score »,
             // droite = delta de forme + hint. IntrinsicSize.Min + SpaceBetween → hints alignés en bas.
             Row(
                 Modifier.height(IntrinsicSize.Min),
@@ -417,7 +417,7 @@ private fun RowScope.KeyTile(value: String, label: String) {
             .padding(vertical = 12.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // maxLines = 1 : MKText réduit la police au lieu de couper « 100,00 % » sur 2 lignes (#99).
+        // maxLines = 1 : MKText réduit la police au lieu de couper « 100,00 % » sur 2 lignes.
         MKText(text = value, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 22, textAlign = TextAlign.Center, maxLines = 1)
         MKText(text = label, textColor = Colors.white70, fontSize = 11, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
     }

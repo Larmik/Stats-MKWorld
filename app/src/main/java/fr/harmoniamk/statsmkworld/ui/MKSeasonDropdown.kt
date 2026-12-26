@@ -20,7 +20,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 
 /**
- * Menu déroulant de sélection de **saison** (#70), composant **partagé unique**
+ * Menu déroulant de sélection de **saison**, composant **partagé unique**
  * des headers Accueil/Wars/Stats/Classements. Stateless : sélection pilotée par
  * [selectedSeasonNumber] (`null` = tout l'historique), choix remonté via [onSeasonSelected] ;
  * seul l'état d'ouverture est local. Rien affiché si [seasons] est vide.

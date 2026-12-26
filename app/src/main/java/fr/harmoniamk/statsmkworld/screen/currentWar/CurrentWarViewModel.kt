@@ -1,5 +1,8 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.isCreator
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
@@ -16,7 +20,6 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,7 +34,6 @@ import kotlinx.coroutines.launch
 import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CurrentWarViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
@@ -50,7 +52,7 @@ class CurrentWarViewModel @Inject constructor(
         val buttonsVisible: Boolean = false,
         val isCreator: Boolean = false,
         val roster: MKCTeamRoster? = null,
-        val opponentsScores: Map<String, Int> = mutableMapOf()
+        val opponentsScores: Map<String, Int> = mapOf()
 
     )
 
@@ -101,7 +103,7 @@ class CurrentWarViewModel @Inject constructor(
                         teamOpponent = teamOpponents,
                         buttonsVisible = buttonsVisible,
                         isCreator = isCreator,
-                        isOver = war.tracks.size == 12,
+                        isOver = war.tracks.size == ScoringConstants.TRACKS_PER_WAR,
                         roster = roster
                     )
                 }
@@ -134,7 +136,7 @@ class CurrentWarViewModel @Inject constructor(
                 val totalOpponentScore = scores.mapNotNull { it.value }.sum()
                 val total = it + totalOpponentScore
                 val totalTracksPlayed = state.value.details?.war?.tracks.orEmpty().size
-                val totalPoints = totalTracksPlayed * 144
+                val totalPoints = totalTracksPlayed * ScoringConstants.MAX_POINTS_PER_TRACK_24P
                 if (total != totalPoints) {
                     val diff = when (total < totalPoints) {
                         true -> "${totalPoints - total} points manquants"

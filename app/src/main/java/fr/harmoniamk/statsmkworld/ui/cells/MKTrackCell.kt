@@ -58,7 +58,7 @@ val TrackCellHeight: Dp
  * - **sélection** / aperçu (`maps`, sans `track`) : image + nom seuls, accent blanc. → sélection.
  *
  * Intermission : seul le dernier circuit (arrivée) est représenté, sans tag ; sinon le tag
- * (`Maps.name`, #101) est affiché sous le nom. Hauteur uniforme ([TrackCellHeight]) calée sur
+ * (`Maps.name`) est affiché sous le nom. Hauteur uniforme ([TrackCellHeight]) calée sur
  * « nom sur 2 lignes + tag » ; le bloc image + nom + tag y est centré verticalement.
  */
 @Composable
@@ -76,8 +76,8 @@ fun MKTrackCell(
     val accent: Color = when {
         track == null -> if (selected) Colors.green else Colors.white
         is24p -> Colors.white
-        track.displayedDiff.startsWith("+") -> Colors.green
-        track.displayedDiff.startsWith("-") -> Colors.red
+        track.trackOutcome() > 0 -> Colors.green
+        track.trackOutcome() < 0 -> Colors.red
         else -> Colors.white
     }
     val shockCount = track?.track?.shocks.orEmpty().sumOf { it.count }

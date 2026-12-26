@@ -21,8 +21,8 @@ import fr.harmoniamk.statsmkworld.database.entities.TournamentEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 
 @TypeConverters(value = [WarTrackConverter::class, WarPositionConverter::class, WarPenaltyConverter::class, StringConverter::class, WarScoreConverter::class, RosterInfoConverter::class])
-// v7 : PlayerEntity.avatar. v8 : SeasonEntity (#30). v9 : WarEntity.tournamentId (#103).
-// v10 : TournamentEntity (#152).
+// v7 : PlayerEntity.avatar. v8 : SeasonEntity. v9 : WarEntity.tournamentId.
+// v10 : TournamentEntity.
 // fallbackToDestructiveMigration → perte des données locales acceptée (re-synchro).
 @Database(entities = [WarEntity::class, PlayerEntity::class, TeamEntity::class, SeasonEntity::class, TournamentEntity::class], version = 10)
 abstract class MKDatabase : RoomDatabase() {

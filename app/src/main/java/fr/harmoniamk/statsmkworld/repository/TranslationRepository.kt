@@ -20,7 +20,7 @@ import kotlin.coroutines.resume
 
 /**
  * Traduction sur l'appareil (ML Kit, sans clé ni backend) des textes Markdown anglais de MKCentral
- * (#152) vers la langue du téléphone.
+ * vers la langue du téléphone.
  */
 interface TranslationRepositoryInterface {
     /** Code ML Kit de la langue du téléphone ; `null` si anglais ou non supportée (texte original). */

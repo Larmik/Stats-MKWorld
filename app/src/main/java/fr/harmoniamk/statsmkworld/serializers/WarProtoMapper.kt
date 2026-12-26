@@ -1,11 +1,11 @@
 package fr.harmoniamk.statsmkworld.serializers
 
-import fr.harmoniamk.statsmkworld.debug.ShockProto
-import fr.harmoniamk.statsmkworld.debug.WarPenaltyProto
-import fr.harmoniamk.statsmkworld.debug.WarPositionProto
-import fr.harmoniamk.statsmkworld.debug.WarProto
-import fr.harmoniamk.statsmkworld.debug.WarScoreProto
-import fr.harmoniamk.statsmkworld.debug.WarTrackProto
+import fr.harmoniamk.statsmkworld.proto.ShockProto
+import fr.harmoniamk.statsmkworld.proto.WarPenaltyProto
+import fr.harmoniamk.statsmkworld.proto.WarPositionProto
+import fr.harmoniamk.statsmkworld.proto.WarProto
+import fr.harmoniamk.statsmkworld.proto.WarScoreProto
+import fr.harmoniamk.statsmkworld.proto.WarTrackProto
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty

@@ -65,12 +65,12 @@ class SignupViewModel @AssistedInject constructor(
             // Un code OAuth ne sert qu'une fois : pas de second échange après recréation du VM
             code.isNotEmpty() -> {
                 if (!consumedCodes.add(code)) {
-                    _state.value = _state.value.copy(currentPage = 6)
+                    _state.value = _state.value.copy(currentPage = TutorialItem.ERROR.ordinal)
                     return
                 }
                 discordRepository.getToken(code).successResponse?.accessToken?.takeIf { it.isNotEmpty() }
                     ?.also {
-                        _state.value = _state.value.copy(currentPage = 4)
+                        _state.value = _state.value.copy(currentPage = TutorialItem.FIND_PLAYER.ordinal)
                         dataStoreRepository.setAccessToken(it)
                     }
             }
@@ -82,12 +82,12 @@ class SignupViewModel @AssistedInject constructor(
         val playerId = discordId?.let { mkCentralRepository.findPlayer(it).successResponse?.playerList?.firstOrNull()?.id }
         val player = playerId?.let { mkCentralRepository.getPlayer(it.toString()).successResponse }
         if (player == null) {
-            _state.value = _state.value.copy(currentPage = 6)
+            _state.value = _state.value.copy(currentPage = TutorialItem.ERROR.ordinal)
             return
         }
         loginUseCase.login(player, player.discord?.discordID.orEmpty())
 
-        _state.value = _state.value.copy(currentPage = 5)
+        _state.value = _state.value.copy(currentPage = TutorialItem.WELCOME.ordinal)
         delay(2000.milliseconds)
         _onNext.emit(Unit)
     }
@@ -102,13 +102,13 @@ class SignupViewModel @AssistedInject constructor(
 
     // Résultat de la permission (accordée ou non) : on passe toujours à l'authentification
     fun onNotificationResult() {
-        _state.value = _state.value.copy(currentPage = 3)
+        _state.value = _state.value.copy(currentPage = TutorialItem.AUTH.ordinal)
     }
 
     fun onRetry() {
         viewModelScope.launch {
             dataStoreRepository.setAccessToken("")
-            _state.value = _state.value.copy(currentPage = 3)
+            _state.value = _state.value.copy(currentPage = TutorialItem.AUTH.ordinal)
         }
     }
 }

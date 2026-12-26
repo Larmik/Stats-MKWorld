@@ -1,13 +1,13 @@
 package fr.harmoniamk.statsmkworld.model.local
 
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
+import kotlin.math.abs
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.sizeOrOne
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 
 data class Stats(
     val warStats: WarStats,
@@ -30,7 +30,7 @@ data class Stats(
         ?.average()
 
     val mapsWon = averageForMaps.takeIf { it.isNotEmpty() }?.let {
-        it.count { (it.teamScore ?: 0) > 41 }.percentOf(it.size).toPercentString()
+        it.count { (it.teamScore ?: 0) > ScoringConstants.MID_TRACK_SCORE }.percentOf(it.size).toPercentString()
     }
 
     // Wars triées chronologiquement (war.id = timestamp). Source UNIQUE de tri pour toutes
@@ -87,7 +87,7 @@ data class Stats(
         return streak
     }
 
-    // Top 3 / Flop 3 des circuits (#102). Tris de performance (winrate, score) : seuil
+    // Top 3 / Flop 3 des circuits. Tris de performance (winrate, score) : seuil
     // MIN_RANKING_SAMPLE manches ; occurrences : sans seuil (affiché « Plus / Moins joués »).
     // Flop = queue du même tri, privée du Top (`flopExcludingTop`).
     private val mapsRankable: List<TrackStats> = maps.filter { it.totalPlayed >= MIN_RANKING_SAMPLE }
@@ -160,7 +160,7 @@ data class Stats(
         // % de manches gagnées — teamScore de manche > 41 (moitié haute), cf. mapsWon.
         val mapsWonPct = tracks
             .takeIf { it.isNotEmpty() }
-            ?.let { list -> list.count { it.teamScore > 41 }.percentOf(list.size) }
+            ?.let { list -> list.count { it.teamScore > ScoringConstants.MID_TRACK_SCORE }.percentOf(list.size) }
         // Shocks par war — shocks filtrés selon la vue / nb de wars.
         val shocksPerWar = wars
             .takeIf { it.isNotEmpty() }
@@ -185,16 +185,16 @@ data class Stats(
         val scoreMax = windowScores.maxOrNull()
         // Marges moyennes de victoire / défaite sur la fenêtre (écart de score signé).
         val margins = wars.map { it.scoreMargin() }
-        val winMargin = margins.filter { it > 0 }.takeIf { it.isNotEmpty() }?.let { it.sum() / it.size }
-        val lossMargin = margins.filter { it < 0 }.takeIf { it.isNotEmpty() }?.let { m -> m.sumOf { kotlin.math.abs(it) } / m.size }
+        val winMargin = margins.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()
+        val lossMargin = margins.filter { it < 0 }.takeIf { it.isNotEmpty() }?.map { abs(it) }?.average()
         // Records de série (max) & comptes Top6/Bot6 sur la FENÊTRE (mêmes définitions
         // que les champs all-time : longestStreak sur les wars fenêtrées, Top6 =
         // teamScore de manche == 61, Bot6 == 21). `scores` est déjà trié chrono.
         val windowWins = longestStreak(wars) { it > 0 }
         val windowLosses = longestStreak(wars) { it < 0 }
         val windowTracks = wars.flatMap { it.warTracks }
-        val windowTop6 = windowTracks.count { it.teamScore == 61 }
-        val windowBot6 = windowTracks.count { it.teamScore == 21 }
+        val windowTop6 = windowTracks.count { it.teamScore == ScoringConstants.TOP6_MIN }
+        val windowBot6 = windowTracks.count { it.teamScore == ScoringConstants.BOT6_MAX }
         // Points perdus en pénalités par l'équipe hôte, sur la FENÊTRE (même définition
         // que penaltyPointsLost all-time mais restreinte aux wars fenêtrées).
         val windowPenalty = wars.sumOf { war ->
@@ -246,7 +246,7 @@ data class Stats(
     /**
      * Distribution des positions du joueur sur une FENÊTRE : [lastN] = null (all-time),
      * 5 ou 10 dernières wars (triées chrono). Vide hors vue joueur. Alimente le
-     * sélecteur de fenêtre de la section « Répartition des positions » (ticket #36).
+     * sélecteur de fenêtre de la section « Répartition des positions ».
      */
     fun positionDistributionFor(lastN: Int?): List<Pair<Int, Int>> = when (userId) {
         null -> listOf()
@@ -263,7 +263,7 @@ data class Stats(
 
     companion object {
         // Échantillon minimal pour figurer dans un top/flop de performance (winrate/score),
-        // circuits ET adversaires, fiches comprises (#102).
+        // circuits ET adversaires, fiches comprises.
         const val MIN_RANKING_SAMPLE = 3
     }
 }
@@ -286,14 +286,14 @@ data class FormStats(
     val averageMapScore: Int?,
     val mapsWonPercent: Double?,
     val shocksPerWar: Float?,
-    // Ticket #36 — régularité/amplitude/marges + records de série et Top6/Bot6
+    // Régularité/amplitude/marges + records de série et Top6/Bot6
     // déclinés par fenêtre (all-time/5/10) pour les sélecteurs de fenêtre des
     // sections Indicateurs ET Records & séries de StatsFullScreen.
     val scoreStdDev: Int? = null,
     val scoreMin: Int? = null,
     val scoreMax: Int? = null,
-    val winMargin: Int? = null,
-    val lossMargin: Int? = null,
+    val winMargin: Double? = null,
+    val lossMargin: Double? = null,
     val bestWinStreak: Int = 0,
     val worstLossStreak: Int = 0,
     val top6Count: Int = 0,
@@ -317,7 +317,7 @@ data class TrackStats(
     val trackIndex: List<Int>? = null,
     val teamScore: Int? = null,
     val playerScore: Int? = null,
-    // Vraie moyenne des positions du joueur sur ses manches courues (#102) ; null en vue équipe.
+    // Vraie moyenne des positions du joueur sur ses manches courues ; null en vue équipe.
     val averagePosition: Double? = null,
     val totalPlayed: Int = 0,
     val winRate: Double? = null,
@@ -338,8 +338,6 @@ data class MapDetails(
     val position: Int?
 )
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class MapStats(
     val list: List<MapDetails>,
     val userId: String? = null,
@@ -350,9 +348,9 @@ class MapStats(
     // Vue joueur : seules les manches courues par le joueur comptent.
     private val ranList = list.filter { !isIndiv || it.warTrack.track.hasPlayer(userId) }
     val trackPlayed = ranList.size
-    val trackWon = ranList.count { it.warTrack.displayedDiff.contains('+') }
-    val trackTie = ranList.count { it.warTrack.displayedDiff == "0" }
-    val trackLoss = ranList.count { it.warTrack.displayedDiff.contains('-') }
+    val trackWon = ranList.count { it.warTrack.trackOutcome() > 0 }
+    val trackTie = ranList.count { it.warTrack.trackOutcome() == 0 }
+    val trackLoss = ranList.count { it.warTrack.trackOutcome() < 0 }
     val teamScore = list.map { it.warTrack.teamScore }.sum() / list.sizeOrOne()
     // Vraie moyenne des positions du joueur sur ses manches courues ; null sans manche.
     val playerPosition: Double? = ranList
@@ -425,7 +423,7 @@ class MapStats(
      * manches de cette sélection. En vue **individuelle** (userId non-null) : positions
      * DU JOUEUR ; sinon : toutes les positions de l'ÉQUIPE hôte (6 par manche). Étendue
      * P1→P12 (12p) / P1→P24 (24p). Alimente l'histogramme mutualisé
-     * (`ui/stats/MKDistributionCard.kt`) des fiches détail Adversaire/Circuit (#27).
+     * (`ui/stats/MKDistributionCard.kt`) des fiches détail Adversaire/Circuit.
      */
     val positionDistribution: List<Pair<Int, Int>> = run {
         val positions = list

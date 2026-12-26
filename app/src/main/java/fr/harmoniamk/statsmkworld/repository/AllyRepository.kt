@@ -7,8 +7,6 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,8 +17,6 @@ interface AllyRepositoryInterface {
     suspend fun addAlly(player: MKCPlayer): Boolean
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface AllyRepositoryModule {
@@ -29,8 +25,6 @@ interface AllyRepositoryModule {
     fun bindRepository(impl: AllyRepository): AllyRepositoryInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class AllyRepository @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,

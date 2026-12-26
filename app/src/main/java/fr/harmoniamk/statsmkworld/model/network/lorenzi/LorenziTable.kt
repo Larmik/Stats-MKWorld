@@ -3,7 +3,7 @@ package fr.harmoniamk.statsmkworld.model.network.lorenzi
 import com.squareup.moshi.JsonClass
 
 /**
- * Corps JSON de `POST https://gb2.hlorenzi.com/table.png` (#105). Le style n'est appliqué
+ * Corps JSON de `POST https://gb2.hlorenzi.com/table.png`. Le style n'est appliqué
  * qu'en POST JSON ; `resolutionScale` n'accepte que 1 ou 2 (sinon HTTP 400).
  */
 @JsonClass(generateAdapter = true)
@@ -68,7 +68,7 @@ data class LorenziTableStyle(
     val rankingFont: LorenziTableFont = LorenziTableFont(name = "Roboto", weight = 900),
 ) {
     /**
-     * Tout le texte des deux équipes dans la couleur [hex] (vérifié en live, #105). Le renderer
+     * Tout le texte des deux équipes dans la couleur [hex] (vérifié en live). Le renderer
      * colore noms/scores/tags avec la couleur d'équipe si `invertColors` (Dark), sinon avec
      * `baseTextColor` tant que la couleur d'équipe est claire (luminance ≥ 0,25) : on force donc
      * la couleur d'équipe en conséquence, sans dégradé. À n'appliquer en Light qu'avec un `bkgSrc`

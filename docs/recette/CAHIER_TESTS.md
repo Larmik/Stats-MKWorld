@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 106 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376) plus les lots #248 et #249.
+- **Périmètre actuel** : 411 cas, 107 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1621,6 +1621,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : en-tête dans une image : jugé sur capture
 - [ ] OK [ ] KO
 
+### CT-13.18 — Tab : rang des joueurs à égalité de score  📱🎯 `#409`
+- **Prérequis** : jeu importé conforme à `test-data/ATTENDUS.md` ; la war n° 129 doit exister.
+- **Étapes** : 1. Wars › war n° 129 ; « Générer le Tab (PDF) ». 2. Saisir 6 lignes adverses dont **deux joueurs au même score**, supérieur à celui des suivants (ex. 90, 90, 80, 70, 60, 43) ; « Générer le tab (classique) » ; capture.
+- **Attendu** : **verdict humain sur capture** : les deux joueurs à score égal portent le **même rang** (badge identique) et le joueur suivant le rang **suivant l'écart** (ex. 1, 2, 2, 4), jamais deux rangs différents pour un même score.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : badges de rang dans une image : jugés sur capture
+- [ ] OK [ ] KO
+
 ---
 
 ## 14. Stats (Mes stats / Équipe)
@@ -1688,9 +1695,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.11 — Régularité, amplitude, marges  📱 `#308`
+### CT-14.11 — Régularité, amplitude, marges  📱 `#308` `#409`
 - **Étapes** : 1. Stats › « Équipe », « Tout l'historique » ; défiler jusqu'aux indicateurs ; dump. 2. « Saison 4 » ; dump.
-- **Attendu** : « Tout l'historique » : régularité **± 51**, amplitude **365 – 639**, marge de victoire **+114**, marge de défaite **-64**, score moyen 504 (365 ≤ 504 ≤ 639) ; « Saison 4 » : **± 53**, **391 – 599**, **+112**, **-74**.
+- **Attendu** : « Tout l'historique » : régularité **± 51**, amplitude **365 – 639**, marge de victoire **+114**, marge de défaite **-64** (marges arrondies à l'entier), score moyen 504 (365 ≤ 504 ≤ 639) ; « Saison 4 » : **± 53**, **391 – 599**, **+112**, **-74**.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1935,6 +1942,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Classements › « Joueurs » ; ouvrir le menu de saison ; dump → `menu`. 2. Choisir « Saison 2 » ; monter le curseur à « Minimum : 5 » ; dump → `s2`. 3. Remettre le curseur à 0 ; dump.
 - **Attendu** : `menu` liste « Saison 1 » à « Saison 4 » et « Tout l'historique » (menu rempli) ; `s2` : seules les entrées ≥ 5 restent ; retour à 0 = toutes les entrées de la saison 2.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.24 — Classements entiers Circuits / Adversaires : seuil de 3 occurrences  📱🎯 `#409`
+- **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; podium Circuits › « Voir tout » ; tri « Winrate » ; dump → `w`. 2. Tri « Score » ; dump → `s`. 3. Tri « Occurrences » ; dump → `o`. 4. Retour ; même séquence sur le podium Adversaires › « Voir tout ». 5. Session `S-Matrice` 62790 iKamZ, « Saison 3 » (3 wars) ; Circuits › « Voir tout » tri « Winrate » ; dump.
+- **Attendu** : `w` et `s` : aucune ligne « Joué 1 fois » ni « Joué 2 fois » (seuls les éléments joués ≥ 3 fois sont classés) ; `o` : tous les éléments joués au moins une fois sont listés, y compris « Joué 1 fois ». Idem pour les adversaires. Étape 5 : le dump contient le message d'absence de données, sans liste vide ni plantage ; les retours ne ramènent pas à un écran vide (le classement entier réutilise les données de la fiche).
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `S-Matrice`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ---
@@ -3722,8 +3735,9 @@ Recette du 2026-12-25.
 | #374 | Droits : le rôle RTDB prime sur le rôle MKCentral (leader/manager = Leader) | CT-17.12, CT-17.14 |
 | #375 | Classements : filtre Officiels / Amicaux réinitialisé à la sortie du pôle | CT-19.10 |
 | #376 | Accueil : carte de salutation non cliquable ; « Écart moyen » en vue équipe | CT-6.7, CT-6.13 |
+| #409 | Hygiène : rang ex æquo du tab, classements entiers sous le seuil, marges arrondies | CT-13.18, CT-14.11, CT-15.24 |
 
-**Total : 93 tickets référencés.**
+**Total : 94 tickets référencés.**
 
 ---
 

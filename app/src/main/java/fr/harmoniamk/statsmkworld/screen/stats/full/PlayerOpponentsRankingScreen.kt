@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.mkCard
+import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
@@ -33,7 +34,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
- * Classement complet des adversaires (#67). [isTeam] false → adversaires du joueur (score
+ * Classement complet des adversaires. [isTeam] false → adversaires du joueur (score
  * joueur), true → adversaires d'équipe (écart). Réutilise le même `StatsFullViewModel`
  * et la grille `podiumRows`. Tri Occurrences / Winrate / Score moy.
  */
@@ -47,16 +48,16 @@ fun PlayerOpponentsRankingScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sortIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    // All-time (index 0) : destination autonome sans sélecteur de période (#68).
+    // All-time (index 0) : destination autonome sans sélecteur de période.
     val podiums = (if (isTeam) state.teamOpponentsByWindow[0] else state.playerOpponentsByWindow[0])
         ?: StatsFullViewModel.OpponentPodiums()
-    // Tri + conversion mémoïsés (#73).
+    // Tri + conversion mémoïsés ; winrate / score exclus sous le seuil d'échantillon (comme les Top / Flop).
     val rows = remember(sortIndex, podiums, isTeam) {
         podiums.all
             .let { list ->
                 when (sortIndex) {
-                    1 -> list.sortedByDescending { it.winratePercent }
-                    2 -> list.sortedByDescending { it.stats.averagePoints }
+                    1 -> list.filter { it.stats.warStats.warsPlayed >= Stats.MIN_RANKING_SAMPLE }.sortedByDescending { it.winratePercent }
+                    2 -> list.filter { it.stats.warStats.warsPlayed >= Stats.MIN_RANKING_SAMPLE }.sortedByDescending { it.stats.averagePoints }
                     else -> list.sortedByDescending { it.stats.warStats.warsPlayed }
                 }
             }
@@ -66,7 +67,7 @@ fun PlayerOpponentsRankingScreen(
     BaseScreen(title = stringResource(R.string.best_opponents_section), onBack = onBack) {
         when {
             state.loading -> CircularProgressIndicator()
-            rows.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
+            podiums.all.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
             else -> {
                 MKSegmentedSelector(
                     items = listOf(
@@ -78,7 +79,8 @@ fun PlayerOpponentsRankingScreen(
                     onClick = { sortIndex = it }
                 )
                 Spacer(Modifier.height(11.dp))
-                LazyColumn(
+                if (rows.isEmpty()) MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
+                else LazyColumn(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()

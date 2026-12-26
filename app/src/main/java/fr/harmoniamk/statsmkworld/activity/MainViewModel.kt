@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.activity
 
+import fr.harmoniamk.statsmkworld.screen.Routes
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,7 +12,6 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
 import fr.harmoniamk.statsmkworld.worker.InitStatsWorker
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.firstOrNull
@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
@@ -46,8 +45,8 @@ class MainViewModel @Inject constructor(
             val player = dataStoreRepository.mkcPlayer.firstOrNull()
             when {
                 remoteConfigRepository.minimumVersion() > BuildConfig.VERSION_CODE -> _state.value.copy(needUpdate = true)
-                player?.id != 0L  -> _state.value.copy(startDestination = "Home")
-                else -> _state.value.copy(startDestination = "Signup")
+                player?.id != 0L  -> _state.value.copy(startDestination = Routes.HOME)
+                else -> _state.value.copy(startDestination = Routes.SIGNUP)
             }
         }
         .mergedStateIn(viewModelScope, _state, SharingStarted.Lazily)
@@ -58,7 +57,7 @@ class MainViewModel @Inject constructor(
      */
     fun processIntent(intent: Intent) {
         intent.data?.getQueryParameter("code")?.takeIf { it.isNotEmpty() }?.let { code ->
-            _state.value = _state.value.copy(code = code, startDestination = "Signup")
+            _state.value = _state.value.copy(code = code, startDestination = Routes.SIGNUP)
         }
     }
 

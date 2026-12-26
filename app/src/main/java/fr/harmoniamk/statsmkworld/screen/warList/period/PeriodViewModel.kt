@@ -1,5 +1,8 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -19,7 +22,6 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -30,12 +32,11 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * ViewModel de « Voir par période » (#80). Filtre les wars de l'équipe (roster hôte, 12p) dont
+ * ViewModel de « Voir par période ». Filtre les wars de l'équipe (roster hôte, 12p) dont
  * le timestamp (`War.id`, epoch ms) tombe dans `[dateA, dateB]`, produit l'historique et le
  * classement des joueurs de la période. Logique mono-consommateur → dans le VM.
- * [initialKindFilter] : filtre Amicaux/Officiels hérité du pôle Wars (#103).
+ * [initialKindFilter] : filtre Amicaux/Officiels hérité du pôle Wars.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = PeriodViewModel.Factory::class)
 class PeriodViewModel @AssistedInject constructor(
     @Assisted initialKindFilter: WarKindFilter,
@@ -52,7 +53,7 @@ class PeriodViewModel @AssistedInject constructor(
     /**
      * Agrégat par joueur sur la période : [warsPlayed] (wars jouées), [participationRate]
      * (`warsPlayed.percentOf(nb wars équipe)`, 0 % si dénominateur nul), [averageScore] (points /
-     * warsPlayed, moyenne par war, #80), [shockCount] (cumul des shocks).
+     * warsPlayed, moyenne par war), [shockCount] (cumul des shocks).
      */
     data class PlayerPeriodStats(
         val player: PlayerEntity,
@@ -70,7 +71,7 @@ class PeriodViewModel @AssistedInject constructor(
         val wars: List<WarDetails> = listOf(),
         // Classement des joueurs de la période, trié par nb de wars jouées (décroissant).
         val players: List<PlayerPeriodStats> = listOf(),
-        // Filtre Amicaux / Officiels (#103).
+        // Filtre Amicaux / Officiels.
         val kindFilter: WarKindFilter = WarKindFilter()
     )
 
@@ -124,9 +125,9 @@ class PeriodViewModel @AssistedInject constructor(
             val playersById = HashMap<String, PlayerEntity>()
             periodWars.forEach { war ->
                 warPlayersUseCase.withPlayersList(war, localPlayers)
-                    .filter { it.trackPlayed > 0 && it.player != null }
+                    .filter { it.trackPlayed > 0 }
                     .forEach { playerScore ->
-                        val player = playerScore.player!!
+                        val player = playerScore.player ?: return@forEach
                         playersById[player.id] = player
                         scoreSum[player.id] = (scoreSum[player.id] ?: 0) + playerScore.score
                         shockSum[player.id] = (shockSum[player.id] ?: 0) + playerScore.shockCount
@@ -163,7 +164,7 @@ class PeriodViewModel @AssistedInject constructor(
         _range.value = minOf(dateA, dateB) to maxOf(dateA, dateB)
     }
 
-    /** Filtre Amicaux / Officiels (#103). */
+    /** Filtre Amicaux / Officiels. */
     fun onKindFilterChange(filter: WarKindFilter) {
         _kindFilter.value = filter
     }

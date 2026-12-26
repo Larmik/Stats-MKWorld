@@ -9,7 +9,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -28,7 +27,6 @@ interface RemoteConfigRepositoryModule {
     fun bind(impl: RemoteConfigRepository): RemoteConfigRepositoryInterface
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class RemoteConfigRepository @Inject constructor() : RemoteConfigRepositoryInterface {
 
     private val remoteConfig = FirebaseRemoteConfig.getInstance()

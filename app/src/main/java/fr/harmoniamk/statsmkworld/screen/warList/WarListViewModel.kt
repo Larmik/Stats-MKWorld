@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import fr.harmoniamk.statsmkworld.screen.Routes
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -24,7 +28,6 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -38,13 +41,12 @@ import java.util.Calendar
 import java.util.Date
 
 /**
- * ViewModel de l'historique des wars. [userId] `null`/`"me"` ⇒ toutes les wars de l'équipe
- * (filtre roster hôte) ; [userId] renseigné ⇒ wars où CE joueur a joué (#65). La war en cours
+ * ViewModel de l'historique des wars. [userId] `null`/`Routes.ME_ID` ⇒ toutes les wars de l'équipe
+ * (filtre roster hôte) ; [userId] renseigné ⇒ wars où CE joueur a joué. La war en cours
  * n'apparaît pas (écrite dans Room seulement à la validation) ; `State.currentWar` (listener
  * temps réel) ne sert qu'au gating du bouton « Créer une war ». [initialKindFilter] : filtre
- * Amicaux/Officiels hérité de l'écran parent (#103), défaut au pôle.
+ * Amicaux/Officiels hérité de l'écran parent, défaut au pôle.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = WarListViewModel.Factory::class)
 class WarListViewModel @AssistedInject constructor(
     @Assisted val userId: String?,
@@ -68,10 +70,10 @@ class WarListViewModel @AssistedInject constructor(
         val currentWar: War? = null,
         // Nom du joueur filtré (sous-titre « wars de … ») ; null = pas de filtre joueur.
         val playerName: String? = null,
-        // Filtre par saison (#70) : liste + sélection (null = tout, défaut = saison en cours).
+        // Filtre par saison : liste + sélection (null = tout, défaut = saison en cours).
         val seasons: List<SeasonEntity> = listOf(),
         val selectedSeasonNumber: Int? = null,
-        // Filtre Amicaux / Officiels (#103).
+        // Filtre Amicaux / Officiels.
         val kindFilter: WarKindFilter = WarKindFilter(),
         // Admin/Leader seulement : affiche le « + » de création de war.
         val canCreateWar: Boolean = false
@@ -103,20 +105,20 @@ class WarListViewModel @AssistedInject constructor(
                 ::Sources
             ).mapLatest { (wars, currentWar, seasonFilter, seasons, kindFilter) ->
                 val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-                // "me"/null = joueur courant ; sinon le joueur passé (filtre de participation).
+                // Routes.ME_ID/null = joueur courant ; sinon le joueur passé (filtre de participation).
                 val currentPlayerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.toString()
-                val targetUserId = userId?.takeIf { it != "me" } ?: currentPlayerId
+                val targetUserId = userId?.takeIf { it != Routes.ME_ID } ?: currentPlayerId
                 val filterByPlayer = userId != null
                 val playerName = targetUserId
                     ?.takeIf { filterByPlayer }
                     ?.let { databaseRepository.getPlayer(it).firstOrNull()?.name }
-                // Saisons observées en Flow réactif (#73) ; résolution de la saison effective
+                // Saisons observées en Flow réactif ; résolution de la saison effective
                 // (défaut = saison en cours ; null = tout).
                 val activeSeason = seasonFilter.resolve(seasons)
-                // Filtres saison (#70) + Amicaux/Officiels (#103) + roster hôte + par joueur si
+                // Filtres saison + Amicaux/Officiels + roster hôte + par joueur si
                 // demandé, tous modes 12/24.
                 // Seul ce mapping/groupage CPU est déporté sur `Dispatchers.Default` (withContext,
-                // pas flowOn, #73) ; lectures de sources et `seasons` sur le collecteur.
+                // pas flowOn) ; lectures de sources et `seasons` sur le collecteur.
                 val (details, grouped) = withContext(Dispatchers.Default) {
                     val details = wars
                         .filterBySeason(activeSeason)
@@ -158,7 +160,7 @@ class WarListViewModel @AssistedInject constructor(
         seasonRepository.select(SeasonFilter.of(number))
     }
 
-    /** Filtre Amicaux / Officiels (#103). */
+    /** Filtre Amicaux / Officiels. */
     fun onKindFilterChange(filter: WarKindFilter) {
         _kindFilter.value = filter
     }

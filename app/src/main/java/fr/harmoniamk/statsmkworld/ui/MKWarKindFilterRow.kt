@@ -11,7 +11,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 
 /**
- * Ligne de filtre Amicaux / Officiels (#103), partagée par tous les écrans filtrables.
+ * Ligne de filtre Amicaux / Officiels, partagée par tous les écrans filtrables.
  * Stateless : le nouveau filtre (dernière case non décochable, cf. [WarKindFilter]) remonte via
  * [onFilterChange] vers le VM, qui recalcule sans re-navigation.
  */

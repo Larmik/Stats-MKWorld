@@ -2,7 +2,7 @@ package fr.harmoniamk.statsmkworld.model.network.mkcentral
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
-import fr.harmoniamk.statsmkworld.debug.MKCFriendCodeProto
+import fr.harmoniamk.statsmkworld.proto.MKCFriendCodeProto
 
 @JsonClass(generateAdapter = true)
 data class MKCFriendCode (

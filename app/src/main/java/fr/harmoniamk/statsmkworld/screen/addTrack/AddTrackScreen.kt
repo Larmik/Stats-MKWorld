@@ -33,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.Maps
@@ -70,10 +70,10 @@ fun AddTrackScreen(viewModel: AddTrackViewModel = hiltViewModel(), onBack: () ->
         viewModel.backToWar.collect { onBack() }
     }
 
-    // Retour étape-conscient, partagé back système + appbar (#50 pt.2).
+    // Retour étape-conscient, partagé back système + appbar.
     val handleBack: () -> Unit = {
         when {
-            // Positions en cours de saisie → annule la dernière sélection, une par une (#169).
+            // Positions en cours de saisie → annule la dernière sélection, une par une.
             state.step == state.stepPositions && state.selectedPositions.isNotEmpty() ->
                 viewModel.onUndoLastPosition()
             // Étape avancée → revenir à la précédente (réinitialise l'étape rejointe).

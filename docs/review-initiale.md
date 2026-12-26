@@ -158,7 +158,7 @@ reviennent dans plusieurs zones (identifiants `"null"`, VM → data source, rech
   `game == "mkworld"` (~38 sites, dont `usecase/FetchUseCase.kt:66` ×8, `repository/DiagnosticRepository.kt:84` ×4) ;
   préfixe `https://mkcentral.com` (~28 sites, dont `ui/WarScoreView.kt` ×7, `ui/cells/*` ×7) ;
   sentinelle `"-1"`, rôles `0/1/2`, test `teamOpponent.size > 1`, `12` courses, `41`/`61`/`21`,
-  `144`, id `"me"`, pages d'onboarding 3-6, routes `"Home"`/`"Signup"`.
+  `144`, pages d'onboarding 3-6.
 - **Code mort** (`scope`, `code-style`) : `generateDetailedPdf` commenté (`repository/PDFRepository.kt:246-558`,
   `screen/editTab/EditTabViewModel.kt:198-241`), `WarScoreView` sans appelant, ~70 clés de chaînes
   orphelines (`res/values/strings.xml`), `FirebaseRepository.log`, `set24PEnabled`, états de VM
@@ -180,13 +180,7 @@ reviennent dans plusieurs zones (identifiants `"null"`, VM → data source, rech
   FetchUseCase, DebugVM), `!!` évitables, `toInt()` sans repli, cast dur `as MainActivity`, fonction
   locale, `var` jamais réassignées, `mutableMapOf()` dans des états immuables, effets de bord dans
   `zip`, opt-ins coroutines superflus, noms pleinement qualifiés.
-- **Justesse mineure des stats** (`stats-calculs`) : rang ex æquo du tab par index
-  (`repository/PDFRepository.kt:123`), issue V/N/D déduite du préfixe d'une chaîne
-  (`ui/cells/WarCell.kt:55`, `OpponentDetailViewModel.kt:186`), classements entiers sans
-  `MIN_RANKING_SAMPLE`, moyennes d'écart en division entière, `rWS2` avec le fond de `WS`.
-- **ViewModels** (`viewmodel`) : lectures Room/DataStore dans `withContext(Default)`, interactions
-  qui émettent un `_state` partiel, recalculs inutiles au changement de tri, `StatsFullViewModel`
-  complet recréé pour un classement entier, clé `TrackDetails` incomplète.
+- **ViewModels** (`viewmodel`) : interactions qui émettent un `_state` partiel.
 - **Proto / DataStore** : package `…debug` pour les caches de prod, ids `int32` vs `int64`, aucun
   `corruptionHandler` (`serializers/WarSerializer.kt:30`).
 - **Build et dépendances** : versions hors catalogue (protobuf 0.10.0, Crashlytics 3.0.7,

@@ -2,7 +2,7 @@ package fr.harmoniamk.statsmkworld.model.network.mkcentral
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
-import fr.harmoniamk.statsmkworld.debug.MKCTeamProto
+import fr.harmoniamk.statsmkworld.proto.MKCTeamProto
 
 @JsonClass(generateAdapter = true)
 data class MKCTeam(

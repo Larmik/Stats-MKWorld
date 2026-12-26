@@ -3,7 +3,7 @@ package fr.harmoniamk.statsmkworld.model.local
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 
 /**
- * Sélection de saison (#70) partagée par Accueil / Wars / Stats / Classements. [Default] = saison
+ * Sélection de saison partagée par Accueil / Wars / Stats / Classements. [Default] = saison
  * en cours (numéro inconnu avant chargement) ; [AllTime] = tout l'historique ; [Specific] = passée.
  */
 sealed interface SeasonFilter {

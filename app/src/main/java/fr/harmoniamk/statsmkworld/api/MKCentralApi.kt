@@ -44,7 +44,7 @@ interface MKCentralApi {
     @GET("registry/teams?game=mkworld&mode=150cc&is_historical=false&is_active=true&min_player_count=6")
     suspend fun getTeams(@Query("page") page: Int): NetworkResponse<MKCTeamResponse>
 
-    // Saisons mkworld d'un tournoi officiel (#152), filtrées par série ou par nom (LIKE). game
+    // Saisons mkworld d'un tournoi officiel, filtrées par série ou par nom (LIKE). game
     // figé mkworld : seules ces saisons sont lues, même si la série d'origine est mk8dx.
     @GET("tournaments/list?game=mkworld")
     suspend fun getTournaments(

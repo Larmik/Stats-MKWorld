@@ -52,7 +52,7 @@ fun MKDialog(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = if (secondButtonText != null) Arrangement.spacedBy(9.dp) else Arrangement.Center
             ) {
-                    // Surface claire du dialog → libellé Colors.black pour rester lisible (#50).
+                    // Surface claire du dialog → libellé Colors.black pour rester lisible.
                     MKButton(
                         modifier = if (secondButtonText != null) Modifier.weight(1f) else Modifier,
                         text = buttonText,

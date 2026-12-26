@@ -33,7 +33,7 @@ import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.model.local.MarkdownSyntax
 
 /**
- * Rendu Markdown minimal (#152) des textes officiels MKCentral, sans dépendance : titres `#`,
+ * Rendu Markdown minimal des textes officiels MKCentral, sans dépendance : titres `#`,
  * séparateurs `***`/`---`, listes `-`/`*`/`1.`, images seules sur leur ligne, gras `**`, italique
  * `*`, liens `[texte](url)` et URL nues cliquables. Un saut de ligne simple est conservé (les
  * textes MKCentral s'en servent comme retour à la ligne) ; `lines()` absorbe les `\r\n`. Le reste

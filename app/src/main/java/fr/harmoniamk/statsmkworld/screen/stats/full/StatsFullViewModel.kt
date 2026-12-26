@@ -1,5 +1,8 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.screen.stats.full
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -34,8 +37,6 @@ import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -44,17 +45,16 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
 /**
- * ViewModel de l'écran Statistiques (#25) : porte les vues Individuelles (joueur [userId])
+ * ViewModel de l'écran Statistiques : porte les vues Individuelles (joueur [userId])
  * et Équipe. Réutilise `withFullStats` — rien de recalculé côté UI.
  *
  * - [userId] non-null (`statsfull` d'un membre) ⇒ écran centré sur ce joueur, [showTabs] false
  *   (rendu Individuelles seul).
  * - [userId] null ⇒ joueur courant, [showTabs] true ⇒ onglets Individuelles / Équipe.
- * - [initialKindFilter] : filtre Amicaux/Officiels hérité de l'écran parent (#103), défaut au pôle.
+ * - [initialKindFilter] : filtre Amicaux/Officiels hérité de l'écran parent, défaut au pôle.
  *
- * 24p désactivé (#37) : `is24p` figé à `false`.
+ * 24p désactivé : `is24p` figé à `false`.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel(assistedFactory = StatsFullViewModel.Factory::class)
 class StatsFullViewModel @AssistedInject constructor(
     @Assisted("userId") val userId: String?,
@@ -75,7 +75,7 @@ class StatsFullViewModel @AssistedInject constructor(
     }
 
     /**
-     * Ligne de classement du roster : joueur, part de points, part de shocks (#69) et winrate.
+     * Ligne de classement du roster : joueur, part de points, part de shocks et winrate.
      * Même modèle pour « Contributeurs » et « Meilleurs baggeurs » (tri pointsShare vs shockShare).
      * shockShare = total shocks joueur / total shocks équipe (ratio total/total).
      */
@@ -97,31 +97,31 @@ class StatsFullViewModel @AssistedInject constructor(
         val teamLogo: String? = null,
         // Id du joueur affiché (userId ou joueur courant) — pour les cellules ui/stats/* réutilisées.
         val targetUserId: String? = null,
-        // Stats (12p) par fenêtre de période (#68) : 0 = all-time, 1 = 5, 2 = 10. Le sélecteur
+        // Stats (12p) par fenêtre de période : 0 = all-time, 1 = 5, 2 = 10. Le sélecteur
         // global choisit l'index ; toutes les sections lisent la même fenêtre.
         val playerStatsByWindow: Map<Int, Stats> = mapOf(),
         val teamStatsByWindow: Map<Int, Stats> = mapOf(),
-        // Participation du joueur (#78) par fenêtre : % de wars de l'équipe où il est présent.
+        // Participation du joueur par fenêtre : % de wars de l'équipe où il est présent.
         // Numérateur et dénominateur sur la même fenêtre filtrée (saison + all-time/5/10).
         val participationRateByWindow: Map<Int, Double> = mapOf(),
         // Tables Top/Bot 2→6 par fenêtre (vue équipe, userId null) : équipe ET adversaire.
         val teamMapStatsByWindow: Map<Int, MapStats> = mapOf(),
         // Contributeurs du roster par fenêtre.
         val contributorsByWindow: Map<Int, List<Contributor>> = mapOf(),
-        // Mêmes lignes triées par part de SHOCKS (« Meilleurs baggeurs », #69).
+        // Mêmes lignes triées par part de SHOCKS (« Meilleurs baggeurs »).
         val baggersByWindow: Map<Int, List<Contributor>> = mapOf(),
         // Classements adversaires top3/flop3 par fenêtre, au périmètre de la vue (équipe / joueur).
         val teamOpponentsByWindow: Map<Int, OpponentPodiums> = mapOf(),
         val playerOpponentsByWindow: Map<Int, OpponentPodiums> = mapOf(),
-        // Filtre saison (#70) : `selectedSeasonNumber` null = tout l'historique, défaut = saison
+        // Filtre saison : `selectedSeasonNumber` null = tout l'historique, défaut = saison
         // en cours. Wars filtrées sur [start, end] avant tout calcul.
         val seasons: List<SeasonEntity> = listOf(),
         val selectedSeasonNumber: Int? = null,
-        // Filtre Amicaux / Officiels (#103), appliqué avec la saison avant tout calcul.
+        // Filtre Amicaux / Officiels, appliqué avec la saison avant tout calcul.
         val kindFilter: WarKindFilter = WarKindFilter()
     )
 
-    /** Les 6 podiums adversaires (top/flop × occurrences/winrate/score) + la liste complète ([all], #67). */
+    /** Les 6 podiums adversaires (top/flop × occurrences/winrate/score) + la liste complète ([all]). */
     data class OpponentPodiums(
         val topByCount: List<RankingItem.OpponentRanking> = listOf(),
         val flopByCount: List<RankingItem.OpponentRanking> = listOf(),
@@ -133,10 +133,10 @@ class StatsFullViewModel @AssistedInject constructor(
         val all: List<RankingItem.OpponentRanking> = listOf()
     )
 
-    // 24p désactivé (#37) : l'écran ne calcule que le 12p.
+    // 24p désactivé : l'écran ne calcule que le 12p.
     private val is24p = false
 
-    // Fenêtres du sélecteur global (#68) : (indexUI, N dernières wars) — 0 = all-time, 1 = 5,
+    // Fenêtres du sélecteur global : (indexUI, N dernières wars) — 0 = all-time, 1 = 5,
     // 2 = 10. Source unique partagée par tout le fenêtrage du VM (cohérence entre sections).
     private val windowSizes = listOf(0 to null, 1 to 5, 2 to 10)
 
@@ -144,7 +144,7 @@ class StatsFullViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow(State(kindFilter = initialKindFilter))
 
-    // Dernier State complet calculé (#73/#91 pt.4) : `onSeasonSelected` pose `loading = true`
+    // Dernier State complet calculé : `onSeasonSelected` pose `loading = true`
     // dessus (pas sur le `_state` vide) pour ne pas faire disparaître le header ni les données.
     @Volatile
     private var lastComputedState: State = State(kindFilter = initialKindFilter)
@@ -153,14 +153,14 @@ class StatsFullViewModel @AssistedInject constructor(
         .mergedStateIn(viewModelScope, _state)
 
     /** Sélection de saison (`number` null = tout l'historique). Pose `loading` sur le dernier
-     * state complet (via `_state`) pour afficher le loader sans vider le header (#91 pt.4)
-     * pendant le compute off-main (#73). */
+     * state complet (via `_state`) pour afficher le loader sans vider le header
+     * pendant le compute off-main. */
     fun onSeasonSelected(number: Int?) {
         _state.value = lastComputedState.copy(loading = true)
         seasonRepository.select(SeasonFilter.of(number))
     }
 
-    /** Filtre Amicaux / Officiels (#103) : même chargement que la saison (#91 pt.4). */
+    /** Filtre Amicaux / Officiels : même chargement que la saison. */
     fun onKindFilterChange(filter: WarKindFilter) {
         _state.value = lastComputedState.copy(loading = true, kindFilter = filter)
         _kindFilter.value = filter
@@ -176,17 +176,17 @@ class StatsFullViewModel @AssistedInject constructor(
 
     private fun compute() = combine(databaseRepository.getWars(), seasonRepository.seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
         .mapLatest { (warEntities, seasonFilter, seasons, kindFilter) ->
-            // Saisons observées en Flow (#73). Résolution de la saison effective (défaut = en cours).
+            // Saisons observées en Flow. Résolution de la saison effective (défaut = en cours).
             val activeSeason = seasonFilter.resolve(seasons)
-            // Filtres saison (sur war.id) et Amicaux/Officiels (#103) appliqués avant tout calcul.
+            // Filtres saison (sur war.id) et Amicaux/Officiels appliqués avant tout calcul.
             val filteredWars = warEntities.filterBySeason(activeSeason).filterByKind(kindFilter)
             computeState(filteredWars, seasons, activeSeason?.number)
                 .copy(kindFilter = kindFilter)
-                .also { lastComputedState = it }  // dernier state complet pour `onSeasonSelected` (#91 pt.4)
+                .also { lastComputedState = it }  // dernier state complet pour `onSeasonSelected`
         }
 
     // Agrégats CPU-lourds déportés sur `Dispatchers.Default` via `withContext` — pas `flowOn`
-    // (#73) qui, sur la chaîne `mergeWith`/`flattenMerge`, peut réordonner les émissions. `seasons`/
+    // qui, sur la chaîne `mergeWith`/`flattenMerge`, peut réordonner les émissions. `seasons`/
     // `activeSeasonNumber` résolus sur le collecteur, toujours reportés dans le State.
     private suspend fun computeState(
         warEntities: List<WarEntity>,
@@ -220,11 +220,11 @@ class StatsFullViewModel @AssistedInject constructor(
                 ?.mkcentralUrl
 
             // Wars de l'équipe triées chrono (war.id = timestamp) : base commune du fenêtrage
-            // de toutes les sections (#68). Fenêtre N = N dernières wars.
+            // de toutes les sections. Fenêtre N = N dernières wars.
             val chronologicalWars = teamWarsMode.sortedBy { it.war.id }
             val currentTeamId = team?.id?.toString()
 
-            // Équipes adverses invariantes au fenêtrage : lues une seule fois ici (perf #73) au
+            // Équipes adverses invariantes au fenêtrage : lues une seule fois ici (perf) au
             // lieu de 6× dans `computeOpponentRankings` (2 vues × 3 fenêtres).
             val opponentTeams = databaseRepository.getTeams().firstOrNull()
                 .orEmpty()
@@ -237,7 +237,7 @@ class StatsFullViewModel @AssistedInject constructor(
             val teamMapStatsByWindow = mutableMapOf<Int, MapStats>()
             val teamOpponentsByWindow = mutableMapOf<Int, OpponentPodiums>()
             val playerOpponentsByWindow = mutableMapOf<Int, OpponentPodiums>()
-            // Participation (#78) par fenêtre : wars du joueur / wars de l'équipe (0 % si aucune,
+            // Participation par fenêtre : wars du joueur / wars de l'équipe (0 % si aucune,
             // garde de `percentOf`). Calcul dans le VM (mono-consommateur).
             val participationRateByWindow = mutableMapOf<Int, Double>()
             windowSizes.forEach { (index, lastN) ->
@@ -260,13 +260,13 @@ class StatsFullViewModel @AssistedInject constructor(
                 playerOpponentsByWindow[index] = computeOpponentRankings(windowWars, opponentTeams, userId = targetUserId)
             }
 
-            // Contributeurs du roster par fenêtre. `chronologicalWars` déjà trié → pas de re-tri (perf #73).
+            // Contributeurs du roster par fenêtre. `chronologicalWars` déjà trié → pas de re-tri (perf).
             val contributorsByWindow = computeContributorsByWindow(chronologicalWars, targetUserId)
-            // Meilleurs baggeurs (#69) : mêmes lignes triées par part de SHOCKS.
+            // Meilleurs baggeurs : mêmes lignes triées par part de SHOCKS.
             val baggersByWindow = contributorsByWindow.mapValues { (_, contributors) ->
                 contributors.sortedByDescending { it.shockShare }
             }
-            // #69 : la section indiv « Ta contribution » LIT la ligne `isMe` de `contributorsByWindow`
+            // : la section indiv « Ta contribution » LIT la ligne `isMe` de `contributorsByWindow`
             // (source unique) → % identique au classement équipe (recalculer sur le sous-ensemble
             // du joueur donnerait un dénominateur différent).
 
@@ -295,7 +295,7 @@ class StatsFullViewModel @AssistedInject constructor(
      * Top3/flop3 adversaires par occurrences, winrate ET score sur les [wars] filtrées.
      * `userId` non-null ⇒ point de vue du joueur. winrate/score filtrent à ≥
      * [Stats.MIN_RANKING_SAMPLE] ; les occurrences classent tous les adversaires. Flop privé du
-     * top (`flopExcludingTop`, #102). Réutilise `withFullTeamStats`.
+     * top (`flopExcludingTop`). Réutilise `withFullTeamStats`.
      */
     private suspend fun computeOpponentRankings(
         wars: List<WarDetails>,
@@ -317,7 +317,7 @@ class StatsFullViewModel @AssistedInject constructor(
             flopByWinrate = byWinrate.flopExcludingTop(),
             topByScore = byScore.take(3),
             flopByScore = byScore.flopExcludingTop(),
-            // Liste complète des adversaires affrontés, pour le classement entier (#67).
+            // Liste complète des adversaires affrontés, pour le classement entier.
             all = byCount.filter { it.stats.warStats.warsPlayed > 0 }
         )
     }
@@ -325,7 +325,7 @@ class StatsFullViewModel @AssistedInject constructor(
     /**
      * Contributeurs du roster pour les 3 fenêtres (keyées 0/1/2). Chaque membre : part de points
      * (÷ total membres), part de shocks (÷ total équipe) et winrate. Source unique lue aussi par
-     * la section indiv « Ta contribution » (#75) → % identiques indiv ↔ équipe.
+     * la section indiv « Ta contribution » → % identiques indiv ↔ équipe.
      */
     private suspend fun computeContributorsByWindow(
         wars: List<WarDetails>,
@@ -340,7 +340,7 @@ class StatsFullViewModel @AssistedInject constructor(
     }
 
     /** Contributeurs sur une fenêtre : [lastN] null = all-time, sinon N dernières wars de l'équipe.
-     * [wars] déjà trié chrono en amont → pas de re-tri (perf #73). */
+     * [wars] déjà trié chrono en amont → pas de re-tri (perf). */
     private suspend fun computeContributors(
         wars: List<WarDetails>,
         members: List<PlayerEntity>,

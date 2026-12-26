@@ -135,7 +135,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                 }
             }
 
-            // 3. Style HLorenzi (segmented partagé) + CTA HLorenzi (#105).
+            // 3. Style HLorenzi (segmented partagé) + CTA HLorenzi.
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MKText(

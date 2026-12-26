@@ -30,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayName
@@ -54,7 +54,7 @@ import java.time.ZoneOffset
 import java.util.Date
 
 /**
- * Écran « Voir par période » (#80) — aide à la composition des line-ups. Plage `[dateA, dateB]`
+ * Écran « Voir par période » — aide à la composition des line-ups. Plage `[dateA, dateB]`
  * (semée sur la saison en cours) + deux onglets : historique (`WarCell`) et classement des
  * joueurs de la période (`PodiumRow`). 12p uniquement.
  */
@@ -80,7 +80,7 @@ fun PeriodScreen(
         )
         Spacer(Modifier.height(11.dp))
 
-        // Filtre Amicaux / Officiels (#103), hérité du pôle Wars.
+        // Filtre Amicaux / Officiels, hérité du pôle Wars.
         MKWarKindFilterRow(filter = state.value.kindFilter, onFilterChange = viewModel::onKindFilterChange)
         Spacer(Modifier.height(11.dp))
 

@@ -38,11 +38,9 @@ class TabRenderer @Inject constructor(@ApplicationContext private val context: C
         val playersWin: MutableList<Pair<PlayerScoreForTab, Int>> = mutableListOf()
         val playersLose: MutableList<Pair<PlayerScoreForTab, Int>> = mutableListOf()
 
-        allScores.forEachIndexed { index, pair ->
-            val rank = when (pair.first.score == allScores.getOrNull(index-1)?.first?.score) {
-                true -> index
-                else -> index + 1
-            }
+        allScores.forEach { pair ->
+            // Rang à égalité : 1 + nombre de scores strictement supérieurs.
+            val rank = 1 + allScores.count { it.first.score > pair.first.score }
             when {
                 pair.second == teamWin?.id -> playersWin.add(Pair(pair.first, rank))
                 pair.second == teamLose?.id -> playersLose.add(Pair(pair.first, rank))

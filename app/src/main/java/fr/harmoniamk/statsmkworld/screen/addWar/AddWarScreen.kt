@@ -88,7 +88,7 @@ fun AddWarScreen(
         viewModel.toast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     }
 
-    // Retour étape-conscient, partagé back système + appbar (#50 pt.2).
+    // Retour étape-conscient, partagé back système + appbar.
     val handleBack: () -> Unit = {
         when {
             // Sélecteur de roster déplié → le replier.
@@ -103,7 +103,7 @@ fun AddWarScreen(
     BackHandler { handleBack() }
 
     BaseScreen(title = stringResource(R.string.addwar_title), onBack = handleBack, modifier = Modifier.fillMaxSize()) {
-        // Segmenté 12/24 masqué temporairement (#91 pt.7) : création en 12p seulement pour la
+        // Segmenté 12/24 masqué temporairement : création en 12p seulement pour la
         // MEP. Ne PAS supprimer (à réactiver plus tard).
         // MKSegmentedSelector(
         //     items = listOf(
@@ -260,7 +260,7 @@ private fun RosterPicker(rosters: List<RosterInfo>, color: Int?, onRosterSelecte
 }
 
 /**
- * Étape 2 — sélection des joueurs de ton roster (#91). Aucun CTA :
+ * Étape 2 — sélection des joueurs de ton roster. Aucun CTA :
  * la 6ᵉ sélection bascule automatiquement sur le Récap.
  */
 @Composable
@@ -310,7 +310,7 @@ private fun ColumnScope.PlayersStep(
 
 /**
  * Étape 3 — Récap : adversaire(s) (nom+tag roster, avatar équipe), tournoi optionnel
- * (#103, « Aucun (amical) » par défaut) et 6 joueurs retenus, puis « Démarrer la war » ([onStart]).
+ * (« Aucun (amical) » par défaut) et 6 joueurs retenus, puis « Démarrer la war » ([onStart]).
  * « Précédent » revient aux Joueurs.
  */
 @Composable
@@ -337,7 +337,7 @@ private fun ColumnScope.RecapStep(
             )
         }
 
-        // Tournoi (#103) : choix unique, fixé à la création (une war terminée n'est plus modifiable).
+        // Tournoi : choix unique, fixé à la création (une war terminée n'est plus modifiable).
         item { Eyebrow(stringResource(R.string.addwar_recap_tournament)) }
         item(key = "tournament-none") {
             MKListRow(

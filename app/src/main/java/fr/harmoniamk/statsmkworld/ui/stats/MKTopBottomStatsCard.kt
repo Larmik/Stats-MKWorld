@@ -18,11 +18,11 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 /**
- * Contenu « Top / Bot » (deux colonnes Tops | Bottoms, une ligne par seuil), mutualisé (#27/#64)
+ * Contenu « Top / Bot » (deux colonnes Tops | Bottoms, une ligne par seuil), mutualisé
  * entre fiches Adversaire/Circuit et Stats équipe. [tops]/[bottoms] = listes (rang N → compte).
  * [usePositionFont] : police MKPosition pour les tables individuelles (positions).
  *
- * Tables équipe/adversaire (`usePositionFont` false, #64) : la ligne N=6 (redondante avec
+ * Tables équipe/adversaire (`usePositionFont` false) : la ligne N=6 (redondante avec
  * « Records & séries ») et les lignes à 0 sont masquées. Tables individuelles : toutes les lignes.
  */
 @Composable
@@ -38,7 +38,7 @@ fun ColumnScope.TopBottomColumns(
 }
 
 /**
- * Lignes affichées d'une table Top/Bot équipe/adversaire (#64) : sans la ligne N=6 ni les lignes
+ * Lignes affichées d'une table Top/Bot équipe/adversaire : sans la ligne N=6 ni les lignes
  * à 0. Source unique du rendu ET du masquage de section (`hasDisplayableTopBottom`).
  */
 fun List<Pair<Int, Int>>.displayableTopBottomRows(): List<Pair<Int, Int>> = this

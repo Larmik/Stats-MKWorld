@@ -6,8 +6,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.dao.PlayerDao
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,8 +22,6 @@ interface PlayerLocalDataSourceInterface {
     suspend fun delete(id: String)
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface PlayerLocalDataSourceModule {
@@ -34,8 +30,6 @@ interface PlayerLocalDataSourceModule {
     fun bind(impl: PlayerLocalDataSource): PlayerLocalDataSourceInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class PlayerLocalDataSource @Inject constructor(private val dao: PlayerDao) :
     PlayerLocalDataSourceInterface {
 

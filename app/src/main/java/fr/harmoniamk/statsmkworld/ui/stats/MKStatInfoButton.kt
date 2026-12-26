@@ -33,7 +33,7 @@ fun MKStatInfoButton(title: String, message: String, modifier: Modifier = Modifi
     var showDialog by rememberSaveable { mutableStateOf(false) }
 
     // Pastille ronde contrastée (fond `white30` + icône blanche) : lisible sur carte sombre,
-    // 23 dp pour la cliquabilité (#87).
+    // 23 dp pour la cliquabilité.
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier

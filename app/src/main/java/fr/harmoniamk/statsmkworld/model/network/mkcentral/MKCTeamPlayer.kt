@@ -2,7 +2,7 @@ package fr.harmoniamk.statsmkworld.model.network.mkcentral
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
-import fr.harmoniamk.statsmkworld.debug.MKCTeamPlayerProto
+import fr.harmoniamk.statsmkworld.proto.MKCTeamPlayerProto
 
 @JsonClass(generateAdapter = true)
 data class MKCTeamPlayer(
@@ -23,7 +23,7 @@ data class MKCTeamPlayer(
     val proto: MKCTeamPlayerProto
         get()  {
             val builder = MKCTeamPlayerProto.newBuilder()
-                .setPlayerId(playerId.toInt())
+                .setPlayerId(playerId.toLong())
                 .setName(name)
                 .setCountryCode(countryCode)
                 .setIsManager(manager)

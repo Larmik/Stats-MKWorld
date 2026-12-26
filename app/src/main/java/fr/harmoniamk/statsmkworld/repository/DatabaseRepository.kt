@@ -16,8 +16,6 @@ import fr.harmoniamk.statsmkworld.datasource.local.TournamentLocalDataSourceInte
 import fr.harmoniamk.statsmkworld.datasource.local.WarLocalDataSource
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
@@ -67,8 +65,6 @@ interface DatabaseRepositoryInterface {
     suspend fun writeTournament(tournament: TournamentEntity)
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface DatabaseRepositoryModule {
@@ -77,8 +73,6 @@ interface DatabaseRepositoryModule {
     fun bindRepository(impl: DatabaseRepository): DatabaseRepositoryInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class DatabaseRepository @Inject constructor(
     private val playerLocalDataSource: PlayerLocalDataSourceInterface,
     private val teamLocalDataSource: TeamLocalDataSourceInterface,

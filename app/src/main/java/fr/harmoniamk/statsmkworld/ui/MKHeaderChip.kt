@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 /**
  * Pastille cliquable de header, composant **partagé unique** : fond blanc translucide,
  * coins 10 dp. Utilisée par le dropdown de saison ([MKSeasonDropdown]) et « Voir par période »
- * (#80) pour un rendu identique ; `trailing` optionnel (chevron) distingue le dropdown.
+ * pour un rendu identique ; `trailing` optionnel (chevron) distingue le dropdown.
  */
 @Composable
 fun MKHeaderChip(

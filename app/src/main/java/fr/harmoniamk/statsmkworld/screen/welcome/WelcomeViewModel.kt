@@ -1,5 +1,8 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.screen.welcome
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,8 +28,6 @@ import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -38,7 +39,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class WelcomeViewModel @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
@@ -48,7 +48,7 @@ class WelcomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     data class State(
-        // true au 1er chargement ET au changement de saison (#73), pour un ressenti immédiat
+        // true au 1er chargement ET au changement de saison, pour un ressenti immédiat
         // pendant le compute off-main ; le compute émet ensuite `loading = false`.
         val loading: Boolean = true,
         val teamName: String? = null,
@@ -60,13 +60,13 @@ class WelcomeViewModel @Inject constructor(
         // Deux vues de stats 12p calculées d'emblée ; le segmenté Moi/Équipe choisit sans recalcul.
         val playerStats: Stats? = null,
         val teamStats: Stats? = null,
-        // 3 dernières wars 12p, vues Équipe et Moi (participation du joueur, #98).
+        // 3 dernières wars 12p, vues Équipe et Moi (participation du joueur).
         val teamRecentResults: List<WarDetails> = listOf(),
         val playerRecentResults: List<WarDetails> = listOf(),
-        // Filtre par saison (#70) : liste + sélection (null = tout, défaut = saison en cours).
+        // Filtre par saison : liste + sélection (null = tout, défaut = saison en cours).
         val seasons: List<SeasonEntity> = listOf(),
         val selectedSeasonNumber: Int? = null,
-        // Filtre Amicaux / Officiels (#103), non mémorisé (écran racine → défaut).
+        // Filtre Amicaux / Officiels, non mémorisé (écran racine → défaut).
         val kindFilter: WarKindFilter = WarKindFilter()
     )
 
@@ -107,15 +107,15 @@ class WelcomeViewModel @Inject constructor(
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val rosterId = player.mkWorldRoster()?.rosterID?.toString()
             run {
-                // Saisons observées en Flow réactif (#73) ; résolution de la saison effective
+                // Saisons observées en Flow réactif ; résolution de la saison effective
                 // (défaut = saison en cours ; null = tout l'historique).
                 val activeSeason = seasonFilter.resolve(seasons)
                 // Toute la partie CPU-lourde (construction de `wars`, `withFullStats`,
                 // résultats récents) déportée sur `Dispatchers.Default` via `withContext` (pas
-                // `flowOn`, #73) ; métadonnées et `seasons` restent sur le collecteur.
+                // `flowOn`) ; métadonnées et `seasons` restent sur le collecteur.
                 // Le bloc renvoie un `State` partiel (stats + résultats récents) complété ensuite.
                 val computed = withContext(Dispatchers.Default) {
-                    // Dashboard 12p uniquement, filtres saison (#70) et Amicaux/Officiels (#103) en premier.
+                    // Dashboard 12p uniquement, filtres saison et Amicaux/Officiels en premier.
                     val wars = allWars
                         .filterBySeason(activeSeason)
                         .filterByKind(kindFilter)
@@ -131,7 +131,7 @@ class WelcomeViewModel @Inject constructor(
                         playerStats = wars.takeIf { it.isNotEmpty() }
                             ?.withFullStats(userId = player.id.toString(), is24p = false),
                         teamRecentResults = wars.safeSubList(0, 3),
-                        // Vue Moi (#98) : même critère de participation que `playerStats` (`playedWholeWar`).
+                        // Vue Moi : même critère de participation que `playerStats` (`playedWholeWar`).
                         playerRecentResults = wars
                             .filter { it.war.playedWholeWar(player.id.toString()) }
                             .safeSubList(0, 3)
@@ -154,14 +154,14 @@ class WelcomeViewModel @Inject constructor(
         }
         .mergedStateIn(viewModelScope, _state)
 
-    /** Sélection de saison (null = tout l'historique). Pose `loading` immédiatement (#73) ; le
+    /** Sélection de saison (null = tout l'historique). Pose `loading` immédiatement ; le
      * `combine` émet ensuite `loading = false`. */
     fun onSeasonSelected(number: Int?) {
         _state.value = _state.value.copy(loading = true)
         seasonRepository.select(SeasonFilter.of(number))
     }
 
-    /** Filtre Amicaux / Officiels (#103) : même chargement que la saison. */
+    /** Filtre Amicaux / Officiels : même chargement que la saison. */
     fun onKindFilterChange(filter: WarKindFilter) {
         _state.value = state.value.copy(loading = true, kindFilter = filter)
         _kindFilter.value = filter

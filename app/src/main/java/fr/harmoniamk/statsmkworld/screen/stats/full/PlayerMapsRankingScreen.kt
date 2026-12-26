@@ -30,6 +30,7 @@ import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
+import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
@@ -40,7 +41,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
- * Classement complet des circuits (#67). [isTeam] false → circuits du joueur (position
+ * Classement complet des circuits. [isTeam] false → circuits du joueur (position
  * moyenne), true → circuits d'équipe (écart). Réutilise le même `StatsFullViewModel`
  * et la grille `podiumRows`. Tri Occurrences / Winrate / Score moy.
  */
@@ -54,17 +55,17 @@ fun PlayerMapsRankingScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sortIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    // All-time (index 0) : destination autonome sans sélecteur de période (#68).
+    // All-time (index 0) : destination autonome sans sélecteur de période.
     val stats = if (isTeam) state.teamStatsByWindow[0] else state.playerStatsByWindow[0]
     val userId = if (isTeam) null else state.targetUserId
-    // Tri + conversion mémoïsés (#73).
-    val rows = remember(sortIndex, stats, userId) {
-        stats?.maps.orEmpty()
-            .filter { it.totalPlayed > 0 }
+    val played = remember(stats) { stats?.maps.orEmpty().filter { it.totalPlayed > 0 } }
+    // Tri + conversion mémoïsés ; winrate / score exclus sous le seuil d'échantillon (comme les Top / Flop).
+    val rows = remember(sortIndex, played, userId) {
+        played
             .let { list ->
                 when (sortIndex) {
-                    1 -> list.sortedByDescending { it.winRate ?: 0.0 }
-                    2 -> list.sortedByTrackScore(isIndiv = userId != null)
+                    1 -> list.filter { it.totalPlayed >= Stats.MIN_RANKING_SAMPLE }.sortedByDescending { it.winRate ?: 0.0 }
+                    2 -> list.filter { it.totalPlayed >= Stats.MIN_RANKING_SAMPLE }.sortedByTrackScore(isIndiv = userId != null)
                     else -> list.sortedByDescending { it.totalPlayed }
                 }
             }
@@ -74,20 +75,21 @@ fun PlayerMapsRankingScreen(
     BaseScreen(title = stringResource(R.string.best_maps_section), onBack = onBack) {
         when {
             state.loading -> CircularProgressIndicator()
-            rows.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
+            played.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
             else -> {
                 MKSegmentedSelector(
                     items = listOf(
                         stringResource(R.string.stats_sort_occurrences),
                         stringResource(R.string.stats_sort_winrate),
-                        // Vue joueur : tri sur la position moyenne (#102).
+                        // Vue joueur : tri sur la position moyenne.
                         stringResource(if (isTeam) R.string.stats_sort_score else R.string.stats_sort_position)
                     ),
                     page = sortIndex,
                     onClick = { sortIndex = it }
                 )
                 Spacer(Modifier.height(11.dp))
-                LazyColumn(
+                if (rows.isEmpty()) MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
+                else LazyColumn(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()

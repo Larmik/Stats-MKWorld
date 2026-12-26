@@ -25,15 +25,12 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 
 /**
- * Classement complet des circuits joués contre un adversaire (#27). Réutilise le même
+ * Classement complet des circuits joués contre un adversaire. Réutilise le même
  * [OpponentDetailViewModel] (mêmes données, mode et tri) et la grille `podiumRows`.
  * Sélecteur de tri Occurrences / Winrate / Score moy. en tête.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Composable
 fun OpponentTracksRankingScreen(
     viewModel: OpponentDetailViewModel,
@@ -60,7 +57,7 @@ fun OpponentTracksRankingScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     podiumRows(
-                        // Cellules blanches sur cadre transparent-noir (#50 pt.7).
+                        // Cellules blanches sur cadre transparent-noir.
                         items = state.allTracks.map { track -> track.toPodiumEntry(state.isIndiv) to track },
                         contentColor = Colors.white
                     )

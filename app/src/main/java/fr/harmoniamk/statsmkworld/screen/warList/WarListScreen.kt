@@ -24,7 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -69,15 +69,15 @@ fun WarListScreen(
     onWarDetailsClick: (WarDetails) -> Unit,
     onAddWar: (Boolean) -> Unit,
     onBack: (() -> Unit)? = null,
-    // Ouvre « Voir par période » (#80) avec le filtre Amicaux/Officiels courant (#103). Null = non
-    // proposé (ex. historique filtré joueur, #65).
+    // Ouvre « Voir par période » avec le filtre Amicaux/Officiels courant. Null = non
+    // proposé (ex. historique filtré joueur).
     onPeriodView: ((WarKindFilter) -> Unit)? = null
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
     // Filtre de résultat : pur état UI, survit à la rotation.
     var filter by rememberSaveable { mutableStateOf(WarFilter.ALL) }
 
-    // Sous-titre : « wars de <joueur> » si filtré sur un joueur (#65), sinon « N wars ».
+    // Sous-titre : « wars de <joueur> » si filtré sur un joueur, sinon « N wars ».
     // Compteur calculé après le filtre de résultat.
     val warCount = state.value.wars.sumOf { (_, list) -> list.count { matches(it, filter) } }
     val subtitle = state.value.playerName
@@ -87,11 +87,11 @@ fun WarListScreen(
         title = stringResource(R.string.wars),
         subtitle = subtitle,
         onBack = onBack,
-        // « Créer une war » (#50), affichée seulement s'il n'y a pas de war en cours.
+        // « Créer une war », affichée seulement s'il n'y a pas de war en cours.
         onSearch = { onAddWar(false) }.takeIf { state.value.currentWar == null && state.value.canCreateWar },
         actionIcon = R.drawable.ic_add,
         actionContentDescription = stringResource(R.string.nouvelle_war),
-        // Header trailing (#70 + #80) : « Voir par période » (si onPeriodView fourni) + dropdown
+        // Header trailing : « Voir par période » (si onPeriodView fourni) + dropdown
         // de saison, même style de pastille (MKHeaderChip).
         headerTrailing = {
             Row(
@@ -118,9 +118,9 @@ fun WarListScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
-            // L'écran ne liste que les wars terminées (war en cours absente, #65).
+            // L'écran ne liste que les wars terminées (war en cours absente).
 
-            // Filtre Amicaux / Officiels (#103), sous le sélecteur de saison.
+            // Filtre Amicaux / Officiels, sous le sélecteur de saison.
             item {
                 MKWarKindFilterRow(filter = state.value.kindFilter, onFilterChange = viewModel::onKindFilterChange)
             }
