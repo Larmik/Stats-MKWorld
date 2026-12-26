@@ -5,11 +5,11 @@ import androidx.annotation.StringRes
 import fr.harmoniamk.statsmkworld.R
 
 /**
- * Répertoire des tournois officiels (#103), liste blanche commune à toutes les équipes : ajouter
+ * Répertoire des tournois officiels, liste blanche commune à toutes les équipes : ajouter
  * un tournoi demande une release. `War.tournamentId` stocke le [name] (stable si l'ordre change).
  *
  * [seriesId] / [namePrefix] : clé de résolution MKCentral (série, ou préfixe de nom sans série) de la
- * dernière saison, lue par `TournamentRepository` (#152). [logo] embarqué : le logo MKCentral n'est
+ * dernière saison, lue par `TournamentRepository`. [logo] embarqué : le logo MKCentral n'est
  * pas chargé.
  */
 enum class Tournament(

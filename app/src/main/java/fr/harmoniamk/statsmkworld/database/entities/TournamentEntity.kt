@@ -7,7 +7,7 @@ import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTournament
 
 /**
- * Cache local (Room) de la dernière saison MKCentral d'un tournoi officiel (#152). Clé = [Tournament.name]
+ * Cache local (Room) de la dernière saison MKCentral d'un tournoi officiel. Clé = [Tournament.name]
  * (même valeur que `War.tournamentId`), pas l'id MKCentral qui change à chaque saison. Textes en
  * Markdown (anglais), dates en epoch s. Pas de logo : celui embarqué ([Tournament.logo]) suffit.
  */

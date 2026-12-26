@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 /** Bouton d'action de l'appbar : retour ou loupe/registre. */
 @Composable
@@ -55,7 +55,7 @@ private fun AppBarIconButton(iconRes: Int, contentDescription: String, onClick: 
 }
 
 /**
- * Écran de base : fond dégradé + appbar (#50) — retour optionnel
+ * Écran de base : fond dégradé + appbar — retour optionnel
  * ([onBack]) à gauche, titre + sous-titre, action loupe→registre optionnelle ([onSearch]) à droite.
  */
 @Composable
@@ -65,17 +65,17 @@ fun BaseScreen(
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
-    // Action droite personnalisable (défaut loupe→registre ; ex. Wars « Créer une war », #50).
+    // Action droite personnalisable (défaut loupe→registre ; ex. Wars « Créer une war »).
     actionIcon: Int = R.drawable.ic_search,
     actionContentDescription: String? = null,
-    // Contenu à droite avant l'icône d'action (#70) : dropdown de saison (MKSeasonDropdown).
+    // Contenu à droite avant l'icône d'action : dropdown de saison (MKSeasonDropdown).
     headerTrailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
 
     val viewModel: BaseViewModel = hiltViewModel()
-    val colors = viewModel.colors.collectAsState()
-    // Inset status bar : fond edge-to-edge derrière la barre, contenu décalé dessous (#50).
+    val colors = viewModel.colors.collectAsStateWithLifecycle()
+    // Inset status bar : fond edge-to-edge derrière la barre, contenu décalé dessous.
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(
         modifier = modifier

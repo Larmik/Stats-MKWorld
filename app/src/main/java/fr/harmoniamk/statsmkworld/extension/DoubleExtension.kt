@@ -7,7 +7,7 @@ import java.util.Locale
 /**
  * Nombre au format compact de la locale : au plus [maxFractionDigits] décimales, zéros finaux
  * retirés, sans séparateur de milliers (`4`, `4,5`). Sert aux pourcentages et aux positions
- * moyennes (#102).
+ * moyennes.
  */
 fun Double.toCompactString(maxFractionDigits: Int = 1): String =
     NumberFormat.getNumberInstance(Locale.getDefault()).apply {
@@ -18,7 +18,7 @@ fun Double.toCompactString(maxFractionDigits: Int = 1): String =
     }.format(this)
 
 /**
- * Format unique des pourcentages (#99) : format compact (`50 %`, `33,5 %`, `33,33 %`, au plus
+ * Format unique des pourcentages : format compact (`50 %`, `33,5 %`, `33,33 %`, au plus
  * 2 décimales, zéros finaux retirés), séparateur de la locale, espace insécable avant `%`
  * (jamais de `%` seul renvoyé à la ligne). [signed] préfixe `+` les valeurs ≥ 0 (deltas).
  */

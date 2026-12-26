@@ -23,7 +23,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): MKDatabase =
         Room.databaseBuilder(context, MKDatabase::class.java, "mk_db")
-            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigration(true)
             .build()
 
     @Provides fun providePlayerDao(db: MKDatabase): PlayerDao = db.playerDao()

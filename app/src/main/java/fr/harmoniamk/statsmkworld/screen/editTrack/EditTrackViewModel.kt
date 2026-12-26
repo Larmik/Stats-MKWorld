@@ -22,7 +22,6 @@ import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -31,7 +30,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = EditTrackViewModel.Factory::class)
 class EditTrackViewModel @AssistedInject constructor(
     @Assisted val details: WarTrackDetails?,
@@ -52,7 +50,7 @@ class EditTrackViewModel @AssistedInject constructor(
         val mapSelected: List<Maps>? = null,
         val selectedPositions: List<PlayerPosition> = listOf(),
         val buttonEnabled: Boolean = false,
-        val shocks: Map<String, Int> = mutableMapOf(),
+        val shocks: Map<String, Int> = mapOf(),
         val is24p: Boolean = false
     ) {
         val maxPosition: Int get() = if (is24p) 24 else 12

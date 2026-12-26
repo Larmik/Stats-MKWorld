@@ -20,7 +20,6 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import fr.harmoniamk.statsmkworld.repository.LorenziRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.PDFRepositoryInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +30,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Date
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = EditTabViewModel.Factory::class)
 class EditTabViewModel @AssistedInject constructor(
     @Assisted val details: WarDetails?,
@@ -83,7 +81,7 @@ class EditTabViewModel @AssistedInject constructor(
         _state.update { it.copy(preset = preset, isGenerating = false, lorenziTab = null) }
     }
 
-    /** Tab via gb2.hlorenzi.com (#105) ; repli sur le tab classique si le service échoue. */
+    /** Tab via gb2.hlorenzi.com ; repli sur le tab classique si le service échoue. */
     fun generateLorenziTab(rows: List<Pair<String, String>>) {
         details?.let { warDetails ->
             lorenziJob?.cancel()

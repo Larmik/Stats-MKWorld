@@ -68,7 +68,7 @@ Accueil, historique des wars et vue « par période », détail d'une war termin
 ## Données et intégrations
 
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb` (`serializers/*.kt:30`), classes générées
-  depuis `app/src/main/proto/` sous le package `fr.harmoniamk.statsmkworld.debug` ; défaut = instance vide
+  depuis `app/src/main/proto/` sous le package `fr.harmoniamk.statsmkworld.proto` ; défaut = instance vide
   (`war.id == 0` ⇒ pas de war en cours côté repository).
 - **Room** : lecture seule ici, sauf `addAlly` (allié local `rosterId = "-1"`) et nouvelle saison (via repository).
 - **Firebase RTDB** : `currentWars/{rosterId}` (listener + lecture), `users/{teamId}` (rôles), `newAllies/{teamId}` (écriture d'allié).

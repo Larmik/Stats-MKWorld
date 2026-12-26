@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.extension
 
+import java.text.Normalizer
+
 // Nom de joueur normalisé pour l'affichage. MKCentral concatène les pseudos multiples
 // d'un joueur dans un unique champ `name`, séparés par des slashs (ex. "A / B / C").
 // On n'affiche que le PREMIER pseudo. Surcharge d'affichage NON destructive : la donnée
@@ -39,4 +41,4 @@ val String.mkcentralUrl: String
 private val DIACRITICS = Regex("\\p{Mn}+")
 
 // Insensible à la casse et aux accents.
-fun String.normalized() = java.text.Normalizer.normalize(this, java.text.Normalizer.Form.NFD).replace(DIACRITICS, "").lowercase()
+fun String.normalized() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(DIACRITICS, "").lowercase()

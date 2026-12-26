@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,12 +41,12 @@ fun SignupScreen(
 ) {
 
     val context = LocalContext.current
-    val activity = (context.getActivity() as MainActivity)
+    val activity = context.getActivity() as? MainActivity
 
     val scope = rememberCoroutineScope()
     val selectedIndex = remember { mutableIntStateOf(0) }
     val pagerState = rememberPagerState(pageCount = { TutorialItem.entries.size })
-    val state = viewModel.state.collectAsState()
+    val state = viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.value.currentPage) {
         selectedIndex.intValue = state.value.currentPage
@@ -64,12 +64,12 @@ fun SignupScreen(
         viewModel.showNotif.collect { alreadyRequested ->
            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                // Refus définitif : on ne bloque pas l'onboarding, on passe à l'authentification.
-               activity.requestNotificationPermission(alreadyRequested, viewModel::onNotificationRequested, viewModel::onNotificationResult)
+               activity?.requestNotificationPermission(alreadyRequested, viewModel::onNotificationRequested, viewModel::onNotificationResult)
            } else viewModel.onNotificationResult()
         }
     }
-    LaunchedEffect(activity.sharedNotificationsGranted) {
-        activity.sharedNotificationsGranted.collect { viewModel.onNotificationResult() }
+    LaunchedEffect(activity) {
+        activity?.sharedNotificationsGranted?.collect { viewModel.onNotificationResult() }
     }
 
     BackHandler { onBack() }

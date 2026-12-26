@@ -38,7 +38,7 @@ import fr.harmoniamk.statsmkworld.ui.cells.TrackHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 /**
- * Relecture en lecture seule d'une course jouée (#47) : carte en-tête ([CourseHeaderCard]),
+ * Relecture en lecture seule d'une course jouée : carte en-tête ([CourseHeaderCard]),
  * grille « Positions & shocks », et bouton « Éditer la course » (visible tant que la war n'est
  * pas validée, cf. [TrackDetailsViewModel]). Graphe racine → pas de bottombar.
  */

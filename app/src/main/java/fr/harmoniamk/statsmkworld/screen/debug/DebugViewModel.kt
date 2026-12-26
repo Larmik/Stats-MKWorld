@@ -23,7 +23,6 @@ import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -39,7 +38,6 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DebugViewModel @Inject constructor(
     private val fetchUseCase: FetchUseCaseInterface,

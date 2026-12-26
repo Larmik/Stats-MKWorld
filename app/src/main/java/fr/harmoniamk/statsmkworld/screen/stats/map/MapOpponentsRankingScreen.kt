@@ -23,14 +23,11 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 
 /**
- * Classement complet des adversaires rencontrés sur un circuit (#67), par score moyen d'équipe
+ * Classement complet des adversaires rencontrés sur un circuit, par score moyen d'équipe
  * décroissant. Réutilise le même [MapDetailViewModel] et la grille `podiumRows`.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Composable
 fun MapOpponentsRankingScreen(
     viewModel: MapDetailViewModel,

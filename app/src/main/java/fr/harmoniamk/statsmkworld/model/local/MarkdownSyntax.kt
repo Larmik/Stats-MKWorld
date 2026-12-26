@@ -1,7 +1,7 @@
 package fr.harmoniamk.statsmkworld.model.local
 
 /**
- * Sous-ensemble Markdown des textes officiels MKCentral (#152), partagé par le rendu
+ * Sous-ensemble Markdown des textes officiels MKCentral, partagé par le rendu
  * (`MKMarkdownText`) et la traduction (`TranslationRepository`) pour qu'ils reconnaissent les mêmes
  * blocs. Les regex de bloc s'appliquent à une ligne déjà `trim`.
  */

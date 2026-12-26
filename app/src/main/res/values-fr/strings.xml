@@ -136,7 +136,7 @@
     <string name="bot6_count">Nombre de Bot6</string>
     <string name="best_maps_section">Meilleurs / pires circuits</string>
     <string name="best_opponents_section">Meilleurs / pires adversaires</string>
-    <!-- Pôle Classements (#26) -->
+    <!-- Pôle Classements -->
     <string name="rankings_tab_players">Joueurs</string>
     <string name="rankings_tab_opponents">Adversaires</string>
     <string name="rankings_tab_tracks">Circuits</string>
@@ -154,7 +154,7 @@
     <string name="last_n_short">%1$d dern.</string>
     <string name="all_time">Historique</string>
     <string name="period_season">Saison</string>
-    <!-- Filtre par saison (#70) -->
+    <!-- Filtre par saison -->
     <string name="season_label">Saison %1$d</string>
     <string name="all_seasons">Tout l\'historique</string>
     <string name="form_winrate">Winrate</string>
@@ -198,7 +198,7 @@
     <string name="wars_filter_losses">Défaites</string>
     <string name="mode_12_players">12 joueurs</string>
     <string name="mode_24_players">24 joueurs</string>
-    <!-- AddWar wizard — écran Nouvelle war (ticket #42) -->
+    <!-- AddWar wizard — écran Nouvelle war -->
     <string name="addwar_title">NOUVELLE WAR</string>
     <string name="addwar_step_opponent">1 · Adversaire</string>
     <string name="addwar_step_players">2 · Joueurs</string>
@@ -238,7 +238,7 @@
     <string name="war_kind_official">Officiels</string>
     <string name="addwar_previous">Précédent</string>
     <string name="addwar_start_war">Démarrer la war</string>
-    <!-- AddTrack wizard — écran Ajouter une course (ticket #44) -->
+    <!-- AddTrack wizard — écran Ajouter une course -->
     <string name="addtrack_title">AJOUTER UNE COURSE</string>
     <string name="addtrack_step_circuit">Circuit</string>
     <string name="addtrack_step_intermission">Intermission</string>
@@ -248,12 +248,12 @@
     <string name="addtrack_next_positions">Suivant · Positions</string>
     <string name="addtrack_progress">Joueur %1$d / %2$d</string>
     <string name="addtrack_summary_score">Score de la manche</string>
-    <!-- Écran détails de course (ticket #47) -->
+    <!-- Écran détails de course -->
     <string name="trackdetails_title">COURSE</string>
     <string name="trackdetails_course_prefix">Course %1$d</string>
     <string name="trackdetails_positions_shocks">Positions &amp; shocks</string>
     <string name="trackdetails_edit">Éditer la course</string>
-    <!-- Écran détails de la war (ticket #48) -->
+    <!-- Écran détails de la war -->
     <string name="wardetails_title">DÉTAILS DE LA WAR</string>
     <string name="wardetails_player_ranking">Classement joueurs</string>
     <string name="wardetails_generate_tab">Générer le Tab (PDF)</string>
@@ -269,7 +269,7 @@
     <string name="tab_scores_missing">Les scores des joueurs sont incorrects (%1$d points manquants)</string>
     <string name="wardetails_see_opponent">Voir l\'adversaire</string>
     <string name="wardetails_points_suffix">pts</string>
-    <!-- Pôle Stats — écran Statistiques (ticket #25) -->
+    <!-- Pôle Stats — écran Statistiques -->
     <string name="stats_scope_individual">Individuelles</string>
     <string name="stats_scope_team">Équipe</string>
     <string name="stats_me_tag">toi</string>
@@ -309,12 +309,12 @@
     <string name="stats_amplitude_max">Score max</string>
     <string name="stats_sort_occurrences">Occurrences</string>
     <string name="times_played_short">Joué</string>
-    <!-- Taux de participation (#78) : présence du joueur aux wars de l'équipe sur la période. -->
+    <!-- Taux de participation, présence du joueur aux wars de l'équipe sur la période. -->
     <string name="participation_rate">Taux de participation</string>
     <string name="participation_rate_short">Participation</string>
     <string name="empty_wars">Aucune war sur cette saison</string>
     <string name="stats_no_data">Aucune donnée sur cette période</string>
-    <!-- Fiches détail Adversaire & Circuit (ticket #27) -->
+    <!-- Fiches détail Adversaire & Circuit -->
     <string name="opponent_detail_title">Adversaire</string>
     <string name="opponent_detail_header">%1$d confrontations · dernier : %2$s</string>
     <string name="opponent_detail_scope_indiv">Joueur</string>
@@ -379,14 +379,14 @@
     <string name="profile_setting_multiroster_sub">Stats sur tous les rosters (redémarrage requis)</string>
     <string name="profile_setting_debug">Debug / Matrice</string>
     <string name="profile_setting_debug_sub">Réservé staff</string>
-    <!-- Saisons (ticket #30) -->
+    <!-- Saisons -->
     <string name="profile_setting_new_season">Démarrer une nouvelle saison</string>
     <string name="new_season_dialog_title">Nouvelle saison</string>
     <string name="new_season_dialog_message">Tu es sur le point de clore la saison en cours et d\'en démarrer une nouvelle. Cette action est importante et irréversible : la saison en cours sera définitivement verrouillée. Es-tu sûr ?</string>
     <string name="new_season_confirm">Démarrer la saison</string>
     <string name="profile_ally_role">Allié</string>
     <string name="profile_ally_external">roster externe</string>
-    <!-- Écran War en cours (ticket #43) -->
+    <!-- Écran War en cours -->
     <string name="currentwar_title">WAR EN COURS</string>
     <string name="currentwar_tracks_remaining">%1$d courses restantes</string>
     <string name="currentwar_total_shocks">%1$d shocks</string>
@@ -395,7 +395,7 @@
     <string name="currentwar_opponent_scores">Scores des équipes adverses</string>
     <string name="currentwar_opponent_scores_hint">Saisir le score de chaque équipe adverse avant de valider. Total à répartir : %1$d points (pénalités exclues).</string>
     <string name="currentwar_save_scores">Saisir &amp; valider</string>
-    <!-- Écran « Voir par période » (ticket #80) : aide à la composition des line-ups sur une plage de dates. -->
+    <!-- Écran « Voir par période » : aide à la composition des line-ups sur une plage de dates. -->
     <string name="period_view">Voir par période</string>
     <string name="period_title">Par période</string>
     <string name="period_from">Du</string>

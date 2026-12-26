@@ -21,7 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -63,7 +63,7 @@ import java.util.Date
 
 /**
  * Fiche profil joueur autonome (route `Player/Profile/{id}`) : barre de titre + [PlayerProfileContent],
- * ce dernier mutualisé avec l'onglet Joueur du pôle Profil (#28).
+ * ce dernier mutualisé avec l'onglet Joueur du pôle Profil.
  */
 @Composable
 fun PlayerProfileScreen(
@@ -92,7 +92,7 @@ fun ColumnScope.PlayerProfileContent(
     onDisconnect: () -> Unit,
     onDebug: () -> Unit
 ) {
-    val state = viewModel.state.collectAsState()
+    val state = viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = context.getActivity() as? MainActivity
     val showPopup = remember { mutableStateOf(false) }
@@ -227,7 +227,7 @@ fun ColumnScope.PlayerProfileContent(
                 }
 
                 // Actions sur la fiche d'un autre joueur : ajout ally, changement de rôle
-                // (Leader-only), message « déjà ally ». Boutons centrés en largeur intrinsèque (#28).
+                // (Leader-only), message « déjà ally ». Boutons centrés en largeur intrinsèque.
                 if (state.value.buttonVisible) item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                         MKButton(

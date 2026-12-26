@@ -23,14 +23,11 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 
 /**
- * Classement complet des pilotes sur un circuit (#27), par score perso moyen décroissant.
+ * Classement complet des pilotes sur un circuit, par score perso moyen décroissant.
  * Réutilise le même [MapDetailViewModel] et la grille `podiumRows`.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Composable
 fun MapPilotsRankingScreen(
     viewModel: MapDetailViewModel,
@@ -52,7 +49,7 @@ fun MapPilotsRankingScreen(
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // Cellules blanches sur cadre transparent-noir (#50 pt.7).
+                // Cellules blanches sur cadre transparent-noir.
                 podiumRows(
                     items = state.pilots.map { pilot -> pilot.toPodiumEntry() to pilot },
                     contentColor = Colors.white

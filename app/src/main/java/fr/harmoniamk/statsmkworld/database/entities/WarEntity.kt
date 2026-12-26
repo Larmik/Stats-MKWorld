@@ -20,7 +20,7 @@ data class WarEntity(
     @ColumnInfo(name = "warTracks") val warTracks: List<WarTrack>?,
     @ColumnInfo(name = "penalties") val penalties: List<WarPenalty>?,
     @ColumnInfo(name = "scores") val scores: List<WarScore>?,
-    // Tournoi officiel (#103) ; null = amical.
+    // Tournoi officiel ; null = amical.
     @ColumnInfo(name = "tournamentId") val tournamentId: String? = null,
 ) {
     constructor(war: War): this(

@@ -30,7 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
@@ -208,7 +208,7 @@ private fun PlayerSelectRow(selector: PlayerSelector, onClick: () -> Unit) {
         initials = initialsOf(selector.player.name.displayName),
         avatarColor = playerAvatarColor(selector.player.id),
         name = selector.player.name.displayName,
-        // Photo de profil MKCentral si dispo (#50 pt.4), sinon initiales.
+        // Photo de profil MKCentral si dispo, sinon initiales.
         avatarUrl = selector.player.avatar,
         onClick = onClick,
         trailing = { MKListRowCheck(selected = selector.isSelected) }
@@ -234,7 +234,7 @@ private fun ColumnScope.CancelPanel(
     }
     Spacer(Modifier.height(2.dp))
     // Deux actions sur une ligne, largeurs égales (weight 1f). Le bouton danger suit
-    // le style unique de MKButton (#67).
+    // le style unique de MKButton.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         MKButton(
             modifier = Modifier.weight(1f),

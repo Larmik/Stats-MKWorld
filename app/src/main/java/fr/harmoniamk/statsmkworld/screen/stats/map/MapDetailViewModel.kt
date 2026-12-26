@@ -1,5 +1,8 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
@@ -30,8 +33,6 @@ import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -39,18 +40,17 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
 /**
- * Fiche détail d'un circuit (#27). Deux modes : Équipe (toutes les manches) et Individuel
+ * Fiche détail d'un circuit. Deux modes : Équipe (toutes les manches) et Individuel
  * (celles du joueur courant). Mode = état réactif ([isIndiv]) semé par [initialUserId], toggle sans
  * re-nav. 12p uniquement. [trackIndex] identifie le circuit.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel(assistedFactory = MapDetailViewModel.Factory::class)
 class MapDetailViewModel @AssistedInject constructor(
     @Assisted val trackIndex: List<Int>,
     @Assisted("initialUserId") val initialUserId: String?,
-    // Saison d'origine (#91 pt.5) : null = tout l'historique. Filtre les wars avant tout calcul.
+    // Saison d'origine : null = tout l'historique. Filtre les wars avant tout calcul.
     @Assisted val seasonNumber: Int?,
-    // Filtre Amicaux/Officiels d'origine (#103), appliqué avec la saison.
+    // Filtre Amicaux/Officiels d'origine, appliqué avec la saison.
     @Assisted val kindFilter: WarKindFilter,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface
@@ -78,7 +78,7 @@ class MapDetailViewModel @AssistedInject constructor(
         val shockCount: Int = 0,
         // Pilotes classés (membres uniquement), indépendant du mode.
         val pilots: List<PilotRanking> = listOf(),
-        // Baggeurs par part de shocks (#69), membres uniquement.
+        // Baggeurs par part de shocks, membres uniquement.
         val baggers: List<BaggerRanking> = listOf(),
         // Adversaires rencontrés, indépendant du mode.
         val opponents: List<OpponentRanking> = listOf()
@@ -92,7 +92,7 @@ class MapDetailViewModel @AssistedInject constructor(
     val state = databaseRepository.getWars()
         .combine(databaseRepository.getSeasons()) { wars, seasons -> wars to seasons }
         .mapLatest { (wars, seasons) ->
-            // Filtre saison (#91 pt.5) avant tout ; `seasonNumber` null → tout l'historique.
+            // Filtre saison avant tout ; `seasonNumber` null → tout l'historique.
             val season = seasonNumber?.let { number -> seasons.firstOrNull { it.number == number } }
             wars to season
         }
@@ -102,7 +102,7 @@ class MapDetailViewModel @AssistedInject constructor(
             // Joueur courant toujours résolu (position moyenne joueur affichée en permanence) ;
             // en mode Équipe il ne scope pas les sections (scope = null).
             val currentUserId = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.toString()
-            // Calcul CPU-lourd déporté sur `Dispatchers.Default` — pas `flowOn` (#73).
+            // Calcul CPU-lourd déporté sur `Dispatchers.Default` — pas `flowOn`.
             withContext(Dispatchers.Default) {
             val warEntities = wars.filterBySeason(season)
                 .filterByKind(kindFilter)
@@ -139,7 +139,7 @@ class MapDetailViewModel @AssistedInject constructor(
                     shockCount = mapStats.shockCount,
                     // Pilotes : toutes les manches, membres uniquement.
                     pilots = computePilots(allTrackDetails),
-                    // Baggeurs (#69) : part de shocks (total/total), membres uniquement.
+                    // Baggeurs : part de shocks (total/total), membres uniquement.
                     baggers = computeBaggers(allTrackDetails),
                     // Adversaires rencontrés, toutes les manches.
                     opponents = computeOpponents(allTrackDetails)
@@ -179,7 +179,7 @@ class MapDetailViewModel @AssistedInject constructor(
     }
 
     /**
-     * Baggeurs de l'équipe sur ce circuit (#69) : shockShare = ses shocks / total shocks équipe
+     * Baggeurs de l'équipe sur ce circuit : shockShare = ses shocks / total shocks équipe
      * (total/total). Alliés exclus (rosterId « -1 »), baggeurs avec ≥ 1 shock seulement.
      */
     private suspend fun computeBaggers(details: List<MapDetails>): List<BaggerRanking> {
@@ -203,7 +203,7 @@ class MapDetailViewModel @AssistedInject constructor(
                 if (player.isAlly) return@mapNotNull null
                 player to shockCount
             }
-        // Plus grand reste (#99) : les parts affichées ensemble somment au total équipe (alliés = part implicite).
+        // Plus grand reste : les parts affichées ensemble somment au total équipe (alliés = part implicite).
         val shockShares = baggers.map { it.second }.percentShares(totalTeamShocks)
         return baggers
             .mapIndexed { index, (player, shockCount) ->

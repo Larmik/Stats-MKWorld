@@ -47,7 +47,7 @@ import fr.harmoniamk.statsmkworld.ui.cells.PlayerShockCell
 
 /**
  * Édition d'une course saisie — 2 onglets (segmented partagé, état `rememberSaveable`) :
- * `Circuit` (grille de sélection) et `Positions` (positions & shocks fusionnés, #46). « Confirmer »
+ * `Circuit` (grille de sélection) et `Positions` (positions & shocks fusionnés). « Confirmer »
  * n'est actif que si toutes les positions sont distinctes. Graphe racine → pas de bottombar.
  */
 @Composable

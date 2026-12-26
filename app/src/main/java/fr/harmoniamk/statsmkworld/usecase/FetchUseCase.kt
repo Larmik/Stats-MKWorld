@@ -21,8 +21,6 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -55,8 +53,6 @@ interface FetchUseCaseInterface {
     suspend fun restoreCurrentWarPlayers(war: War)
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface FetchUseCaseModule {
@@ -65,8 +61,6 @@ interface FetchUseCaseModule {
     fun bindRepository(impl: FetchUseCase): FetchUseCaseInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class FetchUseCase @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val mkCentralDataSource: MKCentralDataSourceInterface,
@@ -163,7 +157,7 @@ class FetchUseCase @Inject constructor(
             dataStoreRepository.setMKCTeam(it)
             // Une seule lecture RTDB (délai borné) plutôt qu'une par joueur : rôle et currentWar.
             val users = runCatching { firebaseRepository.getUsers(teamId) }.getOrDefault(emptyList()).associateBy { user -> user.id }
-            // Avatar des membres (#50) : seul registry/players/{id} le porte (pas les endpoints
+            // Avatar des membres : seul registry/players/{id} le porte (pas les endpoints
             // équipe) → résolu PAR membre, SÉQUENTIELLEMENT (une rafale parallèle se
             // fait throttler par MKCentral → successResponse=null sans exception). Chaque appel
             // tolérant aux échecs (runCatching → avatar null = initiales), tous traités pareil.

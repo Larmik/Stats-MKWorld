@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 private val ButtonRadius = RoundedCornerShape(10.dp)
 
 /**
- * Bouton **unique** de l'app (#50) : fond blanc translucide (`Colors.white30`), sans
+ * Bouton **unique** de l'app : fond blanc translucide (`Colors.white30`), sans
  * bordure, libellé + icône majuscules (Urbanist), coins 10 dp. Tous les boutons passent par ici.
  *
  * [icon] optionnel : icône de tête (hauteur 46 dp, padding horizontal 12 dp).
@@ -55,7 +55,7 @@ fun MKButton(
         contentPadding = PaddingValues(),
         enabled = enabled,
         // Container Material toujours transparent : sinon le disabledContainerColor par défaut
-        // (gris onSurface .12) réafficherait une boîte derrière notre Row désactivé (#50).
+        // (gris onSurface .12) réafficherait une boîte derrière notre Row désactivé.
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
             disabledContainerColor = Color.Transparent,

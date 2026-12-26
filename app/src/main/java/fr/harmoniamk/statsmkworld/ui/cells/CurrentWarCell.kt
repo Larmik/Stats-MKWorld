@@ -16,7 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +43,7 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 @Composable
 fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewModel, war: War, onClick: () -> Unit) {
     LaunchedEffect(war) { viewModel.onWarChanged(war) }
-    val state = viewModel.state.collectAsState()
+    val state = viewModel.state.collectAsStateWithLifecycle()
     when (state.value.header.teamOpponent.orEmpty().size > 1) {
         true -> CurrentWarCell24p(modifier, state.value, onClick)
         else -> CurrentWarCell12p(modifier, state.value, onClick)

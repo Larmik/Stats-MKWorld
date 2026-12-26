@@ -35,7 +35,7 @@ fun playerAvatarColor(id: String): Color = ((id.hashCode() and 0x7fffffff) % 32 
 /**
  * Ligne de liste générique : carte sombre, pastille ronde (avatar [avatarUrl]
  * sinon [initials] sur [avatarColor]), titre + [titleTrailing], [subtitle], slot [trailing].
- * [leading] remplace la pastille (ex. logo de tournoi, #103) ; initiales/couleur sont alors ignorées.
+ * [leading] remplace la pastille (ex. logo de tournoi) ; initiales/couleur sont alors ignorées.
  *
  * Composant **partagé unique** entre le pôle Profil et le wizard AddWar, généralisé
  * par paramètres.

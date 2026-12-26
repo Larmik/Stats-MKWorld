@@ -148,7 +148,7 @@ fun Int?.pointsToPosition(is24p: Boolean): List<Int> {
 }
 
 /**
- * Part de [total] représentée par ce nombre, en %, arrondie à 2 décimales (#99) : la valeur
+ * Part de [total] représentée par ce nombre, en %, arrondie à 2 décimales : la valeur
  * stockée = la valeur affichée, donc tris, seuils et deltas se font sur le chiffre lu. 0.0 si
  * [total] == 0. Pourcentage isolé ; parts d'un même total → `List<Int>.percentShares`.
  */

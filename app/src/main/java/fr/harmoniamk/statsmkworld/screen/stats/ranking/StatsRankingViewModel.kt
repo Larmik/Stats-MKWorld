@@ -1,5 +1,8 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.screen.stats.ranking
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,8 +35,6 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -42,12 +43,12 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** Onglets du pôle Classements (#26) : Joueurs / Adversaires / Circuits. */
+/** Onglets du pôle Classements : Joueurs / Adversaires / Circuits. */
 enum class RankingTab { PLAYERS, OPPONENTS, TRACKS }
 
 /**
  * Critères de tri (ordre = ordre des chips, COUNT défaut, tri décroissant). COUNT =
- * Participation (Joueurs, #78) · Occurrences · Fréquence selon l'onglet.
+ * Participation (Joueurs) · Occurrences · Fréquence selon l'onglet.
  */
 enum class SortType { COUNT, WINRATE, AVERAGE }
 
@@ -60,7 +61,7 @@ sealed interface RankingItem {
     val sampleSize: Int
 
     /**
-     * [participationRate] (#78) : % de wars de l'équipe où le joueur est présent
+     * [participationRate] : % de wars de l'équipe où le joueur est présent
      * (`warsPlayed.percentOf(total wars équipe)`). Calculé dans le VM, absent de [Stats].
      */
     class PlayerRanking(
@@ -114,7 +115,6 @@ sealed interface RankingItem {
     }
 }
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class StatsRankingViewModel @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
@@ -130,7 +130,7 @@ class StatsRankingViewModel @Inject constructor(
 
     data class State(
         // Chargement de la zone de classements : true au 1er chargement et au changement de
-        // saison (#73), le temps du recompute off-main. Interactions légères ne le touchent pas.
+        // saison, le temps du recompute off-main. Interactions légères ne le touchent pas.
         val loading: Boolean = true,
         val tab: RankingTab = RankingTab.PLAYERS,
         val sort: SortType = SortType.COUNT,
@@ -146,11 +146,11 @@ class StatsRankingViewModel @Inject constructor(
         val maxOccurrences: Int = 1,
         val currentUserId: String? = null,
         val is24PEnabled: Boolean? = null,
-        // Filtre saison (#70) : `selectedSeasonNumber` null = tout l'historique, défaut = saison
+        // Filtre saison : `selectedSeasonNumber` null = tout l'historique, défaut = saison
         // en cours. Rankings recalculés à la volée sur l'intervalle.
         val seasons: List<SeasonEntity> = listOf(),
         val selectedSeasonNumber: Int? = null,
-        // Filtre Amicaux / Officiels (#103), propagé aux fiches via `StatsType`.
+        // Filtre Amicaux / Officiels, propagé aux fiches via `StatsType`.
         val kindFilter: WarKindFilter = WarKindFilter()
     )
 
@@ -160,7 +160,7 @@ class StatsRankingViewModel @Inject constructor(
 
     /**
      * Instantané immuable d'un calcul complet, publié en une seule affectation (une annulation ne
-     * publie rien). Listes brutes re-filtrées à chaque interaction ; saisons + sélection (#70)
+     * publie rien). Listes brutes re-filtrées à chaque interaction ; saisons + sélection
      * ré-injectées à chaque recompute() : sinon le dropdown disparaîtrait.
      */
     private data class Rankings(
@@ -184,12 +184,12 @@ class StatsRankingViewModel @Inject constructor(
 
     val state = combine(databaseRepository.getWars(), seasonRepository.seasonFilter, databaseRepository.getSeasons(), _kindFilter, ::Sources)
         .mapLatest { (warEntities, seasonFilter, seasons, kindFilter) ->
-            // Saisons observées en Flow (#73) : le dropdown apparaît dès l'hydratation eager.
+            // Saisons observées en Flow : le dropdown apparaît dès l'hydratation eager.
             val currentUser = dataStoreRepository.mkcPlayer.firstOrNull()
             val is24p = dataStoreRepository.is24PEnabled.firstOrNull() == true
             val activeSeason = seasonFilter.resolve(seasons)
             // Rankings recalculés à la volée sur les wars filtrées par saison et Amicaux/Officiels
-            // (#103). Filtres : host/roster + mode 12p/24p.
+            //. Filtres : host/roster + mode 12p/24p.
             _rankings.value = computeRankings(warEntities.filterBySeason(activeSeason).filterByKind(kindFilter), is24p, currentUser)
                 .copy(seasons = seasons, selectedSeasonNumber = activeSeason?.number)
             _state.value.copy(
@@ -204,61 +204,64 @@ class StatsRankingViewModel @Inject constructor(
      * Recalcule les listes brutes (membres/alliés/adversaires/circuits) sur les [wars] filtrées
      * par saison : filtre host/roster + mode 12p/24p.
      */
-    private suspend fun computeRankings(warEntities: List<WarEntity>, is24p: Boolean, currentPlayer: MKCPlayer?): Rankings = withContext(Dispatchers.Default) {
+    private suspend fun computeRankings(warEntities: List<WarEntity>, is24p: Boolean, currentPlayer: MKCPlayer?): Rankings {
+        // Lectures DataStore / Room avant le calcul CPU.
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
         val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
         val currentTeam = dataStoreRepository.mkcTeam.firstOrNull()
-
-        val warList = warEntities
-            .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
-            .filter { it.is24p == is24p }
-        val warDetailsList = warList.map { WarDetails(War(it)) }
-
-        // Circuits (équipe).
-        val tracks = warList.withTrackStats().map { RankingItem.TrackRanking(it) }
-
-        // Joueurs : groupés membre (rattaché à un roster mkworld) / allié (Pair(1,"Allies")).
         val userList = databaseRepository.getPlayers().firstOrNull().orEmpty().sortedBy { it.name }
-        // Dénominateur du taux de participation (#78) = wars de l'équipe ; garde-fou nul → 0 %.
-        val teamWarsCount = warDetailsList.size
-        val playersByGroup = userList
-            .mapNotNull { user ->
-                // `withFullStats` filtre déjà les wars jouées par `userId`.
-                warDetailsList
-                    .withFullStats(userId = user.id, is24p = is24p)
-                    .takeIf { it.warStats.warsPlayed > 0 }
-                    ?.let { stats ->
-                        RankingItem.PlayerRanking(user, stats, stats.warStats.warsPlayed.percentOf(teamWarsCount))
-                    }
-            }
-            .groupBy { ranking ->
-                if (ranking.player.isAlly) 1 else 0 // 1 = allié, 0 = membre
-            }
+        val allTeams = databaseRepository.getTeams().firstOrNull().orEmpty()
+        return withContext(Dispatchers.Default) {
+            val warList = warEntities
+                .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
+                .filter { it.is24p == is24p }
+            val warDetailsList = warList.map { WarDetails(War(it)) }
 
-        // Adversaires (perspective équipe : pas de switch indiv/équipe).
-        val teams = databaseRepository.getTeams().firstOrNull().orEmpty()
-            .filterNot { it.id == currentTeam?.id?.toString() }
-            .sortedBy { it.name }
-        val opponents = teams
-            .withFullTeamStats(wars = warDetailsList, is24p = is24p)
-            .sortedByDescending { it.second.warStats.warsPlayed }
-            .map { RankingItem.OpponentRanking(it.first, it.second) }
-        Rankings(
-            members = playersByGroup[0].orEmpty(),
-            allies = playersByGroup[1].orEmpty(),
-            opponents = opponents,
-            tracks = tracks
-        )
+            // Circuits (équipe).
+            val tracks = warList.withTrackStats().map { RankingItem.TrackRanking(it) }
+
+            // Joueurs : groupés membre (rattaché à un roster mkworld) / allié (Pair(1,"Allies")).
+            // Dénominateur du taux de participation = wars de l'équipe ; garde-fou nul → 0 %.
+            val teamWarsCount = warDetailsList.size
+            val playersByGroup = userList
+                .mapNotNull { user ->
+                    // `withFullStats` filtre déjà les wars jouées par `userId`.
+                    warDetailsList
+                        .withFullStats(userId = user.id, is24p = is24p)
+                        .takeIf { it.warStats.warsPlayed > 0 }
+                        ?.let { stats ->
+                            RankingItem.PlayerRanking(user, stats, stats.warStats.warsPlayed.percentOf(teamWarsCount))
+                        }
+                }
+                .groupBy { ranking ->
+                    if (ranking.player.isAlly) 1 else 0 // 1 = allié, 0 = membre
+                }
+
+            // Adversaires (perspective équipe : pas de switch indiv/équipe).
+            val teams = allTeams
+                .filterNot { it.id == currentTeam?.id?.toString() }
+                .sortedBy { it.name }
+            val opponents = teams
+                .withFullTeamStats(wars = warDetailsList, is24p = is24p)
+                .sortedByDescending { it.second.warStats.warsPlayed }
+                .map { RankingItem.OpponentRanking(it.first, it.second) }
+            Rankings(
+                members = playersByGroup[0].orEmpty(),
+                allies = playersByGroup[1].orEmpty(),
+                opponents = opponents,
+                tracks = tracks
+            )
+        }
     }
 
     /** Sélection de saison (`number` null = tout l'historique). Pose `loading` via `recompute()`
-     * pendant le recompute off-main (#73) ; la branche `combine` émet ensuite `loading = false`. */
+     * pendant le recompute off-main ; la branche `combine` émet ensuite `loading = false`. */
     fun onSeasonSelected(number: Int?) {
         _state.value = _state.value.copy(loading = true).recompute()
         seasonRepository.select(SeasonFilter.of(number))
     }
 
-    /** Filtre Amicaux / Officiels (#103) : même chargement que la saison. */
+    /** Filtre Amicaux / Officiels : même chargement que la saison. */
     fun onKindFilterChange(filter: WarKindFilter) {
         _state.value = _state.value.copy(loading = true, kindFilter = filter).recompute()
         _kindFilter.value = filter
@@ -272,7 +275,7 @@ class StatsRankingViewModel @Inject constructor(
 
     // Interactions légères (onglet/tri/recherche/curseur) : re-filtrage instantané → posent
     // explicitement `loading = false` (la branche `combine` n'écrit jamais dans `_state`, qui
-    // resterait sinon à `true` et masquerait la liste, #73). Seul `onSeasonSelected` pose `true`.
+    // resterait sinon à `true` et masquerait la liste). Seul `onSeasonSelected` pose `true`.
     fun onTabSelected(index: Int) {
         val tab = RankingTab.entries.getOrElse(index) { RankingTab.PLAYERS }
         // Nouvel onglet : tri par défaut, recherche vide, curseur réinitialisé.
@@ -343,8 +346,8 @@ class StatsRankingViewModel @Inject constructor(
     }
 
     /**
-     * Recherche (par [name]) + filtre occurrences (`sampleSize >= min`) + tri [sort]. [count] =
-     * valeur du tri COUNT (défaut `sampleSize` ; Joueurs = taux de participation #78).
+     * Recherche (par [name]) + filtre occurrences (`sampleSize >= min`, et `MIN_RANKING_SAMPLE` hors tri COUNT) + tri [sort]. [count] =
+     * valeur du tri COUNT (défaut `sampleSize` ; Joueurs = taux de participation).
      */
     private fun <T : RankingItem> List<T>.finalize(
         sort: SortType,
@@ -356,6 +359,8 @@ class StatsRankingViewModel @Inject constructor(
     ): List<T> = this
         .filter { query.isEmpty() || name(it).lowercase().contains(query) }
         .filter { it.sampleSize >= min }
+        // Tris de performance : sous le seuil d'échantillon, le classement serait faussé.
+        .filter { sort == SortType.COUNT || it.sampleSize >= Stats.MIN_RANKING_SAMPLE }
         .let { list ->
             when (sort) {
                 SortType.WINRATE -> list.sortedByDescending { it.winratePercent }

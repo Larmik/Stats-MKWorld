@@ -37,7 +37,7 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 
 /**
  * Carte translucide standard du pôle Stats (fond sombre, bordure blanche, radius 6). Titre en
- * eyebrow optionnel. Mutualisée avec les fiches Adversaire/Circuit (#27).
+ * eyebrow optionnel. Mutualisée avec les fiches Adversaire/Circuit.
  */
 @Composable
 fun StatCard(
@@ -95,7 +95,7 @@ fun SectionLabel(text: String, color: Color = Colors.white, fontSize: Int = 13) 
 /**
  * En-tête de fiche : pastille + nom (Bungee) + sous-titre. [logo] = URL MKCentral déjà préfixée
  * (sinon pastille [color]) ; [pictureRes] (circuit) prioritaire sur [logo] ; [fallbackText] =
- * texte de la pastille sans logo/picture (initiales joueur / tag). [tag] (circuit, #101) affiché
+ * texte de la pastille sans logo/picture (initiales joueur / tag). [tag] (circuit) affiché
  * en italique sous le nom.
  */
 @Composable

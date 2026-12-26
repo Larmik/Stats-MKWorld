@@ -15,7 +15,7 @@ data class PlayerScoreForTab(
     val totalTracks: Int = 0
 ) {
     constructor(score: PlayerScore, totalTracks: Int): this(
-        // Nom affiché sur le tab (image générée) : premier pseudo si concaténation MKCentral (#79).
+        // Nom affiché sur le tab (image générée) : premier pseudo si concaténation MKCentral.
         player = score.player?.name.orEmpty().displayName,
         score = score.score,
         shockCount = score.shockCount,

@@ -37,17 +37,17 @@ import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 
 /**
  * Entrée de podium mutualisée (circuit / adversaire / joueur) : image + nom + couples
- * (libellé → valeur). Podiums de `StatsFullScreen` (#25/#36) et grilles Classements (#26).
+ * (libellé → valeur). Podiums de `StatsFullScreen` et grilles Classements.
  * Priorité avatar : [pictureRes] > [logo] > [initials] (+ [avatar] superposée) > `default_logo`.
  */
 class PodiumEntry(
     val labelRes: Int? = null,       // circuit : @StringRes du nom de map
-    val tag: String? = null,         // circuit : tag (`Maps.name`, #101), affiché sous le nom
+    val tag: String? = null,         // circuit : tag (`Maps.name`), affiché sous le nom
     val name: String? = null,        // adversaire/joueur : nom (roster > équipe)
     val pictureRes: Int? = null,     // circuit : illustration @DrawableRes
     val logo: String? = null,        // adversaire : chemin logo MKCentral (sans domaine)
     val initials: String? = null,    // joueur : initiales (fallback pastille colorée)
-    val avatar: String? = null,      // joueur : chemin photo de profil MKCentral (#50 pt.4)
+    val avatar: String? = null,      // joueur : chemin photo de profil MKCentral
     val avatarColor: Color = Colors.blue, // couleur de la pastille d'initiales
     val stats: List<Pair<Int, String>> // lignes @StringRes(label) → valeur
 )
@@ -103,7 +103,7 @@ fun RowScope.PodiumCell(
                 modifier = Modifier.size(40.dp).clip(RoundedCornerShape(5.dp))
             )
             entry.logo != null -> MKAsyncImage(path = entry.logo, modifier = Modifier.size(40.dp).clip(CircleShape))
-            // Médaillon mutualisé (#50 pt.4) : photo si dispo, initiales sinon.
+            // Médaillon mutualisé : photo si dispo, initiales sinon.
             entry.initials != null -> PlayerMedallion(
                 initials = entry.initials,
                 avatarColor = entry.avatarColor,

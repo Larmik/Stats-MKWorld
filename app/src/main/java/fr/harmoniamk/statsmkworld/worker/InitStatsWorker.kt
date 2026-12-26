@@ -17,9 +17,9 @@ import kotlinx.coroutines.flow.firstOrNull
 
 /**
  * Worker one-shot enfilé à chaque démarrage (`MainViewModel`) et lors de la connexion
- * (`DataStoreRepository`). Rôle : **hydratation eager des saisons (#73)** — synchro RTDB → Room
+ * (`DataStoreRepository`). Rôle : **hydratation eager des saisons** — synchro RTDB → Room
  * sans attendre le worker périodique — et des tournois officiels tant que leur cache est incomplet
- * ou non traduit dans la langue du téléphone (#152).
+ * ou non traduit dans la langue du téléphone.
  *
  * Les stats ne sont pas mises en cache : les VM les recalculent à la demande. Le nom
  * `InitStatsWorker` est référencé par WorkManager : ne pas le renommer.
@@ -41,7 +41,7 @@ class InitStatsWorker @AssistedInject constructor(
     }
 
     override suspend fun doWork(): Result {
-        // Hydratation eager des saisons (#73) : synchro RTDB → Room à chaque onCreate, sans
+        // Hydratation eager des saisons : synchro RTDB → Room à chaque onCreate, sans
         // attendre le worker périodique. Idempotent, rattachée à l'équipe (pas au roster).
         dataStoreRepository.mkcTeam.firstOrNull()?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
         // Le worker périodique ne passe qu'à 4 h : sans cela, badges et fiches resteraient vides

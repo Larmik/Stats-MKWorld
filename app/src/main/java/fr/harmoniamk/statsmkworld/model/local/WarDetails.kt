@@ -140,14 +140,6 @@ data class WarTrackDetails(val track: WarTrack, val is24p: Boolean): Parcelable,
 
     val displayedDiff: String = if (diffScore > 0) "+$diffScore" else "$diffScore"
 
-    /** Résultat d'une manche 12p côté hôte : +1 gagnée / -1 perdue / 0 nul (séries par circuit). */
-    fun trackOutcome(): Int {
-        val opponent = teamScore.takeIf { it != 0 }
-            ?.let { ScoringConstants.MAX_POINTS_PER_TRACK_12P - it } ?: return 0
-        return when {
-            teamScore > opponent -> 1
-            teamScore < opponent -> -1
-            else -> 0
-        }
-    }
+    /** Résultat d'une manche côté hôte : +1 gagnée / -1 perdue / 0 nul (séries par circuit). */
+    fun trackOutcome(): Int = diffScore.sign
 }

@@ -70,7 +70,7 @@ tâches de fond WorkManager et schémas Protobuf des caches DataStore.
 - Workers : `UpdateDataWorker` enfilé par `RootScreen` (`LaunchedEffect`, `CANCEL_AND_REENQUEUE`) via
   `MKWorkerBuilder` ; `InitStatsWorker` enfilé par `MainViewModel` et `DataStoreRepository` via
   `WorkerRepository.launchBackgroundTask(…, "InitStats")`. Notification via `Context.sendDebugNotification`.
-- Protos → classes générées `fr.harmoniamk.statsmkworld.debug.*` → miroirs `model/local/Datastore*` et
+- Protos → classes générées `fr.harmoniamk.statsmkworld.proto.*` → miroirs `model/local/Datastore*` et
   `serializers/*Serializer` (zone A09).
 
 ## Données et intégrations

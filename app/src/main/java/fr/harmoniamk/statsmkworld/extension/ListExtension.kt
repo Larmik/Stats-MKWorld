@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.flow
 /** Circuit représentant une course : le dernier (arrivée) si intermission (`index` = [intermission, circuit]). */
 fun List<Maps>.displayedMap(): Maps? = lastOrNull()
 
-/** Tag affiché sous le nom du circuit (#101) ; aucun pour une course avec intermission. */
+/** Tag affiché sous le nom du circuit ; aucun pour une course avec intermission. */
 fun List<Maps>.displayedTag(): String? = singleOrNull()?.name
 
 fun <T> List<T>.safeSubList(from: Int, to: Int): List<T> = when {
@@ -98,7 +98,7 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
 /**
  * Total de shocks (éclairs obtenus) sur ces wars : somme des `count` de tous les `Shock`
  * des manches, filtrée sur [playerId] si non-null, sinon toute l'équipe hôte. Base des
- * classements « baggeurs » (#69) — ratio TOTAL/TOTAL, jamais une moyenne par war.
+ * classements « baggeurs » — ratio TOTAL/TOTAL, jamais une moyenne par war.
  */
 fun List<WarDetails>.totalShocks(playerId: String? = null): Int = sumOf { war ->
     war.war.tracks.sumOf { track ->
@@ -110,7 +110,7 @@ fun List<WarDetails>.totalShocks(playerId: String? = null): Int = sumOf { war ->
 
 /**
  * Part de shocks d'un joueur en % (ses shocks / total équipe). `null` si l'équipe n'a aucun
- * shock (pas de dénominateur). Règle unique des 4 classements « baggeurs » (#69).
+ * shock (pas de dénominateur). Règle unique des 4 classements « baggeurs ».
  */
 fun List<WarDetails>.shockShare(playerId: String): Double? =
     totalShocks().takeIf { it > 0 }?.let { totalShocks(playerId).percentOf(it) }
@@ -118,7 +118,7 @@ fun List<WarDetails>.shockShare(playerId: String): Double? =
 /**
  * Parts en % de chaque élément sur [total] (défaut : leur somme), au centième, par la méthode du
  * plus grand reste (Hamilton, 10 000 unités) : des parts couvrant tout le total somment exactement
- * à 100 % (#99). Si [total] dépasse la somme, l'écart compte comme une part implicite, non renvoyée
+ * à 100 %. Si [total] dépasse la somme, l'écart compte comme une part implicite, non renvoyée
  * (ex. Top 6 / Bot 6 hors positions 13-24, shocks des alliés). Que des 0.0 si [total] == 0.
  */
 fun List<Int>.percentShares(total: Int = sum()): List<Double> {
@@ -145,7 +145,7 @@ fun List<TeamEntity>.withFullTeamStats(
     is24p: Boolean = false
 ): List<Pair<TeamEntity, Stats>> {
     // Index id d'équipe → wars en une passe (même règle que `War.hasTeam` : hôte ou opposant),
-    // au lieu de rescanner toutes les wars pour chaque roster/équipe du cache (#90).
+    // au lieu de rescanner toutes les wars pour chaque roster/équipe du cache.
     val warsByTeamId = mutableMapOf<String, MutableList<WarDetails>>()
     wars.filter { userId == null || it.war.playedWholeWar(userId) }.forEach { war ->
         (war.war.teamOpponent + war.war.teamHost).toSet().forEach { id ->
@@ -172,10 +172,10 @@ fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = nul
 
 /**
  * Agrégat par circuit (manches groupées par index), partagé par `withTrackStats` et `withFullStats`.
- * Vue joueur 12p ([userId] non-null) : seules les manches courues par le joueur comptent (#102),
+ * Vue joueur 12p ([userId] non-null) : seules les manches courues par le joueur comptent,
  * pour `totalPlayed`, le winrate et les moyennes ; `averagePosition` = vraie moyenne de ses
  * positions. 24p inchangé (toutes les manches, `teamScore` sommé pour un circuit avec
- * intermission) : reporté au ticket 24p (#31, audit B35).
+ * intermission) : reporté au support 24p.
  * Chaque manche est fournie avec le mode (24p ou non) de sa war.
  */
 private fun trackStatsOf(tracks: List<Pair<WarTrack, Boolean>>, userId: String?): List<TrackStats> =
@@ -216,7 +216,7 @@ fun List<Int>.toPilotRanking(player: PlayerEntity, played: Int): PilotRanking = 
 )
 
 /**
- * Circuits du meilleur au pire « score » (#102), critère aligné sur la valeur affichée : position
+ * Circuits du meilleur au pire « score », critère aligné sur la valeur affichée : position
  * moyenne croissante en vue joueur ([isIndiv]), score d'équipe moyen décroissant sinon.
  */
 fun List<TrackStats>.sortedByTrackScore(isIndiv: Boolean): List<TrackStats> = when (isIndiv) {
@@ -226,13 +226,13 @@ fun List<TrackStats>.sortedByTrackScore(isIndiv: Boolean): List<TrackStats> = wh
 
 /**
  * Flop 3 d'une liste triée du meilleur au pire, pire en premier, privé des éléments du Top 3
- * (`take(3)`) : un élément n'est jamais dans les deux (#102). Moins de 3 éléments si la liste en
+ * (`take(3)`) : un élément n'est jamais dans les deux. Moins de 3 éléments si la liste en
  * compte moins de 6.
  */
 fun <T> List<T>.flopExcludingTop(): List<T> = drop(3).takeLast(3).reversed()
 
 /**
- * Filtre les wars sur l'intervalle d'une saison (#70). Rattachement calculé (pas de
+ * Filtre les wars sur l'intervalle d'une saison. Rattachement calculé (pas de
  * `seasonId` sur la war) : `war.id` = timestamp epoch ms, une war est dans la saison dont
  * `[start, end]` le contient. [season] `null` = tout l'historique ; `end == null` (saison
  * en cours) → borne haute = maintenant.
@@ -244,6 +244,6 @@ fun List<WarEntity>.filterBySeason(season: SeasonEntity?): List<WarEntity> {
     return filter { war -> war.id.toLongOrNull()?.let { it in season.start..upperBound } == true }
 }
 
-/** Filtre Amicaux / Officiels (#103), appliqué avant tout calcul : amical = sans `tournamentId`. */
+/** Filtre Amicaux / Officiels, appliqué avant tout calcul : amical = sans `tournamentId`. */
 fun List<WarEntity>.filterByKind(kind: WarKindFilter): List<WarEntity> =
     filter { war -> if (war.tournamentId == null) kind.friendly else kind.official }

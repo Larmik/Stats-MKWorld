@@ -23,14 +23,11 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 
 /**
- * Classement complet des baggeurs contre un adversaire (#69), par part de shocks décroissante.
+ * Classement complet des baggeurs contre un adversaire, par part de shocks décroissante.
  * Réutilise le même [OpponentDetailViewModel] et la grille `podiumRows`.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Composable
 fun OpponentBaggersRankingScreen(
     viewModel: OpponentDetailViewModel,

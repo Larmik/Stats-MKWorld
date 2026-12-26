@@ -25,7 +25,7 @@ import fr.harmoniamk.statsmkworld.ui.cells.WarScoreCard
 import fr.harmoniamk.statsmkworld.ui.cells.WarTracksSection
 
 /**
- * Détail d'une war terminée (#48), écran-frère de `CurrentWarScreen` dont il réutilise les
+ * Détail d'une war terminée, écran-frère de `CurrentWarScreen` dont il réutilise les
  * composants ([WarScoreCard], [WarTracksSection]) : carte score, classement joueurs,
  * boutons « Tab (PDF) » (12p uniquement) / « Voir l'adversaire », courses jouées. Graphe racine
  * → pas de bottombar. Nom/tag = roster.

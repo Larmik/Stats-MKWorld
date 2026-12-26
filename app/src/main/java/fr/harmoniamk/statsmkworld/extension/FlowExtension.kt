@@ -1,7 +1,9 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package fr.harmoniamk.statsmkworld.extension
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,7 +22,6 @@ import kotlinx.coroutines.launch
  *
  * @param flow Le second flow à fusionner avec celui-ci.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 fun <T> Flow<T>.mergeWith(flow: Flow<T>): Flow<T> = flowOf(this, flow)
     .flattenMerge()
 

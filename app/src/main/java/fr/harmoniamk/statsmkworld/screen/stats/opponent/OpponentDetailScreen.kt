@@ -61,16 +61,14 @@ import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.SortType
-import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import java.util.Locale
 
 /**
- * Fiche détail adversaire (#27). Sélecteur Indiv/Équipe (état réactif du VM). Sections :
+ * Fiche détail adversaire. Sélecteur Indiv/Équipe (état réactif du VM). Sections :
  * en-tête, Bilan face à eux, 5 dernières, Séries & scores, Circuits/Pilotes/Baggeurs contre eux
  * (podiums), sections détaillées mutualisées et historique des wars → WarDetailsScreen.
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Composable
 fun OpponentDetailScreen(
     viewModel: OpponentDetailViewModel,
@@ -142,9 +140,9 @@ fun OpponentDetailScreen(
                     // 4. Séries & scores — grille 3 lignes × 2 cellules.
                     stats?.let { s -> item { StreaksScoresCard(state, s) } }
                     // 5. Circuits contre eux (podium Top3/Flop3 trié) + sélecteur + voir en entier.
-                    // Carte gardée dès qu'un circuit existe : un tri sous le seuil dégrade en message (#102).
+                    // Carte gardée dès qu'un circuit existe : un tri sous le seuil dégrade en message.
                     if (state.allTracks.isNotEmpty()) item {
-                        // Occurrences : « Plus / Moins joués », pas un classement de performance (#102).
+                        // Occurrences : « Plus / Moins joués », pas un classement de performance.
                         val byCount = state.tracksSort == SortType.COUNT
                         PodiumSectionCard(
                             title = stringResource(R.string.opponent_detail_best_tracks),
@@ -159,7 +157,7 @@ fun OpponentDetailScreen(
                             }
                         )
                     }
-                    // 5bis. Pilotes contre eux — mode Équipe uniquement (#67).
+                    // 5bis. Pilotes contre eux — mode Équipe uniquement.
                     if (!state.isIndiv && state.pilots.isNotEmpty()) item {
                         PodiumSectionCard(
                             title = stringResource(R.string.opponent_detail_pilots),
@@ -168,7 +166,7 @@ fun OpponentDetailScreen(
                             onSeeAll = onPilotsRanking
                         )
                     }
-                    // 5ter. Baggeurs contre eux (part de shocks, #69) — mode Équipe uniquement.
+                    // 5ter. Baggeurs contre eux (part de shocks) — mode Équipe uniquement.
                     if (!state.isIndiv && state.baggers.isNotEmpty()) item {
                         PodiumSectionCard(
                             title = stringResource(R.string.opponent_detail_baggers),
@@ -238,7 +236,7 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
             scoreLabel = stringResource(R.string.opponent_detail_avg_diff)
         }
     }
-    val ratioValue = String.format(java.util.Locale.getDefault(), "%.1f", state.shocksPerWar)
+    val ratioValue = String.format(Locale.getDefault(), "%.1f", state.shocksPerWar)
 
     StatCard(title = stringResource(R.string.opponent_detail_streaks_scores)) {
         // L1
@@ -294,7 +292,7 @@ private fun RowScope.ShockCell(label: String, value: String) {
 /**
  * Sélecteur de tri des circuits (Occurrences / Winrate / Score moy.). [onDark] =
  * carte sombre (fiche) ; false = fond clair (écran complet). [isIndiv] : le tri score classe sur
- * la position moyenne → libellé « Position » (#102).
+ * la position moyenne → libellé « Position ».
  */
 @Composable
 internal fun TracksSortSelector(sort: SortType, isIndiv: Boolean, onDark: Boolean, onSelect: (Int) -> Unit) {

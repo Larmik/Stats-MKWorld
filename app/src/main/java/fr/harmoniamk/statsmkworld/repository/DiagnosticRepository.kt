@@ -45,7 +45,7 @@ import javax.inject.Singleton
 
 /**
  * Outils de diagnostic debug (`DebugViewModel`) : arbitrage des adversaires « Équipe
- * inconnue » et des joueurs manquants, migration rétroactive des wars officielles (#156),
+ * inconnue » et des joueurs manquants, migration rétroactive des wars officielles,
  * sur les wars historiques Firebase. Repository
  * dédié (agrège Firebase/MKCentral/Room/DataStore, un seul consommateur).
  */
@@ -422,7 +422,7 @@ class DiagnosticRepository @Inject constructor(
         return false
     }
 
-    // tags/ (lu par l'overlay WarOverlay, #164) résout un rosterId de war vers le tag du roster :
+    // tags/ (lu par l'overlay WarOverlay) résout un rosterId de war vers le tag du roster :
     // une entrée par roster, jamais par équipe (ids distincts). Seule « 6v6 Squad », persistée
     // sans roster, garde son id d'équipe (c'est l'id porté par ses wars).
     override suspend fun fetchTags() {

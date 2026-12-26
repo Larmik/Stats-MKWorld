@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
 
 /**
- * Case à cocher libellée (#103) : pilule translucide (style [MKChip] inactif) + pastille
+ * Case à cocher libellée : pilule translucide (style [MKChip] inactif) + pastille
  * [MKListRowCheck] réutilisée. Stateless : [checked] piloté par l'appelant, clic remonté via [onClick].
  */
 @Composable

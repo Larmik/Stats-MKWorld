@@ -46,7 +46,7 @@ Porte une partie significative de la logique de calcul : scores de war/manche (`
 
 ## Dépendances et flux
 
-- Dépend de : `database/entities` (`WarEntity`, `PlayerEntity`, `TeamEntity`, `SeasonEntity`), `extension/` (`positionToPoints`, `pointsToPosition`, `percentOf`, `displayedString`, `displayName`, `flopExcludingTop`…), classes Protobuf générées (package `fr.harmoniamk.statsmkworld.debug`, `app/src/main/proto/`), ressources `R` (Maps, Tournament, WarDetails).
+- Dépend de : `database/entities` (`WarEntity`, `PlayerEntity`, `TeamEntity`, `SeasonEntity`), `extension/` (`positionToPoints`, `pointsToPosition`, `percentOf`, `displayedString`, `displayName`, `flopExcludingTop`…), classes Protobuf générées (package `fr.harmoniamk.statsmkworld.proto`, `app/src/main/proto/`), ressources `R` (Maps, Tournament, WarDetails).
 - Utilisé par : `repository/` (Firebase, DataStore, Diagnostic, Lorenzi, Tournament, WorldRecords), `datasource/network` (DTO Retrofit), `usecase/FetchUseCase` (`Tag`, `User`), `extension/` (`ListExtension.withFullStats`, `WarExtension`), tous les ViewModels de stats / saisie, `ui/` (cellules).
 - Flux war : RTDB `War` ⇄ `DatastoreWar` ⇄ `WarProto` (DataStore, war en cours) ; Room `WarEntity` → `War` → `WarDetails` → `Stats` / `MapStats` (calcul à la demande, sans cache).
 - Flux identité : `MKCPlayer` (Moshi) → `MKCPlayerProto` (DataStore) / `PlayerEntity` (Room) → `User` (RTDB).

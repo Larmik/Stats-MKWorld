@@ -15,7 +15,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,25 +50,25 @@ import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
- * Pôle Classements (#26) — sous-onglets Joueurs / Adversaires / Circuits. Palmarès triable,
+ * Pôle Classements — sous-onglets Joueurs / Adversaires / Circuits. Palmarès triable,
  * cherchable, avec un curseur « occurrences minimum ». Chaque ligne mène à sa fiche (cellules
  * `PodiumCell` mutualisées). Onglet Joueurs sectionné Membres / Alliés.
  *
- * Navigation : `PlayerStats` → `StatsFullScreen(showTabs = false)` du joueur (#65) ;
- * `OpponentStats` / `MapStats` → fiches Adversaire/Circuit (#27), routées dans `RootScreen`.
+ * Navigation : `PlayerStats` → `StatsFullScreen(showTabs = false)` du joueur ;
+ * `OpponentStats` / `MapStats` → fiches Adversaire/Circuit, routées dans `RootScreen`.
  */
 @Composable
 fun StatsRankingScreen(
     viewModel: StatsRankingViewModel,
     onStats: (StatsType) -> Unit
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val is24p = state.is24PEnabled == true
 
     BaseScreen(
         title = stringResource(R.string.classements),
         modifier = Modifier.padding(bottom = BottomBarInset),
-        // Sélecteur de saison (#70, MKSeasonDropdown partagé). Change l'état VM ⇒
+        // Sélecteur de saison (MKSeasonDropdown partagé). Change l'état VM ⇒
         // recalcul à la volée (pas de re-nav).
         headerTrailing = {
             MKSeasonDropdown(
@@ -103,7 +103,7 @@ fun StatsRankingScreen(
         Spacer(Modifier.height(6.dp))
 
         // Chips de tri : COUNT (défaut, libellé variable Participation/Occurrences/Fréquence),
-        // Winrate, Score moy. — ordre calé sur SortType.entries. Joueurs : COUNT = participation (#78).
+        // Winrate, Score moy. — ordre calé sur SortType.entries. Joueurs : COUNT = participation.
         MKSegmentedSelector(
             items = listOf(
                 stringResource(
@@ -121,7 +121,7 @@ fun StatsRankingScreen(
         )
         Spacer(Modifier.height(11.dp))
 
-        // Filtre Amicaux / Officiels (#103), propagé aux fiches ouvertes depuis la liste.
+        // Filtre Amicaux / Officiels, propagé aux fiches ouvertes depuis la liste.
         MKWarKindFilterRow(filter = state.kindFilter, onFilterChange = viewModel::onKindFilterChange)
         Spacer(Modifier.height(11.dp))
 
@@ -132,7 +132,7 @@ fun StatsRankingScreen(
             onChange = viewModel::onMinOccurrencesChange
         )
 
-        // Zone de données : au changement de saison (#73), seul ce bloc passe en chargement ;
+        // Zone de données : au changement de saison, seul ce bloc passe en chargement ;
         // le header et les sélecteurs restent affichés.
         when {
             state.loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -143,7 +143,7 @@ fun StatsRankingScreen(
                 RankingTab.OPPONENTS -> state.opponents.isEmpty()
                 RankingTab.TRACKS -> state.tracks.isEmpty()
             } -> MKEmptyState(if (state.search.isNotBlank() || state.minOccurrences > 1) R.string.search_no_result else R.string.empty_wars)
-            // Liste par onglet — PodiumCell (3/ligne) sur cadre transparent-noir (#50 pt.7).
+            // Liste par onglet — PodiumCell (3/ligne) sur cadre transparent-noir.
             else -> LazyColumn(
                 Modifier
                     .weight(1f)
@@ -162,7 +162,7 @@ fun StatsRankingScreen(
                     }
 
                     RankingTab.OPPONENTS -> podiumRows(state.opponents.map { podiumEntryOf(it) }, contentColor = Colors.white) { opponent ->
-                        // Propage la saison active (#91 pt.5) → la fiche détail est filtrée comme le classement.
+                        // Propage la saison active → la fiche détail est filtrée comme le classement.
                         onStats(
                             StatsType.OpponentStats(
                                 teamId = opponent.team.id,
@@ -178,7 +178,7 @@ fun StatsRankingScreen(
                             StatsType.MapStats(
                                 trackIndex = track.stats.map?.map { it.ordinal },
                                 is24p = is24p,
-                                // Propage la saison active (#91 pt.5) et le filtre Amicaux/Officiels (#103).
+                                // Propage la saison active et le filtre Amicaux/Officiels.
                                 seasonNumber = state.selectedSeasonNumber,
                                 kindFilter = state.kindFilter
                             )
@@ -264,7 +264,7 @@ private fun ColumnScope.MinOccurrencesSlider(value: Int, max: Int, onChange: (In
             activeTickColor = Color.Transparent,
             inactiveTickColor = Color.Transparent
         ),
-        // Zone tactile contrainte à 24 dp (défaut ~48) pour resserrer la barre (#50 pt.5).
+        // Zone tactile contrainte à 24 dp (défaut ~48) pour resserrer la barre.
         modifier = Modifier.fillMaxWidth().height(24.dp).padding(horizontal = 6.dp)
     )
     Spacer(Modifier.height(6.dp))

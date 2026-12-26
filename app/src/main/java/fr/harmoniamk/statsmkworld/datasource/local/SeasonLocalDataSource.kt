@@ -6,8 +6,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.dao.SeasonDao
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,8 +16,6 @@ interface SeasonLocalDataSourceInterface {
     suspend fun clear()
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface SeasonLocalDataSourceModule {
@@ -28,8 +24,6 @@ interface SeasonLocalDataSourceModule {
     fun bind(impl: SeasonLocalDataSource): SeasonLocalDataSourceInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class SeasonLocalDataSource @Inject constructor(private val dao: SeasonDao) : SeasonLocalDataSourceInterface {
 
     override fun getAll(): Flow<List<SeasonEntity>> = dao.getAll()

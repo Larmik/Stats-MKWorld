@@ -7,8 +7,6 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.model.firebase.Season
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,8 +35,6 @@ interface SeasonRepositoryInterface {
     suspend fun startFirstSeasonIfNone(teamId: String, warStart: Long): Boolean
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface SeasonRepositoryModule {
@@ -47,8 +43,6 @@ interface SeasonRepositoryModule {
     fun bindRepository(impl: SeasonRepository): SeasonRepositoryInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class SeasonRepository @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface

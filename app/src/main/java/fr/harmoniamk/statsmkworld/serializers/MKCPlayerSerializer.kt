@@ -3,10 +3,11 @@ package fr.harmoniamk.statsmkworld.serializers
 import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.core.Serializer
 import androidx.datastore.dataStore
 import com.google.protobuf.InvalidProtocolBufferException
-import fr.harmoniamk.statsmkworld.debug.MKCPlayerProto
+import fr.harmoniamk.statsmkworld.proto.MKCPlayerProto
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -29,5 +30,6 @@ object MKCPlayerSerializer : Serializer<MKCPlayerProto> {
 
 val Context.mkcPlayerDataStore: DataStore<MKCPlayerProto> by dataStore(
     fileName = "mkc_player.pb",
-    serializer = MKCPlayerSerializer
+    serializer = MKCPlayerSerializer,
+    corruptionHandler = ReplaceFileCorruptionHandler { MKCPlayerSerializer.defaultValue }
 )

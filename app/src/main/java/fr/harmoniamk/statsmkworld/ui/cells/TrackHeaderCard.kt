@@ -27,7 +27,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 /**
  * Carte en-tête d'une course (résumé d'AddTrack, détail d'une course) : illustration + nom + tag
- * du circuit (#101), puis ligne de sous-titre libre ([subtitle] : score, diff colorisée…).
+ * du circuit, puis ligne de sous-titre libre ([subtitle] : score, diff colorisée…).
  * [maps] = circuits de la course : intermission → dernier circuit seul, sans tag.
  */
 @Composable

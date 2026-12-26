@@ -1,5 +1,10 @@
+@file:OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import fr.harmoniamk.statsmkworld.screen.Routes
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
@@ -23,8 +28,6 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -37,7 +40,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = TeamProfileViewModel.Factory::class)
 class TeamProfileViewModel @AssistedInject constructor(
     @Assisted val id: String,
@@ -76,7 +78,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         val allyList: List<PlayerEntity> = listOf(),
         val playerList: List<MKCPlayer> = listOf(),
         val addAllyVisible: Boolean = false,
-        // Leader strict (role == 2) de mon équipe : conditionne l'action « nouvelle saison » (#30).
+        // Leader strict (role == 2) de mon équipe : conditionne l'action « nouvelle saison ».
         val newSeasonVisible: Boolean = false,
         // Affiche le dialog de confirmation « nouvelle saison » (irréversible).
         val newSeasonDialog: Boolean = false
@@ -96,7 +98,6 @@ class TeamProfileViewModel @AssistedInject constructor(
     }
 
     // Une seule recherche active : debounce, annulation du terme précédent, < 3 caractères = vide.
-    @OptIn(FlowPreview::class)
     private fun observePlayerSearch() {
         viewModelScope.launch {
             _playerTerm
@@ -116,13 +117,13 @@ class TeamProfileViewModel @AssistedInject constructor(
     val state =  flowOf(Unit)
         .mapNotNull {
             when (id) {
-                "me" -> dataStoreRepository.mkcTeam.firstOrNull()
+                Routes.ME_ID -> dataStoreRepository.mkcTeam.firstOrNull()
                 else -> mkCentralRepository.getTeam(id).successResponse
             }
         }
         .map { team ->
             val allyList = when (id) {
-                "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
+                Routes.ME_ID -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                 else -> listOf()
             }
             val role = currentRoleUseCase.currentRole()
@@ -132,7 +133,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                 addAllyVisible = role >= Role.ADMIN,
                 // Action saison réservée au leader STRICT (role == 2) de MON équipe.
                 // Garde « war en cours » dans onConfirmNewSeason (lecture RTDB hors du chemin d'affichage).
-                newSeasonVisible = role == Role.LEADER && id == "me",
+                newSeasonVisible = role == Role.LEADER && id == Routes.ME_ID,
                 allyList = allyList
             )
         }
@@ -149,7 +150,7 @@ class TeamProfileViewModel @AssistedInject constructor(
     private suspend fun resolveMembers(team: MKCTeam): List<MemberInfo> {
         val rosters = team.mkWorldRosters()
         val firebaseRoles = when (id) {
-            "me" -> firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
+            Routes.ME_ID -> firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
             else -> emptyMap()
         }
         val avatars = mkCentralRepository.getAvatars(rosters.flatMap { roster -> roster.players.map { it.playerId } })
@@ -178,7 +179,7 @@ class TeamProfileViewModel @AssistedInject constructor(
             if (currentRoleUseCase.currentRole() < Role.ADMIN) return@launch
             if (allyRepository.addAlly(player)) {
                 val allyList = when (id) {
-                    "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
+                    Routes.ME_ID -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                     else -> listOf()
                 }
                 _state.value = state.value.copy(allyList = allyList)

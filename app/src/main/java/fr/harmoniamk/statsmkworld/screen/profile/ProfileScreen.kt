@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.profile
 
+import fr.harmoniamk.statsmkworld.screen.Routes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -20,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
@@ -37,9 +38,9 @@ import fr.harmoniamk.statsmkworld.ui.cells.PlayerCell
 import kotlinx.coroutines.launch
 
 /**
- * Pôle Profil (#28) — onglets fusionnés Joueur / Équipe (segmented partagé, sans re-navigation).
+ * Pôle Profil — onglets fusionnés Joueur / Équipe (segmented partagé, sans re-navigation).
  * Chaque onglet réutilise [PlayerProfileContent] / [TeamProfileContent] sur « moi »
- * (`id = "me"`). Le sheet « Ajouter un ally » est hébergé ici.
+ * (`id = Routes.ME_ID`). Le sheet « Ajouter un ally » est hébergé ici.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -51,11 +52,11 @@ fun ProfileScreen(
 ) {
     val playerViewModel: PlayerProfileViewModel = hiltViewModel(
         key = "me-player-profile",
-        creationCallback = { factory: PlayerProfileViewModel.Factory -> factory.create("me") }
+        creationCallback = { factory: PlayerProfileViewModel.Factory -> factory.create(Routes.ME_ID) }
     )
     val teamViewModel: TeamProfileViewModel = hiltViewModel(
         key = "me-team-profile",
-        creationCallback = { factory: TeamProfileViewModel.Factory -> factory.create("me") }
+        creationCallback = { factory: TeamProfileViewModel.Factory -> factory.create(Routes.ME_ID) }
     )
 
     // 0 = Joueur, 1 = Équipe. État réactif survivant à la rotation.

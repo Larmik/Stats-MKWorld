@@ -24,8 +24,6 @@ import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -93,8 +91,6 @@ interface FirebaseRepositoryInterface {
     suspend fun writeTags(tags: List<Tag>)
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 @Module
 @InstallIn(SingletonComponent::class)
 interface FirebaseRepositoryModule {
@@ -103,8 +99,6 @@ interface FirebaseRepositoryModule {
     fun bindRepository(impl: FirebaseRepository): FirebaseRepositoryInterface
 }
 
-@FlowPreview
-@ExperimentalCoroutinesApi
 class FirebaseRepository @Inject constructor(private val dataStoreRepository: DataStoreRepositoryInterface) :
     FirebaseRepositoryInterface {
 

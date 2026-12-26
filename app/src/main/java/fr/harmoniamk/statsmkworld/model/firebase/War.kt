@@ -21,7 +21,7 @@ data class War(
      * une war reconstruite depuis le DataStore / Room.
      */
     var playerHostId: Long = 0L,
-    /** Tournoi officiel ([fr.harmoniamk.statsmkworld.model.local.Tournament.name]) ; `null` = war amicale (#103). Fixé à la création. */
+    /** Tournoi officiel ([fr.harmoniamk.statsmkworld.model.local.Tournament.name]) ; `null` = war amicale. Fixé à la création. */
     var tournamentId: String? = null
 ): Serializable, Parcelable {
 

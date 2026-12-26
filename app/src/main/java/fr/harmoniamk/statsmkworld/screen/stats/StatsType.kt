@@ -18,7 +18,7 @@ import java.io.Serializable
  * @property is24PEnabled `true` si la portée cible les wars 24 joueurs (3 adversaires),
  *   `false` pour le mode 12 joueurs (1v1). Sert au filtrage des wars par mode.
  *
- * Chaque portée porte le `kindFilter` Amicaux/Officiels du classement d'origine (#103), propagé
+ * Chaque portée porte le `kindFilter` Amicaux/Officiels du classement d'origine, propagé
  * en segment de route à la fiche.
  */
 sealed class StatsType(val title: Int, val is24PEnabled: Boolean) : Serializable {
@@ -42,7 +42,7 @@ sealed class StatsType(val title: Int, val is24PEnabled: Boolean) : Serializable
      * @property teamId Identifiant de l'opposant (rosterId, ou teamId legacy).
      * @property userId Optionnel : restreint au point de vue de ce joueur (`null` = équipe).
      * @property is24p Portée 24 joueurs si `true`.
-     * @property seasonNumber Saison à l'origine de la navigation (#91 pt.5) : `null` = tout
+     * @property seasonNumber Saison à l'origine de la navigation : `null` = tout
      *   l'historique. Propagée à la fiche détail pour la filtrer comme le classement d'origine.
      */
     class OpponentStats(
@@ -59,7 +59,7 @@ sealed class StatsType(val title: Int, val is24PEnabled: Boolean) : Serializable
      * @property teamId Optionnel : restreint à un adversaire.
      * @property trackIndex Index(es) de circuit ([fr.harmoniamk.statsmkworld.model.local.Maps]).
      * @property is24p Portée 24 joueurs si `true`.
-     * @property seasonNumber Saison à l'origine de la navigation (#91 pt.5) : `null` = tout l'historique.
+     * @property seasonNumber Saison à l'origine de la navigation : `null` = tout l'historique.
      */
     class MapStats(
         val userId: String? = null,

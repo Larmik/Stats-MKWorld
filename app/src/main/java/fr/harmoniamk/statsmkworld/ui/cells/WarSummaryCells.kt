@@ -57,7 +57,7 @@ private val WarTeamCrestSize = 42.dp
  * [subtitle] optionnel sous les scores (ex. courses restantes, war en cours). En 24 j les côtés
  * adverses sont empilés, sans score chiffré. Différence de score centrale colorisée, total de
  * shocks affiché sous la ligne quand > 0. [onTournamentClick] rend le badge de tournoi cliquable
- * (fiche tournoi, #152).
+ * (fiche tournoi).
  */
 @Composable
 fun WarScoreCard(
@@ -101,7 +101,7 @@ fun WarScoreCard(
                         WarScoreDiffText(margin)
                     }
                     else -> {
-                        // Rangée logo (#103) : badge seul, absent pour une war amicale.
+                        // Rangée logo : badge seul, absent pour une war amicale.
                         Box(Modifier.height(WarTeamCrestSize), contentAlignment = Alignment.Center) {
                             tournament?.let { TournamentBadge(tournament = it, height = 30.dp, modifier = tournamentModifier) }
                         }

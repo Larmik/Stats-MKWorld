@@ -48,6 +48,7 @@ enum class Maps(@StringRes val label: Int, @DrawableRes val picture: Int, @Drawa
     rVL1(R.string.rvl1, R.drawable.rvl1,  R.drawable.rvl1),
     MBC2(R.string.mbc2, R.drawable.mbc2,  R.drawable.mbc_tab_bg),
     rSGB2(R.string.rsgb2, R.drawable.rsgb2,  R.drawable.rsgb_tab_bg),
+    // Pas d'asset dédié : réutilise le fond de WS.
     rWS2(R.string.rws2, R.drawable.rws2,  R.drawable.ws_tab_bg),
     rDH2(R.string.rdh2, R.drawable.rdh2,  R.drawable.rdh_tab_bg),
     SSS2(R.string.sss2, R.drawable.sss2,  R.drawable.sss_tab_bg),

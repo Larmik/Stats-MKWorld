@@ -21,18 +21,18 @@ Pas de fonctionnalité utilisateur directe ; elle fixe la pile technique qui les
 ## Éléments clés
 
 - `[versions]` (l.1-40) : 37 alias de version (AGP, Kotlin, KSP : valeurs dans TECHNICAL.md § 1).
-- `[libraries]` (l.43-114) : ~65 coordonnées, dont `gradle`, `kotlin-gradle-plugin`, `hilt-android-gradle-plugin`, `protobuf-gradle-plugin` utilisées en `buildscript.classpath`.
-- `[plugins]` (l.116-122) : android-application, kotlin-android, compose-compiler, parcelize, ksp, google-services.
+- `[libraries]` (l.43-114) : ~65 coordonnées.
+- `[plugins]` (l.116-122) : android-application, kotlin-android, compose-compiler, parcelize, ksp, google-services, firebase-crashlytics, protobuf, hilt.
 - `gradle-wrapper.properties` : distribution Gradle 9.4.1-bin.
 
 ## Dépendances et flux
 
-- Consommé par `build.gradle.kts` (racine : `plugins { alias(...) apply false }` + `buildscript { classpath(libs.…) }`) et `app/build.gradle.kts` (`alias(libs.plugins.…)`, `implementation(libs.…)`, `ksp(libs.…)`, `libs.google.protobuf.protoc.get()` pour l'artefact protoc par OS).
+- Consommé par `build.gradle.kts` (racine : `plugins { alias(...) apply false }`) et `app/build.gradle.kts` (`alias(libs.plugins.…)`, `implementation(libs.…)`, `ksp(libs.…)`, `libs.google.protobuf.protoc.get()` pour l'artefact protoc par OS).
 - Toutes les entrées `[libraries]` et `[plugins]` sont référencées (vérifié par grep des accesseurs `libs.*`) ; pas d'entrée morte.
-- Plusieurs plugins échappent au catalogue : `com.google.protobuf` 0.10.0 et `com.google.firebase.crashlytics` 3.0.7 en dur dans les scripts, `dagger.hilt.android.plugin` et `com.google.gms.google-services` appliqués par `id(...)` via le classpath.
+- Tous les plugins passent par le catalogue (`alias(libs.plugins.…)`) ; plus de `buildscript`.
 
 ## Données et intégrations
 
-- Dépôts résolus (dans `settings.gradle.kts`, hors zone) ; distribution téléchargée depuis `services.gradle.org`.
+- Dépôts résolus par `dependencyResolutionManagement` de `settings.gradle.kts` ; distribution téléchargée depuis `services.gradle.org`.
 - Aucun secret dans la zone. Les secrets du build (`local.properties`, keystore) sont lus par `app/build.gradle.kts`, hors zone.
 - SDK tiers déclarés : Firebase (Google), ML Kit, Coil, Lottie (Airbnb), Square (Retrofit/OkHttp/Moshi).

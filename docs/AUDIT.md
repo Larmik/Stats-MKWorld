@@ -80,10 +80,7 @@ Aucune entrée ouverte.
 - [ ] 🟡 **C1 — `fallbackToDestructiveMigration()`** : perte des données locales à chaque montée de schéma (acceptée car re-synchronisables, cf. [TECHNICAL.md § 10](TECHNICAL.md#10-persistance)). *Prévention : `data-room.md`.*
 - [~] 🟡 **C2 — Désérialisation Firebase : écart résiduel** ([FirebaseRepository.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt) `toWar`). La lecture est typée (`getValue(Class)`) ; reste qu'un champ numérique absent vaut 0 au lieu de rejeter l'élément (`WarPosition.position`, `WarScore.score`, `WarPenalty.amount`, `Shock.count`), et qu'un type incompatible rejette tout le nœud (tolérance réduite). *Prévention : —.* **Suivi : #125.**
 - [ ] 🟢 **C12 — `CoroutineScope` implémenté sans usage** par `FetchUseCase` ([FetchUseCase.kt:63,239](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt)), `RegistryViewModel` ([RegistryViewModel.kt:24](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/registry/RegistryViewModel.kt)) et `UpdateDataWorker` (aucun `launch` sur ce scope, `Job` absent). → Retirer. *Prévention : —.* **Suivi : #121.**
-- [ ] 🟢 **C4 — `viewBinding` + `dataBinding`** activés pour 3 layouts PDF ([build.gradle.kts:73-74](../app/build.gradle.kts)), avec un second bloc `dataBinding { enable = true }` redondant (L79-81). → Évaluer un rendu Compose→bitmap. *Prévention : —.* **Suivi : #127.**
-- [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:10](../app/proguard-rules.pro)) désactive l'optimisation R8. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
-- [ ] 🟢 **C6 — Opt-ins expérimentaux** (74 annotations, dont 69 coroutines `@FlowPreview`/`@ExperimentalCoroutinesApi`/`@OptIn(…Coroutines…)` et 5 Compose, souvent sans API expérimentale réellement utilisée). → Retirer les superflus, surveiller aux montées de version. *Prévention : —.* **Suivi : #127.**
-- [~] 🟢 **C8 — Collecte d'état Compose.** **Reste** : 10 `collectAsState()` non liés au cycle de vie (`DebugScreen`, `PlayerProfileScreen`, `SignupScreen`, `StatsRankingScreen`, `WarCell`, `CurrentWarCell`, `BaseScreen`). → Aligner. *Prévention : `ui-compose.md`.* **Suivi : #127.**
+- [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:9](../app/proguard-rules.pro)) désactive l'optimisation R8, conservé faute de test du build release sur appareil. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
 
 ---
 
@@ -117,7 +114,7 @@ Aucune entrée ouverte.
 
 ### Lot 4 — Refactoring structurel (itératif)
 9. UI : **D18**, **D19** (#134, reste : `Spacing`/`TextStyles`, classements Pilotes/Baggeurs, `RankingListScreen`, dialogs, serializers).
-11. Reste : **C2** (#125), **C4**, **C5**, **C6**, **C8** (#127), **D15** (#142), **D37**, **G1**.
+11. Reste : **C2** (#125), **C5** (#127), **D15** (#142), **D37**, **G1**.
 
 ### Lot 5 — Filet de sécurité (selon décision utilisateur)
 12. **T1** (#110 — tests JVM du moteur), **T2** (#110 — CI), **T3** (#110 — bump automatisé).
@@ -158,6 +155,6 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Constantes magiques (G1) | Littéral métier recopié à chaque site | `constantes-metier.md` |
 | Documentation obsolète | Rule ou comportement modifié sans grep des références ; doc ou commentaire décrivant du code supprimé | `.claude/conventions/documentation.md` § références croisées ; `code-style.md` |
 | Tests / CI / version (T1-T3) | Décision utilisateur en attente | hors config — `CLAUDE.md` (pas de tests spontanés) |
-| Sans prévention dédiée (D15, D33, C2, C4-C6, C12) | Dette historique, pas reproduite par le flux actuel | `scope.md` (problèmes préexistants hors périmètre) |
+| Sans prévention dédiée (D15, D33, C2, C5, C12) | Dette historique, pas reproduite par le flux actuel | `scope.md` (problèmes préexistants hors périmètre) |
 
 *Audit statique : le volet runtime (profiling, ANR, fuites) reste à compléter avec Android Studio Profiler + LeakCanary, et l'inspection « Unused declaration » de Studio pour un balayage définitif du code mort. Voir aussi [TECHNICAL.md](TECHNICAL.md) et [FUNCTIONAL.md](FUNCTIONAL.md).*

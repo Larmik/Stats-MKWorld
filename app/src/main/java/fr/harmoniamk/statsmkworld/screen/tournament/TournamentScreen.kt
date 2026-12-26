@@ -30,7 +30,7 @@ import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 /**
- * Fiche d'un tournoi officiel (#152), ouverte depuis le badge de la carte score (détail de war, war
+ * Fiche d'un tournoi officiel, ouverte depuis le badge de la carte score (détail de war, war
  * en cours) : logo, saison, dates, organisateur/mode, lien MKCentral, description et règles
  * (Markdown, traduits sur l'appareil quand c'est possible, original consultable). Graphe racine → pas de bottombar.
  */

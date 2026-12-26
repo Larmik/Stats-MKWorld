@@ -244,7 +244,7 @@ Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuell
 - **La répartition des positions** : un histogramme montrant à quelles places tu (ou l'équipe) finis le plus souvent.
 - **Les podiums Circuits et Adversaires** : le Top 3 et le Flop 3 de tes circuits et adversaires, avec un choix de tri (par nombre de fois joué, par winrate ou par score).
   - Par **nombre de fois joué**, les deux lignes s'appellent **« Plus joués / Moins joués »** (circuits) ou **« Plus affrontés / Moins affrontés »** (adversaires) : c'est un classement de fréquence, pas de performance.
-  - Par **winrate** ou **score**, seuls les circuits et adversaires joués **au moins 3 fois** sont classés, pour qu'un résultat isolé ne fausse pas le podium.
+  - Par **winrate** ou **score**, seuls les circuits et adversaires joués **au moins 3 fois** sont classés, pour qu'un résultat isolé ne fausse pas le podium. Les **classements entiers** (« voir tout » des circuits et des adversaires) appliquent la même règle : triés par winrate ou score, ils masquent les éléments joués moins de 3 fois (message « pas de données » si aucun ne reste) ; triés par nombre de fois joué, ils les montrent tous.
   - Un même circuit, adversaire ou joueur (fiches circuit et adversaire) n'apparaît **jamais à la fois** dans le Top et dans le Flop. S'il n'y en a pas assez pour remplir une ligne, un message l'indique.
   - En vue **Individuelles**, les stats d'un circuit ne comptent que les courses **que tu as réellement courues**, et la **position moyenne** affichée est la vraie moyenne de tes places (ex. « 4,5 »). Le tri correspondant s'appelle alors **« Position »** et te classe sur cette position moyenne.
 - **Mode 24 joueurs** : quand tes wars mélangent 12 et 24 joueurs, chaque course est comptée selon le format de sa propre war.
@@ -433,8 +433,8 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 - **Régularité** — À quel point tes scores sont constants d'une war à l'autre. Affichée en « ± X » : plus le chiffre est **bas**, plus tu es régulier·e ; plus il est haut, plus tu fais des hauts et des bas.
 - **Amplitude du score (min – max)** — Ton pire et ton meilleur score sur la période. Un grand écart signale des performances variables.
-- **Marge moyenne de victoire** — De combien de points tu gagnes en moyenne **quand tu gagnes** (ex. « +45 »).
-- **Marge moyenne de défaite** — De combien tu perds en moyenne **quand tu perds** (ex. « -30 »). L'idéal : gagner large et perdre serré.
+- **Marge moyenne de victoire** — De combien de points tu gagnes en moyenne **quand tu gagnes** (ex. « +45 »), arrondie à l'entier.
+- **Marge moyenne de défaite** — De combien tu perds en moyenne **quand tu perds** (ex. « -30 »), arrondie à l'entier. L'idéal : gagner large et perdre serré.
 - **Points perdus en pénalités** — Le total des points retirés à ton équipe par les pénalités. Un repère du « coût » cumulé des sanctions.
 
 ### Les séries
@@ -521,6 +521,8 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 - Appuie sur **« Générer le tab (HLorenzi) »** : l'app vérifie que chaque ligne renseignée a un nom **et** un score (sinon un message l'indique) puis que les scores sont cohérents, envoie la war au générateur de HLorenzi et affiche un **aperçu** du tab (tags et noms des rosters, joueurs et scores, pénalités, écart entre les équipes, classement individuel ; circuit au meilleur score en fond, sauf en Atlas League). Appuie ensuite sur **« Partager le tab »** pour l'enregistrer dans tes images et ouvrir le menu de partage.
 - Si le générateur est injoignable (pas de réseau, service indisponible), un message te prévient et l'app génère **à la place le tab classique**.
 - **« Générer le tab (classique) »**, juste en dessous, génère toujours le tab de l'app, sans connexion (logos, tags, scores de chaque camp — pénalités comprises, meilleurs joueurs avec médailles), et ouvre directement le menu de partage.
+
+- **Rang à égalité** : deux joueurs à score égal partagent le même rang (ex. 1, 2, 2, 4), l'écart de rang suivant est conservé.
 
 **Données envoyées :** le tab HLorenzi est fabriqué par un service externe (gb2.hlorenzi.com). Pour le générer, l'app lui transmet les pseudos des joueurs (les tiens et ceux des adversaires saisis), les tags et noms des équipes, les scores et la date de la war.
 

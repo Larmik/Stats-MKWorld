@@ -26,7 +26,6 @@ import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -37,7 +36,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = AddTrackViewModel.Factory::class)
 class AddTrackViewModel @AssistedInject constructor(
     @Assisted val is24p: Boolean,
@@ -68,7 +66,7 @@ class AddTrackViewModel @AssistedInject constructor(
         val currentPlayer: PlayerEntity? = null,
         val selectedPositions: List<PlayerPosition> = listOf(),
         val teamHostTrackScore: Int? = null,
-        val shocks: Map<String, Int> = mutableMapOf(),
+        val shocks: Map<String, Int> = mapOf(),
         val rosterName: String? = null,
         val rosterId: String? = null,
         val totalPositions: Int? = null,
@@ -105,8 +103,8 @@ class AddTrackViewModel @AssistedInject constructor(
     val state = dataStoreRepository.war
         .filterNotNull()
         .map { WarDetails(it) }
+        .onEach { details = it }
         .zip(dataStoreRepository.mkcTeam) { details, teamHost  ->
-            this.details = details
             val teamOpponents = databaseRepository.opponentTeams(details.war)
             val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost)
             val players = databaseRepository.getPlayers().firstOrNull()
@@ -279,7 +277,7 @@ class AddTrackViewModel @AssistedInject constructor(
     }
 
     /**
-     * Annule la dernière position saisie (back pendant l'étape Positions, #169) : la position
+     * Annule la dernière position saisie (back pendant l'étape Positions) : la position
      * redevient libre et son joueur redevient le joueur courant. S'appuie sur [positions]
      * (ordre de saisie), `selectedPositions` étant triée par position.
      */

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
+import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.firebase.Role
@@ -27,7 +28,6 @@ import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -39,7 +39,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.util.Date
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = PlayerProfileViewModel.Factory::class)
 class PlayerProfileViewModel @AssistedInject constructor(
     @Assisted val id: String,
@@ -93,7 +92,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
     val state = dataStoreRepository.mkcPlayer.mapNotNull {
         _state.value = _state.value.copy(currentPlayer = it)
         when (id) {
-            "me" -> it
+            Routes.ME_ID -> it
             else -> mkCentralRepository.getPlayer(id).successResponse
         }
     }
@@ -109,7 +108,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
             val players = mkWorldRosters.flatMap { it.players }
 
-            val canAlly = !players.map { it.playerId }.contains(id) && id != "me"
+            val canAlly = !players.map { it.playerId }.contains(id) && id != Routes.ME_ID
 
             val isAlly = databaseRepository.getPlayers().firstOrNull()
                 ?.singleOrNull { it.id == id }
@@ -131,7 +130,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
             val lastUpdate =
                 dataStoreRepository.lastUpdate.map { Date(it).displayedString("dd/MM/yyyy - HH:mm") }
-                    .firstOrNull().takeIf { id == "me" && it?.startsWith("01/01/1970") != true }
+                    .firstOrNull().takeIf { id == Routes.ME_ID && it?.startsWith("01/01/1970") != true }
             val matrixMode = dataStoreRepository.matrixMode.firstOrNull()
             val notificationsActivated = dataStoreRepository.notifEnabled.firstOrNull() == true
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
@@ -140,12 +139,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 buttonVisible = canAlly && !isAlly && currentRole >= Role.ADMIN,
                 isAlly = isAlly,
                 role = role.takeIf { _ -> it.rosters?.any { it.teamID.toString() == team?.id?.toString() } == true },
-                showMenu = id == "me",
+                showMenu = id == Routes.ME_ID,
                 lastUpdate = lastUpdate,
                 adminButtonLabel = role.takeIf { role ->
                     role != R.string.leader && role != R.string.manager
                             && isLeader == true
-                            && id != "me"
+                            && id != Routes.ME_ID
                             && id != _state.value.currentPlayer?.id?.toString()
                             && it.mkWorldRosters()
                         .any { it.teamID.toString() == team?.id?.toString() }

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import fr.harmoniamk.statsmkworld.screen.Routes
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -63,8 +64,8 @@ import java.util.Date
 
 /**
  * Fiche profil équipe autonome (route `Team/Profile/{id}`) : barre de titre + [TeamProfileContent].
- * `id == "me"` = mon équipe (onglets Membres/Alliés, ajout d'ally) ; sinon fiche publique lecture
- * seule (#28). Contenu mutualisé avec l'onglet Équipe du pôle Profil.
+ * `id == Routes.ME_ID` = mon équipe (onglets Membres/Alliés, ajout d'ally) ; sinon fiche publique lecture
+ * seule. Contenu mutualisé avec l'onglet Équipe du pôle Profil.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -144,11 +145,11 @@ fun ColumnScope.TeamProfileContent(
     }
     // 0 = Membres, 1 = Alliés (sous-onglets via segmented partagé).
     var subTab by rememberSaveable { mutableIntStateOf(0) }
-    val isMe = viewModel.id == "me"
+    val isMe = viewModel.id == Routes.ME_ID
     // Résolu hors du LazyListScope (stringResource n'y est pas appelable).
     val membersHeader = stringResource(R.string.profile_members)
 
-    // Confirmation « Démarrer une nouvelle saison » (leader strict, #30) : action irréversible.
+    // Confirmation « Démarrer une nouvelle saison » (leader strict) : action irréversible.
     if (state.value.newSeasonDialog) {
         MKDialog(
             title = stringResource(R.string.new_season_dialog_title),
@@ -205,7 +206,7 @@ fun ColumnScope.TeamProfileContent(
                     ProfileInfoCard(infos)
                 }
 
-                // Action leader strict (role == 2, #30) : démarrer une nouvelle saison (confirmée
+                // Action leader strict (role == 2) : démarrer une nouvelle saison (confirmée
                 // par MKDialog). Bouton centré en largeur intrinsèque.
                 if (state.value.newSeasonVisible) item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -232,7 +233,7 @@ fun ColumnScope.TeamProfileContent(
                         when (subTab) {
                             1 -> {
                                 if (state.value.addAllyVisible) item {
-                                    // Bouton « Ajouter un ally » centré en largeur intrinsèque (#28).
+                                    // Bouton « Ajouter un ally » centré en largeur intrinsèque.
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                                         MKButton(
                                             text = stringResource(R.string.ajouter_un_ally),
@@ -247,7 +248,7 @@ fun ColumnScope.TeamProfileContent(
                                         name = ally.name.displayName,
                                         role = Role.MEMBER,
                                         roleText = stringResource(R.string.profile_ally_role),
-                                        // Photo de profil MKCentral si dispo (#50 pt.4), sinon initiales.
+                                        // Photo de profil MKCentral si dispo, sinon initiales.
                                         avatarUrl = ally.avatar?.mkcentralUrl,
                                         subtitle = stringResource(R.string.profile_ally_external),
                                         onClick = { onPlayerClick(ally.id) }

@@ -38,16 +38,13 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatTiles
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 import fr.harmoniamk.statsmkworld.ui.stats.mapStatsDetailSections
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 
 /**
- * Fiche détail circuit (#27). Sélecteur Indiv/Équipe (état réactif du VM). Sections :
+ * Fiche détail circuit. Sélecteur Indiv/Équipe (état réactif du VM). Sections :
  * en-tête, Performance (winrate de manche + V/N/D), Scores moyens (équipe + position joueur +
  * shocks), Répartition + Top/Bot 2→6 (mutualisées), et Pilotes/Baggeurs/Adversaires du circuit
  * (podiums, mode Équipe uniquement).
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @Composable
 fun MapDetailScreen(
     viewModel: MapDetailViewModel,
@@ -60,15 +57,15 @@ fun MapDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     BaseScreen(title = stringResource(R.string.map_detail_title), onBack = onBack) {
+        val mapStats = state.mapStats
         when {
             state.loading -> CircularProgressIndicator()
-            state.mapStats == null -> MKText(
+            mapStats == null -> MKText(
                 text = stringResource(R.string.stats_no_data),
                 textColor = Colors.white66,
                 fontSize = 13
             )
             else -> {
-                val mapStats = state.mapStats!!
                 val map = state.maps.displayedMap()
                 // Sélecteur Indiv/Équipe (composant partagé) — sur fond clair (onDark false).
                 MKSegmentedSelector(
@@ -112,7 +109,7 @@ fun MapDetailScreen(
                                 tiles = listOf(
                                     StatTile(
                                         label = stringResource(R.string.map_detail_team_score),
-                                        // Score équipe affiché en ÉCART de points par manche (#67).
+                                        // Score équipe affiché en ÉCART de points par manche.
                                         value = state.teamScore.trackScoreToDiff(false)
                                     ),
                                     StatTile(
@@ -138,7 +135,7 @@ fun MapDetailScreen(
                             onSeeAll = onPilotsRanking
                         )
                     }
-                    // 5bis. Baggeurs sur ce circuit (#69) — mode Équipe uniquement.
+                    // 5bis. Baggeurs sur ce circuit — mode Équipe uniquement.
                     if (!state.isIndiv && state.baggers.isNotEmpty()) item {
                         PodiumSectionCard(
                             title = stringResource(R.string.map_detail_baggers),
@@ -147,14 +144,14 @@ fun MapDetailScreen(
                             onSeeAll = onBaggersRanking
                         )
                     }
-                    // 6. Adversaires rencontrés sur ce circuit — mode Équipe uniquement (#67).
+                    // 6. Adversaires rencontrés sur ce circuit — mode Équipe uniquement.
                     if (!state.isIndiv && state.opponents.isNotEmpty()) item {
                         PodiumSectionCard(
                             title = stringResource(R.string.map_detail_opponents),
                             top = state.opponents.take(3).map { it.toPodiumEntry() },
                             flop = state.opponents.flopExcludingTop().map { it.toPodiumEntry() },
                             onSeeAll = onOpponentsRanking,
-                            // Classement d'adversaires : règles top/flop de #102 (disjoints, podium complet).
+                            // Classement d'adversaires : règles top/flop (disjoints, podium complet).
                             completeRowsOnly = true
                         )
                     }

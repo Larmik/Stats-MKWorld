@@ -22,7 +22,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
@@ -53,14 +54,14 @@ fun HomeScreen(
     onAddWar: (Boolean) -> Unit,
     onCurrentWar: () -> Unit,
     onWarDetailsClick: (WarDetails) -> Unit,
-    // Ouvre « Voir par période » (#80) depuis le pôle Wars → graphe racine. Les callbacks vers
-    // un écran enfant portent le filtre Amicaux/Officiels du pôle d'origine (#103).
+    // Ouvre « Voir par période » depuis le pôle Wars → graphe racine. Les callbacks vers
+    // un écran enfant portent le filtre Amicaux/Officiels du pôle d'origine.
     onPeriodView: (WarKindFilter) -> Unit,
     onStats: (StatsType) -> Unit,
     onSearch: () -> Unit,
-    // Historique filtré sur « me » sur le graphe racine : « Résultats → » des Stats (#65), « Voir tout » Accueil vue Moi (#98).
+    // Historique filtré sur « me » sur le graphe racine : « Résultats → » des Stats, « Voir tout » Accueil vue Moi.
     onResults: (seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
-    // « Classement entier » Circuits/Adversaires du pôle Stats → classement scopé (#67 round 3).
+    // « Classement entier » Circuits/Adversaires du pôle Stats → classement scopé.
     // `isTeam` = portée courante (Équipe vs Individuel).
     onMapsRanking: (isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
     onOpponentsRanking: (isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
@@ -73,6 +74,8 @@ fun HomeScreen(
 
     // Filtre Amicaux / Officiels des Classements remis à zéro à la sortie du pôle (pas à l'ouverture d'une fiche).
     val rankingViewModel: StatsRankingViewModel = hiltViewModel(key = "rankings")
+    // Propriétaire du VM Stats : l'entrée Home, pour que les classements entiers le réutilisent.
+    val homeOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val onRankings = currentDestination?.hierarchy?.any { it.route == BottomNavItem.RANKINGS.route } == true
     // Destination nulle à la première composition (pas encore de back stack) : ne pas réinitialiser.
     LaunchedEffect(onRankings, currentDestination == null) {
@@ -135,7 +138,7 @@ fun HomeScreen(
                         onCurrentWar = onCurrentWar,
                         onWarDetailsClick = onWarDetailsClick,
                         // Vue Moi → historique filtré « me » (graphe racine, comme « Résultats → » des Stats) ;
-                        // vue Équipe → pôle Wars (#98).
+                        // vue Équipe → pôle Wars.
                         onWarListClick = { isPlayer, seasonNumber, kindFilter ->
                             when (isPlayer) {
                                 true -> onResults(seasonNumber, kindFilter)
@@ -160,10 +163,11 @@ fun HomeScreen(
                     )
                 }
                 composable(route = "Home/Stats") {
-                    // Pôle Stats (#25) : onglets Individuelles/Équipe du joueur courant
+                    // Pôle Stats : onglets Individuelles/Équipe du joueur courant
                     // (userId = null → le VM le résout).
                     StatsFullScreen(
                         viewModel = hiltViewModel(
+                            viewModelStoreOwner = homeOwner,
                             key = "me-stats",
                             creationCallback = { factory: StatsFullViewModel.Factory ->
                                 factory.create(userId = null, showTabs = true, initialKindFilter = WarKindFilter())
@@ -175,7 +179,7 @@ fun HomeScreen(
                     )
                 }
                 composable(route = "Home/Rankings") {
-                    // Pôle Classements (#26) : sous-onglets Joueurs/Adversaires/Circuits ; les
+                    // Pôle Classements : sous-onglets Joueurs/Adversaires/Circuits ; les
                     // lignes mènent aux fiches via onStats.
                     StatsRankingScreen(
                         viewModel = rankingViewModel,
@@ -183,7 +187,7 @@ fun HomeScreen(
                     )
                 }
                 composable(route = "Home/Profile") {
-                    // Pôle Profil (#28) : onglets fusionnés Joueur/Équipe.
+                    // Pôle Profil : onglets fusionnés Joueur/Équipe.
                     ProfileScreen(
                         onBack = backToWelcome,
                         onPlayerClick = onPlayerProfile,

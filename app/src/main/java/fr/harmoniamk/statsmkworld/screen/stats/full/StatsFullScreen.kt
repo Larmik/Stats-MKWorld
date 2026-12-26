@@ -77,9 +77,12 @@ import fr.harmoniamk.statsmkworld.ui.stats.WinTieLossBar
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
+import java.util.Locale
+import kotlin.math.round
+import kotlin.math.roundToInt
 
 /**
- * États hissés des sélecteurs (#68). Période GLOBALE à l'écran ([windowIndex], lue par
+ * États hissés des sélecteurs. Période GLOBALE à l'écran ([windowIndex], lue par
  * toutes les sections) ; tri des podiums circuits/adversaires propre aux sections (axe
  * indépendant de la période).
  */
@@ -104,21 +107,21 @@ private fun windowForm(stats: Stats, index: Int) = when (index) {
 }
 
 /**
- * Écran Statistiques du pôle Stats (ticket #25). Deux portées :
+ * Écran Statistiques du pôle Stats. Deux portées :
  * - onglets **Individuelles / Équipe** ([StatsFullViewModel.showTabs] = true, « mes stats ») ;
  * - vue **pour un joueur donné** (`statsfull`, [showTabs] = false) : rendu Individuelles
  *   seul, avec barre de retour et sous-titre = nom du joueur.
  *
  * Toggle 12 j / 24 j réactif. Rendu réutilisant le vocabulaire visuel de l'Accueil (cartes translucides, eyebrows,
- * tuiles, barre V/N/D). Données réelles ; libellés de saison masqués (#30 non livré).
+ * tuiles, barre V/N/D). Données réelles ; libellés de saison masqués.
  */
 @Composable
 fun StatsFullScreen(
     viewModel: StatsFullViewModel,
     onBack: (() -> Unit)? = null,
-    // Les écrans enfants héritent du filtre Amicaux/Officiels courant (#103).
+    // Les écrans enfants héritent du filtre Amicaux/Officiels courant.
     onResults: ((seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null,
-    // « Classement entier » Circuits / Adversaires (#67) : `isTeam` remonte la portée courante
+    // « Classement entier » Circuits / Adversaires : `isTeam` remonte la portée courante
     // (false = joueur, true = équipe) pour naviguer vers le bon classement. Masqués si null.
     onMapsSeeAll: ((isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null,
     onOpponentsSeeAll: ((isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null
@@ -126,7 +129,7 @@ fun StatsFullScreen(
     val state = viewModel.state.collectAsStateWithLifecycle()
     // 0 = Individuelles, 1 = Équipe. Sur statsfull (pas d'onglets) → toujours 0.
     var scopeIndex by rememberSaveable { mutableIntStateOf(0) }
-    // Période globale (#68) : 0 = all-time, 1 = 5, 2 = 10. Un seul état lu par toutes les
+    // Période globale : 0 = all-time, 1 = 5, 2 = 10. Un seul état lu par toutes les
     // sections (State, pas de re-nav). Survit à la rotation.
     var windowIndex by rememberSaveable { mutableIntStateOf(0) }
     // Tri podiums : 0 = occurrences (défaut), 1 = winrate, 2 = score. Axe indépendant de la période.
@@ -149,7 +152,7 @@ fun StatsFullScreen(
         subtitle = subtitle,
         // Retour d'appbar seulement en fiche poussée (showTabs=false) ; pas en onglet.
         onBack = onBack?.takeIf { !viewModel.showTabs },
-        // Sélecteur de saison (#70, MKSeasonDropdown partagé). Change l'état VM ⇒
+        // Sélecteur de saison (MKSeasonDropdown partagé). Change l'état VM ⇒
         // recalcul à la volée des agrégats (pas de re-nav).
         headerTrailing = {
             MKSeasonDropdown(
@@ -161,7 +164,7 @@ fun StatsFullScreen(
         modifier = Modifier.padding(bottom = if (viewModel.showTabs) BottomBarInset else 0.dp)
     ) {
         // Le header reste toujours visible ; seule la zone de données passe en chargement au
-        // recompute (#73). Sélecteur 12j/24j désactivé (#37, is24p figé false côté VM).
+        // recompute. Sélecteur 12j/24j désactivé (is24p figé false côté VM).
         if (viewModel.showTabs) {
             MKSegmentedSelector(
                 items = listOf(
@@ -173,9 +176,9 @@ fun StatsFullScreen(
             )
             Spacer(Modifier.height(11.dp))
         }
-        // Sélecteur de période global (#68), au-dessus de toutes les sections. onDark = false
+        // Sélecteur de période global, au-dessus de toutes les sections. onDark = false
         // (fond clair de BaseScreen). Change l'état ⇒ recompose les sections.
-        // 1er onglet : base « toutes les wars » de la saison sélectionnée ou de l'historique (#100).
+        // 1er onglet : base « toutes les wars » de la saison sélectionnée ou de l'historique.
         MKSegmentedSelector(
             items = listOf(
                 stringResource(if (state.value.selectedSeasonNumber == null) R.string.all_time else R.string.period_season),
@@ -186,7 +189,7 @@ fun StatsFullScreen(
             onClick = { windowIndex = it }
         )
         Spacer(Modifier.height(11.dp))
-        // Filtre Amicaux / Officiels (#103), sous les sélecteurs existants.
+        // Filtre Amicaux / Officiels, sous les sélecteurs existants.
         MKWarKindFilterRow(
             filter = state.value.kindFilter,
             onFilterChange = viewModel::onKindFilterChange
@@ -235,7 +238,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
     // Stats all-time (index 0) : source des sections FormStats (deltas vs all-time). Les
     // fenêtrer casserait les deltas déjà pré-calculés. Écran vide si aucune stat.
     val allTimeStats = state.playerStatsByWindow[0] ?: return
-    // Stats de la fenêtre globale (#68) pour les sections recalculées (Bilan, Contribution,
+    // Stats de la fenêtre globale pour les sections recalculées (Bilan, Contribution,
     // Distribution, Podiums…). Fallback all-time si vide.
     val stats = state.playerStatsByWindow[selectors.windowIndex] ?: allTimeStats
     // 1. En-tête (onglet seulement, statsfull a déjà le sous-titre).
@@ -248,7 +251,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
             isTeam = false
         )
     }
-    // 2. Bilan (#65 : lien « Résultats → » toujours visible → historique filtré sur le joueur).
+    // 2. Bilan (lien « Résultats → » toujours visible → historique filtré sur le joueur).
     item { BalanceCard(stats, showResultsLink = true, onResults = onResults, winrateDelta = windowForm(allTimeStats, selectors.windowIndex)?.winrateDelta) }
     // 3. Indicateurs — vue joueur (points/war, position, marges, pénalités, maps, shocks…).
     item {
@@ -259,7 +262,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
             participationByWindow = state.participationRateByWindow
         )
     }
-    // 4. Contribution (#69) : part de POINTS + part de SHOCKS, lues depuis le classement
+    // 4. Contribution : part de POINTS + part de SHOCKS, lues depuis le classement
     //    Contributeurs/Baggeurs de la même fenêtre (source unique → % identique au classement
     //    équipe). Ratios total/total. Rang = position de la ligne `isMe`.
     run {
@@ -272,7 +275,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
             item {
                 StatCard(title = stringResource(R.string.stats_contribution_title)) {
                     IconLine(
-                        // Champignon = part de POINTS (#91 pt.11). tinted = false → Image (couleurs
+                        // Champignon = part de POINTS. tinted = false → Image (couleurs
                         // d'origine). iconSize 34dp compense le padding transparent du PNG (< 44dp médaillon).
                         icon = R.drawable.ic_mushroom,
                         accent = Colors.yellow,
@@ -301,7 +304,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
     }
     // 5. Forme & séries (série = all-time) + Records (grille 3×2, deltas vs all-time).
     item { FormStreakCard(allTimeStats, stringResource(R.string.stats_player_form_title)) }
-    // Vue joueur : min/max = score perso brut (pas de diff — #67 ne concerne que l'équipe).
+    // Vue joueur : min/max = score perso brut (pas de diff ne concerne que l'équipe).
     item { RecordsTilesCard(allTimeStats, selectors, isTeam = false) }
     // 6. Distribution des positions (fenêtre globale).
     item { DistributionCard(stats, selectors) }
@@ -319,7 +322,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
 }
 
 // Onglet Équipe
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
 private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
     state: StatsFullViewModel.State,
     selectors: SectionSelectors,
@@ -329,7 +331,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
     // Stats d'équipe all-time (index 0) : source des sections FormStats (deltas vs all-time).
     // Écran vide si aucune stat.
     val allTimeStats = state.teamStatsByWindow[0] ?: return
-    // Stats de la fenêtre globale (#68) pour les sections recalculées (Bilan, Tops/Bots,
+    // Stats de la fenêtre globale pour les sections recalculées (Bilan, Tops/Bots,
     // Contributeurs, Podiums…). Fallback all-time si vide.
     val stats = state.teamStatsByWindow[selectors.windowIndex] ?: allTimeStats
     // 1. En-tête.
@@ -348,9 +350,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
     item { IndicatorsCard(stats = allTimeStats, isPlayer = false, selectors = selectors) }
     // 4. Forme & séries équipe (série = all-time) + Records.
     item { FormStreakCard(allTimeStats, stringResource(R.string.stats_team_form_title)) }
-    // Vue équipe : min/max = écart de points de war (warScoreToDiff), pas le total (#67).
+    // Vue équipe : min/max = écart de points de war (warScoreToDiff), pas le total.
     item { RecordsTilesCard(allTimeStats, selectors, isTeam = true) }
-    // 4bis. Top/Bot 5→2 sur la fenêtre (pas de N=6, redondant avec Records & séries, #64) :
+    // 4bis. Top/Bot 5→2 sur la fenêtre (pas de N=6, redondant avec Records & séries) :
     //       équipe ET adversaire. Masqués si aucune ligne affichable.
     (state.teamMapStatsByWindow[selectors.windowIndex] ?: state.teamMapStatsByWindow[0])?.let { mapStats ->
         if (hasDisplayableTopBottom(mapStats.topsTable, mapStats.bottomsTable)) item {
@@ -366,7 +368,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
     }
     // 5. Contributeurs (recalculés sur la fenêtre globale).
     item { ContributorsCard(state.contributorsByWindow, selectors) }
-    // 5bis. Meilleurs baggeurs (#69) : même carte, part de SHOCKS. Masquée si aucun baggeur.
+    // 5bis. Meilleurs baggeurs : même carte, part de SHOCKS. Masquée si aucun baggeur.
     if (state.baggersByWindow[selectors.windowIndex].orEmpty().any { it.shockShare > 0 }) {
         item {
             ContributorsCard(
@@ -390,7 +392,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
     }
 }
 
-// Section Indicateurs (#36)
+// Section Indicateurs
 /**
  * Section « Indicateurs » : chaque tuile affiche la valeur de la fenêtre + une progression en %
  * (delta vs all-time) quand pertinent. Distingue vue joueur (points/war, position) et équipe
@@ -401,7 +403,7 @@ private fun IndicatorsCard(
     stats: Stats,
     isPlayer: Boolean,
     selectors: SectionSelectors,
-    // Taux de participation (#78) par fenêtre — vue joueur uniquement (équipe = 100 %).
+    // Taux de participation par fenêtre — vue joueur uniquement (équipe = 100 %).
     participationByWindow: Map<Int, Double>? = null
 ) {
     val window = windowForm(stats, selectors.windowIndex)
@@ -410,13 +412,13 @@ private fun IndicatorsCard(
     val title = if (isPlayer) stringResource(R.string.stats_player_indicators) else stringResource(R.string.stats_team_details)
     StatCard(title = title) {
         val tiles = buildList {
-            // Winrate NON répété ici (#91 pt.3) : déjà affiché en grand dans la carte « Bilan ».
+            // Winrate NON répété ici : déjà affiché en grand dans la carte « Bilan ».
             when (isPlayer) {
                 true -> {
                     // Vue joueur : points/war (brut) + position moyenne.
                     add(MetricTile(stringResource(R.string.stats_points_per_war), window?.averageScore?.toString() ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_points_per_war)))
                     add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toCompactString(2) ?: "-", if (showDelta) window?.positionDelta else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
-                    // Participation (#78) : % de wars de l'équipe jouées par le joueur sur la fenêtre.
+                    // Participation : % de wars de l'équipe jouées par le joueur sur la fenêtre.
                     participationByWindow?.let { byWindow ->
                         val participation = byWindow[selectors.windowIndex]
                         val participationDelta = participation?.minus(byWindow[0] ?: 0.0)
@@ -426,17 +428,17 @@ private fun IndicatorsCard(
                 else -> {
                     // Vue équipe : « Écart moyen » = écart de points (warScoreToDiff), pas le total.
                     add(MetricTile(stringResource(R.string.form_score_team), window?.averageScore?.warScoreToDiff(false) ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_form_score_team)))
-                    // Score/map = écart de points par manche (trackScoreToDiff), pas le total (#67).
+                    // Score/map = écart de points par manche (trackScoreToDiff), pas le total.
                     add(MetricTile(stringResource(R.string.average_map_score_short), window?.averageMapScore?.trackScoreToDiff(false) ?: "-", if (showDelta) window?.mapScoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_average_map_score)))
                 }
             }
             add(MetricTile(stringResource(R.string.maps_gagn_es), window?.mapsWonPercent?.toPercentString() ?: "-", if (showDelta) window?.mapsWonDelta else null, true, DeltaPolarity.HIGHER, stringResource(R.string.info_maps_won)))
             add(MetricTile(stringResource(R.string.stats_regularity), window?.scoreStdDev?.let { stringResource(R.string.signed_plus_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_score_std_dev)))
-            add(MetricTile(stringResource(R.string.avg_win_margin), window?.winMargin?.let { stringResource(R.string.signed_plus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_win_margin)))
-            add(MetricTile(stringResource(R.string.avg_loss_margin), window?.lossMargin?.let { stringResource(R.string.signed_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_loss_margin)))
+            add(MetricTile(stringResource(R.string.avg_win_margin), window?.winMargin?.let { stringResource(R.string.signed_plus, it.roundToInt()) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_win_margin)))
+            add(MetricTile(stringResource(R.string.avg_loss_margin), window?.lossMargin?.let { stringResource(R.string.signed_minus, it.roundToInt()) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_loss_margin)))
             // Pénalités (points perdus par l'équipe hôte) sur la FENÊTRE choisie.
             add(MetricTile(stringResource(R.string.penalty_points_lost), (window?.penaltyPointsLost ?: 0).takeIf { it > 0 }?.let { stringResource(R.string.signed_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_penalty_points_lost)))
-            add(MetricTile(stringResource(R.string.shocks_per_war_short), window?.shocksPerWar?.let { String.format(java.util.Locale.getDefault(), "%.1f", it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_shocks_per_war)))
+            add(MetricTile(stringResource(R.string.shocks_per_war_short), window?.shocksPerWar?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_shocks_per_war)))
         }
         MetricTiles(tiles)
     }
@@ -446,7 +448,7 @@ private enum class DeltaPolarity { HIGHER, LOWER, NONE }
 
 /**
  * Tuile d'indicateur : valeur + delta signé optionnel ([isPercentDelta] ⇒ format % à 2 décimales,
- * sinon entier). [info] non-null ⇒ bouton ⓘ ([MKStatInfoButton]) affiché (ticket #87).
+ * sinon entier). [info] non-null ⇒ bouton ⓘ ([MKStatInfoButton]) affiché.
  */
 private data class MetricTile(
     val label: String,
@@ -457,7 +459,7 @@ private data class MetricTile(
     val info: String? = null
 )
 
-// Hauteurs réservées pour figer la taille des tuiles quel que soit le contenu (#36) :
+// Hauteurs réservées pour figer la taille des tuiles quel que soit le contenu :
 // delta (occupé même absent) et libellé (calé sur 2 lignes) → toutes de même hauteur.
 // Texte en sp : hauteurs calculées au cas max (Nunito, line-height 1,364 × taille, +1 sp d'arrondi).
 private const val TileSmallFontSize = 10
@@ -499,7 +501,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
             // Seul le delta de position (LOWER) est décimal ; masqué s'il arrondit à 0,0.
             val isPositionDelta = tile.polarity == DeltaPolarity.LOWER
             Box(Modifier.height(DeltaSlotHeight).padding(top = 3.dp)) {
-                tile.delta?.takeIf { it != 0.0 && (!isPositionDelta || kotlin.math.round(it * 10) != 0.0) && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
+                tile.delta?.takeIf { it != 0.0 && (!isPositionDelta || round(it * 10) != 0.0) && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
                     val improved = if (tile.polarity == DeltaPolarity.LOWER) delta < 0 else delta > 0
                     val arrow = if (delta > 0) "↗" else "↘"
                     val deltaText = when {
@@ -531,7 +533,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
     }
 }
 
-// Section Records & séries (#36)
+// Section Records & séries
 /**
  * Records & séries : grille 3×2 sur la fenêtre (`FormStats`). Amplitude (min | max), records
  * de séries V | D, Top6 | Bot6. La série en cours est dans « Forme & séries ».
@@ -539,7 +541,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
 @Composable
 private fun RecordsTilesCard(stats: Stats, selectors: SectionSelectors, isTeam: Boolean) {
     val window = windowForm(stats, selectors.windowIndex)
-    // Vue équipe : min/max en écart de points (warScoreToDiff) ; vue joueur : score perso brut (#67).
+    // Vue équipe : min/max en écart de points (warScoreToDiff) ; vue joueur : score perso brut.
     val formatScore: (Int?) -> String = { value ->
         value?.let { if (isTeam) it.warScoreToDiff(false) else it.toString() } ?: "-"
     }
@@ -559,7 +561,7 @@ private fun RecordsTilesCard(stats: Stats, selectors: SectionSelectors, isTeam: 
     }
 }
 
-// Podiums circuits & adversaires (#36)
+// Podiums circuits & adversaires
 /**
  * Podium circuits : tri occurrences / winrate / score, Top3 / Flop3 (3 `PodiumCell` chacun).
  * [userId] non-null ⇒ score/position du joueur ; null ⇒ score d'équipe.
@@ -571,7 +573,7 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
         2 -> stats.topMapsByScore to stats.flopMapsByScore
         else -> stats.topMapsByCount to stats.flopMapsByCount
     }
-    // Carte masquée seulement si aucun circuit jouable, tous tris confondus (#91 pt.1) : un tri
+    // Carte masquée seulement si aucun circuit jouable, tous tris confondus : un tri
     // sans échantillon dégrade en message (`PodiumOrMessage`) plutôt que de masquer la section.
     val hasAnyMap = stats.topMapsByCount.isNotEmpty() || stats.topMapsByWinrate.isNotEmpty() || stats.topMapsByScore.isNotEmpty()
     if (!hasAnyMap) return
@@ -597,14 +599,14 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
         title = stringResource(R.string.best_maps_section),
         titleTrailing = onSeeAll?.let { { SeeAllLink(it) } }
     ) {
-        // Vue joueur : le tri « score » classe sur la position moyenne → libellé « Position » (#102).
+        // Vue joueur : le tri « score » classe sur la position moyenne → libellé « Position ».
         SortSelector(
             selectors.trackSortIndex,
             selectors.onTrackSortChange,
             scoreLabel = stringResource(if (userId != null) R.string.stats_sort_position else R.string.stats_sort_score)
         )
         Spacer(Modifier.height(11.dp))
-        // Occurrences (#102) : « Plus / Moins joués », pas un classement de performance.
+        // Occurrences : « Plus / Moins joués », pas un classement de performance.
         val byCount = selectors.trackSortIndex == 0
         PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_played else R.string.stats_podium_top), top.map(toEntry))
         Spacer(Modifier.height(8.dp))
@@ -628,7 +630,7 @@ private fun OpponentsPodiumCard(
         2 -> podiums.topByScore to podiums.flopByScore
         else -> podiums.topByCount to podiums.flopByCount
     }
-    // Carte affichée dès qu'un adversaire est classable, tous tris confondus (#91 pt.1) : sur
+    // Carte affichée dès qu'un adversaire est classable, tous tris confondus : sur
     // une fenêtre réduite, MIN_RANKING_SAMPLE peut vider un tri alors qu'un autre reste peuplé →
     // un tri sans données affiche un message (`PodiumOrMessage`), pas un podium tronqué.
     val hasAnyOpponent = podiums.topByCount.isNotEmpty() || podiums.topByWinrate.isNotEmpty() || podiums.topByScore.isNotEmpty()
@@ -654,7 +656,7 @@ private fun OpponentsPodiumCard(
     ) {
         SortSelector(selectors.opponentSortIndex, selectors.onOpponentSortChange)
         Spacer(Modifier.height(11.dp))
-        // Occurrences (#102) : « Plus / Moins affrontés », pas un classement de performance.
+        // Occurrences : « Plus / Moins affrontés », pas un classement de performance.
         val byCount = selectors.opponentSortIndex == 0
         PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_faced else R.string.stats_podium_top), top.map(toEntry))
         Spacer(Modifier.height(8.dp))
@@ -681,7 +683,7 @@ private fun ColumnScope.SortSelector(
     )
 }
 
-/** Lien « Classement entier → » (même style que PodiumSectionCard, #67). */
+/** Lien « Classement entier → » (même style que PodiumSectionCard). */
 @Composable
 private fun SeeAllLink(onClick: () -> Unit) {
     MKText(
@@ -753,7 +755,7 @@ private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -
 
 /**
  * Ligne icône + titre + sous-titre. [tinted] true ⇒ icône teintée par [accent] (`Icon`,
- * monochrome comme le shock) ; false ⇒ `Image` couleurs d'origine (multicolore, ex. champignon #91).
+ * monochrome comme le shock) ; false ⇒ `Image` couleurs d'origine (multicolore, ex. champignon).
  * [iconSize] défaut 22 dp (34 dp pour un asset à padding transparent), borné par le médaillon 44 dp.
  */
 @Composable
@@ -797,7 +799,7 @@ private fun FormStreakCard(stats: Stats, title: String) {
                 Icon(painter = painterResource(R.drawable.ic_flame), contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
             }
             Column(Modifier.weight(1f)) {
-                // Texte de la série en blanc (#50 pt.3) ; la flamme garde sa couleur V/D.
+                // Texte de la série en blanc ; la flamme garde sa couleur V/D.
                 MKText(text = streakText, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 15, textAlign = TextAlign.Start)
                 val deltaText = delta?.let { stringResource(R.string.stats_form_delta, it.toPercentString(signed = true)) } ?: ""
                 MKText(
@@ -816,7 +818,7 @@ private fun FormStreakCard(stats: Stats, title: String) {
 /** Carte « Répartition des positions » : histogramme P1→P12 sur la fenêtre + pied Top6/Bot6. */
 @Composable
 private fun DistributionCard(stats: Stats, selectors: SectionSelectors) {
-    // La fenêtre filtre déjà `stats` (VM #68) → calcul sur toutes ses wars (lastN = null) ;
+    // La fenêtre filtre déjà `stats` (VM) → calcul sur toutes ses wars (lastN = null) ;
     // un second takeLast doublerait le filtrage.
     val distribution = stats.positionDistributionFor(lastN = null)
     if (distribution.none { it.second > 0 }) return
@@ -827,11 +829,11 @@ private fun DistributionCard(stats: Stats, selectors: SectionSelectors) {
     }
 }
 
-/** Axe de [ContributorsCard] : part de POINTS ou de SHOCKS (#69). */
+/** Axe de [ContributorsCard] : part de POINTS ou de SHOCKS. */
 private enum class ContributionAxis { POINTS, SHOCKS }
 
 /**
- * Classement du roster par fenêtre, mutualisé (#69) entre « Contributeurs » (part de points) et
+ * Classement du roster par fenêtre, mutualisé entre « Contributeurs » (part de points) et
  * « Meilleurs baggeurs » (part de shocks). [axis] pilote la valeur affichée ; lignes déjà triées (VM).
  */
 @Composable
@@ -864,7 +866,7 @@ private fun ContributorRow(rank: Int, contributor: StatsFullViewModel.Contributo
             else -> Colors.white55
         }
         MKText(text = rank.toString(), font = Fonts.Urbanist, textColor = rankColor, fontSize = 14, modifier = Modifier.width(18.dp))
-        // Médaillon mutualisé (#50 pt.4) : photo si dispo, initiales sinon.
+        // Médaillon mutualisé : photo si dispo, initiales sinon.
         PlayerMedallion(
             initials = initialsOf(contributor.player.name.displayName),
             avatarColor = playerAvatarColor(contributor.player.id),

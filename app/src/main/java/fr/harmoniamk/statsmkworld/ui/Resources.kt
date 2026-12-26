@@ -12,7 +12,7 @@ object Colors{
     val white = Color(0xFFFFFFFF)
     val whiteAlphaed = Color(0x55FFFFFF)
     // Rouge/vert défaite/victoire assombris : servent aussi de TEXTE sur le fond clair du
-    // dégradé, où des teintes pastel manqueraient de contraste (#50).
+    // dégradé, où des teintes pastel manqueraient de contraste.
     val red = Color(0xFFE05D51)
     val blue = Color(0xFFAECBFA)
     val yellow = Color(0xFFFFF176)
@@ -23,7 +23,7 @@ object Colors{
     val black = Color(0xFF3C4043)
     val blackAlphaed = Color(0x773C4043)
     val transparent = Color(0x00FFFFFF)
-    // Bande d'appbar (#50).
+    // Bande d'appbar.
     val appbar = Color(0x80303336)
     // Blancs translucides (bordures / libellés secondaires des cartes sombres du dashboard).
     val whiteBorder = Color(0xEBFFFFFF) // rgba(255,255,255,.92) — bordure de carte
@@ -97,6 +97,6 @@ object MKShapes {
 
 /**
  * Marge basse des contenus scrollables de pôle : hauteur de la bottombar de `HomeScreen`, dont
- * l'`innerPadding` n'est pas propagé au contenu (#107).
+ * l'`innerPadding` n'est pas propagé au contenu.
  */
 val BottomBarInset = 90.dp

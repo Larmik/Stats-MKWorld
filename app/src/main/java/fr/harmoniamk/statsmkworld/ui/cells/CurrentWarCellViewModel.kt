@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -10,14 +11,12 @@ import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = CurrentWarCellViewModel.Factory::class)
 class CurrentWarCellViewModel @AssistedInject constructor(
     @Assisted val currentWar: War?,
@@ -42,7 +41,7 @@ class CurrentWarCellViewModel @AssistedInject constructor(
                 val details = WarDetails(war)
                 State(
                     header = WarCellHeader.of(details, teamHost, databaseRepository.opponentTeams(details.war)),
-                    remaining = 12 - war.tracks.size
+                    remaining = ScoringConstants.TRACKS_PER_WAR - war.tracks.size
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
 
