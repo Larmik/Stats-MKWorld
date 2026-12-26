@@ -22,11 +22,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
-import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
 
 /** Couleur stable de la pastille d'un joueur, dérivée de son id (palette équipe). */
 fun playerAvatarColor(id: String): Color = ((id.hashCode() and 0x7fffffff) % 32 + 1).toTeamColor()
@@ -55,9 +56,8 @@ fun MKListRow(
 ) {
     Row(
         modifier
-            .clip(StatCardRadius)
-            .background(Colors.blackAlphaed, StatCardRadius)
-            .border(1.dp, Colors.whiteBorder, StatCardRadius)
+            .clip(MKShapes.card)
+            .mkCard()
             .let { base -> onClick?.let { base.clickable(onClick = it) } ?: base }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

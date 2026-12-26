@@ -28,9 +28,9 @@ import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
-import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
 
 /**
  * Composants du **pôle Profil** mutualisés entre `ProfileScreen` et les fiches
@@ -159,7 +159,7 @@ fun ProfileInfoCard(infos: List<ProfileInfo>) {
                 rowInfos.forEach { info ->
                     Column(
                         Modifier.weight(1f)
-                            .background(Colors.white30, StatCardRadius)
+                            .background(Colors.white30, MKShapes.card)
                             .padding(11.dp)
                     ) {
                         MKText(text = info.key.uppercase(), font = Fonts.NunitoBD, fontSize = 10, textColor = Colors.white66, textAlign = TextAlign.Start)

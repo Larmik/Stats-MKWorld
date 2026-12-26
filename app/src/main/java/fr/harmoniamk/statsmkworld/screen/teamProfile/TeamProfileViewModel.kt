@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -170,7 +171,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                     rosterColor = roster.color,
                     role = role,
                     isManager = role == Role.LEADER.firebaseValue && player.manager && !player.leader,
-                    avatarUrl = avatars[player.playerId]?.let { "https://mkcentral.com$it" }
+                    avatarUrl = avatars[player.playerId]?.mkcentralUrl
                 )
             }
     }

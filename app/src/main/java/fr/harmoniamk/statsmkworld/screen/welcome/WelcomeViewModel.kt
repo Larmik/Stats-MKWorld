@@ -8,6 +8,7 @@ import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.safeSubList
 import fr.harmoniamk.statsmkworld.extension.withFullStats
 import fr.harmoniamk.statsmkworld.model.firebase.War
@@ -142,10 +143,10 @@ class WelcomeViewModel @Inject constructor(
                 computed.copy(
                     loading = false,
                     teamName = team.name,
-                    teamLogo = team.logo?.takeIf { it.isNotEmpty() }?.let { "https://mkcentral.com$it" },
+                    teamLogo = team.logo?.takeIf { it.isNotEmpty() }?.mkcentralUrl,
                     teamColor = team.color.takeIf { it != 0L },
                     playerName = player.name,
-                    playerLogo = player.userSettings?.avatar?.takeIf { it.isNotEmpty() }?.let { "https://mkcentral.com$it" },
+                    playerLogo = player.userSettings?.avatar?.takeIf { it.isNotEmpty() },
                     currentWar = currentWar,
                     seasons = seasons,
                     selectedSeasonNumber = activeSeason?.number,

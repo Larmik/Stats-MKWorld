@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
@@ -50,9 +51,9 @@ private enum class WarFilter(val labelRes: Int) {
 }
 
 /** Résultat V/N/D d'une war (12j comme 24j) via la marge de score signée. */
-private fun WarDetails.matches(filter: WarFilter): Boolean {
+private fun matches(details: WarDetails, filter: WarFilter): Boolean {
     if (filter == WarFilter.ALL) return true
-    val margin = scoreMargin()
+    val margin = details.scoreMargin()
     return when (filter) {
         WarFilter.WINS -> margin > 0
         WarFilter.LOSSES -> margin < 0
@@ -78,7 +79,7 @@ fun WarListScreen(
 
     // Sous-titre : « wars de <joueur> » si filtré sur un joueur (#65), sinon « N wars ».
     // Compteur calculé après le filtre de résultat.
-    val warCount = state.value.wars.sumOf { (_, list) -> list.count { it.matches(filter) } }
+    val warCount = state.value.wars.sumOf { (_, list) -> list.count { matches(it, filter) } }
     val subtitle = state.value.playerName
         ?.let { stringResource(R.string.wars_of_player, it, warCount) }
         ?: stringResource(R.string.wars_count, warCount)
@@ -137,21 +138,20 @@ fun WarListScreen(
                 }
             }
 
-            if (state.value.wars.all { (_, list) -> list.none { it.matches(filter) } }) item {
+            if (state.value.wars.all { (_, list) -> list.none { matches(it, filter) } }) item {
                 MKEmptyState(if (state.value.wars.isEmpty()) R.string.empty_wars else R.string.search_no_result)
             }
 
             // 2. Historique groupé par mois (sticky headers), filtré par résultat.
             state.value.wars.forEach { (month, wars) ->
-                val filtered = wars.filter { it.matches(filter) }
+                val filtered = wars.filter { matches(it, filter) }
                 if (filtered.isNotEmpty()) {
                     stickyHeader {
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Colors.blackAlphaed, RoundedCornerShape(6.dp))
-                                .border(1.dp, Colors.whiteBorder, RoundedCornerShape(6.dp))
+                                .mkCard()
                         ) {
                             MKText(
                                 text = "$month (${filtered.size})",

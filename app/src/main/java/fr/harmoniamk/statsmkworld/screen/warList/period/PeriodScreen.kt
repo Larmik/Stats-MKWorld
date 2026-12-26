@@ -166,7 +166,7 @@ private fun PlayersTab(players: List<PeriodViewModel.PlayerPeriodStats>) {
             // PodiumRow est une extension de ColumnScope.
             Column {
                 PodiumRow(
-                    entries = row.map { it.toPodiumEntry() },
+                    entries = row.map { podiumEntryOf(it) },
                     columns = 3
                 )
             }
@@ -174,17 +174,16 @@ private fun PlayersTab(players: List<PeriodViewModel.PlayerPeriodStats>) {
     }
 }
 
-/** Adapte un agrégat joueur en `PodiumEntry` (médaillon + stats), taux de participation en ligne dédiée (#80). */
-@Composable
-private fun PeriodViewModel.PlayerPeriodStats.toPodiumEntry(): PodiumEntry = PodiumEntry(
-    name = player.name.displayName,
-    initials = initialsOf(player.name.displayName),
-    avatar = player.avatar,
+/** Adapte un agrégat joueur en `PodiumEntry` (médaillon + stats), taux de participation en ligne dédiée. */
+private fun podiumEntryOf(stats: PeriodViewModel.PlayerPeriodStats): PodiumEntry = PodiumEntry(
+    name = stats.player.name.displayName,
+    initials = initialsOf(stats.player.name.displayName),
+    avatar = stats.player.avatar,
     stats = listOf(
-        R.string.period_players_wars_short to warsPlayed.toString(),
-        R.string.participation_rate_short to participationRate.toPercentString(),
-        R.string.period_players_average_short to averageScore.toString(),
-        R.string.period_players_shocks_short to shockCount.toString()
+        R.string.period_players_wars_short to stats.warsPlayed.toString(),
+        R.string.participation_rate_short to stats.participationRate.toPercentString(),
+        R.string.period_players_average_short to stats.averageScore.toString(),
+        R.string.period_players_shocks_short to stats.shockCount.toString()
     )
 )
 

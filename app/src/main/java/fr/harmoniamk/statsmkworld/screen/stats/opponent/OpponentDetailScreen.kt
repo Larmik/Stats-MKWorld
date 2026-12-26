@@ -32,8 +32,10 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toPercentString
+import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
@@ -41,9 +43,11 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
 import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
+import fr.harmoniamk.statsmkworld.ui.stats.SectionLabel
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
@@ -109,7 +113,7 @@ fun OpponentDetailScreen(
                                 state.lastMeeting ?: "-"
                             ),
                             color = Colors.red,
-                            logo = team?.logo?.let { "https://mkcentral.com$it" },
+                            logo = team?.logo?.mkcentralUrl,
                             fallbackText = team?.tag
                         )
                     }
@@ -131,7 +135,7 @@ fun OpponentDetailScreen(
                         StatCard(title = stringResource(R.string.opponent_detail_recent)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 // Plus récente à droite (chronologique).
-                                state.recentOutcomes.forEach { OutcomeChipSmall(it) }
+                                state.recentOutcomes.forEach { OutcomeChip(it) }
                             }
                         }
                     }
@@ -177,7 +181,7 @@ fun OpponentDetailScreen(
                     state.mapStats?.let { mapStatsDetailSections(it) }
                     // 7. Historique des wars → WarDetailsScreen.
                     if (state.history.isNotEmpty()) {
-                        item { SectionLabel(stringResource(R.string.opponent_detail_history)) }
+                        item { SectionLabel(stringResource(R.string.opponent_detail_history), Colors.white66, 11) }
                         items(state.history, key = { it.war.id }) { war ->
                             WarCell(
                                 viewModel = hiltViewModel(
@@ -192,34 +196,6 @@ fun OpponentDetailScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    MKText(
-        text = text.uppercase(),
-        font = Fonts.NunitoBD,
-        textColor = Colors.white66,
-        fontSize = 11,
-        textAlign = TextAlign.Start,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp)
-    )
-}
-
-/** Pastille V/N/D compacte pour la bande « 5 dernières » (vert/blanc/rouge). */
-@Composable
-private fun OutcomeChipSmall(outcome: Int) {
-    val (label, color) = when {
-        outcome > 0 -> stringResource(R.string.v) to Colors.green
-        outcome < 0 -> stringResource(R.string.d) to Colors.red
-        else -> stringResource(R.string.n) to Colors.white
-    }
-    Box(
-        Modifier.size(30.dp).background(color, RoundedCornerShape(8.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        MKText(text = label, font = Fonts.NunitoBD, textColor = Colors.black, fontSize = 13)
     }
 }
 
@@ -334,60 +310,3 @@ internal fun TracksSortSelector(sort: SortType, isIndiv: Boolean, onDark: Boolea
     )
 }
 
-/**
- * Circuit → entrée de podium. Vue Équipe : écart d'équipe (`trackScoreToDiff`) ; vue Indiv :
- * position moyenne réelle (#67, #102). Partagé avec [OpponentTracksRankingScreen].
- */
-internal fun TrackStats.toPodiumEntry(isIndiv: Boolean): PodiumEntry {
-    val displayedMap = map.orEmpty().displayedMap()
-    val (scoreLabel, scoreValue) = when {
-        isIndiv -> R.string.average_position_short to
-                (averagePosition?.toCompactString() ?: "-")
-        else -> R.string.form_score to (teamScore?.trackScoreToDiff(false) ?: "-")
-    }
-    return PodiumEntry(
-        labelRes = displayedMap?.label,
-        tag = map.orEmpty().displayedTag(),
-        pictureRes = displayedMap?.picture,
-        stats = listOf(
-            R.string.times_played_short to totalPlayed.toString(),
-            R.string.form_winrate to (winRate ?: 0.0).toPercentString(),
-            scoreLabel to scoreValue
-        )
-    )
-}
-
-/**
- * Pilote → entrée de podium : Nb joué / Winrate / Position moy. (#67), sur les manches contre
- * cet adversaire. Partagé fiche ↔ [OpponentPilotsRankingScreen].
- */
-internal fun PilotRanking.toPodiumEntry(): PodiumEntry =
-    PodiumEntry(
-        name = player.name.displayName,
-        initials = initialsOf(player.name.displayName),
-        // Photo si dispo (#50 pt.4), sinon initiales.
-        avatar = player.avatar,
-        avatarColor = playerAvatarColor(player.id),
-        stats = listOf(
-            R.string.times_played_short to played.toString(),
-            R.string.form_winrate to winrate.toPercentString(),
-            R.string.average_position_short to averagePosition.toCompactString()
-        )
-    )
-
-/**
- * Baggeur → entrée de podium (#69) : Nb joué / Shocks / % shocks (ses shocks / total équipe face
- * à eux). Partagé fiche ↔ [OpponentBaggersRankingScreen].
- */
-internal fun OpponentDetailViewModel.BaggerRanking.toPodiumEntry(): PodiumEntry =
-    PodiumEntry(
-        name = player.name.displayName,
-        initials = initialsOf(player.name.displayName),
-        avatar = player.avatar,
-        avatarColor = playerAvatarColor(player.id),
-        stats = listOf(
-            R.string.times_played_short to played.toString(),
-            R.string.stats_bag_share_short to shockCount.toString(),
-            R.string.stats_bag_share_pct to shockShare.toPercentString()
-        )
-    )

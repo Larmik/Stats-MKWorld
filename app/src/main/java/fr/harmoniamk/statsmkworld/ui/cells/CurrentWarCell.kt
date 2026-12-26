@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
@@ -32,9 +33,6 @@ import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
 import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.ui.MKTeamLogo
 import fr.harmoniamk.statsmkworld.ui.MKText
-
-// Rayon aligné sur les cellules de résultat (WarCell12p) : cohérence visuelle.
-private val CellRadius = RoundedCornerShape(6.dp)
 
 /**
  * Cellule « war en cours » calée sur les cellules de résultat ([WarCell12p]), avec le nombre de
@@ -58,14 +56,13 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
     val opponent = state.teamOpponent?.firstOrNull()
     Row(
         modifier
-            .background(Colors.blackAlphaed, CellRadius)
-            .border(1.dp, Colors.whiteBorder, CellRadius)
+            .mkCard()
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        OpponentCrest(logo = opponent?.logo, tag = opponent?.tag)
+        TeamCrest(opponent, 32.dp, fontSize = 11, color = Colors.black, text = opponent?.tag.orEmpty())
         Column(Modifier.weight(1f)) {
             MKText(
                 text = stringResource(R.string.home_vs, opponent?.name.orEmpty()),
@@ -99,8 +96,7 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
 private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: () -> Unit) {
     Column(
         modifier
-            .background(Colors.blackAlphaed, CellRadius)
-            .border(1.dp, Colors.whiteBorder, CellRadius)
+            .mkCard()
             .clickable(onClick = onClick)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -128,16 +124,4 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
             MKText(text = stringResource(R.string.remaining_courses, it.toString()), textColor = Colors.white55, fontSize = 11)
         }
     }
-}
-
-/** Pastille adversaire (cf. [WarCell12p]) : avatar équipe si dispo, sinon tag sur cercle. */
-@Composable
-fun OpponentCrest(logo: String?, tag: String?) {
-    MKAsyncImage(
-        path = logo,
-        modifier = Modifier.size(32.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape),
-        placeholder = {
-            MKTeamCrestPlaceholder(size = 32.dp, color = Colors.black, text = tag.orEmpty(), fontSize = 11)
-        }
-    )
 }

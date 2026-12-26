@@ -28,6 +28,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.screen.stats.StatsType
@@ -38,12 +39,13 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKEmptyState
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
-import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
+import fr.harmoniamk.statsmkworld.ui.stats.SectionLabel
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
@@ -146,21 +148,20 @@ fun StatsRankingScreen(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .clip(StatCardRadius)
-                    .background(Colors.blackAlphaed, StatCardRadius)
-                    .border(1.dp, Colors.whiteBorder, StatCardRadius)
+                    .clip(MKShapes.card)
+                    .mkCard()
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 when (state.tab) {
                     RankingTab.PLAYERS -> state.playerSections.forEach { section ->
-                        item(key = "section-${section.titleRes}") { SectionHeader(stringResource(section.titleRes)) }
-                        podiumRows(section.players.map { it.toPodiumEntry() }, contentColor = Colors.white) { player ->
+                        item(key = "section-${section.titleRes}") { SectionLabel(stringResource(section.titleRes)) }
+                        podiumRows(section.players.map { podiumEntryOf(it) }, contentColor = Colors.white) { player ->
                             onStats(StatsType.PlayerStats(player.player.id, is24p = is24p, seasonNumber = state.selectedSeasonNumber, kindFilter = state.kindFilter))
                         }
                     }
 
-                    RankingTab.OPPONENTS -> podiumRows(state.opponents.map { it.toPodiumEntry() }, contentColor = Colors.white) { opponent ->
+                    RankingTab.OPPONENTS -> podiumRows(state.opponents.map { podiumEntryOf(it) }, contentColor = Colors.white) { opponent ->
                         // Propage la saison active (#91 pt.5) → la fiche détail est filtrée comme le classement.
                         onStats(
                             StatsType.OpponentStats(
@@ -172,7 +173,7 @@ fun StatsRankingScreen(
                         )
                     }
 
-                    RankingTab.TRACKS -> podiumRows(state.tracks.map { it.toPodiumEntry(is24p) }, contentColor = Colors.white) { track ->
+                    RankingTab.TRACKS -> podiumRows(state.tracks.map { podiumEntryOf(it, is24p) }, contentColor = Colors.white) { track ->
                         onStats(
                             StatsType.MapStats(
                                 trackIndex = track.stats.map?.map { it.ordinal },
@@ -190,66 +191,51 @@ fun StatsRankingScreen(
 }
 
 // Entrées PodiumEntry (grille `podiumRows` mutualisée — ui/stats/PodiumGrid.kt)
-private fun RankingItem.PlayerRanking.toPodiumEntry(): Pair<PodiumEntry, RankingItem.PlayerRanking> =
+private fun podiumEntryOf(ranking: RankingItem.PlayerRanking): Pair<PodiumEntry, RankingItem.PlayerRanking> =
     PodiumEntry(
-        name = player.name.displayName,
-        initials = initialsOf(player.name.displayName),
-        // Photo si dispo (#50 pt.4), sinon initiales.
-        avatar = player.avatar,
-        avatarColor = playerAvatarColor(player.id),
+        name = ranking.player.name.displayName,
+        initials = initialsOf(ranking.player.name.displayName),
+        avatar = ranking.player.avatar,
+        avatarColor = playerAvatarColor(ranking.player.id),
         stats = listOf(
-            R.string.times_played_short to warsPlayedLabel,
-            // Taux de participation (#78).
-            R.string.participation_rate_short to participationRateLabel,
-            R.string.form_winrate to winrateLabel,
-            R.string.form_score to averageLabel
+            R.string.times_played_short to ranking.warsPlayedLabel,
+            R.string.participation_rate_short to ranking.participationRateLabel,
+            R.string.form_winrate to ranking.winrateLabel,
+            R.string.form_score to ranking.averageLabel
         )
-    ) to this
+    ) to ranking
 
-private fun RankingItem.OpponentRanking.toPodiumEntry(): Pair<PodiumEntry, RankingItem.OpponentRanking> =
+private fun podiumEntryOf(ranking: RankingItem.OpponentRanking): Pair<PodiumEntry, RankingItem.OpponentRanking> =
     // Nom/tag du roster, logo de l'équipe (non résolu déjà dégradé côté données).
     PodiumEntry(
-        name = team.name,
-        logo = team.logo,
+        name = ranking.team.name,
+        logo = ranking.team.logo,
         stats = listOf(
-            R.string.times_played_short to warsPlayedLabel,
-            R.string.form_winrate to winrateLabel,
-            R.string.form_score to averageLabel
+            R.string.times_played_short to ranking.warsPlayedLabel,
+            R.string.form_winrate to ranking.winrateLabel,
+            R.string.form_score to ranking.averageLabel
         )
-    ) to this
+    ) to ranking
 
-private fun RankingItem.TrackRanking.toPodiumEntry(is24p: Boolean): Pair<PodiumEntry, RankingItem.TrackRanking> {
-    val map = stats.map.orEmpty().displayedMap()
+private fun podiumEntryOf(ranking: RankingItem.TrackRanking, is24p: Boolean): Pair<PodiumEntry, RankingItem.TrackRanking> {
+    val map = ranking.stats.map.orEmpty().displayedMap()
     val scoreValue = when (is24p) {
-        true -> stats.teamScore?.toString() ?: "-"
-        else -> stats.teamScore?.trackScoreToDiff(false) ?: "-"
+        true -> ranking.stats.teamScore?.toString() ?: "-"
+        else -> ranking.stats.teamScore?.trackScoreToDiff(false) ?: "-"
     }
     return PodiumEntry(
         labelRes = map?.label,
-        tag = stats.map.orEmpty().displayedTag(),
+        tag = ranking.stats.map.orEmpty().displayedTag(),
         pictureRes = map?.picture,
         stats = listOf(
-            R.string.times_played_short to stats.totalPlayed.toString(),
-            R.string.form_winrate to (stats.winRate ?: 0.0).toPercentString(),
+            R.string.times_played_short to ranking.stats.totalPlayed.toString(),
+            R.string.form_winrate to (ranking.stats.winRate ?: 0.0).toPercentString(),
             R.string.form_score to scoreValue
         )
-    ) to this
+    ) to ranking
 }
 
 // Composants locaux
-/** En-tête de section (Membres / Alliés) sur l'onglet Joueurs. */
-@Composable
-private fun SectionHeader(text: String) {
-    MKText(
-        text = text.uppercase(),
-        font = Fonts.NunitoBD,
-        textColor = Colors.white,
-        fontSize = 13,
-        textAlign = TextAlign.Start,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp)
-    )
-}
-
 /**
  * Curseur « occurrences minimum » : `Slider` Material3 continu (`steps = 0`, ticks transparents),
  * libellé de valeur au-dessus, léger padding horizontal (pouce au min entièrement visible).

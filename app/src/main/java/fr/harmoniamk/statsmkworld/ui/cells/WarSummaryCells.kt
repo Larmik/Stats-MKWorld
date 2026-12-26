@@ -37,46 +37,20 @@ import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
+import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
+import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 /** Diamètre de la pastille d'équipe, repris par la rangée logo de la colonne centrale de [WarScoreCard]. */
 private val WarTeamCrestSize = 42.dp
-
-/** Rayon uniforme des cartes translucides (6 dp), aligné sur WelcomeScreen. */
-val WarSummaryRadius = RoundedCornerShape(6.dp)
 
 /**
  * Composants partagés du **résumé de war** (carte score, tracks, pastilles) — mutualisés entre
  * `CurrentWarScreen` et `WarDetailsScreen`.
  */
-
-/** Carte dashboard : fond sombre translucide, bordure blanche, radius 6, padding 13. */
-@Composable
-fun WarDashboardCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .background(Colors.blackAlphaed, WarSummaryRadius)
-            .border(1.dp, Colors.whiteBorder, WarSummaryRadius)
-            .padding(13.dp),
-        content = content
-    )
-}
-
-/** En-tête de section (eyebrow) : petit titre majuscule, blanc, espacé (cf. WelcomeScreen). */
-@Composable
-fun WarEyebrow(text: String) {
-    MKText(
-        text = text.uppercase(),
-        fontSize = 12,
-        font = Fonts.NunitoBD,
-        textColor = Colors.white,
-        textAlign = TextAlign.Start,
-        modifier = Modifier.fillMaxWidth()
-    )
-}
 
 /**
  * Carte « Score du match » : hôte VS adversaire(s), pastille + nom du roster + score.
@@ -106,7 +80,7 @@ fun WarScoreCard(
         tournament != null && onTournamentClick != null -> Modifier.clickable { onTournamentClick(tournament) }
         else -> Modifier
     }
-    WarDashboardCard {
+    StatCard {
         // 12p : colonnes alignées en haut ; la colonne centrale reprend la grille des côtés (rangée
         // logo, rangée nom, rangée score) → badge centré sur les pastilles, diff centrée sur les
         // scores ; une pénalité sous un seul score ne décale rien. 24p : centrage vertical inchangé.
@@ -209,7 +183,7 @@ fun WarTeamSide(
     modifier: Modifier = Modifier
 ) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        WarTeamCrest(team = team)
+        TeamCrest(team, WarTeamCrestSize)
         WarTeamNameText(name = team?.name.orEmpty())
         score?.let { WarTeamScoreText(score = it.toString()) }
         // Pénalité de l'équipe, sous son score (rouge).
@@ -266,21 +240,8 @@ private fun WarScoreDiffText(margin: Int) {
     )
 }
 
-/** Pastille d'équipe : avatar MKCentral si présent, sinon initiales du tag sur couleur. */
-@Composable
-fun WarTeamCrest(team: TeamEntity?) {
-    val color = team?.color?.let { Color(it) } ?: Colors.blue
-    MKAsyncImage(
-        path = team?.logo,
-        modifier = Modifier.size(WarTeamCrestSize).clip(CircleShape).border(2.dp, Colors.white85, CircleShape),
-        placeholder = {
-            MKTeamCrestPlaceholder(WarTeamCrestSize, color, team?.tag?.take(2)?.uppercase().orEmpty())
-        }
-    )
-}
-
 /**
- * Section « Courses jouées » : **carte englobante** ([WarDashboardCard]) avec eyebrow
+ * Section « Courses jouées » : **carte englobante** ([StatCard]) avec eyebrow
  * « Courses jouées · N » puis grille 2 colonnes des courses. Chaque cellule mène au détail
  * de la course (numéro 1-based passé à [onTrackDetails]).
  */
@@ -290,8 +251,8 @@ fun WarTracksSection(
     is24p: Boolean,
     onTrackDetails: (WarTrackDetails, Int) -> Unit
 ) {
-    WarDashboardCard {
-        WarEyebrow(stringResource(R.string.currentwar_tracks_count, tracks.size))
+    StatCard {
+        Eyebrow(stringResource(R.string.currentwar_tracks_count, tracks.size))
         Spacer(Modifier.height(11.dp))
         // Grille 2 colonnes en lignes chunkées : évite d'imbriquer un LazyVerticalGrid
         // (même axe de scroll) dans le LazyColumn de l'écran.
@@ -320,8 +281,8 @@ fun WarTracksSection(
 @Composable
 fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: Int) {
     val ranked = players.sortedByDescending { it.score }
-    WarDashboardCard {
-        WarEyebrow(title)
+    StatCard {
+        Eyebrow(title)
         Spacer(Modifier.height(11.dp))
         ranked.chunked(2).forEachIndexed { rowIndex, pair ->
             if (rowIndex > 0) Spacer(Modifier.height(9.dp))
@@ -330,7 +291,7 @@ fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: 
                     Column(
                         Modifier
                             .weight(1f)
-                            .background(Colors.white30, WarSummaryRadius)
+                            .background(Colors.white30, MKShapes.card)
                             .padding(11.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

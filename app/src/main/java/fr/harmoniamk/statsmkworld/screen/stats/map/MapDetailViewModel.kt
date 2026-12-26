@@ -17,9 +17,11 @@ import fr.harmoniamk.statsmkworld.extension.percentShares
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPilotRanking
 import fr.harmoniamk.statsmkworld.model.firebase.War
+import fr.harmoniamk.statsmkworld.model.local.BaggerRanking
 import fr.harmoniamk.statsmkworld.model.local.MapDetails
 import fr.harmoniamk.statsmkworld.model.local.MapStats
 import fr.harmoniamk.statsmkworld.model.local.Maps
+import fr.harmoniamk.statsmkworld.model.local.OpponentRanking
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -64,27 +66,6 @@ class MapDetailViewModel @AssistedInject constructor(
             kindFilter: WarKindFilter
         ): MapDetailViewModel
     }
-
-    /**
-     * Un baggeur classé sur ce circuit (#69) : shockShare = ses shocks / total shocks équipe sur
-     * ce circuit (critère de tri et valeur affichée). [shockCount] = nb shocks ; [played] = nb manches.
-     */
-    data class BaggerRanking(
-        val player: PlayerEntity,
-        val shockShare: Double,
-        val shockCount: Int,
-        val played: Int
-    )
-
-    /** Un adversaire rencontré sur ce circuit (12p, opposant unique). */
-    data class OpponentRanking(
-        val team: TeamEntity,
-        // Score moyen d'équipe face à cet adversaire — critère de tri et valeur affichée (`trackScoreToDiff`).
-        val averageTeamScore: Int,
-        // Nb de manches contre cet adversaire (seuil MIN_RANKING_SAMPLE).
-        val played: Int,
-        val winrate: Double
-    )
 
     data class State(
         val loading: Boolean = true,

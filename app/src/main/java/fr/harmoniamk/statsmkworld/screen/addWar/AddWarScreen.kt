@@ -43,6 +43,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.RosterInfo
@@ -51,6 +52,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKStepper
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
@@ -60,8 +62,9 @@ import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowChevron
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
+import fr.harmoniamk.statsmkworld.ui.stats.ProgressCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
-import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
+import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 
 /**
  * Création de war — wizard `Adversaire` → `Joueurs` → `Récap`, étape pilotée par le
@@ -165,14 +168,6 @@ fun AddWarScreen(
 // Emplacement du logo des lignes de tournoi du Récap (logos larges, libellés alignés).
 private val TournamentLogoWidth = 72.dp
 
-/** Initiales (2 lettres) pour une pastille d'avatar. */
-private fun initialsOf(name: String): String = name.trim()
-    .split(" ", "_", "-")
-    .filter { it.isNotBlank() }
-    .take(2)
-    .joinToString("") { it.first().uppercase() }
-    .ifEmpty { "?" }
-
 /** Étape 1 — recherche + liste d'équipes (avec sélecteur de roster inline). */
 @Composable
 private fun ColumnScope.OpponentStep(
@@ -206,7 +201,7 @@ private fun ColumnScope.OpponentStep(
                     modifier = Modifier.fillMaxWidth(),
                     initials = team.tag.take(3),
                     avatarColor = team.color.toTeamColor(),
-                    avatarUrl = team.logo?.let { "https://mkcentral.com$it" },
+                    avatarUrl = team.logo?.mkcentralUrl,
                     name = team.name,
                     subtitle = when {
                         rosterCount > 1 -> stringResource(R.string.addwar_rosters_count, rosterCount)
@@ -243,8 +238,8 @@ private fun RosterPicker(rosters: List<RosterInfo>, color: Int?, onRosterSelecte
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(StatCardRadius)
-            .background(Colors.white30, StatCardRadius)
+            .clip(MKShapes.card)
+            .background(Colors.white30, MKShapes.card)
             .padding(11.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
@@ -278,7 +273,15 @@ private fun ColumnScope.PlayersStep(
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         // 1. Carte de progression (compteur + barre).
-        item { ProgressCard(selected = state.selectedPlayerCount, total = 6) }
+        item {
+            ProgressCard(
+                label = stringResource(R.string.addwar_progress, state.selectedPlayerCount, 6),
+                fraction = (state.selectedPlayerCount.toFloat() / 6).coerceIn(0f, 1f),
+                hint = stringResource(R.string.addwar_progress_hint),
+                font = Fonts.Urbanist,
+                trackColor = Color(0x3D000000)
+            )
+        }
 
         // 2. Ton roster : lignes sélectionnables (toggle pastille verte ✓).
         state.playerList.forEach { (rosterName, list) ->
@@ -328,7 +331,7 @@ private fun ColumnScope.RecapStep(
                 modifier = Modifier.fillMaxWidth(),
                 initials = preview.tag.take(3),
                 avatarColor = preview.color.toTeamColor(),
-                avatarUrl = preview.logo?.let { "https://mkcentral.com$it" },
+                avatarUrl = preview.logo?.mkcentralUrl,
                 name = preview.name,
                 subtitle = preview.tag
             )
@@ -390,32 +393,3 @@ private fun ColumnScope.RecapStep(
     }
 }
 
-/** Carte de progression de la sélection : compteur `n / total` + barre. */
-@Composable
-private fun ProgressCard(selected: Int, total: Int) {
-    StatCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            MKText(
-                text = stringResource(R.string.addwar_progress, selected, total),
-                font = Fonts.Urbanist,
-                fontSize = 14,
-                textColor = Colors.white,
-                resizable = false
-            )
-            Box(
-                Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(20.dp)).background(Color(0x3D000000))
-            ) {
-                val fraction = (selected.toFloat() / total).coerceIn(0f, 1f)
-                Box(Modifier.fillMaxWidth(fraction).height(6.dp).background(Colors.green))
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        MKText(
-            text = stringResource(R.string.addwar_progress_hint),
-            textColor = Colors.white55,
-            fontSize = 12,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}

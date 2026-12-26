@@ -24,17 +24,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
+import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
+import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
-import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
@@ -66,7 +68,7 @@ fun PlayerMapsRankingScreen(
                     else -> list.sortedByDescending { it.totalPlayed }
                 }
             }
-            .map { track -> track.toPodiumEntry(userId) to track }
+            .map { track -> track.toPodiumEntry(isIndiv = userId != null) to track }
     }
 
     BaseScreen(title = stringResource(R.string.best_maps_section), onBack = onBack) {
@@ -89,9 +91,8 @@ fun PlayerMapsRankingScreen(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .clip(StatCardRadius)
-                        .background(Colors.blackAlphaed, StatCardRadius)
-                        .border(1.dp, Colors.whiteBorder, StatCardRadius)
+                        .clip(MKShapes.card)
+                        .mkCard()
                         .padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -103,24 +104,4 @@ fun PlayerMapsRankingScreen(
             }
         }
     }
-}
-
-/** Circuit → entrée de podium. [userId] non-null ⇒ position moyenne du joueur ; null ⇒ écart d'équipe. */
-private fun TrackStats.toPodiumEntry(userId: String?): PodiumEntry {
-    val displayedMap = map.orEmpty().displayedMap()
-    val scoreLabel = if (userId != null) R.string.average_position_short else R.string.form_score
-    val scoreValue = when {
-        userId != null -> averagePosition?.toCompactString() ?: "-"
-        else -> teamScore?.trackScoreToDiff(false) ?: "-"
-    }
-    return PodiumEntry(
-        labelRes = displayedMap?.label,
-        tag = map.orEmpty().displayedTag(),
-        pictureRes = displayedMap?.picture,
-        stats = listOf(
-            R.string.times_played_short to totalPlayed.toString(),
-            R.string.form_winrate to (winRate ?: 0.0).toPercentString(),
-            scoreLabel to scoreValue
-        )
-    )
 }

@@ -13,6 +13,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
@@ -154,7 +155,7 @@ class AddWarViewModel @AssistedInject constructor(
                     roster?.name.orEmpty()
                 },
                 playerAvatars = visiblePlayers.mapNotNull { player ->
-                    player.avatar?.let { player.id to "https://mkcentral.com$it" }
+                    player.avatar?.let { player.id to it.mkcentralUrl }
                 }.toMap()
             )
         }

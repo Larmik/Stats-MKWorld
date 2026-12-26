@@ -15,6 +15,7 @@ import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.withFullStats
@@ -215,10 +216,10 @@ class StatsFullViewModel @AssistedInject constructor(
             val isCurrentPlayer = userId == null || userId == currentPlayer?.id?.toString()
             val playerLogo = currentPlayer?.userSettings?.avatar
                 ?.takeIf { it.isNotEmpty() && isCurrentPlayer }
-                ?.let { "https://mkcentral.com$it" }
+                ?.mkcentralUrl
             val teamLogo = team?.logo
                 ?.takeIf { it.isNotEmpty() }
-                ?.let { "https://mkcentral.com$it" }
+                ?.mkcentralUrl
 
             // Wars de l'équipe triées chrono (war.id = timestamp) : base commune du fenêtrage
             // de toutes les sections (#68). Fenêtre N = N dernières wars.

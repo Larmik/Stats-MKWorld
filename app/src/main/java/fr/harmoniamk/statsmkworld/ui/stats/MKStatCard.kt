@@ -26,15 +26,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.ui.MKText
-
-/** Rayon de coin commun aux cartes translucides du pôle Stats. */
-val StatCardRadius = RoundedCornerShape(6.dp)
 
 /**
  * Carte translucide standard du pôle Stats (fond sombre, bordure blanche, radius 6). Titre en
@@ -50,8 +49,7 @@ fun StatCard(
     Column(
         modifier
             .fillMaxWidth()
-            .background(Colors.blackAlphaed, StatCardRadius)
-            .border(1.dp, Colors.whiteBorder, StatCardRadius)
+            .mkCard()
             .padding(13.dp)
     ) {
         title?.let {
@@ -78,6 +76,19 @@ fun Eyebrow(text: String) {
         font = Fonts.NunitoBD,
         textColor = Colors.white,
         textAlign = TextAlign.Start
+    )
+}
+
+/** Libellé de section majuscule, pleine largeur ; [color] et [fontSize] pour s'adapter au fond. */
+@Composable
+fun SectionLabel(text: String, color: Color = Colors.white, fontSize: Int = 13) {
+    MKText(
+        text = text.uppercase(),
+        font = Fonts.NunitoBD,
+        textColor = color,
+        fontSize = fontSize,
+        textAlign = TextAlign.Start,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp)
     )
 }
 
@@ -178,8 +189,8 @@ fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
             rowTiles.forEach { tile ->
                 Column(
                     Modifier.weight(1f)
-                        .background(Colors.white30, StatCardRadius)
-                        .let { base -> tile.borderColor?.let { base.border(1.dp, it.copy(alpha = 0.5f), StatCardRadius) } ?: base }
+                        .background(Colors.white30, MKShapes.card)
+                        .let { base -> tile.borderColor?.let { base.border(1.dp, it.copy(alpha = 0.5f), MKShapes.card) } ?: base }
                         .padding(10.dp)
                 ) {
                     MKText(text = tile.value, font = Fonts.Urbanist, textColor = tile.accent ?: Colors.white, fontSize = 18, textAlign = TextAlign.Start, maxLines = 1)
