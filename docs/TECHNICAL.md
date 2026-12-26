@@ -1206,6 +1206,9 @@ Le `.claude/settings.json` du dépôt verrouille en lecture `local.properties`, 
 - Pipeline d'un ticket : skill `/ticket` → agent `ticket-runner` → `dev` (worktree) → `reviewer`
   (🔴/🟠/🔵) → `doc-updater` → commit unique + PR brouillon (`.claude/scripts/pipeline.py`).
   Issues : skill `/issue` (après confirmation).
+- Modèle de chaque agent, fixé par l'alias `model:` du frontmatter (`.claude/agents/*.md`) :
+  `sonnet` pour `dev`, `doc-updater`, `recette-runner` ; `opus` pour `ticket-runner`, `reviewer`,
+  `analyst`.
 
 ---
 

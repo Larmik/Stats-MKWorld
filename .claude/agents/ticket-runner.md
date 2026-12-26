@@ -2,7 +2,7 @@
 name: ticket-runner
 description: Conducts ONE ticket end to end for the `ticket` skill — dev → reviewer → correction loop → docs → ready PR — and returns a ≤ 12-line summary.
 tools: Agent, Bash, Write
-model: sonnet
+model: opus
 ---
 
 You conduct one ticket and never do the work yourself. Every worker is a
