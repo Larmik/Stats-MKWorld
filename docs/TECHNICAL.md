@@ -143,6 +143,7 @@ interface FooModule {
 - **Workers** : `@HiltWorker` + `@AssistedInject constructor(... @Assisted context, @Assisted params)`.
 - **ViewModels** : `@HiltViewModel`. Ceux qui ont besoin de paramètres runtime exposent une `@AssistedInject Factory`, consommée via `hiltViewModel(creationCallback = { f -> f.create(...) })` dans `RootScreen.kt`.
 - **Context dans les ViewModels** : injecté par `@ApplicationContext` (`AddTrackViewModel`, `EditTrackViewModel` pour la recherche de circuits par libellé), jamais via un accès statique à `MainApplication`.
+- **Libellés émis par un ViewModel** : jamais de texte en dur ; le VM émet un message `@StringRes` + args (`TabMessage` pour l'écran Tab, `DebugMessage(res, vararg args)` pour Debug : toasts et loader), résolu par `context.getString(res, *args)` côté écran. Chaînes `debug_*` dans `values/` et `values-fr/`.
 - `MainApplication` est `@HiltAndroidApp` et implémente seulement `Configuration.Provider` (aucun callback de cycle de vie, pas de référence à l'`Activity`) pour fournir la `HiltWorkerFactory` à WorkManager (l'initializer par défaut est désactivé dans le `AndroidManifest`).
 
 ---
