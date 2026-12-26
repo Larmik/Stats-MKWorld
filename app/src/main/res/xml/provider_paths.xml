@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-path name="external_files" path="."/>
-    <!-- Provider used to read files in application document directory -->
-    <files-path name="files" path="/" />
+    <external-path name="pictures" path="Pictures/" />
 </paths>

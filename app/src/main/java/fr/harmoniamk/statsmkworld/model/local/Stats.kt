@@ -12,7 +12,7 @@ import kotlinx.coroutines.FlowPreview
 
 data class Stats(
     val warStats: WarStats,
-    val warScores: List<WarScore>,
+    val warScores: List<RankedWarScore>,
     val maps: List<TrackStats>,
     val averageForMaps: List<TrackStats>,
     // userId non-null ⇒ vue joueur : active les stats individuelles avancées
@@ -110,7 +110,7 @@ data class Stats(
 
     // warScores triés chronologiquement (même clé de tri que chronologicalWars :
     // war.war.id). Conserve le couple (WarDetails, score) pour la forme récente.
-    private val chronologicalScores: List<WarScore> =
+    private val chronologicalScores: List<RankedWarScore> =
         warScores.sortedBy { it.war.war.id }
 
     // --- Vague 1 : forme récente vs historique -------------------------------
@@ -139,7 +139,7 @@ data class Stats(
      * Les deltas sont mesurés vs [allTimeForm] (null pour l'all-time lui-même, ou si
      * l'un des termes manque).
      */
-    private fun formStats(scores: List<WarScore>): FormStats? {
+    private fun formStats(scores: List<RankedWarScore>): FormStats? {
         if (scores.isEmpty()) return null
         val wars = scores.map { it.war }
         val tracks = wars.flatMap { it.warTracks }
@@ -240,7 +240,7 @@ data class Stats(
         .takeIf { it.isNotEmpty() }
         ?.let { list -> list.count { it.outcome() > 0 }.percentOf(list.size) }
 
-    private fun averageScoreOf(scores: List<WarScore>): Int? = scores
+    private fun averageScoreOf(scores: List<RankedWarScore>): Int? = scores
         .takeIf { it.isNotEmpty() }
         ?.let { list -> list.sumOf { it.score } / list.size }
 
@@ -307,7 +307,7 @@ data class FormStats(
     val mapsWonDelta: Double?
 )
 
-class WarScore(
+class RankedWarScore(
     val war: WarDetails,
     val score: Int
 )

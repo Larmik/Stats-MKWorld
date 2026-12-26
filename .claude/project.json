@@ -15,7 +15,7 @@
     "releaseBranchPattern": "release/*"
   },
   "commands": {
-    "build": "// deprecated: plus exécuté automatiquement (skill dev skippe le build)",
+    "build": "./gradlew -q assembleDebug",
     "lint": ""
   },
   "docs": {

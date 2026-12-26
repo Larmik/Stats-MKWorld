@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.worker
 
 import android.content.Context
+import android.util.Log
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -12,6 +13,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.Calendar
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 import kotlin.reflect.jvm.jvmName
 
@@ -52,7 +54,7 @@ object MKWorkerBuilder {
 
         WorkManager.getInstance(context = context).enqueueUniquePeriodicWork(
             uniqueWorkName = uniqueWorkName,
-            existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+            existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.UPDATE,
             request = request
         )
     }
@@ -62,8 +64,19 @@ abstract class MKCoroutineWorker(context: Context, workerParams: WorkerParameter
 
     abstract suspend fun task()
 
+    private companion object {
+        const val MAX_ATTEMPTS = 3
+    }
+
     override suspend fun doWork(): Result {
-        task()
-        return Result.success()
+        return try {
+            task()
+            Result.success()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(this::class.java.simpleName, "Échec de la tâche (tentative $runAttemptCount)", e)
+            if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+        }
     }
 }

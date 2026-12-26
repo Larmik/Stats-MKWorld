@@ -2,11 +2,12 @@ package fr.harmoniamk.statsmkworld.screen.editTrack
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.content.Context
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.application.MainApplication
+import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergeWith
@@ -37,6 +38,7 @@ import kotlinx.coroutines.launch
 class EditTrackViewModel @AssistedInject constructor(
     @Assisted val details: WarTrackDetails?,
     @Assisted val is24p: Boolean,
+    @ApplicationContext private val context: Context,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
@@ -94,8 +96,8 @@ class EditTrackViewModel @AssistedInject constructor(
     fun onSearch(searched: String) {
         _state.value = state.value.copy(mapList = Maps.entries.filter {
             it.name.lowercase().contains(searched.lowercase()) ||
-                    MainApplication.instance?.applicationContext?.getString(it.label)
-                        ?.lowercase()?.contains(searched.lowercase()) == true
+                    context.getString(it.label)
+                        .lowercase().contains(searched.lowercase())
         })
     }
 

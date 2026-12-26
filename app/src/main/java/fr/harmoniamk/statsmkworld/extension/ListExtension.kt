@@ -8,14 +8,14 @@ import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
 import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
-import fr.harmoniamk.statsmkworld.model.firebase.WarScore as FirebaseWarScore
+import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
-import fr.harmoniamk.statsmkworld.model.local.WarScore
+import fr.harmoniamk.statsmkworld.model.local.RankedWarScore
 import fr.harmoniamk.statsmkworld.model.local.WarStats
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -67,11 +67,11 @@ fun List<Map<*, *>>?.parsePenalties(): List<WarPenalty>? =
         )
     }
 
-fun List<Map<*, *>>?.parseScores(): List<FirebaseWarScore>? =
+fun List<Map<*, *>>?.parseScores(): List<WarScore>? =
     this?.mapNotNull { item ->
         val teamId = item["teamId"]?.toString() ?: return@mapNotNull null
         val score = item["score"]?.toString()?.toIntOrNull() ?: return@mapNotNull null
-        FirebaseWarScore(
+        WarScore(
             teamId = teamId,
             score = score
         )
@@ -103,7 +103,7 @@ fun List<*>.sizeOrOne(): Int = size.takeIf { it > 0 } ?: 1
  */
 fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = null, is24p: Boolean = false): Flow<Stats> {
 
-    val warScores = mutableListOf<WarScore>()
+    val warScores = mutableListOf<RankedWarScore>()
     val averageForMaps = mutableListOf<TrackStats>()
 
     val teamWars = this.filter { (teamId != null && it.war.hasTeam(teamId)) || teamId == null }
@@ -136,7 +136,7 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
                     )
                 )
             }
-            warScores.add(WarScore(it.first, currentPoints))
+            warScores.add(RankedWarScore(it.first, currentPoints))
         }
 
     // Circuits sans repasser par `WarEntity` (la conversion formatait la date de chaque war à
