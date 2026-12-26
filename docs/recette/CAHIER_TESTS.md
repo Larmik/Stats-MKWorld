@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 478 cas, 107 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409) plus les lots #248 et #249.
+- **Périmètre actuel** : 478 cas, 108 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -325,11 +325,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : l'écran d'autorisation Discord (3) se lit à la capture ; 1 et 2 sont automatisables
 - [ ] OK [ ] KO
 
-### CT-3.5 — Inscription sans avatar Discord  📱 `#180` `#297`
+### CT-3.5 — Inscription sans avatar Discord  📱 `#180` `#297` `#433`
 - **Prérequis** : **l'humain** utilise un vrai compte Discord **sans avatar** (avec `global_name`), lié à un joueur MKCentral (ex. 16304 Hope, 54894 mattias08) ; `C-SansAvatar` ne couvre que les données du jeu RTDB, pas le compte Discord de l'OAuth. Sans `global_name` : CT-3.24 ; sans compte réel : CT-3.25.
 - **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app (`monkey`), parcourir l'onboarding, appuyer sur « Connexion ». 3. **Humain** : autoriser l'app sur Discord. 4. Attendre 30 s ; dump ; capture. 5. `adb shell pidof fr.harmoniamk.statsmkworld`. 6. REST : `GET users/3240/<id>.json`.
 - **Attendu** : après 4 : le dump contient « Tout est prêt ! » puis « Momentum » (Accueil) ; après 5 : un pid ; `adb logcat -d -s AndroidRuntime` vide ; après 6 : le nœud existe avec `name` renseigné.
-- **Note** : KO attendu tant que R4 reste ouvert (`review-initiale.md`) : la connexion échoue pour un compte Discord sans photo.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansAvatar` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; capture de l'Accueil à juger
 - [ ] OK [ ] KO
 
@@ -467,10 +466,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif
 - [ ] OK [ ] KO
 
-### CT-3.25 — Profil Discord sans photo ni `global_name` (sans compte réel)  🧰🎯
-- **Note** : KO attendu tant que R4 reste ouvert (`review-initiale.md`).
-- **Étapes** : 1. Lire `model/network/discord/DiscordUser.kt`. 2. Vérifier les types des champs que l'API Discord peut renvoyer à `null` (`avatar`, `global_name`).
-- **Attendu** : les deux champs sont nullables : la désérialisation d'un profil sans photo ni `global_name` ne lève pas d'exception.
+### CT-3.25 — Profil Discord sans photo ni `global_name` (sans compte réel)  🧰🎯 `#433`
+- **Étapes** : 1. Lire `model/network/discord/DiscordUser.kt`. 2. Vérifier les champs déclarés par `DiscordUser`.
+- **Attendu** : seul `id` est déclaré ; `avatar` et `global_name`, que l'API Discord peut renvoyer à `null`, sont ignorés : la désérialisation d'un profil sans photo ni `global_name` ne lève pas d'exception.
 - **Exécution** : `manuel` · **Prérequis réf.** : — · **Grappe** : `G-LECTURE` · **Raison** : vérification sur le code
 - [ ] OK [ ] KO
 
@@ -4199,8 +4197,9 @@ Recette du 2026-12-25.
 | #375 | Classements : filtre Officiels / Amicaux réinitialisé à la sortie du pôle | CT-19.10 |
 | #376 | Accueil : carte de salutation non cliquable ; « Écart moyen » en vue équipe | CT-6.7, CT-6.13 |
 | #409 | Hygiène : rang ex æquo du tab, classements entiers sous le seuil, marges arrondies | CT-13.18, CT-14.11, CT-15.24 |
+| #433 | Connexion avec un compte Discord sans avatar | CT-3.5, CT-3.25 |
 
-**Total : 94 tickets référencés.**
+**Total : 95 tickets référencés.**
 
 ---
 
