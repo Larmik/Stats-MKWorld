@@ -13,8 +13,10 @@ import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.totalShocks
@@ -196,13 +198,12 @@ class StatsFullViewModel @AssistedInject constructor(
             val targetUserId = userId ?: currentPlayer?.id?.toString()
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-            val rosterId = currentPlayer?.rosters
-                ?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+            val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
 
             // Wars 12p de l'équipe (host = notre roster, sauf multi-roster qui prend tout).
             val teamWarsMode = warEntities
                 .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
-                .filter { it.teamOpponent.size == 1 }
+                .filter { !it.is24p }
                 .map { WarDetails(War(it)) }
 
             val playerName = targetUserId

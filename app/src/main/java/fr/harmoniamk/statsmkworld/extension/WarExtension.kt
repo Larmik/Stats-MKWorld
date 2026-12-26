@@ -4,12 +4,14 @@ import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 
+/** War 24p : plusieurs équipes adverses. */
+val War.is24p: Boolean get() = teamOpponent.size > 1
+
 /**
  * War avec [tracks] et score hôte brut recalculé (somme des points de toutes les positions).
  * 12p : seul le score hôte est stocké (adverse dérivé) ; 24p : scores adverses saisis préservés.
  */
 fun War.withTracks(tracks: List<WarTrack>): War {
-    val is24p = teamOpponent.size > 1
     val hostScore = WarScore(
         teamId = teamHost,
         score = tracks.flatMap { it.positions }.sumOf { it.position.positionToPoints(is24p) }

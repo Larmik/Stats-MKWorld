@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
@@ -132,7 +133,7 @@ class AddWarViewModel @AssistedInject constructor(
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             hostTeamId = team?.id?.toString()
             val ownRosters = dataStoreRepository.mkcPlayer.firstOrNull()
-                ?.rosters?.filter { it.game == "mkworld" }.orEmpty()
+                ?.mkWorldRosters().orEmpty()
             hostRosterId = ownRosters.firstOrNull()?.rosterID?.toString()
             ownRosterIds = ownRosters.map { it.rosterID.toString() }.toSet()
             // Option off : seul le roster du compte est listé (relue à chaque ouverture) ; alliés conservés.
@@ -270,7 +271,7 @@ class AddWarViewModel @AssistedInject constructor(
 
     /** Tag du roster hôte mkworld (à défaut, tag de l'équipe) pour le nom de war. */
     private fun hostTag(): String? =
-        currentTeam?.rosters?.firstOrNull { it.game == "mkworld" }?.tag ?: currentTeam?.tag
+        currentTeam?.mkWorldRosters()?.firstOrNull()?.tag ?: currentTeam?.tag
 
     // Nom de war : tags des rosters (adversaires) — cf. principe « afficher le roster ».
     private fun warName(rosters: List<RosterInfo?>, fallbackTeams: List<TeamEntity>): String {
@@ -368,7 +369,7 @@ class AddWarViewModel @AssistedInject constructor(
         // Garde de droits : Admin/Leader seulement, aucune écriture sinon.
         if (currentRoleUseCase.currentRole() < Role.ADMIN) return false
         val roster = dataStoreRepository.mkcPlayer.firstOrNull()
-            ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+            ?.mkWorldRoster()?.rosterID?.toString()
         if (roster == null) {
             _toast.emit(R.string.addwar_error_no_roster)
             return false

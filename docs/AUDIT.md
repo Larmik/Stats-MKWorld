@@ -53,15 +53,11 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ### 4.1 Couche données
 
-- [ ] 🟡 **D2 — Convertisseurs Room quasi identiques (×6).** [database/converters/](../app/src/main/java/fr/harmoniamk/statsmkworld/database/converters/) : `WarPosition`/`WarScore`/`WarPenalty`/`String`/`RosterInfo`Converter répètent `adapter.toJson` / `try { fromJson } catch { arrayListOf() }`. → `MoshiListConverter<T>` générique (garder `NumberToIntAdapterFactory` de `WarTrackConverter`). *Prévention : `ui-components.md` (généraliser par paramètre, pas par copie).* **Suivi : #139.**
+Aucune entrée ouverte.
+
 
 ### 4.2 Moteur de statistiques (`extension/` + `model/local/`)
 
-- [ ] 🟡 **D9 — `trackStatsOf` (agrégat de `withTrackStats`/`withFullStats`) : branches index simple / double redondantes** ([ListExtension.kt:222-245](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)) : seuls `map`/`trackIndex`/`teamScore` diffèrent. → Un seul `TrackStats(...)` paramétré par la liste d'index. *Prévention : `ui-components.md`.* **Suivi : #140.**
-- [ ] 🟡 **D10 — `warScoreToDiff` ≈ `trackScoreToDiff`** ([IntegerExtension.kt:162-202](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/IntegerExtension.kt)) : identiques hormis le point milieu. → `private fun Int.scoreToDiff(midpoint: Int)`. *Prévention : `ui-components.md`.* **Suivi : #140.**
-- [ ] 🟡 **D11 — `Datastore*` (×6) : boilerplate de conversion** (ctor firebase + ctor proto + getter `proto`). → Fonctions de mapping ; à terme génération. *Prévention : —.* **Suivi : #141.**
-- [ ] 🟢 **D13 — Tables `when` de `positionToPoints`/`pointsToPosition`/`positionColor`** ([IntegerExtension.kt:64-239](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/IntegerExtension.kt)). → Lookup `mapOf(...)`. *Prévention : —.* **Suivi : #142.**
-- [ ] 🟢 **D14 — `List<Int?>?.sum()` maison** ([ListExtension.kt:72-75](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)), redondant avec `sumOf { it ?: 0 }`. → Supprimer. *Prévention : —.* **Suivi : #142.**
 - [ ] 🟢 **D15 — Boucles manuelles dans `withPlayersList`** ([WarPlayersUseCase.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/WarPlayersUseCase.kt)) remplaçables par `flatMap`/`groupBy`. *Prévention : —.* **Suivi : #142.**
 - [ ] 🟢 **D37 — `List<WarDetails>.shockShare` orphelin.** [ListExtension.kt:165](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt) n'a aucun appelant : `StatsFullViewModel.computeContributors` ([StatsFullViewModel.kt:362](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/full/StatsFullViewModel.kt)), `OpponentDetailViewModel.computeBaggers` ([OpponentDetailViewModel.kt:318](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/opponent/OpponentDetailViewModel.kt)) et `MapDetailViewModel.computeBaggers` ([MapDetailViewModel.kt:244](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/map/MapDetailViewModel.kt)) calculent leurs parts en une passe via `percentShares` (somme exacte, #99), ce que l'extension (`percentOf` par joueur) ne garantit pas. → Supprimer l'extension. *Prévention : `scope.md` (pas de code mort), `code-style.md`.*
 
@@ -77,8 +73,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 - [x] 🟠 **D24 — Boilerplate ViewModel répété.** Résolu : `mergedStateIn` (`extension/FlowExtension.kt`) utilisé par tous les VM qui fusionnent un `_state` avec une chaîne dérivée, `TeamProfileViewModel` compris (`_state` passé en `MutableStateFlow(State())`). `SignupViewModel` (état seul) et `RegistryViewModel` (`combine`, sans `_state`) n'utilisent pas le patron `mergeWith` : hors périmètre. *Prévention : —.* **Suivi : #136.**
 - [ ] 🟠 **D26 — Chaîne de synchro complète dupliquée 4×** (`FetchUseCase.fetchData`, `PlayerProfileViewModel.onRefresh`, `SignupViewModel`, `DebugViewModel.onMatrix`) — la chaîne est recopiée dans chacune. → Un seul point d'entrée (`fetchData` paramétré pour la progression). *Prévention : `architecture.md`.* **Suivi : #144.**
-- [ ] 🟡 **D28 — Filtre roster « mkworld » répété (37 occurrences de `game == "mkworld"`).** → `MKCPlayer.mkWorldRoster()` / `MKCTeam.mkWorldRosters()` (cette dernière existe depuis #156 dans `extension/MKCTeamExtension.kt`, seuls les sites de la migration des wars officielles y pointent). *Prévention : `constantes-metier.md`.* **Suivi : #138.**
-- [ ] 🟡 **D30 — Test de mode war `teamOpponent.size > 1` / `== 1` répété (~15 sites).** Ex. [WarDetails.kt:22](../app/src/main/java/fr/harmoniamk/statsmkworld/model/local/WarDetails.kt), [WarPlayersUseCase.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/WarPlayersUseCase.kt), [StatsRankingViewModel.kt:218](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/ranking/StatsRankingViewModel.kt), [EditTrackViewModel.kt:180](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/editTrack/EditTrackViewModel.kt). → `val War.is24p` / `WarEntity.is24p` dans `WarExtension.kt`. *Prévention : `constantes-metier.md`.* **Suivi : #138.**
 - [ ] 🟢 **D33 — Plomberie de callbacks de navigation** (14 `savedStateHandle` get/set dans `RootScreen.kt`). → Événements de navigation typés. *Prévention : —.* **Suivi : #143.**
 
 ---
@@ -121,13 +115,11 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 6. **P5** (#115) ; **P7** (#90, mesures device).
 
 ### Lot 3 — Hygiène à faible coût (≈ 1 j)
-7. **D34** (volet `WarScoreView`, 24p), **C12**, **D14** (#142).
-8. Constantes : **D28**, **D30** (#138).
+7. **D34** (volet `WarScoreView`, 24p), **C12**.
 
 ### Lot 4 — Refactoring structurel (itératif)
 9. UI : **D18**, **D19** (#134, reste : `Spacing`/`TextStyles`, classements Pilotes/Baggeurs, `RankingListScreen`, dialogs, serializers).
-10. Données / VM : **D2** (#139), **D9**, **D10** (#140).
-11. Reste : **C2** (#125), **C4**, **C5**, **C6**, **C8** (#127), **D11** (#141), **D13** (#142), **D15** (#142), **D37**, **D33** (#143), **G1**.
+11. Reste : **C2** (#125), **C4**, **C5**, **C6**, **C8** (#127), **D15** (#142), **D37**, **D33** (#143), **G1**.
 
 ### Lot 5 — Filet de sécurité (selon décision utilisateur)
 12. **T1** (#110 — tests JVM du moteur), **T2** (#110 — CI), **T3** (#110 — bump automatisé).
@@ -160,14 +152,14 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Composants UI dupliqués (D18, D19, D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
 | Marge bottombar absente / superflue | Écran de pôle ajouté sans `BottomBarInset` | `ui-bottom-nav.md` § marge basse |
 | Collecte d'état Compose (C8) | `collectAsState()` hors cycle de vie | `ui-compose.md` § collecte |
-| Logique dupliquée (D2, D9, D10, D24, D25, D26, D28, D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
+| Logique dupliquée (D24, D25, D26, D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
 | Extensions mal placées (D36) | Extension posée dans le fichier qui l'utilise | `code-style.md` § fichiers d'extensions |
 | One-shots en `Flow`, paramètres morts (C9) | Signature calquée sur un ancien patron | `data-repositories.md` § `suspend` / `Flow` |
 | Fonctions locales | Helper déclaré dans la fonction appelante | `kotlin-style.md` § pas de fonction locale |
 | Code mort / commenté (D34, D39) | Remplacement sans suppression de l'ancien | `code-style.md` § pas de code mort ; `scope.md` |
-| Constantes magiques (G1, D28, D30) | Littéral métier recopié à chaque site | `constantes-metier.md` |
+| Constantes magiques (G1) | Littéral métier recopié à chaque site | `constantes-metier.md` |
 | Documentation obsolète | Rule ou comportement modifié sans grep des références ; doc ou commentaire décrivant du code supprimé | `.claude/conventions/documentation.md` § références croisées ; `code-style.md` |
 | Tests / CI / version (T1-T3) | Décision utilisateur en attente | hors config — `CLAUDE.md` (pas de tests spontanés) |
-| Sans prévention dédiée (D11-D15, D33, C2, C4-C6, C12) | Dette historique, pas reproduite par le flux actuel | `scope.md` (problèmes préexistants hors périmètre) |
+| Sans prévention dédiée (D15, D33, C2, C4-C6, C12) | Dette historique, pas reproduite par le flux actuel | `scope.md` (problèmes préexistants hors périmètre) |
 
 *Audit statique : le volet runtime (profiling, ANR, fuites) reste à compléter avec Android Studio Profiler + LeakCanary, et l'inspection « Unused declaration » de Studio pour un balayage définitif du code mort. Voir aussi [TECHNICAL.md](TECHNICAL.md) et [FUNCTIONAL.md](FUNCTIONAL.md).*

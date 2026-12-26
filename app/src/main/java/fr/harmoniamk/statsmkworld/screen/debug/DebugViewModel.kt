@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
@@ -93,7 +94,7 @@ class DebugViewModel @Inject constructor(
                 _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_player))
                 return@launch
             }
-            if (player.rosters?.any { it.game == "mkworld" } != true) {
+            if (player.mkWorldRoster() == null) {
                 _sharedLoading.emit(null)
                 _sharedToast.emit(DebugMessage(R.string.debug_toast_no_mkworld_roster))
                 return@launch

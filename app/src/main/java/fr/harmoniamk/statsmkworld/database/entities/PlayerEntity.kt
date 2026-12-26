@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.database.entities
 
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.room.ColumnInfo
 import androidx.room.Entity
@@ -32,7 +33,7 @@ data class PlayerEntity(
         currentWar = "",
         rosterId = when (isAlly) {
             true -> ALLY_ROSTER_ID
-            else -> player.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString().orEmpty()
+            else -> player.mkWorldRoster()?.rosterID?.toString().orEmpty()
         },
         discordId = player.discord?.discordID.orEmpty(),
         avatar = player.userSettings?.avatar?.takeIf { it.isNotEmpty() }

@@ -7,7 +7,9 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
@@ -100,7 +102,7 @@ class DiagnosticRepository @Inject constructor(
     // puis résout chaque id distinct en mémoire (évite N appels réseau).
     override suspend fun diagnoseUnknownOpponents(): List<UnknownOpponentDiagnostic> {
         val hostRosterIds = dataStoreRepository.mkcTeam.firstOrNull()
-            ?.rosters?.filter { it.game == "mkworld" }?.map { it.id.toString() }
+            ?.mkWorldRosters()?.map { it.id.toString() }
             .orEmpty()
 
         // Collecte des wars à adversaire non résolu (getTeam == null → inconnu).
@@ -129,7 +131,7 @@ class DiagnosticRepository @Inject constructor(
                 warId = war.id,
                 teamHost = war.teamHost,
                 date = details.date,
-                displayedScore = when (war.teamOpponent.size > 1) {
+                displayedScore = when (war.is24p) {
                     // 24p : scores (WarScore triés desc.), informatif dans le diagnostic.
                     true -> details.scores.joinToString(" - ") { it.score.toString() }
                     else -> details.displayedScore
@@ -187,7 +189,7 @@ class DiagnosticRepository @Inject constructor(
         val nameQuery = source.name.lowercase()
         val tagQuery = source.tag.lowercase()
         val candidates = teams
-            .filter { team -> team.rosters.any { it.game == "mkworld" } }
+            .filter { team -> team.mkWorldRosters().isNotEmpty() }
             .filter { team ->
                 val teamTag = team.tag.lowercase()
                 val teamName = team.name.lowercase()
@@ -210,8 +212,7 @@ class DiagnosticRepository @Inject constructor(
         teamId = team.id.toString(),
         teamName = team.name,
         teamTag = team.tag,
-        rosters = team.rosters
-            .filter { it.game == "mkworld" }
+        rosters = team.mkWorldRosters()
             .map { CandidateRoster(rosterId = it.id.toString(), name = it.name, tag = it.tag) }
     )
 
@@ -237,7 +238,7 @@ class DiagnosticRepository @Inject constructor(
     // → dégradé (« Joueur inconnu ») sans faire disparaître l'entrée.
     override suspend fun diagnoseMissingPlayers(): List<MissingPlayer> {
         val hostRosterIds = dataStoreRepository.mkcTeam.firstOrNull()
-            ?.rosters?.filter { it.game == "mkworld" }?.map { it.id.toString() }
+            ?.mkWorldRosters()?.map { it.id.toString() }
             .orEmpty()
 
         // playerId → nombre de wars distinctes où il apparaît.
@@ -362,7 +363,7 @@ class DiagnosticRepository @Inject constructor(
     override suspend fun createTestWar(params: TestWarParams): Boolean {
         val player = dataStoreRepository.mkcPlayer.firstOrNull() ?: return false
         val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return false
-        val rosterId = player.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString() ?: return false
+        val rosterId = player.mkWorldRoster()?.rosterID?.toString() ?: return false
         val roster = databaseRepository.getPlayers().firstOrNull().orEmpty().filter { it.rosterId == rosterId }.shuffled()
         if (roster.size < if (params.withSub) 7 else 6) return false
         val opponent = databaseRepository.getTeams().firstOrNull().orEmpty()
@@ -445,7 +446,7 @@ class DiagnosticRepository @Inject constructor(
                 mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
                     val fbUser = firebaseRepository.getUser(team.id.toString(), player.id)
                     fbUser?.let {
-                        mkcPlayer.rosters?.firstOrNull { it.game == "mkworld" }?.teamID?.toString()?.let { newTeamId ->
+                        mkcPlayer.mkWorldRoster()?.teamID?.toString()?.let { newTeamId ->
                             firebaseRepository.writeUser(newTeamId, it)
                         }
                         firebaseRepository.writeAlly(team.id.toString(), it)

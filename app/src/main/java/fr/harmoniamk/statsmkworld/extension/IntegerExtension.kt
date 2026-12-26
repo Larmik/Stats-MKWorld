@@ -55,6 +55,24 @@ fun Int?.toTeamColor() = Color(
     }.toColorInt()
 )
 
+/** Couleur de chaque position (index = position - 1), précalculée une fois. */
+private val POSITION_COLORS_12P = listOf(
+    "#D4AF37", "#C0C0C0", "#C49C48", "#F1B04C", "#EE9F27", "#EC9006", "#EC9006",
+    "#E88504", "#E27602", "#E27602", "#DC6601", "#D24E01"
+).map { Color(it.toColorInt()) }
+
+private val POSITION_COLORS_24P = (
+    listOf("#D4AF37", "#C0C0C0", "#C49C48") + List(3) { "#F1B04C" } + List(3) { "#EE9F27" } +
+        List(3) { "#EC9006" } + List(4) { "#E88504" } + List(4) { "#E27602" } +
+        List(2) { "#DC6601" } + List(2) { "#D24E01" }
+    ).map { Color(it.toColorInt()) }
+
+/** Points de chaque position (index = position - 1) ; `pointsToPosition` en est dérivée. */
+private val POINTS_12P = listOf(15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1)
+
+private val POINTS_24P = listOf(15, 12, 10) + List(2) { 9 } + List(2) { 8 } + List(2) { 7 } +
+    List(3) { 6 } + List(3) { 5 } + List(3) { 4 } + List(3) { 3 } + List(2) { 2 } + listOf(1)
+
 /**
  * Couleur associée à une position d'arrivée : or/argent/bronze pour le podium puis
  * dégradé chaud décroissant. Deux barèmes selon le mode : 24 joueurs (positions 1..24,
@@ -62,38 +80,8 @@ fun Int?.toTeamColor() = Color(
  *
  * @param is24p `true` pour le barème 24 joueurs, `false` (défaut) pour 12 joueurs.
  */
-fun Int?.positionColor(is24p: Boolean = false) = Color(
-    when (is24p) {
-        true -> when (this) {
-            1 -> "#D4AF37"
-            2 -> "#C0C0C0"
-            3 -> "#C49C48"
-            4, 5, 6 -> "#F1B04C"
-            7, 8, 9 -> "#EE9F27"
-            10, 11, 12 -> "#EC9006"
-            13, 14, 15, 16 -> "#E88504"
-            17, 18, 19, 20 -> "#E27602"
-            21, 22 -> "#DC6601"
-            23, 24 -> "#D24E01"
-            else -> "#000000"
-        }
-
-        else -> when (this) {
-            1 -> "#D4AF37"
-            2 -> "#C0C0C0"
-            3 -> "#C49C48"
-            4 -> "#F1B04C"
-            5 -> "#EE9F27"
-            6, 7 -> "#EC9006"
-            8 -> "#E88504"
-            9, 10 -> "#E27602"
-            11 -> "#DC6601"
-            12 -> "#D24E01"
-            else -> "#000000"
-        }
-    }
-        .toColorInt()
-)
+fun Int?.positionColor(is24p: Boolean = false): Color =
+    (if (is24p) POSITION_COLORS_24P else POSITION_COLORS_12P).getOrElse((this ?: 0) - 1) { Color.Black }
 
 /**
  * Couleur d'un différentiel de score (du point de vue de l'hôte) : **vert** si positif,
@@ -115,39 +103,8 @@ fun Int.diffColor(): Color = Color(
  *
  * @param is24p `true` pour le barème 24 joueurs, `false` pour 12 joueurs.
  */
-fun Int?.positionToPoints(is24p: Boolean) = when (is24p) {
-    true ->  when (this) {
-        1 -> 15
-        2 -> 12
-        3 -> 10
-        4,5 -> 9
-        6,7 -> 8
-        8,9 -> 7
-        10,11,12 -> 6
-        13,14,15 -> 5
-        16,17,18 -> 4
-        19,20,21 -> 3
-        22,23 -> 2
-        24 -> 1
-        else -> 0
-    }
-    else ->  when (this) {
-        1 -> 15
-        2 -> 12
-        3 -> 10
-        4 -> 9
-        5 -> 8
-        6 -> 7
-        7 -> 6
-        8 -> 5
-        9 -> 4
-        10 -> 3
-        11 -> 2
-        12 -> 1
-        else -> 0
-    }
-}
-
+fun Int?.positionToPoints(is24p: Boolean): Int =
+    (if (is24p) POINTS_24P else POINTS_12P).getOrElse((this ?: 0) - 1) { 0 }
 
 
 
@@ -159,22 +116,8 @@ fun Int?.positionToPoints(is24p: Boolean) = when (is24p) {
  *
  * @param is24p `true` pour le score d'équilibre 24 joueurs, `false` (défaut) pour 12 joueurs.
  */
-fun Int.warScoreToDiff(is24p: Boolean = false): String {
-    val mid = when (is24p) {
-        true -> ScoringConstants.MID_WAR_SCORE_24P
-        else -> ScoringConstants.MID_WAR_SCORE
-    }
-    val halfDiff = when {
-        this > mid -> this - mid
-        this < mid -> mid - this
-        else -> 0
-    }
-    return when {
-        this > mid -> "+${halfDiff * 2}"
-        this < mid -> "-${halfDiff * 2}"
-        else -> "0"
-    }
-}
+fun Int.warScoreToDiff(is24p: Boolean = false): String =
+    scoreToDiff(if (is24p) ScoringConstants.MID_WAR_SCORE_24P else ScoringConstants.MID_WAR_SCORE)
 
 /**
  * Formate l'écart d'une COURSE par rapport au score d'équilibre de course (`MID_TRACK_SCORE`)
@@ -182,21 +125,14 @@ fun Int.warScoreToDiff(is24p: Boolean = false): String {
  *
  * @param is24p `true` pour le score d'équilibre de course 24 joueurs, `false` (défaut) pour 12 joueurs.
  */
-fun Int.trackScoreToDiff(is24p: Boolean = false): String {
-    val mid = when (is24p) {
-        true -> ScoringConstants.MID_TRACK_SCORE_24P
-        else -> ScoringConstants.MID_TRACK_SCORE
-    }
-    val halfDiff = when {
-        this > mid -> this - mid
-        this < mid -> mid - this
-        else -> 0
-    }
-    return when {
-        this > mid -> "+${halfDiff * 2}"
-        this < mid -> "-${halfDiff * 2}"
-        else -> "0"
-    }
+fun Int.trackScoreToDiff(is24p: Boolean = false): String =
+    scoreToDiff(if (is24p) ScoringConstants.MID_TRACK_SCORE_24P else ScoringConstants.MID_TRACK_SCORE)
+
+/** Double de la distance au [midpoint], signé « +N » / « -N », « 0 » à l'égalité. */
+private fun Int.scoreToDiff(midpoint: Int): String = when {
+    this > midpoint -> "+${(this - midpoint) * 2}"
+    this < midpoint -> "-${(midpoint - this) * 2}"
+    else -> "0"
 }
 
 /**
@@ -206,37 +142,9 @@ fun Int.trackScoreToDiff(is24p: Boolean = false): String {
  *
  * @param is24p `true` pour le barème 24 joueurs, `false` pour 12 joueurs.
  */
-fun Int?.pointsToPosition(is24p: Boolean) = when (is24p) {
-    true -> when (this) {
-        15 -> listOf(1)
-        12 -> listOf(2)
-        10 -> listOf(3)
-        9 -> listOf(4,5)
-        8 -> listOf(6,7)
-        7 -> listOf(8,9)
-        6 -> listOf(10,11,12)
-        5 -> listOf(13,14,15)
-        4 -> listOf(16,17,18)
-        3 -> listOf(19,20,21)
-        2 -> listOf(22,23)
-        1 -> listOf(24)
-        else -> listOf(0)
-    }
-    else ->  when (this) {
-        15 -> listOf(1)
-        12 -> listOf(2)
-        10 -> listOf(3)
-        9 -> listOf(4)
-        8 -> listOf(5)
-        7 -> listOf(6)
-        6 -> listOf(7)
-        5 -> listOf(8)
-        4 -> listOf(9)
-        3 -> listOf(10)
-        2 -> listOf(11)
-        1 -> listOf(12)
-        else -> listOf(0)
-    }
+fun Int?.pointsToPosition(is24p: Boolean): List<Int> {
+    val points = if (is24p) POINTS_24P else POINTS_12P
+    return points.indices.filter { points[it] == this }.map { it + 1 }.ifEmpty { listOf(0) }
 }
 
 /**

@@ -238,7 +238,7 @@ Un même domaine est représenté **trois fois** ; les conversions se font par c
 | Couche | Localisation | Rôle | Sérialisation |
 |---|---|---|---|
 | **Firebase** | `model/firebase/` | Source de vérité (RTDB) & objet métier en mémoire | parsing Map manuel (Moshi helpers) |
-| **DataStore** | `model/local/Datastore*` | Miroir de la war « en cours » sur disque | Protobuf (`*.pb`) |
+| **DataStore** | `serializers/WarProtoMapper.kt` | `War` ↔ `WarProto` (war « en cours » sur disque) | Protobuf (`*.pb`) |
 | **Présentation** | `model/local/` (`WarDetails`, `Stats`, `TrackStats`…) | Calculs & affichage | — (dérivé) |
 | **Room** | `database/entities/` | Cache local des historiques | colonnes + TypeConverters Moshi |
 | **Réseau** | `model/network/` | DTO MKCentral & Discord | Moshi (`@Json`) |
@@ -258,13 +258,13 @@ model/network/                 model/local/                 model/firebase/
    ├ MKCDiscordInfo              MKCPlayer ───────── conv ──────────┘
    ├ MKCFriendCode
    └ MKCUserSettings
-  (chaque MKC* porte son propre .proto ; pas de classe Datastore* intermédiaire)
+  (chaque MKC* porte son propre .proto ; pas de classe intermédiaire)
 
 [Discord / OAuth]  DiscordUser · TokenResponse        (aucun miroir local)
 
 [War — cœur]
-  War ◄──── conv ────► DatastoreWar ◄──── .proto ────► WarProto (.pb)   ← war « en cours »
-   ├ WarTrack             (miroir DataStore)
+  War ◄── WarProtoMapper ──► WarProto (.pb)   ← war « en cours »
+   ├ WarTrack
    │  ├ WarPosition
    │  └ Shock          War ── wrap ──► WarDetails ──► WarStats ──► Stats
    ├ RankedWarScore                    (présentation / calcul — jamais persisté)
@@ -277,12 +277,12 @@ model/network/                 model/local/                 model/firebase/
 
 ### Chaînes de conversion
 
-- **War** : `Firebase JSON ──parse──► War` ↔ `DatastoreWar` ↔ `WarProto` (war en cours uniquement) ; `War ──► WarEntity` (Room, via TypeConverters) ; `War ──wrap──► WarDetails` (scores calculés).
+- **War** : `Firebase JSON ──parse──► War` ↔ `WarProto` via `WarProtoMapper` (war en cours uniquement) ; `War ──► WarEntity` (Room, via TypeConverters) ; `War ──wrap──► WarDetails` (scores calculés).
 - **Joueur** : `MKCPlayer`/`MKCTeamPlayer ──► PlayerEntity` (Room) ; `MKCPlayer`/`PlayerEntity ──► User` (Firebase).
-- **Équipe** : `MKCTeam`/`MKCTeamRoster ──► TeamEntity` (Room).
+- **Équipe** : `MKCTeam`/`MKCTeamRoster ──► TeamEntity` (Room). Le filtre des rosters Mario Kart World est centralisé : `MKWORLD_GAME` (`"mkworld"`), `MKCTeam.mkWorldRosters()` (`extension/MKCTeamExtension.kt`), `MKCPlayer.mkWorldRosters()` / `mkWorldRoster()` (`extension/MKCPlayerExtension.kt`).
 - **Saison** : `Firebase JSON ──parse (Map.toSeason)──► Season` ↔ `SeasonEntity` (Room, PK composite `teamId+number`), via constructeurs dédiés `Season(entity)` / `SeasonEntity(teamId, season)`. `Season` est `@Parcelize`/`Serializable`. Pas de couche DataStore (la saison n'a pas d'état « en cours » local type war).
 
-Les modèles firebase (`War`, `WarTrack`, `WarPosition`, `WarPenalty`, `WarScore`, `Shock`) sont `@Parcelize`/`Serializable` et possèdent chacun un `constructor(datastore…)`. Les `Datastore*` possèdent un `constructor(firebase…)`, un `constructor(proto…)` et un getter `proto`. À noter : `DatastoreWar` **réutilise directement** les types firebase `WarTrack`/`WarScore`/`WarPenalty` dans ses champs (seuls `DatastoreWarTrack`/`DatastoreWarPosition` sont des classes distinctes). Les DTO `MKCPlayer`/`MKCTeam` portent quant à eux leur sérialisation Protobuf **en interne** (getter `proto` + `constructor(proto…)`, via les `serializers/`), sans classe `Datastore*` dédiée.
+Les modèles firebase (`War`, `WarTrack`, `WarPosition`, `WarPenalty`, `WarScore`, `Shock`) sont `@Parcelize`/`Serializable` et possèdent chacun un `constructor` de parsing Firebase. La conversion vers/depuis Protobuf est centralisée dans `serializers/WarProtoMapper` (`toProto(War)` / `fromProto(WarProto)`, sous-modèles inclus) ; `playerHostId` n'existe pas dans le proto (toujours `0L` au retour) et un `tournamentId` vide vaut `null`. Les DTO `MKCPlayer`/`MKCTeam` portent quant à eux leur sérialisation Protobuf **en interne** (getter `proto` + `constructor(proto…)`, via les `serializers/`).
 
 ### Identité MKCentral : équipe, roster, joueur
 
@@ -295,7 +295,7 @@ Distinction structurante (source de confusion fréquente) :
 | `MKCPlayerRoster` | `rosterID`, `teamID` | Le même roster vu **côté joueur** (proto `MKCRosterProto`) |
 | `MKCTeamPlayer` | `playerId` | Un joueur listé dans un roster |
 
-- Un roster MK World se filtre par `game == "mkworld"` (filtre répété, cf. audit D28).
+- Un roster MK World se filtre via `mkWorldRosters()` / `mkWorldRoster()` (`MKWORLD_GAME`), jamais par littéral `"mkworld"`.
 - Dans l'app, **les joueurs sont rattachés à leur `teamId`** (consultation de tous les rosters), tandis que **les wars sont rattachées au `rosterId`** (hôte comme adversaire) pour différencier les rosters d'une équipe en multi-roster.
 - **Création de war** : l'hôte est enregistré via son `rosterId` (`PlayerEntity.rosterId` mkworld) et, depuis la sélection de roster adverse (`AddWarViewModel`), l'adversaire aussi. À la sélection d'un adversaire, `AddWarViewModel.onTeamSelected()` appelle `mkCentralDataSource.getTeam(teamId)` et filtre `game == "mkworld"` : **un seul roster** → le `rosterId` est retenu directement (`commitTeam`, passage à l'étape 2) ; **plusieurs rosters** → un **sélecteur inline** se déplie sous la ligne (`State.expandedRosterTeamId`), et `onRosterSelected(team, roster)` retient le roster choisi. `commitTeam` applique une **garde d'unicité** (pas de double ajout du même adversaire). Le `rosterId` par adversaire est **dérivé** de `State.rostersSelected`/`teamSelected` (rosterId mkworld, sinon fallback teamId ; index aligné sur `teamSelected`) puis écrit dans `War.teamOpponent` par `createWar()`.
 - **Résolution `rosterId → équipe/roster`** (affichage & stats adverses) : `War.teamOpponent` contient des `rosterId`, alors que `TeamEntity` reste **clé par teamId**. Pour éviter toute restructuration de la table équipes / de la chaîne de fetch, `TeamEntity` porte une colonne **`rosters: List<RosterInfo>`** (`RosterInfoConverter` Moshi) = métadonnées `{id, nom, tag}` des rosters mkworld de l'équipe, renseignée par `TeamEntity(MKCTeam)` (les rosters sont déjà dans la réponse liste `getTeams`, **aucun appel réseau supplémentaire**). `FetchUseCase.fetchTeams()` **ne persiste pas** une équipe sans roster mkworld (`rosters` vide) — sauf l'équipe spéciale « 6v6 Squad », conservée volontairement hors filtre. Deux mécanismes distincts en découlent :
@@ -353,7 +353,7 @@ data class Shock(val playerId: String, val count: Int)       // immuable (val)
 
 **`Shock`** : représente l'objet **éclair** récupéré en jeu (item stratégiquement décisif en Mario Kart). Le compteur (`count` par joueur sur une course) sert uniquement à produire des statistiques dédiées — il **n'entre pas** dans le calcul du score d'une course ou d'une war.
 
-**Détermination du mode** : `is24p = teamOpponent.size > 1`. Aucune autre source de vérité — le nombre d'adversaires définit le format partout.
+**Détermination du mode** : `War.is24p` (`extension/WarExtension.kt`) et `WarEntity.is24p` (`extension/WarEntityExtension.kt`) = `teamOpponent.size > 1`. Aucune autre source de vérité — le nombre d'adversaires définit le format partout.
 
 **`WarTrack.index`** : liste d'indices de circuit (`String` → ordinal de l'enum `Maps`). Un seul élément = course « classique » 3 tours ; deux éléments = combo avec **intermission** (mode 24p). `Maps.entries[index.toInt()]` reconstitue le circuit.
 
@@ -397,7 +397,7 @@ Tout est dans `extension/IntegerExtension.kt` (`positionToPoints`, `pointsToPosi
 | `TOTAL_24P_SCORE` | — | 1728 | total d'une war 24p (12 × 144) — contrôle de saisie |
 | `TRACKS_PER_WAR` | 12 | 12 | nombre de courses d'une war (remplacement bloqué à partir de là : `CurrentWarActionsViewModel.onSub`, bouton `SubPanel` ; seuil du « (n) » de `WarPlayerRankingCard`) |
 
-La sélection se fait via `when (is24p)` partout où la valeur dépend du mode (`WarTrack.diffScore`, `WarTrackDetails.opponentScore`, `Int.warScoreToDiff/trackScoreToDiff`, `AddTrackViewModel`, `TrackDetailsViewModel`).
+La sélection se fait via `if/when (is24p)` partout où la valeur dépend du mode (`WarTrack.diffScore`, `WarTrackDetails.opponentScore`, `Int.warScoreToDiff/trackScoreToDiff`, `AddTrackViewModel`, `TrackDetailsViewModel`).
 
 ### Position → points
 
@@ -421,7 +421,7 @@ La sélection se fait via `when (is24p)` partout où la valeur dépend du mode (
 | 22–23 | — | 2 |
 | 24 | — | 1 |
 
-`pointsToPosition` est la fonction inverse (sert aux moyennes ; en 24p plusieurs positions partagent un score donc elle renvoie une **liste**, ex. 9 pts → `[4,5]`).
+Les barèmes sont des listes lookup privées de `IntegerExtension.kt` (`POINTS_12P` / `POINTS_24P`, index = position − 1 ; `POSITION_COLORS_12P/24P` pour les couleurs) ; `positionToPoints` et `positionColor` y lisent, hors plage → 0 / noir. `pointsToPosition` en est dérivée (inverse ; sert aux moyennes ; en 24p plusieurs positions partagent un score donc elle renvoie une **liste**, ex. 9 pts → `[4,5]`).
 
 ### Totaux et points d'équilibre
 
@@ -863,7 +863,7 @@ DELETE FROM PlayerEntity
 
 `TeamDao` : `getAll()` (Flow) + `bulkInsert` + `clear()`. `WarDao` : `getAll()` (Flow, trié `CAST(id AS INTEGER) ASC`) + `bulkInsert`/`insert` + `clear()`. Les requêtes `SELECT` renvoient des `Flow` (réactives) ; les mutations sont `suspend`. Seul `PlayerDao` expose `getById` (lu par `getPlayer`).
 
-**TypeConverters** (Moshi) : chacun construit un `adapter<List<T>>(Types.newParameterizedType(List::class.java, T::class.java))` avec `KotlinJsonAdapterFactory`. `toJson` pour écrire, `fromJson` pour lire (try/catch → log Crashlytics + `emptyList()` en cas d'échec). `WarTrackConverter` ajoute un **`NumberToIntAdapterFactory`** custom (force tous les nombres JSON en `Int`, **tolère les tokens `STRING` numériques** et **ignore les tokens inconnus** via `skipValue()`, robustesse vis-à-vis des types Firebase).
+**TypeConverters** (Moshi) : chacun étend `MoshiListConverter<T>` (`database/converters/MoshiListConverter.kt`), qui construit un `adapter<List<T>>` avec `KotlinJsonAdapterFactory` ; les sous-classes ne déclarent que les `@TypeConverter` (types concrets exigés par Room) qui délèguent à `encode` / `decode` (try/catch → log Crashlytics + `emptyList()` en cas d'échec). `WarTrackConverter` ajoute un **`NumberToIntAdapterFactory`** custom (force tous les nombres JSON en `Int`, **tolère les tokens `STRING` numériques** et **ignore les tokens inconnus** via `skipValue()`, robustesse vis-à-vis des types Firebase).
 
 ### Proto DataStore (war en cours + profil/équipe)
 
@@ -896,7 +896,7 @@ Schémas `.proto` en `proto3`, option lite. `WarProto` (dont `tournament_id = 7`
 ## 11. Repositories
 
 ### DataStoreRepository
-Façade des deux DataStore (cf. §10). Setters `suspend`, getters `Flow`. Méthodes notables : `setCurrentWar(War)` (écrit `DatastoreWar(war).proto`), `deleteCurrentWar()`, `clearAll()` (déconnexion : vide toutes les préférences — token Discord, notifications, multi-roster, matrix, dernière synchro, 24p — puis réinitialise les protos joueur et équipe et supprime la war en cours ; `PlayerProfileViewModel.onLogout` l'appelle après la révocation du token et le vidage de Room).
+Façade des deux DataStore (cf. §10). Setters `suspend`, getters `Flow`. Méthodes notables : `setCurrentWar(War)` (écrit `WarProtoMapper.toProto(war)`), `deleteCurrentWar()`, `clearAll()` (déconnexion : vide toutes les préférences — token Discord, notifications, multi-roster, matrix, dernière synchro, 24p — puis réinitialise les protos joueur et équipe et supprime la war en cours ; `PlayerProfileViewModel.onLogout` l'appelle après la révocation du token et le vidage de Room).
 
 ### FirebaseRepository
 Accès RTDB **+ authentification anonyme**. `suspend fun signInAnonymously(): Boolean` (opération one-shot, `suspendCancellableCoroutine` sur le `Task` Firebase — cohérent avec `awaitSnapshot()` ; `true` sur succès, `false` sur échec, jamais d'exception propagée) déclenche `Firebase.auth.signInAnonymously()` pour obtenir un **UID Firebase** persistant sur l'appareil, référençable dans la variable `auth` des règles de sécurité RTDB. `isUserConnected(): Boolean` = `Firebase.auth.currentUser != null`. L'auth anonyme **ne remplace pas** Discord OAuth (identité métier MKCentral) ; elle ne sert qu'à autoriser l'accès RTDB. Appelée à chaque login (`SignupViewModel`) et au démarrage si `!isUserConnected()` (`MainViewModel`) — l'UID est perdu après une réinstallation, on ne le suppose donc jamais stable. Un échec (réseau) est logué dans Crashlytics mais **ne bloque pas** la navigation.

@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.format
 import fr.harmoniamk.statsmkworld.extension.get
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
@@ -77,7 +78,7 @@ class WarListViewModel @AssistedInject constructor(
     )
 
     private val currentRosterId = dataStoreRepository.mkcPlayer
-        .mapNotNull { it.rosters?.firstOrNull { roster -> roster.game == "mkworld" }?.rosterID?.toString() }
+        .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
 
     private val _kindFilter = MutableStateFlow(initialKindFilter)
 

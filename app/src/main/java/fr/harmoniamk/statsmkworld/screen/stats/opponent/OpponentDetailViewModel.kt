@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -129,7 +130,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
                 val warEntities = allWars.filterBySeason(season)
                     .filterByKind(kindFilter)
                     .filter { it.hasTeam(teamId) }
-                    .filter { it.teamOpponent.size == 1 }  // 12p uniquement
+                    .filter { !it.is24p }  // 12p uniquement
                 val wars = warEntities.map { WarDetails(War(it)) }
                 // En indiv, stats war sur les wars jouées en entier ; circuits sur toutes les wars
                 // (`withFullStats` filtre chaque course par joueur).

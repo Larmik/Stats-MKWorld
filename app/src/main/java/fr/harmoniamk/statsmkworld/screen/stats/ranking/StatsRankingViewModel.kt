@@ -12,8 +12,10 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.withFullStats
@@ -204,12 +206,12 @@ class StatsRankingViewModel @Inject constructor(
      */
     private suspend fun computeRankings(warEntities: List<WarEntity>, is24p: Boolean, currentPlayer: MKCPlayer?): Rankings = withContext(Dispatchers.Default) {
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-        val rosterId = currentPlayer?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+        val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
         val currentTeam = dataStoreRepository.mkcTeam.firstOrNull()
 
         val warList = warEntities
             .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
-            .filter { (is24p && it.teamOpponent.size > 1) || (!is24p && it.teamOpponent.size == 1) }
+            .filter { it.is24p == is24p }
         val warDetailsList = warList.map { WarDetails(War(it)) }
 
         // Circuits (équipe).

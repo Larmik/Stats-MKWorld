@@ -29,11 +29,6 @@ fun <T> List<T>.safeSubList(from: Int, to: Int): List<T> = when {
     else -> this.subList(from, to)
 }
 
-fun List<Int?>?.sum(): Int {
-    this?.filterNotNull()?.let { list -> return list.sumOf { it } }
-    return 0
-}
-
 /** Taille de la liste, ou 1 si elle est vide — évite une division par zéro dans les moyennes. */
 fun List<*>.sizeOrOne(): Int = size.takeIf { it > 0 } ?: 1
 
@@ -53,7 +48,7 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
         .map { Pair(it, it.warTracks) }
         .forEach {
             var currentPoints = 0
-            val warIs24p = it.first.war.teamOpponent.size > 1
+            val warIs24p = it.first.war.is24p
             it.second.forEach { track ->
                 val trackPositions = track.track.positions
                 val playerScoreForTrack = trackPositions
@@ -84,7 +79,7 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
     // inchangé (wars jouées en entier). Chaque manche porte le mode de sa propre war.
     val circuitWars = if (is24p) warList else teamWars
     val maps = trackStatsOf(
-        tracks = circuitWars.flatMap { war -> war.war.tracks.map { it to (war.war.teamOpponent.size > 1) } },
+        tracks = circuitWars.flatMap { war -> war.war.tracks.map { it to war.war.is24p } },
         userId = userId
     )
 
@@ -170,7 +165,7 @@ fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = nul
     val wars = this
         .filter { (teamId != null && it.hasTeam(teamId) || teamId == null) }
     return trackStatsOf(
-        tracks = wars.flatMap { war -> war.warTracks.orEmpty().map { it to (war.teamOpponent.size > 1) } },
+        tracks = wars.flatMap { war -> war.warTracks.orEmpty().map { it to war.is24p } },
         userId = userId
     )
 }

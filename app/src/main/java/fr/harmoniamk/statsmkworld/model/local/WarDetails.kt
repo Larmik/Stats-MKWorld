@@ -3,6 +3,7 @@ package fr.harmoniamk.statsmkworld.model.local
 import android.os.Parcelable
 import androidx.annotation.DrawableRes
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
@@ -22,7 +23,7 @@ data class WarDetails(val war: War): Serializable, Parcelable {
 
     val date = Date(war.id).displayedString("dd/MM/yyyy")
 
-    val warTracks = war.tracks.map { WarTrackDetails(it, war.teamOpponent.size > 1) }
+    val warTracks = war.tracks.map { WarTrackDetails(it, war.is24p) }
 
 
     /**
@@ -33,7 +34,7 @@ data class WarDetails(val war: War): Serializable, Parcelable {
     val scoreHostWithPenalties = scoreHost - penaltyOf(war.teamHost)
     val scoreOpponentWithPenalties = scoreOpponent - war.penalties.filter { war.teamOpponent.contains(it.teamId) }.sumOf { it.amount }
 
-    private val is24p = war.teamOpponent.size > 1
+    private val is24p = war.is24p
 
     /** 12p : score net hôte - adverse ; 24p : scores nets classés (voir [scores]). */
     val displayedScore: String

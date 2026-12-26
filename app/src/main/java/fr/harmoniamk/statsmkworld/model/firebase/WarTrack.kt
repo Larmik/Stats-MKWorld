@@ -3,7 +3,6 @@ package fr.harmoniamk.statsmkworld.model.firebase
 import android.os.Parcelable
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
-import fr.harmoniamk.statsmkworld.model.local.DatastoreWarTrack
 import kotlinx.parcelize.Parcelize
 import java.io.Serializable
 
@@ -15,12 +14,6 @@ data class WarTrack(
     var shocks: List<Shock>? = null
 
 ): Parcelable, Serializable {
-    constructor(track: DatastoreWarTrack) : this(
-        id = track.id,
-        index = track.index.map { it.toString() },
-        positions = track.positions,
-        shocks = track.shocks
-    )
 
     fun hasPlayer(playerId: String?) = positions.any { pos -> pos.playerId == playerId }
 

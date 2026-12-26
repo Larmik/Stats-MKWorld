@@ -8,7 +8,9 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -80,7 +82,7 @@ class PeriodViewModel @AssistedInject constructor(
     val state = combine(databaseRepository.getWars(), _range, _kindFilter, ::Triple).mapLatest { (warEntities, range, kindFilter) ->
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
         val rosterId = dataStoreRepository.mkcPlayer.firstOrNull()
-            ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+            ?.mkWorldRoster()?.rosterID?.toString()
 
         // Bornes par défaut = saison en cours (borne haute plafonnée à aujourd'hui), puis
         // sélection utilisateur une fois la plage semée.
@@ -107,7 +109,7 @@ class PeriodViewModel @AssistedInject constructor(
             // Amicaux/Officiels + 12p only + roster hôte + plage de jours locaux (sur le `war.id` brut, epoch ms).
             val periodWars = warEntities
                 .filterByKind(kindFilter)
-                .filter { it.teamOpponent.size == 1 }
+                .filter { !it.is24p }
                 .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
                 .filter { it.id.toLongOrNull()?.let { id -> id >= start && id < end } == true }
                 .map { War(it) }

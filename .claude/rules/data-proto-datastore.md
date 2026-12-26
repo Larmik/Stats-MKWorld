@@ -4,7 +4,6 @@ description: Protobuf / DataStore — setter lite sans null, chaîne vide = abse
 paths:
   - "app/src/main/proto/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/serializers/**"
-  - "app/src/main/java/fr/harmoniamk/statsmkworld/model/local/Datastore*.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/network/mkcentral/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/DataStoreRepository.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/playerProfile/PlayerProfileViewModel.kt"

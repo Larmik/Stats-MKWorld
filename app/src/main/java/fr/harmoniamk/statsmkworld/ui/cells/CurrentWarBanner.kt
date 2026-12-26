@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
@@ -45,7 +46,7 @@ fun CurrentWarBanner(
     onClick: () -> Unit
 ) {
     // Nombre de joueurs : 12p (1 adversaire) → 12, 24p (3 équipes) → 24.
-    val players = if (war.teamOpponent.size > 1) 24 else 12
+    val players = if (war.is24p) 24 else 12
     val eyebrow = when (withPlayers) {
         true -> stringResource(R.string.home_live_players, players)
         else -> stringResource(R.string.war_live)

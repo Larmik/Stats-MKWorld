@@ -3,6 +3,7 @@ package fr.harmoniamk.statsmkworld.screen.debug
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,7 +32,7 @@ class DebugSessionViewModel @Inject constructor(
     fun onSession(playerId: String, unlinkedDiscord: Boolean) {
         viewModelScope.launch {
             val player = playerId.takeIf { it.isNotEmpty() }?.let { fetchUseCase.fetchPlayer(it) }
-            if (player?.rosters?.any { it.game == "mkworld" } != true) {
+            if (player?.mkWorldRoster() == null) {
                 _sharedToast.emit("Joueur introuvable ou sans roster mkworld")
                 return@launch
             }
