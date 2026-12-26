@@ -33,10 +33,8 @@ import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
-
-/** Rayon de coin des cartes translucides (aligné sur `CurrentWar`). */
-private val TrackCellRadius = RoundedCornerShape(6.dp)
 
 private const val TrackNameFontSize = 12
 private const val TrackTagFontSize = 10
@@ -86,8 +84,8 @@ fun MKTrackCell(
     Row(
         modifier
             .height(TrackCellHeight)
-            .clip(TrackCellRadius)
-            .background(Colors.white30, TrackCellRadius)
+            .clip(MKShapes.card)
+            .background(Colors.white30, MKShapes.card)
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {

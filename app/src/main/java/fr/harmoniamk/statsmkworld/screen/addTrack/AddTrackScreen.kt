@@ -51,6 +51,7 @@ import fr.harmoniamk.statsmkworld.ui.cells.PlayerShockCell
 import fr.harmoniamk.statsmkworld.ui.cells.PositionCell
 import fr.harmoniamk.statsmkworld.ui.cells.TrackCellHeight
 import fr.harmoniamk.statsmkworld.ui.cells.TrackHeaderCard
+import fr.harmoniamk.statsmkworld.ui.stats.ProgressCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 /**
@@ -270,7 +271,10 @@ private fun ColumnScope.PositionsStep(
     }
     // Carte de progression : compteur + barre (style AddWar) + joueur courant.
     state.currentPlayer?.let {
-        ProgressCard(current = state.selectedPositions.size + 1, total = state.players.size)
+        ProgressCard(
+            label = stringResource(R.string.addtrack_progress, (state.selectedPositions.size + 1).coerceAtMost(state.players.size), state.players.size),
+            fraction = (state.selectedPositions.size.toFloat() / state.players.size).coerceIn(0f, 1f)
+        )
         Spacer(Modifier.height(11.dp))
         MKText(text = it.name, fontSize = 22, font = Fonts.NunitoBD, textColor = Colors.black)
         Spacer(Modifier.height(6.dp))
@@ -415,24 +419,3 @@ private fun WizNav(onPrevious: () -> Unit, nextLabel: String, onNext: () -> Unit
     }
 }
 
-/** Carte de progression de la saisie : compteur `n / total` + barre (identique à AddWar). */
-@Composable
-private fun ProgressCard(current: Int, total: Int) {
-    StatCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            MKText(
-                text = stringResource(R.string.addtrack_progress, current.coerceAtMost(total), total),
-                font = Fonts.NunitoBD,
-                fontSize = 14,
-                textColor = Colors.white,
-                resizable = false
-            )
-            Box(
-                Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(20.dp)).background(Colors.white30)
-            ) {
-                val fraction = ((current - 1).toFloat() / total).coerceIn(0f, 1f)
-                Box(Modifier.fillMaxWidth(fraction).height(6.dp).background(Colors.green))
-            }
-        }
-    }
-}

@@ -19,6 +19,7 @@ import fr.harmoniamk.statsmkworld.extension.toPilotRanking
 import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.withFullStats
 import fr.harmoniamk.statsmkworld.model.firebase.War
+import fr.harmoniamk.statsmkworld.model.local.BaggerRanking
 import fr.harmoniamk.statsmkworld.model.local.MapDetails
 import fr.harmoniamk.statsmkworld.model.local.MapStats
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
@@ -69,17 +70,6 @@ class OpponentDetailViewModel @AssistedInject constructor(
             kindFilter: WarKindFilter
         ): OpponentDetailViewModel
     }
-
-    /**
-     * Un baggeur classé face à cet adversaire (#69) : shockShare = ses shocks / total shocks
-     * équipe face à eux (critère de tri et valeur affichée). [shockCount] = nb shocks ; [played] = nb wars.
-     */
-    data class BaggerRanking(
-        val player: PlayerEntity,
-        val shockShare: Double,
-        val shockCount: Int,
-        val played: Int
-    )
 
     data class State(
         val loading: Boolean = true,

@@ -119,10 +119,6 @@
     <string name="valider">Confirm</string>
     <string name="basculer_en_tant_que_membre">Switch as member</string>
     <string name="basculer_en_tant_qu_admin">Switch as admin</string>
-    <string name="times_played">Played %s times</string>
-    <string name="winrate">Winrate: </string>
-    <string name="average_score">Average score: </string>
-    <string name="average_position">Average position: </string>
     <string name="maps_gagn_es">Maps won</string>
     <string name="statistiques">Statistics</string>
     <string name="statistiques_du_joueur">Player statistics</string>

@@ -21,6 +21,7 @@ import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
+import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
@@ -163,54 +164,4 @@ fun MapDetailScreen(
     }
 }
 
-/**
- * Pilote → entrée de podium : Nb joué / Winrate / Position moy. (#67). Le tri du classement
- * est sur `averagePosition` (croissant). Partagé fiche ↔ [MapPilotsRankingScreen].
- */
-internal fun PilotRanking.toPodiumEntry(): PodiumEntry =
-    PodiumEntry(
-        name = player.name.displayName,
-        initials = initialsOf(player.name.displayName),
-        // Photo si dispo (#50 pt.4), sinon initiales.
-        avatar = player.avatar,
-        avatarColor = playerAvatarColor(player.id),
-        stats = listOf(
-            R.string.times_played_short to played.toString(),
-            R.string.form_winrate to winrate.toPercentString(),
-            R.string.average_position_short to averagePosition.toCompactString()
-        )
-    )
-
-/**
- * Baggeur → entrée de podium (#69) : Nb joué / Shocks / % shocks (ses shocks sur ce circuit /
- * total équipe). Partagé fiche ↔ [MapBaggersRankingScreen].
- */
-internal fun MapDetailViewModel.BaggerRanking.toPodiumEntry(): PodiumEntry =
-    PodiumEntry(
-        name = player.name.displayName,
-        initials = initialsOf(player.name.displayName),
-        avatar = player.avatar,
-        avatarColor = playerAvatarColor(player.id),
-        stats = listOf(
-            R.string.times_played_short to played.toString(),
-            R.string.stats_bag_share_short to shockCount.toString(),
-            R.string.stats_bag_share_pct to shockShare.toPercentString()
-        )
-    )
-
-/**
- * Adversaire → entrée de podium : nb joué / winrate / écart d'équipe (`trackScoreToDiff`, #67).
- * Partagé fiche ↔ [MapOpponentsRankingScreen].
- */
-internal fun MapDetailViewModel.OpponentRanking.toPodiumEntry(): PodiumEntry =
-    PodiumEntry(
-        // Nom du roster + logo de l'équipe parente.
-        name = team.name,
-        logo = team.logo,
-        stats = listOf(
-            R.string.times_played_short to played.toString(),
-            R.string.form_winrate to winrate.toPercentString(),
-            R.string.form_score to averageTeamScore.trackScoreToDiff(false)
-        )
-    )
 

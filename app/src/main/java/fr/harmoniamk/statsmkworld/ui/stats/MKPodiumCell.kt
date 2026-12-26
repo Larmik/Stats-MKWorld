@@ -31,10 +31,9 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
-
-private val CardRadius = RoundedCornerShape(6.dp)
 
 /**
  * Entrée de podium mutualisée (circuit / adversaire / joueur) : image + nom + couples
@@ -92,7 +91,7 @@ fun RowScope.PodiumCell(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .background(Colors.white30, CardRadius)
+            .background(Colors.white30, MKShapes.card)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally

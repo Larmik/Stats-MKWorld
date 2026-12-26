@@ -38,6 +38,7 @@ import fr.harmoniamk.statsmkworld.extension.countryFlag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.getActivity
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.BottomBarInset
@@ -174,7 +175,7 @@ fun ColumnScope.PlayerProfileContent(
         null -> CircularProgressIndicator()
         else -> {
             val roster = player.rosters?.firstOrNull { it.game == "mkworld" }
-            val avatar = player.userSettings?.avatar?.let { "https://mkcentral.com$it" }
+            val avatar = player.userSettings?.avatar?.mkcentralUrl
             val role = Role.entries.firstOrNull { it.labelRes == state.value.role }
                 ?: Role.LEADER.takeIf { state.value.role == R.string.manager }
 

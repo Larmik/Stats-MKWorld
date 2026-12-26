@@ -37,6 +37,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.displayedString
+import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.BottomBarInset
@@ -176,7 +177,7 @@ fun ColumnScope.TeamProfileContent(
                 item {
                     ProfilePersonCard(
                         name = team.name,
-                        avatarUrl = team.logo?.let { "https://mkcentral.com$it" },
+                        avatarUrl = team.logo?.mkcentralUrl,
                         avatarColor = team.color.toInt().toTeamColor(),
                         avatarFallback = team.tag,
                         badgeRes = R.string.profile_badge_team,
@@ -247,7 +248,7 @@ fun ColumnScope.TeamProfileContent(
                                         role = Role.MEMBER,
                                         roleText = stringResource(R.string.profile_ally_role),
                                         // Photo de profil MKCentral si dispo (#50 pt.4), sinon initiales.
-                                        avatarUrl = ally.avatar?.let { "https://mkcentral.com$it" },
+                                        avatarUrl = ally.avatar?.mkcentralUrl,
                                         subtitle = stringResource(R.string.profile_ally_external),
                                         onClick = { onPlayerClick(ally.id) }
                                     )

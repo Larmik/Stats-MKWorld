@@ -60,6 +60,7 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKEmptyState
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionChart
@@ -69,7 +70,6 @@ import fr.harmoniamk.statsmkworld.ui.stats.MKStatInfoButton
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumOrMessage
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
-import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
 import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.TopBottomColumns
 import fr.harmoniamk.statsmkworld.ui.stats.hasDisplayableTopBottom
@@ -77,8 +77,6 @@ import fr.harmoniamk.statsmkworld.ui.stats.WinTieLossBar
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
-
-private val CardRadius = StatCardRadius
 
 /**
  * États hissés des sélecteurs (#68). Période GLOBALE à l'écran ([windowIndex], lue par
@@ -99,10 +97,10 @@ private class SectionSelectors(
  * FormStats de la fenêtre (0 = all-time, 1 = 5, 2 = 10) pour Indicateurs/Records — sélectionne
  * la `FormStats` correspondante afin de conserver les deltas vs all-time (index 0 → pas de delta).
  */
-private fun Stats.windowForm(index: Int) = when (index) {
-    1 -> recentForm5
-    2 -> recentForm10
-    else -> allTimeForm
+private fun windowForm(stats: Stats, index: Int) = when (index) {
+    1 -> stats.recentForm5
+    2 -> stats.recentForm10
+    else -> stats.allTimeForm
 }
 
 /**
@@ -251,7 +249,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
         )
     }
     // 2. Bilan (#65 : lien « Résultats → » toujours visible → historique filtré sur le joueur).
-    item { BalanceCard(stats, showResultsLink = true, onResults = onResults, winrateDelta = allTimeStats.windowForm(selectors.windowIndex)?.winrateDelta) }
+    item { BalanceCard(stats, showResultsLink = true, onResults = onResults, winrateDelta = windowForm(allTimeStats, selectors.windowIndex)?.winrateDelta) }
     // 3. Indicateurs — vue joueur (points/war, position, marges, pénalités, maps, shocks…).
     item {
         IndicatorsCard(
@@ -345,7 +343,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
         )
     }
     // 2. Bilan équipe.
-    item { BalanceCard(stats, showResultsLink = false, onResults = null, winrateDelta = allTimeStats.windowForm(selectors.windowIndex)?.winrateDelta) }
+    item { BalanceCard(stats, showResultsLink = false, onResults = null, winrateDelta = windowForm(allTimeStats, selectors.windowIndex)?.winrateDelta) }
     // 3. Détails équipe — score = écart de points (warScoreToDiff), score/manche, marges, pénalités…
     item { IndicatorsCard(stats = allTimeStats, isPlayer = false, selectors = selectors) }
     // 4. Forme & séries équipe (série = all-time) + Records.
@@ -406,7 +404,7 @@ private fun IndicatorsCard(
     // Taux de participation (#78) par fenêtre — vue joueur uniquement (équipe = 100 %).
     participationByWindow: Map<Int, Double>? = null
 ) {
-    val window = stats.windowForm(selectors.windowIndex)
+    val window = windowForm(stats, selectors.windowIndex)
     // Deltas seulement hors all-time (index 0 = pas de comparaison).
     val showDelta = selectors.windowIndex != 0
     val title = if (isPlayer) stringResource(R.string.stats_player_indicators) else stringResource(R.string.stats_team_details)
@@ -486,7 +484,7 @@ private fun ColumnScope.MetricTiles(tiles: List<MetricTile>, columns: Int = 3) {
 private fun RowScope.MetricTileCell(tile: MetricTile) {
     // Contenu en Column ; bouton ⓘ optionnel ancré en haut-à-droite (Box). La valeur réserve
     // une marge à droite pour ne pas chevaucher le bouton.
-    Box(Modifier.weight(1f).background(Colors.white30, CardRadius)) {
+    Box(Modifier.weight(1f).background(Colors.white30, MKShapes.card)) {
         Column(Modifier.padding(10.dp)) {
             MKText(
                 text = tile.value,
@@ -540,7 +538,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
  */
 @Composable
 private fun RecordsTilesCard(stats: Stats, selectors: SectionSelectors, isTeam: Boolean) {
-    val window = stats.windowForm(selectors.windowIndex)
+    val window = windowForm(stats, selectors.windowIndex)
     // Vue équipe : min/max en écart de points (warScoreToDiff) ; vue joueur : score perso brut (#67).
     val formatScore: (Int?) -> String = { value ->
         value?.let { if (isTeam) it.warScoreToDiff(false) else it.toString() } ?: "-"

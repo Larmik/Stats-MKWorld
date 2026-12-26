@@ -32,10 +32,10 @@ import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.cells.TrackHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
-import fr.harmoniamk.statsmkworld.ui.stats.StatCardRadius
 
 /**
  * Relecture en lecture seule d'une course jouée (#47) : carte en-tête ([CourseHeaderCard]),
@@ -102,7 +102,7 @@ private fun PositionShockTile(
 ) {
     Column(
         modifier
-            .background(Colors.white30, StatCardRadius)
+            .background(Colors.white30, MKShapes.card)
             .padding(11.dp)
     ) {
         MKText(

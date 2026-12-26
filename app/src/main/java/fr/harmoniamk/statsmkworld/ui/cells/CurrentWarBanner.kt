@@ -28,10 +28,8 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
-
-// Rayon des cartes du dashboard (6 dp).
-private val BannerRadius = RoundedCornerShape(6.dp)
 
 /**
  * Bannière « War en cours », partagée par l'Accueil et l'historique Wars. Dégradé
@@ -57,9 +55,9 @@ fun CurrentWarBanner(
             .fillMaxWidth()
             .background(
                 Brush.horizontalGradient(listOf(Color(0x4081C995), Colors.blackAlphaed)),
-                BannerRadius
+                MKShapes.card
             )
-            .border(1.dp, Colors.green, BannerRadius)
+            .border(1.dp, Colors.green, MKShapes.card)
             .clickable(onClick = onClick)
             .padding(12.dp)
     ) {

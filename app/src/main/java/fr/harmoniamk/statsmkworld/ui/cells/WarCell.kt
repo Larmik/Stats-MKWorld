@@ -24,14 +24,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKTeamLogo
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
-
-private val CellRadius = RoundedCornerShape(6.dp)
 
 /**
  * Cellule de résultat de war, partagée par l'Accueil, les Wars et les stats. Deux rendus :
@@ -61,16 +60,14 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
     }
     Row(
         modifier
-            .background(Colors.blackAlphaed, CellRadius)
-            .border(1.dp, Colors.whiteBorder, CellRadius)
+            .mkCard()
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         OutcomeChip(outcome)
-        // Pastille adversaire (avatar équipe si dispo, sinon tag sur cercle noir).
-        OpponentCrest(logo = opponent?.logo, tag = opponent?.tag)
+        TeamCrest(opponent, 32.dp, fontSize = 11, color = Colors.black, text = opponent?.tag.orEmpty())
         Column(Modifier.weight(1f)) {
             MKText(text = stringResource(R.string.home_vs, opponent?.name.orEmpty()), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, textAlign = TextAlign.Start, maxLines = 1)
             Row(
@@ -92,22 +89,6 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
                 MKText(text = stringResource(R.string.maps_won, it.toString()), textColor = Colors.white55, fontSize = 10, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
             }
         }
-    }
-}
-
-/** Pastille de résultat carrée arrondie : V (vert), N (blanc), D (rouge). */
-@Composable
-private fun OutcomeChip(outcome: Int) {
-    val (label, color) = when {
-        outcome > 0 -> stringResource(R.string.v) to Colors.green
-        outcome < 0 -> stringResource(R.string.d) to Colors.red
-        else -> stringResource(R.string.n) to Colors.white
-    }
-    Box(
-        modifier = Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(color),
-        contentAlignment = Alignment.Center
-    ) {
-        MKText(text = label, font = Fonts.NunitoBD, textColor = Colors.black, fontSize = 13)
     }
 }
 

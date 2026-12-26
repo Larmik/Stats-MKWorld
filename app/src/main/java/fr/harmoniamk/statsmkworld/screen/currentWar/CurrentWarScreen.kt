@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
@@ -50,13 +51,11 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
-import fr.harmoniamk.statsmkworld.ui.cells.WarDashboardCard
-import fr.harmoniamk.statsmkworld.ui.cells.WarEyebrow
+import fr.harmoniamk.statsmkworld.ui.cells.TeamCrest
 import fr.harmoniamk.statsmkworld.ui.cells.WarScoreCard
 import fr.harmoniamk.statsmkworld.ui.cells.WarTracksSection
-
-// Rayon uniforme des cartes (6 dp), aligné sur WelcomeScreen.
-private val CardRadius = RoundedCornerShape(6.dp)
+import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
+import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 @Composable
 fun CurrentWarScreen(
@@ -160,8 +159,8 @@ fun CurrentWarScreen(
 /** Carte « Scores des joueurs » : lignes compactes (nom / score) sur deux colonnes, + pastille shock. */
 @Composable
 private fun PlayersCard(players: List<PlayerScore>, trackCount: Int) {
-    WarDashboardCard {
-        WarEyebrow(stringResource(R.string.joueurs))
+    StatCard {
+        Eyebrow(stringResource(R.string.joueurs))
         Spacer(Modifier.height(11.dp))
         players.chunked(2).forEachIndexed { rowIndex, pair ->
             if (rowIndex > 0) Spacer(Modifier.height(6.dp))
@@ -185,7 +184,7 @@ private fun PlayerRow(score: PlayerScore, trackCount: Int, modifier: Modifier = 
     }
     Row(
         modifier
-            .background(Colors.white30, CardRadius)
+            .background(Colors.white30, MKShapes.card)
             .padding(horizontal = 11.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -269,8 +268,8 @@ private fun OpponentScoresBlock(
     onValidateScore: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        WarDashboardCard {
-            WarEyebrow(stringResource(R.string.currentwar_opponent_scores))
+        StatCard {
+            Eyebrow(stringResource(R.string.currentwar_opponent_scores))
             teamOpponent.orEmpty().forEachIndexed { index, team ->
                 if (index > 0) Spacer(Modifier.height(8.dp))
                 ScoreSetRow(
@@ -300,7 +299,7 @@ private fun OpponentScoresBlock(
 @Composable
 private fun ScoreSetRow(team: TeamEntity, value: String, onValueChange: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        TeamCrestSmall(team = team)
+        TeamCrest(team, 30.dp, fontSize = 11)
         MKText(
             text = team.name,
             font = Fonts.NunitoBD,
@@ -320,18 +319,5 @@ private fun ScoreSetRow(team: TeamEntity, value: String, onValueChange: (String)
             modifier = Modifier.width(80.dp)
         )
     }
-}
-
-/** Petite pastille d'équipe (30 dp) pour les lignes de saisie de score. */
-@Composable
-private fun TeamCrestSmall(team: TeamEntity) {
-    val color = team.color?.let { Color(it) } ?: Colors.blue
-    MKAsyncImage(
-        path = team.logo,
-        modifier = Modifier.size(30.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape),
-        placeholder = {
-            MKTeamCrestPlaceholder(30.dp, color, team.tag.take(2).uppercase(), fontSize = 11)
-        }
-    )
 }
 

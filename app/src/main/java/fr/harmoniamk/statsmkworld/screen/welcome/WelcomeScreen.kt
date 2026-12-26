@@ -57,14 +57,17 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
 import fr.harmoniamk.statsmkworld.ui.cells.CurrentWarBanner
+import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
+import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
 import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
-
-// Rayon uniforme des cartes du dashboard (6 dp).
-private val CardRadius = RoundedCornerShape(6.dp)
+import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
+import fr.harmoniamk.statsmkworld.ui.stats.StatCard
+import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 
 @Composable
 fun WelcomeScreen(
@@ -217,31 +220,6 @@ fun WelcomeScreen(
     }
 }
 
-/** En-tête de section (eyebrow) : petit titre majuscule, blanc, espacé. */
-@Composable
-private fun Eyebrow(text: String) {
-    MKText(
-        text = text.uppercase(),
-        fontSize = 12,
-        font = Fonts.NunitoBD,
-        textColor = Colors.white,
-        textAlign = TextAlign.Start
-    )
-}
-
-/** Carte dashboard : fond sombre translucide, bordure blanche, radius 6, padding 13. */
-@Composable
-private fun DashboardCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .background(Colors.blackAlphaed, CardRadius)
-            .border(1.dp, Colors.whiteBorder, CardRadius)
-            .padding(13.dp),
-        content = content
-    )
-}
-
 /**
  * Carte de salutation cliquable (→ profil) : pastille couleur/avatar joueur,
  * « Salut, <prénom> » (Bungee), sous-titre équipe, puis segmenté Moi/Équipe.
@@ -256,9 +234,17 @@ private fun GreetingCard(
     profileIndex: Int,
     onProfileChange: (Int) -> Unit
 ) {
-    DashboardCard {
+    StatCard {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Crest(image = image, initials = initials, color = crestColor)
+            PlayerMedallion(
+                initials = initials,
+                avatarColor = crestColor,
+                avatarPath = image,
+                size = 46.dp,
+                initialsFontSize = 15,
+                borderWidth = 2.dp,
+                borderColor = Colors.white85
+            )
             Column(Modifier.weight(1f)) {
                 MKText(text = greeting, font = Fonts.Bungee, textColor = Colors.white, fontSize = 18, textAlign = TextAlign.Start)
                 MKText(text = subtitle, textColor = Colors.white66, fontSize = 13, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 3.dp))
@@ -275,29 +261,6 @@ private fun GreetingCard(
     }
 }
 
-/** Pastille joueur circulaire : avatar si présent, sinon initiales sur fond couleur. */
-@Composable
-private fun Crest(image: String?, initials: String, color: Color) {
-    when (image) {
-        null -> Box(
-            modifier = Modifier
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(color)
-                .border(2.dp, Colors.white85, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            MKText(text = initials, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 15)
-        }
-        else -> AsyncImage(
-            model = image,
-            contentDescription = null,
-            modifier = Modifier.size(46.dp).clip(CircleShape).border(2.dp, Colors.white85, CircleShape)
-        )
-    }
-}
-
-
 /**
  * Carte « Momentum » : eyebrow, segmenté 5/10 dernières, bande de pastilles V/N/D
  * (`chronologicalOutcomes`), puis ligne sparkline (`scoreTimeline`) + delta de forme.
@@ -309,7 +272,7 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
     val outcomes = stats.chronologicalOutcomes.takeLast(count)
     val scores = stats.scoreTimeline.takeLast(count)
     val form = if (windowIndex == 0) stats.recentForm5 else stats.recentForm10
-    DashboardCard {
+    StatCard {
         Eyebrow(stringResource(R.string.home_momentum))
         Spacer(Modifier.height(11.dp))
         MKSegmentedSelector(
@@ -385,22 +348,6 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
     }
 }
 
-/** Pastille de résultat carrée arrondie : V (vert), N (blanc), D (rouge). */
-@Composable
-private fun OutcomeChip(outcome: Int) {
-    val (label, color) = when {
-        outcome > 0 -> stringResource(R.string.v) to Colors.green
-        outcome < 0 -> stringResource(R.string.d) to Colors.red
-        else -> stringResource(R.string.n) to Colors.white
-    }
-    Box(
-        modifier = Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(color),
-        contentAlignment = Alignment.Center
-    ) {
-        MKText(text = label, font = Fonts.NunitoBD, textColor = Colors.black, fontSize = 13)
-    }
-}
-
 /** Sparkline : aire dégradée + ligne + point de fin, teintés par la tendance ([trendColor]). */
 @Composable
 private fun Sparkline(values: List<Int>, trendColor: Color, modifier: Modifier = Modifier) {
@@ -441,7 +388,7 @@ private fun Sparkline(values: List<Int>, trendColor: Color, modifier: Modifier =
 /** Carte « Chiffres clés » : winrate · score moyen (joueur) / écart moyen (équipe) · 3ᵉ tuile selon la vue (position / maps gagnées). */
 @Composable
 private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
-    DashboardCard {
+    StatCard {
         Eyebrow(stringResource(R.string.home_key_figures))
         Spacer(Modifier.height(11.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -466,7 +413,7 @@ private fun RowScope.KeyTile(value: String, label: String) {
     Column(
         Modifier
             .weight(1f)
-            .background(Colors.white30, CardRadius)
+            .background(Colors.white30, MKShapes.card)
             .padding(vertical = 12.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -486,7 +433,7 @@ private fun StreakBanner(stats: Stats) {
         else -> stringResource(R.string.home_loss_streak, -streak) to stats.worstLossStreak
     }
     val accent = if (isWin) Colors.green else Colors.red
-    DashboardCard {
+    StatCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
                 Modifier
@@ -510,13 +457,3 @@ private fun StreakBanner(stats: Stats) {
         }
     }
 }
-
-/** Initiales (2 lettres majuscules) d'un nom de joueur pour la pastille. */
-private fun initialsOf(name: String?): String = name
-    ?.trim()
-    ?.split(" ", "_", "-")
-    ?.filter { it.isNotBlank() }
-    ?.take(2)
-    ?.joinToString("") { it.first().uppercase() }
-    ?.takeIf { it.isNotEmpty() }
-    ?: "?"

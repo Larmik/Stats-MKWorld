@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontStyle
@@ -87,6 +88,11 @@ object Fonts {
 
         )
 
+}
+
+/** Formes partagées. */
+object MKShapes {
+    val card = RoundedCornerShape(6.dp)
 }
 
 /**
