@@ -24,11 +24,10 @@ data class WarKindFilter(val friendly: Boolean = true, val official: Boolean = t
         get() = when {
             !official -> FRIENDLY_SEGMENT
             !friendly -> OFFICIAL_SEGMENT
-            else -> ALL_SEGMENT
+            else -> "all"
         }
 
     companion object {
-        private const val ALL_SEGMENT = "all"
         private const val FRIENDLY_SEGMENT = "friendly"
         private const val OFFICIAL_SEGMENT = "official"
 

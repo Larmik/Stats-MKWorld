@@ -51,6 +51,8 @@ Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.
 - `usecase/` = orchestration consommée par ≥ 2 appelants distincts. Une logique à un seul
   consommateur va dans le repository mono-source adapté, ou dans un repository dédié si elle agrège
   plusieurs sources.
+- Pas de nouveau repository ni usecase si un existant couvre le même domaine : étendre l'existant
+  avant de créer ; toute création est justifiée dans la PR.
 - Exemple : outils debug (`diagnoseUnknownOpponents`, `reattributeOpponent`, `deleteWar`,
   `diagnoseMissingPlayers`, `addMissingPlayerAsAlly`, `findOfficialWarCandidates`,
   `migrateOfficialWars`) dans `repository/DiagnosticRepository.kt`, pas dans `FetchUseCase`.

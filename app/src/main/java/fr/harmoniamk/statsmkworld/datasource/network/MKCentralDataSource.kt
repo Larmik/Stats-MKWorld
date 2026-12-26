@@ -78,7 +78,7 @@ class MKCentralDataSource @Inject constructor() : MKCentralDataSourceInterface {
             if (response == null && page == 1) return null
             players.addAll(response?.playerList.orEmpty())
             val pageCount = response?.pageCount ?: 0
-        } while (page++ < minOf(pageCount, MAX_SEARCH_PAGES))
+        } while (page++ < minOf(pageCount, 2)) // 2 pages max
         return players
     }
 
@@ -93,8 +93,4 @@ class MKCentralDataSource @Inject constructor() : MKCentralDataSourceInterface {
         MKCentralApi.baseUrl,
         timeout = 60
     ).getTournament(tournamentId)
-
-    private companion object {
-        const val MAX_SEARCH_PAGES = 2
-    }
 }

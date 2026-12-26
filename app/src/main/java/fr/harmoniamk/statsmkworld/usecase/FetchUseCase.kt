@@ -69,18 +69,13 @@ class FetchUseCase @Inject constructor(
     private val seasonRepository: SeasonRepositoryInterface
 ) : FetchUseCaseInterface {
 
-    private companion object {
-        const val SYNC_TIMEOUT_MS = 25_000L
-        const val TEAMS_PAGE_BATCH = 3
-    }
-
     override suspend fun fetchData(
         playerId: String,
         callback: SyncProgressCallback?
     ): String? {
         var current = SyncStep.FETCH_PLAYER
         return try {
-            withTimeout(SYNC_TIMEOUT_MS) { syncAll(playerId, callback) { current = it } }
+            withTimeout(25_000L) { syncAll(playerId, callback) { current = it } }
         } catch (e: TimeoutCancellationException) {
             // Données locales conservées : chaque purge + réécriture Room est non annulable, faite après lecture complète.
             callback?.onError(current)
@@ -247,7 +242,7 @@ class FetchUseCase @Inject constructor(
         teams.addAll(firstResponse.second?.map { TeamEntity(it) }.orEmpty())
         // Pages 2..N par lots bornés (anti-throttle MKCentral) ; une page en échec n'interrompt pas
         // les autres : ses équipes manquent (comme avant en séquentiel), sans bloquer la purge.
-        (2..(firstResponse.first ?: 1)).chunked(TEAMS_PAGE_BATCH).forEach { batch ->
+        (2..(firstResponse.first ?: 1)).chunked(3).forEach { batch ->
             coroutineScope {
                 batch.map { page -> async { runCatching { getTeams(page) }.onFailure { if (it is CancellationException) throw it }.getOrNull() } }.awaitAll()
             }.forEach { page -> teams.addAll(page?.second?.map { TeamEntity(it) }.orEmpty()) }

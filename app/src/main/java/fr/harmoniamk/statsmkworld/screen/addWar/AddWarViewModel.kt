@@ -104,10 +104,6 @@ class AddWarViewModel @AssistedInject constructor(
             get() = playerList.values.flatten().filter { it.isSelected }.map { it.player }
     }
 
-    private companion object {
-        const val REMOTE_CHECK_TIMEOUT_MS = 5_000L
-    }
-
     private val _state = MutableStateFlow(State(is24p = initialIs24p))
     private var teams = listOf<TeamEntity>()
     private var hostTeamId: String? = null
@@ -379,7 +375,7 @@ class AddWarViewModel @AssistedInject constructor(
             return false
         }
         // Timeout distinct de « nœud absent » (le flow émet null dans ce cas).
-        val remote = withTimeoutOrNull(REMOTE_CHECK_TIMEOUT_MS) {
+        val remote = withTimeoutOrNull(5_000L) {
             firebaseRepository.listenToCurrentWar(roster).map { Optional.ofNullable(it) }.first()
         }
         if (remote == null) {

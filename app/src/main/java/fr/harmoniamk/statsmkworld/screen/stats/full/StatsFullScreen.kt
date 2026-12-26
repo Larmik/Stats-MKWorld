@@ -464,10 +464,6 @@ private data class MetricTile(
 // delta (occupé même absent) et libellé (calé sur 2 lignes) → toutes de même hauteur.
 // Texte en sp : hauteurs calculées au cas max (Nunito, line-height 1,364 × taille, +1 sp d'arrondi).
 private const val TileSmallFontSize = 10
-private val DeltaSlotHeight: Dp
-    @Composable get() = 3.dp + with(LocalDensity.current) { (TileSmallFontSize * 1.364f + 1f).sp.toDp() }
-private val LabelSlotHeight: Dp
-    @Composable get() = with(LocalDensity.current) { (TileSmallFontSize * 2 * 1.364f + 1f).sp.toDp() }
 
 /** Grille régulière : [columns] colonnes à poids égal, delta réservé → pas de redim au changement de fenêtre. */
 @Composable
@@ -499,7 +495,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
             // Ligne de progression à hauteur réservée (même vide) → hauteur de tuile figée.
             // Seul le delta de position (LOWER) est décimal ; masqué s'il arrondit à 0,0.
             val isPositionDelta = tile.polarity == DeltaPolarity.LOWER
-            Box(Modifier.height(DeltaSlotHeight).padding(top = Spacing.s3)) {
+            Box(Modifier.height(3.dp + with(LocalDensity.current) { (TileSmallFontSize * 1.364f + 1f).sp.toDp() }).padding(top = Spacing.s3)) {
                 tile.delta?.takeIf { it != 0.0 && (!isPositionDelta || round(it * 10) != 0.0) && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
                     val improved = if (tile.polarity == DeltaPolarity.LOWER) delta < 0 else delta > 0
                     val arrow = if (delta > 0) "↗" else "↘"
@@ -518,7 +514,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
                 }
             }
             // Libellé à hauteur réservée (2 lignes) → tuiles de même hauteur.
-            Box(Modifier.padding(top = Spacing.s6).height(LabelSlotHeight)) {
+            Box(Modifier.padding(top = Spacing.s6).height(with(LocalDensity.current) { (TileSmallFontSize * 2 * 1.364f + 1f).sp.toDp() })) {
                 MKText(text = tile.label, textColor = Colors.white70, fontSize = TileSmallFontSize, textAlign = TextAlign.Start, maxLines = 2)
             }
         }

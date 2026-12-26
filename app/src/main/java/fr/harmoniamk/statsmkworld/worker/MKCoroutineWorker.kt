@@ -64,10 +64,6 @@ abstract class MKCoroutineWorker(context: Context, workerParams: WorkerParameter
 
     abstract suspend fun task()
 
-    private companion object {
-        const val MAX_ATTEMPTS = 3
-    }
-
     override suspend fun doWork(): Result {
         return try {
             task()
@@ -76,7 +72,7 @@ abstract class MKCoroutineWorker(context: Context, workerParams: WorkerParameter
             throw e
         } catch (e: Exception) {
             Log.w(this::class.java.simpleName, "Échec de la tâche (tentative $runAttemptCount)", e)
-            if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+            if (runAttemptCount < 3) Result.retry() else Result.failure()
         }
     }
 }

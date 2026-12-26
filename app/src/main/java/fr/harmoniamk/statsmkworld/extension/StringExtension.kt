@@ -38,7 +38,8 @@ val String.mkcentralUrl: String
         else -> "https://mkcentral.com$this"
     }
 
-private val DIACRITICS = Regex("\\p{Mn}+")
+// Regex compilée une fois : normalized() est appelée par élément dans les filtres.
+private val diacriticsRegex = Regex("\\p{Mn}+")
 
 // Insensible à la casse et aux accents.
-fun String.normalized() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(DIACRITICS, "").lowercase()
+fun String.normalized() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(diacriticsRegex, "").lowercase()

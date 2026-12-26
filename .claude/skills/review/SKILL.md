@@ -27,6 +27,9 @@ touched) → follow `references/re-review.md` **instead of** the steps below.
    - **b. Conventions** — each deviation cites its rule. No invented convention.
    - **c. Architecture** — layers, dependency direction, where logic lives.
    - **d. Security** — no secret, no personal data in logs.
+   - **c2. Redondance** — constante dont la valeur n'est utilisée qu'une fois (🔵, `code-style.md`) ;
+     nouveau repository / usecase alors qu'un existant couvre le domaine (🟠, `architecture.md`,
+     `data-repositories.md`) sans justification en PR.
    - **e. Scope** — nothing missing, nothing extra (refactor, dead code, base issue
      "fixed" in passing).
    - No tests for now (project decision): never flag a missing test.
