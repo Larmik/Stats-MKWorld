@@ -128,23 +128,22 @@ class OpponentDetailViewModel @AssistedInject constructor(
         .mapLatest { (wars, seasons) ->
             // Filtre saison (#91 pt.5) avant tout ; `seasonNumber` null → tout l'historique.
             val season = seasonNumber?.let { number -> seasons.firstOrNull { it.number == number } }
-            // Construction des `WarDetails` sur `Dispatchers.Default` (#73).
-            withContext(Dispatchers.Default) {
-                wars.filterBySeason(season)
-                    .filterByKind(kindFilter)
-                    .filter { it.hasTeam(teamId) }
-                    .filter { it.teamOpponent.size == 1 }  // 12p uniquement
-                    .map { WarDetails(War(it)) }
-            }
+            wars to season
         }
-        .combine(isIndiv) { wars, indiv -> wars to indiv }
-        .mapLatest { (wars, indiv) ->
+        .combine(isIndiv) { warsAndSeason, indiv -> warsAndSeason to indiv }
+        .mapLatest { (warsAndSeason, indiv) ->
+            val (allWars, season) = warsAndSeason
             // userId courant seulement en mode Individuel.
             val userId = when (indiv) {
                 true -> dataStoreRepository.mkcPlayer.firstOrNull()?.id?.toString()
                 else -> null
             }
             withContext(Dispatchers.Default) {
+                val warEntities = allWars.filterBySeason(season)
+                    .filterByKind(kindFilter)
+                    .filter { it.hasTeam(teamId) }
+                    .filter { it.teamOpponent.size == 1 }  // 12p uniquement
+                val wars = warEntities.map { WarDetails(War(it)) }
                 // En indiv, stats war sur les wars jouées en entier ; circuits sur toutes les wars
                 // (`withFullStats` filtre chaque course par joueur).
                 val scopedWars = when (userId) {

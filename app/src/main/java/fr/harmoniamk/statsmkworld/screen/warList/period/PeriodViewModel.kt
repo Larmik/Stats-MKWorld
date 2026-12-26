@@ -102,9 +102,12 @@ class PeriodViewModel @AssistedInject constructor(
         val start = Instant.ofEpochMilli(dateA).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
         val end = Instant.ofEpochMilli(dateB).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
-        // Amicaux/Officiels (#103) + 12p only + roster hôte + plage de jours locaux (sur le `war.id` brut, epoch ms).
-        // Construction des `War`/`WarDetails` sur `Dispatchers.Default` (#73).
-        val (periodWars, warDetails) = withContext(Dispatchers.Default) {
+        // Liste des joueurs lue une fois pour toutes les wars de la période.
+        val localPlayers = databaseRepository.getPlayers().firstOrNull()
+
+        // Calcul CPU (construction des `War`/`WarDetails`, agrégats joueurs) hors thread UI.
+        val (warDetails, players) = withContext(Dispatchers.Default) {
+            // Amicaux/Officiels + 12p only + roster hôte + plage de jours locaux (sur le `war.id` brut, epoch ms).
             val periodWars = warEntities
                 .filterByKind(kindFilter)
                 .filter { it.teamOpponent.size == 1 }
@@ -112,40 +115,39 @@ class PeriodViewModel @AssistedInject constructor(
                 .filter { it.id.toLongOrNull()?.let { id -> id >= start && id < end } == true }
                 .map { War(it) }
                 .sortedByDescending { it.id }
-            periodWars to periodWars.map { WarDetails(it) }
-        }
 
-        // Agrégats par joueur via withPlayersList (score/shocks/présence). trackPlayed > 0 = « a
-        // joué » la war. Dénominateur participation = nb wars équipe de la période.
-        val teamWarsCount = periodWars.size
-        val scoreSum = HashMap<String, Int>()
-        val shockSum = HashMap<String, Int>()
-        val warsPlayed = HashMap<String, Int>()
-        val playersById = HashMap<String, PlayerEntity>()
-        periodWars.forEach { war ->
-            war.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository)
-                .filter { it.trackPlayed > 0 && it.player != null }
-                .forEach { playerScore ->
-                    val player = playerScore.player!!
-                    playersById[player.id] = player
-                    scoreSum[player.id] = (scoreSum[player.id] ?: 0) + playerScore.score
-                    shockSum[player.id] = (shockSum[player.id] ?: 0) + playerScore.shockCount
-                    warsPlayed[player.id] = (warsPlayed[player.id] ?: 0) + 1
-                }
+            // Agrégats par joueur via withPlayersList (score/shocks/présence). trackPlayed > 0 = « a
+            // joué » la war. Dénominateur participation = nb wars équipe de la période.
+            val teamWarsCount = periodWars.size
+            val scoreSum = HashMap<String, Int>()
+            val shockSum = HashMap<String, Int>()
+            val warsPlayed = HashMap<String, Int>()
+            val playersById = HashMap<String, PlayerEntity>()
+            periodWars.forEach { war ->
+                war.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository, localPlayers)
+                    .filter { it.trackPlayed > 0 && it.player != null }
+                    .forEach { playerScore ->
+                        val player = playerScore.player!!
+                        playersById[player.id] = player
+                        scoreSum[player.id] = (scoreSum[player.id] ?: 0) + playerScore.score
+                        shockSum[player.id] = (shockSum[player.id] ?: 0) + playerScore.shockCount
+                        warsPlayed[player.id] = (warsPlayed[player.id] ?: 0) + 1
+                    }
+            }
+            periodWars.map { WarDetails(it) } to playersById.values.map { player ->
+                val played = warsPlayed[player.id] ?: 0
+                PlayerPeriodStats(
+                    player = player,
+                    warsPlayed = played,
+                    participationRate = played.percentOf(teamWarsCount),
+                    averageScore = when (played) {
+                        0 -> 0
+                        else -> (scoreSum[player.id] ?: 0) / played
+                    },
+                    shockCount = shockSum[player.id] ?: 0
+                )
+            }.sortedByDescending { it.warsPlayed }
         }
-        val players = playersById.values.map { player ->
-            val played = warsPlayed[player.id] ?: 0
-            PlayerPeriodStats(
-                player = player,
-                warsPlayed = played,
-                participationRate = played.percentOf(teamWarsCount),
-                averageScore = when (played) {
-                    0 -> 0
-                    else -> (scoreSum[player.id] ?: 0) / played
-                },
-                shockCount = shockSum[player.id] ?: 0
-            )
-        }.sortedByDescending { it.warsPlayed }
 
         _state.value.copy(
             dateA = dateA,
