@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -57,7 +58,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit) {
     val context = LocalContext.current
-    val playerId = remember { mutableStateOf("") }
+    val playerId = rememberSaveable { mutableStateOf("") }
     val roomPlayerId = remember { mutableStateOf("") }
     val matrixMode = viewModel.sharedMatrixMode.collectAsState(false)
     val loading = viewModel.sharedLoading.collectAsState()

@@ -64,7 +64,7 @@ fun ProfileScreen(
     val bottomSheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
     val scope = rememberCoroutineScope()
     val teamState = teamViewModel.state.collectAsStateWithLifecycle()
-    val playerSearch = remember { mutableStateOf("") }
+    val playerSearch = rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         teamViewModel.onDismiss.collect { bottomSheetState.hide() }
