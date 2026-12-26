@@ -426,8 +426,8 @@ private fun IndicatorsCard(
                     }
                 }
                 else -> {
-                    // Vue équipe : « Score moyen » = écart de points (warScoreToDiff), pas le total.
-                    add(MetricTile(stringResource(R.string.form_score), window?.averageScore?.warScoreToDiff(false) ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_form_score)))
+                    // Vue équipe : « Écart moyen » = écart de points (warScoreToDiff), pas le total.
+                    add(MetricTile(stringResource(R.string.form_score_team), window?.averageScore?.warScoreToDiff(false) ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_form_score_team)))
                     // Score/map = écart de points par manche (trackScoreToDiff), pas le total (#67).
                     add(MetricTile(stringResource(R.string.average_map_score_short), window?.averageMapScore?.trackScoreToDiff(false) ?: "-", if (showDelta) window?.mapScoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_average_map_score)))
                 }

@@ -213,6 +213,7 @@
     <string name="all_seasons">Tout l\'historique</string>
     <string name="form_winrate">Winrate</string>
     <string name="form_score">Score moyen</string>
+    <string name="form_score_team">Écart moyen</string>
     <string name="average_position_short">Position moy.</string>
     <string name="average_map_score_short">Score moy./map</string>
     <string name="shocks_per_war_short">Shocks/war</string>
@@ -239,7 +240,6 @@
     <string name="multi_roster_disabled">Multi-roster désactivé</string>
     <!-- Écran Accueil / dashboard -->
     <string name="home_greeting">Salut, %1$s</string>
-    <string name="home_profile_subtitle">%1$s · voir mon profil →</string>
     <string name="home_scope_me">Moi</string>
     <string name="home_no_player_results">Tu n\'as participé à aucune war sur cette période.</string>
     <string name="home_scope_team">Équipe</string>
@@ -484,6 +484,7 @@
     <string name="info_average_map">Place moyenne du joueur sur une course en vue joueur ; en vue équipe, les points moyens de l\'équipe par course, en différentiel. Les positions vont de P1 à P12 ; une position proche de P12 peut venir d\'un choix de bagging. Pour le score de course d\'équipe, plus haut = mieux.</string>
     <string name="info_shocks_per_war">Nombre moyen d\'éclairs obtenus par war. Reflet du bagging, qui dépend de la situation (sans rôle fixe). Plus ou moins d\'éclairs n\'est pas un verdict, et cela n\'a pas de lien avec la position finale.</string>
     <string name="info_form_winrate">Pourcentage de wars gagnées. Mesure synthétique de la réussite ; plus haut = mieux (50 % = autant de victoires que de défaites). Les nuls comptent au dénominateur mais pas comme victoires.</string>
+    <string name="info_form_score_team">Écart de score moyen par war (« +X / -X »). Plus haut = mieux.</string>
     <string name="info_form_score">Score moyen par war : points bruts du joueur en vue joueur, écart de score d\'équipe (« +X / -X ») en vue équipe. Plus haut = mieux.</string>
     <string name="info_average_position">Ta place moyenne sur une manche (vue joueur). Les positions vont de P1 (devant) à P12 (derrière). Une position proche de P12 peut venir d\'un choix de bagging, qui dépend de la situation.</string>
     <string name="info_average_map_score">Score moyen de l\'équipe par manche, affiché en écart (« +X / -X »), en vue équipe. Plus haut = mieux.</string>

@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 104 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 105 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -685,9 +685,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `C-Admin` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-6.7 — Carte de salutation  📱 `#300`
+### CT-6.7 — Carte de salutation  📱 `#300` `#376`
 - **Étapes** : 1. Accueil ; dump. 2. Appuyer sur la carte de salutation ; attendre 2 s ; dump.
-- **Attendu** : après 1 : le dump contient « Salut, Larii » (ou le prénom de profil) et un sous-titre « … · voir mon profil → » avec le nom de l'équipe ; après 2 : le dump contient le titre de l'écran Profil et le pseudo « Larii ».
+- **Attendu** : après 1 : le dump contient « Salut, Larii » (ou le prénom de profil) et, en sous-titre, le seul nom de l'équipe (sans « voir mon profil ») ; après 2 : la carte n'est pas cliquable, le dump est identique à celui de 1 (toujours l'Accueil).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -722,9 +722,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-6.13 — Chiffres clés  📱 `#300`
+### CT-6.13 — Chiffres clés  📱 `#300` `#376`
 - **Étapes** : 1. Accueil, « Équipe », saison 4 ; dump → `home`. 2. Onglet Stats, vue « Équipe », saison 4 ; dump → `stats`. 3. Répéter 1 et 2 en « Tout l'historique ».
-- **Attendu** : saison 4 : winrate **52,38 %** et score moyen **504** dans `home` et dans `stats` ; tout l'historique : **49,32 %** et **504** dans les deux écrans.
+- **Attendu** : saison 4 : winrate **52,38 %** et tuile « Écart moyen » (écart de points, ex. « +24 », libellé « Score moyen » absent en vue Équipe) de même valeur dans `home` et dans `stats` ; tout l'historique : **49,32 %** et « Écart moyen » identique dans les deux écrans.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3712,6 +3712,7 @@ Recette du 2026-12-25.
 | #363 | Debug : lancer UpdateDataWorker à la demande | CT-5.8 |
 | #374 | Droits : le rôle RTDB prime sur le rôle MKCentral (leader/manager = Leader) | CT-17.12, CT-17.14 |
 | #375 | Classements : filtre Officiels / Amicaux réinitialisé à la sortie du pôle | CT-19.10 |
+| #376 | Accueil : carte de salutation non cliquable ; « Écart moyen » en vue équipe | CT-6.7, CT-6.13 |
 
 **Total : 93 tickets référencés.**
 

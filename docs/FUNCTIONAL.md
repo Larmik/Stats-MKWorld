@@ -140,7 +140,7 @@ L'**Accueil** est ta page d'entrée : l'essentiel y est rassemblé pour te donne
 
 De haut en bas, tu y trouves :
 
-1. **La carte de salutation** — « Salut, [ton prénom] », avec ta photo (ou tes initiales) et le nom de ton équipe. Appuie dessus pour ouvrir ton **Profil**. Juste en dessous, un sélecteur **« Moi » / « Équipe »** te laisse choisir si le tableau de bord parle de **tes** performances ou de celles de **l'équipe**. Le basculement est instantané.
+1. **La carte de salutation** — « Salut, [ton prénom] », avec ta photo (ou tes initiales) et le nom de ton équipe (la carte n'est pas cliquable). Juste en dessous, un sélecteur **« Moi » / « Équipe »** te laisse choisir si le tableau de bord parle de **tes** performances ou de celles de **l'équipe**. Le basculement est instantané.
 
 2. **La war en cours** — Si une war est en cours, une bannière verte **« En direct »** s'affiche avec l'adversaire et le score actuel. Appuie dessus pour **reprendre** la war là où tu l'avais laissée. (S'il n'y a aucune war en cours, cette bannière n'apparaît pas.)
 
@@ -149,7 +149,7 @@ De haut en bas, tu y trouves :
    - une **petite courbe** de l'évolution de ton score (verte si ça monte, rouge si ça descend) ;
    - un **indicateur d'évolution** de ta forme (une flèche ↗ ou ↘ avec un pourcentage), qui compare ta forme récente à ta moyenne de la saison sélectionnée (« vs moyenne de la saison ») ou, avec « Tout l'historique », à ta moyenne globale (« vs moyenne globale »).
 
-4. **Les chiffres clés** — Trois valeurs essentielles : ton **winrate**, ton **score moyen** et une troisième donnée (ta **position moyenne** en vue « Moi », ou le **pourcentage de courses gagnées** en vue « Équipe »).
+4. **Les chiffres clés** — Trois valeurs essentielles : ton **winrate**, ton **score moyen** en vue « Moi » (ou l'**écart moyen** en vue « Équipe ») et une troisième donnée (ta **position moyenne** en vue « Moi », ou le **pourcentage de courses gagnées** en vue « Équipe »).
 
 5. **La série en cours** — Si tu es sur une série de victoires (ou de défaites), un bandeau avec une **flamme** l'annonce : « Série de 4 victoires », avec le rappel de ton record. La flamme est verte pour une série de victoires, rouge pour une série de défaites.
 
@@ -420,7 +420,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
 - **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats. Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
 - **Points / war** (toi) — Tes points moyens par war. Plus c'est haut, mieux c'est.
-- **Score moyen** (équipe) — Ici, c'est l'**écart de score moyen** : positif (« +34 »), l'équipe domine en moyenne ; négatif, elle subit.
+- **Écart moyen** (équipe) — Ici, c'est l'**écart de score moyen** : positif (« +34 »), l'équipe domine en moyenne ; négatif, elle subit.
 
 ### Les stats de course
 
