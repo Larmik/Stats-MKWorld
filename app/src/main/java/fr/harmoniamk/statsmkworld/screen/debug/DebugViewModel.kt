@@ -56,8 +56,8 @@ class DebugViewModel @Inject constructor(
     private val workerRepository: WorkerRepositoryInterface
 ) : ViewModel() {
 
-    private val _sharedToast = MutableSharedFlow<String>()
-    private val _sharedLoading = MutableStateFlow<String?>(null)
+    private val _sharedToast = MutableSharedFlow<DebugMessage>()
+    private val _sharedLoading = MutableStateFlow<DebugMessage?>(null)
 
     private val _sendNotif = MutableSharedFlow<Unit>()
     private val _diagnostics = MutableStateFlow<List<UnknownOpponentDiagnostic>>(emptyList())
@@ -78,27 +78,27 @@ class DebugViewModel @Inject constructor(
     fun onUpdateTags() {
         viewModelScope.launch {
             fetchUseCase.fetchTags()
-            _sharedToast.emit("Tags mis à jour")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_tags_updated))
         }
     }
 
     fun onMatrix(playerId: String) {
         viewModelScope.launch {
             if (playerId.isEmpty()) {
-                _sharedToast.emit("Il faut un ID de joueur pour cela")
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_player_id_required))
                 return@launch
             }
 
-            _sharedLoading.emit("Récupération du joueur...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_fetch_player))
             val player = fetchUseCase.fetchPlayer(playerId)
             if (player == null) {
                 _sharedLoading.emit(null)
-                _sharedToast.emit("Échec de la synchro (récupération du joueur)")
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_player))
                 return@launch
             }
             if (player.rosters?.any { it.game == "mkworld" } != true) {
                 _sharedLoading.emit(null)
-                _sharedToast.emit("Pas de roster mkworld")
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_no_mkworld_roster))
                 return@launch
             }
 
@@ -106,19 +106,19 @@ class DebugViewModel @Inject constructor(
                 override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
-                            SyncStep.FETCH_PLAYER -> "Récupération du joueur..."
-                            SyncStep.FETCH_TEAM -> "Récupération de l'équipe..."
-                            SyncStep.FETCH_ALLIES -> "Récupération des alliés..."
-                            SyncStep.FETCH_TEAMS -> "Récupération des adversaires..."
-                            SyncStep.FETCH_WARS -> "Récupération des wars..."
-                            SyncStep.FETCH_SEASONS -> "Récupération des saisons..."
-                            SyncStep.DONE -> "Terminé"
+                            SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
+                            SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
+                            SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
+                            SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
+                            SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
+                            SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
+                            SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
                         })
                     }
                 }
                 override fun onError(step: SyncStep) {
                     viewModelScope.launch {
-                        _sharedToast.emit("Échec de la synchro (étape $step)")
+                        _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
                     }
                 }
             })
@@ -127,31 +127,31 @@ class DebugViewModel @Inject constructor(
             // Synchro en échec : mode matrice non activé (le toast d'erreur vient du callback).
             syncedTeamId?.let {
                 dataStoreRepository.setMatrixMode(true)
-                _sharedToast.emit("Matrice activée")
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_matrix_on))
             }
         }
     }
 
     fun onMatrixEnd() {
         viewModelScope.launch {
-            _sharedLoading.emit("Sortie de la matrice...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_matrix_exit))
             val syncedTeamId = fetchUseCase.fetchData(ScoringConstants.DEBUG_PLAYER_ID, object : SyncProgressCallback {
                 override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
-                            SyncStep.FETCH_PLAYER -> "Récupération du joueur..."
-                            SyncStep.FETCH_TEAM -> "Récupération de l'équipe..."
-                            SyncStep.FETCH_ALLIES -> "Récupération des alliés..."
-                            SyncStep.FETCH_TEAMS -> "Récupération des adversaires..."
-                            SyncStep.FETCH_WARS -> "Récupération des wars..."
-                            SyncStep.FETCH_SEASONS -> "Récupération des saisons..."
-                            SyncStep.DONE -> "Terminé"
+                            SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
+                            SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
+                            SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
+                            SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
+                            SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
+                            SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
+                            SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
                         })
                     }
                 }
                 override fun onError(step: SyncStep) {
                     viewModelScope.launch {
-                        _sharedToast.emit("Échec de la synchro (étape $step)")
+                        _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
                     }
                 }
             })
@@ -165,7 +165,7 @@ class DebugViewModel @Inject constructor(
     fun onClearDataStore() {
         viewModelScope.launch {
             dataStoreRepository.clearTeam()
-            _sharedToast.emit("Équipe vidée")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_team_cleared))
         }
     }
 
@@ -173,25 +173,25 @@ class DebugViewModel @Inject constructor(
     fun onArmClearTeamOnWarStart() {
         viewModelScope.launch {
             dataStoreRepository.setClearTeamOnWarStart(true)
-            _sharedToast.emit("Équipe vidée au prochain démarrage de war")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_team_clear_armed))
         }
     }
 
     fun onDeleteRoomPlayer(playerId: String) {
         viewModelScope.launch {
             if (playerId.isEmpty()) {
-                _sharedToast.emit("Il faut un ID de joueur pour cela")
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_player_id_required))
                 return@launch
             }
             databaseRepository.deletePlayer(playerId)
-            _sharedToast.emit("Joueur $playerId supprimé de Room")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_room_player_deleted, playerId))
         }
     }
 
     fun onInvalidateToken() {
         viewModelScope.launch {
             dataStoreRepository.setAccessToken("invalid_token")
-            _sharedToast.emit("Token Discord invalidé")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_token_invalidated))
         }
     }
 
@@ -205,12 +205,12 @@ class DebugViewModel @Inject constructor(
 
     fun onRunUpdateWorker() {
         workerRepository.launchUpdateDataNow()
-        viewModelScope.launch { _sharedToast.emit("Synchro (worker) demandée") }
+        viewModelScope.launch { _sharedToast.emit(DebugMessage(R.string.debug_toast_worker_requested)) }
     }
 
     fun onManageTransferts() {
         flowOf(Unit)
-            .onEach { _sharedLoading.emit("Transferts en cours...") }
+            .onEach { _sharedLoading.emit(DebugMessage(R.string.debug_loading_transfers)) }
             .flatMapLatest { fetchUseCase.manageTransferts() }
             .onEach {
                 _sharedLoading.emit(null)
@@ -219,59 +219,59 @@ class DebugViewModel @Inject constructor(
 
     fun onMigrateOpponents() {
         flowOf(Unit)
-            .onEach { _sharedLoading.emit("Migration des adversaires en cours...") }
+            .onEach { _sharedLoading.emit(DebugMessage(R.string.debug_loading_migrate_opponents)) }
             .flatMapLatest { fetchUseCase.migrateOpponentsToRoster() }
             .onEach {
                 _sharedLoading.emit(null)
-                _sharedToast.emit("Migration des adversaires terminée")
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_migrate_opponents_done))
             }.launchIn(viewModelScope)
     }
 
     fun onDiagnoseUnknownOpponents() {
         viewModelScope.launch {
-            _sharedLoading.emit("Diagnostic des adversaires inconnus...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_diag_opponents))
             _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
             _sharedLoading.emit(null)
-            _sharedToast.emit("${_diagnostics.value.size} war(s) à adversaire inconnu")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_unknown_opponents, _diagnostics.value.size))
         }
     }
 
     fun onReattributeOpponent(hostRosterId: String, warId: Long, rawId: String, newId: String) {
         viewModelScope.launch {
-            _sharedLoading.emit("Réattribution en cours...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_reattribute))
             diagnosticRepository.reattributeOpponent(hostRosterId, warId, rawId, newId)
             _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
             _sharedLoading.emit(null)
-            _sharedToast.emit("Réattribution effectuée")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_reattributed))
         }
     }
 
     fun onDeleteWar(hostRosterId: String, warId: Long) {
         viewModelScope.launch {
-            _sharedLoading.emit("Suppression de la war...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_delete_war))
             diagnosticRepository.deleteWar(hostRosterId, warId)
             _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
             _sharedLoading.emit(null)
-            _sharedToast.emit("War supprimée")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_war_deleted))
         }
     }
 
     fun onDiagnoseMissingPlayers() {
         viewModelScope.launch {
-            _sharedLoading.emit("Diagnostic des joueurs manquants...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_diag_players))
             _missingPlayers.value = diagnosticRepository.diagnoseMissingPlayers()
             _sharedLoading.emit(null)
-            _sharedToast.emit("${_missingPlayers.value.size} joueur(s) manquant(s)")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_missing_players, _missingPlayers.value.size))
         }
     }
 
     fun onAddMissingPlayerAsAlly(playerId: String) {
         viewModelScope.launch {
-            _sharedLoading.emit("Ajout de l'allié...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_add_ally))
             diagnosticRepository.addMissingPlayerAsAlly(playerId)
             _missingPlayers.value = diagnosticRepository.diagnoseMissingPlayers()
             _sharedLoading.emit(null)
-            _sharedToast.emit("Allié ajouté")
+            _sharedToast.emit(DebugMessage(R.string.debug_toast_ally_added))
         }
     }
 
@@ -301,7 +301,7 @@ class DebugViewModel @Inject constructor(
             _officialWars.value = OfficialWarsState()
             _officialWarsMigrated.emit(summary)
             (selected.size - summary.values.sum()).takeIf { it > 0 }?.let {
-                _sharedToast.emit("$it war(s) non migrée(s) : écriture Firebase échouée")
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_wars_not_migrated, it))
             }
         }
     }
@@ -312,10 +312,10 @@ class DebugViewModel @Inject constructor(
 
     fun onCreateTestWar(params: TestWarParams) {
         viewModelScope.launch {
-            _sharedLoading.emit("Création de la war de test...")
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_create_test_war))
             val created = diagnosticRepository.createTestWar(params)
             _sharedLoading.emit(null)
-            _sharedToast.emit(if (created) "War de test créée" else "Création impossible (roster < 6 joueurs, aucun adversaire ou score inatteignable)")
+            _sharedToast.emit(if (created) DebugMessage(R.string.debug_toast_test_war_created) else DebugMessage(R.string.debug_toast_test_war_failed))
         }
     }
 
@@ -339,6 +339,9 @@ class DebugViewModel @Inject constructor(
                 }
             }.launchIn(viewModelScope)
     }
+
+    // Libellé résolu par l'écran : id de ressource + arguments de format.
+    class DebugMessage(@StringRes val res: Int, vararg val args: Any)
 
     data class OfficialWarsState(
         val candidates: List<OfficialWarCandidate>? = null,

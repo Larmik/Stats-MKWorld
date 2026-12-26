@@ -78,7 +78,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
 
     LaunchedEffect(Unit) {
         viewModel.sharedToast.collect {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(it.res, *it.args), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -97,12 +97,12 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
 
     LaunchedEffect(Unit) {
         viewModel.sendNotif.collect {
-            context.sendDebugNotification("Test notification")
+            context.sendDebugNotification(context.getString(R.string.debug_notification_text))
         }
     }
 
     loading.value?.let {
-        MKLoaderDialog(it)
+        MKLoaderDialog(stringResource(it.res, *it.args))
     }
     officialWars.loadingRes?.let {
         MKLoaderDialog(stringResource(it))
@@ -110,10 +110,10 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
 
     warToDelete?.let { (hostRosterId, warId) ->
         MKDialog(
-            title = "Supprimer la war ?",
-            message = "Suppression définitive de la war $warId (hôte $hostRosterId) sur Firebase. Action irréversible.",
-            buttonText = "Supprimer",
-            secondButtonText = "Annuler",
+            title = stringResource(R.string.debug_dialog_delete_war_title),
+            message = stringResource(R.string.debug_dialog_delete_war_message, warId, hostRosterId),
+            buttonText = stringResource(R.string.debug_delete),
+            secondButtonText = stringResource(R.string.debug_cancel),
             onButtonClick = {
                 viewModel.onDeleteWar(hostRosterId, warId)
                 warToDelete = null
@@ -133,7 +133,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
             })
         }
     ) {
-    BaseScreen(title = "Debug", onBack = onBack) {
+    BaseScreen(title = stringResource(R.string.debug_title), onBack = onBack) {
         LazyColumn {
             item {
                 Row(
@@ -141,7 +141,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .fillMaxWidth()
                         .clickable { scope.launch { sheetState.show() } }) {
                     MKText(
-                        text = "Créer une war de test",
+                        text = stringResource(R.string.debug_create_test_war),
                         font = Fonts.Urbanist,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
@@ -159,7 +159,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .fillMaxWidth()
                         .clickable { viewModel.onUpdateTags() }) {
                     MKText(
-                        text = "Mettre à jour les tags",
+                        text = stringResource(R.string.debug_update_tags),
                         font = Fonts.Urbanist,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
@@ -177,7 +177,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .fillMaxWidth()
                         .clickable { viewModel.onUpdateBotData() }) {
                     MKText(
-                        text = "Mettre à jour les données LariisBot",
+                        text = stringResource(R.string.debug_update_bot_data),
                         font = Fonts.Urbanist,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
@@ -195,7 +195,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .fillMaxWidth()
                         .clickable { viewModel.onManageTransferts() }) {
                     MKText(
-                        text = "Mettre à jour les transferts",
+                        text = stringResource(R.string.debug_update_transfers),
                         font = Fonts.Urbanist,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
@@ -213,7 +213,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .fillMaxWidth()
                         .clickable { viewModel.onMigrateOpponents() }) {
                     MKText(
-                        text = "Migrer les adversaires (teamId → roster)",
+                        text = stringResource(R.string.debug_migrate_opponents),
                         font = Fonts.Urbanist,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
@@ -231,7 +231,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .fillMaxWidth()
                         .clickable { viewModel.onDiagnoseUnknownOpponents() }) {
                     MKText(
-                        text = "Diagnostiquer les adversaires inconnus",
+                        text = stringResource(R.string.debug_diag_opponents),
                         font = Fonts.Urbanist,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
@@ -258,7 +258,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         .fillMaxWidth()
                         .clickable { viewModel.onDiagnoseMissingPlayers() }) {
                     MKText(
-                        text = "Diagnostiquer les joueurs manquants",
+                        text = stringResource(R.string.debug_diag_players),
                         font = Fonts.Urbanist,
                         modifier = Modifier.padding(vertical = 20.dp)
                     )
@@ -329,7 +329,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                            viewModel.loadWRs()
                         }) {
                             MKText(
-                                text = "Test MKWR",
+                                text = stringResource(R.string.debug_test_mkwr),
                                 font = Fonts.Urbanist,
                                 modifier = Modifier.padding(vertical = 20.dp)
                             )
@@ -351,7 +351,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             viewModel.onNotif()
                         }) {
                             MKText(
-                                text = "Test notif",
+                                text = stringResource(R.string.debug_test_notif),
                                 font = Fonts.Urbanist,
                                 modifier = Modifier.padding(vertical = 20.dp)
                             )
@@ -377,8 +377,8 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                         }) {
                             MKText(
                                 text = when (matrixMode.value) {
-                                    true -> "Sortir de la matrice"
-                                    else -> "Entrer dans la matrice"
+                                    true -> stringResource(R.string.debug_matrix_exit)
+                                    else -> stringResource(R.string.debug_matrix_enter)
                                 },
                                 font = Fonts.Urbanist,
                                 modifier = Modifier.padding(vertical = 20.dp)
@@ -412,7 +412,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             .fillMaxWidth()
                             .clickable { viewModel.onRunUpdateWorker() }) {
                         MKText(
-                            text = "Lancer la synchro (worker)",
+                            text = stringResource(R.string.debug_run_worker),
                             font = Fonts.Urbanist,
                             modifier = Modifier.padding(vertical = 20.dp)
                         )
@@ -430,7 +430,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             .fillMaxWidth()
                             .clickable { viewModel.onClearDataStore() }) {
                         MKText(
-                            text = "Vider l'équipe (DataStore)",
+                            text = stringResource(R.string.debug_clear_team),
                             font = Fonts.Urbanist,
                             modifier = Modifier.padding(vertical = 20.dp)
                         )
@@ -448,7 +448,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             .fillMaxWidth()
                             .clickable { viewModel.onArmClearTeamOnWarStart() }) {
                         MKText(
-                            text = "Vider l'équipe au prochain démarrage de war",
+                            text = stringResource(R.string.debug_clear_team_next_war),
                             font = Fonts.Urbanist,
                             modifier = Modifier.padding(vertical = 20.dp)
                         )
@@ -464,7 +464,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Row(Modifier.weight(1f).clickable { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }) {
                             MKText(
-                                text = "Supprimer un joueur de Room",
+                                text = stringResource(R.string.debug_delete_room_player),
                                 font = Fonts.Urbanist,
                                 modifier = Modifier.padding(vertical = 20.dp)
                             )
@@ -490,7 +490,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             .fillMaxWidth()
                             .clickable { viewModel.onInvalidateToken() }) {
                         MKText(
-                            text = "Invalider le token Discord",
+                            text = stringResource(R.string.debug_invalidate_token),
                             font = Fonts.Urbanist,
                             modifier = Modifier.padding(vertical = 20.dp)
                         )
@@ -517,33 +517,34 @@ private fun TestWarSheet(onGenerate: (TestWarParams) -> Unit) {
     var penaltyOnHost by remember { mutableIntStateOf(0) }
     var withSub by remember { mutableIntStateOf(0) }
     val penaltyAmounts = listOf(0, 10, 15, 20)
+    val none = stringResource(R.string.debug_sheet_none)
 
-    BaseScreen(title = "Créer une war de test") {
+    BaseScreen(title = stringResource(R.string.debug_create_test_war)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            MKText(text = "État", font = Fonts.NunitoBD, fontSize = 13)
-            MKSegmentedSelector(items = listOf("En cours", "Terminée non validée"), page = finished, onClick = { finished = it })
-            MKText(text = "Résultat", font = Fonts.NunitoBD, fontSize = 13)
-            MKSegmentedSelector(items = listOf("Victoire", "Défaite"), page = win, onClick = { win = it })
-            MKText(text = "Éclairs", font = Fonts.NunitoBD, fontSize = 13)
+            MKText(text = stringResource(R.string.debug_sheet_state), font = Fonts.NunitoBD, fontSize = 13)
+            MKSegmentedSelector(items = listOf(stringResource(R.string.debug_sheet_ongoing), stringResource(R.string.debug_sheet_finished_unvalidated)), page = finished, onClick = { finished = it })
+            MKText(text = stringResource(R.string.debug_sheet_result), font = Fonts.NunitoBD, fontSize = 13)
+            MKSegmentedSelector(items = listOf(stringResource(R.string.debug_sheet_win), stringResource(R.string.debug_sheet_loss)), page = win, onClick = { win = it })
+            MKText(text = stringResource(R.string.debug_sheet_shocks), font = Fonts.NunitoBD, fontSize = 13)
             MKTextField(
                 backgroundColor = Colors.blackAlphaed,
                 value = shocks,
                 onValueChange = { shocks = it.filter(Char::isDigit).take(3) },
                 keyboardType = KeyboardType.Number
             )
-            MKText(text = "Pénalité", font = Fonts.NunitoBD, fontSize = 13)
+            MKText(text = stringResource(R.string.debug_sheet_penalty), font = Fonts.NunitoBD, fontSize = 13)
             MKSegmentedSelector(
-                items = penaltyAmounts.map { if (it == 0) "Aucune" else "-$it" },
+                items = penaltyAmounts.map { if (it == 0) none else "-$it" },
                 page = penaltyIndex,
                 onClick = { penaltyIndex = it }
             )
             if (penaltyIndex > 0)
-                MKSegmentedSelector(items = listOf("Notre équipe", "Adversaire"), page = penaltyOnHost, onClick = { penaltyOnHost = it })
-            MKText(text = "Remplacement", font = Fonts.NunitoBD, fontSize = 13)
-            MKSegmentedSelector(items = listOf("Aucun", "Aléatoire"), page = withSub, onClick = { withSub = it })
+                MKSegmentedSelector(items = listOf(stringResource(R.string.debug_sheet_our_team), stringResource(R.string.debug_sheet_opponent)), page = penaltyOnHost, onClick = { penaltyOnHost = it })
+            MKText(text = stringResource(R.string.debug_sheet_sub), font = Fonts.NunitoBD, fontSize = 13)
+            MKSegmentedSelector(items = listOf(stringResource(R.string.debug_sheet_no_sub), stringResource(R.string.debug_sheet_random)), page = withSub, onClick = { withSub = it })
             MKButton(
                 modifier = Modifier.fillMaxWidth(),
-                text = "Générer",
+                text = stringResource(R.string.debug_sheet_generate),
                 onClick = {
                     onGenerate(
                         TestWarParams(
@@ -569,12 +570,12 @@ private fun UnknownOpponentCell(
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
         MKText(
-            text = "War ${diagnostic.warId} — ${diagnostic.date} — ${diagnostic.displayedScore}",
+            text = stringResource(R.string.debug_war_line, diagnostic.warId, diagnostic.date, diagnostic.displayedScore),
             font = Fonts.Urbanist,
             fontSize = 13
         )
         MKText(
-            text = "hôte ${diagnostic.teamHost} (nœud ${diagnostic.hostRosterId})",
+            text = stringResource(R.string.debug_host_line, diagnostic.teamHost, diagnostic.hostRosterId),
             fontSize = 11,
             textColor = Colors.blackAlphaed
         )
@@ -583,18 +584,18 @@ private fun UnknownOpponentCell(
             when (val resolution = opponent.resolution) {
                 is OpponentResolution.Found -> {
                     MKText(
-                        text = "id ${opponent.rawId} → source : ${resolution.teamName} [${resolution.teamTag}] (id ${resolution.teamId})",
+                        text = stringResource(R.string.debug_opp_found, opponent.rawId, resolution.teamName, resolution.teamTag, resolution.teamId),
                         fontSize = 12
                     )
                     when (resolution.mkworldCandidates.isEmpty()) {
                         true -> MKText(
-                            text = "aucun candidat mkworld par nom/tag (irrécupérable en l'état)",
+                            text = stringResource(R.string.debug_no_candidate),
                             fontSize = 11,
                             textColor = Colors.blackAlphaed
                         )
                         else -> {
                             MKText(
-                                text = "candidats mkworld (nom/tag) :",
+                                text = stringResource(R.string.debug_candidates),
                                 fontSize = 11,
                                 textColor = Colors.blackAlphaed
                             )
@@ -602,11 +603,11 @@ private fun UnknownOpponentCell(
                                 candidate.rosters.forEach { roster ->
                                     Spacer(Modifier.height(4.dp))
                                     MKText(
-                                        text = "${candidate.teamName} • ${roster.name} [${roster.tag}] (roster ${roster.rosterId})",
+                                        text = stringResource(R.string.debug_candidate_line, candidate.teamName, roster.name, roster.tag, roster.rosterId),
                                         fontSize = 12
                                     )
                                     MKButton(
-                                        text = "Réattribuer",
+                                        text = stringResource(R.string.debug_reattribute),
                                         onClick = { onReattribute(opponent.rawId, roster.rosterId) }
                                     )
                                 }
@@ -615,18 +616,18 @@ private fun UnknownOpponentCell(
                     }
                 }
                 OpponentResolution.NotFound -> MKText(
-                    text = "id ${opponent.rawId} → introuvable sur MKCentral (irrécupérable)",
+                    text = stringResource(R.string.debug_opp_not_found, opponent.rawId),
                     fontSize = 12
                 )
                 OpponentResolution.Error -> MKText(
-                    text = "id ${opponent.rawId} → erreur de résolution (réseau, réessayer)",
+                    text = stringResource(R.string.debug_opp_error, opponent.rawId),
                     fontSize = 12
                 )
             }
         }
         Spacer(Modifier.height(6.dp))
         MKButton(
-            text = "Supprimer la war",
+            text = stringResource(R.string.debug_delete_war),
             onClick = onDelete
         )
         Spacer(
@@ -650,13 +651,13 @@ private fun MissingPlayerCell(
             fontSize = 13
         )
         MKText(
-            text = "id ${player.playerId} — ${player.warCount} war(s)",
+            text = stringResource(R.string.debug_player_line, player.playerId, player.warCount),
             fontSize = 11,
             textColor = Colors.blackAlphaed
         )
         Spacer(Modifier.height(6.dp))
         MKButton(
-            text = "Ajouter en ally",
+            text = stringResource(R.string.debug_add_ally),
             onClick = onAddAsAlly
         )
         Spacer(
