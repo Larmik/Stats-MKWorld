@@ -268,6 +268,12 @@ class StatsRankingViewModel @Inject constructor(
         _kindFilter.value = filter
     }
 
+    /** Sortie de l'écran : filtre Amicaux / Officiels remis à sa valeur par défaut. */
+    fun resetKindFilter() {
+        // Sans changement, `_kindFilter` n'émet pas : `loading = true` resterait bloqué.
+        if (_kindFilter.value != WarKindFilter()) onKindFilterChange(WarKindFilter())
+    }
+
     // Interactions légères (onglet/tri/recherche/curseur) : re-filtrage instantané → posent
     // explicitement `loading = false` (la branche `combine` n'écrit jamais dans `_state`, qui
     // resterait sinon à `true` et masquerait la liste, #73). Seul `onSeasonSelected` pose `true`.

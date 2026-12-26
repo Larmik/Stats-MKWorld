@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 102 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 103 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2337,9 +2337,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-19.10 — Filtre Amicaux / Officiels : non mémorisé, mais hérité  📱 `#313`
-- **Étapes** : 1. Classements › « Joueurs » ; décocher « Officiels » ; dump. 2. Ouvrir « Larii » ; dump → `fiche` (winrate de Larii sur les amicales seules). 3. Appuyer sur « Wars » puis revenir sur « Classements » ; dump → `reouvert`.
-- **Attendu** : `fiche` : filtre « Officiels » décoché hérité (case `checked=false`) et valeurs recalculées sur les amicales seules (différentes de 47,84 %) ; `reouvert` : les deux cases `checked=true`.
+### CT-19.10 — Filtre Amicaux / Officiels : non mémorisé, mais hérité  📱 `#313` `#375`
+- **Étapes** : 1. Classements › « Joueurs » ; décocher « Officiels » ; dump. 2. Ouvrir « Larii » ; dump → `fiche` (winrate de Larii sur les amicales seules). 3. Retour ; dump → `retour`. 4. Appuyer sur « Wars » puis revenir sur « Classements » ; dump → `reouvert`.
+- **Attendu** : `fiche` : filtre « Officiels » décoché hérité (case `checked=false`) et valeurs recalculées sur les amicales seules (différentes de 47,84 %) ; `retour` : « Officiels » toujours `checked=false` (ouvrir puis fermer une fiche ne réinitialise pas le filtre) ; `reouvert` : les deux cases `checked=true` (valeur par défaut remise à la sortie du pôle Classements).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3709,6 +3709,7 @@ Recette du 2026-12-25.
 | #361 | Debug : vidage différé de l'équipe au démarrage de war | CT-8.3 |
 | #363 | Debug : lancer UpdateDataWorker à la demande | CT-5.8 |
 | #374 | Droits : le rôle RTDB prime sur le rôle MKCentral (leader/manager = Leader) | CT-17.12, CT-17.14 |
+| #375 | Classements : filtre Officiels / Amicaux réinitialisé à la sortie du pôle | CT-19.10 |
 
 **Total : 93 tickets référencés.**
 
