@@ -36,5 +36,5 @@ dans `<dir>/tmp/build.log`). Échoue sans `local.properties` (lu dès la configu
 - Tout ticket (« fais le ticket #42 », issue collée) → skill **`ticket`** ; traitement direct
   seulement sur demande explicite, en le disant (`conventions/ticket-workflow.md`).
 - Hors `/ticket` : aucun commit / push / PR sans demande explicite. Base `master` (ignorer `main`).
-- Branche `<n>_<slug>`, un commit `#<n> <nom>`, PR brouillon, jamais de merge ni de « ready »
+- Branche `<n>_<slug>`, un commit `#<n> <nom>`, PR « ready » (sans `--draft`), jamais de merge
   (`conventions/git.md`) ; périmètre des PR décidé par l'utilisateur. Issues : skill `issue`.
