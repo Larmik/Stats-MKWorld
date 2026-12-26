@@ -144,9 +144,9 @@ fun ColumnScope.PlayerProfileContent(
 
     if (showPopup.value) {
         MKDialog(
-            title = "Activer les notifications",
-            message = "Tu dois activer les notifications dans les paramètres",
-            buttonText = "Ouvrir les paramètres",
+            title = stringResource(R.string.notif_permission_title),
+            message = stringResource(R.string.notif_permission_message),
+            buttonText = stringResource(R.string.notif_permission_button),
             onButtonClick = {
                 context.startActivity(
                     Intent(
@@ -308,7 +308,7 @@ fun ColumnScope.PlayerProfileContent(
                     item {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             MKText(
-                                text = "Stats MKWorld · v${BuildConfig.VERSION_NAME}",
+                                text = stringResource(R.string.profile_version_line, stringResource(R.string.app_name), BuildConfig.VERSION_NAME),
                                 font = Fonts.Urbanist,
                                 fontSize = 11,
                                 textColor = Colors.white.copy(alpha = 0.4f)

@@ -433,11 +433,11 @@ private fun IndicatorsCard(
                 }
             }
             add(MetricTile(stringResource(R.string.maps_gagn_es), window?.mapsWonPercent?.toPercentString() ?: "-", if (showDelta) window?.mapsWonDelta else null, true, DeltaPolarity.HIGHER, stringResource(R.string.info_maps_won)))
-            add(MetricTile(stringResource(R.string.stats_regularity), window?.scoreStdDev?.let { "±$it" } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_score_std_dev)))
-            add(MetricTile(stringResource(R.string.avg_win_margin), window?.winMargin?.let { "+$it" } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_win_margin)))
-            add(MetricTile(stringResource(R.string.avg_loss_margin), window?.lossMargin?.let { "-$it" } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_loss_margin)))
+            add(MetricTile(stringResource(R.string.stats_regularity), window?.scoreStdDev?.let { stringResource(R.string.signed_plus_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_score_std_dev)))
+            add(MetricTile(stringResource(R.string.avg_win_margin), window?.winMargin?.let { stringResource(R.string.signed_plus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_win_margin)))
+            add(MetricTile(stringResource(R.string.avg_loss_margin), window?.lossMargin?.let { stringResource(R.string.signed_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_loss_margin)))
             // Pénalités (points perdus par l'équipe hôte) sur la FENÊTRE choisie.
-            add(MetricTile(stringResource(R.string.penalty_points_lost), (window?.penaltyPointsLost ?: 0).takeIf { it > 0 }?.let { "-$it" } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_penalty_points_lost)))
+            add(MetricTile(stringResource(R.string.penalty_points_lost), (window?.penaltyPointsLost ?: 0).takeIf { it > 0 }?.let { stringResource(R.string.signed_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_penalty_points_lost)))
             add(MetricTile(stringResource(R.string.shocks_per_war_short), window?.shocksPerWar?.let { String.format(java.util.Locale.getDefault(), "%.1f", it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_shocks_per_war)))
         }
         MetricTiles(tiles)
@@ -746,7 +746,7 @@ private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -
                     )
                 }
             }
-            MKText(text = "$won V · $tied N · $loss D", textColor = Colors.white66, fontSize = 12)
+            MKText(text = stringResource(R.string.stats_balance_vnd, won, tied, loss), textColor = Colors.white66, fontSize = 12)
         }
         Spacer(Modifier.height(11.dp))
         WinTieLossBar(won, tied, loss)

@@ -9,15 +9,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 /**
  * Contenu « Top / Bot » (deux colonnes Tops | Bottoms, une ligne par seuil), mutualisé (#27/#64)
- * entre fiches Adversaire/Circuit et Stats équipe. [tops]/[bottoms] = listes (libellé → compte).
+ * entre fiches Adversaire/Circuit et Stats équipe. [tops]/[bottoms] = listes (rang N → compte).
  * [usePositionFont] : police MKPosition pour les tables individuelles (positions).
  *
  * Tables équipe/adversaire (`usePositionFont` false, #64) : la ligne N=6 (redondante avec
@@ -25,13 +27,13 @@ import fr.harmoniamk.statsmkworld.ui.MKText
  */
 @Composable
 fun ColumnScope.TopBottomColumns(
-    tops: List<Pair<String, Int>>,
-    bottoms: List<Pair<String, Int>>,
+    tops: List<Pair<Int, Int>>,
+    bottoms: List<Pair<Int, Int>>,
     usePositionFont: Boolean = false
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        TopBottomColumn(title = "Tops", entries = tops, accent = Colors.green, usePositionFont = usePositionFont)
-        TopBottomColumn(title = "Bottoms", entries = bottoms, accent = Colors.red, usePositionFont = usePositionFont)
+        TopBottomColumn(title = stringResource(R.string.stats_tops), isTop = true, entries = tops, accent = Colors.green, usePositionFont = usePositionFont)
+        TopBottomColumn(title = stringResource(R.string.stats_bottoms), isTop = false, entries = bottoms, accent = Colors.red, usePositionFont = usePositionFont)
     }
 }
 
@@ -39,18 +41,19 @@ fun ColumnScope.TopBottomColumns(
  * Lignes affichées d'une table Top/Bot équipe/adversaire (#64) : sans la ligne N=6 ni les lignes
  * à 0. Source unique du rendu ET du masquage de section (`hasDisplayableTopBottom`).
  */
-fun List<Pair<String, Int>>.displayableTopBottomRows(): List<Pair<String, Int>> = this
-    .filterNot { (label, _) -> label == "Top 6" || label == "Bot 6" }
+fun List<Pair<Int, Int>>.displayableTopBottomRows(): List<Pair<Int, Int>> = this
+    .filterNot { (n, _) -> n == 6 }
     .filter { (_, count) -> count > 0 }
 
 /** Vrai s'il reste au moins une ligne affichable (N=5→2, > 0) → aligne le masquage de section sur le rendu. */
-fun hasDisplayableTopBottom(tops: List<Pair<String, Int>>, bottoms: List<Pair<String, Int>>): Boolean =
+fun hasDisplayableTopBottom(tops: List<Pair<Int, Int>>, bottoms: List<Pair<Int, Int>>): Boolean =
     tops.displayableTopBottomRows().isNotEmpty() || bottoms.displayableTopBottomRows().isNotEmpty()
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.TopBottomColumn(
     title: String,
-    entries: List<Pair<String, Int>>,
+    isTop: Boolean,
+    entries: List<Pair<Int, Int>>,
     accent: androidx.compose.ui.graphics.Color,
     usePositionFont: Boolean
 ) {
@@ -68,7 +71,8 @@ private fun androidx.compose.foundation.layout.RowScope.TopBottomColumn(
             textAlign = TextAlign.Start,
             modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
         )
-        displayed.forEach { (label, count) ->
+        displayed.forEach { (n, count) ->
+            val label = stringResource(if (isTop) R.string.stats_top_n else R.string.stats_bot_n, n)
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 3.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,

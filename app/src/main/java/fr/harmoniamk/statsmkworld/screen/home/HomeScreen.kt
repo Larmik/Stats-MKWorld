@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.home
 
 import android.annotation.SuppressLint
+import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -13,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -35,12 +37,12 @@ import fr.harmoniamk.statsmkworld.screen.warList.WarListViewModel
 import fr.harmoniamk.statsmkworld.screen.welcome.WelcomeScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 
-enum class BottomNavItem(var icon: Int, var route: String, val label: String) {
-    WELCOME(R.drawable.ic_home, "Home/Welcome", "Accueil"),
-    WARS(R.drawable.ic_wars, "Home/WarList", "Wars"),
-    STATS(R.drawable.stats, "Home/Stats", "Statistiques"),
-    RANKINGS(R.drawable.ic_podium, "Home/Rankings", "Classements"),
-    PROFILE(R.drawable.ic_profile, "Home/Profile", "Profil"),
+enum class BottomNavItem(var icon: Int, var route: String, @StringRes val labelRes: Int) {
+    WELCOME(R.drawable.ic_home, "Home/Welcome", R.string.nav_home),
+    WARS(R.drawable.ic_wars, "Home/WarList", R.string.nav_wars),
+    STATS(R.drawable.stats, "Home/Stats", R.string.nav_stats),
+    RANKINGS(R.drawable.ic_podium, "Home/Rankings", R.string.nav_rankings),
+    PROFILE(R.drawable.ic_profile, "Home/Profile", R.string.nav_profile),
 }
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -98,7 +100,7 @@ fun HomeScreen(
                         icon = {
                             Icon(
                                 painter = painterResource(id = screen.icon),
-                                contentDescription = screen.label,
+                                contentDescription = stringResource(screen.labelRes),
                                 modifier = Modifier.size(25.dp)
                             )
                         },

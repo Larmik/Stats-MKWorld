@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 409 cas, 105 tickets (#104 à #231, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376) plus les lots #248 et #249.
+- **Périmètre actuel** : 409 cas, 106 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2369,9 +2369,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Langues, thème sombre/clair, petits écrans, plein écran, images, animations. Sauf mention, session `C-Leader` Larii (18595). Langue : `adb shell cmd locale set-app-locales fr.harmoniamk.statsmkworld --locales fr|en|de` ; thème : `adb shell cmd uimode night yes|no`. Écrans de référence : Accueil, Wars, détail d'une war (n° 129), Statistiques (Individuelles et Équipe), Classements (3 onglets), Registre, Profil (Joueur, Équipe), assistant de création de war. Chaque lecture = un `uiautomator dump`.
 
-### CT-20.1 — Langue FR / EN  📱 `#314`
+### CT-20.1 — Langue FR / EN  📱 `#209` `#314`
 - **Étapes** : 1. Générer la liste des libellés FR à surveiller : valeurs de `values-fr/strings.xml` différentes de `values/strings.xml` (hors `translatable="false"`). 2. `--locales en` ; parcourir les écrans de référence ; dump de chacun. 3. Rechercher dans les dumps chaque libellé FR de la liste et les motifs `???` / `R.string`. 4. Accueil, « Équipe » : relever le libellé de série (« 3-win streak ») ; « 1 défaite » équivalent. 5. `--locales fr` ; relire l'Accueil.
-- **Attendu** : aucun dump EN ne contient un libellé FR de la liste ni `???` ; le pluriel est correct (« 3-win streak », « 1-loss streak ») ; après 5, l'Accueil est de nouveau en FR (« Momentum », « Série de 3 victoires »).
+  En EN, relever aussi : content-desc de la barre du bas ; formulaire Tab (PDF) (« Opponent n », « Score », « − row » / « + row ») ; cartes de stats (bilan « W · D · L », « Tops » / « Bottoms », « Top 3 ») ; ligne « Penalty » du tab ; en FR, « Alliés » / « Allié ».
+- **Attendu** : aucun dump EN ne contient un libellé FR de la liste ni `???` ; barre du bas en « Home », « Wars », « Statistics », « Rankings », « Profile » ; bilan « W · D · L » en EN et « V · N · D » en FR ; le pluriel est correct (« 3-win streak », « 1-loss streak ») ; après 5, l'Accueil est de nouveau en FR (« Momentum », « Série de 3 victoires »).
 - **Constat recette 20/12** : KO. Tout n'est pas traduit.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
@@ -3659,6 +3660,7 @@ Recette du 2026-12-25.
 | #200 | Accueil non réactif | CT-6.2, CT-6.3 |
 | #201 | `WarCellViewModel` figé | CT-6.6, CT-7.1, CT-7.2 |
 | #203 | Worker : délai initial | CT-4.19 |
+| #209 | Libellés en dur traduits (barre du bas, Tab, cartes de stats, PDF) | CT-20.1 |
 | #204 | Compose : onDismiss et MKText | CT-3.15, CT-20.8, CT-20.9 |
 | #206 | Popup Multi-roster | CT-17.20, CT-17.21, CT-17.22 |
 | #207 | Droits Admin / Leader : création de war et ajout d'allié | CT-8.17, CT-17.13 |

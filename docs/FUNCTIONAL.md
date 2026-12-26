@@ -124,7 +124,7 @@ L'application est organisée en **cinq pôles**, accessibles par la **barre en b
 | **Classements** | Comparer les joueurs de ton équipe, les adversaires et les circuits. |
 | **Profil** | Ton identité, ton équipe, les rôles et tous les réglages. |
 
-**Passer d'un pôle à l'autre** : appuie sur l'icône correspondante dans la barre du bas. L'application garde en mémoire où tu en étais dans chaque pôle.
+**Passer d'un pôle à l'autre** : appuie sur l'icône correspondante dans la barre du bas (ses libellés, y compris pour l'accessibilité, suivent la langue du téléphone : français ou anglais). L'application garde en mémoire où tu en étais dans chaque pôle.
 
 **La loupe 🔍 (Annuaire)** : en haut des écrans **Accueil** et **Classements**, une icône de recherche ouvre l'**Annuaire**, qui te permet de chercher n'importe quel joueur ou n'importe quelle équipe de MKCentral (voir le [chapitre 10](#10-lannuaire--rechercher-un-joueur-ou-une-équipe)).
 
@@ -418,7 +418,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 - **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de circuit (écart connu, audit B47 : selon l'écran, ces courses sont exclues ou des courses que tu n'as pas courues sont comptées). Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
-- **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats. Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
+- **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats (affiché « V · N · D » en français, « W · D · L » en anglais ; les libellés « Tops » / « Bottoms », « Top 3 », « Bot 3 » des cartes de stats et du Tab suivent aussi la langue). Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
 - **Points / war** (toi) — Tes points moyens par war. Plus c'est haut, mieux c'est.
 - **Écart moyen** (équipe) — Ici, c'est l'**écart de score moyen** : positif (« +34 »), l'équipe domine en moyenne ; négatif, elle subit.
 
@@ -513,6 +513,7 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 
 **Comment y accéder :** depuis le détail d'une war 12 joueurs, appuie sur **« Générer le Tab (PDF) »**. (Ce bouton n'existe pas en 24 joueurs.)
 
+- Les textes du formulaire, de l'aperçu et du tab (« Adversaire n », « Score », « Pénalité », menu de partage) suivent la langue du téléphone.
 - Tu peux ajuster le **nombre de lignes adverses** (de 6 à 9) avec les boutons « − ligne » et « + ligne », utile s'il y a eu des remplaçants côté adverse.
 - Renseigne le **nom et le score** de chaque joueur adverse (une ligne entièrement vide est ignorée ; un nom sans score, ou l'inverse, bloque la génération, HLorenzi comme classique). Ta saisie est conservée à la rotation de l'écran.
 - Choisis un **style** parmi ceux du générateur de HLorenzi (gb.hlorenzi.com) : **Dark** (sélectionné par défaut), **Light** (tous deux avec le circuit en fond) ou **Atlas League** (sans image de fond).

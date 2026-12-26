@@ -259,7 +259,7 @@ private fun WarTeamScoreText(score: String, overlay: (@Composable () -> Unit)? =
 @Composable
 private fun WarScoreDiffText(margin: Int) {
     MKText(
-        text = if (margin > 0) "+$margin" else margin.toString(),
+        text = if (margin > 0) stringResource(R.string.signed_plus, margin) else margin.toString(),
         font = Fonts.Urbanist,
         textColor = margin.diffColor(),
         fontSize = 20

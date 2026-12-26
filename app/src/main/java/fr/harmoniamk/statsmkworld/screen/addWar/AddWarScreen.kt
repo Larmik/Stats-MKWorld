@@ -182,13 +182,14 @@ private fun ColumnScope.OpponentStep(
     onTeamSelected: (TeamEntity) -> Unit,
     onRosterSelected: (TeamEntity, RosterInfo) -> Unit
 ) {
+    val searchDescription = stringResource(R.string.addwar_search_team_desc)
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         item {
             MKTextField(
-                baseModifier = Modifier.semantics { contentDescription = "Recherche equipe" },
+                baseModifier = Modifier.semantics { contentDescription = searchDescription },
                 value = search,
                 onValueChange = onSearch,
                 placeHolderRes = R.string.addwar_search_team,

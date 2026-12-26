@@ -376,17 +376,17 @@ class MapStats(
     // Tables d'équipe : pour chaque top/bottom N, on compte les manches où les N
     // meilleures/pires positions sont toutes dans le seuil. Une seule passe sur la liste.
     val topsTable = when {
-        isIndiv -> (6 downTo 2).map { "Top $it" to 0 }
+        isIndiv -> (6 downTo 2).map { it to 0 }
         else -> (6 downTo 2).map { n ->
-            "Top $n" to list.count { it.warTrack.track.positions.count { pos -> pos.position <= n } == n }
+            n to list.count { it.warTrack.track.positions.count { pos -> pos.position <= n } == n }
         }
     }
     val bottomsTable = when {
-        isIndiv -> (6 downTo 2).map { "Bot $it" to 0 }
+        isIndiv -> (6 downTo 2).map { it to 0 }
         else -> (6 downTo 2).map { n ->
             // seuil bas : Bot 6 -> >=7, Bot 5 -> >=8, … Bot 2 -> >=11
             val threshold = 13 - n
-            "Bot $n" to list.count { it.warTrack.track.positions.count { pos -> pos.position >= threshold } == n }
+            n to list.count { it.warTrack.track.positions.count { pos -> pos.position >= threshold } == n }
         }
     }
 
@@ -396,20 +396,20 @@ class MapStats(
     // complémentaires. Neutralisées à 0 en vue individuelle (pas de notion d'adversaire)
     // ET en 24p (le complément 1..12 n'a pas de sens hors 12p).
     val opponentTopsTable = when {
-        isIndiv || is24p -> (6 downTo 2).map { "Top $it" to 0 }
+        isIndiv || is24p -> (6 downTo 2).map { it to 0 }
         else -> (6 downTo 2).map { n ->
-            "Top $n" to list.count { detail ->
+            n to list.count { detail ->
                 val oppPositions = (1..12) - detail.warTrack.track.positions.map { it.position }.toSet()
                 oppPositions.count { pos -> pos <= n } == n
             }
         }
     }
     val opponentBottomsTable = when {
-        isIndiv || is24p -> (6 downTo 2).map { "Bot $it" to 0 }
+        isIndiv || is24p -> (6 downTo 2).map { it to 0 }
         else -> (6 downTo 2).map { n ->
             // seuil bas : Bot 6 -> >=7, Bot 5 -> >=8, … Bot 2 -> >=11
             val threshold = 13 - n
-            "Bot $n" to list.count { detail ->
+            n to list.count { detail ->
                 val oppPositions = (1..12) - detail.warTrack.track.positions.map { it.position }.toSet()
                 oppPositions.count { pos -> pos >= threshold } == n
             }

@@ -5,6 +5,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.TournamentRepositoryInterface
@@ -30,7 +31,7 @@ class UpdateDataWorker @AssistedInject constructor(
             // Nouvelle saison d'un tournoi officiel prise en compte sans release (#152).
             tournamentRepository.fetchTournaments()
             if (dataStoreRepository.notifEnabled.firstOrNull() == true)
-                context.sendDebugNotification("Données mises à jour")
+                context.sendDebugNotification(context.getString(R.string.worker_data_updated))
         }
     }
 

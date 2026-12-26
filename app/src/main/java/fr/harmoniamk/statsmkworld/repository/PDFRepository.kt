@@ -184,7 +184,7 @@ class PDFRepository @Inject constructor(@ApplicationContext private val context:
                 else -> {
                     pdfView.findViewById<TextView>(rankId).isVisible = true
                     assetId?.let { pdfView.findViewById<ImageView>(it).isVisible = false }
-                    pdfView.findViewById<TextView>(rankId).text = rank.toString() + "th"
+                    pdfView.findViewById<TextView>(rankId).text = context.getString(R.string.pdf_rank, rank)
                 }
             }
         } ?: run { pdfView.findViewById<View>(layoutId).isVisible = false }
