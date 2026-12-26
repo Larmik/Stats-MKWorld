@@ -31,10 +31,9 @@ import fr.harmoniamk.statsmkworld.model.local.UnknownOpponentDiagnostic
 import fr.harmoniamk.statsmkworld.model.local.UnresolvedOpponent
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.zip
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -63,7 +62,7 @@ interface DiagnosticRepositoryInterface {
     /** Réécrit `tags/` (rosterId → tag) d'après les équipes locales. */
     suspend fun fetchTags()
     /** Aligne rôles / rosters / alliés (Room + RTDB) sur l'équipe MKCentral courante. */
-    fun manageTransferts(): Flow<Unit>
+    suspend fun manageTransferts()
 }
 
 @Module
@@ -166,11 +165,11 @@ class DiagnosticRepository @Inject constructor(
         rawId: String,
         mkworldTeams: List<MKCTeam>?
     ): OpponentResolution {
-        if (mkworldTeams == null) return OpponentResolution.Error
+        val teams = mkworldTeams ?: return OpponentResolution.Error
 
         // Override manuel prioritaire : équipe cible = teamId mappé, tous ses rosters mkworld.
         opponentOverrides[rawId]?.let { targetTeamId ->
-            mkworldTeams.firstOrNull { it.id.toString() == targetTeamId }?.let { target ->
+            teams.firstOrNull { it.id.toString() == targetTeamId }?.let { target ->
                 return OpponentResolution.Found(
                     teamId = target.id.toString(),
                     teamName = target.name,
@@ -181,13 +180,13 @@ class DiagnosticRepository @Inject constructor(
             // teamId cible absent de la liste (hors actives 6+) → on retombe sur l'heuristique.
         }
 
-        val source = mkworldTeams.firstOrNull { team ->
+        val source = teams.firstOrNull { team ->
             team.id.toString() == rawId || team.rosters.any { it.id.toString() == rawId }
         } ?: return OpponentResolution.NotFound
 
         val nameQuery = source.name.lowercase()
         val tagQuery = source.tag.lowercase()
-        val candidates = mkworldTeams
+        val candidates = teams
             .filter { team -> team.rosters.any { it.game == "mkworld" } }
             .filter { team ->
                 val teamTag = team.tag.lowercase()
@@ -413,7 +412,7 @@ class DiagnosticRepository @Inject constructor(
             roster.forEach { p ->
                 val current = if (p in active) warId.toString() else ""
                 databaseRepository.updateUser(p.id, current)
-                firebaseRepository.updateUserCurrentWar(teamId, User(p.id, current, p.role, p.discordId, p.name))
+                firebaseRepository.updatePlayerCurrentWar(teamId, p, current)
             }
             firebaseRepository.writeCurrentWar(finalWar)
             dataStoreRepository.setCurrentWar(finalWar)
@@ -436,37 +435,37 @@ class DiagnosticRepository @Inject constructor(
         tags?.takeIf { it.isNotEmpty() }?.let { firebaseRepository.writeTags(it) }
     }
 
-    override fun manageTransferts() = dataStoreRepository.mkcTeam
-        .map { mkCentralDataSource.getTeam(it.id.toString()).successResponse }
-        .zip(databaseRepository.getPlayers()) { team, players ->
-            // Un joueur de n'importe quel roster mkworld n'est jamais traité comme parti.
-            val memberIds = team?.mkWorldRosters()?.flatMap { it.players }?.map { it.playerId }?.toSet()?.takeIf { it.isNotEmpty() }
-            if (team != null && memberIds != null) players.forEach { player ->
-                if (player.id !in memberIds) {
-                    mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
-                        val fbUser = firebaseRepository.getUser(team.id.toString(), player.id)
-                        fbUser?.let {
-                            mkcPlayer.rosters?.firstOrNull { it.game == "mkworld" }?.teamID?.toString()?.let { newTeamId ->
-                                firebaseRepository.writeUser(newTeamId, it)
-                            }
-                            firebaseRepository.writeAlly(team.id.toString(), it)
-                            databaseRepository.updateUserRoster(it.id, rosterId = ALLY_ROSTER_ID)
-                            firebaseRepository.deleteUser(team.id.toString(), it.id)
+    override suspend fun manageTransferts() {
+        val team = mkCentralDataSource.getTeam(dataStoreRepository.mkcTeam.first().id.toString()).successResponse
+        val players = databaseRepository.getPlayers().first()
+        // Un joueur de n'importe quel roster mkworld n'est jamais traité comme parti.
+        val memberIds = team?.mkWorldRosters()?.flatMap { it.players }?.map { it.playerId }?.toSet()?.takeIf { it.isNotEmpty() }
+        if (team != null && memberIds != null) players.forEach { player ->
+            if (player.id !in memberIds) {
+                mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
+                    val fbUser = firebaseRepository.getUser(team.id.toString(), player.id)
+                    fbUser?.let {
+                        mkcPlayer.rosters?.firstOrNull { it.game == "mkworld" }?.teamID?.toString()?.let { newTeamId ->
+                            firebaseRepository.writeUser(newTeamId, it)
                         }
+                        firebaseRepository.writeAlly(team.id.toString(), it)
+                        databaseRepository.updateUserRoster(it.id, rosterId = ALLY_ROSTER_ID)
+                        firebaseRepository.deleteUser(team.id.toString(), it.id)
                     }
-                } else {
-                    mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
-                        // Rôle conservé : écriture `role = 0` seulement pour un allié promu ou absent de users/.
-                        if (player.isAlly || firebaseRepository.getUser(team.id.toString(), player.id) == null) {
-                            val fbUser = User(mkcPlayer)
-                            firebaseRepository.writeUser(team.id.toString(), fbUser)
-                            firebaseRepository.deleteAlly(team.id.toString(), fbUser.id)
-                        }
-                        team.mkWorldRosters().firstOrNull { roster -> roster.players.any { it.playerId == player.id } }?.id?.toString()?.let { rosterId ->
-                            databaseRepository.updateUserRoster(mkcPlayer.id.toString(), rosterId = rosterId)
-                        }
+                }
+            } else {
+                mkCentralDataSource.getPlayer(player.id).successResponse?.let { mkcPlayer ->
+                    // Rôle conservé : écriture `role = 0` seulement pour un allié promu ou absent de users/.
+                    if (player.isAlly || firebaseRepository.getUser(team.id.toString(), player.id) == null) {
+                        val fbUser = User(mkcPlayer)
+                        firebaseRepository.writeUser(team.id.toString(), fbUser)
+                        firebaseRepository.deleteAlly(team.id.toString(), fbUser.id)
+                    }
+                    team.mkWorldRosters().firstOrNull { roster -> roster.players.any { it.playerId == player.id } }?.id?.toString()?.let { rosterId ->
+                        databaseRepository.updateUserRoster(mkcPlayer.id.toString(), rosterId = rosterId)
                     }
                 }
             }
         }
+    }
 }

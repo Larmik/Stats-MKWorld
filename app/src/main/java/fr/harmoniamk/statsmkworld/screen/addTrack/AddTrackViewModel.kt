@@ -11,8 +11,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
+import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
 import fr.harmoniamk.statsmkworld.extension.isCreator
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
@@ -28,13 +29,11 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 
@@ -109,21 +108,18 @@ class AddTrackViewModel @AssistedInject constructor(
         .zip(dataStoreRepository.mkcTeam) { details, teamHost  ->
             this.details = details
             val teamOpponents = databaseRepository.opponentTeams(details.war)
-            val hostRoster = teamHost.rosters.singleOrNull { it.id.toString() == details.war.teamHost }
-            val rosterName = hostRoster?.name ?: teamHost.name
-            val rosterId = hostRoster?.id ?: teamHost.id
+            val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost)
             val players = databaseRepository.getPlayers().firstOrNull()
                 ?.filter { it.currentWar == details.war.id.toString() }?.sortedBy { it.name }.orEmpty()
             _state.value.copy(
                 // Mode dérivé du nombre d'adversaires (source de vérité, aligné sur totalPositions).
                 is24p = teamOpponents.size > 1,
-                // Avatar de l'équipe, nom/tag du roster hôte.
-                teamHost = TeamEntity(teamHost).copy(name = rosterName, tag = hostRoster?.tag ?: teamHost.tag),
+                teamHost = displayedHost,
                 teamOpponent = teamOpponents,
                 players = players,
                 currentPlayer = players.firstOrNull(),
-                rosterName = rosterName,
-                rosterId = rosterId.toString(),
+                rosterName = displayedHost.name,
+                rosterId = details.war.teamHost,
                 totalPositions = when (teamOpponents.size > 1) {
                     true -> 24
                     else -> 12
@@ -132,8 +128,7 @@ class AddTrackViewModel @AssistedInject constructor(
             )
         }
         .onEach { _state.value = it }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
+        .mergedStateIn(viewModelScope, _state)
 
     fun onSearch(searched: String) {
         _state.value = _state.value.copy(mapList = Maps.entries.filter {

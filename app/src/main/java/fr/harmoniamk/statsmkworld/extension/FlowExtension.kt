@@ -5,8 +5,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flattenMerge
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -19,6 +23,17 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalCoroutinesApi::class)
 fun <T> Flow<T>.mergeWith(flow: Flow<T>): Flow<T> = flowOf(this, flow)
     .flattenMerge()
+
+/**
+ * Fusionne ce flow dérivé des sources avec [mutableState] (état interactif) puis l'expose en
+ * `StateFlow` (valeur initiale = `mutableState.value`). Merge non ordonné, sans changement de
+ * dispatcher (pas de `flowOn`) ; `_state` doit être déclaré avant l'appel.
+ */
+fun <T> Flow<T>.mergedStateIn(
+    scope: CoroutineScope,
+    mutableState: MutableStateFlow<T>,
+    started: SharingStarted = SharingStarted.WhileSubscribed(5000)
+): StateFlow<T> = mergeWith(mutableState).stateIn(scope, started, mutableState.value)
 
 /**
  * Émet une valeur dans ce `MutableSharedFlow` depuis un scope donné (helper pour émettre un

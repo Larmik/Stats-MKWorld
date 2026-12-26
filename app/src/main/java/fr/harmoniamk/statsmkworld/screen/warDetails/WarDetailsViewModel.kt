@@ -7,6 +7,8 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
+import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
+import fr.harmoniamk.statsmkworld.extension.hostRoster
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
@@ -50,15 +52,11 @@ class WarDetailsViewModel @AssistedInject constructor(
         .filterNotNull()
         .zip(dataStoreRepository.mkcTeam) { details, teamHost ->
             val teamOpponents = databaseRepository.opponentTeams(details.war)
-            val roster = teamHost.rosters.singleOrNull { it.id.toString() == details.war.teamHost }
+            val roster = teamHost.hostRoster(details.war.teamHost)
             State(
                 details = details,
                 players = warPlayersUseCase.withPlayersList(details.war),
-                // Avatar de l'équipe, nom/tag du roster hôte.
-                teamHost = TeamEntity(teamHost).copy(
-                    name = roster?.name ?: teamHost.name,
-                    tag = roster?.tag ?: teamHost.tag
-                ),
+                teamHost = teamHost.hostDisplayTeam(details.war.teamHost),
                 teamOpponent = teamOpponents,
                 roster = roster
             )

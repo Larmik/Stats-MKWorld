@@ -8,7 +8,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -19,12 +19,10 @@ import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
@@ -156,8 +154,7 @@ class PeriodViewModel @AssistedInject constructor(
             kindFilter = kindFilter
         )
     }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
+        .mergedStateIn(viewModelScope, _state)
 
     /** Sélection utilisateur d'une plage (dateA ≤ dateB garanti par l'appelant / borné ici). */
     fun onRangeSelected(dateA: Long, dateB: Long) {

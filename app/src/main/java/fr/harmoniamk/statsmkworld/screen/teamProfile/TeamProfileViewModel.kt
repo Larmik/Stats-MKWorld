@@ -12,7 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
@@ -30,13 +30,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -84,7 +82,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         val newSeasonDialog: Boolean = false
     )
 
-    private val _state = MutableSharedFlow<State>()
+    private val _state = MutableStateFlow(State())
     private val _onDismiss = MutableSharedFlow<Unit>()
     private val _sharedToast = MutableSharedFlow<Int>()
 
@@ -111,7 +109,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                         mkCentralRepository.searchAllPlayers(term).orEmpty().filterNot { knownIds.contains(it.id.toString()) }
                     } else listOf()
                 }
-                .collect { _state.emit(state.value.copy(playerList = it)) }
+                .collect { _state.value = state.value.copy(playerList = it) }
         }
     }
 
@@ -138,8 +136,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                 allyList = allyList
             )
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
+        .mergedStateIn(viewModelScope, _state)
 
     init {
         observePlayerSearch()
@@ -184,7 +181,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                     "me" -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                     else -> listOf()
                 }
-                _state.emit(state.value.copy(allyList = allyList))
+                _state.value = state.value.copy(allyList = allyList)
                 _onDismiss.emit(Unit)
             } else {
                 // Échec : toast + bottomsheet fermé.
@@ -195,11 +192,11 @@ class TeamProfileViewModel @AssistedInject constructor(
     }
 
     fun onNewSeasonClick() {
-        viewModelScope.launch { _state.emit(state.value.copy(newSeasonDialog = true)) }
+        viewModelScope.launch { _state.value = state.value.copy(newSeasonDialog = true) }
     }
 
     fun dismissNewSeason() {
-        viewModelScope.launch { _state.emit(state.value.copy(newSeasonDialog = false)) }
+        viewModelScope.launch { _state.value = state.value.copy(newSeasonDialog = false) }
     }
 
     // Clôt la saison en cours et en démarre une nouvelle (RTDB + Room). Leader strict.
@@ -207,7 +204,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         if (!state.value.newSeasonVisible) return
         viewModelScope.launch {
             // Dialogue fermé d'emblée : les lectures/écritures RTDB (jusqu'à 10 s hors ligne) ne le laissent plus ouvert.
-            _state.emit(state.value.copy(newSeasonDialog = false))
+            _state.value = state.value.copy(newSeasonDialog = false)
             if (currentRoleUseCase.currentRole() != Role.LEADER) return@launch
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             when {

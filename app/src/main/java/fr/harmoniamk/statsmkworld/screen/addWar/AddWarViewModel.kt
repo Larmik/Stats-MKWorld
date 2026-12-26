@@ -11,7 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
@@ -30,13 +30,11 @@ import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Optional
@@ -159,8 +157,7 @@ class AddWarViewModel @AssistedInject constructor(
                 }.toMap()
             )
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
+        .mergedStateIn(viewModelScope, _state)
 
     /**
      * Bascule 12↔24 sans re-navigation : le nombre d'adversaires change (1 vs 3),
@@ -424,28 +421,7 @@ class AddWarViewModel @AssistedInject constructor(
             return false
         }
         _state.value.playerList.flatMap { it.value }.filter { it.isSelected }.forEach {
-            when (it.player.rosterId) {
-                ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
-                    teamId = team.id.toString(),
-                    user = User(
-                        id = it.player.id,
-                        currentWar = war.id.toString(),
-                        role = it.player.role,
-                        name = it.player.name,
-                        discordId = it.player.discordId
-                    )
-                )
-                else -> firebaseRepository.updateUserCurrentWar(
-                    teamId = team.id.toString(),
-                    user = User(
-                        id = it.player.id,
-                        currentWar = war.id.toString(),
-                        role = it.player.role,
-                        name = it.player.name,
-                        discordId = it.player.discordId
-                    )
-                )
-            }
+            firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it.player, war.id.toString())
             databaseRepository.updateUser(it.player.id, war.id.toString())
         }
         dataStoreRepository.setCurrentWar(war)

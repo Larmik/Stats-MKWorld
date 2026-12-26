@@ -6,7 +6,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -32,15 +31,9 @@ class WarCellViewModel @AssistedInject constructor(
     }
 
     data class State(
-        val details: WarDetails? = null,
-        val teamHost: TeamEntity? = null,
-        val teamOpponent: List<TeamEntity>? = null,
-        val score: String? = null,
-        val diff: String? = null,
+        val header: WarCellHeader = WarCellHeader(),
         val date: String? = null,
         val mapsWon: Int? = null,
-        val rosterName: String? = null,
-        val rosterId: String? = null,
         // Tournoi officiel (#103) ; null = amical (pas de badge).
         val tournament: Tournament? = null
     )
@@ -52,23 +45,12 @@ class WarCellViewModel @AssistedInject constructor(
 
     val state = combine(warDetails, dataStoreRepository.mkcTeam) { details, host -> details to host }
         .map { (details, host) ->
-            val opponents = databaseRepository.opponentTeams(details.war)
             val mapsWon = details.warTracks.filter { it.displayedDiff.startsWith("+") }.size
-            val hostRoster = host.rosters.singleOrNull { it.id.toString() == details.war.teamHost }
-            val rosterName = hostRoster?.name ?: host.name
-            val rosterId = hostRoster?.id ?: host.id
 
             State(
-                details = details,
-                // Avatar de l'équipe, nom/tag du roster hôte (principe « afficher le roster »).
-                teamHost = TeamEntity(host).copy(name = rosterName, tag = hostRoster?.tag ?: host.tag),
-                teamOpponent = opponents,
-                score = details.displayedScore,
-                diff = details.displayedDiff,
+                header = WarCellHeader.of(details, host, databaseRepository.opponentTeams(details.war)),
                 date = Date(details.war.id).displayedString("dd/MM/yyyy"),
                 mapsWon = mapsWon,
-                rosterName = rosterName,
-                rosterId = rosterId.toString(),
                 tournament = Tournament.fromId(details.war.tournamentId)
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())

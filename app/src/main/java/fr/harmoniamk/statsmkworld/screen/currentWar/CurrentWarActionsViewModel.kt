@@ -7,7 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.isCreator
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
@@ -21,12 +21,10 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -87,8 +85,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                 otherPlayers = players?.filterNot { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, false) }
             )
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
+        .mergedStateIn(viewModelScope, _state)
 
     fun onPenaltySelected(penalty: PenaltySelector) {
         val newList = mutableListOf<PenaltySelector>()
@@ -150,53 +147,11 @@ class CurrentWarActionsViewModel @Inject constructor(
             val newPlayer = state.value.otherPlayers?.singleOrNull { it.isSelected }
             oldPlayer?.player?.let {
                 databaseRepository.updateUser(it.id, "")
-                when (it.rosterId) {
-                    ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = "",
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                    else -> firebaseRepository.updateUserCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = "",
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                }
+                firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, "")
             }
             newPlayer?.player?.let {
                 databaseRepository.updateUser(it.id, war.id.toString())
-                when (it.rosterId) {
-                    ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = war.id.toString(),
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                    else -> firebaseRepository.updateUserCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = war.id.toString(),
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                }
+                firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, war.id.toString())
             }
             _onBack.emit(Unit)
         }
@@ -221,28 +176,7 @@ class CurrentWarActionsViewModel @Inject constructor(
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
                 databaseRepository.updateUser(it.id, "")
-                if (team != null) when (it.rosterId) {
-                    ALLY_ROSTER_ID -> firebaseRepository.updateAllyCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = "",
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                    else -> firebaseRepository.updateUserCurrentWar(
-                        teamId = team.id.toString(),
-                        user = User(
-                            id = it.id,
-                            currentWar = "",
-                            role = it.role,
-                            name = it.name,
-                            discordId = it.discordId
-                        )
-                    )
-                }
+                if (team != null) firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, "")
             }
             firebaseRepository.deleteCurrentWar(war.teamHost)
             dataStoreRepository.deleteCurrentWar()

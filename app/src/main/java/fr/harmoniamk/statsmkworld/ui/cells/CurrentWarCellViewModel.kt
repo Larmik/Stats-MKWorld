@@ -6,7 +6,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
@@ -32,14 +31,8 @@ class CurrentWarCellViewModel @AssistedInject constructor(
     }
 
     data class State(
-        val details: WarDetails? = null,
-        val teamHost: TeamEntity? = null,
-        val teamOpponent: List<TeamEntity>? = null,
-        val score: String? = null,
-        val diff: String? = null,
-        val remaining: Int? = null,
-        val rosterName: String? = null,
-        val rosterId: String? = null
+        val header: WarCellHeader = WarCellHeader(),
+        val remaining: Int? = null
     )
 
     // War observée : la cellule la met à jour en place (VM mis en cache sous la clé `war.id`).
@@ -47,20 +40,9 @@ class CurrentWarCellViewModel @AssistedInject constructor(
 
     val state = combine(warFlow.filterNotNull(), dataStoreRepository.mkcTeam) { war, teamHost ->
                 val details = WarDetails(war)
-                val teamOpponents = databaseRepository.opponentTeams(details.war)
-                val hostRoster = teamHost.rosters.singleOrNull { it.id.toString() == war.teamHost }
-                val rosterName = hostRoster?.name ?: teamHost.name
-                val rosterId = hostRoster?.id ?: teamHost.id
                 State(
-                    details = details,
-                    // Avatar de l'équipe, nom/tag du roster hôte.
-                    teamHost = TeamEntity(teamHost).copy(name = rosterName, tag = hostRoster?.tag ?: teamHost.tag),
-                    teamOpponent = teamOpponents,
-                    score = details.displayedScore,
-                    diff = details.displayedDiff,
-                    remaining = 12 - war.tracks.size,
-                    rosterName = rosterName,
-                    rosterId = rosterId.toString()
+                    header = WarCellHeader.of(details, teamHost, databaseRepository.opponentTeams(details.war)),
+                    remaining = 12 - war.tracks.size
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
 

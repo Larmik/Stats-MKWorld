@@ -18,6 +18,8 @@ import fr.harmoniamk.statsmkworld.extension.toUser
 import fr.harmoniamk.statsmkworld.extension.toWar
 import fr.harmoniamk.statsmkworld.model.firebase.Season
 import fr.harmoniamk.statsmkworld.model.firebase.Tag
+import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +51,8 @@ interface FirebaseRepositoryInterface {
     suspend fun getUser(teamId: String, id: String): User?
     suspend fun writeUser(teamId: String, user: User): Boolean
     suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
-    suspend fun updateUserCurrentWar(teamId: String, user: User)
+    /** Écrit `currentWar` du [player] sous `newAllies` (allié) ou `users` (membre) ; `""` = libéré. */
+    suspend fun updatePlayerCurrentWar(teamId: String, player: PlayerEntity, currentWar: String)
 
     /** Met à jour le seul rôle d'un membre existant (`updateChildren`, les autres champs sont préservés). */
     suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean
@@ -84,7 +87,6 @@ interface FirebaseRepositoryInterface {
     /** Alliés de l'équipe ; `null` si la lecture échoue, liste vide si le nœud est absent. */
     suspend fun getAllies(teamId: String): List<User>?
     suspend fun writeAlly(teamId: String, user: User): Boolean
-    suspend fun updateAllyCurrentWar(teamId: String, user: User)
     suspend fun deleteAlly(teamId: String, ally: String): Boolean
 
     suspend fun writeTags(tags: List<Tag>)
@@ -213,8 +215,9 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     override suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean =
         database.child("users").child(teamId).child(id).updateChildren(mapOf("role" to role)).awaitWrite()
 
-    override suspend fun updateUserCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
-        val ref = database.child("users").child(teamId).child(user.id)
+    override suspend fun updatePlayerCurrentWar(teamId: String, player: PlayerEntity, currentWar: String) = withContext(Dispatchers.IO) {
+        val ref = database.child(if (player.isAlly) "newAllies" else "users").child(teamId).child(player.id)
+        val user = User(id = player.id, currentWar = currentWar, role = player.role, discordId = player.discordId, name = player.name)
         // Lecture en échec (hors ligne) : aucune écriture différée.
         val snapshot = ref.get().awaitSnapshot()
         if (snapshot?.value != null)
@@ -285,15 +288,6 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun writeAlly(teamId: String, user: User): Boolean =
         database.child("newAllies").child(teamId).child(user.id).setValue(user).awaitWrite()
-
-    override suspend fun updateAllyCurrentWar(teamId: String, user: User) = withContext(Dispatchers.IO) {
-        val ref = database.child("newAllies").child(teamId).child(user.id)
-        val snapshot = ref.get().awaitSnapshot()
-        if (snapshot?.value != null)
-            ref.updateChildren(mapOf("currentWar" to user.currentWar))
-        else if (snapshot != null) ref.setValue(user)
-        Unit
-    }
 
     override suspend fun deleteAlly(teamId: String, ally: String): Boolean =
         database.child("newAllies").child(teamId).child(ally).removeValue().awaitWrite()

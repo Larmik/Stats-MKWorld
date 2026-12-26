@@ -12,7 +12,7 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.percentShares
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toPilotRanking
@@ -34,12 +34,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 
 /**
@@ -140,7 +137,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
                     null -> wars
                     else -> wars.filter { it.war.playedWholeWar(userId) }
                 }
-                val stats = wars.withFullStats(teamId = teamId, userId = userId).first()
+                val stats = wars.withFullStats(teamId = teamId, userId = userId)
                 Triple(scopedWars, indiv, Triple(userId, stats, wars))
             }
         }
@@ -227,8 +224,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
             )
             }
         }
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
+        .mergedStateIn(viewModelScope, _state)
 
     /** Bascule Indiv/Équipe : met à jour l'état réactif, l'écran se recompose. */
     fun onModeChange(indiv: Boolean) {

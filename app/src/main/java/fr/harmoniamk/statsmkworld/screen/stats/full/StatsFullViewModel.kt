@@ -14,7 +14,7 @@ import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.isAlly
-import fr.harmoniamk.statsmkworld.extension.mergeWith
+import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.totalShocks
@@ -35,12 +35,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 
 /**
@@ -150,8 +148,7 @@ class StatsFullViewModel @AssistedInject constructor(
     private var lastComputedState: State = State(kindFilter = initialKindFilter)
 
     val state = compute()
-        .mergeWith(_state)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State(kindFilter = initialKindFilter))
+        .mergedStateIn(viewModelScope, _state)
 
     /** Sélection de saison (`number` null = tout l'historique). Pose `loading` sur le dernier
      * state complet (via `_state`) pour afficher le loader sans vider le header (#91 pt.4)
@@ -247,10 +244,8 @@ class StatsFullViewModel @AssistedInject constructor(
                 participationRateByWindow[index] = windowWars
                     .count { it.war.playedWholeWar(targetUserId) }
                     .percentOf(windowWars.size)
-                windowWars.withFullStats(userId = targetUserId, is24p = is24p)
-                    .firstOrNull()?.let { playerStatsByWindow[index] = it }
-                windowWars.withFullStats(is24p = is24p)
-                    .firstOrNull()?.let { teamStatsByWindow[index] = it }
+                playerStatsByWindow[index] = windowWars.withFullStats(userId = targetUserId, is24p = is24p)
+                teamStatsByWindow[index] = windowWars.withFullStats(is24p = is24p)
                 // MapStats (vue équipe, userId null) : tables Top/Bot 2→6 équipe ET adversaire.
                 teamMapStatsByWindow[index] = MapStats(
                     list = windowWars.flatMap { war ->
@@ -309,8 +304,6 @@ class StatsFullViewModel @AssistedInject constructor(
         if (wars.isEmpty()) return OpponentPodiums()
         val all = opponentTeams
             .withFullTeamStats(wars = wars, userId = userId, is24p = is24p)
-            .firstOrNull()
-            .orEmpty()
             .map { RankingItem.OpponentRanking(it.first, it.second) }
         val rankable = all.filter { it.stats.warStats.warsPlayed >= Stats.MIN_RANKING_SAMPLE }
         val byCount = all.sortedByDescending { it.stats.warStats.warsPlayed }
@@ -357,8 +350,7 @@ class StatsFullViewModel @AssistedInject constructor(
         val perPlayer = members.mapNotNull { player ->
             // `withFullStats` filtre déjà les wars jouées par `player.id`.
             windowWars.withFullStats(userId = player.id, is24p = is24p)
-                .firstOrNull()
-                ?.takeIf { it.warStats.warsPlayed > 0 }
+                .takeIf { it.warStats.warsPlayed > 0 }
                 ?.let { player to it }
         }
         // Contribution = part du joueur dans SES wars entières : points et éclairs ÷ total équipe

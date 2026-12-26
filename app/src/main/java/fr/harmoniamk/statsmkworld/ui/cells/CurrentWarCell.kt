@@ -44,7 +44,7 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewModel, war: War, onClick: () -> Unit) {
     LaunchedEffect(war) { viewModel.onWarChanged(war) }
     val state = viewModel.state.collectAsState()
-    when (state.value.teamOpponent.orEmpty().size > 1) {
+    when (state.value.header.teamOpponent.orEmpty().size > 1) {
         true -> CurrentWarCell24p(modifier, state.value, onClick)
         else -> CurrentWarCell12p(modifier, state.value, onClick)
     }
@@ -53,7 +53,7 @@ fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewM
 /** Rendu 12p : ligne de résultat stylée (cf. [WarCell12p]) + courses restantes. */
 @Composable
 private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: () -> Unit) {
-    val opponent = state.teamOpponent?.firstOrNull()
+    val opponent = state.header.teamOpponent?.firstOrNull()
     Row(
         modifier
             .mkCard()
@@ -83,8 +83,8 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
             }
         }
         Column(horizontalAlignment = Alignment.End) {
-            MKText(text = state.score.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, maxLines = 1)
-            state.diff?.takeIf { it.isNotEmpty() }?.let {
+            MKText(text = state.header.score.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, maxLines = 1)
+            state.header.diff?.takeIf { it.isNotEmpty() }?.let {
                 MKText(text = it, textColor = Colors.white55, fontSize = 11, maxLines = 1)
             }
         }
@@ -105,7 +105,7 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            (listOfNotNull(state.teamHost) + state.teamOpponent.orEmpty()).forEach { team ->
+            (listOfNotNull(state.header.teamHost) + state.header.teamOpponent.orEmpty()).forEach { team ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(1f)
@@ -115,7 +115,7 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
                 }
             }
         }
-        state.details?.scores?.firstOrNull { it.teamId == state.rosterId }?.let { score ->
+        state.header.details?.scores?.firstOrNull { it.teamId == state.header.rosterId }?.let { score ->
             Spacer(Modifier.height(8.dp))
             MKText(text = score.score.toString(), fontSize = 20, maxLines = 1, font = Fonts.NunitoBD, textColor = Colors.white)
         }
