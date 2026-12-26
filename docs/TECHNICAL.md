@@ -1109,6 +1109,24 @@ Le fond (circuit de la course au meilleur score d'équipe, repli `rsl`) est port
 
 ---
 
+## Gestion des States Compose
+
+Rule `ui-compose.md` : `remember` pour l'état UI éphémère, `rememberSaveable` pour ce qui doit survivre à la rotation / mort du process, `derivedStateOf` si entrée bruyante et sortie rare, `StateFlow` du ViewModel pour l'état d'écran. Inventaire des cas arbitrés :
+
+| Fichier:ligne | Type actuel | Type recommandé | Justification |
+|---|---|---|---|
+| `TeamProfileScreen.kt:78` `playerSearch` | `rememberSaveable` | `rememberSaveable` | Migré : saisie `String` à conserver. |
+| `ProfileScreen.kt:67` `playerSearch` | `rememberSaveable` | `rememberSaveable` | Migré : idem. |
+| `DebugScreen.kt:61` `playerId` | `rememberSaveable` | `rememberSaveable` | Migré : saisie `String`. |
+| `RegistryScreen.kt` `teamSearch`, `playerSearch` | `StateFlow` du VM (`playerQuery`, `teamQuery`) | inchangé | Déjà conforme : état d'écran porté par le VM, plus de `remember`. |
+| `PlayerProfileScreen.kt:96-97` `showPopup`, `showHelpPopup` | `remember` | `remember` | Popups ouvertes par un callback de permission / l'événement `restartRequired` : les sauvegarder pourrait rouvrir une popup obsolète après mort du process. |
+| `DebugScreen.kt:75` `warToDelete` | `remember` | `remember` | `Pair<String, Long>?` non compatible Bundle sans saver ; écran debug, état éphémère. |
+| `SignupScreen.kt:47` `selectedIndex` | `remember` | `remember` (conservé) | Curseur local incrémenté par les boutons en plus des sauts imposés par `state.currentPage` : le supprimer exige de revoir le VM (hors périmètre). |
+| `PlayerShockCell.kt:44` `shockCount` | sans `remember` | inchangé | Le `remember` sans clé n'existe plus : valeur lue directement, pas de valeur périmée. |
+| `MKText.kt:24`, `MKSeasonDropdown.kt:36`, `collectAsStateWithLifecycle` | `remember` / `StateFlow` | inchangé | Conformes (mesure/rendu interne, jamais en `rememberSaveable`). |
+
+---
+
 ## 17. Écran Debug
 
 ### Autres outils de l'écran Debug
