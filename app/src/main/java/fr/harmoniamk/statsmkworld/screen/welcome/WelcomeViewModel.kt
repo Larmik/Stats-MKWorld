@@ -7,7 +7,9 @@ import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.safeSubList
 import fr.harmoniamk.statsmkworld.extension.withFullStats
@@ -86,7 +88,7 @@ class WelcomeViewModel @Inject constructor(
     // War live en source du `combine` (comme WarListViewModel) : source unique de
     // `State.currentWar`, pas de one-shot concurrent écrasé via le `mergeWith` non ordonné.
     val state = dataStoreRepository.mkcPlayer
-        .mapNotNull { it.rosters?.firstOrNull { roster -> roster.game == "mkworld" }?.rosterID?.toString() }
+        .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
         .flatMapLatest { rosterId ->
             combine(
                 dataStoreRepository.mkcPlayer,
@@ -103,7 +105,7 @@ class WelcomeViewModel @Inject constructor(
         }
         .mapLatest { (player, seasonFilter, seasons, kindFilter, allWars, team, currentWar) ->
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-            val rosterId = player.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+            val rosterId = player.mkWorldRoster()?.rosterID?.toString()
             run {
                 // Saisons observées en Flow réactif (#73) ; résolution de la saison effective
                 // (défaut = saison en cours ; null = tout l'historique).
@@ -120,7 +122,7 @@ class WelcomeViewModel @Inject constructor(
                         .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
                         .map { War(it) }
                         .map { WarDetails(it) }
-                        .filter { it.war.teamOpponent.size == 1 }
+                        .filter { !it.war.is24p }
                         .sortedByDescending { it.war.id }
                     // Vues équipe (userId = null) et joueur calculées d'emblée sur les wars de la saison.
                     State(

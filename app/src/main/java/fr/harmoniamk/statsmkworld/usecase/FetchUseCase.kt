@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.usecase
 
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import dagger.Binds
 import dagger.Module
@@ -106,7 +107,7 @@ class FetchUseCase @Inject constructor(
 
         // 2. Équipe (via le roster mkworld du joueur)
         step(SyncStep.FETCH_TEAM)
-        val roster = player.rosters?.firstOrNull { it.game == "mkworld" }
+        val roster = player.mkWorldRoster()
         if (roster == null) {
             callback?.onError(SyncStep.FETCH_TEAM)
             return null
@@ -127,14 +128,14 @@ class FetchUseCase @Inject constructor(
 
         // 5. Wars de tous les rosters mkworld de l'équipe
         step(SyncStep.FETCH_WARS)
-        fetchWars(team.rosters.filter { it.game == "mkworld" }.map { it.id.toString() })
+        fetchWars(team.mkWorldRosters().map { it.id.toString() })
 
         // 6. Saisons (RTDB seasons/{teamId} → Room, attaché à l'ÉQUIPE)
         step(SyncStep.FETCH_SEASONS)
         seasonRepository.fetchSeasons(team.id.toString())
 
         // 6 bis. Joueurs de la war en cours (reconnexion)
-        team.rosters.filter { it.game == "mkworld" }
+        team.mkWorldRosters()
             .firstNotNullOfOrNull { firebaseRepository.getCurrentWar(it.id.toString()) }
             ?.let { restoreCurrentWarPlayers(it) }
 
@@ -162,7 +163,7 @@ class FetchUseCase @Inject constructor(
             // équipe) → résolu PAR membre, SÉQUENTIELLEMENT (une rafale parallèle se
             // fait throttler par MKCentral → successResponse=null sans exception). Chaque appel
             // tolérant aux échecs (runCatching → avatar null = initiales), tous traités pareil.
-            val mkWorldRosters = it.rosters.filter { roster -> roster.game == "mkworld" }
+            val mkWorldRosters = it.mkWorldRosters()
             // Rôle calculé par joueur : leader/manager dans un seul de ses rosters suffit.
             val leaderIds = mkWorldRosters.flatMap { roster -> roster.players }.filter { player -> player.leader || player.manager }.map { player -> player.playerId }.toSet()
             val entities = mkWorldRosters.flatMap { roster ->

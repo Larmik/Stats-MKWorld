@@ -3,6 +3,7 @@ package fr.harmoniamk.statsmkworld.database.entities
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.local.RosterInfo
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
@@ -26,7 +27,7 @@ data class TeamEntity(
         tag = team.tag,
         color = team.color.toInt(),
         logo = team.logo,
-        rosters = team.rosters.filter { it.game == "mkworld" }.map { RosterInfo(it) }
+        rosters = team.mkWorldRosters().map { RosterInfo(it) }
     )
 
     constructor(roster: MKCTeamRoster): this(

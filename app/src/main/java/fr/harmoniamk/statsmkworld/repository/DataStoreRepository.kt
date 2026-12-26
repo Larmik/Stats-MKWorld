@@ -17,7 +17,7 @@ import fr.harmoniamk.statsmkworld.debug.MKCPlayerProto
 import fr.harmoniamk.statsmkworld.debug.MKCTeamProto
 import fr.harmoniamk.statsmkworld.debug.WarProto
 import fr.harmoniamk.statsmkworld.model.firebase.War
-import fr.harmoniamk.statsmkworld.model.local.DatastoreWar
+import fr.harmoniamk.statsmkworld.serializers.WarProtoMapper
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.serializers.mkcPlayerDataStore
@@ -101,7 +101,7 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
 
     override suspend fun setCurrentWar(war: War) {
         context.warDataStore.updateData {
-            DatastoreWar(war).proto
+            WarProtoMapper.toProto(war)
         }
     }
 
@@ -200,8 +200,7 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
 
     override val war: Flow<War?>
         get() = context.warDataStore.data
-            .map { DatastoreWar(it) }
-            .map { War(it).takeIf { it.id != 0L } }
+            .map { WarProtoMapper.fromProto(it).takeIf { it.id != 0L } }
 
     override val lastUpdate: Flow<Long>
         get() {

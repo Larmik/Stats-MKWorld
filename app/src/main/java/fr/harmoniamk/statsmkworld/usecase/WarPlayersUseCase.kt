@@ -6,7 +6,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.model.firebase.War
-import fr.harmoniamk.statsmkworld.model.local.PlayerPosition
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
@@ -15,6 +14,7 @@ import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
+import fr.harmoniamk.statsmkworld.extension.is24p
 
 /** Joueurs d'une war avec score, courses jouées et shocks (Room + Firebase + DataStore). */
 interface WarPlayersUseCaseInterface {
@@ -62,46 +62,23 @@ class WarPlayersUseCase @Inject constructor(
         }
 
         val trackList = war.tracks
-        val finalList = mutableListOf<PlayerScore>()
-        val positions = mutableListOf<Pair<PlayerEntity?, Int>>()
-        val shocks =  trackList.flatMap { it.shocks.orEmpty() }
-        val is24p = war.teamOpponent.size > 1
-        trackList.forEach {
-            it.positions.takeIf { it.isNotEmpty() }?.let { warPositions ->
-                val trackPositions = mutableListOf<PlayerPosition>()
-                warPositions.forEach { position ->
-                    trackPositions.add(
-                        PlayerPosition(
-                            position = position,
-                            player = players.map { it.player }.singleOrNull { it?.id == position.playerId }
-                        )
-                    )
-                }
-                trackPositions.groupBy { it.player }.entries.forEach { entry ->
-                    positions.add(
-                        Pair(
-                            entry.key,
-                            entry.value.sumOf { playerPos -> playerPos.position.position.positionToPoints(is24p) }
-                        )
-                    )
-                }
-            }
-        }
-        val temp = positions.groupBy { it.first }
-            .map { Pair(it.key, it.value.sumOf { it.second }) }
+        val shocks = trackList.flatMap { it.shocks.orEmpty() }
+        val is24p = war.is24p
+        val playersById = players.mapNotNull { it.player }.associateBy { it.id }
+        // Joueurs non résolus : regroupés sous la clé `null`.
+        val finalList = trackList.flatMap { it.positions }
+            .groupBy { playersById[it.playerId] }
+            .map { (player, playerPositions) -> player to playerPositions.sumOf { it.position.positionToPoints(is24p) } }
             .sortedByDescending { it.second }
-        temp.forEach { pair ->
-            finalList.add(PlayerScore(
-                player = pair.first,
-                score = pair.second,
-                trackPlayed = trackList.filter { it.positions.any { it.playerId == pair.first?.id } }.size,
-                shockCount = shocks.filter { it.playerId == pair.first?.id }.sumOf { it.count }
-            ))
-        }
+            .map { (player, score) ->
+                PlayerScore(
+                    player = player,
+                    score = score,
+                    trackPlayed = trackList.count { track -> track.positions.any { it.playerId == player?.id } },
+                    shockCount = shocks.filter { it.playerId == player?.id }.sumOf { it.count }
+                )
+            }
         val scoredPlayerIds = finalList.mapTo(HashSet()) { it.player?.id }
-        players
-            .filter { !scoredPlayerIds.contains(it.player?.id) }
-            .forEach { finalList.add(it) }
-        return finalList
+        return finalList + players.filter { !scoredPlayerIds.contains(it.player?.id) }
     }
 }

@@ -7,7 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.isCreator
-import fr.harmoniamk.statsmkworld.extension.sum
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -68,7 +68,7 @@ class CurrentWarViewModel @Inject constructor(
 
     init {
         dataStoreRepository.mkcPlayer
-            .mapNotNull { it.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString() }
+            .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
             .flatMapLatest { firebaseRepository.listenToCurrentWar(it) }
             .onEach { war ->
                 // War supprimée (fin ou annulation sur un autre appareil) : retour à l'accueil.

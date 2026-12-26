@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -105,7 +106,7 @@ class MapDetailViewModel @AssistedInject constructor(
             withContext(Dispatchers.Default) {
             val warEntities = wars.filterBySeason(season)
                 .filterByKind(kindFilter)
-                .filter { it.teamOpponent.size == 1 }  // 12p uniquement
+                .filter { !it.is24p }  // 12p uniquement
             val warDetails = warEntities.map { WarDetails(War(it)) }
             val scopeUserId = if (indiv) currentUserId else null
             // Toutes les manches du circuit (scope équipe + pilotes) ; en indiv, filtrées ensuite.

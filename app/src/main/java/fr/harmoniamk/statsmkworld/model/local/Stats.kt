@@ -4,7 +4,6 @@ import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.sizeOrOne
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
-import fr.harmoniamk.statsmkworld.extension.sum
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -416,10 +415,10 @@ class MapStats(
         }
     }
 
-    val shockCount = list.map {
+    val shockCount = list.sumOf {
         it.warTrack.track.shocks?.filter { (isIndiv && it.playerId == userId) || !isIndiv }
-            ?.sumOf { it.count }
-    }.sum()
+            ?.sumOf { it.count } ?: 0
+    }
 
     /**
      * Répartition des positions (position → nombre d'occurrences) sur l'ensemble des

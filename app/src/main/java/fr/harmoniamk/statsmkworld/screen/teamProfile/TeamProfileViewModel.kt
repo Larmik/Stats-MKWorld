@@ -147,7 +147,7 @@ class TeamProfileViewModel @AssistedInject constructor(
      * indicateurs MKCentral leader/manager) + avatar MKCentral (résolu en séquence par le repository).
      */
     private suspend fun resolveMembers(team: MKCTeam): List<MemberInfo> {
-        val rosters = team.rosters.filter { it.game == "mkworld" }
+        val rosters = team.mkWorldRosters()
         val firebaseRoles = when (id) {
             "me" -> firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
             else -> emptyMap()

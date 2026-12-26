@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 
 /** Ouverture de session (rôle + écriture sous `users/`), partagée par le login réel et Debug. */
 interface LoginUseCaseInterface {
@@ -53,7 +54,7 @@ class LoginUseCase @Inject constructor(
         val syncedTeamId = fetchUseCase.fetchData(player.id.toString(), callback)
 
         val team = dataStoreRepository.mkcTeam.firstOrNull()
-        val rosters = team?.rosters?.filter { it.game == "mkworld" }
+        val rosters = team?.mkWorldRosters()
         val rosterPlayer = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
 
         // Joueur sans roster mkworld : rien n'est écrit sous users/.

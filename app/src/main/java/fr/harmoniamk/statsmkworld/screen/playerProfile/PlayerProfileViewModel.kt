@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -102,7 +103,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             val currentRole = currentRoleUseCase.currentRole()
             val isLeader = currentRole == Role.LEADER
 
-            val mkWorldRosters = team?.rosters?.filter { it.game == "mkworld" }.orEmpty()
+            val mkWorldRosters = team?.mkWorldRosters().orEmpty()
 
             val hasMultiRoster = mkWorldRosters.size > 1
 
@@ -146,8 +147,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
                             && isLeader == true
                             && id != "me"
                             && id != _state.value.currentPlayer?.id?.toString()
-                            && it.rosters?.filter { it.game == "mkworld" }
-                        ?.any { it.teamID.toString() == team?.id?.toString() } == true
+                            && it.mkWorldRosters()
+                        .any { it.teamID.toString() == team?.id?.toString() }
                 }?.let {
                     when (it) {
                         R.string.admin -> R.string.basculer_en_tant_que_membre

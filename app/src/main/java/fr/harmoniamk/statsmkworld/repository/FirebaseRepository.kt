@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
@@ -137,7 +138,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     private suspend fun currentRosterId(): String? = dataStoreRepository.mkcPlayer
         .firstOrNull()
-        ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
+        ?.mkWorldRoster()?.rosterID?.toString()
 
     override suspend fun getUser(teamId: String, id: String): User? = withContext(Dispatchers.IO) {
         database.child("users").child(teamId).child(id).get().awaitSnapshot()?.toUser()
