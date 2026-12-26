@@ -238,7 +238,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     }
 
     // Écrit une war historique sous un nœud hôte explicite (wars/{teamId}/{warId}), pas le
-    // roster courant. Pour la migration teamId→rosterId (Debug) : réécriture sous war.teamHost.
+    // roster courant. Utilisé par le diagnostic Debug (réattribution adversaire, tournoi).
     override suspend fun writeWar(teamId: String, war: War): Boolean =
         database.child("wars").child(teamId).child(war.id.toString()).setValue(war).awaitWrite()
 

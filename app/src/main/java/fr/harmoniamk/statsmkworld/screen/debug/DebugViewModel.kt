@@ -216,16 +216,6 @@ class DebugViewModel @Inject constructor(
             }.launchIn(viewModelScope)
     }
 
-    fun onMigrateOpponents() {
-        flowOf(Unit)
-            .onEach { _sharedLoading.emit(DebugMessage(R.string.debug_loading_migrate_opponents)) }
-            .flatMapLatest { fetchUseCase.migrateOpponentsToRoster() }
-            .onEach {
-                _sharedLoading.emit(null)
-                _sharedToast.emit(DebugMessage(R.string.debug_toast_migrate_opponents_done))
-            }.launchIn(viewModelScope)
-    }
-
     fun onDiagnoseUnknownOpponents() {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_diag_opponents))

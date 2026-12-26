@@ -211,24 +211,6 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { viewModel.onMigrateOpponents() }) {
-                    MKText(
-                        text = stringResource(R.string.debug_migrate_opponents),
-                        font = Fonts.Urbanist,
-                        modifier = Modifier.padding(vertical = 20.dp)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(Colors.blackAlphaed)
-                )
-            }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
                         .clickable { viewModel.onDiagnoseUnknownOpponents() }) {
                     MKText(
                         text = stringResource(R.string.debug_diag_opponents),

@@ -480,7 +480,6 @@
     <string name="debug_create_test_war">Create a test war</string>
     <string name="debug_update_bot_data">Update LariisBot data</string>
     <string name="debug_update_transfers">Update transfers</string>
-    <string name="debug_migrate_opponents">Migrate opponents (teamId → roster)</string>
     <string name="debug_diag_opponents">Diagnose unknown opponents</string>
     <string name="debug_diag_players">Diagnose missing players</string>
     <string name="debug_test_notif">Notification test</string>
@@ -530,8 +529,6 @@
     <string name="debug_toast_token_invalidated">Discord token invalidated</string>
     <string name="debug_toast_worker_requested">Sync (worker) requested</string>
     <string name="debug_loading_transfers">Transfers in progress...</string>
-    <string name="debug_loading_migrate_opponents">Migrating opponents...</string>
-    <string name="debug_toast_migrate_opponents_done">Opponent migration finished</string>
     <string name="debug_loading_diag_opponents">Diagnosing unknown opponents...</string>
     <string name="debug_loading_reattribute">Reassigning...</string>
     <string name="debug_toast_reattributed">Reassignment done</string>

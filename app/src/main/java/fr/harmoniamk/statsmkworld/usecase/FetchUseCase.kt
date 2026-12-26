@@ -59,7 +59,6 @@ interface FetchUseCaseInterface {
      */
     suspend fun restoreCurrentWarPlayers(war: War)
     fun manageTransferts(): Flow<Unit>
-    fun migrateOpponentsToRoster(): Flow<Unit>
 }
 
 @FlowPreview
@@ -341,39 +340,6 @@ class FetchUseCase @Inject constructor(
                             databaseRepository.updateUserRoster(mkcPlayer.id.toString(), rosterId = rosterId)
                         }
                     }
-                }
-            }
-        }
-
-
-    // Migration idempotente teamId → rosterId des adversaires des wars historiques
-    // (wars/{host}/{warId} ; currentWars exclu). Pour chaque id de War.teamOpponent :
-    //  - teamId d'une équipe MONO-roster mkworld → remplacé par ce rosterId ;
-    //  - équipe multi-rosters (roster joué inconnu) ou rosterId déjà → laissé tel quel.
-    // Garde-fou : remplacement seulement si le rosterId cible se résout (getTeam != null) —
-    // sinon le nom/logo disparaîtrait à l'affichage. War réécrite uniquement si teamOpponent
-    // change réellement (idempotent).
-    override fun migrateOpponentsToRoster() = dataStoreRepository.mkcTeam
-        .map { it.rosters.filter { roster -> roster.game == "mkworld" }.map { roster -> roster.id.toString() } }
-        .zip(databaseRepository.getTeams()) { hostRosterIds, teams ->
-            // teamId → rosterId pour les équipes mono-roster dont le rosterId cible se résout.
-            val monoRosterMap = teams
-                .filter { it.rosters.size == 1 }
-                .mapNotNull { team ->
-                    val rosterId = team.rosters.first().id
-                    when (databaseRepository.getTeam(rosterId)) {
-                        null -> null
-                        else -> team.id to rosterId
-                    }
-                }
-                .toMap()
-            hostRosterIds.forEach { hostId ->
-                firebaseRepository.getWars(hostId).orEmpty().forEach { war ->
-                    val migrated = war.teamOpponent.map { opponentId ->
-                        monoRosterMap[opponentId] ?: opponentId
-                    }
-                    if (migrated != war.teamOpponent)
-                        firebaseRepository.writeWar(hostId, war.copy(teamOpponent = migrated))
                 }
             }
         }
