@@ -42,7 +42,7 @@ import fr.harmoniamk.statsmkworld.model.local.MarkdownSyntax
 @Composable
 fun MKMarkdownText(markdown: String, modifier: Modifier = Modifier, textColor: Color = Colors.white) {
     val blocks = remember(markdown) { MarkdownBlockParser().parse(markdown) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
         blocks.forEach { block ->
             when (block) {
                 is MarkdownBlock.Heading -> MarkdownLine(
@@ -50,7 +50,7 @@ fun MKMarkdownText(markdown: String, modifier: Modifier = Modifier, textColor: C
                     font = Fonts.NunitoBD,
                     fontSize = if (block.level <= 2) 16 else 14,
                     textColor = textColor,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = Spacing.s4)
                 )
                 is MarkdownBlock.Paragraph -> MarkdownLine(text = block.text, textColor = textColor)
                 is MarkdownBlock.ListItem -> Row {

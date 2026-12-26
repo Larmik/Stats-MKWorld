@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,22 +25,20 @@ fun MKHeaderChip(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = MKShapes.button
     Row(
         modifier = modifier
             .clip(shape)
             .background(Colors.white30, shape)
             .border(1.dp, Colors.whiteBorderSoft, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = Spacing.s10, vertical = Spacing.s7),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s5)
     ) {
         MKText(
             text = label,
-            font = Fonts.NunitoBD,
-            textColor = Colors.white,
-            fontSize = 12,
+            style = TextStyles.bold12White,
             textAlign = TextAlign.Start,
             maxLines = 1
         )

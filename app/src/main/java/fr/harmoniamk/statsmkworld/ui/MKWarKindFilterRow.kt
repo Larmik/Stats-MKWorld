@@ -22,7 +22,7 @@ fun MKWarKindFilterRow(
     modifier: Modifier = Modifier
 ) {
     // Dernière case verrouillée : un changement sans effet n'est pas propagé (sinon loaders bloqués).
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s7)) {
         MKCheckbox(
             label = stringResource(R.string.war_kind_friendly),
             checked = filter.friendly,

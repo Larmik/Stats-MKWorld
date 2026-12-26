@@ -34,6 +34,8 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.TrackHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
@@ -54,15 +56,15 @@ fun TrackDetailsScreen(
     BaseScreen(title = stringResource(R.string.trackdetails_title), onBack = onBack, modifier = Modifier.fillMaxSize()) {
         state.track?.let { track ->
             CourseHeaderCard(track = track, courseNumber = state.courseNumber)
-            Spacer(Modifier.height(9.dp))
+            Spacer(Modifier.height(Spacing.s9))
 
             StatCard(title = stringResource(R.string.trackdetails_positions_shocks)) {
                 // Une tuile par joueur, triée par position (1, 3, 5…).
                 val players = state.positions.sortedBy { it.position.position }
                 players.chunked(2).forEach { pair ->
                     Row(
-                        Modifier.fillMaxWidth().padding(bottom = 9.dp),
-                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        Modifier.fillMaxWidth().padding(bottom = Spacing.s9),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s9)
                     ) {
                         pair.forEach { playerPosition ->
                             PositionShockTile(
@@ -78,7 +80,7 @@ fun TrackDetailsScreen(
             }
 
             if (state.buttonVisible) {
-                Spacer(Modifier.height(9.dp))
+                Spacer(Modifier.height(Spacing.s9))
                 MKButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(R.string.trackdetails_edit),
@@ -103,20 +105,18 @@ private fun PositionShockTile(
     Column(
         modifier
             .background(Colors.white30, MKShapes.card)
-            .padding(11.dp)
+            .padding(Spacing.s11)
     ) {
         MKText(
             text = playerPosition.player?.name.orEmpty().displayName,
-            font = Fonts.NunitoBD,
-            fontSize = 10,
-            textColor = Colors.white66,
+            style = TextStyles.bold10White66,
             textAlign = TextAlign.Start,
             maxLines = 1
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(top = 5.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s6),
+            modifier = Modifier.padding(top = Spacing.s5)
         ) {
             MKText(
                 text = playerPosition.position.position.toString(),
@@ -151,12 +151,10 @@ private fun CourseHeaderCard(track: WarTrackDetails, courseNumber: Int) {
     TrackHeaderCard(maps = track.maps) {
         MKText(
             text = stringResource(R.string.trackdetails_course_prefix, courseNumber),
-            textColor = Colors.white66,
-            fontSize = 12
-        )
+            style = TextStyles.mutedCaption)
         if (!track.is24p) {
-            MKText(text = " · ", textColor = Colors.white66, fontSize = 12)
-            MKText(text = track.displayedResult, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 12)
+            MKText(text = " · ", style = TextStyles.mutedCaption)
+            MKText(text = track.displayedResult, style = TextStyles.bold12White)
             MKText(
                 text = " (${track.displayedDiff})",
                 font = Fonts.NunitoBD,

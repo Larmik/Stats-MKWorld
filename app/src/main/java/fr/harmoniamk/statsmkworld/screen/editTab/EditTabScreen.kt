@@ -1,5 +1,8 @@
 package fr.harmoniamk.statsmkworld.screen.editTab
 
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -82,11 +84,11 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
     BaseScreen(title = stringResource(R.string.tab_pdf_title), onBack = onBack) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s9)
         ) {
             // 1. Chips compteur de lignes : − ligne / N lignes / + ligne (min 6, max 9).
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s7)) {
                     MKChip(
                         label = stringResource(R.string.tab_row_remove),
                         active = false,
@@ -108,7 +110,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
 
             // 2. Lignes de saisie (Adversaire N + Score) générées dynamiquement.
             items(rows, key = { it }) { index ->
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                     Box(Modifier.weight(2f)) {
                         MKTextField(
                             value = valuesListName[index],
@@ -137,13 +139,10 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
 
             // 3. Style HLorenzi (segmented partagé) + CTA HLorenzi.
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s6)) {
                     MKText(
                         text = stringResource(R.string.tab_lorenzi_style),
-                        font = Fonts.NunitoBD,
-                        textColor = Colors.white,
-                        fontSize = 12
-                    )
+                        style = TextStyles.bold12White)
                     MKSegmentedSelector(
                         items = LorenziStylePreset.entries.map { it.style.name },
                         page = state.value.preset.ordinal,
@@ -184,7 +183,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                         model = png,
                         contentDescription = stringResource(R.string.tab_lorenzi_preview),
                         contentScale = ContentScale.FillWidth,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        modifier = Modifier.fillMaxWidth().clip(MKShapes.button)
                     )
                 }
                 item {

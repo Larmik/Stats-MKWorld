@@ -20,6 +20,7 @@ import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.WarPlayerRankingCard
 import fr.harmoniamk.statsmkworld.ui.cells.WarScoreCard
 import fr.harmoniamk.statsmkworld.ui.cells.WarTracksSection
@@ -48,7 +49,7 @@ fun WarDetailsScreen(
             val opponentId = details.war.teamOpponent.firstOrNull()
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.s11)
             ) {
                 // 1. Carte score : hôte VS adversaire(s), sans sous-titre (war terminée).
                 item {
@@ -72,7 +73,7 @@ fun WarDetailsScreen(
 
                 // 3. Boutons : « Tab (PDF) » (12 j / 1v1 uniquement) + « Voir l'adversaire ».
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                         if (!is24p) {
                             MKButton(
                                 icon = R.drawable.ic_share,

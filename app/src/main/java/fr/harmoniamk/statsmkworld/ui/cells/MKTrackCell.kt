@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +35,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 private const val TrackNameFontSize = 12
 private const val TrackTagFontSize = 10
@@ -93,18 +94,18 @@ fun MKTrackCell(
         Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
         // 2. Colonne centrale : image du circuit + nom + tag, hauteur naturelle centrée (Row).
         Column(
-            Modifier.weight(1f).padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
+            Modifier.weight(1f).padding(start = Spacing.s8, top = Spacing.s8, bottom = Spacing.s8),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             displayedMap?.let {
                 Image(
                     painter = painterResource(it.picture),
                     contentDescription = null,
-                    modifier = Modifier.size(width = 56.dp, height = 36.dp).clip(RoundedCornerShape(4.dp))
+                    modifier = Modifier.size(width = 56.dp, height = 36.dp).clip(MKShapes.tag)
                 )
             }
             MKText(
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = Spacing.s4),
                 text = displayedMap?.label?.let { stringResource(it) } ?: "-",
                 font = Fonts.NunitoBD,
                 textColor = Colors.white,
@@ -120,7 +121,7 @@ fun MKTrackCell(
         Column(
             Modifier.width(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s2)
         ) {
             // Au-delà du seuil : une icône + compteur, pour tenir dans la hauteur fixe.
             repeat(if (shockCount > MaxShockIcons) 1 else shockCount) {
@@ -136,14 +137,12 @@ fun MKTrackCell(
         // 4. Score + diff (course jouée uniquement), à DROITE, centrés verticalement.
         track?.let {
             Column(
-                Modifier.padding(start = 6.dp, end = 8.dp),
+                Modifier.padding(start = Spacing.s6, end = Spacing.s8),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 MKText(
                     text = if (is24p) it.teamScore.toString() else it.displayedResult.replace(" - ", "-"),
-                    font = Fonts.Urbanist,
-                    textColor = Colors.white,
-                    fontSize = 15,
+                    style = TextStyles.urbanist15White,
                     maxLines = 1
                 )
                 if (!is24p) MKText(
@@ -151,7 +150,7 @@ fun MKTrackCell(
                     font = Fonts.Urbanist,
                     textColor = accent,
                     fontSize = 12,
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.padding(top = Spacing.s2)
                 )
             }
         }

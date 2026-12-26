@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,18 +24,18 @@ fun MKCheckbox(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MKShapes.pill
     Row(
         modifier
             .clip(shape)
             .background(Colors.white30, shape)
             .border(1.dp, Colors.whiteBorderSoft, shape)
             .clickable(onClick = onClick)
-            .padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            .padding(start = Spacing.s6, end = Spacing.s12, top = Spacing.s4, bottom = Spacing.s4),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s7)
     ) {
         MKListRowCheck(selected = checked)
-        MKText(text = label, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 12, maxLines = 1)
+        MKText(text = label, style = TextStyles.bold12White, maxLines = 1)
     }
 }

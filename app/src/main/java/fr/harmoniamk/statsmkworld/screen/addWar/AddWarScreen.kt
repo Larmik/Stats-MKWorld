@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -56,6 +57,7 @@ import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKStepper
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRow
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
@@ -113,7 +115,7 @@ fun AddWarScreen(
         //     page = if (state.is24p) 1 else 0,
         //     onClick = { selected -> viewModel.onModeChange(selected == 1) }
         // )
-        // Spacer(Modifier.height(11.dp))
+        // Spacer(Modifier.height(Spacing.s11))
         // Création en cours : contenu masqué (évite le retour visuel à l'étape 1 avant la navigation).
         if (state.isCreating) {
             CircularProgressIndicator()
@@ -138,7 +140,7 @@ fun AddWarScreen(
             },
             onStepClick = viewModel::onStepChange
         )
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(Spacing.s13))
 
         when (state.step) {
             0 -> OpponentStep(
@@ -180,7 +182,7 @@ private fun ColumnScope.OpponentStep(
     val searchDescription = stringResource(R.string.addwar_search_team_desc)
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f),
-        verticalArrangement = Arrangement.spacedBy(11.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         item {
             MKTextField(
@@ -195,7 +197,7 @@ private fun ColumnScope.OpponentStep(
             Eyebrow(stringResource(R.string.addwar_select_opponent))
         }
         items(state.teamList, key = { it.id }) { team ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 val rosterCount = team.rosters.size
                 MKListRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -223,10 +225,9 @@ private fun ColumnScope.OpponentStep(
         item {
             MKText(
                 text = stringResource(R.string.addwar_roster_hint),
-                textColor = Colors.white55,
-                fontSize = 12,
+                style = TextStyles.reg12White55,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.s2)
             )
         }
     }
@@ -240,8 +241,8 @@ private fun RosterPicker(rosters: List<RosterInfo>, color: Int?, onRosterSelecte
             .fillMaxWidth()
             .clip(MKShapes.card)
             .background(Colors.white30, MKShapes.card)
-            .padding(11.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+            .padding(Spacing.s11),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s7)
     ) {
         Eyebrow(stringResource(R.string.addwar_pick_roster))
         rosters.forEach { roster ->
@@ -270,7 +271,7 @@ private fun ColumnScope.PlayersStep(
 ) {
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f),
-        verticalArrangement = Arrangement.spacedBy(11.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         // 1. Carte de progression (compteur + barre).
         item {
@@ -322,7 +323,7 @@ private fun ColumnScope.RecapStep(
 ) {
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f),
-        verticalArrangement = Arrangement.spacedBy(11.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         // Adversaire(s) : nom/tag du roster, avatar de l'équipe.
         item { Eyebrow(stringResource(R.string.addwar_recap_opponent)) }
@@ -377,8 +378,8 @@ private fun ColumnScope.RecapStep(
         }
     }
     // Pied : Précédent + CTA « Démarrer la war » (unique bouton de lancement du wizard).
-    Spacer(Modifier.height(9.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Spacer(Modifier.height(Spacing.s9))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
         MKButton(
             modifier = Modifier.weight(1f),
             text = stringResource(R.string.addwar_previous),

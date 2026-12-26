@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +31,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKTeamLogo
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 
 /**
@@ -57,31 +59,31 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
         modifier
             .mkCard()
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         OutcomeChip(state.outcome)
         TeamCrest(opponent, 32.dp, fontSize = 11, color = Colors.black, text = opponent?.tag.orEmpty())
         Column(Modifier.weight(1f)) {
-            MKText(text = stringResource(R.string.home_vs, opponent?.name.orEmpty()), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, textAlign = TextAlign.Start, maxLines = 1)
+            MKText(text = stringResource(R.string.home_vs, opponent?.name.orEmpty()), style = TextStyles.bold14White, textAlign = TextAlign.Start, maxLines = 1)
             Row(
-                Modifier.padding(top = 2.dp),
+                Modifier.padding(top = Spacing.s2),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s6)
             ) {
-                MKText(text = state.date.orEmpty(), textColor = Colors.white55, fontSize = 11, textAlign = TextAlign.Start)
+                MKText(text = state.date.orEmpty(), style = TextStyles.reg11White55, textAlign = TextAlign.Start)
                 // Badge de tournoi, absent pour une war amicale.
                 state.tournament?.let { TournamentBadge(tournament = it, height = 14.dp) }
             }
         }
         Column(horizontalAlignment = Alignment.End) {
-            MKText(text = state.header.score.orEmpty(), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 14, maxLines = 1)
+            MKText(text = state.header.score.orEmpty(), style = TextStyles.bold14White, maxLines = 1)
             if (diff.isNotEmpty()) {
-                MKText(text = diff, textColor = Colors.white55, fontSize = 11, maxLines = 1)
+                MKText(text = diff, style = TextStyles.reg11White55, maxLines = 1)
             }
             state.mapsWon?.let {
-                MKText(text = stringResource(R.string.maps_won, it.toString()), textColor = Colors.white55, fontSize = 10, maxLines = 1, modifier = Modifier.padding(top = 1.dp))
+                MKText(text = stringResource(R.string.maps_won, it.toString()), textColor = Colors.white55, fontSize = 10, maxLines = 1, modifier = Modifier.padding(top = Spacing.s1))
             }
         }
     }
@@ -98,23 +100,23 @@ private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClic
     val borderColor = if (hostInTop2) Colors.green else Colors.red
     Column(
         modifier
-            .background(Colors.whiteAlphaed, RoundedCornerShape(5.dp))
-            .border(2.dp, borderColor, RoundedCornerShape(5.dp))
+            .background(Colors.whiteAlphaed, MKShapes.cell)
+            .border(2.dp, borderColor, MKShapes.cell)
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
-            Modifier.padding(top = 5.dp),
+            Modifier.padding(top = Spacing.s5),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s6)
         ) {
-            MKText(text = state.date.orEmpty(), fontSize = 12, maxLines = 1)
+            MKText(text = state.date.orEmpty(), style = TextStyles.reg12Black, maxLines = 1)
             // Badge de tournoi, absent pour une war amicale.
             state.tournament?.let { TournamentBadge(tournament = it, height = 14.dp) }
         }
-        Column(Modifier.padding(all = 15.dp)) {
+        Column(Modifier.padding(all = Spacing.s15)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s10),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 scores.forEach { score ->
@@ -141,8 +143,7 @@ private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClic
                         modifier = Modifier.weight(3f),
                         text = it,
                         textAlign = TextAlign.Center,
-                        font = Fonts.NunitoBD
-                    )
+                        style = TextStyles.bold14Black)
                 }
                 Spacer(Modifier.weight(1f))
             }

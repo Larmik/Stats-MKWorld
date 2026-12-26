@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +44,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
 import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
@@ -96,10 +98,10 @@ fun OpponentDetailScreen(
                     page = if (state.isIndiv) 0 else 1,
                     onClick = { index -> viewModel.onModeChange(index == 0) }
                 )
-                Spacer(Modifier.height(11.dp))
+                Spacer(Modifier.height(Spacing.s11))
                 LazyColumn(
                     Modifier.fillMaxWidth().weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s11)
                 ) {
                     // 1. En-tête.
                     item {
@@ -131,7 +133,7 @@ fun OpponentDetailScreen(
                     // 3. 5 dernières face à eux.
                     if (state.recentOutcomes.isNotEmpty()) item {
                         StatCard(title = stringResource(R.string.opponent_detail_recent)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s6)) {
                                 // Plus récente à droite (chronologique).
                                 state.recentOutcomes.forEach { OutcomeChip(it) }
                             }
@@ -244,13 +246,13 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
             StreakCell(scoreLabel, scoreValue, scoreColor)
             StreakCell(stringResource(R.string.opponent_detail_current_streak), streakLabel(stats.currentStreak), streakColor(stats.currentStreak))
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s8))
         // L2
         StreakRow {
             StreakCell(stringResource(R.string.opponent_detail_record_wins), "${stats.bestWinStreak} ${stringResource(R.string.v)}", Colors.green)
             StreakCell(stringResource(R.string.opponent_detail_record_losses), "${stats.worstLossStreak} ${stringResource(R.string.d)}", Colors.red)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s8))
         // L3 — cellules avec illustration shock à gauche.
         StreakRow {
             ShockCell(stringResource(R.string.stats_shocks_played), state.shockCount.toString())
@@ -261,15 +263,15 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
 
 @Composable
 private fun ColumnScope.StreakRow(content: @Composable RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s8), content = content)
 }
 
 /** Cellule valeur + libellé (fond translucide), même style que StatTiles. */
 @Composable
 private fun RowScope.StreakCell(label: String, value: String, valueColor: Color) {
-    Column(Modifier.weight(1f).background(Colors.white30, RoundedCornerShape(6.dp)).padding(10.dp)) {
+    Column(Modifier.weight(1f).background(Colors.white30, MKShapes.card).padding(Spacing.s10)) {
         MKText(text = value, font = Fonts.Urbanist, textColor = valueColor, fontSize = 18, textAlign = TextAlign.Start, maxLines = 1)
-        MKText(text = label, textColor = Colors.white70, fontSize = 10, textAlign = TextAlign.Start, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
+        MKText(text = label, style = TextStyles.reg10White70, textAlign = TextAlign.Start, maxLines = 2, modifier = Modifier.padding(top = Spacing.s6))
     }
 }
 
@@ -277,14 +279,14 @@ private fun RowScope.StreakCell(label: String, value: String, valueColor: Color)
 @Composable
 private fun RowScope.ShockCell(label: String, value: String) {
     Row(
-        Modifier.weight(1f).background(Colors.white30, RoundedCornerShape(6.dp)).padding(10.dp),
+        Modifier.weight(1f).background(Colors.white30, MKShapes.card).padding(Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s8)
     ) {
         Image(painter = painterResource(R.drawable.shock), contentDescription = null, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f)) {
-            MKText(text = value, font = Fonts.Urbanist, textColor = Colors.white, fontSize = 18, textAlign = TextAlign.Start, maxLines = 1)
-            MKText(text = label, textColor = Colors.white70, fontSize = 10, textAlign = TextAlign.Start, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
+            MKText(text = value, style = TextStyles.urbanist18White, textAlign = TextAlign.Start, maxLines = 1)
+            MKText(text = label, style = TextStyles.reg10White70, textAlign = TextAlign.Start, maxLines = 2, modifier = Modifier.padding(top = Spacing.s6))
         }
     }
 }

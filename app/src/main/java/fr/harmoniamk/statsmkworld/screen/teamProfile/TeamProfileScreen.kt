@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.screen.Routes
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -49,6 +50,7 @@ import fr.harmoniamk.statsmkworld.ui.MKDialog
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerCell
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfo
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfoCard
@@ -172,7 +174,7 @@ fun ColumnScope.TeamProfileContent(
                 Modifier.fillMaxWidth().weight(1f),
                 // Marge basse : contenu partagé avec le pôle Profil (bottombar).
                 contentPadding = PaddingValues(bottom = BottomBarInset),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.s11)
             ) {
                 // Carte identité équipe (pcard) : logo, nom, tag + création, bio, badge.
                 item {
@@ -186,11 +188,10 @@ fun ColumnScope.TeamProfileContent(
                     ) {
                         // Tag en pastille « membre » grise + date de création.
                         RolePill(Role.MEMBER, text = stringResource(R.string.team_tag_pill, team.tag))
-                        MKText(text = "·", fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f), resizable = false)
+                        MKText(text = "·", style = TextStyles.reg13WhiteA72, resizable = false)
                         MKText(
                             text = Date(team.creationDate * 1000).displayedString("dd/MM/yyyy"),
-                            fontSize = 13,
-                            textColor = Colors.white.copy(alpha = 0.72f),
+                            style = TextStyles.reg13WhiteA72,
                             resizable = false
                         )
                     }

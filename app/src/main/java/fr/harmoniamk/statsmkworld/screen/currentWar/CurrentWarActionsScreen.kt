@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +40,9 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRow
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
@@ -78,12 +80,12 @@ fun CurrentWarActionsScreen(
             page = tab,
             onClick = { tab = it }
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Spacing.s16))
         Column(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(11.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s11)
         ) {
             when (tab) {
                 0 -> PenaltiesPanel(state, viewModel, onBack)
@@ -105,23 +107,20 @@ private fun ColumnScope.PenaltiesPanel(
     val hostName = state.teamHost?.name.orEmpty()
     MKText(
         text = stringResource(R.string.penalties_hint),
-        textColor = Colors.white55,
-        fontSize = 12,
+        style = TextStyles.reg12White55,
         textAlign = TextAlign.Start,
         modifier = Modifier.fillMaxWidth()
     )
     // Une colonne par équipe (hôte + adverse(s)) empilant ses montants −10/−15/−20. Sélection
     // unique toutes équipes confondues ; `groupBy` conserve l'ordre de première apparition.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
         state.penalties.orEmpty().groupBy { it.penalty.teamId }.forEach { (teamId, teamPenalties) ->
             // Nom du roster/équipe ; retombe sur l'hôte si non résolu.
             val teamName = teams.singleOrNull { it.id == teamId }?.name ?: hostName
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 MKText(
                     text = teamName,
-                    font = Fonts.NunitoBD,
-                    textColor = Colors.white,
-                    fontSize = 12,
+                    style = TextStyles.bold12White,
                     maxLines = 1,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -136,7 +135,7 @@ private fun ColumnScope.PenaltiesPanel(
             }
         }
     }
-    Spacer(Modifier.height(5.dp))
+    Spacer(Modifier.height(Spacing.s5))
     ActionButtons(
         primaryLabel = stringResource(R.string.valider),
         primaryEnabled = state.penalties?.any { it.isSelected } == true,
@@ -163,14 +162,14 @@ private fun PenaltyTile(
     Box(
         modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(background, RoundedCornerShape(8.dp))
-            .border(1.dp, border, RoundedCornerShape(8.dp))
+            .clip(MKShapes.chip)
+            .background(background, MKShapes.chip)
+            .border(1.dp, border, MKShapes.chip)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 8.dp),
+            .padding(vertical = Spacing.s12, horizontal = Spacing.s8),
         contentAlignment = Alignment.Center
     ) {
-        MKText(text = label, font = Fonts.Urbanist, textColor = Colors.white, fontSize = 14, maxLines = 1)
+        MKText(text = label, style = TextStyles.urbanist14White, maxLines = 1)
     }
 }
 
@@ -185,12 +184,12 @@ private fun ColumnScope.SubPanel(
     state.currentPlayers.orEmpty().forEach { selector ->
         PlayerSelectRow(selector) { viewModel.onOldPlayerSelected(selector.player) }
     }
-    Spacer(Modifier.height(9.dp))
+    Spacer(Modifier.height(Spacing.s9))
     Eyebrow(stringResource(R.string.joueur_entrant))
     state.otherPlayers.orEmpty().forEach { selector ->
         PlayerSelectRow(selector) { viewModel.onNewPlayerSelected(selector.player) }
     }
-    Spacer(Modifier.height(5.dp))
+    Spacer(Modifier.height(Spacing.s5))
     ActionButtons(
         primaryLabel = stringResource(R.string.remplacer),
         primaryEnabled = (state.war?.tracks?.size ?: 0) < ScoringConstants.TRACKS_PER_WAR &&
@@ -223,19 +222,18 @@ private fun ColumnScope.CancelPanel(
 ) {
     StatCard {
         Eyebrow(stringResource(R.string.cancel_war))
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.s8))
         MKText(
             text = stringResource(R.string.cancel_war_hint),
-            textColor = Colors.white55,
-            fontSize = 12,
+            style = TextStyles.reg12White55,
             textAlign = TextAlign.Start,
             modifier = Modifier.fillMaxWidth()
         )
     }
-    Spacer(Modifier.height(2.dp))
+    Spacer(Modifier.height(Spacing.s2))
     // Deux actions sur une ligne, largeurs égales (weight 1f). Le bouton danger suit
     // le style unique de MKButton.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
         MKButton(
             modifier = Modifier.weight(1f),
             text = stringResource(R.string.delete_war),
@@ -257,7 +255,7 @@ private fun ActionButtons(
     onPrimary: () -> Unit,
     onCancel: () -> Unit
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
         MKButton(
             modifier = Modifier.weight(1f),
             text = primaryLabel,

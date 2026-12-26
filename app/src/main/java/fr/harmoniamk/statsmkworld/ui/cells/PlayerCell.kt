@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +22,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.model.firebase.Role
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 @Composable
 fun PlayerCell(
@@ -32,23 +34,22 @@ fun PlayerCell(
 
     Column(
         modifier
-            .background(Colors.blackAlphaed, RoundedCornerShape(5.dp))
-            .border(1.dp, Colors.white, RoundedCornerShape(5.dp))
+            .background(Colors.blackAlphaed, MKShapes.cell)
+            .border(1.dp, Colors.white, MKShapes.cell)
             .clickable {
                 keyboardController?.hide()
                 player?.let(onClick)
             }, horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
-            Modifier.padding(10.dp),
+            Modifier.padding(Spacing.s10),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s10)
         ) {
             MKText(text = player?.country?.countryFlag.orEmpty(), fontSize = 30)
             MKText(
                 text = player?.name.orEmpty().displayName,
-                font = Fonts.NunitoBD,
-                textColor = Colors.white,
+                style = TextStyles.bold14White,
                 maxLines = 1
             )
         }

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addTrack
 
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,7 +21,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +46,8 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.extension.diffColor
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.MKTrackCell
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerShockCell
 import fr.harmoniamk.statsmkworld.ui.cells.PositionCell
@@ -112,7 +114,7 @@ fun AddTrackScreen(viewModel: AddTrackViewModel = hiltViewModel(), onBack: () ->
             },
             onStepClick = viewModel::onStepChange
         )
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(Spacing.s13))
 
         when (state.step) {
             state.stepCircuit -> CircuitStep(
@@ -167,19 +169,19 @@ private fun ColumnScope.CircuitStep(
         placeHolderRes = R.string.rechercher_un_circuit,
         backgroundColor = Colors.blackAlphaed
     )
-    Spacer(Modifier.height(9.dp))
-    if (state.mapList.isEmpty()) MKText(text = stringResource(R.string.search_no_result), textColor = Colors.white66, fontSize = 14)
+    Spacer(Modifier.height(Spacing.s9))
+    if (state.mapList.isEmpty()) MKText(text = stringResource(R.string.search_no_result), style = TextStyles.mutedBody)
     // Grille englobée dans un conteneur sombre (blackAlphaed, coins arrondis) pour le contraste.
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(11.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s8),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s8),
+        contentPadding = PaddingValues(Spacing.s11),
         modifier = Modifier
             .fillMaxWidth()
             .weight(1f)
-            .clip(RoundedCornerShape(6.dp))
-            .background(Colors.blackAlphaed, RoundedCornerShape(6.dp))
+            .clip(MKShapes.card)
+            .background(Colors.blackAlphaed, MKShapes.card)
     ) {
         // Cellule circuit MUTUALISÉE avec CurrentWar (MKTrackCell), en mode
         // sélection (image + nom, sans score).
@@ -202,8 +204,8 @@ private fun ColumnScope.IntermissionStep(
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s8),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s8),
         modifier = Modifier.fillMaxWidth().weight(1f)
     ) {
         // « Aucune » : chip de tête pour n'enchaîner aucun 2ᵉ circuit (état actif par défaut).
@@ -223,7 +225,7 @@ private fun ColumnScope.IntermissionStep(
             )
         }
     }
-    Spacer(Modifier.height(9.dp))
+    Spacer(Modifier.height(Spacing.s9))
     WizNav(
         onPrevious = onPrevious,
         nextLabel = stringResource(R.string.addtrack_next_positions),
@@ -238,9 +240,9 @@ private fun IntermissionNoneChip(selected: Boolean, onClick: () -> Unit, modifie
         modifier
             .fillMaxWidth()
             .height(TrackCellHeight) // aligné sur la hauteur des MKTrackCell voisines
-            .clip(RoundedCornerShape(6.dp))
+            .clip(MKShapes.card)
             .background(if (selected) Colors.green else Colors.white30)
-            .border(2.dp, if (selected) Colors.green else Colors.white55, RoundedCornerShape(6.dp))
+            .border(2.dp, if (selected) Colors.green else Colors.white55, MKShapes.card)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -267,7 +269,7 @@ private fun ColumnScope.PositionsStep(
     // Aperçu de la course en tête (MKTrackCell) : dernier circuit si intermission.
     if (state.trackMaps.isNotEmpty()) {
         MKTrackCell(maps = state.trackMaps, onClick = {}, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
     }
     // Carte de progression : compteur + barre (style AddWar) + joueur courant.
     state.currentPlayer?.let {
@@ -275,9 +277,9 @@ private fun ColumnScope.PositionsStep(
             label = stringResource(R.string.addtrack_progress, (state.selectedPositions.size + 1).coerceAtMost(state.players.size), state.players.size),
             fraction = (state.selectedPositions.size.toFloat() / state.players.size).coerceIn(0f, 1f)
         )
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         MKText(text = it.name, fontSize = 22, font = Fonts.NunitoBD, textColor = Colors.black)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.s6))
     }
 
     val takenPositions = state.selectedPositions.map { it.position.position }.toSet()
@@ -294,7 +296,7 @@ private fun ColumnScope.PositionsStep(
                 PositionCell(
                     position = it + 1,
                     is24p = total == 24,
-                    modifier = Modifier.size(size).padding(5.dp),
+                    modifier = Modifier.size(size).padding(Spacing.s5),
                     isVisible = !takenPositions.contains(it + 1),
                     // Police réduite (rendu plus harmonieux dans la grille AddTrack).
                     fontSize = if (total == 24) 34 else 48,
@@ -303,7 +305,7 @@ private fun ColumnScope.PositionsStep(
             }
         }
     }
-    Spacer(Modifier.height(9.dp))
+    Spacer(Modifier.height(Spacing.s9))
     // Un seul bouton « Précédent » : le passage au Résumé est automatique à la dernière position.
     MKButton(
         modifier = Modifier.fillMaxWidth(),
@@ -326,7 +328,7 @@ private fun ColumnScope.SummaryStep(
 ) {
     Column(
         Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s9)
     ) {
         // Carte en-tête : circuit(s) + score de la manche calculé en direct.
         SummaryHeaderCard(state = state)
@@ -336,14 +338,14 @@ private fun ColumnScope.SummaryStep(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(6.dp))
-                .background(Colors.blackAlphaed, RoundedCornerShape(6.dp))
-                .padding(11.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+                .clip(MKShapes.card)
+                .background(Colors.blackAlphaed, MKShapes.card)
+                .padding(Spacing.s11),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s9)
         ) {
             // Cartes joueur en 2 colonnes.
             state.selectedPositions.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                     pair.forEach { playerPosition ->
                         PlayerShockCell(
                             name = playerPosition.player?.name.orEmpty().displayName,
@@ -360,7 +362,7 @@ private fun ColumnScope.SummaryStep(
             }
         }
     }
-    Spacer(Modifier.height(9.dp))
+    Spacer(Modifier.height(Spacing.s9))
     WizNav(
         onPrevious = onPrevious,
         nextLabel = stringResource(R.string.confirmer),
@@ -375,8 +377,8 @@ private fun SummaryHeaderCard(state: AddTrackViewModel.State) {
     // pas de diff par manche (l'adversaire est saisi ailleurs).
     val diff = (state.teamHostTrackScore ?: 0) - (state.teamOpponentScore ?: 0)
     TrackHeaderCard(maps = state.trackMaps) {
-        MKText(text = "${stringResource(R.string.addtrack_summary_score)} · ", textColor = Colors.white66, fontSize = 12)
-        MKText(text = summaryScoreLabel(state), font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 12)
+        MKText(text = "${stringResource(R.string.addtrack_summary_score)} · ", style = TextStyles.mutedCaption)
+        MKText(text = summaryScoreLabel(state), style = TextStyles.bold12White)
         // Diff colorisée (12p uniquement : en 24p, pas d'adverse par manche).
         if (!state.is24p) {
             MKText(
@@ -405,7 +407,7 @@ private fun summaryScoreLabel(state: AddTrackViewModel.State): String = when (st
 /** Pied de wizard : bouton « Précédent » (secondaire) + CTA principal ([nextLabel]). */
 @Composable
 private fun WizNav(onPrevious: () -> Unit, nextLabel: String, onNext: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
         MKButton(
             modifier = Modifier.weight(1f),
             text = stringResource(R.string.addwar_previous),

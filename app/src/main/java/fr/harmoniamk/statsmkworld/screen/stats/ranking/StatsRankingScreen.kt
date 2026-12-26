@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.ranking
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.SectionLabel
@@ -87,7 +89,7 @@ fun StatsRankingScreen(
             page = state.tab.ordinal,
             onClick = viewModel::onTabSelected
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.s6))
 
         // Recherche.
         MKTextField(
@@ -100,7 +102,7 @@ fun StatsRankingScreen(
                 RankingTab.TRACKS -> R.string.rankings_search_track
             }
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.s6))
 
         // Chips de tri : COUNT (défaut, libellé variable Participation/Occurrences/Fréquence),
         // Winrate, Score moy. — ordre calé sur SortType.entries. Joueurs : COUNT = participation.
@@ -119,11 +121,11 @@ fun StatsRankingScreen(
             page = state.sort.ordinal,
             onClick = viewModel::onSortSelected
         )
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
 
         // Filtre Amicaux / Officiels, propagé aux fiches ouvertes depuis la liste.
         MKWarKindFilterRow(filter = state.kindFilter, onFilterChange = viewModel::onKindFilterChange)
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
 
         // Curseur « occurrences minimum » (min = 1, max = plus haut compteur de l'onglet).
         MinOccurrencesSlider(
@@ -150,8 +152,8 @@ fun StatsRankingScreen(
                     .fillMaxWidth()
                     .clip(MKShapes.card)
                     .mkCard()
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(Spacing.s10),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s6)
             ) {
                 when (state.tab) {
                     RankingTab.PLAYERS -> state.playerSections.forEach { section ->
@@ -246,9 +248,7 @@ private fun ColumnScope.MinOccurrencesSlider(value: Int, max: Int, onChange: (In
     if (max <= 1) return
     MKText(
         text = stringResource(R.string.rankings_min_occurrences, value),
-        textColor = Colors.black,
-        font = Fonts.NunitoBD,
-        fontSize = 12,
+        style = TextStyles.bold12Black,
         textAlign = TextAlign.Start,
         modifier = Modifier.fillMaxWidth()
     )
@@ -265,7 +265,7 @@ private fun ColumnScope.MinOccurrencesSlider(value: Int, max: Int, onChange: (In
             inactiveTickColor = Color.Transparent
         ),
         // Zone tactile contrainte à 24 dp (défaut ~48) pour resserrer la barre.
-        modifier = Modifier.fillMaxWidth().height(24.dp).padding(horizontal = 6.dp)
+        modifier = Modifier.fillMaxWidth().height(24.dp).padding(horizontal = Spacing.s6)
     )
-    Spacer(Modifier.height(6.dp))
+    Spacer(Modifier.height(Spacing.s6))
 }

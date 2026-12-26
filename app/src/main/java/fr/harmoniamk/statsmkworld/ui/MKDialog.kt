@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,15 +31,15 @@ fun MKDialog(
             Modifier
                 .background(
                     color = Colors.white,
-                    shape = RoundedCornerShape(5.dp)
+                    shape = MKShapes.cell
                 )
-                .padding(10.dp)
+                .padding(Spacing.s10)
                 .fillMaxWidth()
                 .heightIn(max = 700.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s20)
         ) {
-            Spacer(Modifier.height(1.dp))
+            Spacer(Modifier.height(Spacing.s1))
            MKText(
                text = title,
                font = Fonts.Bungee,
@@ -50,7 +49,7 @@ fun MKDialog(
             // Deux boutons → largeurs égales (weight 1f) ; un seul → centré.
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = if (secondButtonText != null) Arrangement.spacedBy(9.dp) else Arrangement.Center
+                horizontalArrangement = if (secondButtonText != null) Arrangement.spacedBy(Spacing.s9) else Arrangement.Center
             ) {
                     // Surface claire du dialog → libellé Colors.black pour rester lisible.
                     MKButton(
@@ -68,7 +67,7 @@ fun MKDialog(
                     )
                 }
             }
-            Spacer(Modifier.height(1.dp))
+            Spacer(Modifier.height(Spacing.s1))
 
         }
     }

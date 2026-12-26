@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +40,7 @@ import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
 import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
 import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 
@@ -96,7 +98,7 @@ fun WarListScreen(
         headerTrailing = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s7)
             ) {
                 onPeriodView?.let { periodView ->
                     MKHeaderChip(
@@ -116,7 +118,7 @@ fun WarListScreen(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = BottomBarInset),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(11.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s11)
         ) {
             // L'écran ne liste que les wars terminées (war en cours absente).
 
@@ -127,7 +129,7 @@ fun WarListScreen(
 
             // 1. Chips filtre Tous / Victoires / Nuls / Défaites.
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s7)) {
                     WarFilter.entries.forEach { entry ->
                         MKChip(
                             label = stringResource(entry.labelRes),
@@ -155,10 +157,8 @@ fun WarListScreen(
                         ) {
                             MKText(
                                 text = "$month (${filtered.size})",
-                                font = Fonts.NunitoBD,
-                                textColor = Colors.white,
-                                fontSize = 14,
-                                modifier = Modifier.padding(vertical = 8.dp)
+                                style = TextStyles.bold14White,
+                                modifier = Modifier.padding(vertical = Spacing.s8)
                             )
                         }
                     }

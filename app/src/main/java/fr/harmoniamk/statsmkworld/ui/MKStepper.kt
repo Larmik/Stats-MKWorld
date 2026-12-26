@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +28,7 @@ fun MKStepper(
 ) {
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s6)
     ) {
         steps.forEachIndexed { index, label ->
             val active = index == step
@@ -37,10 +36,10 @@ fun MKStepper(
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(MKShapes.card)
                     .background(if (active) Colors.white else Colors.white30)
                     .let { base -> if (clickable) base.clickable { onStepClick(index) } else base }
-                    .padding(vertical = 7.dp, horizontal = 3.dp),
+                    .padding(vertical = Spacing.s7, horizontal = Spacing.s3),
                 contentAlignment = Alignment.Center
             ) {
                 MKText(

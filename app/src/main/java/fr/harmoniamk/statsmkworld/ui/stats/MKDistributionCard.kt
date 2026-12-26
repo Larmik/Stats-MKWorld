@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /**
  * Histogramme de répartition des positions (P1→P12 en 12p), mutualisé entre Statistiques
@@ -35,8 +37,8 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 fun ColumnScope.DistributionChart(distribution: List<Pair<Int, Int>>) {
     val max = distribution.maxOf { it.second }.takeIf { it > 0 } ?: 1
     Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().padding(top = Spacing.s12),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s4),
         verticalAlignment = Alignment.Bottom
     ) {
         distribution.forEach { (position, count) ->
@@ -44,17 +46,17 @@ fun ColumnScope.DistributionChart(distribution: List<Pair<Int, Int>>) {
                 Box(Modifier.fillMaxWidth().height(116.dp), contentAlignment = Alignment.BottomCenter) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         MKText(text = count.toString(), font = Fonts.Urbanist, textColor = Colors.white70, fontSize = 8)
-                        Spacer(Modifier.height(2.dp))
+                        Spacer(Modifier.height(Spacing.s2))
                         Box(
                             Modifier
                                 .fillMaxWidth()
                                 .height((6 + 100 * (count.toFloat() / max)).dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .clip(MKShapes.bar)
                                 .background(position.positionColor())
                         )
                     }
                 }
-                MKText(text = position.toString(), font = Fonts.MKPosition, textColor = Colors.white55, fontSize = 8, modifier = Modifier.padding(top = 4.dp))
+                MKText(text = position.toString(), font = Fonts.MKPosition, textColor = Colors.white55, fontSize = 8, modifier = Modifier.padding(top = Spacing.s4))
             }
         }
     }
@@ -68,7 +70,7 @@ fun ColumnScope.DistributionFooter(distribution: List<Pair<Int, Int>>) {
     val bot6 = distribution.filter { it.first in 7..12 }.sumOf { it.second }
     // Plus grand reste : Top 6 + Bot 6 = 100 % pile quand ils couvrent toutes les positions (12p).
     val (top6Percent, bot6Percent) = listOf(top6, bot6).percentShares(total)
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().padding(top = Spacing.s10), horizontalArrangement = Arrangement.SpaceBetween) {
         DistributionFooterStat(top6, stringResource(R.string.stats_top_n, 6), top6Percent, Colors.green)
         DistributionFooterStat(bot6, stringResource(R.string.stats_bot_n, 6), bot6Percent, Colors.red)
     }
@@ -76,8 +78,8 @@ fun ColumnScope.DistributionFooter(distribution: List<Pair<Int, Int>>) {
 
 @Composable
 private fun DistributionFooterStat(count: Int, label: String, percent: Double, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s4)) {
         MKText(text = count.toString(), font = Fonts.Urbanist, textColor = color, fontSize = 13)
-        MKText(text = "$label · ${percent.toPercentString()}", textColor = Colors.white70, fontSize = 11)
+        MKText(text = "$label · ${percent.toPercentString()}", style = TextStyles.reg11White70)
     }
 }

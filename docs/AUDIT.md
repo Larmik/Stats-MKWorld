@@ -62,8 +62,6 @@ Aucune entrée ouverte.
 
 ### 4.3 Couche UI (`ui/`, `ui/cells/`, `ui/stats/`)
 
-- [~] 🟡 **D18 — Style de carte répété.** Conteneur et radius partagés (`Modifier.mkCard()`, `MKShapes.card`). **Reste** : 65 `RoundedCornerShape(N.dp)` littéraux (radius autres que 6 dp, ou formes locales). → `MKShapes` à compléter. *Prévention : `ui-components.md`.* **Suivi : #134.**
-- [~] 🟡 **D19 — Pas de design-system.** [ui/Resources.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/Resources.kt) centralise couleurs/fonts et `MKShapes.card`, mais pas les espacements (686 littéraux `N.dp`) ni les presets typographiques (`Colors.white` ×158, dont 98 en `textColor = Colors.white`). → Objets `Spacing`/`TextStyles` (et autres formes dans `MKShapes`). *Prévention : `stats-calculs.md`, `ui-components.md`.* **Suivi : #134.**
 - [~] 🟠 **D34 — Code mort UI conservé.** `ui/WarScoreView.kt` (453 lignes, 0 appelant) volontairement gardé pour le rendu 24p (« 12p first, 24p deferred ») → à trancher au ticket de réactivation 24p. *Prévention : `scope.md` (pas de code mort).*
 - [ ] 🟡 **D38 — `BalanceCard` en double.** Une version privée dans [StatsFullScreen.kt:700](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/full/StatsFullScreen.kt) (winrate vert fixe + lien « Résultats ») fait doublon avec la version publique de [MKStatCard.kt:151](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/stats/MKStatCard.kt) (titre, `winrateColor`, sous-titre). → Généraliser la version partagée par paramètres optionnels (lien, couleur) et supprimer la copie privée. *Prévention : `ui-components.md`.*
 - [ ] 🟢 **D39 — String `winrate_placeholder` inutilisée.** [values/strings.xml:156](../app/src/main/res/values/strings.xml) et [values-fr/strings.xml:156](../app/src/main/res/values-fr/strings.xml) : aucune référence `R.string.winrate_placeholder` ; les deux langues divergent en plus (`%s\%` contre `%s`). → Supprimer. *Prévention : `code-style.md` (code orphelin).*
@@ -113,7 +111,6 @@ Aucune entrée ouverte.
 7. **D34** (volet `WarScoreView`, 24p), **C12**.
 
 ### Lot 4 — Refactoring structurel (itératif)
-9. UI : **D18**, **D19** (#134, reste : `Spacing`/`TextStyles`, classements Pilotes/Baggeurs, `RankingListScreen`, dialogs, serializers).
 11. Reste : **C2** (#125), **C5** (#127), **D15** (#142), **D37**, **G1**.
 
 ### Lot 5 — Filet de sécurité (selon décision utilisateur)
@@ -144,7 +141,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Écoute Firebase trop large | Écouteur ou lecture posé sur la racine ou un id vide | `data-repositories.md` § `suspend` / `Flow` |
 | Rafales réseau (P2) | Parallélisme non borné vers MKCentral | `data-network.md` |
 | I/O au démarrage (P5) | Appel réseau bloquant le routage | `kotlin-android.md` § threading |
-| Composants UI dupliqués (D18, D19, D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
+| Composants UI dupliqués (D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
 | Marge bottombar absente / superflue | Écran de pôle ajouté sans `BottomBarInset` | `ui-bottom-nav.md` § marge basse |
 | Collecte d'état Compose (C8) | `collectAsState()` hors cycle de vie | `ui-compose.md` § collecte |
 | Logique dupliquée (D24, D25, D26, D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |

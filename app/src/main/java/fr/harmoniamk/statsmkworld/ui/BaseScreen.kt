@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,9 +38,9 @@ private fun AppBarIconButton(iconRes: Int, contentDescription: String, onClick: 
     Box(
         modifier = Modifier
             .size(32.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(Colors.white30, RoundedCornerShape(10.dp))
-            .border(1.dp, Colors.whiteBorderSoft, RoundedCornerShape(10.dp))
+            .clip(MKShapes.button)
+            .background(Colors.white30, MKShapes.button)
+            .border(1.dp, Colors.whiteBorderSoft, MKShapes.button)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -94,9 +93,9 @@ fun BaseScreen(
                         .fillMaxWidth()
                         .background(Colors.appbar)
                         .padding(top = statusBarTop)
-                        .padding(horizontal = 15.dp, vertical = 12.dp),
+                        .padding(horizontal = Spacing.s15, vertical = Spacing.s12),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(11.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
                 ) {
                     onBack?.let { back ->
                         AppBarIconButton(
@@ -108,7 +107,7 @@ fun BaseScreen(
                     Column(Modifier.weight(1f)) {
                         MKText(text = it, textColor = Colors.white, fontSize = 22, font = Fonts.Bungee, textAlign = TextAlign.Start)
                         subtitle?.let { sub ->
-                            MKText(text = sub, textColor = Colors.white66, fontSize = 14, font = Fonts.NunitoBD, textAlign = TextAlign.Start, modifier = Modifier.padding(top = 2.dp))
+                            MKText(text = sub, textColor = Colors.white66, fontSize = 14, font = Fonts.NunitoBD, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s2))
                         }
                     }
                     headerTrailing?.invoke()
@@ -120,15 +119,15 @@ fun BaseScreen(
                         )
                     }
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(Spacing.s20))
             }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = Spacing.s16)
                     // Sans appbar, compenser soi-même l'inset status bar.
-                    .padding(top = if (title == null) statusBarTop + 16.dp else 0.dp)
-                    .padding(bottom = 16.dp),
+                    .padding(top = if (title == null) statusBarTop + Spacing.s16 else Spacing.s0)
+                    .padding(bottom = Spacing.s16),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 content()

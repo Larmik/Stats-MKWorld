@@ -46,7 +46,7 @@ fun MKSeasonDropdown(
             label = currentLabel,
             onClick = { expanded = true },
             trailing = {
-                MKText(text = "▾", font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 12)
+                MKText(text = "▾", style = TextStyles.bold12White)
             }
         )
 

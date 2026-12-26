@@ -1,5 +1,8 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,20 +40,19 @@ fun TeamCell(
 
     Column(
         modifier
-            .background(Colors.blackAlphaed, RoundedCornerShape(5.dp))
-            .border(1.dp, Colors.white, RoundedCornerShape(5.dp))
+            .background(Colors.blackAlphaed, MKShapes.cell)
+            .border(1.dp, Colors.white, MKShapes.cell)
             .clickable {
                 keyboardController?.hide()
                 team?.let(onClick)
             }, horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(Spacing.s15), horizontalAlignment = Alignment.CenterHorizontally) {
             MKTeamLogo(team, 50.dp, Modifier.clip(CircleShape))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Spacing.s10))
             MKText(
                 text = team?.name.orEmpty(),
-                font = Fonts.NunitoBD,
-                textColor = Colors.white,
+                style = TextStyles.bold14White,
                 maxLines = 1
             )
             Row(
@@ -60,16 +61,14 @@ fun TeamCell(
                     .defaultMinSize(minWidth = 60.dp)
                     .background(
                         color = team?.color.toTeamColor(),
-                        shape = RoundedCornerShape(5.dp)
+                        shape = MKShapes.cell
                     )
             )
             {
                 MKText(
                     text = team?.tag.orEmpty(),
-                    fontSize = 12,
-                    font = Fonts.NunitoBD,
-                    textColor = Colors.white,
-                    modifier = Modifier.padding(5.dp)
+                    style = TextStyles.bold12White,
+                    modifier = Modifier.padding(Spacing.s5)
                 )
             }
         }

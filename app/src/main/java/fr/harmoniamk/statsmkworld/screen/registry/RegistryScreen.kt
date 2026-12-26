@@ -27,6 +27,8 @@ import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerCell
 import fr.harmoniamk.statsmkworld.ui.cells.TeamCell
 import kotlinx.coroutines.launch
@@ -62,7 +64,7 @@ fun RegistryScreen(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .padding(top = 15.dp),
+                    .padding(top = Spacing.s15),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 when (pagerState.currentPage) {
@@ -77,8 +79,8 @@ fun RegistryScreen(
                         )
 
                         when (state.value.playerStatus) {
-                            RegistryViewModel.SearchStatus.LOADING -> CircularProgressIndicator(Modifier.padding(top = 20.dp))
-                            RegistryViewModel.SearchStatus.ERROR -> MKText(text = stringResource(R.string.search_error), textColor = Colors.white66, fontSize = 14, modifier = Modifier.padding(top = 20.dp))
+                            RegistryViewModel.SearchStatus.LOADING -> CircularProgressIndicator(Modifier.padding(top = Spacing.s20))
+                            RegistryViewModel.SearchStatus.ERROR -> MKText(text = stringResource(R.string.search_error), style = TextStyles.mutedBody, modifier = Modifier.padding(top = Spacing.s20))
                             RegistryViewModel.SearchStatus.DONE -> {
                                 if (state.value.playerList.isEmpty())
                                     MKEmptyState(R.string.search_no_result)

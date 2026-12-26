@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 /** Message d'état vide commun (liste ou écran sans donnée). */
 @Composable
 fun MKEmptyState(text: Int, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
-        MKText(text = text, textColor = Colors.white66, fontSize = 14)
+    Box(modifier.fillMaxWidth().padding(vertical = Spacing.s20), contentAlignment = Alignment.Center) {
+        MKText(text = text, style = TextStyles.mutedBody)
     }
 }

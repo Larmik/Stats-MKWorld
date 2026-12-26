@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +41,7 @@ import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
@@ -91,12 +93,12 @@ fun WarScoreCard(
                 penalty = penaltyByTeam[details.war.teamHost] ?: 0,
                 modifier = Modifier.weight(1f)
             )
-            Column(Modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.padding(horizontal = Spacing.s6), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (is24p) {
                     true -> {
                         tournament?.let {
                             TournamentBadge(tournament = it, height = 24.dp, modifier = tournamentModifier)
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(Spacing.s4))
                         }
                         WarScoreDiffText(margin)
                     }
@@ -114,7 +116,7 @@ fun WarScoreCard(
             when (is24p) {
                 true -> Column(
                     Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s6),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     teamOpponent.orEmpty().forEach { opponent ->
@@ -136,19 +138,17 @@ fun WarScoreCard(
         }
         // Sous-titre optionnel (ex. courses restantes), en blanc (non colorisé).
         subtitle?.let {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Spacing.s6))
             MKText(
                 text = it,
-                font = Fonts.Urbanist,
-                textColor = Colors.white,
-                fontSize = 14,
+                style = TextStyles.urbanist14White,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
         }
         // Total de shocks de la war, sous la diff (icône éclair + compteur).
         totalShocks.takeIf { it > 0 }?.let {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.s4))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -161,10 +161,8 @@ fun WarScoreCard(
                 )
                 MKText(
                     text = stringResource(R.string.currentwar_total_shocks, it),
-                    font = Fonts.NunitoBD,
-                    textColor = Colors.white,
-                    fontSize = 13,
-                    modifier = Modifier.padding(start = 4.dp)
+                    style = TextStyles.bold13White,
+                    modifier = Modifier.padding(start = Spacing.s4)
                 )
             }
         }
@@ -193,7 +191,7 @@ fun WarTeamSide(
                 font = Fonts.NunitoBD,
                 textColor = Colors.red,
                 fontSize = 12,
-                modifier = Modifier.padding(top = 2.dp)
+                modifier = Modifier.padding(top = Spacing.s2)
             )
         }
     }
@@ -208,12 +206,10 @@ fun WarTeamSide(
 private fun WarTeamNameText(name: String) {
     MKText(
         text = name,
-        font = Fonts.NunitoBD,
-        textColor = Colors.white,
-        fontSize = 13,
+        style = TextStyles.bold13White,
         maxLines = 1,
         resizable = false,
-        modifier = Modifier.padding(top = 6.dp)
+        modifier = Modifier.padding(top = Spacing.s6)
     )
 }
 
@@ -223,7 +219,7 @@ private fun WarTeamNameText(name: String) {
  */
 @Composable
 private fun WarTeamScoreText(score: String, overlay: (@Composable () -> Unit)? = null) {
-    Box(Modifier.padding(top = 4.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.padding(top = Spacing.s4), contentAlignment = Alignment.Center) {
         MKText(text = score, font = Fonts.Urbanist, textColor = Colors.white, fontSize = 30)
         overlay?.invoke()
     }
@@ -253,12 +249,12 @@ fun WarTracksSection(
 ) {
     StatCard {
         Eyebrow(stringResource(R.string.currentwar_tracks_count, tracks.size))
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         // Grille 2 colonnes en lignes chunkées : évite d'imbriquer un LazyVerticalGrid
         // (même axe de scroll) dans le LazyColumn de l'écran.
         tracks.chunked(2).forEachIndexed { rowIndex, pair ->
-            if (rowIndex > 0) Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (rowIndex > 0) Spacer(Modifier.height(Spacing.s8))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 pair.forEach { track ->
                     val courseNumber = tracks.indexOf(track) + 1
                     MKTrackCell(
@@ -283,50 +279,45 @@ fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: 
     val ranked = players.sortedByDescending { it.score }
     StatCard {
         Eyebrow(title)
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
         ranked.chunked(2).forEachIndexed { rowIndex, pair ->
-            if (rowIndex > 0) Spacer(Modifier.height(9.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            if (rowIndex > 0) Spacer(Modifier.height(Spacing.s9))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                 pair.forEach { score ->
                     Column(
                         Modifier
                             .weight(1f)
                             .background(Colors.white30, MKShapes.card)
-                            .padding(11.dp)
+                            .padding(Spacing.s11)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             MKText(
                                 text = (score.player?.name.orEmpty().displayName +
                                         if (score.trackPlayed in 1 until trackCount) " (${score.trackPlayed})" else "").uppercase(),
-                                font = Fonts.NunitoBD,
-                                textColor = Colors.white66,
-                                fontSize = 10,
+                                style = TextStyles.bold10White66,
                                 maxLines = 1,
                                 textAlign = TextAlign.Start
                             )
                             score.shockCount.takeIf { it > 0 }?.let {
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(Spacing.s6))
                                 Image(
                                     painter = painterResource(R.drawable.shock),
                                     contentDescription = null,
                                     modifier = Modifier.size(13.dp)
                                 )
-                                if (it > 1) MKText(text = "x$it", fontSize = 10, textColor = Colors.white66)
+                                if (it > 1) MKText(text = "x$it", style = TextStyles.reg10White66)
                             }
                         }
-                        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 5.dp)) {
+                        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = Spacing.s5)) {
                             MKText(
                                 text = score.score.toString(),
-                                font = Fonts.Urbanist,
-                                textColor = Colors.white,
-                                fontSize = 18,
+                                style = TextStyles.urbanist18White,
                                 textAlign = TextAlign.Start
                             )
                             MKText(
                                 text = stringResource(R.string.wardetails_points_suffix),
-                                textColor = Colors.white66,
-                                fontSize = 10,
-                                modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+                                style = TextStyles.reg10White66,
+                                modifier = Modifier.padding(start = Spacing.s4, bottom = Spacing.s2)
                             )
                         }
                     }

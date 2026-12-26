@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +44,7 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
 import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
@@ -78,11 +80,11 @@ fun PeriodScreen(
             dateB = state.value.dateB,
             onRangeSelected = viewModel::onRangeSelected
         )
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
 
         // Filtre Amicaux / Officiels, hérité du pôle Wars.
         MKWarKindFilterRow(filter = state.value.kindFilter, onFilterChange = viewModel::onKindFilterChange)
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
 
         // Onglets Wars / Joueurs (segmented partagé). Fond clair du dégradé → onDark = false.
         MKSegmentedSelector(
@@ -93,7 +95,7 @@ fun PeriodScreen(
             page = tabIndex,
             onClick = { tabIndex = it }
         )
-        Spacer(Modifier.height(11.dp))
+        Spacer(Modifier.height(Spacing.s11))
 
         val hasData = when (tabIndex) {
             1 -> state.value.players.isNotEmpty()
@@ -107,10 +109,7 @@ fun PeriodScreen(
             ) {
                 MKText(
                     text = stringResource(R.string.period_empty),
-                    font = Fonts.NunitoBD,
-                    textColor = Colors.white,
-                    fontSize = 15
-                )
+                    style = TextStyles.bold15White)
             }
 
             tabIndex == 1 -> PlayersTab(state.value.players)
@@ -124,14 +123,12 @@ fun PeriodScreen(
 private fun WarsTab(wars: List<WarDetails>, onWarDetailsClick: (WarDetails) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(11.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         item {
             MKText(
                 text = stringResource(R.string.period_wars_count, wars.size),
-                font = Fonts.NunitoBD,
-                textColor = Colors.white,
-                fontSize = 14,
+                style = TextStyles.bold14White,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -159,7 +156,7 @@ private fun WarsTab(wars: List<WarDetails>, onWarDetailsClick: (WarDetails) -> U
 private fun PlayersTab(players: List<PeriodViewModel.PlayerPeriodStats>) {
     LazyColumn(
         Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s6)
     ) {
         // Clé de ligne stable (String primitive) : concat des ids de la ligne.
         items(players.chunked(3), key = { row -> row.joinToString("-") { it.player.id } }) { row ->
@@ -201,7 +198,7 @@ private fun DateRangeSelector(
     var editing by rememberSaveable { mutableStateOf<Int?>(null) } // null / 0 (Du) / 1 (Au)
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(9.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s9)
     ) {
         DateField(
             modifier = Modifier.weight(1f),
@@ -239,12 +236,12 @@ private fun DateRangeSelector(
                     }
                     editing = null
                 }) {
-                    MKText(text = stringResource(R.string.period_apply), font = Fonts.NunitoBD, textColor = Colors.black)
+                    MKText(text = stringResource(R.string.period_apply), style = TextStyles.bold14Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editing = null }) {
-                    MKText(text = stringResource(R.string.cancel), font = Fonts.NunitoBD, textColor = Colors.black)
+                    MKText(text = stringResource(R.string.cancel), style = TextStyles.bold14Black)
                 }
             }
         ) {
@@ -263,25 +260,22 @@ private fun DateField(
 ) {
     Column(
         modifier
-            .background(Colors.blackAlphaed, RoundedCornerShape(10.dp))
-            .border(1.dp, Colors.whiteBorderSoft, RoundedCornerShape(10.dp))
+            .background(Colors.blackAlphaed, MKShapes.button)
+            .border(1.dp, Colors.whiteBorderSoft, MKShapes.button)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = Spacing.s12, vertical = Spacing.s10)
     ) {
         MKText(
             text = stringResource(labelRes),
-            textColor = Colors.white66,
-            fontSize = 11,
+            style = TextStyles.reg11White66,
             textAlign = TextAlign.Start
         )
         MKText(
             text = value?.let { Date(it).displayedString("dd/MM/yyyy") } ?: "-",
-            font = Fonts.NunitoBD,
-            textColor = Colors.white,
-            fontSize = 15,
+            style = TextStyles.bold15White,
             maxLines = 1,
             textAlign = TextAlign.Start,
-            modifier = Modifier.padding(top = 2.dp)
+            modifier = Modifier.padding(top = Spacing.s2)
         )
     }
 }

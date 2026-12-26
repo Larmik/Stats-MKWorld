@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /**
  * Carte « podium » Top3 / Flop3 (lignes de 3 `PodiumCell`), mutualisée par les fiches
@@ -42,9 +44,7 @@ fun PodiumSectionCard(
             {
                 MKText(
                     text = stringResource(R.string.stats_see_full_ranking),
-                    font = Fonts.NunitoBD,
-                    textColor = Colors.yellow,
-                    fontSize = 12,
+                    style = TextStyles.bold12Yellow,
                     modifier = Modifier.clickable(onClick = it)
                 )
             }
@@ -52,19 +52,19 @@ fun PodiumSectionCard(
     ) {
         selector?.let {
             it()
-            Spacer(Modifier.height(11.dp))
+            Spacer(Modifier.height(Spacing.s11))
         }
         when (completeRowsOnly) {
             true -> {
                 PodiumOrMessage(topLabel, top)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.s8))
                 PodiumOrMessage(flopLabel, flop)
             }
             else -> {
                 PodiumSubLabel(topLabel)
                 PodiumRow(top)
                 if (flop.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.s8))
                     PodiumSubLabel(flopLabel)
                     PodiumRow(flop)
                 }
@@ -85,10 +85,9 @@ fun ColumnScope.PodiumOrMessage(label: String, entries: List<PodiumEntry>) {
         3 -> PodiumRow(entries)
         else -> MKText(
             text = stringResource(R.string.stats_podium_not_enough),
-            textColor = Colors.white55,
-            fontSize = 12,
+            style = TextStyles.reg12White55,
             textAlign = TextAlign.Start,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s6)
         )
     }
 }
@@ -101,6 +100,6 @@ private fun PodiumSubLabel(text: String) {
         textColor = Colors.white66,
         fontSize = 11,
         textAlign = TextAlign.Start,
-        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+        modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s4)
     )
 }

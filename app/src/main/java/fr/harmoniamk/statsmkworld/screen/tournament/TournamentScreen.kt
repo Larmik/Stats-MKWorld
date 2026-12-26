@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.tournament
 
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKMarkdownText
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
@@ -51,34 +53,30 @@ fun TournamentScreen(viewModel: TournamentViewModel, onBack: () -> Unit) {
             val details = state.value.details
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.s11)
             ) {
                 item(key = "header") {
                     StatCard {
-                        Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s13), verticalAlignment = Alignment.CenterVertically) {
                             TournamentBadge(tournament = tournament, height = 52.dp)
                             Column(Modifier.weight(1f)) {
                                 MKText(
                                     text = details?.seasonName ?: stringResource(tournament.label),
-                                    font = Fonts.Bungee,
-                                    textColor = Colors.white,
-                                    fontSize = 17,
+                                    style = TextStyles.bungee17White,
                                     textAlign = TextAlign.Start,
                                     maxLines = 2
                                 )
                                 state.value.dateStart?.let { start ->
                                     MKText(
                                         text = stringResource(R.string.tournament_period, start, state.value.dateEnd.orEmpty()),
-                                        textColor = Colors.white66,
-                                        fontSize = 12,
+                                        style = TextStyles.mutedCaption,
                                         textAlign = TextAlign.Start
                                     )
                                 }
                                 listOfNotNull(details?.organizer, details?.mode).takeIf { it.isNotEmpty() }?.let { infos ->
                                     MKText(
                                         text = infos.joinToString(" · "),
-                                        textColor = Colors.white66,
-                                        fontSize = 12,
+                                        style = TextStyles.mutedCaption,
                                         textAlign = TextAlign.Start
                                     )
                                 }
@@ -92,8 +90,7 @@ fun TournamentScreen(viewModel: TournamentViewModel, onBack: () -> Unit) {
                         StatCard {
                             MKText(
                                 text = stringResource(R.string.tournament_unavailable),
-                                textColor = Colors.white,
-                                fontSize = 13,
+                                style = TextStyles.reg13White,
                                 textAlign = TextAlign.Start
                             )
                         }
@@ -113,7 +110,7 @@ fun TournamentScreen(viewModel: TournamentViewModel, onBack: () -> Unit) {
                         }
                         state.value.descriptionTranslated?.let {
                             item(key = "translation") {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                                     MKText(
                                         text = stringResource(R.string.tournament_auto_translated),
                                         font = Fonts.NunitoIT,

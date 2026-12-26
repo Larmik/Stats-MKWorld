@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,7 +42,7 @@ fun MKStatInfoButton(title: String, message: String, modifier: Modifier = Modifi
             .clip(CircleShape)
             .background(Colors.white30)
             .clickable { showDialog = true }
-            .padding(3.dp)
+            .padding(Spacing.s3)
     ) {
         Image(
             painter = painterResource(id = R.drawable.ic_info),

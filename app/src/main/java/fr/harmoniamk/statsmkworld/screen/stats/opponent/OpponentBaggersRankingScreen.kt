@@ -22,6 +22,8 @@ import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
@@ -39,15 +41,15 @@ fun OpponentBaggersRankingScreen(
     BaseScreen(title = stringResource(R.string.opponent_detail_baggers), onBack = onBack) {
         when {
             state.loading -> CircularProgressIndicator()
-            state.baggers.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), textColor = Colors.white66, fontSize = 13)
+            state.baggers.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
             else -> LazyColumn(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .clip(MKShapes.card)
                     .mkCard()
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(Spacing.s10),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s6)
             ) {
                 podiumRows(
                     items = state.baggers.map { bagger -> bagger.toPodiumEntry() to bagger },

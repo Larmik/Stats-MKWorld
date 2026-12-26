@@ -28,6 +28,7 @@ import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumSectionCard
@@ -76,10 +77,10 @@ fun MapDetailScreen(
                     page = if (state.isIndiv) 0 else 1,
                     onClick = { index -> viewModel.onModeChange(index == 0) }
                 )
-                Spacer(Modifier.height(11.dp))
+                Spacer(Modifier.height(Spacing.s11))
                 LazyColumn(
                     Modifier.fillMaxWidth().weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s11)
                 ) {
                     // 1. En-tête (pastille illustration + nom + « joué N fois »).
                     item {

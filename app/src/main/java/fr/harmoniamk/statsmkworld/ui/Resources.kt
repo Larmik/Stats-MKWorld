@@ -93,6 +93,77 @@ object Fonts {
 /** Formes partagées. */
 object MKShapes {
     val card = RoundedCornerShape(6.dp)
+    val cell = RoundedCornerShape(5.dp)
+    val button = RoundedCornerShape(10.dp)
+    val pill = RoundedCornerShape(20.dp)
+    val chip = RoundedCornerShape(8.dp)
+    val tag = RoundedCornerShape(4.dp)
+    val bar = RoundedCornerShape(3.dp)
+    val tile = RoundedCornerShape(9.dp)
+    val panel = RoundedCornerShape(15.dp)
+}
+
+/** Réglages MKText partagés. */
+class MKTextStyle(val fontSize: Int, val textColor: Color, val font: Font = Fonts.NunitoRG)
+
+/** Presets MKText : `muted*` = libellés atténués sur fond sombre ; autres = police (reg/bold/urbanist/bungee) + taille + couleur. */
+object TextStyles {
+    val mutedLabel = MKTextStyle(fontSize = 13, textColor = Colors.white66)
+    val mutedCaption = MKTextStyle(fontSize = 12, textColor = Colors.white66)
+    val mutedBody = MKTextStyle(fontSize = 14, textColor = Colors.white66)
+    val bold10White66 = MKTextStyle(fontSize = 10, textColor = Colors.white66, font = Fonts.NunitoBD)
+    val bold12Black = MKTextStyle(fontSize = 12, textColor = Colors.black, font = Fonts.NunitoBD)
+    val bold12White = MKTextStyle(fontSize = 12, textColor = Colors.white, font = Fonts.NunitoBD)
+    val bold12Yellow = MKTextStyle(fontSize = 12, textColor = Colors.yellow, font = Fonts.NunitoBD)
+    val bold13Black = MKTextStyle(fontSize = 13, textColor = Colors.black, font = Fonts.NunitoBD)
+    val bold13White = MKTextStyle(fontSize = 13, textColor = Colors.white, font = Fonts.NunitoBD)
+    val bold14Black = MKTextStyle(fontSize = 14, textColor = Colors.black, font = Fonts.NunitoBD)
+    val bold14White = MKTextStyle(fontSize = 14, textColor = Colors.white, font = Fonts.NunitoBD)
+    val bold15White = MKTextStyle(fontSize = 15, textColor = Colors.white, font = Fonts.NunitoBD)
+    val bold22White = MKTextStyle(fontSize = 22, textColor = Colors.white, font = Fonts.NunitoBD)
+    val bold24Black = MKTextStyle(fontSize = 24, textColor = Colors.black, font = Fonts.NunitoBD)
+    val bungee17White = MKTextStyle(fontSize = 17, textColor = Colors.white, font = Fonts.Bungee)
+    val reg10White66 = MKTextStyle(fontSize = 10, textColor = Colors.white66)
+    val reg10White70 = MKTextStyle(fontSize = 10, textColor = Colors.white70)
+    val reg11BlackAlphaed = MKTextStyle(fontSize = 11, textColor = Colors.blackAlphaed)
+    val reg11White55 = MKTextStyle(fontSize = 11, textColor = Colors.white55)
+    val reg11White66 = MKTextStyle(fontSize = 11, textColor = Colors.white66)
+    val reg11White70 = MKTextStyle(fontSize = 11, textColor = Colors.white70)
+    val reg12Black = MKTextStyle(fontSize = 12, textColor = Colors.black)
+    val reg12White55 = MKTextStyle(fontSize = 12, textColor = Colors.white55)
+    val reg13Black = MKTextStyle(fontSize = 13, textColor = Colors.black)
+    val reg13White = MKTextStyle(fontSize = 13, textColor = Colors.white)
+    val reg13WhiteA72 = MKTextStyle(fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f))
+    val reg14White = MKTextStyle(fontSize = 14, textColor = Colors.white)
+    val reg16Black = MKTextStyle(fontSize = 16, textColor = Colors.black)
+    val urbanist13Black = MKTextStyle(fontSize = 13, textColor = Colors.black, font = Fonts.Urbanist)
+    val urbanist14Black = MKTextStyle(fontSize = 14, textColor = Colors.black, font = Fonts.Urbanist)
+    val urbanist14White = MKTextStyle(fontSize = 14, textColor = Colors.white, font = Fonts.Urbanist)
+    val urbanist15White = MKTextStyle(fontSize = 15, textColor = Colors.white, font = Fonts.Urbanist)
+    val urbanist18White = MKTextStyle(fontSize = 18, textColor = Colors.white, font = Fonts.Urbanist)
+}
+
+/** Espacements partagés (dp), nommés d'après leur valeur. */
+object Spacing {
+    val s0 = 0.dp
+    val s1 = 1.dp
+    val s2 = 2.dp
+    val s3 = 3.dp
+    val s4 = 4.dp
+    val s5 = 5.dp
+    val s6 = 6.dp
+    val s7 = 7.dp
+    val s8 = 8.dp
+    val s9 = 9.dp
+    val s10 = 10.dp
+    val s11 = 11.dp
+    val s12 = 12.dp
+    val s13 = 13.dp
+    val s15 = 15.dp
+    val s16 = 16.dp
+    val s20 = 20.dp
+    val s24 = 24.dp
+    val s50 = 50.dp
 }
 
 /**
