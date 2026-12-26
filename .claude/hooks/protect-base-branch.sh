@@ -21,6 +21,7 @@ case "$file_path" in
     */docs/*) exit 0 ;;
     */.github/*) exit 0 ;;
     */graphify-out/*) exit 0 ;;
+    */tmp/*) exit 0 ;;
     *CLAUDE.md) exit 0 ;;
     *build.gradle*) exit 0 ;;
     *gradle.properties*) exit 0 ;;

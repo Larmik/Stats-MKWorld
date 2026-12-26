@@ -146,14 +146,14 @@ De haut en bas, tu y trouves :
 
 3. **Le Momentum (ta dynamique)** — Un aperçu de ta forme récente. Tu peux choisir la fenêtre **« 5 dernières » ou « 10 dernières »** wars. Tu y vois :
    - une **bande de pastilles** vertes (victoire), blanches (nul) et rouges (défaite) qui résume tes derniers résultats ;
-   - une **petite courbe** de l'évolution de ton score (verte si ça monte, rouge si ça descend) ;
+   - une **petite courbe** de l'évolution de ton score (verte ou rouge selon l'écart entre le winrate de la fenêtre et ta moyenne) ;
    - un **indicateur d'évolution** de ta forme (une flèche ↗ ou ↘ avec un pourcentage), qui compare ta forme récente à ta moyenne de la saison sélectionnée (« vs moyenne de la saison ») ou, avec « Tout l'historique », à ta moyenne globale (« vs moyenne globale »).
 
 4. **Les chiffres clés** — Trois valeurs essentielles : ton **winrate**, ton **score moyen** en vue « Moi » (ou l'**écart moyen** en vue « Équipe ») et une troisième donnée (ta **position moyenne** en vue « Moi », ou le **pourcentage de courses gagnées** en vue « Équipe »).
 
 5. **La série en cours** — Si tu es sur une série de victoires (ou de défaites), un bandeau avec une **flamme** l'annonce : « Série de 4 victoires », avec le rappel de ton record. La flamme est verte pour une série de victoires, rouge pour une série de défaites.
 
-6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars auxquelles tu as participé (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, complet (pôle Wars) en vue Équipe.
+6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars que tu as jouées en entier (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, complet (pôle Wars) en vue Équipe.
 
 L'Accueil est **réactif** : une war qui se termine, est modifiée ou arrive par la synchro met à jour le tableau de bord et les cartes de war sans rouvrir l'écran.
 
@@ -169,7 +169,7 @@ Sous les sélecteurs de l'Accueil, des Wars, des Stats, des Classements et de «
 - **Amicaux** seule : uniquement les wars sans tournoi ;
 - **Officiels** seule : uniquement les wars de tournoi.
 
-Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle (pour les Classements, dès que tu quittes le pôle ; ouvrir une fiche puis revenir ne le réinitialise pas). En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine.
+Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle (pour les Classements, dès que tu quittes le pôle ; ouvrir une fiche puis revenir ne le réinitialise pas). En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine. Exception : le « Voir tout » de l'Accueil reprend le filtre en vue **Moi**, pas en vue **Équipe**.
 
 Les **informations officielles** des tournois viennent de **MKCentral** (les logos, eux, sont intégrés à l'app) : l'app récupère la **dernière saison** de chacun des quatre tournois au démarrage (tant qu'elle ne les a pas encore) puis à chaque synchronisation de nuit, donc une nouvelle saison apparaît toute seule.
 
@@ -181,7 +181,7 @@ Les **informations officielles** des tournois viennent de **MKCentral** (les log
 
 Le pôle **Wars** rassemble tout ce qui concerne tes matchs. **Comment y accéder :** icône drapeau dans la barre du bas.
 
-En haut de l'écran, le titre indique le **nombre total de wars**. À droite, un bouton **« + » (Créer une war)** te permet de lancer un nouveau match — il disparaît tant qu'une war est déjà en cours (on ne peut suivre qu'une war à la fois). Le détail de la création est expliqué au [chapitre 11](#11-enregistrer-une-war-pas-à-pas).
+En haut de l'écran, le titre indique le **nombre total de wars**. À droite, un bouton **« + » (Créer une war)** te permet de lancer un nouveau match — il est réservé aux **Admins et Leaders** et disparaît tant qu'une war est déjà en cours (on ne peut suivre qu'une war à la fois). Le détail de la création est expliqué au [chapitre 11](#11-enregistrer-une-war-pas-à-pas).
 
 > **Où reprendre une war en cours ?** Ce n'est pas sur cet écran, mais depuis l'**Accueil** (la bannière verte « En direct »). L'historique des Wars ne montre que les wars **terminées**.
 
@@ -195,10 +195,10 @@ L'écran propose :
 
 ### Voir par période
 
-En tête de l'historique, un bouton **« Voir par période »** ouvre un écran d'aide à la composition des équipes. Tu choisis **deux dates** (« Du » et « Au »), et l'app te montre, pour cette plage en **jours entiers** (de minuit le jour « Du » jusqu'à la fin du jour « Au » inclus, à l'heure de ton téléphone) :
+En tête de l'historique, un bouton **« Voir par période »** ouvre un écran d'aide à la composition des équipes. Tu choisis **deux dates** (« Du » et « Au »), et l'app te montre, pour cette plage en **jours entiers** (de minuit le jour « Du » jusqu'à la fin du jour « Au » inclus, à l'heure de ton téléphone ; seules les wars **12 joueurs** comptent) :
 
 - l'onglet **Wars** : toutes les wars de la période ;
-- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun.
+- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun. Une war jouée en partie compte dans le nombre de wars et dans le score moyen.
 
 Par défaut, la période couvre la **saison en cours** (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
 
@@ -216,7 +216,7 @@ Depuis l'historique, appuie sur une war pour ouvrir son détail :
 Depuis le détail d'une war, appuie sur une course pour l'ouvrir :
 
 - **Le circuit** joué, avec le score de la course et l'écart.
-- **Les positions de chaque joueur**, avec le nombre d'éclairs obtenus si applicable (affiché « ×n », 3 au maximum par joueur et par course).
+- **Les positions de chaque joueur**, avec le nombre d'éclairs obtenus si applicable (affiché « xn », 3 au maximum par joueur et par course).
 
 Tant qu'une war **n'est pas encore validée**, tu peux **éditer** n'importe laquelle de ses courses (bouton « Éditer la course ») : corriger le circuit, une position, ou le nombre d'éclairs (3 au maximum par joueur). Une fois la war validée, les courses ne sont plus modifiables.
 
@@ -238,7 +238,7 @@ Ces deux réglages sont complémentaires : la saison choisit **quelles** wars co
 Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuelles » ou en « Équipe ») :
 
 - **Le bilan** : ton **winrate** en grand, le décompte **Victoires / Nuls / Défaites** et une barre proportionnelle. Sur les périodes « 5 dern. » et « 10 dern. », une flèche ↗ / ↘ avec un pourcentage indique l'évolution du winrate (rien en « Saison » ni « Tout l'historique »).
-- **Les indicateurs** : une grille de tuiles (score par war, position moyenne, régularité, marges, pénalités, éclairs, taux de participation…). Beaucoup affichent une **flèche d'évolution** par rapport à ta moyenne de toujours. Chaque indicateur est expliqué au [chapitre 12](#12-comprendre-tes-statistiques).
+- **Les indicateurs** : une grille de tuiles (score par war, position moyenne, régularité, marges, pénalités, éclairs, taux de participation…). Beaucoup affichent une **flèche d'évolution** par rapport à la moyenne de toutes les wars **de la saison sélectionnée**. Chaque indicateur est expliqué au [chapitre 12](#12-comprendre-tes-statistiques).
 - **Ta contribution** (en vue Individuelles) : la part des points de l'équipe que tu apportes, et ta part d'éclairs (ton poids dans le bagging collectif).
 - **Forme & séries** puis **Records & séries** : ta dynamique du moment, tes meilleurs et pires passages, tes courses parfaites (Top 6) et complètement ratées (Bot 6).
 - **La répartition des positions** : un histogramme montrant à quelles places tu (ou l'équipe) finis le plus souvent.
@@ -247,7 +247,6 @@ Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuell
   - Par **winrate** ou **score**, seuls les circuits et adversaires joués **au moins 3 fois** sont classés, pour qu'un résultat isolé ne fausse pas le podium. Les **classements entiers** (« voir tout » des circuits et des adversaires) appliquent la même règle : triés par winrate ou score, ils masquent les éléments joués moins de 3 fois (message « pas de données » si aucun ne reste) ; triés par nombre de fois joué, ils les montrent tous.
   - Un même circuit, adversaire ou joueur (fiches circuit et adversaire) n'apparaît **jamais à la fois** dans le Top et dans le Flop. S'il n'y en a pas assez pour remplir une ligne, un message l'indique.
   - En vue **Individuelles**, les stats d'un circuit ne comptent que les courses **que tu as réellement courues**, et la **position moyenne** affichée est la vraie moyenne de tes places (ex. « 4,5 »). Le tri correspondant s'appelle alors **« Position »** et te classe sur cette position moyenne.
-- **Mode 24 joueurs** : quand tes wars mélangent 12 et 24 joueurs, chaque course est comptée selon le format de sa propre war.
 - **Contributeurs** et **Meilleurs baggeurs** (en vue Équipe) : le classement des joueurs de l'équipe selon leur part de points, puis selon leur part d'éclairs.
 
 Sur beaucoup d'indicateurs, un petit **bouton d'information (ⓘ)** ouvre une explication en une phrase, pour ne jamais rester bloqué sur le sens d'une stat.
@@ -274,6 +273,8 @@ Sur chaque onglet, tu disposes de :
 
 - **une recherche par nom** ;
 - **un tri à trois choix** (par exemple : par nombre de fois joué, par winrate, par score) ;
+- **le masquage des petits échantillons** : triées par winrate ou score, les entrées comptant moins de 3 occurrences sont masquées, comme dans le pôle Stats ;
+- **le filtre Amicaux / Officiels** ;
 - **un curseur « occurrences minimum »** : il masque les entrées jouées moins de N fois, pour ne garder que celles où tu as assez de recul. Fais glisser le curseur pour choisir ton seuil ;
 - **un menu de saison** en haut, pour restreindre le classement à une saison.
 
@@ -290,7 +291,7 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 - **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin, Manager ou Leader) et ta bio.
 - **Tes informations** : ton équipe et son tag, ta date d'arrivée dans l'équipe, ton code ami, ton Discord, ta date d'inscription et ton rôle.
 - **Tes réglages** :
-  - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées. Sans réseau, la synchro est abandonnée au bout de 25 s au plus : la fenêtre de progression se ferme et le message d'échec apparaît. En mode matrice (Debug), un échec affiche « Échec de la synchro (étape) », y compris quand le joueur n'a pas pu être récupéré.
+  - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées, sauf la liste des alliés, qui peut être vidée. Sans réseau, la synchro est abandonnée au bout de 25 s au plus : la fenêtre de progression se ferme et le message d'échec apparaît. En mode matrice (Debug), un échec affiche « Échec de la synchro (étape) », y compris quand le joueur n'a pas pu être récupéré.
   - **Notifications** — Un interrupteur pour être prévenu·e quand tes données sont à jour. Si l'autorisation a déjà été refusée de façon définitive, l'interrupteur propose d'ouvrir les réglages Android de l'app.
   - **Multi-roster** — Un interrupteur qui étend le calcul des stats à **tous** les rosters de l'équipe, plutôt qu'au tien seul. À chaque activation ou désactivation, une **popup** prévient qu'un **redémarrage** de l'app est nécessaire.
   - **Déconnexion** — Te déconnecte et efface **toutes** tes données locales : profil, équipe, joueurs, wars, saisons, war en cours, réglages et connexion Discord.
@@ -334,7 +335,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 ### Étape 1 — Choisir l'adversaire
 
-- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; si tu reviens à cette étape, la liste reste filtrée selon le texte du champ.
+- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; revenir à cette étape efface la recherche.
 - **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun de tes rosters n'est sélectionnable.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
@@ -344,13 +345,13 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 - Sélectionne **exactement 6 joueurs** parmi ton roster (et tes alliés) ; avec l'option **Multi-roster** activée, parmi les joueurs de tous les rosters de l'équipe (l'option est relue à chaque ouverture de l'assistant). Une pastille verte ✓ apparaît sur chaque joueur choisi ; un compteur « n / 6 » suit ta progression.
 - Si ton équipe (membres et alliés) compte moins de 6 joueurs disponibles, un message l'indique dès le choix de l'adversaire.
-- Dès que les 6 joueurs sont sélectionnés, l'assistant passe **automatiquement** à l'étape suivante. (Retirer un joueur te ramène en arrière.)
+- Dès que les 6 joueurs sont sélectionnés, l'assistant passe **automatiquement** à l'étape suivante. Pour changer la composition, appuie sur « Précédent » : la sélection des joueurs est vidée.
 
 ### Étape 3 — Récapitulatif
 
 - Vérifie l'**adversaire** et ta **composition**.
 - Choisis éventuellement le **tournoi** : « Aucun (amical) » est sélectionné par défaut, ou l'un des tournois officiels (avec son logo). Ce choix est **définitif** : une war terminée ne peut plus être modifiée, tournoi compris.
-- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, au bout de 5 s) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique.
+- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, au bout de 5 s) : un message l'indique. Hors ligne, il arrive toutefois qu'aucun message ne s'affiche, la vérification de ton rôle échouant avant celle du réseau. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique.
 
 > **Bon à savoir :** si tu reviens en arrière dans l'assistant, la sélection de l'étape que tu rejoins est **remise à zéro** (revenir tout au début efface l'adversaire *et* la composition ; quitter le récapitulatif efface aussi le tournoi choisi). C'est voulu : quand tu recules, c'est pour refaire ton choix.
 
@@ -416,7 +417,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 ### Les stats de bilan
 
-- **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de circuit (écart connu, audit B47 : selon l'écran, ces courses sont exclues ou des courses que tu n'as pas courues sont comptées). Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
+- **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de circuit. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
 - **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats (affiché « V · N · D » en français, « W · D · L » en anglais ; les libellés « Tops » / « Bottoms », « Top 3 », « Bot 3 » des cartes de stats et du Tab suivent aussi la langue). Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
 - **Points / war** (toi) — Tes points moyens par war. Plus c'est haut, mieux c'est.
@@ -441,10 +442,9 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 Toutes les séries sont calculées dans l'**ordre réel des wars** (par date).
 
-- **Série en cours** — Combien de wars d'affilée tu as gagnées **ou** perdues, à partir de la plus récente. Un match nul ou un résultat inverse remet le compteur à zéro.
+- **Série en cours** — Combien de wars d'affilée tu as gagnées **ou** perdues, à partir de la plus récente. Un résultat inverse, ou un nul au milieu de la série, l'arrête ; un nul sur la war la plus récente est ignoré (la série précédente reste affichée).
 - **Record de victoires** — Ta plus longue série de victoires consécutives (ton meilleur passage).
 - **Record de défaites** — Ta plus longue série de défaites consécutives (ton pire passage).
-- **Invaincu depuis** — Depuis combien de wars tu n'as plus perdu, **nuls compris**. Se remet à zéro à la première défaite.
 
 ### Top 6 et Bot 6
 
@@ -467,11 +467,11 @@ Ce sont des cas **exacts** : une course répartie entre le haut et le bas du cla
 
 ### La forme récente et son évolution
 
-Plusieurs écrans comparent ta forme **récente** à ta moyenne **de toujours**, sous forme d'une flèche colorée avec un chiffre :
+Plusieurs écrans comparent ta forme **récente** à la moyenne de toutes les wars **de la saison sélectionnée**, sous forme d'une flèche colorée avec un chiffre :
 
 - pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ; la flèche du winrate n'apparaît que sur les périodes « 5 dern. » et « 10 dern. » ;
 - pour la **position moyenne** : une **baisse** est bonne (couleur inversée), puisqu'être plus proche de la 1ʳᵉ place est meilleur ; son écart s'affiche avec **une décimale** (ex. « +0,3 ») et disparaît s'il s'arrondit à 0 ;
-- pour les **éclairs** : l'évolution est affichée **sans couleur** (voir plus haut).
+- pour les **éclairs** : le pôle Stats n'affiche aucune évolution.
 
 **Petit échantillon :** si tu as joué moins de wars que la fenêtre demandée (par exemple 3 wars pour une fenêtre de 10), l'app affiche ce qu'elle a et **n'invente pas** d'évolution trompeuse.
 
@@ -565,11 +565,11 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 
 ### Les autres réglages
 
-- **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message d'erreur s'affiche et tes données locales sont conservées. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
+- **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message d'erreur s'affiche et tes données locales sont conservées, sauf la liste des alliés, qui peut être vidée. L'app le fait aussi automatiquement en tâche de fond environ une fois par jour.
 - **Notifications** — Te préviennent quand une mise à jour de tes données est terminée. Appuyer sur la notification ouvre l'app (ou la ramène au premier plan) sur l'Accueil.
 - **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation.
 - **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion (jamais sur la page d'erreur du parcours d'inscription). La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
-- **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone) : l'Accueil s'affiche avec ces données dès le lancement, sans attendre le réseau. La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
+- **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone) : l'Accueil s'affiche avec ces données dès le lancement, sans attendre le réseau. En revanche, le pôle **Wars** et l'onglet **Équipe** du Profil ne s'affichent pas à partir des données locales. La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
 
 ---
 
@@ -583,6 +583,9 @@ Soit une war est déjà en cours (le bouton est caché tant qu'elle n'est pas va
 
 **Un adversaire s'affiche « Équipe inconnue ». C'est grave ?**
 Non. Cela arrive quand une équipe adverse a disparu du registre ou n'a jamais été synchronisée. La war reste valable et ses scores sont intacts ; seul le nom ne peut plus être retrouvé.
+
+**Pourquoi un adversaire « Équipe inconnue » ou « 6v6 Squad » est-il absent de Classements › Adversaires ?**
+Ce classement liste les rosters des équipes connues : ni les adversaires inconnus ni « 6v6 Squad » n'y apparaissent.
 
 **Les éclairs (shocks) me font-ils gagner ?**
 Pas directement : ils **n'entrent pas** dans le calcul du score. Ils mesurent la qualité de ton *bagging*, une stratégie précieuse, mais indépendante de ta position finale.
