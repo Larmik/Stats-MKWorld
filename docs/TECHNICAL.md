@@ -1203,7 +1203,7 @@ Le `.claude/settings.json` du dépôt verrouille en lecture `local.properties`, 
   par `pipeline.py rules`. Rédaction : `_rule-authoring.md`.
 - `.claude/conventions/` (lues à la demande) : git, création et cycle d'un ticket, documentation,
   rangement du savoir (`knowledge.md` — aucune mémoire locale, `autoMemoryEnabled: false`).
-- Pipeline d'un ticket : skill `/ticket` → agent `ticket-runner` → `dev` (worktree) → `reviewer`
+- Pipeline d'un ticket : skill `/ticket` → agent `ticket-runner` → `dev` → `reviewer`
   (🔴/🟠/🔵) → `doc-updater` → commit unique + PR ready (`.claude/scripts/pipeline.py`).
   Issues : skill `/issue` (après confirmation).
 - Analyse du projet entier : skill `/analyse` → agents `analyst` (inventaire de `docs/` et du cahier
