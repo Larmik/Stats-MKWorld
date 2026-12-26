@@ -8,7 +8,7 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 
 | Zone | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 3 | 6 | 12 |
+| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 6 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 2 | 9 |
 | A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 4 | 18 | 9 |
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 15 | 12 |
@@ -18,10 +18,10 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 3 | 12 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 17 | 93 | 107 |
-| **Total dédoublonné** | **15** | **91** | **101** |
+| Total relevé par zone | 16 | 93 | 107 |
+| **Total dédoublonné** | **14** | **91** | **101** |
 
-Fusions : adversaires sans roster (A01, A05), secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). `hostRoster` est compté une fois (R2) ; les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
+Fusions : adversaires sans roster (A01, A05), secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
 Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
 
@@ -41,7 +41,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | R1 | « 6v6 Squad » et tout adversaire sans roster en cache (id inconnu, ancien id d'équipe comme Hades 3176) absents des classements et des podiums. Depuis #412 (commit `ed42a29`), seuls les rosters du cache sont parcourus ; or « 6v6 Squad » est créée sans roster à la synchro. Leurs wars comptent au bilan sans avoir de ligne. À trancher : l'omission des anciens ids d'équipe est-elle voulue (CT-15.7 se contredit, B11 et CT-25.21 les attendent) ? | `data-mkworld-only.md`, `ui-roster-player.md` | `extension/ListExtension.kt:156-161`, `usecase/FetchUseCase.kt:259-268`, `screen/stats/ranking/StatsRankingViewModel.kt:242-248`, `screen/stats/full/StatsFullViewModel.kt:230-232` | A01, A05 | — |
-| R2 | `hostRoster` utilise `single` : exception si la war n'est pas d'un roster de l'équipe en DataStore, donc crash des cellules et du détail. Cas : équipe changée puis wars non relues (`fetchTeam` écrit l'équipe avant `fetchWars`, multi-roster actif par défaut), ou équipe remise à vide à la déconnexion alors qu'une cellule reste observée 5 s. Déduit du code, non reproduit. | `ui-roster-player.md` (dégrader, jamais effacer) | `extension/MKCTeamExtension.kt:14`, appelé par `ui/cells/WarCellHeader.kt:20` et `screen/warDetails/WarDetailsViewModel.kt:53,57` | A01, A06, A07 | — |
 | R3 | Secret client OAuth Discord compilé dans l'APK (`BuildConfig`), extractible par décompilation. | `build-release-securite.md` | `app/build.gradle.kts:32`, `datasource/network/DiscordDataSource.kt:36,52` | A01, A09 | AUDIT A4, #126 (coté 🟠 dans l'audit) |
 | R5 | AddTrack : à chaque réémission de la source, `currentPlayer` revient au premier joueur alors que les positions saisies sont conservées. `mergedStateIn` coupe la collecte après 5 s en arrière-plan : au retour en pleine saisie, la place suivante va au joueur 1 une seconde fois et un autre joueur n'en reçoit aucune. La course est enregistrée fausse. Recalculer `currentPlayer` depuis `positions.size` | `viewmodel-actions.md` | `screen/addTrack/AddTrackViewModel.kt:118` | A03 | — |
 | R6 | AddWar : la chaîne construit un `State` neuf à chaque émission Room ou reprise de collecte. Une synchro, ou plus de 5 s en arrière-plan, ramène à l'étape 1 et efface adversaire, joueurs et tournoi. Pendant `createWar` (jusqu'à 5 s d'attente RTDB), la même émission vide `state.value` avant sa lecture l. 391 : war possible sans adversaire | `viewmodel-actions.md` | `screen/addWar/AddWarViewModel.kt:142` | A03 | — |

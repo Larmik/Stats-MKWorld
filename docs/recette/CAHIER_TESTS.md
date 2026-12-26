@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 478 cas, 108 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433) plus les lots #248 et #249.
+- **Périmètre actuel** : 478 cas, 109 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1092,10 +1092,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-7.29 — Liste des wars après changement d'équipe et synchro interrompue  📱🎯
-- **Note** : KO attendu tant que R2 reste ouvert (`review-initiale.md`).
+### CT-7.29 — Liste des wars après changement d'équipe et synchro interrompue  📱🎯 `#434`
 - **Étapes** : 1. Changer de session vers une autre équipe en coupant le réseau avant la lecture des wars. 2. Ouvrir « Wars » ; `pidof` ; logcat.
-- **Attendu** : aucun crash.
+- **Attendu** : aucun crash ; les wars restées en local dont le roster hôte n'est pas de la nouvelle équipe affichent l'hôte en « Équipe inconnue » (tag « ??? », sans logo), leur détail s'ouvre.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : coupure à chronométrer
 - [ ] OK [ ] KO
 
@@ -4198,8 +4197,9 @@ Recette du 2026-12-25.
 | #376 | Accueil : carte de salutation non cliquable ; « Écart moyen » en vue équipe | CT-6.7, CT-6.13 |
 | #409 | Hygiène : rang ex æquo du tab, classements entiers sous le seuil, marges arrondies | CT-13.18, CT-14.11, CT-15.24 |
 | #433 | Connexion avec un compte Discord sans avatar | CT-3.5, CT-3.25 |
+| #434 | Crash quand la war n'est pas d'un roster de l'équipe en cache | CT-7.29 |
 
-**Total : 95 tickets référencés.**
+**Total : 96 tickets référencés.**
 
 ---
 
