@@ -13,10 +13,9 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.extension.parsePenalties
-import fr.harmoniamk.statsmkworld.extension.parseScores
-import fr.harmoniamk.statsmkworld.extension.parseTracks
-import fr.harmoniamk.statsmkworld.extension.toMapList
+import fr.harmoniamk.statsmkworld.extension.toSeason
+import fr.harmoniamk.statsmkworld.extension.toUser
+import fr.harmoniamk.statsmkworld.extension.toWar
 import fr.harmoniamk.statsmkworld.model.firebase.Season
 import fr.harmoniamk.statsmkworld.model.firebase.Tag
 import fr.harmoniamk.statsmkworld.model.firebase.User
@@ -139,7 +138,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         ?.rosters?.firstOrNull { it.game == "mkworld" }?.rosterID?.toString()
 
     override suspend fun getUser(teamId: String, id: String): User? = withContext(Dispatchers.IO) {
-        (database.child("users").child(teamId).child(id).get().awaitSnapshot()?.value as? Map<*, *>)?.toUser()
+        database.child("users").child(teamId).child(id).get().awaitSnapshot()?.toUser()
     }
 
     override suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean) = withContext(Dispatchers.IO) {
@@ -163,23 +162,23 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun getUsers(teamId: String): List<User> = withContext(Dispatchers.IO) {
         database.child("users").child(teamId).get().awaitSnapshot()?.children
-            ?.mapNotNull { (it.value as? Map<*, *>)?.toUser() }
+            ?.mapNotNull { it.toUser() }
             .orEmpty()
     }
 
     override suspend fun getAllies(teamId: String): List<User>? = withContext(Dispatchers.IO) {
         database.child("newAllies").child(teamId).get().awaitSnapshot()?.children
-            ?.mapNotNull { (it.value as? Map<*, *>)?.toUser() }
+            ?.mapNotNull { it.toUser() }
     }
 
     override suspend fun getWars(teamId: String): List<War>? = withContext(Dispatchers.IO) {
         database.child("wars").child(teamId).get().awaitSnapshot()?.children
-            ?.mapNotNull { (it.value as? Map<*, *>)?.toWar() }
+            ?.mapNotNull { it.toWar() }
     }
 
     override suspend fun getSeasons(teamId: String): List<Season>? = withContext(Dispatchers.IO) {
         database.child("seasons").child(teamId).get().awaitSnapshot()?.children
-            ?.mapNotNull { (it.value as? Map<*, *>)?.toSeason() }
+            ?.mapNotNull { it.toSeason() }
     }
 
     override suspend fun writeSeasons(teamId: String, seasons: List<Season>): Boolean =
@@ -193,7 +192,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
                 if (dataSnapshot.value == null) {
                     if (isActive) trySend(null)
                 } else {
-                    val war = kotlin.runCatching { (dataSnapshot.value as? Map<*, *>)?.toWar() }.getOrNull()
+                    val war = dataSnapshot.toWar()
                     if (war != null && isActive) trySend(war)
                     if (war == null) {
                         FirebaseCrashlytics.getInstance().log("War malformée ignorée dans listenToCurrentWar (teamId=$teamId)")
@@ -247,7 +246,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         database.child("wars").child(teamId).child(warId).removeValue().awaitWrite()
 
     override suspend fun getCurrentWar(teamId: String): War? = withContext(Dispatchers.IO) {
-        (database.child("currentWars").child(teamId).get().awaitSnapshot()?.value as? Map<*, *>)?.toWar()
+        database.child("currentWars").child(teamId).get().awaitSnapshot()?.toWar()
     }
 
     override suspend fun hasCurrentWar(teamId: String): Boolean? = withContext(Dispatchers.IO) {
@@ -302,49 +301,4 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     override suspend fun writeTags(tags: List<Tag>) {
         database.child("tags").setValue(tags)
     }
-
-    private fun Map<*, *>.toUser(): User? = runCatching {
-        val id = this["id"]?.toString() ?: return@runCatching null
-        val currentWar = this["currentWar"]?.toString() // RTDB omet les null
-        val name = this["name"]?.toString().orEmpty()
-        val discordId = this["discordId"]?.toString().orEmpty()
-        val role = this["role"]?.toString()?.toIntOrNull() ?: 0
-        User(
-            id = id,
-            currentWar = currentWar,
-            role = role,
-            name = name,
-            discordId = discordId
-        )
-    }.getOrNull()
-
-    private fun Map<*, *>.toSeason(): Season? = runCatching {
-        val number = this["number"]?.toString()?.toIntOrNull() ?: return@runCatching null
-        val start = this["start"]?.toString()?.toLongOrNull() ?: return@runCatching null
-        // end nullable : null (ou absent) = saison en cours.
-        val end = this["end"]?.toString()?.toLongOrNull()
-        Season(
-            number = number,
-            start = start,
-            end = end
-        )
-    }.getOrNull()
-
-    private fun Map<*, *>.toWar(): War? = runCatching {
-        val id = this["id"]?.toString()?.toLongOrNull() ?: return@runCatching null
-        val teamHost = this["teamHost"]?.toString() ?: return@runCatching null
-        val teamOpponent = this["teamOpponent"] as? List<String> ?: return@runCatching null
-        War(
-            id = id,
-            teamHost = teamHost,
-            teamOpponent = teamOpponent,
-            tracks = this["tracks"].toMapList().parseTracks().orEmpty(),
-            penalties = this["penalties"].toMapList().parsePenalties().orEmpty(),
-            scores = this["scores"].toMapList().parseScores().orEmpty(),
-            // War legacy sans playerHostId → 0L (parsing null-safe, pas de crash).
-            playerHostId = this["playerHostId"]?.toString()?.toLongOrNull() ?: 0L,
-            // Absent (war amicale ou legacy) → null.
-            tournamentId = this["tournamentId"]?.toString()
-        )
-    }.getOrNull()
 }

@@ -9,9 +9,9 @@ import java.io.Serializable
 
 @Parcelize
 data class WarTrack(
-    val id: Long,
-    val index: List<String>,
-    val positions: List<WarPosition>,
+    var id: Long = 0L,
+    var index: List<String> = emptyList(),
+    var positions: List<WarPosition> = emptyList(),
     var shocks: List<Shock>? = null
 
 ): Parcelable, Serializable {

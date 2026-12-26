@@ -4,11 +4,11 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 
 data class User(
-    val id: String,
+    var id: String = "",
     var currentWar: String? = null,
     var role: Int = 0,
-    val discordId: String = "",
-    val name: String = ""
+    var discordId: String = "",
+    var name: String = ""
 ) {
     constructor(player: MKCPlayer, role: Int? = null, currentWar: String? = null) : this(
         id = player.id.toString(),
