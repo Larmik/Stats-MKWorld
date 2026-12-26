@@ -9,7 +9,6 @@ import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.TournamentRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -23,7 +22,7 @@ class UpdateDataWorker @AssistedInject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val fetchUseCase: FetchUseCaseInterface,
     private val tournamentRepository: TournamentRepositoryInterface
-    ): MKCoroutineWorker(context = context, workerParams = workerParams), CoroutineScope {
+    ): MKCoroutineWorker(context = context, workerParams = workerParams) {
 
     override suspend fun task() {
         dataStoreRepository.mkcPlayer.firstOrNull()?.id?.let {

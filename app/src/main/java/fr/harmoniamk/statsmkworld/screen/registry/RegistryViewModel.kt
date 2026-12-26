@@ -8,8 +8,6 @@ import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterfac
 import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,10 +22,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
-import kotlin.coroutines.CoroutineContext
 
 @HiltViewModel
-class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKCentralDataSourceInterface, databaseRepository: DatabaseRepositoryInterface) : ViewModel(), CoroutineScope {
+class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKCentralDataSourceInterface, databaseRepository: DatabaseRepositoryInterface) : ViewModel() {
 
     enum class SearchStatus { IDLE, LOADING, DONE, ERROR }
 
@@ -78,8 +75,4 @@ class RegistryViewModel @Inject constructor(private val mkCentralDataSource: MKC
     fun onSearchTeams(term: String) {
         _teamQuery.value = term
     }
-
-    override val coroutineContext: CoroutineContext
-        get() = Dispatchers.IO
-
 }
