@@ -9,6 +9,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -28,6 +29,7 @@ import fr.harmoniamk.statsmkworld.screen.stats.StatsType
 import fr.harmoniamk.statsmkworld.screen.stats.full.StatsFullScreen
 import fr.harmoniamk.statsmkworld.screen.stats.full.StatsFullViewModel
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.StatsRankingScreen
+import fr.harmoniamk.statsmkworld.screen.stats.ranking.StatsRankingViewModel
 import fr.harmoniamk.statsmkworld.screen.warList.WarListScreen
 import fr.harmoniamk.statsmkworld.screen.warList.WarListViewModel
 import fr.harmoniamk.statsmkworld.screen.welcome.WelcomeScreen
@@ -67,6 +69,14 @@ fun HomeScreen(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+
+    // Filtre Amicaux / Officiels des Classements remis à zéro à la sortie du pôle (pas à l'ouverture d'une fiche).
+    val rankingViewModel: StatsRankingViewModel = hiltViewModel(key = "rankings")
+    val onRankings = currentDestination?.hierarchy?.any { it.route == BottomNavItem.RANKINGS.route } == true
+    // Destination nulle à la première composition (pas encore de back stack) : ne pas réinitialiser.
+    LaunchedEffect(onRankings, currentDestination == null) {
+        if (currentDestination != null && !onRankings) rankingViewModel.resetKindFilter()
+    }
 
     // Hors Accueil, ← ramène à l'Accueil (racine) ; depuis l'Accueil, ← quitte.
     val onWelcome = currentDestination?.hierarchy?.any { it.route == BottomNavItem.WELCOME.route } == true
@@ -168,7 +178,7 @@ fun HomeScreen(
                     // Pôle Classements (#26) : sous-onglets Joueurs/Adversaires/Circuits ; les
                     // lignes mènent aux fiches via onStats.
                     StatsRankingScreen(
-                        viewModel = hiltViewModel(key = "rankings"),
+                        viewModel = rankingViewModel,
                         onStats = onStats
                     )
                 }

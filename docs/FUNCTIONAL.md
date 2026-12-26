@@ -169,7 +169,7 @@ Sous les sélecteurs de l'Accueil, des Wars, des Stats, des Classements et de «
 - **Amicaux** seule : uniquement les wars sans tournoi ;
 - **Officiels** seule : uniquement les wars de tournoi.
 
-Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle. En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine.
+Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle (pour les Classements, dès que tu quittes le pôle ; ouvrir une fiche puis revenir ne le réinitialise pas). En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine.
 
 Les **informations officielles** des tournois viennent de **MKCentral** (les logos, eux, sont intégrés à l'app) : l'app récupère la **dernière saison** de chacun des quatre tournois au démarrage (tant qu'elle ne les a pas encore) puis à chaque synchronisation de nuit, donc une nouvelle saison apparaît toute seule.
 
