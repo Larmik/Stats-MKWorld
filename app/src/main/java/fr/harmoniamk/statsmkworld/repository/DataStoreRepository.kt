@@ -76,12 +76,22 @@ interface DataStoreRepositoryModule {
     fun bind(impl: DataStoreRepository): DataStoreRepositoryInterface
 }
 
+private object PrefKeys {
+    val AccessToken = stringPreferencesKey("access_token")
+    val ClearTeamOnWarStart = booleanPreferencesKey("clearTeamOnWarStart")
+    val LastUpdate = longPreferencesKey("lastUpdate")
+    val MatrixMode = booleanPreferencesKey("matrixMode")
+    val NotificationsEnabled = booleanPreferencesKey("notificationsEnabled")
+    val MultiRosterEnabled = booleanPreferencesKey("multiRosterEnabled")
+    val FirstTimeAskingNotifications = booleanPreferencesKey("firstTimeAskingNotifications")
+    val Is24PEnabled = booleanPreferencesKey("is24PEnabled")
+}
+
 class DataStoreRepository @Inject constructor(@ApplicationContext val context: Context): DataStoreRepositoryInterface {
 
     override suspend fun setAccessToken(token: String) {
-        val key = stringPreferencesKey("access_token")
         context.dataStore.edit {
-            it[key] = token
+            it[PrefKeys.AccessToken] = token
         }
     }
 
@@ -131,62 +141,53 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
     }
 
     override suspend fun setClearTeamOnWarStart(armed: Boolean) {
-        val key = booleanPreferencesKey("clearTeamOnWarStart")
-        context.dataStore.edit { it[key] = armed }
+        context.dataStore.edit { it[PrefKeys.ClearTeamOnWarStart] = armed }
     }
 
     override suspend fun consumeClearTeamOnWarStart(): Boolean {
-        val key = booleanPreferencesKey("clearTeamOnWarStart")
-        val armed = context.dataStore.data.first()[key] == true
+        val armed = context.dataStore.data.first()[PrefKeys.ClearTeamOnWarStart] == true
         if (armed) setClearTeamOnWarStart(false)
         return armed
     }
 
     override suspend fun setLastUpdate(lastUpdate: Long) {
-        val key = longPreferencesKey("lastUpdate")
         context.dataStore.edit {
-            it[key] = lastUpdate
+            it[PrefKeys.LastUpdate] = lastUpdate
         }
     }
 
     override suspend fun setMatrixMode(active: Boolean) {
-        val keyMode = booleanPreferencesKey("matrixMode")
         context.dataStore.edit {
-            it[keyMode] = active
+            it[PrefKeys.MatrixMode] = active
         }
     }
 
     override suspend fun setNotificationsEnabled(enabled: Boolean) {
-        val keyMode = booleanPreferencesKey("notificationsEnabled")
         context.dataStore.edit {
-            it[keyMode] = enabled
+            it[PrefKeys.NotificationsEnabled] = enabled
         }
     }
 
     override suspend fun setMultiRosterEnabled(enabled: Boolean) {
-        val keyMode = booleanPreferencesKey("multiRosterEnabled")
         context.dataStore.edit {
-            it[keyMode] = enabled
+            it[PrefKeys.MultiRosterEnabled] = enabled
         }
     }
 
     override suspend fun setNotifAlreadyRequested() {
-        val keyMode = booleanPreferencesKey("firstTimeAskingNotifications")
         context.dataStore.edit {
-            it[keyMode] = true
+            it[PrefKeys.FirstTimeAskingNotifications] = true
         }
     }
 
     override val accessToken: Flow<String>
         get() {
-            val key = stringPreferencesKey("access_token")
-            return context.dataStore.data.map { it[key].orEmpty() }
+            return context.dataStore.data.map { it[PrefKeys.AccessToken].orEmpty() }
         }
 
     override val matrixMode: Flow<Boolean>
         get() {
-            val key = booleanPreferencesKey("matrixMode")
-            return context.dataStore.data.map { it[key] == true }
+            return context.dataStore.data.map { it[PrefKeys.MatrixMode] == true }
         }
 
 
@@ -204,29 +205,24 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
 
     override val lastUpdate: Flow<Long>
         get() {
-            val key = longPreferencesKey("lastUpdate")
-            return context.dataStore.data.map { it[key] ?: 0 }
+            return context.dataStore.data.map { it[PrefKeys.LastUpdate] ?: 0 }
         }
     override val notifEnabled: Flow<Boolean>
         get() {
-            val key = booleanPreferencesKey("notificationsEnabled")
-            return context.dataStore.data.map { it[key] == true || it[key] == null }
+            return context.dataStore.data.map { it[PrefKeys.NotificationsEnabled] == true || it[PrefKeys.NotificationsEnabled] == null }
         }
     override val multiRosterEnabled: Flow<Boolean>
         get() {
-            val key = booleanPreferencesKey("multiRosterEnabled")
-            return context.dataStore.data.map { it[key] == true || it[key] == null }
+            return context.dataStore.data.map { it[PrefKeys.MultiRosterEnabled] == true || it[PrefKeys.MultiRosterEnabled] == null }
         }
 
     override val notifAlreadyRequested: Flow<Boolean>
         get() {
-            val key = booleanPreferencesKey("firstTimeAskingNotifications")
-            return context.dataStore.data.map { it[key] == true }
+            return context.dataStore.data.map { it[PrefKeys.FirstTimeAskingNotifications] == true }
         }
     override val is24PEnabled: Flow<Boolean>
         get() {
-            val key = booleanPreferencesKey("is24PEnabled")
-            return context.dataStore.data.map { it[key] == true }
+            return context.dataStore.data.map { it[PrefKeys.Is24PEnabled] == true }
         }
 
 

@@ -10,6 +10,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
+import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
@@ -111,7 +112,7 @@ class PeriodViewModel @AssistedInject constructor(
             val periodWars = warEntities
                 .filterByKind(kindFilter)
                 .filter { !it.is24p }
-                .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
+                .forRoster(rosterId, multiRosterEnabled)
                 .filter { it.id.toLongOrNull()?.let { id -> id >= start && id < end } == true }
                 .map { War(it) }
                 .sortedByDescending { it.id }

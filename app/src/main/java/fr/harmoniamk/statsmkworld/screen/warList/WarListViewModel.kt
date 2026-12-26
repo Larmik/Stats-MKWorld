@@ -11,6 +11,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
+import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.format
@@ -123,7 +124,7 @@ class WarListViewModel @AssistedInject constructor(
                     val details = wars
                         .filterBySeason(activeSeason)
                         .filterByKind(kindFilter)
-                        .filter { (!multiRosterEnabled && it.teamHost == rosterId) || multiRosterEnabled }
+                        .forRoster(rosterId, multiRosterEnabled)
                         .filter { !filterByPlayer || it.playedWholeWar(targetUserId) }
                         .map { War(it) }
                         .map { WarDetails(it) }
