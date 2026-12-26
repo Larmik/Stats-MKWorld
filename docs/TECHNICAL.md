@@ -943,7 +943,7 @@ Repository **dédié** à la notion de **saison**. Agrège deux sources sans rep
 Ajout d'un allié, partagé par `TeamProfileViewModel` et `PlayerProfileViewModel` (interface + module `@Binds @Singleton`). `addAlly(player: MKCPlayer): Boolean` écrit `newAllies/{teamId}/{id}` (`writeAlly(User(player))`), puis Room (`addAlly(PlayerEntity(isAlly = true))`) **seulement si l'écriture RTDB a réussi** (sinon la synchro des alliés effacerait l'allié local). Renvoie `false` sans équipe courante ou si l'écriture échoue (Room inchangé) ; les VM affichent alors le toast `team_add_ally_error`.
 
 ### RemoteConfigRepository
-`minimumVersion(): Int` — `setMinimumFetchIntervalInSeconds(0)` (toujours frais), `fetch(0)` puis `activate()`, lit la clé string `minimumVersion` (défaut 0). Défauts dans `res/xml/remote_config_defaults.xml` (`minimumVersion = 16`). Utilisé au démarrage pour le gating de version.
+`minimumVersion(): Int` — au 1ᵉʳ appel (`initialized`), pose les défauts (`res/xml/remote_config_defaults.xml`, `minimumVersion = 16`) et l'intervalle de fetch minimal (0 s en debug, 900 s (15 min) en release). Puis `activate()` des valeurs déjà fetchées au lancement précédent (utilisables hors-ligne), puis `fetchAndActivate()` **borné à 3 s** (`withTimeoutOrNull`) : en timeout ou échec, la valeur active (sinon le défaut) est conservée. Lit la clé string `minimumVersion`. Utilisé au démarrage pour le gating de version : le routage de `MainViewModel` n'attend jamais plus de ~3 s hors-ligne.
 
 ### NotificationRepository
 - `notificationsEnabled: Boolean` = `areNotificationsEnabled()` ET (SDK < 33 OU permission `POST_NOTIFICATIONS` accordée).
