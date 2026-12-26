@@ -183,7 +183,7 @@ fun ColumnScope.TeamProfileContent(
                         bio = team.description
                     ) {
                         // Tag en pastille « membre » grise + date de création.
-                        RolePill(Role.MEMBER, text = "TAG ${team.tag}")
+                        RolePill(Role.MEMBER, text = stringResource(R.string.team_tag_pill, team.tag))
                         MKText(text = "·", fontSize = 13, textColor = Colors.white.copy(alpha = 0.72f), resizable = false)
                         MKText(
                             text = Date(team.creationDate * 1000).displayedString("dd/MM/yyyy"),

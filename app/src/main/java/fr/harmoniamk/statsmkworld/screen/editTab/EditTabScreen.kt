@@ -74,12 +74,12 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                     putExtra(Intent.EXTRA_STREAM, it.uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                context.startActivity(Intent.createChooser(shareIntent, "Partager l'image"))
+                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.tab_share_chooser)))
             }
         }
     }
 
-    BaseScreen(title = "Tab (PDF)", onBack = onBack) {
+    BaseScreen(title = stringResource(R.string.tab_pdf_title), onBack = onBack) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(9.dp)
@@ -88,17 +88,17 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     MKChip(
-                        label = "− ligne",
+                        label = stringResource(R.string.tab_row_remove),
                         active = false,
                         enabled = rows > 6,
                         onClick = { viewModel.onManageRows(false) }
                     )
                     MKChip(
-                        label = "$rows lignes",
+                        label = stringResource(R.string.tab_rows_count, rows),
                         active = true
                     )
                     MKChip(
-                        label = "+ ligne",
+                        label = stringResource(R.string.tab_row_add),
                         active = false,
                         enabled = rows < 9,
                         onClick = { viewModel.onManageRows(true) }
@@ -114,7 +114,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                             value = valuesListName[index],
                             backgroundColor = Colors.blackAlphaed,
                             onValueChange = { valuesListName[index] = it },
-                            placeHolder = "Adversaire ${index + 1}",
+                            placeHolder = stringResource(R.string.tab_opponent_n, index + 1),
                             keyboardType = KeyboardType.Text,
                             imeAction = ImeAction.Next
                         )
@@ -124,7 +124,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                             value = valuesListScore[index],
                             backgroundColor = Colors.blackAlphaed,
                             onValueChange = { valuesListScore[index] = it },
-                            placeHolder = "Score",
+                            placeHolder = stringResource(R.string.tab_score),
                             keyboardType = KeyboardType.Number,
                             imeAction = when (index == rows - 1) {
                                 true -> ImeAction.Done

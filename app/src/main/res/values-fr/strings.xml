@@ -37,7 +37,7 @@
     <string name="rechercher_un_circuit">Rechercher un circuit…</string>
     <string name="edittrack_no_circuit">Aucun circuit trouvé.</string>
     <string name="confirmer">Confirmer</string>
-    <string name="allies">Allies</string>
+    <string name="allies">Alliés</string>
     <string name="roster">Roster</string>
     <string name="actions">Actions</string>
     <string name="remaining_courses">Courses restantes: %1$s</string>
@@ -388,7 +388,7 @@
     <string name="new_season_dialog_title">Nouvelle saison</string>
     <string name="new_season_dialog_message">Tu es sur le point de clore la saison en cours et d\'en démarrer une nouvelle. Cette action est importante et irréversible : la saison en cours sera définitivement verrouillée. Es-tu sûr ?</string>
     <string name="new_season_confirm">Démarrer la saison</string>
-    <string name="profile_ally_role">Ally</string>
+    <string name="profile_ally_role">Allié</string>
     <string name="profile_ally_external">roster externe</string>
     <!-- Écran War en cours (ticket #43) -->
     <string name="currentwar_title">WAR EN COURS</string>
@@ -546,4 +546,33 @@
     <string name="debug_toast_missing_players">%1$d joueur(s) manquant(s)</string>
     <string name="debug_toast_wars_not_migrated">%1$d war(s) non migrée(s) : écriture Firebase échouée</string>
     <string name="debug_update_tags">Mettre à jour les tags</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_wars">Wars</string>
+    <string name="nav_stats">Statistiques</string>
+    <string name="nav_rankings">Classements</string>
+    <string name="nav_profile">Profil</string>
+    <string name="tab_pdf_title">Tab (PDF)</string>
+    <string name="tab_share_chooser">Partager l\'image</string>
+    <string name="tab_row_remove">− ligne</string>
+    <string name="tab_row_add">+ ligne</string>
+    <string name="tab_rows_count">%1$d lignes</string>
+    <string name="tab_opponent_n">Adversaire %1$d</string>
+    <string name="tab_score">Score</string>
+    <string name="notif_permission_title">Activer les notifications</string>
+    <string name="notif_permission_message">Tu dois activer les notifications dans les paramètres</string>
+    <string name="notif_permission_button">Ouvrir les paramètres</string>
+    <string name="profile_version_line">%1$s · v%2$s</string>
+    <string name="team_tag_pill">TAG %1$s</string>
+    <string name="addwar_search_team_desc">Recherche équipe</string>
+    <string name="worker_data_updated">Données mises à jour</string>
+    <string name="stats_balance_vnd">%1$d V · %2$d N · %3$d D</string>
+    <string name="stats_tops">Tops</string>
+    <string name="stats_bottoms">Bottoms</string>
+    <string name="stats_top_n">Top %1$d</string>
+    <string name="stats_bot_n">Bot %1$d</string>
+    <string name="signed_plus">+%1$s</string>
+    <string name="signed_minus">-%1$s</string>
+    <string name="signed_plus_minus">±%1$s</string>
+    <string name="pdf_penalty">Pénalité</string>
+    <string name="pdf_rank">%1$dth</string>
 </resources>

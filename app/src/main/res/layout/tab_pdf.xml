@@ -606,7 +606,7 @@
                                 android:layout_weight="3"
                                 android:textColor="#FFFFFF"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="Pénalité"/>
+                                android:text="@string/pdf_penalty"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -1199,7 +1199,7 @@
                                 android:layout_weight="3"
                                 android:textColor="#FFFFFF"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="Pénalité"/>
+                                android:text="@string/pdf_penalty"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"

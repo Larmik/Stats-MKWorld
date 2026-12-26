@@ -16,7 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.percentShares
 import fr.harmoniamk.statsmkworld.extension.positionColor
 import fr.harmoniamk.statsmkworld.extension.toPercentString
@@ -67,8 +69,8 @@ fun ColumnScope.DistributionFooter(distribution: List<Pair<Int, Int>>) {
     // Plus grand reste (#99) : Top 6 + Bot 6 = 100 % pile quand ils couvrent toutes les positions (12p).
     val (top6Percent, bot6Percent) = listOf(top6, bot6).percentShares(total)
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        DistributionFooterStat(top6, "Top 6", top6Percent, Colors.green)
-        DistributionFooterStat(bot6, "Bot 6", bot6Percent, Colors.red)
+        DistributionFooterStat(top6, stringResource(R.string.stats_top_n, 6), top6Percent, Colors.green)
+        DistributionFooterStat(bot6, stringResource(R.string.stats_bot_n, 6), bot6Percent, Colors.red)
     }
 }
 

@@ -157,7 +157,7 @@ fun BalanceCard(title: String, winrate: Double, won: Int, tied: Int, loss: Int, 
             MKText(text = subtitle, textColor = Colors.white66, fontSize = 12, textAlign = TextAlign.End, maxLines = 2)
         }
         Spacer(Modifier.height(6.dp))
-        MKText(text = "$won V · $tied N · $loss D", textColor = Colors.white66, fontSize = 12, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+        MKText(text = stringResource(R.string.stats_balance_vnd, won, tied, loss), textColor = Colors.white66, fontSize = 12, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(11.dp))
         WinTieLossBar(won, tied, loss)
     }
