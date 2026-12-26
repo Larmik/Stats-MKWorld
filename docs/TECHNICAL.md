@@ -142,6 +142,7 @@ interface FooModule {
 - Tout est `@Singleton` (repositories, data sources, APIs, `FetchUseCase`).
 - **Workers** : `@HiltWorker` + `@AssistedInject constructor(... @Assisted context, @Assisted params)`.
 - **ViewModels** : `@HiltViewModel`. Ceux qui ont besoin de paramètres runtime exposent une `@AssistedInject Factory`, consommée via `hiltViewModel(creationCallback = { f -> f.create(...) })` dans `RootScreen.kt`.
+- **Context dans les ViewModels** : injecté par `@ApplicationContext` (`AddTrackViewModel`, `EditTrackViewModel` pour la recherche de circuits par libellé), jamais via un accès statique à `MainApplication`.
 - `MainApplication` est `@HiltAndroidApp` et implémente seulement `Configuration.Provider` (aucun callback de cycle de vie, pas de référence à l'`Activity`) pour fournir la `HiltWorkerFactory` à WorkManager (l'initializer par défaut est désactivé dans le `AndroidManifest`).
 
 ---
@@ -264,7 +265,7 @@ model/network/                 model/local/                 model/firebase/
    ├ WarTrack             (miroir DataStore)
    │  ├ WarPosition
    │  └ Shock          War ── wrap ──► WarDetails ──► WarStats ──► Stats
-   ├ WarScore                          (présentation / calcul — jamais persisté)
+   ├ RankedWarScore                    (présentation / calcul — jamais persisté)
    └ WarPenalty        War ── conv ──► WarEntity (Room · historique)
 
 [Saison — #30]
@@ -315,11 +316,11 @@ MKCentral peut concaténer **plusieurs pseudonymes** d'un joueur dans l'unique c
 - **Cohérence intra-listing** (`ui-roster-player.md`) : appliquée à **tous** les joueurs d'un même listing, sans cas particulier (y compris le joueur courant).
 - N'est **pas** appliquée aux noms d'**équipe/roster** (qui peuvent légitimement contenir un `/`) ni au nom saisi à l'onboarding (`Signup`, écriture de `User.name` brute — pas de format MKCentral concaténé). L'écran Debug affiche volontairement le nom brut (diagnostic).
 
-### ⚠️ Homonyme `WarScore`
+### `WarScore` et `RankedWarScore`
 
-Deux classes distinctes portent le nom `WarScore` :
+Deux classes aux noms distincts :
 - `model/firebase/WarScore(teamId, score)` — score d'une équipe en mode 24p (source de vérité) ;
-- `model/local/Stats.kt → WarScore(war: WarDetails, score: Int)` — score associé à une war pour les **classements** (présentation).
+- `model/local/Stats.kt → RankedWarScore(war: WarDetails, score: Int)` — score associé à une war pour les **classements** (présentation).
 
 Elles ne sont **pas** interchangeables : vérifier l'`import` lors de toute manipulation de scores (cf. [AUDIT.md §7 G5](AUDIT.md#7-dette-technique--constantes-magiques)).
 
@@ -508,7 +509,7 @@ Toutes les stats dérivent en dernier ressort des modèles firebase (source de v
 - **`WarPenalty`** `(teamId, amount: Int)` : pénalité de points appliquée à une équipe.
 - **`Shock`** `(playerId, count: Int)` : nombre d'objets éclair pris par un joueur (métier ; sans impact sur le score).
 
-Les modèles de **présentation/calcul** (`WarDetails`, `WarTrackDetails`, `Stats`, `WarStats`, `MapStats`, `TrackStats`, `TeamStats`, `WarScore` local, `PlayerScore`) se construisent depuis ces objets via les constructeurs et les extensions ci-dessous. La conversion **position → points** est le socle de presque tout calcul (barème §8).
+Les modèles de **présentation/calcul** (`WarDetails`, `WarTrackDetails`, `Stats`, `WarStats`, `MapStats`, `TrackStats`, `TeamStats`, `RankedWarScore`, `PlayerScore`) se construisent depuis ces objets via les constructeurs et les extensions ci-dessous. La conversion **position → points** est le socle de presque tout calcul (barème §8).
 
 ### 9.1 `WarTrackDetails` — statistiques d'une course
 
@@ -579,7 +580,7 @@ Point d'entrée du calcul d'un bloc `Stats` (stats joueur, équipe, adversaire o
    - `currentPoints` cumule, par war, `playerScoreForTrack` si `userId != null`, sinon `teamScoreForTrack` ;
    - `shockCount` = somme des `count` des `shocks` de la course (filtrés sur `userId` si présent, `sumOf` direct) ;
    - un `TrackStats(trackIndex, teamScore, playerScore, shockCount)` par course est ajouté à **`averageForMaps`**.
-   - En fin de war : `warScores += WarScore(war, currentPoints)` (`WarScore` local = *(war, points cumulés)*).
+   - En fin de war : `warScores += RankedWarScore(war, currentPoints)` (`RankedWarScore` = *(war, points cumulés)*).
 3. **`maps`** = agrégation par circuit (`trackStatsOf`, même cœur que `withTrackStats`, voir 9.5) sur les manches de `warList` — sans repasser par `WarEntity`.
 4. **Émission** : `flowOf(Stats(WarStats(warList, is24p), warScores, maps, averageForMaps, userId))`. **`WarStats` porte la liste FILTRÉE (`warList`)**, pas `this` : en vue joueur, `warsPlayed`/`warsWon`/`warsTied`/`warsLoss` (et donc le V/N/D + le nombre de wars affichés) ne comptent **que** les wars où le joueur a joué (idem vue adversaire). `warList == this` quand `userId`/`teamId` sont nuls (vue équipe) → comportement équipe inchangé..
 
@@ -636,7 +637,7 @@ moyen) sont calculés **dans `StatsFullViewModel.computeOpponentRankings(...)`**
 `List<TeamEntity>.withFullTeamStats(wars: List<WarDetails>, userId)` (wars indexées une fois par id d'équipe) produit un `OpponentRanking` (nom/tag
 du roster, avatar équipe, stats), puis on filtre `warsPlayed >= Stats.MIN_RANKING_SAMPLE`
 (3 matchs) et on trie par winrate puis par `averagePoints` (top3/flop3). `userId != null` ⇒
-point de vue du joueur affiché : `withFullStats(userId)` renseigne alors `WarScore.score`
+point de vue du joueur affiché : `withFullStats(userId)` renseigne alors `RankedWarScore.score`
 avec le **score du joueur** (et non le score d'équipe), si bien que `averagePoints` est la
 moyenne par war des points du joueur. Les podiums adversaires de `StatsFullScreen`
 (`MKPodiumCell`) consomment ces classements par fenêtre. Calcul dans le VM
@@ -648,7 +649,7 @@ moyenne par war des points du joueur. Les podiums adversaires de `StatsFullScree
 
 | Stat | Comment elle est calculée | Donnée(s) source | Où on la trouve dans l'appli |
 |---|---|---|---|
-| `averagePoints` | `warScores.sumOf { it.score } / warScores.sizeOrOne()` — `WarScore.score` = points **du joueur** si `userId != null` (score joueur), sinon total équipe | `warScores` | `StatsFullScreen`, `WelcomeScreen`, `PlayerOpponentsRankingScreen` (score moyen) |
+| `averagePoints` | `warScores.sumOf { it.score } / warScores.sizeOrOne()` — `RankedWarScore.score` = points **du joueur** si `userId != null` (score joueur), sinon total équipe | `warScores` | `StatsFullScreen`, `WelcomeScreen`, `PlayerOpponentsRankingScreen` (score moyen) |
 | `averagePointsLabel` | `averagePoints.warScoreToDiff(warStats.is24p)` (milieu 492/864 selon mode) | `averagePoints`, `is24p` | `StatsFullScreen`, `WelcomeScreen`, `PlayerOpponentsRankingScreen` (score moyen en écart) |
 | `averagePlayerPosition` | `Double?` : vraie moyenne des positions du joueur sur les manches qu'il a courues ; `null` hors vue joueur ou sans manche | `warScores` | `WelcomeScreen` (« Position moyenne », `toCompactString()`) |
 | `mapsWon` | `averageForMaps.count { (teamScore ?: 0) > 41 }.percentOf(size).toPercentString()` (ou `null` si vide) | `averageForMaps` | `WelcomeScreen` (« Maps gagnées ») |
@@ -1055,7 +1056,7 @@ Méthodes annexes :
 
 ## 14. Tâches de fond (WorkManager)
 
-Base `worker/MKCoroutineWorker` (héritée par `UpdateDataWorker` seul ; `InitStatsWorker` hérite directement de `CoroutineWorker`) : abstrait `task()`, `doWork()` l'appelle puis renvoie toujours `Result.success()` (audit C13). Builder `MKWorkerBuilder.enqueueUniquePeriodicWork<W>()` (planning périodique) et `enqueueOneTime<W>()` (exécution immédiate : `enqueueUniqueWork("debug_<worker>", KEEP)`, les taps répétés n'enfilent pas de worker concurrent). `WorkerRepositoryInterface.launchUpdateDataNow()` lance ainsi `UpdateDataWorker` une fois, hors planning ; seul appelant : l'action Debug « Lancer la synchro (worker) » (`DebugViewModel.onRunUpdateWorker()`, toast de confirmation).
+Base `worker/MKCoroutineWorker` (héritée par `UpdateDataWorker` seul ; `InitStatsWorker` hérite directement de `CoroutineWorker`) : abstrait `task()`, `doWork()` appelle `task()` : `success` si OK, `CancellationException` relancée, autre exception journalisée (`Log.w`) puis `Result.retry()` tant que `runAttemptCount < 3`, sinon `Result.failure()`. Builder `MKWorkerBuilder.enqueueUniquePeriodicWork<W>()` (planning périodique) et `enqueueOneTime<W>()` (exécution immédiate : `enqueueUniqueWork("debug_<worker>", KEEP)`, les taps répétés n'enfilent pas de worker concurrent). `WorkerRepositoryInterface.launchUpdateDataNow()` lance ainsi `UpdateDataWorker` une fois, hors planning ; seul appelant : l'action Debug « Lancer la synchro (worker) » (`DebugViewModel.onRunUpdateWorker()`, toast de confirmation).
 
 | Worker | Type | Rôle |
 |---|---|---|
@@ -1064,7 +1065,7 @@ Base `worker/MKCoroutineWorker` (héritée par `UpdateDataWorker` seul ; `InitSt
 
 **InitStatsWorker** (`doWork`) : **hydratation eager des saisons** (`seasonRepository.fetchSeasons(mkcTeam.id)`, cf. §9.10) et des **tournois officiels** tant que `getTournaments()` compte moins d'entrées que `Tournament.entries`, sinon `translateTournaments()`. Les classements ne sont pas mis en cache : les VM stats les recalculent à la demande.
 
-**Planification périodique** : intervalle **24 h**, `setInitialDelay((24 + 4 − HOUR_OF_DAY) % 24)` h (vise le prochain passage à ~4 h, toujours < 24 h), contraintes `NetworkType.CONNECTED` + `requiresBatteryNotLow = true` (pas de charge requise), politique `CANCEL_AND_REENQUEUE`, nom unique = `simpleName` du worker. Enregistrée par `RootScreen` (`LaunchedEffect`, donc depuis la couche UI).
+**Planification périodique** : intervalle **24 h**, `setInitialDelay((24 + 4 − HOUR_OF_DAY) % 24)` h (vise le prochain passage à ~4 h, toujours < 24 h), contraintes `NetworkType.CONNECTED` + `requiresBatteryNotLow = true` (pas de charge requise), politique `UPDATE` (une synchro en cours n'est pas annulée au redémarrage), nom unique = `simpleName` du worker. Enregistrée par `RootScreen` (`LaunchedEffect`, donc depuis la couche UI).
 
 ---
 
@@ -1141,7 +1142,7 @@ Accès depuis le Profil, affiché pour le joueur `ScoringConstants.DEBUG_PLAYER_
 - **`buildConfigField`** : `IS_DEBUG` (Boolean), `DISCORD_API_CLIENT`, `DISCORD_API_SECRET` (depuis `local.properties`).
 - **Signature release** : `signingConfigs.release` lit le chemin du keystore, ses mots de passe et l'alias dans `local.properties` (`KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`, alias par défaut si absent).
 - **ProGuard** (`app/proguard-rules.pro`) : conserve `model.firebase.*` / `model.network.*` / `model.local.*`, Room, signatures génériques Retrofit, adaptateurs Moshi, sous-classes `GeneratedMessageLite` (Protobuf), Crashlytics ; `-dontoptimize`.
-- **Manifest** : permissions `POST_NOTIFICATIONS`, `READ/WRITE_EXTERNAL_STORAGE` (maxSdk 32) ; App Links `statsmkworld.com` (`autoVerify`) ; `FileProvider` ; WorkManager initialisé par Hilt (pas de `WorkManagerInitializer`).
+- **Manifest** : permissions `POST_NOTIFICATIONS`, `WRITE_EXTERNAL_STORAGE` (maxSdk 28, écriture Pictures avant Q) ; App Links `https://statsmkworld.com` (`autoVerify`, schéma https seul) ; `FileProvider` (`provider_paths.xml` : `external-path` `Pictures/` uniquement) ; WorkManager initialisé par Hilt (pas de `WorkManagerInitializer`).
 - **Protobuf** : `protoc` sélectionné selon l'OS (osx x86_64/aarch_64) dans `build.gradle.kts`.
 
 ### Prérequis de build

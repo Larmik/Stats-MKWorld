@@ -2,11 +2,12 @@ package fr.harmoniamk.statsmkworld.screen.addTrack
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.content.Context
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.application.MainApplication
+import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
@@ -42,6 +43,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel(assistedFactory = AddTrackViewModel.Factory::class)
 class AddTrackViewModel @AssistedInject constructor(
     @Assisted val is24p: Boolean,
+    @ApplicationContext private val context: Context,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
@@ -137,9 +139,8 @@ class AddTrackViewModel @AssistedInject constructor(
     fun onSearch(searched: String) {
         _state.value = _state.value.copy(mapList = Maps.entries.filter {
             it.name.lowercase()
-                .contains(searched.lowercase()) || MainApplication.instance?.applicationContext?.getString(
-                it.label
-            )?.lowercase()?.contains(searched.lowercase()) != false
+                .contains(searched.lowercase()) || context.getString(it.label)
+                .lowercase().contains(searched.lowercase())
         })
     }
 

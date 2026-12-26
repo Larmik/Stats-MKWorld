@@ -94,9 +94,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 - [ ] 🟡 **C1 — `fallbackToDestructiveMigration()`** : perte des données locales à chaque montée de schéma (acceptée car re-synchronisables, cf. [TECHNICAL.md § 10](TECHNICAL.md#10-persistance)). *Prévention : `data-room.md`.*
 - [~] 🟡 **C2 — Désérialisation Firebase à la main** (cast `Map<*, *>` + parse champ par champ, [FirebaseRepository.kt:114-152,249-275](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt)). **Partiellement traité** : parsing maintenant **tolérant** (`runCatching` + conversions `...OrNull()` + `mapNotNull`), erreurs journalisées dans **Crashlytics**, enfants invalides ignorés sans faire échouer la liste. Reste : migration vers `getValue(Class)` / data classes typées. *Prévention : —.* **Suivi : #125.**
 - [~] 🟡 **C9 — One-shots emballés dans un `Flow` (contraire à `data-repositories.md`).** `PDFRepository.write` ([PDFRepository.kt:45,72](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/PDFRepository.kt)), `FetchUseCase.manageTransferts`/`migrateOpponentsToRoster` ([FetchUseCase.kt:41-42](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt)), `withFullStats`/`withFullTeamStats` qui renvoient un `Flow` à valeur unique consommé par `firstOrNull()` ([ListExtension.kt:80,166](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)). → Résultat direct (fonction pure pour les extensions de calcul). *Prévention : `data-repositories.md`.* **Suivi : #117.**
-- [ ] 🟡 **C10 — `Context` statique et libellés en dur dans les ViewModels.** `MainApplication.instance?.applicationContext?.getString(...)` ([AddTrackViewModel.kt:137](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/addTrack/AddTrackViewModel.kt), [EditTrackViewModel.kt:104](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/editTrack/EditTrackViewModel.kt)) (l'écran debug, `DebugViewModel` / `DebugScreen`, est exempté : `.claude/rules/ui-strings.md`). → `@ApplicationContext` injecté ou ids `R.string` résolus en UI. *Prévention : `viewmodel.md`.* **Suivi : #119.**
 - [ ] 🟢 **C12 — `CoroutineScope` implémenté sans usage** par `FetchUseCase` ([FetchUseCase.kt:63,239](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt)), `RegistryViewModel` ([RegistryViewModel.kt:24](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/registry/RegistryViewModel.kt)) et `UpdateDataWorker` (aucun `launch` sur ce scope, `Job` absent). → Retirer. *Prévention : —.* **Suivi : #121.**
-- [ ] 🟢 **C13 — Worker périodique : pas de retry et re-planification à chaque lancement.** `MKCoroutineWorker.doWork()` renvoie toujours `success` sans capturer d'exception ([MKCoroutineWorker.kt:52-55](../app/src/main/java/fr/harmoniamk/statsmkworld/worker/MKCoroutineWorker.kt)) ; `RootScreen` ré-enfile en `CANCEL_AND_REENQUEUE` à chaque démarrage ([RootScreen.kt:67-69](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/RootScreen.kt)), ce qui annule une synchro en cours. → `Result.retry()` sur échec réseau, politique `UPDATE`. *Prévention : —.* **Suivi : #123.**
 - [ ] 🟢 **C14 — Code commenté laissé en place.** `generateDetailedPdf` commenté avec `StrictMode.permitAll()` ([EditTabViewModel.kt:199-243](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/editTab/EditTabViewModel.kt)), blocs commentés de [PDFRepository.kt:54,246](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/PDFRepository.kt). (Le segmenté 12/24 commenté d'`AddWarScreen` est une désactivation assumée #91.) → Supprimer, git garde l'historique. *Prévention : `code-style.md`.* **Suivi : #121.**
 - [ ] 🟢 **C4 — `viewBinding` + `dataBinding`** activés pour 3 layouts PDF ([build.gradle.kts:73-74](../app/build.gradle.kts)), avec un second bloc `dataBinding { enable = true }` redondant (L79-81). → Évaluer un rendu Compose→bitmap. *Prévention : —.* **Suivi : #127.**
 - [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:10](../app/proguard-rules.pro)) désactive l'optimisation R8. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
@@ -118,8 +116,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 - [ ] 🟡 **G1 — Id joueur debug `"18595"` codé en dur** (`ScoringConstants.DEBUG_PLAYER_ID`). → Remote Config ou `BuildConfig`. *Prévention : —.* **Suivi : #108.**
 - [ ] 🟡 **G3 — Scraping `mkwrs.com` fragile** (`WorldRecordsRepository`, regex ; seul consommateur : écran Debug). Champs du modèle `WorldRecord` peuplés mais jamais lus. → Décision utilisateur : retirer les records du monde (code et données). Ancienne piste : tolérance + log, ou retrait si la feature est abandonnée. *Prévention : —.* **Suivi : #108.**
-- [ ] 🟢 **G4 — `.kotlin/` versionné.** Absent du [.gitignore](../.gitignore) : 26 logs d'erreur du daemon Kotlin (chemins locaux, versions) sont suivis. → Ajouter `.kotlin/` au `.gitignore` et retirer les fichiers de l'index. *Prévention : —.* **Suivi : #108.**
-- [ ] 🟢 **G5 — Homonyme `WarScore`.** `model/firebase/WarScore` et `model/local/Stats.kt:343 → WarScore(war, score)` partagent le nom (risque d'import erroné). → Renommer la variante présentation (`RankedWarScore`). *Prévention : `kotlin-style.md`.* **Suivi : #108.**
 
 ---
 
@@ -135,13 +131,13 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 6. **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
 
 ### Lot 3 — Hygiène à faible coût (≈ 1 j)
-7. **D34** (#133 — suppression `MapCell`), **C12**, **C14** (#121), **D14** (#142), **G4** (#108), **C15** (#162).
+7. **D34** (#133 — suppression `MapCell`), **C12**, **C14** (#121), **D14** (#142), **C15** (#162).
 8. Constantes : **D28**, **D30** (#138).
 
 ### Lot 4 — Refactoring structurel (itératif)
 9. UI : **D16** (#130), **D35** (#131), **D18**, **D19** (#134), **D21** (#135), **D36** (#132).
-10. Données / VM : **C9** (#117), **C10** (#119), **D24** (#136), **D27** (#137), **D2** (#139), **D9**, **D10** (#140).
-11. Reste : **C2** (#125), **C13** (#123), **C4**, **C5**, **C6**, **C8** (#127), **D11** (#141), **D13** (#142), **D15** (#142), **D37**, **D33** (#143), **G1**, **G3**, **G5** (#108).
+10. Données / VM : **C9** (#117), **D24** (#136), **D27** (#137), **D2** (#139), **D9**, **D10** (#140).
+11. Reste : **C2** (#125), **C4**, **C5**, **C6**, **C8** (#127), **D11** (#141), **D13** (#142), **D15** (#142), **D37**, **D33** (#143), **G1**, **G3**.
 
 ### Lot 5 — Filet de sécurité (selon décision utilisateur)
 12. **T1** (#110 — tests JVM du moteur), **T2** (#110 — CI), **T3** (#110 — bump automatisé).
@@ -177,12 +173,11 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Logique dupliquée (D2, D9, D10, D24-D28, D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
 | Extensions mal placées (D36) | Extension posée dans le fichier qui l'utilise | `code-style.md` § fichiers d'extensions |
 | One-shots en `Flow`, paramètres morts (C9) | Signature calquée sur un ancien patron | `data-repositories.md` § `suspend` / `Flow` |
-| Contexte statique / libellés en dur (C10) | Raccourci `MainApplication.instance` | `viewmodel.md` § ressources ; `ui-strings.md` |
 | Fonctions locales | Helper déclaré dans la fonction appelante | `kotlin-style.md` § pas de fonction locale |
 | Code mort / commenté (D34, D39, C14) | Remplacement sans suppression de l'ancien | `code-style.md` § pas de code mort ; `scope.md` |
 | Constantes magiques (G1, D28, D30) | Littéral métier recopié à chaque site | `constantes-metier.md` |
 | Documentation obsolète | Rule ou comportement modifié sans grep des références ; doc ou commentaire décrivant du code supprimé | `.claude/conventions/documentation.md` § références croisées ; `code-style.md` |
 | Tests / CI / version (T1-T3) | Décision utilisateur en attente | hors config — `CLAUDE.md` (pas de tests spontanés) |
-| Sans prévention dédiée (D11-D15, D33, C2, C4-C6, C12, C13, G3-G5) | Dette historique, pas reproduite par le flux actuel | `scope.md` (problèmes préexistants hors périmètre) |
+| Sans prévention dédiée (D11-D15, D33, C2, C4-C6, C12, G3) | Dette historique, pas reproduite par le flux actuel | `scope.md` (problèmes préexistants hors périmètre) |
 
 *Audit statique : le volet runtime (profiling, ANR, fuites) reste à compléter avec Android Studio Profiler + LeakCanary, et l'inspection « Unused declaration » de Studio pour un balayage définitif du code mort. Voir aussi [TECHNICAL.md](TECHNICAL.md) et [FUNCTIONAL.md](FUNCTIONAL.md).*
