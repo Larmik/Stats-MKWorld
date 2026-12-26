@@ -84,5 +84,5 @@ WorkManager, Remote Config) ou orchestre plusieurs sources (saisons, tournois, d
   Remote Config (`res/xml/remote_config_defaults.xml`), ML Kit (modèle ~30 Mo, Wi-Fi).
 - Stockage fichiers : `cacheDir/temp_doc.pdf`, Pictures via MediaStore ou
   `${packageName}.provider`.
-- Secrets : token Discord dans Preferences DataStore ; `allowBackup="true"` et
-  `backup_rules.xml` d'exemple (audit A5, #128). Aucun secret en dur dans la zone.
+- Secrets : token Discord dans Preferences DataStore  (exclu de la sauvegarde :
+  `allowBackup="false"`). Aucun secret en dur dans la zone.
