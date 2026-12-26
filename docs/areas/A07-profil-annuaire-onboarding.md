@@ -27,7 +27,7 @@ joueur : ajout en allié, bascule de rôle) et l'Annuaire (recherche joueurs MKC
     « Basculer admin/membre » visible seulement si le joueur courant est Leader (Firebase role == 2),
     cible non Leader et membre d'un roster mkworld de l'équipe.
   - « Moi » : réglages — Rafraîchir (refetch complet avec loader par étape), Notifications (switch),
-    Multi-roster (si l'équipe a > 1 roster mkworld), Debug (joueur `DEBUG_PLAYER_ID` ou matrix mode),
+    Multi-roster (si l'équipe a > 1 roster mkworld), Debug (joueur `debug_player_id` (Remote Config) ou matrix mode),
     Déconnexion (confirmation) ; ligne version + date de dernière synchro.
 - **Annuaire** (`RegistryScreen`) : onglets Joueurs (recherche MKCentral ≥ 3 caractères, toutes pages
   agrégées) / Équipes (filtre local nom/tag sur les équipes Room) ; clic → fiche joueur / équipe.

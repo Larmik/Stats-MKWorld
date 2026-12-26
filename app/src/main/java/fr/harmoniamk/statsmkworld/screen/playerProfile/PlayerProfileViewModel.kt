@@ -21,6 +21,7 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
@@ -51,7 +52,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val mkCentralDataSource: MKCentralDataSourceInterface,
     private val notificationRepository: NotificationRepositoryInterface,
     private val allyRepository: AllyRepositoryInterface,
-    private val currentRoleUseCase: CurrentRoleUseCaseInterface
+    private val currentRoleUseCase: CurrentRoleUseCaseInterface,
+    private val remoteConfigRepository: RemoteConfigRepositoryInterface
 ) : ViewModel() {
 
     @AssistedFactory
@@ -72,6 +74,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
         @StringRes val adminButtonLabel: Int? = null,
         val teamId: String? = null,
         val isMatrixMode: Boolean = false,
+        val debugPlayerId: String = "",
         val notificationsEnabled: Boolean? = null,
         val hasMultiRoster: Boolean = false,
         val multiRosterEnabled: Boolean = false
@@ -202,6 +205,9 @@ class PlayerProfileViewModel @AssistedInject constructor(
     }
 
     init {
+        viewModelScope.launch {
+            _state.value = state.value.copy(debugPlayerId = remoteConfigRepository.debugPlayerId())
+        }
         dataStoreRepository.lastUpdate
             .onEach {
                 _state.value =

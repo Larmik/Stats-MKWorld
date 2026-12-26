@@ -48,4 +48,4 @@ Toute écriture de war en cours passe par ces VM (Firebase `currentWars` + DataS
 - Proto DataStore : `war.pb` (war en cours, marqueur « créateur »), `mkc_player.pb`, `mkc_team.pb` ; Preferences : `matrixMode`, `notificationsEnabled`, `lastUpdate`.
 - Réseau : MKCentral (`getPlayer` pour avatars et LariisBot, `getTeam` pour rosters à la sélection d'adversaire), HLorenzi `gb2.hlorenzi.com` via `LorenziRepository`, `mkwrs.com` (Jsoup) via `WorldRecordsRepository`, images MKCentral via Coil (`AsyncImage`).
 - Fichiers : images de tab écrites par `PDFRepository` (Pictures / URI partageable).
-- Config/secrets : aucun dans la zone ; id joueur debug `ScoringConstants.DEBUG_PLAYER_ID`.
+- Config/secrets : aucun dans la zone ; id joueur debug via Remote Config `debug_player_id`.

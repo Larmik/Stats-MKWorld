@@ -114,7 +114,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ## 7. Dette technique & constantes magiques
 
-- [ ] 🟡 **G1 — Id joueur debug `"18595"` codé en dur** (`ScoringConstants.DEBUG_PLAYER_ID`). → Remote Config ou `BuildConfig`. *Prévention : —.* **Suivi : #108.**
+- [x] 🟡 **G1 — Id joueur debug codé en dur** → résolu : clé Remote Config `debug_player_id` (défaut vide = mode debug désactivé). *Prévention : —.* **Suivi : #108.**
 - [ ] 🟡 **G3 — Scraping `mkwrs.com` fragile** (`WorldRecordsRepository`, regex ; seul consommateur : écran Debug). Champs du modèle `WorldRecord` peuplés mais jamais lus. → Décision utilisateur : retirer les records du monde (code et données). Ancienne piste : tolérance + log, ou retrait si la feature est abandonnée. *Prévention : —.* **Suivi : #108.**
 
 ---

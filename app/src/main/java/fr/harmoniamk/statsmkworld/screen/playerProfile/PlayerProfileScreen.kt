@@ -34,7 +34,6 @@ import androidx.lifecycle.Lifecycle
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.activity.MainActivity
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.countryFlag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.displayedString
@@ -258,7 +257,7 @@ fun ColumnScope.PlayerProfileContent(
                 // Réglages (profil « me » uniquement) : carte à lignes setrow.
                 if (state.value.showMenu) {
                     item {
-                        val showDebug = state.value.player?.id?.toString() == ScoringConstants.DEBUG_PLAYER_ID || state.value.isMatrixMode
+                        val showDebug = (state.value.debugPlayerId.isNotEmpty() && state.value.player?.id?.toString() == state.value.debugPlayerId) || state.value.isMatrixMode
                         StatCard(title = stringResource(R.string.reglages)) {
                             ProfileSettingRow(
                                 title = stringResource(R.string.refresh),

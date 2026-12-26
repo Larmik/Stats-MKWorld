@@ -12,7 +12,7 @@ l'ancre n'existe pas encore, la créer au premier ticket qui touche un site) :
 
 | Valeur | Ancre |
 |---|---|
-| Barème, scores de référence, id debug | `ScoringConstants` (`model/ScoringConstants.kt`) |
+| Barème, scores de référence | `ScoringConstants` (`model/ScoringConstants.kt`) |
 | Seuil de manche gagnée (> 41) | `ScoringConstants.MID_TRACK_SCORE` |
 | Seuils Top 6 / Bot 6 (61 / 21) | `ScoringConstants.TOP6_MIN` / `BOT6_MAX` (à créer) |
 | Courses par war (12) | `ScoringConstants.TRACKS_PER_WAR` (à créer) |

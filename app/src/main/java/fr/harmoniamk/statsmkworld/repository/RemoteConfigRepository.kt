@@ -17,6 +17,7 @@ import javax.inject.Singleton
 
 interface RemoteConfigRepositoryInterface {
     suspend fun minimumVersion(): Int
+    suspend fun debugPlayerId(): String
 }
 
 @Module
@@ -58,6 +59,12 @@ class RemoteConfigRepository @Inject constructor() : RemoteConfigRepositoryInter
     override suspend fun minimumVersion(): Int {
         loadConfig()
         return remoteConfig.getString("minimumVersion").toIntOrNull() ?: 0
+    }
+
+    // Vide = mode debug désactivé (id jamais versionné)
+    override suspend fun debugPlayerId(): String {
+        loadConfig()
+        return remoteConfig.getString("debug_player_id")
     }
 
 }
