@@ -7,7 +7,6 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
-import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
@@ -48,7 +47,7 @@ class CurrentWarCellViewModel @AssistedInject constructor(
 
     val state = combine(warFlow.filterNotNull(), dataStoreRepository.mkcTeam) { war, teamHost ->
                 val details = WarDetails(war)
-                val teamOpponents = details.war.opponentTeams(databaseRepository)
+                val teamOpponents = databaseRepository.opponentTeams(details.war)
                 val hostRoster = teamHost.rosters.singleOrNull { it.id.toString() == war.teamHost }
                 val rosterName = hostRoster?.name ?: teamHost.name
                 val rosterId = hostRoster?.id ?: teamHost.id

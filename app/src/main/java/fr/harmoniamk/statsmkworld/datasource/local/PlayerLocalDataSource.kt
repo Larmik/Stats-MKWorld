@@ -1,12 +1,10 @@
 package fr.harmoniamk.statsmkworld.datasource.local
 
-import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.database.MKDatabase
+import fr.harmoniamk.statsmkworld.database.dao.PlayerDao
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -38,10 +36,8 @@ interface PlayerLocalDataSourceModule {
 
 @FlowPreview
 @ExperimentalCoroutinesApi
-class PlayerLocalDataSource @Inject constructor(@ApplicationContext private val context: Context) :
+class PlayerLocalDataSource @Inject constructor(private val dao: PlayerDao) :
     PlayerLocalDataSourceInterface {
-
-    private val dao = MKDatabase.getInstance(context).playerDao()
 
     override fun getAll(): Flow<List<PlayerEntity>> = dao.getAll()
     override fun getById(id: String): Flow<PlayerEntity?> = dao.getById(id)

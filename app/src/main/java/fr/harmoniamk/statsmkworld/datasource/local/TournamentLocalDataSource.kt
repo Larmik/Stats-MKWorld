@@ -1,12 +1,10 @@
 package fr.harmoniamk.statsmkworld.datasource.local
 
-import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.database.MKDatabase
+import fr.harmoniamk.statsmkworld.database.dao.TournamentDao
 import fr.harmoniamk.statsmkworld.database.entities.TournamentEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -32,9 +30,7 @@ interface TournamentLocalDataSourceModule {
 
 @FlowPreview
 @ExperimentalCoroutinesApi
-class TournamentLocalDataSource @Inject constructor(@ApplicationContext private val context: Context) : TournamentLocalDataSourceInterface {
-
-    private val dao = MKDatabase.getInstance(context).tournamentDao()
+class TournamentLocalDataSource @Inject constructor(private val dao: TournamentDao) : TournamentLocalDataSourceInterface {
 
     override fun getTournaments(): Flow<List<TournamentEntity>> = dao.getTournaments()
 

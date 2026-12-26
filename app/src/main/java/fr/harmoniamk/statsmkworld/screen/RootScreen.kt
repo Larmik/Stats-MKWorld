@@ -4,13 +4,11 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -66,8 +64,6 @@ import fr.harmoniamk.statsmkworld.screen.warList.WarListScreen
 import fr.harmoniamk.statsmkworld.screen.warList.WarListViewModel
 import fr.harmoniamk.statsmkworld.screen.warList.period.PeriodScreen
 import fr.harmoniamk.statsmkworld.screen.warList.period.PeriodViewModel
-import fr.harmoniamk.statsmkworld.worker.MKWorkerBuilder
-import fr.harmoniamk.statsmkworld.worker.UpdateDataWorker
 
 @Composable
 fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) {
@@ -78,11 +74,6 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
     val onDisconnect: () -> Unit = {
         signupCode = ""
         navController.navigate("Signup") { popUpTo(0) { inclusive = true } }
-    }
-    val context = LocalContext.current
-
-    LaunchedEffect(key1 = Unit) {
-        MKWorkerBuilder.enqueueUniquePeriodicWork<UpdateDataWorker>(context = context)
     }
     NavHost(
         modifier = Modifier.fillMaxSize(),

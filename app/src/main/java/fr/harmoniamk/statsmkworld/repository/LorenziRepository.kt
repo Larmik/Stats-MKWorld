@@ -10,8 +10,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.api.LorenziApi
-import fr.harmoniamk.statsmkworld.api.RetrofitUtils
+import fr.harmoniamk.statsmkworld.datasource.network.LorenziDataSourceInterface
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.local.PlayerScoreForTab
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -52,7 +51,10 @@ interface LorenziRepositoryModule {
     fun bind(impl: LorenziRepository): LorenziRepositoryInterface
 }
 
-class LorenziRepository @Inject constructor(@ApplicationContext private val context: Context) : LorenziRepositoryInterface {
+class LorenziRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val lorenziDataSource: LorenziDataSourceInterface
+) : LorenziRepositoryInterface {
 
     override suspend fun generateTab(
         details: WarDetails,
@@ -89,8 +91,7 @@ class LorenziRepository @Inject constructor(@ApplicationContext private val cont
             else -> preset.style
         }
         val request = LorenziTableRequest(data = data, style = style)
-        return RetrofitUtils.createRetrofit(LorenziApi::class.java, LorenziApi.baseUrl, timeout = 30)
-            .getTable(request)
+        return lorenziDataSource.getTable(request)
             .successResponse
             ?.use { it.bytes() }
     }

@@ -10,13 +10,12 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.extension.percentOf
-import fr.harmoniamk.statsmkworld.extension.withPlayersList
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +40,7 @@ import java.time.ZoneId
 class PeriodViewModel @AssistedInject constructor(
     @Assisted initialKindFilter: WarKindFilter,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val firebaseRepository: FirebaseRepositoryInterface,
+    private val warPlayersUseCase: WarPlayersUseCaseInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface
 ) : ViewModel() {
 
@@ -124,7 +123,7 @@ class PeriodViewModel @AssistedInject constructor(
             val warsPlayed = HashMap<String, Int>()
             val playersById = HashMap<String, PlayerEntity>()
             periodWars.forEach { war ->
-                war.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository, localPlayers)
+                warPlayersUseCase.withPlayersList(war, localPlayers)
                     .filter { it.trackPlayed > 0 && it.player != null }
                     .forEach { playerScore ->
                         val player = playerScore.player!!

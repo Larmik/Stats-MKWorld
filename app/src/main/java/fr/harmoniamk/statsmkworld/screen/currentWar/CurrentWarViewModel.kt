@@ -7,9 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.isCreator
-import fr.harmoniamk.statsmkworld.extension.opponentTeams
 import fr.harmoniamk.statsmkworld.extension.sum
-import fr.harmoniamk.statsmkworld.extension.withPlayersList
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -30,12 +28,14 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CurrentWarViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
+    private val warPlayersUseCase: WarPlayersUseCaseInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val fetchUseCase: FetchUseCaseInterface
@@ -85,14 +85,14 @@ class CurrentWarViewModel @Inject constructor(
                     // Hors ligne : le repli MKCentral peut lever, l'affichage ne doit pas en pâtir.
                     runCatching { fetchUseCase.restoreCurrentWarPlayers(war) }
                 dataStoreRepository.mkcTeam.firstOrNull()?.let { teamHost ->
-                    val teamOpponents = war.opponentTeams(databaseRepository)
+                    val teamOpponents = databaseRepository.opponentTeams(war)
                     val isCreator = war.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
                     val buttonsVisible = isCreator && dataStoreRepository.war.firstOrNull() != null
                     val roster = teamHost.rosters.singleOrNull { roster -> roster.id.toString() == war.teamHost }
 
                     _state.value = state.value.copy(
                         details = WarDetails(war),
-                        players = war.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository),
+                        players = warPlayersUseCase.withPlayersList(war),
                         // Avatar de l'équipe, nom/tag du roster hôte.
                         teamHost = TeamEntity(teamHost).copy(
                             name = roster?.name ?: teamHost.name,

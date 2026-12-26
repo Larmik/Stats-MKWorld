@@ -4,19 +4,20 @@
     android:layout_height="match_parent"
     android:background="@color/white"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#000000">
+        android:background="@color/tab_header_bg">
 
         <TextView
             android:id="@+id/tab_war_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="N° 52 - 18 Août 2025"
-            android:textColor="#FFFFFF"
+            tools:text="N° 52 - 18 Août 2025"
+            android:textColor="@color/white"
             android:textAlignment="center"
             android:fontFamily="@font/nunito_bd"
             android:gravity="center"/>
@@ -24,7 +25,7 @@
     </LinearLayout>
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:background="#AA0A0A0A"
+        android:background="@color/tab_overlay_bg"
         android:layout_height="match_parent">
 
         <ImageView
@@ -79,21 +80,21 @@
                             <TextView
                                 android:textSize="46sp"
                                 android:id="@+id/tab_winner_team_tag"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:textAlignment="center"
                                 android:fontFamily="@font/nunito_bd"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Hoop"/>
+                                tools:text="Hoop"/>
                             <TextView
                                 android:layout_width="match_parent"
                                 android:id="@+id/tab_winner_team_name"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:textAlignment="center"
                                 android:textSize="20sp"
                                 android:fontFamily="@font/nunito_bd"
                                 android:layout_height="wrap_content"
-                                android:text="Hoop"/>
+                                tools:text="Hoop"/>
                         </LinearLayout>
                     </LinearLayout>
 
@@ -109,7 +110,7 @@
 
                     <LinearLayout
                         android:id="@+id/tab_winner_team_first_player_layout"
-                        android:background="#BB000000"
+                        android:background="@color/tab_row_bg"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="10dp"
@@ -122,11 +123,11 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:layout_weight="3"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/white"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:fontFamily="@font/nunito_bd"
-                            android:text="toto"/>
+                            tools:text="toto"/>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -138,11 +139,11 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAlignment="center"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:gravity="center"
                                 android:layout_marginEnd="15dp"
-                                android:text="100"/>
+                                tools:text="100"/>
                             <RelativeLayout
                                 android:layout_width="25dp"
                                 android:padding="2dp"
@@ -161,17 +162,17 @@
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textAlignment="center"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </RelativeLayout>
                         </LinearLayout>
 
                     </LinearLayout>
                     <LinearLayout
                         android:id="@+id/tab_winner_team_second_player_layout"
-                        android:background="#BB000000"
+                        android:background="@color/tab_row_bg"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="10dp"
@@ -184,11 +185,11 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:layout_weight="3"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/white"
                             android:fontFamily="@font/nunito_bd"
                             android:maxLines="1"
                             android:ellipsize="end"
-                            android:text="toto"/>
+                            tools:text="toto"/>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -199,12 +200,12 @@
                                 android:id="@+id/tab_winner_team_second_player_score"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:gravity="center"
                                 android:textAlignment="center"
                                 android:layout_marginEnd="15dp"
-                                android:text="100"/>
+                                tools:text="100"/>
                             <RelativeLayout
                                 android:layout_width="25dp"
                                 android:padding="2dp"
@@ -222,17 +223,17 @@
                                     android:fontFamily="@font/nunito_bd_it"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </RelativeLayout>
                         </LinearLayout>
 
                     </LinearLayout>
                     <LinearLayout
                         android:id="@+id/tab_winner_team_third_player_layout"
-                        android:background="#BB000000"
+                        android:background="@color/tab_row_bg"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="10dp"
@@ -245,11 +246,11 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:layout_weight="3"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/white"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:fontFamily="@font/nunito_bd"
-                            android:text="toto"/>
+                            tools:text="toto"/>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -260,12 +261,12 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:id="@+id/tab_winner_team_third_player_score"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:gravity="center"
                                 android:textAlignment="center"
                                 android:layout_marginEnd="15dp"
-                                android:text="100"/>
+                                tools:text="100"/>
                             <RelativeLayout
                                 android:layout_width="25dp"
                                 android:padding="2dp"
@@ -281,19 +282,19 @@
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textAlignment="center"
                                     android:textSize="9sp"
                                     android:id="@+id/tab_winner_team_third_player_rank"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </RelativeLayout>
                         </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
                             android:id="@+id/tab_winner_team_fourth_player_layout"
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:paddingHorizontal="10dp"
@@ -306,11 +307,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -321,29 +322,29 @@
                                     android:id="@+id/tab_winner_team_fourth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
 
                                 <TextView
                                     android:id="@+id/tab_winner_team_fourth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
                             android:id="@+id/tab_winner_team_fifth_player_layout"
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:paddingHorizontal="10dp"
@@ -356,11 +357,11 @@
                                 android:id="@+id/tab_winner_team_fifth_player_name"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -371,28 +372,28 @@
                                     android:id="@+id/tab_winner_team_fifth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_winner_team_fifth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
                             android:id="@+id/tab_winner_team_sixth_player_layout"
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -405,11 +406,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -420,27 +421,27 @@
                                     android:id="@+id/tab_winner_team_sixth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_winner_team_sixth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -455,11 +456,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -470,27 +471,27 @@
                                     android:id="@+id/tab_winner_team_seventh_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_winner_team_seventh_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -505,11 +506,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -520,27 +521,27 @@
                                     android:id="@+id/tab_winner_team_eighth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_winner_team_eighth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -555,11 +556,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -570,27 +571,27 @@
                                     android:id="@+id/tab_winner_team_ninth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_winner_team_ninth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -604,7 +605,7 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:text="@string/pdf_penalty"/>
                             <LinearLayout
@@ -617,12 +618,12 @@
                                     android:id="@+id/tab_winner_team_penalty_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
 
                             </LinearLayout>
 
@@ -636,11 +637,11 @@
                         android:layout_weight="1"
                         android:id="@+id/tab_winner_team_score"
                         android:layout_height="wrap_content"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/white"
                         android:fontFamily="@font/nunito_bd"
                         android:textAlignment="center"
                         android:textSize="56sp"
-                        android:text="520"/>
+                        tools:text="520"/>
 
                 </LinearLayout>
 
@@ -673,21 +674,21 @@
                             <TextView
                                 android:id="@+id/tab_loser_team_tag"
                                 android:textSize="46sp"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:layout_width="match_parent"
                                 android:textAlignment="center"
                                 android:layout_height="wrap_content"
-                                android:text="Hoop"/>
+                                tools:text="Hoop"/>
                             <TextView
                                 android:layout_width="match_parent"
                                 android:textAlignment="center"
                                 android:layout_height="wrap_content"
                                 android:id="@+id/tab_loser_team_name"
-                                android:textSize="20dp"
-                                android:textColor="#FFFFFF"
+                                android:textSize="20sp"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="Hoop"/>
+                                tools:text="Hoop"/>
                         </LinearLayout>
 
 
@@ -704,7 +705,7 @@
 
                     <LinearLayout
                         android:id="@+id/tab_loser_team_first_player_layout"
-                        android:background="#BB000000"
+                        android:background="@color/tab_row_bg"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="10dp"
@@ -717,11 +718,11 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:layout_weight="3"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/white"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:fontFamily="@font/nunito_bd"
-                            android:text="toto"/>
+                            tools:text="toto"/>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -732,12 +733,12 @@
                                 android:id="@+id/tab_loser_team_first_player_score"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:gravity="center"
                                 android:layout_marginEnd="15dp"
                                 android:textAlignment="center"
-                                android:text="100"/>
+                                tools:text="100"/>
                             <RelativeLayout
                                 android:layout_width="25dp"
                                 android:padding="2dp"
@@ -753,19 +754,19 @@
                                     android:id="@+id/tab_loser_team_first_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </RelativeLayout>
                         </LinearLayout>
 
                     </LinearLayout>
                     <LinearLayout
                         android:id="@+id/tab_loser_team_second_player_layout"
-                        android:background="#BB000000"
+                        android:background="@color/tab_row_bg"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="10dp"
@@ -778,11 +779,11 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:layout_weight="3"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/white"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:fontFamily="@font/nunito_bd"
-                            android:text="toto"/>
+                            tools:text="toto"/>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -793,12 +794,12 @@
                                 android:id="@+id/tab_loser_team_second_player_score"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:gravity="center"
                                 android:layout_marginEnd="15dp"
                                 android:textAlignment="center"
-                                android:text="100"/>
+                                tools:text="100"/>
                             <RelativeLayout
                                 android:layout_width="25dp"
                                 android:padding="2dp"
@@ -816,17 +817,17 @@
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </RelativeLayout>
                         </LinearLayout>
 
                     </LinearLayout>
                     <LinearLayout
                         android:id="@+id/tab_loser_team_third_player_layout"
-                        android:background="#BB000000"
+                        android:background="@color/tab_row_bg"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="10dp"
@@ -839,11 +840,11 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:layout_weight="3"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/white"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:fontFamily="@font/nunito_bd"
-                            android:text="toto"/>
+                            tools:text="toto"/>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -854,12 +855,12 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:id="@+id/tab_loser_team_third_player_score"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:gravity="center"
                                 android:layout_marginEnd="15dp"
                                 android:textAlignment="center"
-                                android:text="100"/>
+                                tools:text="100"/>
                             <RelativeLayout
                                 android:layout_width="25dp"
                                 android:padding="2dp"
@@ -875,18 +876,18 @@
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:id="@+id/tab_loser_team_third_player_rank"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </RelativeLayout>
                         </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
                             android:id="@+id/tab_loser_team_fourth_player_layout"
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:paddingHorizontal="10dp"
@@ -899,11 +900,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -914,29 +915,29 @@
                                     android:id="@+id/tab_loser_team_fourth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:layout_marginEnd="15dp"
                                     android:textAlignment="center"
-                                    android:text="100"/>
+                                    tools:text="100"/>
 
                             <TextView
                                 android:id="@+id/tab_loser_team_fourth_player_rank"
                                 android:layout_width="25dp"
                                 android:layout_height="20dp"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:gravity="center"
                                 android:textAlignment="center"
                                 android:textSize="9sp"
                                 android:fontFamily="@font/nunito_bd_it"
-                                android:text="1er"/>
+                                tools:text="1er"/>
                         </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
                             android:id="@+id/tab_loser_team_fifth_player_layout"
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:paddingHorizontal="10dp"
@@ -949,11 +950,11 @@
                                 android:id="@+id/tab_loser_team_fifth_player_name"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -964,28 +965,28 @@
                                     android:id="@+id/tab_loser_team_fifth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_loser_team_fifth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textAlignment="center"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
                             android:id="@+id/tab_loser_team_sixth_player_layout"
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -998,11 +999,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -1013,12 +1014,12 @@
                                     android:id="@+id/tab_loser_team_sixth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_loser_team_sixth_player_rank"
                                     android:layout_width="25dp"
@@ -1027,13 +1028,13 @@
                                     android:textAlignment="center"
                                     android:fontFamily="@font/nunito_bd_it"
                                     android:textSize="9sp"
-                                    android:textColor="#FFFFFF"
-                                    android:text="1er"/>
+                                    android:textColor="@color/white"
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -1048,11 +1049,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -1063,27 +1064,27 @@
                                     android:id="@+id/tab_loser_team_seventh_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_loser_team_seventh_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -1098,11 +1099,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
-                                android:text="toto"/>
+                                tools:text="toto"/>
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -1113,27 +1114,27 @@
                                     android:id="@+id/tab_loser_team_eighth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_loser_team_eighth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -1148,7 +1149,7 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:maxLines="1"
                                 android:ellipsize="end"
                                 android:fontFamily="@font/nunito_bd"
@@ -1163,27 +1164,27 @@
                                     android:id="@+id/tab_loser_team_ninth_player_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
                                 <TextView
                                     android:id="@+id/tab_loser_team_ninth_player_rank"
                                     android:layout_width="25dp"
                                     android:layout_height="20dp"
                                     android:gravity="center"
                                     android:textAlignment="center"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:textSize="9sp"
                                     android:fontFamily="@font/nunito_bd_it"
-                                    android:text="1er"/>
+                                    tools:text="1er"/>
                             </LinearLayout>
 
                         </LinearLayout>
                         <LinearLayout
-                            android:background="#BB000000"
+                            android:background="@color/tab_row_bg"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -1197,7 +1198,7 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:layout_weight="3"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/white"
                                 android:fontFamily="@font/nunito_bd"
                                 android:text="@string/pdf_penalty"/>
                             <LinearLayout
@@ -1210,12 +1211,12 @@
                                     android:id="@+id/tab_loser_team_penalty_score"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/white"
                                     android:fontFamily="@font/nunito_bd"
                                     android:gravity="center"
                                     android:textAlignment="center"
                                     android:layout_marginEnd="15dp"
-                                    android:text="100"/>
+                                    tools:text="100"/>
 
                             </LinearLayout>
 
@@ -1231,9 +1232,9 @@
                         android:layout_weight="1"
                         android:textAlignment="center"
                         android:fontFamily="@font/nunito_bd"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/white"
                         android:textSize="56sp"
-                        android:text="520"/>
+                        tools:text="520"/>
 
                 </LinearLayout>
             </LinearLayout>
@@ -1251,11 +1252,11 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="+46"
+                    tools:text="+46"
                     android:textSize="20sp"
                     android:textAlignment="center"
                     android:layout_weight="1"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/white"
                     android:fontFamily="@font/nunito_bd"
                     android:id="@+id/tab_war_diff"/>
 

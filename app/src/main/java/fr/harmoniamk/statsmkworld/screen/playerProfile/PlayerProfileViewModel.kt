@@ -10,8 +10,8 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.datasource.network.DiscordDataSourceInterface
-import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
+import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.mergeWith
 import fr.harmoniamk.statsmkworld.model.firebase.User
@@ -48,8 +48,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val fetchUseCase: FetchUseCaseInterface,
-    private val authDataSource: DiscordDataSourceInterface,
-    private val mkCentralDataSource: MKCentralDataSourceInterface,
+    private val discordRepository: DiscordRepositoryInterface,
+    private val mkCentralRepository: MKCentralRepositoryInterface,
     private val notificationRepository: NotificationRepositoryInterface,
     private val allyRepository: AllyRepositoryInterface,
     private val currentRoleUseCase: CurrentRoleUseCaseInterface,
@@ -95,7 +95,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
         _state.value = _state.value.copy(currentPlayer = it)
         when (id) {
             "me" -> it
-            else -> mkCentralDataSource.getPlayer(id).successResponse
+            else -> mkCentralRepository.getPlayer(id).successResponse
         }
     }
         .map {
@@ -259,7 +259,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             databaseRepository.clearPlayers()
             databaseRepository.clearWars()
             databaseRepository.clearSeasons()
-            authDataSource.revokeToken(dataStoreRepository.accessToken.firstOrNull().orEmpty())
+            discordRepository.revokeToken(dataStoreRepository.accessToken.firstOrNull().orEmpty())
             dataStoreRepository.clearAll()
             _state.value = state.value.copy(confirmDialog = null)
             _backToLogin.emit(Unit)

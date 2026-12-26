@@ -7,14 +7,12 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
-import fr.harmoniamk.statsmkworld.extension.opponentTeams
-import fr.harmoniamk.statsmkworld.extension.withPlayersList
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,7 +27,7 @@ import kotlinx.coroutines.flow.zip
 class WarDetailsViewModel @AssistedInject constructor(
     @Assisted val warDetails: WarDetails?,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val firebaseRepository: FirebaseRepositoryInterface,
+    private val warPlayersUseCase: WarPlayersUseCaseInterface,
     dataStoreRepository: DataStoreRepositoryInterface
 ) : ViewModel() {
 
@@ -51,11 +49,11 @@ class WarDetailsViewModel @AssistedInject constructor(
     val state = flowOf(warDetails)
         .filterNotNull()
         .zip(dataStoreRepository.mkcTeam) { details, teamHost ->
-            val teamOpponents = details.war.opponentTeams(databaseRepository)
+            val teamOpponents = databaseRepository.opponentTeams(details.war)
             val roster = teamHost.rosters.singleOrNull { it.id.toString() == details.war.teamHost }
             State(
                 details = details,
-                players = details.war.withPlayersList(databaseRepository, firebaseRepository, dataStoreRepository),
+                players = warPlayersUseCase.withPlayersList(details.war),
                 // Avatar de l'équipe, nom/tag du roster hôte.
                 teamHost = TeamEntity(teamHost).copy(
                     name = roster?.name ?: teamHost.name,
