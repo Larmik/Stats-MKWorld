@@ -23,8 +23,6 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.TimeoutCancellationException
@@ -38,7 +36,6 @@ import kotlinx.coroutines.flow.zip
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.CoroutineContext
 
 /** Point d'entrée unique pour la chaîne de synchro complète (4 copies divergentes fusionnées). */
 interface FetchUseCaseInterface {
@@ -79,7 +76,7 @@ class FetchUseCase @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface
-) : FetchUseCaseInterface, CoroutineScope {
+) : FetchUseCaseInterface {
 
     private companion object {
         const val SYNC_TIMEOUT_MS = 25_000L
@@ -349,8 +346,4 @@ class FetchUseCase @Inject constructor(
         val teams = mkCentralDataSource.getTeams(page).successResponse
         return Pair(teams?.pageCount, teams?.teamList)
     }
-
-    override val coroutineContext: CoroutineContext
-        get() = Dispatchers.IO
-
 }
