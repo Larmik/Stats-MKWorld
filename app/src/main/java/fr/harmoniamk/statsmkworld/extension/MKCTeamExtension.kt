@@ -10,11 +10,10 @@ internal const val MKWORLD_GAME = "mkworld"
 /** Rosters mkworld de l'équipe. */
 fun MKCTeam.mkWorldRosters(): List<MKCTeamRoster> = rosters.filter { it.game == MKWORLD_GAME }
 
-/** Roster hôte d'une war (`war.teamHost`). */
-fun MKCTeam.hostRoster(hostRosterId: String): MKCTeamRoster = rosters.single { it.id.toString() == hostRosterId }
+/** Roster hôte d'une war (`war.teamHost`), `null` s'il n'est pas de l'équipe en cache. */
+fun MKCTeam.hostRoster(hostRosterId: String): MKCTeamRoster? = rosters.singleOrNull { it.id.toString() == hostRosterId }
 
-/** Équipe hôte affichée : avatar de l'équipe, nom et tag du roster hôte. */
-fun MKCTeam.hostDisplayTeam(hostRosterId: String): TeamEntity {
-    val roster = hostRoster(hostRosterId)
-    return TeamEntity(this).copy(name = roster.name, tag = roster.tag)
-}
+/** Équipe hôte affichée : avatar de l'équipe, nom et tag du roster hôte ; inconnue si roster absent. */
+fun MKCTeam.hostDisplayTeam(hostRosterId: String): TeamEntity =
+    hostRoster(hostRosterId)?.let { TeamEntity(this).copy(name = it.name, tag = it.tag) }
+        ?: TeamEntity.unknown(hostRosterId)
