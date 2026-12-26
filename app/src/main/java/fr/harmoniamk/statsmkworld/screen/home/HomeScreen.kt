@@ -47,7 +47,6 @@ enum class BottomNavItem(var icon: Int, var route: String, val label: String) {
 @Composable
 fun HomeScreen(
     onBack: () -> Unit,
-    onTeamProfile: (String) -> Unit,
     onPlayerProfile: (String) -> Unit,
     onAddWar: (Boolean) -> Unit,
     onCurrentWar: () -> Unit,
@@ -131,7 +130,6 @@ fun HomeScreen(
             NavHost(navController = navController, startDestination = "Home/Welcome") {
                 composable(route = "Home/Welcome") {
                     WelcomeScreen(
-                        onTeamProfile = { onTeamProfile("me") },
                         onCurrentWar = onCurrentWar,
                         onWarDetailsClick = onWarDetailsClick,
                         // Vue Moi → historique filtré « me » (graphe racine, comme « Résultats → » des Stats) ;

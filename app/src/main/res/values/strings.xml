@@ -213,6 +213,7 @@
     <string name="all_seasons">All seasons</string>
     <string name="form_winrate">Winrate</string>
     <string name="form_score">Average score</string>
+    <string name="form_score_team">Average gap</string>
     <string name="average_position_short">Avg position</string>
     <string name="average_map_score_short">Avg score/map</string>
     <string name="shocks_per_war_short">Shocks/war</string>
@@ -239,7 +240,6 @@
     <string name="multi_roster_disabled">Multi-roster disabled</string>
     <!-- Écran Accueil / dashboard -->
     <string name="home_greeting">Hi, %1$s</string>
-    <string name="home_profile_subtitle">%1$s · view my profile →</string>
     <string name="home_scope_me">Me</string>
     <string name="home_no_player_results">You haven\'t played any war in this period.</string>
     <string name="home_scope_team">Team</string>
@@ -484,6 +484,7 @@
     <string name="info_average_map">Player average finishing position on a race in the player view; in the team view, the team’s average points per race as a differential. Positions run from P1 to P12; a position close to P12 can come from a bagging choice. For the team race score, higher = better.</string>
     <string name="info_shocks_per_war">Average number of lightning items obtained per war. Reflects bagging, which depends on the situation (no fixed role). More or fewer lightnings is not a verdict, and it is unrelated to the final position.</string>
     <string name="info_form_winrate">Percentage of wars won. A synthetic measure of success; higher = better (50 % = as many wins as losses). Ties count in the denominator but not as wins.</string>
+    <string name="info_form_score_team">Average team score gap per war (“+X / -X”). Higher = better.</string>
     <string name="info_form_score">Average score per war: the player’s raw points in the player view, the team score gap (“+X / -X”) in the team view. Higher = better.</string>
     <string name="info_average_position">Your average finishing position on a race (player view). Positions run from P1 (front) to P12 (back). A position close to P12 can come from a bagging choice, which depends on the situation.</string>
     <string name="info_average_map_score">The team’s average score per race, shown as a gap (“+X / -X”), in the team view. Higher = better.</string>

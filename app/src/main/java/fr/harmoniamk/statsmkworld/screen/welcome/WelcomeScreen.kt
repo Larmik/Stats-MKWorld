@@ -69,7 +69,6 @@ private val CardRadius = RoundedCornerShape(6.dp)
 @Composable
 fun WelcomeScreen(
     viewModel: WelcomeViewModel = hiltViewModel(),
-    onTeamProfile: () -> Unit,
     onCurrentWar: () -> Unit,
     onWarDetailsClick: (WarDetails) -> Unit,
     // `isPlayer` = vue Moi : historique filtré sur le joueur courant (#98), qui hérite du
@@ -123,13 +122,12 @@ fun WelcomeScreen(
                     item {
                         GreetingCard(
                             greeting = stringResource(R.string.home_greeting, state.value.playerName.orEmpty().displayName),
-                            subtitle = stringResource(R.string.home_profile_subtitle, state.value.teamName.orEmpty()),
+                            subtitle = state.value.teamName.orEmpty(),
                             image = state.value.playerLogo,
                             initials = initialsOf(state.value.playerName?.displayName),
                             crestColor = state.value.teamColor?.let { Color(it) } ?: Colors.blue,
                             profileIndex = profileIndex,
-                            onProfileChange = { profileIndex = it },
-                            onClick = onTeamProfile
+                            onProfileChange = { profileIndex = it }
                         )
                     }
 
@@ -256,10 +254,9 @@ private fun GreetingCard(
     initials: String,
     crestColor: Color,
     profileIndex: Int,
-    onProfileChange: (Int) -> Unit,
-    onClick: () -> Unit
+    onProfileChange: (Int) -> Unit
 ) {
-    DashboardCard(modifier = Modifier.clickable(onClick = onClick)) {
+    DashboardCard {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Crest(image = image, initials = initials, color = crestColor)
             Column(Modifier.weight(1f)) {
@@ -441,7 +438,7 @@ private fun Sparkline(values: List<Int>, trendColor: Color, modifier: Modifier =
     }
 }
 
-/** Carte « Chiffres clés » : winrate · score moyen · 3ᵉ tuile selon la vue (position / maps gagnées). */
+/** Carte « Chiffres clés » : winrate · score moyen (joueur) / écart moyen (équipe) · 3ᵉ tuile selon la vue (position / maps gagnées). */
 @Composable
 private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
     DashboardCard {
@@ -455,7 +452,7 @@ private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
                     KeyTile(value = stats.averagePlayerPosition?.toCompactString() ?: "-", label = stringResource(R.string.average_position_short))
                 }
                 else -> {
-                    KeyTile(value = stats.averagePointsLabel, label = stringResource(R.string.form_score))
+                    KeyTile(value = stats.averagePointsLabel, label = stringResource(R.string.form_score_team))
                     KeyTile(value = stats.mapsWon ?: "-", label = stringResource(R.string.maps_gagn_es))
                 }
             }
