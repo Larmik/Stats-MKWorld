@@ -114,21 +114,20 @@ class MapDetailViewModel @AssistedInject constructor(
         .mapLatest { (wars, seasons) ->
             // Filtre saison (#91 pt.5) avant tout ; `seasonNumber` null → tout l'historique.
             val season = seasonNumber?.let { number -> seasons.firstOrNull { it.number == number } }
-            // Construction des `WarDetails` sur `Dispatchers.Default` (#73).
-            withContext(Dispatchers.Default) {
-                wars.filterBySeason(season)
-                    .filterByKind(kindFilter)
-                    .filter { it.teamOpponent.size == 1 }  // 12p uniquement
-                    .map { WarDetails(War(it)) }
-            }
+            wars to season
         }
-        .combine(isIndiv) { warDetails, indiv -> warDetails to indiv }
-        .mapLatest { (warDetails, indiv) ->
+        .combine(isIndiv) { warsAndSeason, indiv -> warsAndSeason to indiv }
+        .mapLatest { (warsAndSeason, indiv) ->
+            val (wars, season) = warsAndSeason
             // Joueur courant toujours résolu (position moyenne joueur affichée en permanence) ;
             // en mode Équipe il ne scope pas les sections (scope = null).
             val currentUserId = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.toString()
             // Calcul CPU-lourd déporté sur `Dispatchers.Default` — pas `flowOn` (#73).
             withContext(Dispatchers.Default) {
+            val warEntities = wars.filterBySeason(season)
+                .filterByKind(kindFilter)
+                .filter { it.teamOpponent.size == 1 }  // 12p uniquement
+            val warDetails = warEntities.map { WarDetails(War(it)) }
             val scopeUserId = if (indiv) currentUserId else null
             // Toutes les manches du circuit (scope équipe + pilotes) ; en indiv, filtrées ensuite.
             val allTrackDetails = mutableListOf<MapDetails>()

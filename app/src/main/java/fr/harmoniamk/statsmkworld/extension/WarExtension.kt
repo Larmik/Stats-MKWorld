@@ -53,8 +53,9 @@ suspend fun War.opponentTeams(databaseRepository: DatabaseRepositoryInterface): 
         } ?: TeamEntity.unknown(rosterId)
     }
 
-suspend fun War.withPlayersList(databaseRepository: DatabaseRepositoryInterface, firebaseRepository: FirebaseRepositoryInterface, dataStoreRepository: DataStoreRepositoryInterface): List<PlayerScore> {
-    val localPlayers = databaseRepository.getPlayers().firstOrNull()
+suspend fun War.withPlayersList(databaseRepository: DatabaseRepositoryInterface, firebaseRepository: FirebaseRepositoryInterface, dataStoreRepository: DataStoreRepositoryInterface, preloadedPlayers: List<PlayerEntity>? = null): List<PlayerScore> {
+    // Liste fournie par l'appelant qui boucle sur plusieurs wars : lue une seule fois.
+    val localPlayers = preloadedPlayers ?: databaseRepository.getPlayers().firstOrNull()
 
     // Ensemble des ids de joueurs ayant une position sur cette war (hissé hors des boucles).
     val playerIdsInWar = this.tracks.flatMap { track -> track.positions.map { it.playerId } }.toHashSet()

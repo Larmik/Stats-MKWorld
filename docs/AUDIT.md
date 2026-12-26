@@ -44,7 +44,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ## 3. Performance
 
-- [~] 🟠 **P8 — Agrégats par joueur de la période sur le thread UI.** Dans [PeriodViewModel.kt:118](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/warList/period/PeriodViewModel.kt), la boucle `periodWars.forEach { war.withPlayersList(…) }` tourne sur le collecteur et `withPlayersList` relit `getPlayers()` Room **à chaque war**. → Lire les joueurs une fois avant la boucle, puis déporter l'agrégation dans `withContext(Dispatchers.Default)`. *Prévention : `viewmodel.md`.* **Suivi : #111.**
 - [ ] 🟡 **P2 — Pagination MKCentral séquentielle.** [FetchUseCase.fetchTeams()](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt) (L131-142) enchaîne les pages une par une. Le parallélisme complet est exclu (throttle MKCentral, `data-network.md`) : au mieux des **lots bornés de 3-4 pages**, à valider sur l'API réelle. En arrière-plan (`UpdateDataWorker`), la latence actuelle reste acceptable. *Prévention : `data-network.md`.* **Suivi : #113.**
 - [ ] 🟡 **P7 — Coût du calcul de stats et de la recomposition au changement de saison : reste à mesurer sur device (#90).** **Reste, manette en main** : (1) mesures avant/après (Perfetto/CPU profiler : durée de `computeState`/`computeRankings`, jank au changement de saison) à consigner ici ; (2) calcul paresseux « fenêtre/vue visible » de `StatsFullViewModel` (non fait : il supprimerait le switch instantané all-time/5/10 et Individuelles/Équipe, à n'engager que si la mesure montre que le pré-calcul reste dominant) ; (3) recomposition counts (Layout Inspector) sur `StatsFullScreen`/`StatsRankingScreen`/`WelcomeScreen` — à la lecture, aucun calcul en composition ni clé de liste fautive, mais `SectionSelectors` (lambdas recréées) et les `Stats` (`List` non stables) invalident toutes les cartes à chaque recomposition, à confirmer avant d'ajouter `remember`/`@Immutable`. *Prévention : `viewmodel.md`.* **Suivi : #146.**
 
@@ -126,7 +125,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 5. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
-6. **P8** (#111 — agrégats de `PeriodViewModel`) puis **P5** (#115) ; **P7** (#90, mesures device).
+6. **P5** (#115) ; **P7** (#90, mesures device).
 
 ### Lot 3 — Hygiène à faible coût (≈ 1 j)
 7. **D34** (#133 — suppression `MapCell`), **C12**, **D14** (#142), **C15** (#162).
@@ -161,7 +160,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Filtre d'écran non hérité par les enfants | Segment de route ajouté à une partie seulement des écrans enfants | `viewmodel-filtres.md` |
 | Saisie de course faussée | Compteur sans plancher, line-up reconstruite hors des positions de la course | `stats-calculs.md` ; `stats-shocks-bagging.md` |
 | Moyennes et classements faussés (B35) | Moyenne de points reconvertie en position, manches non courues comptées ou courues exclues, tri sans seuil | `stats-calculs.md` § classements et positions moyennes |
-| Calcul sur le thread UI / calcul redondant (P7, P8) | Construction `WarDetails` / agrégats hors `withContext`, reconstruction par élément | `viewmodel.md` § agrégation de wars |
+| Calcul sur le thread UI / calcul redondant (P7) | Construction `WarDetails` / agrégats hors `withContext`, reconstruction par élément | `viewmodel.md` § agrégation de wars |
 | Écoute Firebase trop large | Écouteur ou lecture posé sur la racine ou un id vide | `data-repositories.md` § `suspend` / `Flow` |
 | Rafales réseau (P2) | Parallélisme non borné vers MKCentral | `data-network.md` |
 | I/O au démarrage (P5) | Appel réseau bloquant le routage | `kotlin-android.md` § threading |
