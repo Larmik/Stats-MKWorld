@@ -193,8 +193,8 @@ data class Stats(
         val windowWins = longestStreak(wars) { it > 0 }
         val windowLosses = longestStreak(wars) { it < 0 }
         val windowTracks = wars.flatMap { it.warTracks }
-        val windowTop6 = windowTracks.count { it.teamScore == ScoringConstants.TOP6_MIN }
-        val windowBot6 = windowTracks.count { it.teamScore == ScoringConstants.BOT6_MAX }
+        val windowTop6 = windowTracks.count { it.teamScore == 61 } // 6 premières places (6v6)
+        val windowBot6 = windowTracks.count { it.teamScore == 21 } // 6 dernières places (6v6)
         // Points perdus en pénalités par l'équipe hôte, sur la FENÊTRE (même définition
         // que penaltyPointsLost all-time mais restreinte aux wars fenêtrées).
         val windowPenalty = wars.sumOf { war ->

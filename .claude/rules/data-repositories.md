@@ -46,6 +46,11 @@ paths:
 - `tags/` (RTDB, `setValue` intégral via `FetchUseCase.fetchTags`) n'est réécrit que par l'action
   manuelle Debug, jamais depuis une synchro (`fetchData`, `fetchTeams`, workers). Cf. #164.
 
+## Pas de doublon
+
+- Pas de nouveau repository, data source ni usecase si un existant couvre le même domaine : étendre
+  l'existant avant de créer ; toute création est justifiée dans la PR.
+
 ## Renvois
 
 - Injection, couche données sans UI, UseCase ou repository : cf. `architecture.md`.
