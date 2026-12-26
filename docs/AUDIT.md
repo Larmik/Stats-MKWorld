@@ -44,7 +44,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ## 3. Performance
 
-- [ ] 🟡 **P2 — Pagination MKCentral séquentielle.** [FetchUseCase.fetchTeams()](../app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt) (L131-142) enchaîne les pages une par une. Le parallélisme complet est exclu (throttle MKCentral, `data-network.md`) : au mieux des **lots bornés de 3-4 pages**, à valider sur l'API réelle. En arrière-plan (`UpdateDataWorker`), la latence actuelle reste acceptable. *Prévention : `data-network.md`.* **Suivi : #113.**
 - [ ] 🟡 **P7 — Coût du calcul de stats et de la recomposition au changement de saison : reste à mesurer sur device (#90).** **Reste, manette en main** : (1) mesures avant/après (Perfetto/CPU profiler : durée de `computeState`/`computeRankings`, jank au changement de saison) à consigner ici ; (2) calcul paresseux « fenêtre/vue visible » de `StatsFullViewModel` (non fait : il supprimerait le switch instantané all-time/5/10 et Individuelles/Équipe, à n'engager que si la mesure montre que le pré-calcul reste dominant) ; (3) recomposition counts (Layout Inspector) sur `StatsFullScreen`/`StatsRankingScreen`/`WelcomeScreen` — à la lecture, aucun calcul en composition ni clé de liste fautive, mais `SectionSelectors` (lambdas recréées) et les `Stats` (`List` non stables) invalident toutes les cartes à chaque recomposition, à confirmer avant d'ajouter `remember`/`@Immutable`. *Prévention : `viewmodel.md`.* **Suivi : #146.**
 
 ---
@@ -73,7 +72,6 @@ Aucune entrée ouverte.
 
 - [x] 🟠 **D24 — Boilerplate ViewModel répété.** Résolu : `mergedStateIn` (`extension/FlowExtension.kt`) utilisé par tous les VM qui fusionnent un `_state` avec une chaîne dérivée, `TeamProfileViewModel` compris (`_state` passé en `MutableStateFlow(State())`). `SignupViewModel` (état seul) et `RegistryViewModel` (`combine`, sans `_state`) n'utilisent pas le patron `mergeWith` : hors périmètre. *Prévention : —.* **Suivi : #136.**
 - [ ] 🟠 **D26 — Chaîne de synchro complète dupliquée 4×** (`FetchUseCase.fetchData`, `PlayerProfileViewModel.onRefresh`, `SignupViewModel`, `DebugViewModel.onMatrix`) — la chaîne est recopiée dans chacune. → Un seul point d'entrée (`fetchData` paramétré pour la progression). *Prévention : `architecture.md`.* **Suivi : #144.**
-- [ ] 🟢 **D33 — Plomberie de callbacks de navigation** (14 `savedStateHandle` get/set dans `RootScreen.kt`). → Événements de navigation typés. *Prévention : —.* **Suivi : #143.**
 
 ---
 
@@ -119,7 +117,7 @@ Aucune entrée ouverte.
 
 ### Lot 4 — Refactoring structurel (itératif)
 9. UI : **D18**, **D19** (#134, reste : `Spacing`/`TextStyles`, classements Pilotes/Baggeurs, `RankingListScreen`, dialogs, serializers).
-11. Reste : **C2** (#125), **C4**, **C5**, **C6**, **C8** (#127), **D15** (#142), **D37**, **D33** (#143), **G1**.
+11. Reste : **C2** (#125), **C4**, **C5**, **C6**, **C8** (#127), **D15** (#142), **D37**, **G1**.
 
 ### Lot 5 — Filet de sécurité (selon décision utilisateur)
 12. **T1** (#110 — tests JVM du moteur), **T2** (#110 — CI), **T3** (#110 — bump automatisé).

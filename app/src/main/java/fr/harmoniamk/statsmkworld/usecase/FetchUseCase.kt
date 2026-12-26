@@ -25,6 +25,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.firstOrNull
@@ -74,6 +77,7 @@ class FetchUseCase @Inject constructor(
 
     private companion object {
         const val SYNC_TIMEOUT_MS = 25_000L
+        const val TEAMS_PAGE_BATCH = 3
     }
 
     override suspend fun fetchData(
@@ -244,14 +248,15 @@ class FetchUseCase @Inject constructor(
     override suspend fun fetchTeams(): String {
         // Domaine exclusivement mkworld : on ne récupère/stocke QUE des équipes mkworld.
         val teams = mutableListOf<TeamEntity>()
-        var teamPage = 1
-        val firstResponse = getTeams(teamPage)
+        val firstResponse = getTeams(1)
         // TeamEntity(MKCTeam) porte aussi ses rosters {id, nom, tag} (déjà dans la réponse liste).
         teams.addAll(firstResponse.second?.map { TeamEntity(it) }.orEmpty())
-        while (teamPage < (firstResponse.first ?: 1)) {
-            teamPage++
-            val teamsToAdd = getTeams(teamPage)
-            teams.addAll(teamsToAdd.second?.map { TeamEntity(it) }.orEmpty())
+        // Pages 2..N par lots bornés (anti-throttle MKCentral) ; une page en échec n'interrompt pas
+        // les autres : ses équipes manquent (comme avant en séquentiel), sans bloquer la purge.
+        (2..(firstResponse.first ?: 1)).chunked(TEAMS_PAGE_BATCH).forEach { batch ->
+            coroutineScope {
+                batch.map { page -> async { runCatching { getTeams(page) }.onFailure { if (it is CancellationException) throw it }.getOrNull() } }.awaitAll()
+            }.forEach { page -> teams.addAll(page?.second?.map { TeamEntity(it) }.orEmpty()) }
         }
         // Purge + réécriture : le cache reflète EXACTEMENT la récupération courante (flushe les
         // reliquats périmés → doublons de registre). GARDE-FOU anti-wipe : on ne purge que si la

@@ -15,9 +15,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import fr.harmoniamk.statsmkworld.model.local.WarDetails
+import fr.harmoniamk.statsmkworld.extension.CourseNumberPayload
+import fr.harmoniamk.statsmkworld.extension.TabDetailsPayload
+import fr.harmoniamk.statsmkworld.extension.TrackPayload
+import fr.harmoniamk.statsmkworld.extension.WarDetailsPayload
+import fr.harmoniamk.statsmkworld.extension.previousPayload
+import fr.harmoniamk.statsmkworld.extension.pushPayload
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
-import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
 import fr.harmoniamk.statsmkworld.screen.addTrack.AddTrackScreen
 import fr.harmoniamk.statsmkworld.screen.addTrack.AddTrackViewModel
 import fr.harmoniamk.statsmkworld.screen.addWar.AddWarScreen
@@ -122,7 +126,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 onAddWar = { navController.navigate("Home/AddWar/$it") },
                 onCurrentWar = { navController.navigate("Home/CurrentWar") },
                 onWarDetailsClick = {
-                    navController.currentBackStackEntry?.savedStateHandle?.set("war", it)
+                    navController.pushPayload(WarDetailsPayload, it)
                     navController.navigate("Home/WarDetails")
                 },
                 // « Voir par période » (#80) : écran de graphe racine par-dessus le pôle Wars.
@@ -181,7 +185,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 ),
                 onBack = { navController.popBackStack() },
                 onWarDetailsClick = {
-                    navController.currentBackStackEntry?.savedStateHandle?.set("war", it)
+                    navController.pushPayload(WarDetailsPayload, it)
                     navController.navigate("Home/WarDetails")
                 },
                 onTracksRanking = { navController.navigate("Opponent/$teamId/$userId/$season/$kind/Tracks") },
@@ -485,7 +489,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 onWarDetailsClick = { warDetails ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("war", warDetails)
+                    navController.pushPayload(WarDetailsPayload, warDetails)
                     navController.navigate("Home/WarDetails")
                 },
                 onAddWar = { navController.navigate("Home/AddWar/$it") },
@@ -507,7 +511,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 onWarDetailsClick = { warDetails ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("war", warDetails)
+                    navController.pushPayload(WarDetailsPayload, warDetails)
                     navController.navigate("Home/WarDetails")
                 },
                 onBack = { navController.popBackStack() }
@@ -580,8 +584,8 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 onAddTrack = { navController.navigate(route = "Home/CurrentWar/AddTrack/$it") },
                 onActions = { navController.navigate("Home/CurrentWar/Actions") },
                 onTrackDetails = { track, courseNumber ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("track", track)
-                    navController.currentBackStackEntry?.savedStateHandle?.set("courseNumber", courseNumber)
+                    navController.pushPayload(TrackPayload, track)
+                    navController.pushPayload(CourseNumberPayload, courseNumber)
                     navController.navigate("Home/TrackDetails/true")
                 },
                 onWarValidated = backToHome,
@@ -614,7 +618,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
         }
 
         composable(route = "Home/WarDetails") {
-            val war = navController.previousBackStackEntry?.savedStateHandle?.get<WarDetails>("war")
+            val war = navController.previousPayload(WarDetailsPayload)
             WarDetailsScreen(
                 viewModel = hiltViewModel(
                     key = war?.war?.id.toString(),
@@ -624,12 +628,12 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 ),
                 onBack = { navController.popBackStack() },
                 onTrackClick = { track, courseNumber ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("track", track)
-                    navController.currentBackStackEntry?.savedStateHandle?.set("courseNumber", courseNumber)
+                    navController.pushPayload(TrackPayload, track)
+                    navController.pushPayload(CourseNumberPayload, courseNumber)
                     navController.navigate("Home/TrackDetails/false")
                 },
                 onTab = {
-                    navController.currentBackStackEntry?.savedStateHandle?.set("details", it)
+                    navController.pushPayload(TabDetailsPayload, it)
                     navController.navigate("Home/WarDetails/Tab")
                 },
                 // « Voir l'adversaire » → fiche adversaire. opponentId = rosterId (ou teamId
@@ -659,7 +663,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
         }
 
         composable("Home/WarDetails/Tab") {
-            val details = navController.previousBackStackEntry?.savedStateHandle?.get<WarDetails>("details")
+            val details = navController.previousPayload(TabDetailsPayload)
             EditTabScreen(
                 viewModel = hiltViewModel(
                     key = details?.war?.id.toString(),
@@ -675,9 +679,8 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             arguments = listOf(navArgument("editing") { type = NavType.BoolType })
 
         ) {
-            val savedState = navController.previousBackStackEntry?.savedStateHandle
-            val track = savedState?.get<WarTrackDetails>("track")
-            val courseNumber = savedState?.get<Int>("courseNumber") ?: 0
+            val track = navController.previousPayload(TrackPayload)
+            val courseNumber = navController.previousPayload(CourseNumberPayload) ?: 0
             val editing = it.arguments?.getBoolean("editing") == true
             TrackDetailsScreen(
                 viewModel = hiltViewModel(
@@ -688,7 +691,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 ),
                 onBack = { navController.popBackStack() },
                 onEditTrack = { details, is24p ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("track", details)
+                    navController.pushPayload(TrackPayload, details)
                     navController.navigate("Home/EditTrack/$is24p")
                 }
             )
@@ -699,7 +702,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             arguments = listOf(navArgument("is24p") { type = NavType.BoolType })
 
         ) {
-            val track = navController.previousBackStackEntry?.savedStateHandle?.get<WarTrackDetails>("track")
+            val track = navController.previousPayload(TrackPayload)
             val is24p = it.arguments?.getBoolean("is24p")
             EditTrackScreen(
                 viewModel = hiltViewModel(
