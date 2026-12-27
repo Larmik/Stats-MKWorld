@@ -136,30 +136,25 @@ fun List<Int>.percentShares(total: Int = sum()): List<Double> {
 }
 
 /**
- * Stats par adversaire : un item par ROSTER (wars où l'opposant = ce rosterId, nom/tag du roster
- * + avatar de l'équipe). Seuls les adversaires ayant au moins une war (jouée par [userId] si
- * non-null) sont émis.
+ * Stats par adversaire : un item par id d'opposant des wars (rosterId, ancien id d'équipe, « 6v6
+ * Squad » ou id inconnu), résolu par [opponentTeam] et trié par nom. Seuls les adversaires ayant au
+ * moins une war (jouée par [userId] si non-null) sont émis.
  */
 fun List<TeamEntity>.withFullTeamStats(
     wars: List<WarDetails>,
     userId: String? = null,
     is24p: Boolean = false
 ): List<Pair<TeamEntity, Stats>> {
-    // Index id d'équipe → wars en une passe (même règle que `War.hasTeam` : hôte ou opposant),
-    // au lieu de rescanner toutes les wars pour chaque roster/équipe du cache.
-    val warsByTeamId = mutableMapOf<String, MutableList<WarDetails>>()
+    // Index id d'opposant → wars en une passe, au lieu de rescanner les wars par adversaire.
+    val warsByOpponentId = mutableMapOf<String, MutableList<WarDetails>>()
     wars.filter { userId == null || it.war.playedWholeWar(userId) }.forEach { war ->
-        (war.war.teamOpponent + war.war.teamHost).toSet().forEach { id ->
-            warsByTeamId.getOrPut(id) { mutableListOf() }.add(war)
+        war.war.teamOpponent.toSet().forEach { id ->
+            warsByOpponentId.getOrPut(id) { mutableListOf() }.add(war)
         }
     }
-    return this
-        .flatMap { team ->
-            team.rosters.mapNotNull { roster ->
-                warsByTeamId[roster.id]?.let { team.copy(id = roster.id, name = roster.name, tag = roster.tag) to it }
-            }
-        }
-        .map { (display, opponentWars) -> display to opponentWars.withFullStats(userId, is24p = is24p) }
+    return warsByOpponentId
+        .map { (id, opponentWars) -> opponentTeam(id) to opponentWars.withFullStats(userId, is24p = is24p) }
+        .sortedBy { it.first.name }
 }
 
 fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = null): List<TrackStats> {
@@ -306,7 +301,8 @@ fun List<TeamEntity>.findTeam(id: String): TeamEntity? =
 
 /** Adversaire à la granularité roster : nom et tag du roster, `TeamEntity.unknown` si irrésoluble. */
 fun List<TeamEntity>.opponentTeam(rosterId: String): TeamEntity =
-    findTeam(rosterId)?.let { team ->
+    // Roster d'abord : un rosterId peut être aussi l'id d'une autre équipe.
+    (firstOrNull { team -> team.rosters.any { it.id == rosterId } } ?: findTeam(rosterId))?.let { team ->
         val roster = team.rosters.firstOrNull { it.id == rosterId }
         team.copy(
             id = rosterId,

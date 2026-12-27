@@ -15,8 +15,10 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
+import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.rankBaggers
 import fr.harmoniamk.statsmkworld.extension.rankPilots
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
@@ -93,7 +95,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
         // MIN_RANKING_SAMPLE hors tri Occurrences.
         val topTracks: List<TrackStats> = listOf(),
         val flopTracks: List<TrackStats> = listOf(),
-        // Classement complet des circuits joués contre eux (selon [tracksSort]).
+        // Classement complet des circuits joués contre eux (selon [tracksSort]) ; même seuil.
         val allTracks: List<TrackStats> = listOf(),
         // Stats de manche (Top/Bot 2→6, distribution) scopées à l'adversaire et au mode.
         val mapStats: MapStats? = null,
@@ -121,9 +123,13 @@ class OpponentDetailViewModel @AssistedInject constructor(
         .combine(isIndiv) { warsAndSeason, indiv -> warsAndSeason to indiv }
         .mapLatest { (warsAndSeason, indiv) ->
             val (allWars, season) = warsAndSeason
+            // Même périmètre roster que les classements d'origine.
+            val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
+            val currentPlayer = dataStoreRepository.mkcPlayer.firstOrNull()
+            val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
             // userId courant seulement en mode Individuel.
             val userId = when (indiv) {
-                true -> dataStoreRepository.mkcPlayer.firstOrNull()?.id?.toString()
+                true -> currentPlayer?.id?.toString()
                 else -> null
             }
             // Lectures Room avant le calcul CPU.
@@ -131,9 +137,10 @@ class OpponentDetailViewModel @AssistedInject constructor(
             val team = databaseRepository.opponentTeam(teamId)
             val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
             withContext(Dispatchers.Default) {
-                val warEntities = allWars.filterBySeason(season)
+                val warEntities = allWars.forRoster(rosterId, multiRoster)
+                    .filterBySeason(season)
                     .filterByKind(kindFilter)
-                    .filter { it.hasTeam(teamId) }
+                    .filter { teamId in it.teamOpponent }
                     .filter { !it.is24p }  // 12p uniquement
                 val wars = warEntities.map { WarDetails(War(it)) }
                 // En indiv, stats war sur les wars jouées en entier ; circuits sur toutes les wars
@@ -160,10 +167,10 @@ class OpponentDetailViewModel @AssistedInject constructor(
                 val mapStats = mapDetails.takeIf { it.isNotEmpty() }
                     ?.let { MapStats(list = it, userId = userId, is24p = false) }
 
-                // Shocks obtenus (scopés au mode par MapStats) + ratio par war.
+                // Shocks obtenus (scopés au mode par MapStats) ; ratio sur les seules wars entières.
                 val shockCount = mapStats?.shockCount ?: 0
                 val warsPlayed = chronological.size.takeIf { it > 0 } ?: 1
-                val shocksPerWar = shockCount.toFloat() / warsPlayed
+                val shocksPerWar = chronological.totalShocks(userId).toFloat() / warsPlayed
 
                 // Pilotes (membres) face à cet adversaire, mode Équipe côté UI.
                 val pilots = computePilots(chronological, players)
@@ -202,16 +209,16 @@ class OpponentDetailViewModel @AssistedInject constructor(
             SortType.AVERAGE -> maps.sortedByTrackScore(isIndiv = isIndiv)
             SortType.COUNT -> maps.sortedByDescending { it.totalPlayed }
         }
-        // Top/flop : seuil d'échantillon pour les tris de performance, flop privé du top.
-        val podiumTracks = when (sort) {
+        // Seuil d'échantillon pour les tris de performance (podiums et liste), flop privé du top.
+        val rankedTracks = when (sort) {
             SortType.COUNT -> sortedTracks
             else -> sortedTracks.filter { it.totalPlayed >= Stats.MIN_RANKING_SAMPLE }
         }
         return copy(
             tracksSort = sort,
-            topTracks = podiumTracks.take(3),
-            flopTracks = podiumTracks.flopExcludingTop(),
-            allTracks = sortedTracks
+            topTracks = rankedTracks.take(3),
+            flopTracks = rankedTracks.flopExcludingTop(),
+            allTracks = rankedTracks
         )
     }
 

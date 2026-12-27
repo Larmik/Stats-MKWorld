@@ -358,18 +358,6 @@ class MapStats(
         .takeIf { it.isNotEmpty() }
         ?.average()
 
-    /**
-     * Position moyenne de l'ÉQUIPE hôte sur ces manches : moyenne arithmétique de TOUTES
-     * les positions saisies (6 par manche). À utiliser en vue équipe (userId
-     * null), où [playerPosition] n'a pas de sens (aucune position filtrée). `null`
-     * si aucune position. Position réelle (1..12), pas un score.
-     */
-    val teamAveragePosition: Double? = list
-        .flatMap { it.warTrack.track.positions }
-        .map { it.position }
-        .takeIf { it.isNotEmpty() }
-        ?.average()
-
     // Tables d'équipe : pour chaque top/bottom N, on compte les manches où les N
     // meilleures/pires positions sont toutes dans le seuil. Une seule passe sur la liste.
     val topsTable = when {

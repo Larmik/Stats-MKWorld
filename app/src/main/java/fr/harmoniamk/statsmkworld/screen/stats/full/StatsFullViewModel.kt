@@ -220,13 +220,10 @@ class StatsFullViewModel @AssistedInject constructor(
             // Wars de l'équipe triées chrono (war.id = timestamp) : base commune du fenêtrage
             // de toutes les sections. Fenêtre N = N dernières wars.
             val chronologicalWars = teamWarsMode.sortedBy { it.war.id }
-            val currentTeamId = team?.id?.toString()
 
             // Équipes adverses invariantes au fenêtrage : lues une seule fois ici (perf) au
             // lieu de 6× dans `computeOpponentRankings` (2 vues × 3 fenêtres).
-            val opponentTeams = databaseRepository.getTeams().firstOrNull()
-                .orEmpty()
-                .filterNot { it.id == currentTeamId }
+            val opponentTeams = databaseRepository.getTeams().firstOrNull().orEmpty()
 
             // Chaque section déclinée sur les 3 fenêtres (0/1/2), keyée par index. Fenêtrage à la
             // demande via `takeLast(n)` des wars chrono.

@@ -8,20 +8,20 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 
 | Zone | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 3 | 12 |
+| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 1 | 3 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 2 | 9 |
 | A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 8 | 9 |
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 9 | 12 |
-| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 2 | 7 | 8 |
+| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 3 | 8 |
 | A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 12 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 6 | 14 |
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 10 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 6 | 63 | 107 |
-| **Total dédoublonné** | **4** | **61** | **101** |
+| Total relevé par zone | 3 | 59 | 107 |
+| **Total dédoublonné** | **2** | **57** | **101** |
 
-Fusions : adversaires sans roster (A01, A05), secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
+Fusions : secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
 Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
 
@@ -36,9 +36,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| R1 | « 6v6 Squad » et tout adversaire sans roster en cache (id inconnu, ancien id d'équipe comme Hades 3176) absents des classements et des podiums. Depuis #412 (commit `ed42a29`), seuls les rosters du cache sont parcourus ; or « 6v6 Squad » est créée sans roster à la synchro. Leurs wars comptent au bilan sans avoir de ligne. À trancher : l'omission des anciens ids d'équipe est-elle voulue (CT-15.7 se contredit, B11 et CT-25.21 les attendent) ? | `data-mkworld-only.md`, `ui-roster-player.md` | `extension/ListExtension.kt:156-161`, `usecase/FetchUseCase.kt:259-268`, `screen/stats/ranking/StatsRankingViewModel.kt:242-248`, `screen/stats/full/StatsFullViewModel.kt:230-232` | A01, A05 | — |
 | R3 | Secret client OAuth Discord compilé dans l'APK (`BuildConfig`), extractible par décompilation. | `build-release-securite.md` | `app/build.gradle.kts:32`, `datasource/network/DiscordDataSource.kt:36,52` | A01, A09 | AUDIT A4, #126 (coté 🟠 dans l'audit) |
-| R10 | Fiche Adversaire en mode « Joueur » : « Classement entier » ouvre les circuits de l'**équipe**. La route reprend le `userId` d'ouverture (`null` depuis Classements) et un nouveau VM est créé, tri remis à Occurrences. | `viewmodel-filtres.md` | `screen/RootScreen.kt:178,185-186`, `screen/stats/opponent/OpponentTracksRankingScreen.kt:18-19` | A05 | — |
 | R16 | Tout compte anonyme peut lire, modifier ou effacer les données de toutes les équipes, rôles compris : `auth != null` est la seule condition, sans `.validate`, et l'app crée elle-même ces comptes. Les droits Leader / Admin / créateur ne tiennent que dans l'app. 🔴 ici selon l'échelle « sécurité, perte de données ». | aucune | `database.rules.json:3-4` | A10 | AUDIT A2, #129 (coté 🟠 dans l'audit) |
 
 ## 🟠 Importants
@@ -89,10 +87,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O42 | Fiches Adversaire et Circuit sans `forRoster` : multi-roster désactivé, elles comptent les wars de tous les rosters alors que le classement d'origine n'en compte qu'un. | `viewmodel-filtres.md` | `screen/stats/opponent/OpponentDetailViewModel.kt:134-137`, `screen/stats/map/MapDetailViewModel.kt:105-107` | A05 | — |
-| O43 | Circuits contre un adversaire, liste entière : tris Winrate et Score sans seuil `MIN_RANKING_SAMPLE`. | `stats-calculs.md` | `screen/stats/opponent/OpponentDetailViewModel.kt:214` | A05 | — |
-| O44 | Éclairs / war en mode Joueur : numérateur sur toutes les courses, dénominateur sur les seules wars entières ; ratio gonflé après un remplacement. | `stats-calculs.md` | `screen/stats/opponent/OpponentDetailViewModel.kt:157-166` | A05 | — |
-| O46 | Fiche Circuit : si le joueur n'a jamais couru le circuit, « Position moy. » affiche celle de l'équipe sans le dire. | `stats-calculs.md` | `screen/stats/map/MapDetailViewModel.kt:135-136` | A05 | — |
 | O47 | Annuaire : le contenu dépend de `pagerState.currentPage`, pas de la page rendue ; pendant un glissement, les deux pages montrent le même onglet. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:60-70` | A05 | — |
 | O48 | Annuaire : clé `it.id` sur deux pages concaténées sans dédoublonnage ; un joueur renvoyé deux fois ferait planter la grille. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:91`, `datasource/network/MKCentralDataSource.kt:73-83` | A05 | — |
 
@@ -341,7 +335,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 - §9.12 — modifier — pilotes et baggeurs utilisent `flopExcludingTop()`, pas `takeLast(3).reversed()` — `MapDetailScreen.kt:135,144`, `OpponentDetailScreen.kt:167,176` (A05)
 - §9.12 — modifier — routes et Factory des fiches : ajouter `{kind}` / `kindFilter` — `OpponentDetailViewModel.kt:64-69`, `MapDetailViewModel.kt:59-64` (A05)
 - §9.12 « Écarts documentés » — supprimer — `BaseScreen` a une flèche de retour, câblée ici — `MapDetailScreen.kt:60` (A05)
-- §9.12 — ajouter — les fiches n'appliquent pas `forRoster` (si O42 n'est pas corrigé) — `MapDetailViewModel.kt:105-107` (A05)
 - §9 (l. 823) — modifier — `PlayerMapsRankingScreen` et `PlayerOpponentsRankingScreen` n'utilisent que `RankingFrame`, comme `StatsRankingScreen` ; `RankingListScreen` sert aux 6 écrans `Map*` / `Opponent*` — `ui/stats/RankingListScreen.kt:25,40` (A07)
 - §11 FirebaseRepository — ajouter — `updateUserRole` manque au tableau et à la liste des écritures attendues — `repository/FirebaseRepository.kt:210` (A03)
 - §11 SeasonRepository et `AllyRepository` — modifier — « `false` sans équipe courante » ne se produit pas : `mkcTeam` émet toujours une équipe (id 0 si le proto est vide) — `repository/AllyRepository.kt:35`, `DataStoreRepository.kt:198` (A03)
@@ -393,7 +386,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 - §12 Wars jouées — supprimer — l'« écart connu, audit B47 » : `MapStats` ne compte que les courses courues — `model/local/Stats.kt:349` ; B47 n'est plus décrit dans l'audit (A02)
 - §12 (éclairs) — modifier — le pôle Stats n'affiche aucune évolution des éclairs — `StatsFullScreen.kt:442` (A05)
 - Renvoi mort — supprimer : « audit B47 » (l. 419) (docs)
-- FAQ — ajouter : l'adversaire inconnu et « 6v6 Squad » sont absents de Classements › Adversaires (si le comportement est confirmé) — `extension/ListExtension.kt:158` (A01)
 
 ### AUDIT.md (16)
 
@@ -586,8 +578,6 @@ Pôle 23
 - CT-14.22 : étape 2 à retirer, pas de lien « Résultats → » en Équipe — `StatsFullScreen.kt:349` (A05)
 - CT-14.24 : les tuiles Score min / max sont présentes, avec le score de la war — `StatsFullScreen.kt:546-547`, `Stats.kt:184-185` (A05)
 - CT-15.5, CT-15.6, CT-15.23 : le curseur va de 1 à max, jamais 0 ; il ne peut pas vider la liste seul — `StatsRankingScreen.kt:242` (A05)
-- CT-15.7 : attendu contradictoire (« deux lignes Hades » et « aucune entrée équipe ») ; le code n'émet que le roster 3929 — `extension/ListExtension.kt:158` (A01, A05)
-- CT-15.10 : « 6v6 Squad » n'est plus accessible depuis Classements ; dépend de R1 — `extension/ListExtension.kt:158` (A01, A05)
 - CT-15.16 : pas de contributeurs sur la fiche joueur ; lire Stats › Équipe — `StatsFullScreen.kt:371` (A05)
 - CT-15.19 : Contributeurs et baggeurs du pôle Stats sont des listes, sans bloc Top ; garder l'attendu pour la fiche circuit — `StatsFullScreen.kt:840` (A05)
 - CT-16.2 : les 2 pages arrivent ensemble, pas au défilement — `RegistryViewModel.kt:49` (A05)
@@ -603,7 +593,6 @@ Pôle 23
 - CT-25.5 : la fiche Circuit affiche la position du **joueur courant** dans les deux modes — `MapDetailViewModel.kt:135` (A05)
 - CT-25.13 : retirer « invaincu depuis » (non affiché, déjà noté « non vérifié » en recette) (A02, A05)
 - CT-25.15 et CT-25.23 : les valeurs 42 et 41 figent la moyenne tronquée ; à recalculer si O7 est corrigé (A02)
-- CT-25.20 : 40 adversaires attendus, dont Hades (3176), 99999 et 6v6 Squad, que le code n'émet pas — `extension/ListExtension.kt:158` (A01, A05)
 - CT-25.21 : attendus 3176 et 123456789 dans Classements non tenus. Son « OK » en annexe A (l. 3438) est à rejouer si la passe précède #412 (A01, A05)
 - CT-25.25 : les membres à 0 war sont absents de la liste — `StatsRankingViewModel.kt:232` (A05)
 - CT-26.13 (24p, hors v1) — ajouter la couleur de bordure de la cellule à l'égalité — `ui/cells/WarCell.kt:99` (A07)

@@ -17,7 +17,7 @@ Les calculs unitaires vivent dans `extension/ListExtension.kt` et `model/local/S
 - Annuaire Joueurs : MKCentral en ligne, dès 3 caractères, pause de 300 ms, états chargement / erreur / aucun résultat.
 - Annuaire Équipes : cache Room, nom ou tag, sans casse ni accents.
 - Stats Individuelles / Équipe, 12p seulement : saison globale, période (toutes / 5 / 10), Amicaux / Officiels ; bilan, indicateurs, contribution, forme, records, distribution, Top / Bot 5→2, contributeurs, baggeurs, podiums circuits et adversaires.
-- Classements Joueurs (Membres / Alliés), Adversaires (un item par roster), Circuits : recherche, 3 tris, curseur d'occurrences minimum.
+- Classements Joueurs (Membres / Alliés), Adversaires (un item par id d'opposant), Circuits : recherche, 3 tris, curseur d'occurrences minimum.
 - Fiche Adversaire (Joueur / Équipe) : bilan, 5 dernières, séries, circuits triables, pilotes, baggeurs, historique.
 - Fiche Circuit (Joueur / Équipe) : performance, scores moyens, répartition, pilotes, baggeurs, adversaires.
 - Classements entiers (« Classement entier → ») : circuits, adversaires, pilotes, baggeurs.
@@ -39,7 +39,7 @@ Les calculs unitaires vivent dans `extension/ListExtension.kt` et `model/local/S
 ## Dépendances et flux
 
 - Repositories utilisés : `DatabaseRepository`, `DataStoreRepository`, `SeasonRepository`, `MKCentralRepository`, `DiscordRepository`, `NotificationRepository` ; `LoginUseCase`.
-- Calcul : `getWars()` → `filterBySeason` → `filterByKind` → (`forRoster`) → 12p → `WarDetails` → `withFullStats` / `withFullTeamStats` / `MapStats` → `State`. `forRoster` n'est appliqué que dans Stats et Classements.
+- Calcul : `getWars()` → `filterBySeason` → `filterByKind` → (`forRoster`) → 12p → `WarDetails` → `withFullStats` / `withFullTeamStats` / `MapStats` → `State`. `forRoster` est appliqué dans Stats, Classements et les fiches Adversaire et Circuit.
 - Schéma : `combine` → `mapLatest` → `withContext(Default)` → `mergedStateIn(_state)`.
 - `RootScreen` câble routes et VM ; `HomeScreen` héberge les pôles et garde `StatsRankingViewModel` vivant (`resetKindFilter` à la sortie du pôle).
 - Le VM Stats est partagé entre la fiche et ses classements entiers (`rememberStatsFullOwner`). Les VM Adversaire / Circuit ne le sont **pas** : une instance par route (`RootScreen.kt:602-615`).

@@ -13,7 +13,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
+import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.rankBaggers
 import fr.harmoniamk.statsmkworld.extension.rankPilots
@@ -69,7 +71,7 @@ class MapDetailViewModel @AssistedInject constructor(
         val isIndiv: Boolean = false,
         val maps: List<Maps> = listOf(),
         val mapStats: MapStats? = null,
-        // « Scores moyens » indépendants du mode : score équipe + position du joueur courant.
+        // « Scores moyens » indépendants du mode : score équipe + position du joueur (« - » sans course).
         val teamScore: Int = 0,
         val playerPositionLabel: String = "-",
         // Shocks obtenus — suit le mode Indiv/Équipe.
@@ -99,10 +101,15 @@ class MapDetailViewModel @AssistedInject constructor(
             val (wars, season) = warsAndSeason
             // Joueur courant toujours résolu (position moyenne joueur affichée en permanence) ;
             // en mode Équipe il ne scope pas les sections (scope = null).
-            val currentUserId = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.toString()
+            val currentPlayer = dataStoreRepository.mkcPlayer.firstOrNull()
+            val currentUserId = currentPlayer?.id?.toString()
+            // Même périmètre roster que les classements d'origine.
+            val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
+            val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
             // Calcul CPU-lourd déporté sur `Dispatchers.Default` — pas `flowOn`.
             withContext(Dispatchers.Default) {
-            val warEntities = wars.filterBySeason(season)
+            val warEntities = wars.forRoster(rosterId, multiRoster)
+                .filterBySeason(season)
                 .filterByKind(kindFilter)
                 .filter { !it.is24p }  // 12p uniquement
             val warDetails = warEntities.map { WarDetails(War(it)) }
@@ -132,8 +139,7 @@ class MapDetailViewModel @AssistedInject constructor(
                     maps = maps,
                     mapStats = mapStats,
                     teamScore = teamMapStats.teamScore,
-                    playerPositionLabel = (currentUserId?.let { teamMapStats.playerPosition }
-                        ?: teamMapStats.teamAveragePosition)?.toCompactString() ?: "-",
+                    playerPositionLabel = teamMapStats.playerPosition?.toCompactString() ?: "-",
                     shockCount = mapStats.shockCount,
                     // Pilotes : toutes les manches, membres uniquement.
                     pilots = computePilots(allTrackDetails),

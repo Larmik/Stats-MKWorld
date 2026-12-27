@@ -340,7 +340,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 ### Étape 1 — Choisir l'adversaire
 
 - Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; si tu reviens à cette étape, ta recherche est conservée et la liste reste filtrée.
-- **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun de tes rosters n'est sélectionnable.
+- **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun des rosters dont tu fais partie n'est sélectionnable.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
   - Si elle a **plusieurs rosters**, un petit sélecteur s'ouvre juste sous son nom : choisis le bon roster.
@@ -491,17 +491,17 @@ Au-delà des chiffres globaux, l'application propose des **fiches dédiées** po
 
 **Comment y accéder :** depuis le pôle **Classements** (onglet Adversaires), ou depuis le détail d'une war (bouton « Voir l'adversaire »).
 
-Tu y trouves tout ce que tu dois savoir avant de les affronter : le **nombre de confrontations** et la date de la dernière, le **bilan face à eux** (winrate coloré : rouge si tu es en dessous de 50 %, vert au-dessus), tes **5 dernières wars** contre eux, tes **séries** face à eux, ton **score / écart moyen**, tes **éclairs** contre eux, ainsi que les **circuits qui te réussissent le mieux (ou le moins)** contre cette équipe. En vue Équipe, tu vois aussi quels **pilotes** et quels **baggeurs** de ton équipe performent le mieux face à eux. Tout en bas, l'**historique** de tes wars contre cet adversaire.
+Tu y trouves tout ce que tu dois savoir avant de les affronter : le **nombre de confrontations** et la date de la dernière, le **bilan face à eux** (winrate coloré : rouge si tu es en dessous de 50 %, vert au-dessus), tes **5 dernières wars** contre eux, tes **séries** face à eux, ton **score / écart moyen**, tes **éclairs** contre eux (au total et par war ; la moyenne par war ne compte que les wars du bilan), ainsi que les **circuits qui te réussissent le mieux (ou le moins)** contre cette équipe. En vue Équipe, tu vois aussi quels **pilotes** et quels **baggeurs** de ton équipe performent le mieux face à eux. Tout en bas, l'**historique** de tes wars contre cet adversaire.
 
 Un sélecteur **« Joueur » / « Équipe »** te laisse voir ces stats de ton point de vue personnel ou de celui du collectif.
 
-Les podiums de **circuits** (fiche adversaire) et d'**adversaires** (fiche circuit) suivent les mêmes règles que ceux du pôle Stats : classés par winrate ou score seulement à partir de **3 courses**, libellés « Plus / Moins joués » pour le tri par nombre de fois joué, et jamais le même élément dans le Top et le Flop (un message s'affiche s'il n'y en a pas assez). En vue « Joueur », le tri des circuits par score s'appelle **« Position »** : il te classe sur ta position moyenne.
+Les podiums de **circuits** (fiche adversaire) et d'**adversaires** (fiche circuit) suivent les mêmes règles que ceux du pôle Stats : classés par winrate ou score seulement à partir de **3 courses**, libellés « Plus / Moins joués » pour le tri par nombre de fois joué, et jamais le même élément dans le Top et le Flop (un message s'affiche s'il n'y en a pas assez). Ce seuil vaut aussi pour la liste entière des circuits contre un adversaire, qui reprend la vue et le tri choisis sur la fiche. En vue « Joueur », le tri des circuits par score s'appelle **« Position »** : il te classe sur ta position moyenne.
 
 ### La fiche d'un circuit
 
 **Comment y accéder :** depuis le pôle **Classements** (onglet Circuits).
 
-Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performance** (winrate de course, coloré selon un seuil), le **score moyen** de l'équipe, ta **position moyenne**, tes **éclairs**, la **répartition des positions** sur ce circuit, et — en vue Équipe — quels **pilotes** et **baggeurs** de ton équipe brillent sur ce circuit, ainsi que les **adversaires** rencontrés dessus. Utile pour décider quels circuits privilégier ou éviter.
+Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performance** (winrate de course, coloré selon un seuil), le **score moyen** de l'équipe, ta **position moyenne** (« - » si tu n'as jamais couru ce circuit), tes **éclairs**, la **répartition des positions** sur ce circuit, et — en vue Équipe — quels **pilotes** et **baggeurs** de ton équipe brillent sur ce circuit, ainsi que les **adversaires** rencontrés dessus. Utile pour décider quels circuits privilégier ou éviter.
 
 ### La fiche statistique d'un joueur
 
@@ -590,8 +590,8 @@ Soit une war est déjà en cours (le bouton est caché tant qu'elle n'est pas va
 **Un adversaire s'affiche « Équipe inconnue ». C'est grave ?**
 Non. Cela arrive quand une équipe adverse a disparu du registre ou n'a jamais été synchronisée. La war reste valable et ses scores sont intacts ; seul le nom ne peut plus être retrouvé.
 
-**Pourquoi un adversaire « Équipe inconnue » ou « 6v6 Squad » est-il absent de Classements › Adversaires ?**
-Ce classement liste les rosters des équipes connues : ni les adversaires inconnus ni « 6v6 Squad » n'y apparaissent.
+**Pourquoi une même équipe peut-elle apparaître sur deux lignes dans Classements › Adversaires ?**
+Chaque adversaire rencontré a sa ligne : un roster, une ancienne war enregistrée au nom de l'équipe entière, « 6v6 Squad » ou une « Équipe inconnue ». Rien n'est fusionné.
 
 **Les éclairs (shocks) me font-ils gagner ?**
 Pas directement : ils **n'entrent pas** dans le calcul du score. Ils mesurent la qualité de ton *bagging*, une stratégie précieuse, mais indépendante de ta position finale.

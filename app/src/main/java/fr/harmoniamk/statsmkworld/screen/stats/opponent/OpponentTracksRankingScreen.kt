@@ -10,7 +10,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.ui.Colors
+import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.RankingListScreen
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
@@ -30,13 +32,17 @@ fun OpponentTracksRankingScreen(
         title = stringResource(R.string.opponent_detail_best_tracks),
         onBack = onBack,
         loading = state.loading,
-        isEmpty = state.allTracks.isEmpty(),
+        isEmpty = state.stats?.maps.isNullOrEmpty(),
         header = {
             // Sélecteur de tri sur fond clair (onDark false).
             TracksSortSelector(state.tracksSort, isIndiv = state.isIndiv, onDark = false, onSelect = viewModel::onTracksSortSelected)
             Spacer(Modifier.height(Spacing.s11))
         }
     ) {
+        // Tri sous le seuil : message, le sélecteur reste accessible.
+        if (state.allTracks.isEmpty()) item {
+            MKText(text = stringResource(R.string.stats_podium_not_enough), style = TextStyles.reg12White55)
+        }
         podiumRows(
             items = state.allTracks.map { track -> track.toPodiumEntry(state.isIndiv) to track },
             contentColor = Colors.white

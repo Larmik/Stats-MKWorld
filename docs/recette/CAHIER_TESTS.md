@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 489 cas, 116 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441) plus les lots #248 et #249.
+- **Périmètre actuel** : 490 cas, 117 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2184,10 +2184,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.7 — Adversaires : équipe multi-roster et wars historiques  📱🎯 `#309` `#348`
+### CT-15.7 — Adversaires : équipe multi-roster et wars historiques  📱🎯 `#309` `#348` `#442`
 - **Étapes** : 1. Session `C-Leader` Larii ; Classements › « Adversaires » ; taper « Hades » ; dump. 2. Ouvrir la fiche « Hades » ; dump. 3. Même vérification pour une équipe à plusieurs rosters (ex. équipe 2601 vue depuis l'équipe 874, si elle est adversaire) ; dump.
-- **Attendu** : « Hades » : **deux lignes distinctes**, comme le fournit le jeu de données (`ATTENDUS.md`) : Hades roster 3929 (45 wars) et Hades id d'équipe historique 3176 (1 war, war n° 84 du 31/08/2025), non fusionnées (la fusion se fait par `rosterId`) ; une équipe multi-roster apparaît avec **un item par roster** ; aucune autre entrée « équipe » en doublon des rosters.
-- **Note** : KO attendu tant que R1 reste ouvert (`review-initiale.md`) : les adversaires sans roster en cache (ancien id d'équipe 3176, id 99999, « 6v6 Squad ») ne sont pas produits par le classement.
+- **Attendu** : « Hades » : **deux lignes distinctes**, comme le fournit le jeu de données (`ATTENDUS.md`) : Hades roster 3929 (45 wars) et Hades id d'équipe historique 3176 (1 war, war n° 84 du 31/08/2025), non fusionnées (la fusion se fait par `rosterId`) ; une équipe multi-roster apparaît avec **un item par roster** affronté, plus une ligne au nom de l'équipe seulement si des wars portent son id d'équipe (cas de 3176).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2203,10 +2202,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.10 — Fiche adversaire : un seul affrontement  📱🎯 `#309`
+### CT-15.10 — Fiche adversaire : un seul affrontement  📱🎯 `#309` `#442`
 - **Étapes** : 1. Classements › « Adversaires » ; taper « 6v6 » ; ouvrir « 6v6 Squad » (war n° 77, 543 – 441, 25/08/2025) ; dump + capture. 2. Appuyer sur « Équipe » puis « Joueur » ; dump + capture. 3. Ouvrir la fiche « Dash Team » (65 confrontations) ; capture.
 - **Attendu** : le dump contient « 1 confrontations » (ou « 1 confrontation »), bilan **1-0-0**, winrate 100 %, le message « Pas assez de données sur cette période pour un classement complet. » pour les podiums ; `pidof` non vide. **Verdict humain sur captures** : winrate en vert (100 %) pour « 6v6 Squad », rouge pour un adversaire < 50 % (ex. « Hades », 33,33 %), pas de couleur incohérente.
-- **Note** : KO attendu tant que R1 reste ouvert (`review-initiale.md`) : les adversaires sans roster en cache (ancien id d'équipe 3176, id 99999, « 6v6 Squad ») ne sont pas produits par le classement.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs jugées sur capture ; contenu et absence de crash assertables
 - [ ] OK [ ] KO
 
@@ -2297,14 +2295,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `S-Matrice`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.25 — Fiche Adversaire « Joueur » : classement entier  📱🎯
-- **Note** : KO attendu tant que R10 reste ouvert (`review-initiale.md`).
+### CT-15.25 — Fiche Adversaire « Joueur » : classement entier  📱🎯 `#442`
 - **Étapes** : 1. Classements › Adversaires › fiche ; « Joueur », tri « Winrate » ; « Classement entier » ; dump.
 - **Attendu** : le classement porte sur le joueur et le tri choisi.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.26 — Classement entier des circuits contre un adversaire : seuil  📱🎯
+### CT-15.26 — Classement entier des circuits contre un adversaire : seuil  📱🎯 `#442`
 - **Étapes** : 1. Fiche adversaire › circuits › classement entier ; tri « Winrate » puis « Position » ; dump.
 - **Attendu** : aucun circuit couru moins de 3 fois.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
@@ -2316,14 +2313,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.28 — Multi-roster désactivé : fiche = classement  📱🎯
-- **Note** : KO attendu tant que O42 reste ouvert (`review-initiale.md`).
+### CT-15.28 — Multi-roster désactivé : fiche = classement  📱🎯 `#442`
 - **Étapes** : 1. Équipe 2601, multi-roster désactivé. 2. Relever les totaux d'un adversaire et d'un circuit dans Classements. 3. Ouvrir les fiches.
 - **Attendu** : totaux identiques.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.29 — Fiche adversaire « Joueur » avec war partielle  📱🎯
+### CT-15.29 — Fiche adversaire « Joueur » avec war partielle  📱🎯 `#442`
 - **Étapes** : 1. Fiche Butiteam en « Joueur » (Larii, remplacé sur la war n° 89) ; relever éclairs / war.
 - **Attendu** : le ratio divise les éclairs par les wars dont ils proviennent.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : valeur attendue à calculer
@@ -2340,6 +2336,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Fiche circuit en « Équipe » ; relever les cartes « Top / Bot équipe » et « adversaire ». 2. Passer en « Joueur ».
 - **Attendu** : pas de ligne Top 6 / Bot 6, lignes à 0 masquées ; cartes absentes en vue Joueur.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.32 — Fiche circuit : joueur n'ayant jamais couru le circuit  📱🎯 `#442`
+- **Étapes** : 1. Classements › « Circuits » ; ouvrir un circuit joué par l'équipe mais jamais couru par le joueur courant (à repérer dans le jeu de données ; sinon `non-execute`) ; dump en « Équipe » puis en « Joueur ».
+- **Attendu** : la tuile « Position moy. » affiche « - » dans les deux vues, pas la position de l'équipe.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : circuit à repérer dans le jeu de données
 - [ ] OK [ ] KO
 
 ---
@@ -3280,17 +3282,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.20 — Classement des adversaires  📱🎯 `#279` `#348`
+### CT-25.20 — Classement des adversaires  📱🎯 `#279` `#348` `#442`
 - **Étapes** : Classements › Adversaires, « Tout l'historique » ; tri par nombre ; curseur « occurrences minimum » à 3 puis 6.
-- **Attendu** : classement progressif (40 adversaires) : Butiteam : 106 wars, 55-0-51 (51,89 %); Dash Team : 65 wars, 35-0-30 (53,85 %); Hades : 45 wars, 15-0-30 (33,33 %); Dry Shell : 33 wars, 17-1-15 (51,52 %); Brigade Fantôme : 26 wars, 14-1-11 (53,85 %); Les Singes en Balade : 20 wars, 12-0-8 (60 %); Talentless : 17 wars, 9-0-8 (52,94 %) ; viennent ensuite altomare 14, airship gang 12, brilliant 11, Bing bong bots 9, etc., jusqu'à 6 adversaires à 2 wars et 12 à 1 war (égalités à départager ; dont Hades (id d'équipe), adversaire inconnu et 6v6 Squad, 1 war chacun). Écarts de données connus, hors calcul : l'id 3221 prend le nom du cache MKCentral de l'appareil (≠ Dry Shell) ; l'id 99999 (« Équipe inconnue ») n'est pas résoluble ; Urumyans (2 wars) a un id hors jeu de test. Curseur à 3 : 22 adversaires restent (le dernier à 3 wars : Arcanum Spearhead, Chicos que Lloran) ; à 6 : 16 adversaires (jusqu'à AfterDark et Addams Family, 6 wars chacun).
-- **Note** : KO attendu tant que R1 reste ouvert (`review-initiale.md`) : les adversaires sans roster en cache (ancien id d'équipe 3176, id 99999, « 6v6 Squad ») ne sont pas produits par le classement.
+- **Attendu** : classement progressif (40 adversaires) : Butiteam : 106 wars, 55-0-51 (51,89 %); Dash Team : 65 wars, 35-0-30 (53,85 %); Hades : 45 wars, 15-0-30 (33,33 %); Dry Shell : 33 wars, 17-1-15 (51,52 %); Brigade Fantôme : 26 wars, 14-1-11 (53,85 %); Les Singes en Balade : 20 wars, 12-0-8 (60 %); Talentless : 17 wars, 9-0-8 (52,94 %) ; viennent ensuite altomare 14, airship gang 12, brilliant 11, Bing bong bots 9, etc., jusqu'à 6 adversaires à 2 wars et 12 à 1 war (égalités à départager ; dont Hades (id d'équipe), adversaire inconnu et 6v6 Squad, 1 war chacun). Écarts de données connus, hors calcul : l'id 3221 prend le nom du cache MKCentral de l'appareil (≠ Dry Shell) ; l'id 99999 (« Équipe inconnue ») n'est pas résoluble ; l'id 3723 (Aether dans `ATTENDUS.md`, 2 wars) prend lui aussi le nom du cache (Urumyans). Curseur à 3 : 22 adversaires restent (le dernier à 3 wars : Arcanum Spearhead, Chicos que Lloran) ; à 6 : 16 adversaires (jusqu'à AfterDark et Addams Family, 6 wars chacun).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.21 — Adversaires atypiques  📱🎯 `#279`
+### CT-25.21 — Adversaires atypiques  📱🎯 `#279` `#442`
 - **Étapes** : Classements › Adversaires ; ouvrir les wars correspondantes (liste Wars).
 - **Attendu** : Id d'équipe historique `3176` : affiché sous le nom de l'équipe Hades (niveau équipe, **à côté** du roster Hades `3929`, cf. B11) ; id `99999` : « Équipe inconnue » avec scores intacts ; id `123456789` : « 6v6 Squad » (wars amicales sans adversaire MKCentral). Dates : Hades (id d'équipe) 31/08/2025 23:00, adversaire inconnu 03/08/2025 19:30, 6v6 Squad 25/08/2025 21:30.
-- **Note** : KO attendu tant que R1 reste ouvert (`review-initiale.md`) : les adversaires sans roster en cache (ancien id d'équipe 3176, id 99999, « 6v6 Squad ») ne sont pas produits par le classement.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -4250,8 +4250,9 @@ Recette du 2026-12-25.
 | #439 | Démarrage et inscription : synchro en échec traitée comme un succès | CT-2.8, CT-3.1, CT-3.4, CT-3.12, CT-3.13, CT-3.18, CT-3.26, CT-3.29, CT-3.32, CT-3.33 |
 | #440 | Outils Debug : rôles perdus et écritures non vérifiées en production | CT-4.12, CT-4.13, CT-4.18, CT-4.22, CT-4.29, CT-17.25 |
 | #441 | Chargement infini et état réinitialisé au retour sur un écran | CT-4.20, CT-6.24, CT-11.33, CT-14.29, CT-15.27, CT-16.14, CT-17.23, CT-19.13 |
+| #442 | Classements et fiches : adversaires absents et mauvais périmètre | CT-15.7, CT-15.10, CT-15.25, CT-15.26, CT-15.28, CT-15.29, CT-15.32, CT-25.20, CT-25.21 |
 
-**Total : 100 tickets référencés.**
+**Total : 101 tickets référencés.**
 
 ---
 
