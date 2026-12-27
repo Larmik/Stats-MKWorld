@@ -105,7 +105,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
     }
         .map {
             val team = dataStoreRepository.mkcTeam.firstOrNull()
-            val fbUser = team?.let { t -> firebaseRepository.getUser(t.id.toString(), it.id.toString()) }
+            val fbRole = team?.let { t ->
+                firebaseRepository.getRole(t.id.toString(), it.id.toString())
+                    // Lecture en échec : le rôle de Room reste.
+                    ?: databaseRepository.getPlayers().firstOrNull()?.singleOrNull { p -> p.id == it.id.toString() }?.role
+            }
             val currentRole = currentRoleUseCase.currentRole()
             val isLeader = currentRole == Role.LEADER
 
@@ -125,8 +129,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 .singleOrNull { player -> player.playerId == it.id.toString() }
 
             val roleValue = when {
-                fbUser?.role == Role.LEADER.firebaseValue || rolePlayer?.leader == true || rolePlayer?.manager == true -> Role.LEADER
-                else -> Role.fromFirebase(fbUser?.role ?: Role.MEMBER.firebaseValue)
+                fbRole == Role.LEADER.firebaseValue || rolePlayer?.leader == true || rolePlayer?.manager == true -> Role.LEADER
+                else -> Role.fromFirebase(fbRole ?: Role.MEMBER.firebaseValue)
             }
 
             // Affichage seul : un manager MKCentral non leader garde les droits du rôle RTDB 2.

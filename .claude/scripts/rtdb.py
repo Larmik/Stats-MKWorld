@@ -246,8 +246,11 @@ def ct23(which):
             check('authentifié PUT = 200', rest('PUT', dbg, tok, 1)[0] == 200)
             check('authentifié GET debug/ct232 = 1', rest('GET', dbg, tok)[1] == 1)
             rules = loads_lenient(raw(Rtdb(), 'GET', f'{base}/.settings/rules.json')[0])['rules']
-            check('règles racine .read/.write = auth != null',
-                  rules.get('.read') == 'auth != null' and rules.get('.write') == 'auth != null')
+            check('règles racine : .read = auth != null, sans .write',
+                  rules.get('.read') == 'auth != null' and '.write' not in rules)
+            local = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'database.rules.json')
+            with open(local, encoding='utf-8') as f:
+                check('règles déployées = database.rules.json', rules == loads_lenient(f.read())['rules'])
     finally:  # nettoyage même en échec, chaque étape isolée des autres
         if base:
             try:

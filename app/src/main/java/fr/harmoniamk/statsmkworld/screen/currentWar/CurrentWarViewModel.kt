@@ -80,7 +80,7 @@ class CurrentWarViewModel @Inject constructor(
 
     init {
         dataStoreRepository.mkcPlayer
-            .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
+            .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
             // Lecture refusée (tracée par le repository) : dernier état conservé, message si rien n'est affiché.
             .flatMapLatest {
                 firebaseRepository.listenToCurrentWar(it)

@@ -1,6 +1,6 @@
 ---
 name: data-firebase-users
-description: Firebase users / newAllies : rôle porté par les membres, droits par rôle (war = Admin+), allié = renfort extérieur (rosterId "-1"), toujours role = 0, un membre qui part devient allié (jamais supprimé).
+description: "Firebase users / newAllies : rôle porté par les membres, droits par rôle (war = Admin+), allié = renfort extérieur (rosterId \"-1\"), toujours role = 0, un membre qui part devient allié (jamais supprimé)."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt"
@@ -33,14 +33,12 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
   est conservé.
 - `writeUser` écrase le nœud (`setValue`) : il **ne préserve pas** le rôle. Toute réécriture d'un
   membre existant passe par `updateChildren` des seuls champs modifiés, ou relit le rôle avant
-  d'écrire. `updateUserCurrentWar` ne touche que `currentWar` si le membre existe.
+  d'écrire. `updatePlayerCurrentWar` ne touche que `currentWar` si le nœud existe, membre ou allié.
 - Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la manière d'un
   invité : enregistré dans `newAllies/{teamId}`, `rosterId == "-1"` en Room (`PlayerEntity.isAlly`,
-  `constantes-metier.md`) ; jamais déduit d'un roster absent des rosters de l'équipe (écart :
-  audit B49).
-- Un allié a **toujours** `role = 0`. Les
-  écritures d'allié à 0 sont correctes : `writeAlly` avec `User(player)` à l'ajout,
-  `updateAllyCurrentWar` (fallback `setValue`).
+  `constantes-metier.md`) ; jamais déduit d'un roster absent des rosters de l'équipe.
+- Un allié a **toujours** `role = 0` : les écritures d'allié à 0 (`writeAlly` avec `User(player)`)
+  sont correctes.
 
 ## `currentWar` d'un joueur
 

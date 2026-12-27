@@ -1,10 +1,10 @@
 ---
 name: data-war-overlay
-description: Contrat RTDB lu par l'overlay OBS (currentWars/, tags/, barème 12p) : tout changement signalé, issue Larmik/WarOverlay, rétrocompatible par défaut.
+description: "Contrat RTDB lu par l'overlay OBS (currentWars/, tags/, barème 12p) : tout changement signalé, issue Larmik/WarOverlay, rétrocompatible par défaut."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/firebase/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt"
-  - "app/src/main/java/fr/harmoniamk/statsmkworld/usecase/FetchUseCase.kt"
+  - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/ScoringConstants.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/IntegerExtension.kt"
 ---
@@ -24,7 +24,7 @@ sans aucune erreur visible dans l'app.
   `penalties[].teamId`, `penalties[].amount`.
 - La suppression du nœud (`deleteCurrentWar`) est reçue par l'overlay (fin de war).
 - `tags/`, lu une fois au chargement : liste `[{tag, teamId}]` (`Tag`, écrite par `writeTags`
-  depuis `FetchUseCase`). L'overlay y cherche le tag de l'hôte et des adversaires.
+  depuis `DiagnosticRepository`). L'overlay y cherche le tag de l'hôte et des adversaires.
 - `tags/` n'est pas une donnée interne : l'app ne le lit jamais, l'overlay est son seul
   consommateur. Son format est un contrat public.
 - Barème 12 joueurs réimplémenté en JS : `positionToPoints(is24p = false)`,

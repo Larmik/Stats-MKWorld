@@ -57,7 +57,7 @@ class PeriodViewModel @AssistedInject constructor(
 
     /**
      * Agrégat par joueur sur la période : [warsPlayed] (wars jouées en entier), [participationRate]
-     * (`warsPlayed.percentOf(nb wars équipe)`), [averageScore] (points / warsPlayed, moyenne par
+     * (% de wars équipe avec au moins une course courue), [averageScore] (points / warsPlayed, moyenne par
      * war), [shockCount] (cumul des shocks, wars partielles comprises).
      */
     data class PlayerPeriodStats(
@@ -110,11 +110,12 @@ class PeriodViewModel @AssistedInject constructor(
                 .sortedByDescending { it.id }
 
             // Agrégats par joueur via withPlayersList. Comme les stats : points et wars jouées ne
-            // comptent que les wars jouées en entier. Participation sur les wars équipe de la période.
+            // comptent que les wars jouées en entier. Participation : au moins une course, sur les wars équipe.
             val teamWarsCount = periodWars.size
             val scoreSum = HashMap<String, Int>()
             val shockSum = HashMap<String, Int>()
             val warsPlayed = HashMap<String, Int>()
+            val warsJoined = HashMap<String, Int>()
             val playersById = HashMap<String, PlayerEntity>()
             periodWars.forEach { war ->
                 warPlayersUseCase.withPlayersList(war, localPlayers)
@@ -122,6 +123,7 @@ class PeriodViewModel @AssistedInject constructor(
                     .forEach { playerScore ->
                         val player = playerScore.player ?: return@forEach
                         shockSum[player.id] = (shockSum[player.id] ?: 0) + playerScore.shockCount
+                        warsJoined[player.id] = (warsJoined[player.id] ?: 0) + 1
                         if (war.playedWholeWar(player.id)) {
                             playersById[player.id] = player
                             scoreSum[player.id] = (scoreSum[player.id] ?: 0) + playerScore.score
@@ -134,7 +136,7 @@ class PeriodViewModel @AssistedInject constructor(
                 PlayerPeriodStats(
                     player = player,
                     warsPlayed = played,
-                    participationRate = played.percentOf(teamWarsCount),
+                    participationRate = (warsJoined[player.id] ?: 0).percentOf(teamWarsCount),
                     // `played` ≥ 1 : seuls les joueurs avec une war entière sont listés.
                     averageScore = (scoreSum[player.id] ?: 0).toDouble() / played,
                     shockCount = shockSum[player.id] ?: 0

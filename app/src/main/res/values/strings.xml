@@ -446,7 +446,7 @@
     <string name="info_avg_loss_margin">The average score gap when you lose (e.g. “-30”). A low margin = close losses. Separate from the win margin: losing heavily tells a different story than a plain winrate.</string>
     <string name="info_penalty_points_lost">Total points removed from your team by penalties over the whole history. A marker of the cumulative cost of penalties; only counts your team’s penalties.</string>
     <string name="info_points_per_war">Raw points you score on average per war (player view), over the selected window. Higher is better.</string>
-    <string name="info_participation_rate">Share of the team\'s wars you actually played over the selected window. 100% = you played every war; higher is better.</string>
+    <string name="info_participation_rate">Share of the team\'s wars where you played at least one race over the selected window. 100% = you played every war; higher is better.</string>
     <string name="rci1">Choco Island 1</string>
     <string name="rci2">Choco Island 2</string>
     <string name="rgv1">Ghost Valley 1</string>

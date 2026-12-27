@@ -1,6 +1,6 @@
 ---
 name: ui-roster-player
-description: Affichage : nom/tag du roster et logo de l'équipe, adversaire non résolu dégradé en TeamEntity.unknown (jamais effacé), PlayerMedallion unique et listing homogène.
+description: "Affichage : nom/tag du roster et logo de l'équipe, adversaire non résolu dégradé en TeamEntity.unknown (jamais effacé), PlayerMedallion unique et listing homogène."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/cells/**"
@@ -20,18 +20,21 @@ Les wars sont rattachées au rosterId (hôte et adversaire). Dès que la distinc
 - vaut pour nom de war, en-têtes de line-up, preview d'adversaire, libellés de stats ;
 - résoudre via `TeamEntity.rosters`, sans appel réseau ; garder le rosterId comme id d'appariement
   score/pénalité.
+- Roster ou équipe hôte : jamais `single` / `first` sur une donnée synchronisée, toujours un repli.
+- `TeamEntity.color` est un index de palette : toujours `toTeamColor()`.
 
 ## Adversaire non résolu : dégrader, jamais effacer
 
 - Un id qui ne résout aucune `TeamEntity` locale reste dans la liste : pas de `mapNotNull` sur une
   résolution.
 - Repli = `TeamEntity.unknown(id)` (`database/entities/TeamEntity.kt`), unique fabrique : ne pas
-  recopier `"Équipe inconnue"` / `"???"`. Cf. `War.opponentTeams` (`extension/WarExtension.kt`).
+  recopier `"Équipe inconnue"` / `"???"`. Cf. `DatabaseRepository.opponentTeams(war)`.
 - Écriture / migration : ne jamais remplacer un identifiant par un id non résolvable (vérifier
   `getTeam(nouvelId) != null` avant).
 
 ## Médaillon joueur
 
+- Joueur absent de Room : ligne ou tuile conservée avec un repli, une par joueur.
 - Composant unique `PlayerMedallion` (`ui/cells/PlayerMedallion.kt`) : pas de pastille d'initiales
   locale.
 - Photo MKCentral si disponible (`PlayerEntity.avatar`, préfixe via `String.mkcentralUrl`),

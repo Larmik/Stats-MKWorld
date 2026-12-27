@@ -10,7 +10,6 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
-import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
@@ -19,6 +18,7 @@ import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamList
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -66,7 +66,7 @@ interface FetchUseCaseModule {
 
 class FetchUseCase @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
-    private val mkCentralDataSource: MKCentralDataSourceInterface,
+    private val mkCentralRepository: MKCentralRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface
@@ -161,7 +161,7 @@ class FetchUseCase @Inject constructor(
     }
 
     private suspend fun fetchPlayer(playerId: String): MKCPlayer? {
-        val player = mkCentralDataSource.getPlayer(playerId).successResponse
+        val player = mkCentralRepository.getPlayer(playerId).successResponse
         player?.let {
             dataStoreRepository.setMKCPlayer(it)
         }
@@ -169,7 +169,7 @@ class FetchUseCase @Inject constructor(
     }
 
     private suspend fun fetchTeam(teamId: String): MKCTeam? {
-        val team = mkCentralDataSource.getTeam(teamId).successResponse
+        val team = mkCentralRepository.getTeam(teamId).successResponse
         team?.let {
             dataStoreRepository.setMKCTeam(it)
             // Une seule lecture RTDB (délai borné) plutôt qu'une par joueur : rôle et currentWar.
@@ -187,7 +187,7 @@ class FetchUseCase @Inject constructor(
                     // Sans avatar en cache d'abord : un délai atteint ne les écarte pas à chaque synchro.
                     .sortedBy { id -> avatars[id] != null }
                     .forEach { id ->
-                        runCatching { mkCentralDataSource.getPlayer(id).successResponse }
+                        runCatching { mkCentralRepository.getPlayer(id).successResponse }
                             .onFailure { error -> if (error is CancellationException) throw error }
                             .getOrNull()
                             ?.let { player -> avatars[id] = player.userSettings?.avatar?.takeIf { avatar -> avatar.isNotEmpty() } }
@@ -223,7 +223,7 @@ class FetchUseCase @Inject constructor(
     override suspend fun restoreCurrentWarPlayers(war: War) {
         val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return
         val warId = war.id.toString()
-        val engaged = (firebaseRepository.getUsers(teamId) + firebaseRepository.getAllies(teamId).orEmpty())
+        val engaged = (firebaseRepository.getMembers(teamId).orEmpty() + firebaseRepository.getAllies(teamId).orEmpty())
             .filter { it.currentWar == warId }
             .map { it.id }
         val localIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
@@ -233,7 +233,7 @@ class FetchUseCase @Inject constructor(
             .filter { it !in localIds }
             .forEach { id ->
                 // Hors ligne, l'appel renvoie une erreur sans lever : joueur ignoré.
-                runCatching { mkCentralDataSource.getPlayer(id).successResponse }
+                runCatching { mkCentralRepository.getPlayer(id).successResponse }
                     .onFailure { error -> if (error is CancellationException) throw error }
                     .getOrNull()?.let {
                         databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
@@ -268,7 +268,7 @@ class FetchUseCase @Inject constructor(
         withTimeoutOrNull(5_000L) {
             // Absents de Room d'abord : un délai atteint ne les écarte pas à chaque synchro.
             external.sortedBy { it.id in localIds }.forEach { ally ->
-                runCatching { mkCentralDataSource.getPlayer(ally.id).successResponse }
+                runCatching { mkCentralRepository.getPlayer(ally.id).successResponse }
                     .onFailure { if (it is CancellationException) throw it }
                     .getOrNull()?.let {
                         databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true).copy(currentWar = ally.currentWar.orEmpty()))
@@ -334,7 +334,7 @@ class FetchUseCase @Inject constructor(
     }
 
     private suspend fun getTeams(page: Int): Pair<Int?, MKCTeamList?> {
-        val teams = mkCentralDataSource.getTeams(page).successResponse
+        val teams = mkCentralRepository.getTeams(page).successResponse
         return Pair(teams?.pageCount, teams?.teamList)
     }
 }

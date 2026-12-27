@@ -48,7 +48,7 @@ class MainViewModel @Inject constructor(
                 return@map State(needUpdate = true)
             val code = oauthCode?.await()
             // Session ouverte après la synchro, échec partiel toléré (le joueur est écrit avant elle)
-            val connected = dataStoreRepository.mkcPlayer.firstOrNull()?.id != 0L
+            val connected = dataStoreRepository.mkcPlayer.firstOrNull() != null
                     && dataStoreRepository.lastUpdate.firstOrNull() != 0L
             when {
                 code != null -> State(code = code, startDestination = Routes.SIGNUP)

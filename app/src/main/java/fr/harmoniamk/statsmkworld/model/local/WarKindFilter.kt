@@ -3,8 +3,8 @@ package fr.harmoniamk.statsmkworld.model.local
 import java.io.Serializable
 
 /**
- * Filtre Amicaux / Officiels, les deux cochés par défaut. Non mémorisé : chaque écran
- * racine repart du défaut, un écran enfant le reçoit par sa route ([routeSegment]).
+ * Filtre Amicaux / Officiels, les deux cochés par défaut. Non persisté : commun aux pôles
+ * de l'accueil, un écran enfant le reçoit par sa route ([routeSegment]).
  * Invariant : au moins une case cochée (les toggles refusent de décocher la dernière).
  */
 data class WarKindFilter(val friendly: Boolean = true, val official: Boolean = true) : Serializable {

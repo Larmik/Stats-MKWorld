@@ -58,7 +58,7 @@ class LoginUseCase @Inject constructor(
         val previousTeam = dataStoreRepository.mkcTeam.firstOrNull()
         val teamId = sync()
         if (teamId == null) {
-            previousPlayer?.let { dataStoreRepository.setMKCPlayer(it) }
+            previousPlayer?.let { dataStoreRepository.setMKCPlayer(it) } ?: dataStoreRepository.clearPlayer()
             previousTeam?.let { dataStoreRepository.setMKCTeam(it) } ?: dataStoreRepository.clearTeam()
             // Room peut déjà contenir les données de l'autre identité.
             workerRepository.launchUpdateDataNow()

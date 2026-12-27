@@ -45,10 +45,8 @@ interface FirebaseRepositoryInterface {
     fun isUserConnected(): Boolean
 
     //SplashScreen/Login
-    suspend fun getUsers(teamId: String): List<User>
     /** Membres de l'équipe ; `null` si la lecture échoue, liste vide si le nœud est absent. */
     suspend fun getMembers(teamId: String): List<User>?
-    suspend fun getUser(teamId: String, id: String): User?
     /** Rôle brut d'un membre ; `null` si la lecture échoue, celui de Membre si le nœud est absent. */
     suspend fun getRole(teamId: String, id: String): Int?
     suspend fun writeUser(teamId: String, user: User): Boolean
@@ -148,10 +146,6 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         .firstOrNull()
         ?.mkWorldRoster()?.rosterID?.toString()
 
-    override suspend fun getUser(teamId: String, id: String): User? = withContext(Dispatchers.IO) {
-        database.child("users").child(teamId).child(id).get().awaitSnapshot()?.toUser()
-    }
-
     override suspend fun getRole(teamId: String, id: String): Int? = withContext(Dispatchers.IO) {
         database.child("users").child(teamId).child(id).get().awaitSnapshot()
             ?.let { it.toUser()?.role ?: Role.MEMBER.firebaseValue }
@@ -175,8 +169,6 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             ref.updateChildren(updates)
         }
     }
-
-    override suspend fun getUsers(teamId: String): List<User> = getMembers(teamId).orEmpty()
 
     override suspend fun getMembers(teamId: String): List<User>? = withContext(Dispatchers.IO) {
         database.child("users").child(teamId).get().awaitSnapshot()?.children

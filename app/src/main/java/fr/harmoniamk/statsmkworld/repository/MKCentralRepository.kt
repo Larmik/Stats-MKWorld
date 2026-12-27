@@ -9,14 +9,16 @@ import fr.harmoniamk.statsmkworld.model.network.NetworkResponse
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayerResponse
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
+import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Point d'accès unique à MKCentral pour les ViewModels (borne les appels, throttle côté serveur). */
+/** Point d'accès unique à MKCentral pour les ViewModels et la synchro (borne les appels, throttle côté serveur). */
 interface MKCentralRepositoryInterface {
     suspend fun findPlayer(discordId: String): NetworkResponse<MKCPlayerResponse>
     suspend fun getPlayer(playerId: String): NetworkResponse<MKCPlayer>
     suspend fun getTeam(teamId: String): NetworkResponse<MKCTeam>
+    suspend fun getTeams(page: Int): NetworkResponse<MKCTeamResponse>
     /** `null` si la première page échoue (réseau), pour distinguer erreur et « aucun résultat ». */
     suspend fun searchAllPlayers(term: String): List<MKCPlayer>?
     /** Chemin d'avatar MKCentral (relatif, `null` si absent ou échec) par id de joueur, appels en séquence. */
@@ -38,6 +40,7 @@ class MKCentralRepository @Inject constructor(
     override suspend fun findPlayer(discordId: String) = mkCentralDataSource.findPlayer(discordId)
     override suspend fun getPlayer(playerId: String) = mkCentralDataSource.getPlayer(playerId)
     override suspend fun getTeam(teamId: String) = mkCentralDataSource.getTeam(teamId)
+    override suspend fun getTeams(page: Int) = mkCentralDataSource.getTeams(page)
 
     // Pages parcourues en séquence (pas de parallélisme vers MKCentral), plafonnées : la recherche
     // « detailed » est lente par page. shortcut: 2 pages max, affiner le terme au-delà.

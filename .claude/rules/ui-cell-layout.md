@@ -1,6 +1,6 @@
 ---
 name: ui-cell-layout
-description: Cellules : hauteur fixe calculée au cas max (Nunito 1,364), cellules côte à côte de même hauteur, blocs comparés alignés en haut via composables partagés.
+description: "Cellules : hauteur fixe calculée au cas max (Nunito 1,364), cellules côte à côte de même hauteur, blocs comparés alignés en haut via composables partagés."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/cells/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/stats/**"

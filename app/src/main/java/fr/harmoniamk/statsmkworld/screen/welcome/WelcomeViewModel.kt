@@ -31,6 +31,8 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -75,6 +77,7 @@ class WelcomeViewModel @Inject constructor(
     )
 
     private val _kindFilter = MutableStateFlow(WarKindFilter())
+    val kindFilter = _kindFilter.asStateFlow()
 
     private val _state = MutableStateFlow(State())
 
@@ -92,10 +95,10 @@ class WelcomeViewModel @Inject constructor(
     // War live en source du `combine` (comme WarListViewModel) : source unique de
     // `State.currentWar`, pas de one-shot concurrent.
     val state = dataStoreRepository.mkcPlayer
-        .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
+        .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
         .flatMapLatest { rosterId ->
             combine(
-                dataStoreRepository.mkcPlayer,
+                dataStoreRepository.mkcPlayer.filterNotNull(),
                 combine(seasonRepository.seasonFilter, _kindFilter, ::Pair),
                 databaseRepository.getSeasons(),
                 combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair),

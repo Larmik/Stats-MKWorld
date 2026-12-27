@@ -11,6 +11,9 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -36,7 +39,9 @@ import fr.harmoniamk.statsmkworld.screen.stats.ranking.StatsRankingViewModel
 import fr.harmoniamk.statsmkworld.screen.warList.WarListScreen
 import fr.harmoniamk.statsmkworld.screen.warList.WarListViewModel
 import fr.harmoniamk.statsmkworld.screen.welcome.WelcomeScreen
+import fr.harmoniamk.statsmkworld.screen.welcome.WelcomeViewModel
 import fr.harmoniamk.statsmkworld.ui.Colors
+import kotlinx.coroutines.flow.StateFlow
 
 enum class BottomNavItem(var icon: Int, var route: String, @StringRes val labelRes: Int) {
     WELCOME(R.drawable.ic_home, "Home/Welcome", R.string.home),
@@ -72,15 +77,11 @@ fun HomeScreen(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    // Filtre Amicaux / Officiels des Classements remis à zéro à la sortie du pôle (pas à l'ouverture d'une fiche).
+    // Filtre Amicaux / Officiels commun aux pôles (segment de route, conservé avec l'écran).
+    val kindSegment = rememberSaveable { mutableStateOf(WarKindFilter().routeSegment) }
     val rankingViewModel: StatsRankingViewModel = hiltViewModel(key = "rankings")
     // Propriétaire du VM Stats : l'entrée Home, pour que les classements entiers le réutilisent.
     val homeOwner = checkNotNull(LocalViewModelStoreOwner.current)
-    val onRankings = currentDestination?.hierarchy?.any { it.route == BottomNavItem.RANKINGS.route } == true
-    // Destination nulle à la première composition (pas encore de back stack) : ne pas réinitialiser.
-    LaunchedEffect(onRankings, currentDestination == null) {
-        if (currentDestination != null && !onRankings) rankingViewModel.resetKindFilter()
-    }
 
     // Hors Accueil, ← ramène à l'Accueil (racine) ; depuis l'Accueil, ← quitte.
     val onWelcome = currentDestination?.hierarchy?.any { it.route == BottomNavItem.WELCOME.route } == true
@@ -134,7 +135,10 @@ fun HomeScreen(
         content = {
             NavHost(navController = navController, startDestination = "Home/Welcome") {
                 composable(route = "Home/Welcome") {
+                    val welcomeViewModel: WelcomeViewModel = hiltViewModel()
+                    SharedKindFilter(kindSegment, welcomeViewModel.kindFilter, welcomeViewModel::onKindFilterChange)
                     WelcomeScreen(
+                        viewModel = welcomeViewModel,
                         onCurrentWar = onCurrentWar,
                         onWarDetailsClick = onWarDetailsClick,
                         // Vue Moi → historique filtré « me » (graphe racine, comme « Résultats → » des Stats) ;
@@ -142,11 +146,7 @@ fun HomeScreen(
                         onWarListClick = { isPlayer, kindFilter ->
                             when (isPlayer) {
                                 true -> onResults(kindFilter)
-                                else -> {
-                                    navController.navigate("Home/WarList")
-                                    // Route d'onglet sans argument : filtre déposé sur la nouvelle entrée.
-                                    navController.currentBackStackEntry?.savedStateHandle?.set("kind", kindFilter.routeSegment)
-                                }
+                                else -> navController.navigate("Home/WarList")
                             }
                         },
                         onSearch = onSearch
@@ -154,13 +154,15 @@ fun HomeScreen(
                 }
                 composable(route = "Home/WarList") {
                     // Pôle Wars : historique complet de l'équipe (userId = null).
+                    val warListViewModel = hiltViewModel(
+                        key = "warlist-all",
+                        creationCallback = { factory: WarListViewModel.Factory ->
+                            factory.create(userId = null, initialKindFilter = WarKindFilter.fromRouteSegment(kindSegment.value))
+                        }
+                    )
+                    SharedKindFilter(kindSegment, warListViewModel.kindFilter, warListViewModel::onKindFilterChange)
                     WarListScreen(
-                        viewModel = hiltViewModel(
-                            key = "warlist-all",
-                            creationCallback = { factory: WarListViewModel.Factory ->
-                                factory.create(userId = null, initialKindFilter = WarKindFilter.fromRouteSegment(it.savedStateHandle["kind"]))
-                            }
-                        ),
+                        viewModel = warListViewModel,
                         onWarDetailsClick = onWarDetailsClick,
                         onAddWar = onAddWar,
                         onPeriodView = onPeriodView
@@ -169,14 +171,16 @@ fun HomeScreen(
                 composable(route = "Home/Stats") {
                     // Pôle Stats : onglets Individuelles/Équipe du joueur courant
                     // (userId = null → le VM le résout).
+                    val statsViewModel = hiltViewModel(
+                        viewModelStoreOwner = homeOwner,
+                        key = "me-stats",
+                        creationCallback = { factory: StatsFullViewModel.Factory ->
+                            factory.create(userId = null, showTabs = true, initialKindFilter = WarKindFilter.fromRouteSegment(kindSegment.value))
+                        }
+                    )
+                    SharedKindFilter(kindSegment, statsViewModel.kindFilter, statsViewModel::onKindFilterChange)
                     StatsFullScreen(
-                        viewModel = hiltViewModel(
-                            viewModelStoreOwner = homeOwner,
-                            key = "me-stats",
-                            creationCallback = { factory: StatsFullViewModel.Factory ->
-                                factory.create(userId = null, showTabs = true, initialKindFilter = WarKindFilter())
-                            }
-                        ),
+                        viewModel = statsViewModel,
                         onResults = onResults,
                         onMapsSeeAll = onMapsRanking,
                         onOpponentsSeeAll = onOpponentsRanking
@@ -185,6 +189,7 @@ fun HomeScreen(
                 composable(route = "Home/Rankings") {
                     // Pôle Classements : sous-onglets Joueurs/Adversaires/Circuits ; les
                     // lignes mènent aux fiches via onStats.
+                    SharedKindFilter(kindSegment, rankingViewModel.kindFilter, rankingViewModel::onKindFilterChange)
                     StatsRankingScreen(
                         viewModel = rankingViewModel,
                         onStats = onStats
@@ -202,4 +207,17 @@ fun HomeScreen(
             }
         }
     )
+}
+
+/** Applique au pôle qui s'ouvre le filtre [shared], puis y reporte les changements faits sur ce pôle. */
+@Composable
+private fun SharedKindFilter(
+    shared: MutableState<String>,
+    local: StateFlow<WarKindFilter>,
+    onChange: (WarKindFilter) -> Unit
+) {
+    LaunchedEffect(local) {
+        onChange(WarKindFilter.fromRouteSegment(shared.value))
+        local.collect { shared.value = it.routeSegment }
+    }
 }

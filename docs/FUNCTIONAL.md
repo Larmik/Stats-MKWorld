@@ -171,7 +171,7 @@ Sous les sélecteurs de l'Accueil, des Wars, des Stats, des Classements et de «
 - **Amicaux** seule : uniquement les wars sans tournoi ;
 - **Officiels** seule : uniquement les wars de tournoi.
 
-Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle (pour les Classements, dès que tu quittes le pôle ; ouvrir une fiche puis revenir ne le réinitialise pas). En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine.
+Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre est **commun à l'Accueil, aux Wars, aux Stats et aux Classements** : changé sur l'un, il s'applique aux autres. Il n'est **pas enregistré** : après un redémarrage de l'app, les deux cases sont cochées. Un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine ; modifié dans un classement entier ouvert depuis une fiche, il ne change pas celui des pôles.
 
 Les **informations officielles** des tournois viennent de **MKCentral** (les logos, eux, sont intégrés à l'app) : l'app récupère la **dernière saison** de chacun des quatre tournois au démarrage (tant qu'elle ne les a pas encore) puis à chaque synchronisation de nuit, donc une nouvelle saison apparaît toute seule.
 
@@ -200,7 +200,7 @@ L'écran propose :
 En tête de l'historique, un bouton **« Voir par période »** ouvre un écran d'aide à la composition des équipes. Tu choisis **deux dates** (« Du » et « Au »), et l'app te montre, pour cette plage en **jours entiers** (de minuit le jour « Du » jusqu'à la fin du jour « Au » inclus, à l'heure de ton téléphone ; seules les wars **12 joueurs** comptent) :
 
 - l'onglet **Wars** : toutes les wars de la période ;
-- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war **en entier** sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun. Comme dans les Stats, une war jouée en partie (remplacement) ne compte ni dans le nombre de wars, ni dans la participation, ni dans le score moyen ; ses éclairs, eux, sont comptés.
+- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war **en entier** sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun. Comme dans les Stats, une war jouée en partie (remplacement) ne compte ni dans le nombre de wars, ni dans le score moyen ; elle compte en revanche dans le **taux de participation** (au moins une course courue). Un joueur sans aucune war entière n'est pas listé. Les éclairs, eux, sont comptés.
 
 Par défaut, la période couvre la **dernière saison commencée** (le jour où une nouvelle saison est lancée, c'est encore la précédente) (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
 
@@ -265,7 +265,7 @@ Le pôle **Classements** te permet de comparer entre eux les joueurs, les advers
 
 L'écran propose trois onglets :
 
-1. **Joueurs** — La liste de tous les joueurs, séparée en **Membres** (ceux de ton équipe) et **Alliés**. Pour chacun : nombre de wars jouées, **taux de participation**, winrate et score moyen. Appuie sur un joueur pour ouvrir ses **statistiques individuelles**.
+1. **Joueurs** — La liste de tous les joueurs, séparée en **Membres** (ceux de ton équipe) et **Alliés**. Pour chacun : nombre de wars jouées (en entier), **taux de participation** (wars avec au moins une course courue), winrate et score moyen. Appuie sur un joueur pour ouvrir ses **statistiques individuelles**.
 2. **Adversaires** — La liste des équipes que tu as affrontées, avec le nombre de confrontations, le winrate face à elles et le score moyen. Appuie sur une équipe pour ouvrir sa **fiche détaillée**.
 3. **Circuits** — La liste des circuits joués, avec le nombre de fois joué, le winrate et le score moyen. Appuie sur un circuit pour ouvrir sa **fiche détaillée**.
 
@@ -290,7 +290,7 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 
 ### Onglet Joueur
 
-- **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin, Manager ou Leader) et ta bio.
+- **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin, Manager ou Leader) et ta bio. Hors ligne, le rôle affiché est le dernier enregistré sur le téléphone.
 - **Tes informations** : ton équipe et son tag, ta date d'arrivée dans l'équipe, ton code ami, ton Discord, ta date d'inscription et ton rôle.
 - **Tes réglages** :
   - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées, rôles et joueurs engagés dans une war compris. Le même message apparaît si seuls les alliés, les adversaires, les wars ou les saisons n'ont pas pu être lus : le reste est mis à jour, les données concernées restent celles déjà sur ton téléphone et la date de dernière synchronisation ne change pas. Les fiches MKCentral des alliés ont 5 s au total : au-delà, le message apparaît seulement si un allié jamais enregistré sur l'appareil n'a pas pu être lu ; une fiche isolée en erreur ne le déclenche pas (un tel allié apparaît à une synchro suivante). Une seule synchro tourne à la fois : si une autre est en cours, la tienne attend son tour. Sans réseau, la synchro est abandonnée 25 s au plus après son démarrage effectif : la fenêtre de progression se ferme et le message d'échec apparaît. En mode matrice (Debug), un échec affiche « Échec de la synchro (étape) », y compris quand le joueur n'a pas pu être récupéré.
@@ -424,6 +424,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 ### Les stats de bilan
 
 - **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de circuit. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
+- **Taux de participation** — La part des wars de l'équipe où tu as couru **au moins une course**, remplacement compris. Il peut donc dépasser le rapport entre tes wars jouées et les wars de l'équipe.
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
 - **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats (affiché « V · N · D » en français, « W · D · L » en anglais ; les libellés « Tops » / « Bottoms », « Top 3 », « Bot 3 » des cartes de stats et du Tab suivent aussi la langue). Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
 - **Points / war** (toi) — Tes points moyens par war. Plus c'est haut, mieux c'est.

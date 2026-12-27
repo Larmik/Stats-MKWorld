@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -33,7 +34,7 @@ fun PositionCell(
         .background(Colors.blackAlphaed, MKShapes.cell)
         .border(1.dp, Colors.white, MKShapes.cell)
         .clip(MKShapes.cell)
-        .clickable { onClick(position) }
+        .clickable(role = Role.Button) { onClick(position) }
     else Modifier
         .alpha(0f)
         .clearAndSetSemantics {}

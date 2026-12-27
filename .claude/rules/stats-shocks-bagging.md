@@ -1,6 +1,6 @@
 ---
 name: stats-shocks-bagging
-description: Shocks et bagging : un shock est un éclair obtenu hors score, bagging situationnel sans rôle fixe, aucune stat corrélant shocks et position.
+description: "Shocks et bagging : un shock est un éclair obtenu hors score, bagging situationnel sans rôle fixe, aucune stat corrélant shocks et position."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/firebase/Shock.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/firebase/WarTrack.kt"
@@ -34,4 +34,5 @@ Détail fonctionnel : `docs/FUNCTIONAL.md` (glossaire, § « Le bagging et les �
   suppose. Position moyenne, Bot 6 et shocks ne se lisent pas « bon / mauvais » pour un joueur qui
   bag ; l'évolution des shocks s'affiche sans couleur.
 - Compteur saisi (shocks) ≥ 0 : décrément borné à 0, bouton « − » désactivé à 0.
-- Affichage : une icône + compteur, jamais une icône par shock.
+- Affichage : une icône + compteur, jamais une icône par shock. Exception : la tuile de course
+  (`MKTrackCell`) montre 1 à 3 icônes, puis une icône + compteur au-delà.

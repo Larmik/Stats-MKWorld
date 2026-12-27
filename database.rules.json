@@ -1,6 +1,44 @@
 {
   "rules": {
     ".read": "auth != null",
-    ".write": "auth != null"
+    "users": {
+      "$teamId": {
+        "$playerId": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "newAllies": {
+      "$teamId": {
+        "$playerId": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "wars": {
+      "$teamId": {
+        "$warId": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "currentWars": {
+      "$teamId": {
+        ".write": "auth != null"
+      }
+    },
+    "seasons": {
+      "$teamId": {
+        ".write": "auth != null"
+      }
+    },
+    "tags": {
+      ".write": "auth != null"
+    },
+    "debug": {
+      "$date": {
+        ".write": "auth != null"
+      }
+    }
   }
 }

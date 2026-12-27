@@ -1,6 +1,6 @@
 ---
 name: ui-compose
-description: Compose : clés de liste primitives et stables, bon type de State, collectAsStateWithLifecycle, switch = état (pas de re-navigation), retour par popUpTo / popBackStack, wizard piloté par un onStepChange unique du VM.
+description: "Compose : clés de liste primitives et stables, bon type de State, collectAsStateWithLifecycle, switch = état (pas de re-navigation), retour par popUpTo / popBackStack, wizard piloté par un onStepChange unique du VM."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/**"
@@ -15,7 +15,7 @@ paths:
 - Clé = identifiant primitif stable (`it.id`, `it.war.id`, `it.name` pour un enum) ; composite →
   `String` (`"${it.teamId}-${it.type}"`).
 - Modèle sans id stable (`WarPenalty`, lignes de formulaire) ou `items(count)` à plage fixe
-  (positions 1..12) : pas de clé.
+  (positions 1..12) : pas de clé exigée (une clé sur une plage fixe est tolérée).
 - Jamais de clé recalculée à chaque frame (`UUID.randomUUID()`).
 
 ## Type de State
@@ -36,7 +36,7 @@ paths:
 
 ## Collecte d'un `StateFlow`
 
-- Utiliser `collectAsStateWithLifecycle()`, pas `collectAsState()` (audit C8).
+- Utiliser `collectAsStateWithLifecycle()`, pas `collectAsState()`.
 
 ## Switch, segmented, onglet interne
 
@@ -50,6 +50,7 @@ paths:
 
 - Revenir à une destination déjà empilée : `popBackStack(route, false)` ou `popUpTo(route)` +
   `launchSingleTop`. Déconnexion : `popUpTo(0) { inclusive = true }`.
+- Payload de navigation mémorisé par entrée ; retour gardé contre le double appui.
 - Un filtre `kind` du parent est transmis en segment de route à tout enfant qui l'affiche ; la
   saison est globale (`SeasonRepository`, cf. `viewmodel-filtres.md`).
 
@@ -67,3 +68,8 @@ paths:
 - Références : `AddWarViewModel.onStepChange` (`resetOpponentSelection` partagé avec `onModeChange`,
   `resetPlayerSelection`), `AddTrackViewModel.onStepChange` (`resetTrack/Intermission/Positions`).
 - Le gating du stepper (étape cliquable si les précédentes sont complètes) reste indépendant.
+
+## Modificateurs et recherche
+
+- Ordre : `clip` → fond → `clickable`.
+- Recherche locale : `String.normalized()` des deux côtés, et état vide.

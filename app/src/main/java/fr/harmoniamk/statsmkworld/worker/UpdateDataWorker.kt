@@ -26,8 +26,8 @@ class UpdateDataWorker @AssistedInject constructor(
     ): MKCoroutineWorker(context = context, workerParams = workerParams) {
 
     override suspend fun task() {
-        // Déconnecté, l'id vaut 0 : rien à synchroniser.
-        val playerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.takeIf { it != 0L }
+        // Déconnecté, aucun joueur : rien à synchroniser.
+        val playerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id
         val teamId = playerId?.let { fetchUseCase.fetchData(it.toString(), null) }
         // Nouvelle saison d'un tournoi officiel prise en compte sans release.
         tournamentRepository.fetchTournaments()

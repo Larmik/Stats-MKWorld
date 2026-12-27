@@ -172,7 +172,7 @@ class TeamProfileViewModel @AssistedInject constructor(
             )
         )
         // Lecture RTDB vide (hors ligne) : les rôles de Room restent.
-        val roles = localRoles + firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
+        val roles = localRoles + firebaseRepository.getMembers(team.id.toString()).orEmpty().associate { it.id to it.role }
         val role = currentRoleUseCase.currentRole()
         emit(
             _state.value.copy(

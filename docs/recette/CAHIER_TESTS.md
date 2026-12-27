@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 519 cas, 132 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #467, #468, #469, #472) plus les lots #248 et #249.
+- **Périmètre actuel** : 520 cas, 133 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #467, #468, #469, #472) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1124,9 +1124,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-7.24 — Période : taux de participation  📱 `#301` `#350` `#443`
+### CT-7.24 — Période : taux de participation  📱 `#301` `#350` `#443` `#453`
 - **Étapes** : 1. Wars › « Voir par période » ; « Du » = 11/05/2026, « Au » = 18/10/2026 (saison 3 entière, bornes de `seasons.json` : 11/05 → 18/10/2026) › « Appliquer » ; dump onglet « Wars » → `N`. 2. Onglet « Joueurs » ; dump. 3. Pour 3 joueurs (Larii, Avend, Symen), relever k (colonne « Wars ») et le taux.
-- **Attendu** : `N` = **115** (saison 3, `ATTENDUS.md`) ; pour chaque joueur, taux = k / 115 arrondi, k ≤ 115 ; la liste est triée de façon cohérente avec la colonne triée. k ne compte que les wars jouées en entier ; l'exactitude fine est vérifiée au pôle 25.
+- **Attendu** : `N` = **115** (saison 3, `ATTENDUS.md`) ; pour chaque joueur, taux = j / 115 arrondi, où j (wars avec au moins une course courue) est un entier tel que k ≤ j ≤ 115 ; la liste est triée de façon cohérente avec la colonne triée. k ne compte que les wars jouées en entier, le taux compte aussi les wars jouées en partie ; l'exactitude fine est vérifiée au pôle 25.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2802,6 +2802,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
+### CT-17.32 — Fiche joueur hors ligne : rôle en cache  📱🎯 `#453`
+- **Étapes** : 1. Console : noter `users/<teamId>/<id>/role` du compte `C-Membre`, le passer à `1` (Admin). 2. Session `C-Membre` ; Profil › « Joueur » › « Rafraîchir les données » ; dump → `en-ligne`. 3. Mode avion on ; `am force-stop` puis relancer ; Profil › « Joueur » ; attendre 15 s ; dump → `hors-ligne`. 4. Mode avion off ; restaurer le rôle noté.
+- **Attendu** : `en-ligne` et `hors-ligne` affichent la pastille « Admin » (jamais « Membre » hors ligne).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `Console`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
+- [ ] OK [ ] KO
+
 ---
 
 ## 18. Saisons
@@ -2979,9 +2985,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-19.10 — Filtre Amicaux / Officiels : non mémorisé, mais hérité  📱 `#313` `#375`
-- **Étapes** : 1. Classements › « Joueurs » ; décocher « Officiels » ; dump. 2. Ouvrir « Larii » ; dump → `fiche` (winrate de Larii sur les amicales seules). 3. Retour ; dump → `retour`. 4. Appuyer sur « Wars » puis revenir sur « Classements » ; dump → `reouvert`.
-- **Attendu** : `fiche` : filtre « Officiels » décoché hérité (case `checked=false`) et valeurs recalculées sur les amicales seules (différentes de 47,84 %) ; `retour` : « Officiels » toujours `checked=false` (ouvrir puis fermer une fiche ne réinitialise pas le filtre) ; `reouvert` : les deux cases `checked=true` (valeur par défaut remise à la sortie du pôle Classements).
+### CT-19.10 — Filtre Amicaux / Officiels : commun aux pôles et hérité  📱 `#313` `#375` `#453`
+- **Étapes** : 1. Classements › « Joueurs » ; décocher « Officiels » ; dump. 2. Ouvrir « Larii » ; dump → `fiche` (winrate de Larii sur les amicales seules). 3. Retour ; dump → `retour`. 4. Appuyer sur « Wars » ; dump → `wars`. 5. Appuyer sur « Stats » ; dump → `stats` ; puis « Accueil » ; dump → `accueil`. 6. Cocher « Officiels » sur l'Accueil ; revenir sur « Classements » ; dump → `recoche`. 7. Décocher « Officiels » ; `am force-stop` puis relancer ; Classements ; dump → `relance`.
+- **Attendu** : `fiche` : filtre « Officiels » décoché hérité (case `checked=false`) et valeurs recalculées sur les amicales seules (différentes de 47,84 %) ; `retour`, `wars`, `stats`, `accueil` : « Officiels » toujours `checked=false` ; `recoche` : les deux cases `checked=true` ; `relance` : les deux cases `checked=true` (filtre non enregistré).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3185,9 +3191,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-23.2 — Règles RTDB `auth != null`  🔥 `#129` `#317`
+### CT-23.2 — Règles RTDB `auth != null`  🔥 `#129` `#317` `#453`
 - **Étapes** : 1. REST : `POST https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=<API_KEY>` avec `{"returnSecureToken":true}` ; retenir `idToken` → `<idToken>`. 2. REST non authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true` ; `PUT <RTDB_URL>/debug/ct232.json` avec `1`. 3. REST authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true&auth=<idToken>` ; `PUT <RTDB_URL>/debug/ct232.json?auth=<idToken>` avec `1` ; `GET <RTDB_URL>/debug/ct232.json?auth=<idToken>`. 4. Règles déployées : `GET <RTDB_URL>/.settings/rules.json` avec l'en-tête `Authorization: Bearer <access_token service account>`. 5. Nettoyage : `DELETE <RTDB_URL>/debug/ct232.json?auth=<idToken>` ; supprimer le compte anonyme : `POST https://identitytoolkit.googleapis.com/v1/accounts:delete?key=<API_KEY>` avec `{"idToken":"<idToken>"}`.
-- **Attendu** : après 2 : les deux requêtes renvoient HTTP **401** (`Permission denied`) et `debug/ct232` reste absent ; après 3 : le `GET` renvoie HTTP **200** avec des clés de wars, le `PUT` HTTP **200**, le dernier `GET` renvoie `1` ; après 4 : les règles contiennent `".read": "auth != null"` et `".write": "auth != null"` à la racine (aucun `true`), et le document déployé est identique à `database.rules.json` en entier.
+- **Attendu** : après 2 : les deux requêtes renvoient HTTP **401** (`Permission denied`) et `debug/ct232` reste absent ; après 3 : le `GET` renvoie HTTP **200** avec des clés de wars, le `PUT` HTTP **200**, le dernier `GET` renvoie `1` ; après 4 : la racine ne contient que `".read": "auth != null"` (aucun `.write` à la racine), les `".write": "auth != null"` sont portés par les nœuds (aucun `true`), et le document déployé est identique à `database.rules.json` en entier. **KO attendu** sur ce dernier point tant que les règles du dépôt ne sont pas déployées.
 - **Constat recette 20/12** : OK mais Firebase envoie toujours le mail « règles non sécurisées » : trouver comment le faire cesser (durcissement par équipe) ; hors assertion de ce cas.
 - **Note** : si le nœud `debug` est retiré des règles, déplacer les écritures `debug/ct232`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE`
@@ -3477,9 +3483,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.25 — Classement des joueurs, membres et alliés  📱🎯 `#279`
+### CT-25.25 — Classement des joueurs, membres et alliés  📱🎯 `#279` `#453`
 - **Étapes** : Classements › Joueurs (Membres puis Alliés), « Tout l'historique ».
-- **Attendu** : Wars jouées en entier (≥ 1 course) : Larii 393 (401), Guyal 258 (267), Aiko 238 (245), Vava / Ahri / Spirit 228 (235), Marss 220 (231), Nosta 209 (214), Spara 184 (186), Symen 84 (86). Une seule war : Avend. Sans aucune war : AFtt11, Louloutre, Zρh, absents de la liste. Alliés listés : 10 dans la liste.
+- **Attendu** : Wars jouées en entier (≥ 1 course) : Larii 393 (401), Guyal 258 (267), Aiko 238 (245), Vava / Ahri / Spirit 228 (235), Marss 220 (231), Nosta 209 (214), Spara 184 (186), Symen 84 (86). Une seule war : Avend. Sans aucune war : AFtt11, Louloutre, Zρh, absents de la liste. Alliés listés : 10 dans la liste. Taux de participation (wars avec au moins une course, sur 440) : Larii 91,14 % (401), Guyal 60,68 % (267), Symen 19,55 % (86).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -4422,12 +4428,13 @@ Recette du 2026-12-25.
 | #449 | Cellules et composants : affichages incorrects et cibles tactiles | CT-7.33, CT-11.6, CT-20.5, CT-22.4 |
 | #450 | Code mort, commentaires faux et nommage | CT-2.6 |
 | #452 | Interface, textes et build | CT-2.3, CT-3.9, CT-3.16, CT-3.19, CT-3.21, CT-3.22, CT-3.23, CT-4.18, CT-9.7, CT-10.13, CT-11.7, CT-11.8, CT-11.10, CT-11.16, CT-12.8, CT-15.10, CT-15.11, CT-15.40, CT-16.1, CT-16.5, CT-16.7, CT-16.8, CT-16.9, CT-16.11, CT-16.12, CT-16.13, CT-17.6, CT-17.7, CT-17.8, CT-17.9, CT-17.10, CT-17.11, CT-17.13, CT-17.17, CT-17.31, CT-20.1, CT-24.10 |
+| #453 | Passer en revue les propositions de rules de la revue initiale | CT-7.24, CT-17.32, CT-19.10, CT-23.2, CT-25.25 |
 | #467 | Fiche adversaire : écart moyen tronqué par une division entière | CT-15.8, CT-15.10 |
 | #468 | Stats Équipe : delta en points bruts sous un écart doublé | CT-14.30 |
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 
-**Total : 131 tickets référencés.**
+**Total : 132 tickets référencés.**
 
 ---
 
@@ -4450,7 +4457,7 @@ Recette du 2026-12-25.
 | 14 Stats (Mes stats / Équipe) | 30 | | | | |
 | 15 Classements et fiches détaillées | 40 | | | | |
 | 16 Annuaire | 14 | | | | |
-| 17 Profil, équipe, rôles et droits | 31 | | | | |
+| 17 Profil, équipe, rôles et droits | 32 | | | | |
 | 18 Saisons | 16 | | | | |
 | 19 Navigation, filtres et état | 15 | | | | |
 | 20 Affichage : langues, thèmes et écrans | 10 (1 N/A) | | | | |
@@ -4461,7 +4468,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **501** | | | | |
+| **Total (hors N/A)** | **502** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

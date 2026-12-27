@@ -64,7 +64,7 @@ class WarPlayersUseCase @Inject constructor(
         val players = when (currentLocalPlayers.isEmpty()) {
             true -> {
                 val team = dataStoreRepository.mkcTeam.firstOrNull()
-                team?.let { firebaseRepository.getUsers(it.id.toString()) }.orEmpty()
+                team?.let { firebaseRepository.getMembers(it.id.toString()) }.orEmpty()
                     .filter { player -> playerIdsInWar.contains(player.id) || player.currentWar == war.id.toString() }
                     .map { user -> localPlayers?.firstOrNull { it.id == user.id } }
                     .map { PlayerScore(it, 0, 0, 0) }
@@ -97,7 +97,9 @@ class WarPlayersUseCase @Inject constructor(
     override suspend fun refreshCurrentWars() {
         val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return
         // Alliés en dernier : leur nœud prime sur un reliquat sous `users`.
-        (firebaseRepository.getUsers(teamId) + firebaseRepository.getAllies(teamId).orEmpty())
+        val members = firebaseRepository.getMembers(teamId) ?: return
+        val allies = firebaseRepository.getAllies(teamId) ?: return
+        (members + allies)
             .associate { it.id to it.currentWar.orEmpty() }
             .forEach { (id, currentWar) -> databaseRepository.updateUser(id, currentWar) }
     }

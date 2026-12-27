@@ -1,6 +1,6 @@
 ---
 name: stats-calculs
-description: Stats : justesse avant rendu, Top6/Bot6 exacts, score stocké brut / affiché net, victoire 24p = top 2, war partielle = stats circuit seules, pourcentages via percentOf / percentShares / toPercentString, intermission via displayedMap, classements à seuil commun.
+description: "Stats : justesse avant rendu, Top6/Bot6 exacts, score stocké brut / affiché net, victoire 24p = top 2, war partielle = stats circuit seules, pourcentages via percentOf / percentShares / toPercentString, intermission via displayedMap, classements à seuil commun."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/local/**"
@@ -32,6 +32,7 @@ paths:
   calculé dans `WarDetails` (`scoreHostWithPenalties`, `penaltyAdjustedScore`) ; une pénalité n'est
   déduite qu'une seule fois, en 12p comme en 24p. Brut seulement pour un contrôle de saisie (somme
   1728 en 24p).
+  Exception : score moyen, min et max des agrégats (`Stats`) restent bruts (CT-25.9).
 - Victoire 24p (définition unique) : l'équipe hôte est dans le top 2 des équipes au classement des
   scores d'équipe, pénalités nettées ; égalité de frontière défavorable à l'hôte. `WarDetails.outcome()` est la seule
   définition V/N/D.
@@ -40,14 +41,18 @@ paths:
   points / war : `War.playedWholeWar`) ; les courses qu'il y a jouées, et seulement elles, entrent dans
   ses stats circuit (`WarTrack.hasPlayer` sur la course). Jamais `War.playedWholeWar` ni « une course
   quelconque de la war » pour une vue circuit.
+- « A participé » (taux de participation) = au moins une course courue, pas la war entière.
+- Série en cours : un nul en tête est ignoré.
 
 ## Pourcentages (#99)
 
 - Calcul isolé (winrate, participation) → `Int.percentOf(total)` (`Double` au centième, `0.0` si
   total nul). Jamais de `* 100 /` entier.
+- Score moyen : `Double` jusqu'à l'affichage, comme les positions ; jamais de division entière.
 - Répartition de plusieurs parts d'un même total (Top 6 / Bot 6, parts de points ou de shocks) →
   `List<Int>.percentShares(total)` : les parts couvrant tout le total somment à 100 %. Parts
-  partielles (alliés exclus, `PlayerEntity.isAlly`) : passer le vrai `total`.
+  partielles (alliés exclus, `PlayerEntity.isAlly`) : passer le vrai `total`. Dénominateur propre à
+  chaque joueur (contributeurs) → `percentOf`, sans somme à 100 %.
 - Affichage → `Double.toPercentString(signed)` (`50 %`, `33,5 %`, espace insécable, `+` pour un
   delta). Jamais de `"$x%"` local.
 - Champs en `Double` ; tris, seuils (`winrateColor`) et deltas portent sur ces valeurs.

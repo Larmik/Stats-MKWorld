@@ -1,6 +1,6 @@
 ---
 name: viewmodel-actions
-description: VM — state en lecture seule, écritures et navigation dans des actions à événement one-shot, flow.first() pour une action ponctuelle, _state local sans écrasement, loader retiré sur tout chemin.
+description: VM — state en lecture seule, écritures et navigation dans des actions à événement one-shot, flow.first() pour une action ponctuelle, _state local sans écrasement, loader retiré sur tout chemin, garde anti double appui, war écrite en local d'abord.
 paths:
   - "app/src/main/java/**/*ViewModel.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/**"
@@ -17,4 +17,14 @@ paths:
 - Source et saisie fusionnées par `mergedStateIn` : `_state` est la seule source de vérité. Les
   actions repartent de `_state.value` ; une source qui relance aussi, sans écraser la saisie ni un
   état bloquant (mise à jour forcée).
+- Une chaîne passée à `mergedStateIn` se relance après 5 s sans collecteur : elle part de
+  `_state.value.copy(…)` et ne réécrit aucun champ saisi, dérivés compris (étape, joueur courant).
+- Source RTDB ou réseau d'un `combine` d'affichage : amorcée (`onStart { emit(null) }`) ou lue à
+  part, pour que Room s'affiche seul.
 - Un loader / dialog d'attente est retiré sur tous les chemins (succès, échec, `null`).
+- `loading = true` seulement si la valeur change vraiment : un `StateFlow` n'émet pas une valeur égale.
+- Écriture suivie d'une navigation : garde anti double appui dans le VM, événement émis après la
+  dernière écriture (la navigation annule `viewModelScope`).
+- Fin d'écran déclenchée par une source (war supprimée) : un état ou un `Channel` conflaté, jamais
+  un `SharedFlow` sans replay.
+- Écriture d'une war : local d'abord, sans lecture réseau bloquante avant.
