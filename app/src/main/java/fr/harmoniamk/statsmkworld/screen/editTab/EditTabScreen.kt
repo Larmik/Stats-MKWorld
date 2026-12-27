@@ -125,7 +125,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                         MKTextField(
                             value = valuesListScore[index],
                             backgroundColor = Colors.blackAlphaed,
-                            onValueChange = { valuesListScore[index] = it },
+                            onValueChange = { valuesListScore[index] = it.filter { c -> c in '0'..'9' } },
                             placeHolder = stringResource(R.string.tab_score),
                             keyboardType = KeyboardType.Number,
                             imeAction = when (index == rows - 1) {

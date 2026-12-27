@@ -54,11 +54,15 @@ interface FirebaseRepositoryInterface {
     suspend fun getRole(teamId: String, id: String): Int?
     suspend fun writeUser(teamId: String, user: User): Boolean
     suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
-    /** Écrit `currentWar` du [player] sous `newAllies` (allié) ou `users` (membre) ; `""` = libéré. */
-    suspend fun updatePlayerCurrentWar(teamId: String, player: PlayerEntity, currentWar: String)
+    /** Écrit `currentWar` du [player] sous `newAllies` (allié) ou `users` (membre) ; `""` = libéré. `false` si lecture ou écriture en échec, ou délai dépassé. */
+    suspend fun updatePlayerCurrentWar(teamId: String, player: PlayerEntity, currentWar: String): Boolean
 
-    /** Met à jour le seul rôle d'un membre existant (`updateChildren`, les autres champs sont préservés). */
-    suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean
+    /**
+     * Met à jour le seul rôle d'un membre (`updateChildren`, les autres champs sont préservés) ;
+     * s'il n'a pas de nœud lisible, le complète avec l'identité de [absent] (`currentWar` préservé).
+     * `false` si lecture ou écriture en échec, ou pas de nœud lisible sans [absent].
+     */
+    suspend fun updateUserRole(teamId: String, id: String, role: Int, absent: User? = null): Boolean
 
     /** Met à jour les seuls nom et id Discord d'un membre existant (rôle préservé). */
     suspend fun updateUserIdentity(teamId: String, id: String, name: String, discordId: String): Boolean
@@ -224,8 +228,24 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     override suspend fun writeUser(teamId: String, user: User): Boolean =
         database.child("users").child(teamId).child(user.id).setValue(user).awaitWrite()
 
-    override suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean =
-        database.child("users").child(teamId).child(id).updateChildren(mapOf("role" to role)).awaitWrite()
+    override suspend fun updateUserRole(teamId: String, id: String, role: Int, absent: User?) = withContext(Dispatchers.IO) {
+        val ref = database.child("users").child(teamId).child(id)
+        // Jamais de nœud sans `id` : il serait illisible.
+        val snapshot = ref.get().awaitSnapshot()
+        when {
+            snapshot == null -> false
+            snapshot.toUser() != null -> ref.updateChildren(mapOf("role" to role)).awaitWrite()
+            // `discordId` vide : celui déjà en base est conservé.
+            else -> absent != null && ref.updateChildren(
+                listOfNotNull(
+                    "id" to id,
+                    "name" to absent.name,
+                    "role" to role,
+                    ("discordId" to absent.discordId).takeIf { absent.discordId.isNotEmpty() }
+                ).toMap()
+            ).awaitWrite()
+        }
+    }
 
     override suspend fun updateUserIdentity(teamId: String, id: String, name: String, discordId: String): Boolean =
         database.child("users").child(teamId).child(id).updateChildren(mapOf("name" to name, "discordId" to discordId)).awaitWrite()
@@ -235,10 +255,21 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         val user = User(id = player.id, currentWar = currentWar, role = player.role, discordId = player.discordId, name = player.name)
         // Lecture en échec (hors ligne) : aucune écriture différée.
         val snapshot = ref.get().awaitSnapshot()
-        if (snapshot?.value != null)
-            ref.updateChildren(mapOf("currentWar" to user.currentWar))
-        else if (snapshot != null) ref.setValue(user)
-        Unit
+        when {
+            snapshot == null -> false
+            snapshot.value == null -> ref.setValue(user).awaitWrite()
+            snapshot.toUser() != null -> ref.updateChildren(mapOf("currentWar" to user.currentWar)).awaitWrite()
+            // Nœud sans `id` (libéré sans avoir existé), illisible : complété ; `discordId` vide non écrit.
+            else -> ref.updateChildren(
+                listOfNotNull(
+                    "id" to user.id,
+                    "name" to user.name,
+                    "role" to user.role,
+                    "currentWar" to user.currentWar,
+                    ("discordId" to user.discordId).takeIf { user.discordId.isNotEmpty() }
+                ).toMap()
+            ).awaitWrite()
+        }
     }
 
     override fun releaseCurrentWar(teamId: String, playerId: String, isAlly: Boolean) {

@@ -2,6 +2,10 @@
 
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import androidx.lifecycle.ViewModel
@@ -59,11 +63,12 @@ class CurrentWarViewModel @Inject constructor(
     )
 
     private val _state = MutableStateFlow(State())
-    private val _backToHome = MutableSharedFlow<Unit>()
+    // Gardé jusqu'au retour sur l'écran si la war prend fin pendant qu'un écran enfant est affiché.
+    private val _backToHome = Channel<Unit>(Channel.CONFLATED)
 
     private val _onToast = MutableSharedFlow<String>()
 
-    val backToHome = _backToHome.asSharedFlow()
+    val backToHome = _backToHome.receiveAsFlow()
 
     val onToast = _onToast.asSharedFlow()
 
@@ -77,7 +82,7 @@ class CurrentWarViewModel @Inject constructor(
             .onEach { war ->
                 // War supprimée (fin ou annulation sur un autre appareil) : retour à l'accueil.
                 if (war == null) {
-                    _backToHome.emit(Unit)
+                    _backToHome.send(Unit)
                     return@onEach
                 }
                 // Réhydrate le DataStore si le créateur l'a vidé (logout, autre
@@ -161,19 +166,24 @@ class CurrentWarViewModel @Inject constructor(
         if (!state.value.isCreator) return
         val war = _state.value.details?.war ?: return
         viewModelScope.launch {
-            // Local d'abord : historique Room, joueurs libérés, war en cours purgée ; l'écriture RTDB
-            // (clé = id de la war, donc sans doublon) est mise en file par le SDK hors ligne.
-            databaseRepository.writeWar(WarEntity(war))
-            val players = databaseRepository.getPlayers().firstOrNull()
-                ?.filter { it.currentWar == war.id.toString() }.orEmpty()
-            players.forEach { databaseRepository.updateUser(it.id, "") }
-            dataStoreRepository.deleteCurrentWar()
-            firebaseRepository.writeWar(war)
-            firebaseRepository.deleteCurrentWar(war.teamHost)
-            _backToHome.emit(Unit)
-            // Libération des joueurs côté RTDB sans lecture (file SDK si hors ligne).
-            val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return@launch
-            players.forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.rosterId == ALLY_ROSTER_ID) }
+            // La suppression de la war en cours fait quitter l'écran : la validation va à son terme.
+            withContext(NonCancellable) {
+                // Local d'abord : historique Room, joueurs libérés, war en cours purgée ; l'écriture RTDB
+                // (clé = id de la war, donc sans doublon) est mise en file par le SDK hors ligne.
+                databaseRepository.writeWar(WarEntity(war))
+                val players = databaseRepository.getPlayers().firstOrNull()
+                    ?.filter { it.currentWar == war.id.toString() }.orEmpty()
+                players.forEach { databaseRepository.updateUser(it.id, "") }
+                dataStoreRepository.deleteCurrentWar()
+                firebaseRepository.writeWar(war)
+                // Libération des joueurs côté RTDB sans lecture (file SDK si hors ligne), avant la
+                // suppression de la war en cours qui déclenche le retour.
+                dataStoreRepository.hostTeamId(war.teamHost)?.let { teamId ->
+                    players.forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.rosterId == ALLY_ROSTER_ID) }
+                }
+                firebaseRepository.deleteCurrentWar(war.teamHost)
+                _backToHome.send(Unit)
+            }
         }
     }
 

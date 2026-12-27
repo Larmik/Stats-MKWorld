@@ -4,6 +4,7 @@ import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.firebase.Role
+import fr.harmoniamk.statsmkworld.model.firebase.User
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,7 +17,6 @@ import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.AllyRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
@@ -189,16 +189,22 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onSwitchRole() {
         viewModelScope.launch {
-            if (currentRoleUseCase.currentRole() != Role.LEADER) return@launch
+            val currentRole = currentRoleUseCase.currentRoleOrNull()
+            // Rôle illisible (hors ligne) : erreur signalée, pas de sortie muette.
+            if (currentRole == null) _toast.emit(R.string.team_role_error)
+            if (currentRole != Role.LEADER) return@launch
             val newRole = when (state.value.role) {
                 Role.MEMBER.labelRes -> Role.ADMIN.firebaseValue
                 else -> Role.MEMBER.firebaseValue
             }
             databaseRepository.getPlayer(id).firstOrNull()?.let {
                 val team = dataStoreRepository.mkcTeam.firstOrNull()
-                val updatedPlayer = it.copy(role = newRole)
-                team?.let { team -> firebaseRepository.writeUser(team.id.toString(), User(updatedPlayer)) }
-                databaseRepository.writePlayer(updatedPlayer)
+                // En échec, Room et l'écran restent inchangés.
+                if (team == null || !firebaseRepository.updateUserRole(team.id.toString(), it.id, newRole, User(it))) {
+                    _toast.emit(R.string.team_role_error)
+                    return@launch
+                }
+                databaseRepository.writePlayer(it.copy(role = newRole))
                 _state.value = _state.value.copy(
                     adminButtonLabel = when (newRole) {
                         0 -> R.string.basculer_en_tant_qu_admin

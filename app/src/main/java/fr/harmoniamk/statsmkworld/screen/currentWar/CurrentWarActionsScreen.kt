@@ -1,5 +1,8 @@
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import fr.harmoniamk.statsmkworld.ui.MKLoaderDialog
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.extension.isEngaged
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
@@ -65,10 +72,15 @@ fun CurrentWarActionsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
+    val context = LocalContext.current
+
     LaunchedEffect(viewModel) {
+        launch { viewModel.toast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() } }
         launch { viewModel.backToWelcome.collect { onBackToWelcome() } }
         launch { viewModel.onBack.collect { onBack() } }
     }
+
+    if (state.isSubstituting) MKLoaderDialog(stringResource(R.string.sub_loading))
 
     BaseScreen(title = stringResource(R.string.actions), onBack = onBack, modifier = Modifier.fillMaxSize()) {
         MKSegmentedSelector(
@@ -187,7 +199,8 @@ private fun ColumnScope.SubPanel(
     Spacer(Modifier.height(Spacing.s9))
     Eyebrow(stringResource(R.string.joueur_entrant))
     state.otherPlayers.orEmpty().forEach { selector ->
-        PlayerSelectRow(selector) { viewModel.onNewPlayerSelected(selector.player) }
+        // Engagé dans une autre war : visible mais grisé et non cliquable.
+        PlayerSelectRow(selector, enabled = !selector.player.isEngaged) { viewModel.onNewPlayerSelected(selector.player) }
     }
     Spacer(Modifier.height(Spacing.s5))
     ActionButtons(
@@ -202,14 +215,15 @@ private fun ColumnScope.SubPanel(
 
 /** Ligne joueur sélectionnable ([MKListRow] partagée) : pastille ✓ verte si choisi. */
 @Composable
-private fun PlayerSelectRow(selector: PlayerSelector, onClick: () -> Unit) {
+private fun PlayerSelectRow(selector: PlayerSelector, enabled: Boolean = true, onClick: () -> Unit) {
     MKListRow(
+        modifier = if (enabled) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().alpha(0.45f).semantics { disabled() },
         initials = initialsOf(selector.player.name.displayName),
         avatarColor = playerAvatarColor(selector.player.id),
         name = selector.player.name.displayName,
         // Photo de profil MKCentral si dispo, sinon initiales.
         avatarUrl = selector.player.avatar,
-        onClick = onClick,
+        onClick = onClick.takeIf { enabled },
         trailing = { MKListRowCheck(selected = selector.isSelected) }
     )
 }

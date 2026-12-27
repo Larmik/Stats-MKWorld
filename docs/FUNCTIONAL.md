@@ -357,7 +357,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 - Vérifie l'**adversaire** et ta **composition**.
 - Choisis éventuellement le **tournoi** : « Aucun (amical) » est sélectionné par défaut, ou l'un des tournois officiels (avec son logo). Ce choix est **définitif** : une war terminée ne peut plus être modifiée, tournoi compris.
-- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, lecture de ton rôle ou de la war en cours) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique.
+- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, lecture de ton rôle ou de la war en cours) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique. De même, si l'envoi des joueurs échoue (connexion coupée pendant la création), la war n'est pas créée, les joueurs sont libérés et un message l'indique.
 
 > **Bon à savoir :** si tu reviens en arrière dans l'assistant, la sélection de l'étape que tu rejoins est **remise à zéro** (revenir tout au début efface l'adversaire *et* la composition ; quitter le récapitulatif efface aussi le tournoi choisi). C'est voulu : quand tu recules, c'est pour refaire ton choix.
 
@@ -397,7 +397,7 @@ Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la
 Le bouton **« Plus d'actions »** ouvre trois onglets :
 
 - **Pénalités** — Applique une pénalité (−10, −15 ou −20) à ton équipe ou à l'adversaire. Choisis le montant et l'équipe visée, puis valide : les points sont déduits du score de l'équipe concernée.
-- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Indisponible une fois les 12 courses jouées (bouton grisé). « Remplacer » fonctionne même sans équipe enregistrée sur l'appareil si le roster de la war est celui de ton compte ; sinon il est sans effet et aucun message ne s'affiche.
+- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Indisponible une fois les 12 courses jouées (bouton grisé). Les entrants proposés viennent de tous les rosters si l'option **Multi-roster** est activée ; sinon du roster de la war et des alliés, comme à la création. Un entrant **déjà engagé dans une autre war** encore en cours reste visible mais **grisé** : il n'est pas sélectionnable (liste actualisée à l'ouverture, en ligne). Pendant l'envoi, « Remplacement en cours… » s'affiche ; en cas d'échec (hors ligne par exemple), un message « Échec du remplacement, vérifie ta connexion » apparaît et la composition affichée ne change pas. Si la connexion tombe en plein envoi, le remplacement peut malgré tout être appliqué au retour du réseau.
 - **Annuler la war** — Supprime définitivement la war en cours et toutes ses courses (avec une confirmation). À utiliser si la war n'a finalement pas eu lieu.
 
 ### Valider la war
@@ -522,7 +522,7 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 
 - Les textes du formulaire, de l'aperçu et du tab (« Adversaire n », « Score », « Pénalité », menu de partage) suivent la langue du téléphone.
 - Tu peux ajuster le **nombre de lignes adverses** (de 6 à 9) avec les boutons « − ligne » et « + ligne », utile s'il y a eu des remplaçants côté adverse.
-- Renseigne le **nom et le score** de chaque joueur adverse (une ligne entièrement vide est ignorée ; un nom sans score, ou l'inverse, bloque la génération, HLorenzi comme classique). Ta saisie est conservée à la rotation de l'écran.
+- Renseigne le **nom et le score** de chaque joueur adverse (le score n'accepte que des chiffres ; une ligne entièrement vide est ignorée ; un nom sans score, ou l'inverse, bloque la génération, HLorenzi comme classique). Ta saisie est conservée à la rotation de l'écran.
 - Choisis un **style** parmi ceux du générateur de HLorenzi (gb.hlorenzi.com) : **Dark** (sélectionné par défaut), **Light** (tous deux avec le circuit en fond) ou **Atlas League** (sans image de fond).
 - **Lisibilité automatique** : en **Dark**, le texte est toujours **blanc** ; en **Light**, l'app choisit le texte **noir ou blanc** selon le circuit. Si le circuit est trop clair (ou trop sombre) pour que le texte se lise bien, il est légèrement voilé (assombri ou éclairci) pour garantir un bon contraste.
 - Appuie sur **« Générer le tab (HLorenzi) »** : l'app vérifie que chaque ligne renseignée a un nom **et** un score (sinon un message l'indique) puis que les scores sont cohérents, envoie la war au générateur de HLorenzi et affiche un **aperçu** du tab (tags et noms des rosters, joueurs et scores, pénalités, écart entre les équipes, classement individuel ; circuit au meilleur score en fond, sauf en Atlas League). Appuie ensuite sur **« Partager le tab »** pour l'enregistrer dans tes images et ouvrir le menu de partage.
@@ -559,7 +559,7 @@ Concrètement :
 
 - Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours ; il reste masqué tant que la war en cours ou ton rôle n'a pas pu être lu.
 - L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un ally »** de l'onglet Équipe.
-- Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader (ni manager MKCentral).
+- Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader (ni manager MKCentral). En cas d'échec, le message « Échec du changement de rôle, vérifie ta connexion » s'affiche et le rôle affiché ne change pas.
 - **« Démarrer une nouvelle saison »** est réservé aux **Leaders** (pas aux Admins).
 
 ### Les saisons

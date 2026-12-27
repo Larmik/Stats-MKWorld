@@ -580,4 +580,7 @@
     <string name="signed_plus_minus">±%1$s</string>
     <string name="pdf_penalty">Pénalité</string>
     <string name="pdf_rank">%1$dth</string>
+    <string name="team_role_error">Échec du changement de rôle, vérifie ta connexion</string>
+    <string name="sub_error">Échec du remplacement, vérifie ta connexion</string>
+    <string name="sub_loading">Remplacement en cours…</string>
 </resources>

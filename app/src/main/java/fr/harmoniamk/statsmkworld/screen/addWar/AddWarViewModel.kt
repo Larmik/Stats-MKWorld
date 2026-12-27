@@ -28,6 +28,8 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
+import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
+import fr.harmoniamk.statsmkworld.extension.releaseIfOrphan
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +52,7 @@ class AddWarViewModel @AssistedInject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
     private val currentRoleUseCase: CurrentRoleUseCaseInterface,
+    private val warPlayersUseCase: WarPlayersUseCaseInterface,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -140,7 +143,7 @@ class AddWarViewModel @AssistedInject constructor(
             // Option off : seul le roster du compte est listé (relue à chaque ouverture) ; alliés conservés.
             val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val visiblePlayers = players.filter { multiRoster || it.isAlly || it.rosterId == hostRosterId }
-                .map { releaseIfOrphan(it, activeIds) }
+                .map { it.releaseIfOrphan(activeIds) }
             // Équipe mono-roster : sa propre équipe n'est pas proposée comme adversaire.
             val hostIsMono = (team?.mkWorldRosters()?.size ?: 0) <= 1
             val teams = teams.filterNot { hostIsMono && it.id == hostTeamId }
@@ -166,28 +169,14 @@ class AddWarViewModel @AssistedInject constructor(
         }
         .mergedStateIn(viewModelScope, _state)
 
-    private val currentWarRefresh = viewModelScope.launch {
-        // Le currentWar en cache peut dater d'une war terminée sur un autre appareil : relu à
-        // l'ouverture. Lecture en échec (hors ligne) : liste vide, Room reste tel quel.
-        val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return@launch
-        // Alliés en dernier : leur nœud prime sur un reliquat sous `users`.
-        (firebaseRepository.getUsers(teamId) + firebaseRepository.getAllies(teamId).orEmpty())
-            .associate { it.id to it.currentWar.orEmpty() }
-            .forEach { (id, currentWar) -> databaseRepository.updateUser(id, currentWar) }
-    }
+    // Le currentWar en cache peut dater d'une war terminée sur un autre appareil : relu à l'ouverture.
+    private val currentWarRefresh = viewModelScope.launch { warPlayersUseCase.refreshCurrentWars() }
 
     init {
         viewModelScope.launch {
-            val rosters = dataStoreRepository.mkcTeam.firstOrNull()?.mkWorldRosters().orEmpty()
-            combine(rosters.map { firebaseRepository.listenToCurrentWar(it.id.toString()) }) { wars ->
-                wars.mapNotNull { it?.id?.toString() }.toSet()
-            }.collect { activeWarIds.value = it }
+            warPlayersUseCase.activeWarIds().collect { activeWarIds.value = it }
         }
     }
-
-    /** Un currentWar qui ne désigne aucune war en cours n'engage personne. */
-    private fun releaseIfOrphan(player: PlayerEntity, activeIds: Set<String>?): PlayerEntity =
-        if (activeIds == null || player.currentWar in activeIds) player else player.copy(currentWar = "")
 
     /**
      * Bascule 12↔24 sans re-navigation : le nombre d'adversaires change (1 vs 3),
@@ -354,7 +343,7 @@ class AddWarViewModel @AssistedInject constructor(
         }
         val visibleIds = players.map { it.id }.toSet()
         val available = databaseRepository.getPlayers().firstOrNull().orEmpty()
-            .count { it.id in visibleIds && !releaseIfOrphan(it, activeWarIds.value).isEngaged }
+            .count { it.id in visibleIds && !it.releaseIfOrphan(activeWarIds.value).isEngaged }
         if (available < 6) _toast.emit(R.string.addwar_error_not_enough_players)
     }
 
@@ -474,10 +463,17 @@ class AddWarViewModel @AssistedInject constructor(
         }
         // La relecture d'ouverture ne doit pas écraser les currentWar écrits ci-dessous.
         currentWarRefresh.cancelAndJoin()
-        form.selectedPlayers.forEach {
-            firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, war.id.toString())
-            databaseRepository.updateUser(it.id, war.id.toString())
+        val teamId = team.id.toString()
+        val lineUp = form.selectedPlayers
+        lineUp.forEachIndexed { index, player ->
+            if (!firebaseRepository.updatePlayerCurrentWar(teamId, player, war.id.toString())) {
+                // Pas de war : libère les joueurs écrits, l'échoué compris (écriture peut-être en file).
+                lineUp.take(index + 1).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
+                _toast.emit(R.string.addwar_error_offline)
+                return false
+            }
         }
+        lineUp.forEach { databaseRepository.updateUser(it.id, war.id.toString()) }
         dataStoreRepository.setCurrentWar(war)
         firebaseRepository.writeCurrentWar(war)
         _goToCurrent.emit(Unit)
