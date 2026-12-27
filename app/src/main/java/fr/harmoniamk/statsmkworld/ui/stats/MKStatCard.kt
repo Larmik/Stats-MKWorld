@@ -159,14 +159,15 @@ fun WinTieLossBar(won: Int, tied: Int, loss: Int) {
 
 /**
  * Carte « bilan » : gros winrate (vert) + résumé V/N/D + barre V/N/D.
- * [subtitle] libre (ex. « de winrate sur N wars/passages »). Utilisée par les fiches
+ * Sans résultat (V+N+D = 0), « - » en blanc. [subtitle] libre (ex. « de winrate sur N wars/passages »). Utilisée par les fiches
  * Adversaire (« Bilan face à eux ») et Circuit (« Performance »).
  */
 @Composable
 fun BalanceCard(title: String, winrate: Double, won: Int, tied: Int, loss: Int, subtitle: String) {
+    val empty = won + tied + loss == 0
     StatCard(title = title) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            MKText(text = winrate.toPercentString(), font = Fonts.Urbanist, textColor = winrateColor(winrate), fontSize = 30, textAlign = TextAlign.Start)
+            MKText(text = if (empty) "-" else winrate.toPercentString(), font = Fonts.Urbanist, textColor = if (empty) Colors.white else winrateColor(winrate), fontSize = 30, textAlign = TextAlign.Start)
             MKText(text = subtitle, style = TextStyles.mutedCaption, textAlign = TextAlign.End, maxLines = 2)
         }
         Spacer(Modifier.height(Spacing.s6))

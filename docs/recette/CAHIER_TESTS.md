@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 508 cas, 126 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #467, #468) plus les lots #248 et #249.
+- **Périmètre actuel** : 509 cas, 127 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #467, #468, #469) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2436,6 +2436,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : circuit à repérer dans le jeu de données
 - [ ] OK [ ] KO
 
+### CT-15.33 — Fiche adversaire « Joueur » sans war entière  📱🎯 `#469`
+- **Prérequis** : adversaire contre lequel le joueur courant n'a aucune war jouée en entier (à repérer dans le jeu de données ; sinon `non-execute`).
+- **Étapes** : 1. Ouvrir la fiche de cet adversaire en « Joueur » ; dump des cartes « Bilan face à eux » et « Séries & scores ».
+- **Attendu** : score moyen, winrate (en blanc) et éclairs / war affichent « - », jamais « 0 », « 0,0 » ni « 0 % ».
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : adversaire à repérer dans le jeu de données
+- [ ] OK [ ] KO
+
 ---
 
 ## 16. Annuaire
@@ -4355,8 +4362,9 @@ Recette du 2026-12-25.
 | #449 | Cellules et composants : affichages incorrects et cibles tactiles | CT-7.33, CT-11.6, CT-20.5, CT-22.4 |
 | #467 | Fiche adversaire : écart moyen tronqué par une division entière | CT-15.8, CT-15.10 |
 | #468 | Stats Équipe : delta en points bruts sous un écart doublé | CT-14.30 |
+| #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 
-**Total : 126 tickets référencés.**
+**Total : 127 tickets référencés.**
 
 ---
 
