@@ -308,7 +308,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 
 **Non vérifiés** : pôle 24 (parcours de bout en bout) lu par aucune zone ; annexes 28-32 consultées seulement pour quelques résultats ; pôle 0 lu pour l'inventaire seul ; `ATTENDUS.md` non lu, donc valeurs chiffrées non contrôlées. Lecture partielle (étapes et attendus) : pôles 18 et 26. Le cahier annonce 411 cas, 414 titres `### CT-` sont présents.
 
-### Couverture manquante (47)
+### Couverture manquante (35)
 
 Pôle 3
 
@@ -357,8 +357,6 @@ Pôle 14
 
 Pôle 15
 
-- Fiche Adversaire en « Joueur » › « Classement entier » : mode et tri conservés — `RootScreen.kt:178,185` (A05)
-- Classement entier des circuits contre un adversaire, tris Winrate et Position : seuil de 3 courses (CT-15.24 ne couvre que le pôle Stats) — `OpponentDetailViewModel.kt:214` (A05)
 - Curseur à 5, changer de saison, puis changer de tri : le curseur doit rester à 1 — `StatsRankingViewModel.kt:196-200,289` (A05)
 - Multi-roster désactivé (équipe 2601) : totaux de la fiche = totaux du classement (CT-25.35 ne lit que Accueil et Stats) (A05)
 - Fiche Adversaire « Joueur » avec une war partielle : éclairs / war — `OpponentDetailViewModel.kt:164-166` (A05)

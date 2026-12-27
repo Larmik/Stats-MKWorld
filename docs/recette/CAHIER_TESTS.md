@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 512 cas, 128 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #467, #468, #469, #472) plus les lots #248 et #249.
+- **Périmètre actuel** : 519 cas, 130 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #467, #468, #469, #472) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2462,6 +2462,48 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : adversaire à repérer dans le jeu de données
 - [ ] OK [ ] KO
 
+### CT-15.34 — Fiche circuit : classement complet des pilotes  📱 `#431`
+- **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Circuits » › « Île Choco 1 » ; « Équipe » ; dump de l'en-tête. 2. Carte « Pilotes sur ce circuit » › « Classement entier → » ; dump avec défilement → `t`. 3. Retour ; remonter en haut ; dump → `r`. 4. Retour aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Île Choco 1 » ; dump avec défilement (en-tête, podium de « Pilotes sur ce circuit ») → `p`. 5. « Classement entier → » ; dump avec défilement → `f`. 6. Retour ; remonter en haut ; dump → `r2`.
+- **Attendu** : `t` : titre « Pilotes sur ce circuit » ; chaque cellule porte « Joué » (manches sur le circuit, ≥ 3), « Winrate » et « Position moy. », positions croissantes ; « Larii » : Joué **350**, position **6,6** (`ATTENDUS.md`, 6,58) ; ni « Hope » (allié) ni « AFtt11 », « Louloutre », « Zρh » (sans war). `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au « joué N fois » de l'en-tête de `p` ; le « Joué » de « Larii » est inférieur à 350. `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.35 — Fiche circuit : classement complet des baggeurs  📱 `#431`
+- **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Circuits » › « Île Choco 1 » ; « Équipe » ; dump de l'en-tête. 2. Carte « Baggeurs sur ce circuit » › « Classement entier → » ; dump avec défilement → `t`. 3. Retour ; remonter en haut ; dump → `r`. 4. Retour aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Île Choco 1 » ; dump avec défilement (en-tête, podium de « Baggeurs sur ce circuit ») → `p`. 5. « Classement entier → » ; dump avec défilement → `f`. 6. Retour ; remonter en haut ; dump → `r2`.
+- **Attendu** : `t` : titre « Baggeurs sur ce circuit » ; chaque cellule porte « Joué », « Shocks » (≥ 1) et « Part », parts décroissantes ; somme des « Shocks » ≤ **82** (éclairs de l'équipe sur ce circuit, `ATTENDUS.md`), somme des « Part » ≤ 100 % ; « Hope » absent. `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au « joué N fois » de l'en-tête de `p` ; somme des « Shocks » ≤ valeur « Shocks obtenus » de la fiche `p`. `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.36 — Fiche circuit : classement complet des adversaires  📱 `#431`
+- **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Circuits » › « Île Choco 1 » ; « Équipe » ; dump de l'en-tête. 2. Carte « Adversaires sur ce circuit » › « Classement entier → » ; dump avec défilement → `t`. 3. Retour ; remonter en haut ; dump → `r`. 4. Retour aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Île Choco 1 » ; dump avec défilement (en-tête, podium de « Adversaires sur ce circuit ») → `p`. 5. « Classement entier → » ; dump avec défilement → `f`. 6. Retour ; remonter en haut ; dump → `r2`.
+- **Attendu** : `t` : titre « Adversaires sur ce circuit » ; chaque cellule porte un nom d'équipe, « Joué » (manches sur le circuit, ≥ 3), « Winrate » et « Score moyen » (écart signé), écarts décroissants. `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au « joué N fois » de l'en-tête de `p` ; `f` diffère de `t` (« Joué » plus petits). `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.37 — Fiche adversaire : liste complète des circuits et ses trois tris  📱🎯 `#431`
+- **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Adversaires » › « Butiteam » ; « Équipe ». 2. Carte « Circuits contre eux » › « Classement entier → » ; dump avec défilement → `o`. 3. Tri « Winrate » ; dump → `w`. 4. Tri « Score moy. » ; dump → `s`. 5. Retour ; dump → `r`. 6. « Joueur » ; « Classement entier → » ; tri « Position » ; dump → `pos`. 7. Retour deux fois jusqu'aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Butiteam » ; « Équipe » ; tri « Occurrences » ; dump avec défilement (en-tête, podium) → `p`. 8. « Classement entier → » ; dump avec défilement → `f`. 9. Retour ; remonter en haut ; dump → `r2`.
+- **Attendu** : titre « Circuits contre eux » ; chaque cellule porte « Joué », « Winrate » et « Score moyen » (« Position moy. » dans `pos`). `o` : « Joué » décroissants. `w` : winrates décroissants, aucun « Joué » < 3. `s` : écarts décroissants, aucun « Joué » < 3. `pos` : positions **croissantes**, aucun « Joué » < 3. `r` : fiche « Équipe », sélecteur de la carte resté sur « Score moy. » (tri partagé avec la liste). `f` : « Saison 3 » + « Amicaux » ; ses 3 premières cellules = « Plus joués » de `p`, aucun « Joué » supérieur au nombre de confrontations de l'en-tête de `p` (inférieur à **106**, total de `ATTENDUS.md`), « Joué » plus petits que dans `o`. `r2` : retour sur la fiche, même en-tête que `p`.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.38 — Fiche adversaire : classement complet des pilotes  📱 `#431`
+- **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Adversaires » › « Butiteam » ; « Équipe » ; dump de l'en-tête. 2. Carte « Pilotes contre eux » › « Classement entier → » ; dump avec défilement → `t`. 3. Retour ; remonter en haut ; dump → `r`. 4. Retour aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Butiteam » ; dump avec défilement (en-tête, podium de « Pilotes contre eux ») → `p`. 5. « Classement entier → » ; dump avec défilement → `f`. 6. Retour ; remonter en haut ; dump → `r2`.
+- **Attendu** : `t` : titre « Pilotes contre eux » ; chaque cellule porte « Joué » (wars contre eux, ≤ **106**, `ATTENDUS.md`), « Winrate » et « Position moy. », positions croissantes ; « Larii » : Joué **95**, position **6,1** (6,083, recalculé sur `test-data/wars.json`) ; ni « Hope » (allié) ni « AFtt11 », « Louloutre », « Zρh » (sans war). `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au nombre de confrontations de l'en-tête de `p` ; le « Joué » de « Larii » est inférieur à celui de `t`. `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.39 — Fiche adversaire : classement complet des baggeurs  📱 `#431`
+- **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Adversaires » › « Butiteam » ; « Équipe » ; dump de l'en-tête. 2. Carte « Baggeurs contre eux » › « Classement entier → » ; dump avec défilement → `t`. 3. Retour ; remonter en haut ; dump → `r`. 4. Retour aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Butiteam » ; dump avec défilement (en-tête, podium de « Baggeurs contre eux ») → `p`. 5. « Classement entier → » ; dump avec défilement → `f`. 6. Retour ; remonter en haut ; dump → `r2`.
+- **Attendu** : `t` : titre « Baggeurs contre eux » ; chaque cellule porte « Joué » (wars contre eux), « Shocks » (≥ 1) et « Part », parts décroissantes ; somme des « Shocks » ≤ valeur « Shocks obtenus » de la fiche, somme des « Part » ≤ 100 % ; « Hope » absent. `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au nombre de confrontations de l'en-tête de `p` ; somme des « Shocks » ≤ « Shocks obtenus » de la fiche `p`. `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.40 — « Classement entier » depuis Stats › Équipe : circuits et adversaires  📱🎯 `#431`
+- **Étapes** : 1. Stats › « Équipe », « Tout l'historique », « Amicaux » et « Officiels » cochés ; carte « Meilleurs / pires circuits » › « Classement entier → » ; dump avec défilement → `co`. 2. Tri « Winrate » ; remonter en haut ; dump → `cw`. 3. Tri « Score » ; dump → `cs`. 4. Retour ; dump. 5. Carte « Meilleurs / pires adversaires » › « Classement entier → » ; dump → `ao`. 6. Tri « Winrate » ; dump → `aw`. 7. Tri « Score » ; dump → `as`. 8. Retour ; menu de saison « Saison 3 » ; décocher « Officiels » ; dump avec défilement des podiums circuits et adversaires (tri « Occurrences ») → `p`. 9. « Classement entier → » des circuits ; dump ; retour. 10. « Classement entier → » des adversaires ; dump ; retour.
+- **Attendu** (`ATTENDUS.md` § Roster 3931) : `co` : « Île Choco 1 » en tête (Joué **382**, winrate 51,05 %), puis Joué **348** et **343**. `cw` : « Trophéopolis » (71,43 %), « Cité Fleur-de-sel 2 » (70 %), « Stade Wario » (65,62 %) en tête ; aucun « Joué » < 3. `cs` : écarts signés décroissants, aucun « Joué » < 3. `ao` : « Butiteam » (106, 51,89 %), « Dash Team » (65, 53,85 %), « Hades » (45, 33,33 %) en tête. `aw` : « Arcanum Spearhead » (100 %) en tête, aucun « Joué » < 3. `as` : écarts signés décroissants, aucun « Joué » < 3. Étapes 9 et 10 : les 3 premières cellules de chaque liste = « Plus joués » / « Plus affrontés » de `p`, « Joué » plus petits que dans `co` / `ao`. Chaque retour ramène sur Stats › « Équipe » (« Saison 3 » et « Amicaux » conservés après 9 et 10).
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
 ---
 
 ## 16. Annuaire
@@ -3316,9 +3358,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.6 — Pilotes (Circuit et Adversaire) : tri sur position  📱 `#183`
-- **Étapes** : 1. Fiche Circuit › Pilotes. 2. Fiche Adversaire › Pilotes.
-- **Attendu** : positions décimales ; tri **croissant** sur la position moyenne **affichée** ; les deux écrans donnent la même logique.
+### CT-25.6 — Pilotes (Circuit et Adversaire) : tri sur position  📱 `#183` `#431`
+- **Étapes** : 1. Fiche Circuit, « Équipe » › carte « Pilotes sur ce circuit » › « Classement entier → » (liste complète, pas le podium). 2. Fiche Adversaire, « Équipe » › carte « Pilotes contre eux » › « Classement entier → » (liste complète).
+- **Attendu** : sur les deux listes complètes, positions décimales ; tri **croissant** sur la position moyenne **affichée** ; les deux écrans donnent la même logique.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -4362,6 +4404,7 @@ Recette du 2026-12-25.
 | #375 | Classements : filtre Officiels / Amicaux réinitialisé à la sortie du pôle | CT-19.10 |
 | #376 | Accueil : carte de salutation non cliquable ; « Écart moyen » en vue équipe | CT-6.7, CT-6.13 |
 | #409 | Hygiène : rang ex æquo du tab, classements entiers sous le seuil, marges arrondies | CT-13.18, CT-14.11, CT-15.24 |
+| #431 | Cahier : classements complets des fiches Circuit et Adversaire | CT-15.34 à CT-15.40, CT-25.6 |
 | #433 | Connexion avec un compte Discord sans avatar | CT-3.5, CT-3.25 |
 | #434 | Crash quand la war n'est pas d'un roster de l'équipe en cache | CT-7.29 |
 | #435 | Saisie de course : places attribuées au mauvais joueur et doubles appuis | CT-11.7, CT-11.30, CT-11.31 |
@@ -4384,7 +4427,7 @@ Recette du 2026-12-25.
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 
-**Total : 128 tickets référencés.**
+**Total : 130 tickets référencés.**
 
 ---
 
@@ -4392,33 +4435,33 @@ Recette du 2026-12-25.
 
 | Pôle | Cas | OK | KO | Bloqué | Non exécuté |
 |---|---|---|---|---|---|
-| 2 Démarrage, mise à jour et compatibilité | 8 | | | | |
+| 2 Démarrage, mise à jour et compatibilité | 9 | | | | |
 | 3 Connexion Discord et inscription | 32 | | | | |
-| 4 Synchronisation et cohérence des données | 28 | | | | |
+| 4 Synchronisation et cohérence des données | 36 | | | | |
 | 5 Notifications | 8 | | | | |
-| 6 Accueil | 24 | | | | |
-| 7 Wars : historique, détails, tournoi et période | 34 | | | | |
-| 8 Création d'une war | 24 | | | | |
-| 9 War en cours : suivi, annulation et reprise | 12 | | | | |
-| 10 Pénalités et remplacements | 16 | | | | |
+| 6 Accueil | 25 | | | | |
+| 7 Wars : historique, détails, tournoi et période | 35 | | | | |
+| 8 Création d'une war | 30 | | | | |
+| 9 War en cours : suivi, annulation et reprise | 13 | | | | |
+| 10 Pénalités et remplacements | 17 | | | | |
 | 11 Saisie et édition d'une course | 35 | | | | |
 | 12 Validation d'une war et scores (12p) | 10 | | | | |
-| 13 Tab (PDF) | 22 | | | | |
-| 14 Stats (Mes stats / Équipe) | 29 | | | | |
-| 15 Classements et fiches détaillées | 30 | | | | |
+| 13 Tab (PDF) | 23 | | | | |
+| 14 Stats (Mes stats / Équipe) | 30 | | | | |
+| 15 Classements et fiches détaillées | 40 | | | | |
 | 16 Annuaire | 14 | | | | |
-| 17 Profil, équipe, rôles et droits | 30 | | | | |
+| 17 Profil, équipe, rôles et droits | 31 | | | | |
 | 18 Saisons | 16 | | | | |
 | 19 Navigation, filtres et état | 15 | | | | |
 | 20 Affichage : langues, thèmes et écrans | 10 (1 N/A) | | | | |
 | 21 Robustesse : réseau, interruptions et système | 7 | | | | |
 | 22 Cas limites transverses | 4 | | | | |
 | 23 Sécurité Firebase (console) | 5 | | | | |
-| 24 Parcours de bout en bout | 12 | | | | |
+| 24 Parcours de bout en bout | 14 | | | | |
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **467** | | | | |
+| **Total (hors N/A)** | **501** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)
