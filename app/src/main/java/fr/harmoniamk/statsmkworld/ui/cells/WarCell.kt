@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.Image
@@ -43,8 +44,7 @@ import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 fun WarCell(modifier: Modifier = Modifier, viewModel: WarCellViewModel, details: WarDetails, onClick: (WarDetails) -> Unit) {
     LaunchedEffect(details) { viewModel.onWarChanged(details) }
     val state = viewModel.state.collectAsStateWithLifecycle()
-    val is24p = state.value.header.teamOpponent.orEmpty().size > 1
-    when (is24p) {
+    when (details.war.is24p) {
         true -> WarCell24p(modifier, state.value, onClick = { onClick(viewModel.details) })
         else -> WarCell12p(modifier, state.value, onClick = { onClick(viewModel.details) })
     }
@@ -64,9 +64,9 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
         horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         OutcomeChip(state.outcome)
-        TeamCrest(opponent, 32.dp, fontSize = 11, color = Colors.black, text = opponent?.tag.orEmpty())
+        TeamCrest(opponent, 32.dp, fontSize = 11, text = opponent?.tag.orEmpty())
         Column(Modifier.weight(1f)) {
-            MKText(text = stringResource(R.string.home_vs, opponent?.name.orEmpty()), style = TextStyles.bold14White, textAlign = TextAlign.Start, maxLines = 1)
+            MKText(text = opponent?.let { stringResource(R.string.home_vs, it.name) }.orEmpty(), style = TextStyles.bold14White, textAlign = TextAlign.Start, maxLines = 1)
             Row(
                 Modifier.padding(top = Spacing.s2),
                 verticalAlignment = Alignment.CenterVertically,

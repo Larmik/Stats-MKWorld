@@ -151,6 +151,6 @@ fun initialsOf(name: String?): String = name
     ?.split(" ", "_", "-")
     ?.filter { it.isNotBlank() }
     ?.take(2)
-    ?.joinToString("") { it.first().uppercase() }
+    ?.joinToString("") { it.take(Character.charCount(it.codePointAt(0))).uppercase() }
     ?.takeIf { it.isNotEmpty() }
     ?: "?"

@@ -19,10 +19,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKDialog
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 
 /**
  * Bouton rond d'information (ⓘ) à côté d'un indicateur : ouvre [MKDialog] (titre = libellé,
@@ -33,21 +35,24 @@ import fr.harmoniamk.statsmkworld.ui.MKDialog
 fun MKStatInfoButton(title: String, message: String, modifier: Modifier = Modifier) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
 
-    // Pastille ronde contrastée (fond `white30` + icône blanche) : lisible sur carte sombre,
-    // 23 dp pour la cliquabilité.
+    // Pastille ronde contrastée de 23 dp, calée en haut à droite d'une cible tactile de 48 dp.
     Box(
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.TopEnd,
         modifier = modifier
-            .size(23.dp)
-            .clip(CircleShape)
-            .background(Colors.white30)
-            .clickable { showDialog = true }
-            .padding(Spacing.s3)
+            .size(48.dp)
+            .clip(MKShapes.card)
+            .clickable(role = Role.Button) { showDialog = true }
+            .padding(Spacing.s6)
     ) {
         Image(
             painter = painterResource(id = R.drawable.ic_info),
             contentDescription = title,
-            colorFilter = ColorFilter.tint(Colors.white)
+            colorFilter = ColorFilter.tint(Colors.white),
+            modifier = Modifier
+                .size(23.dp)
+                .clip(CircleShape)
+                .background(Colors.white30)
+                .padding(Spacing.s3)
         )
     }
 

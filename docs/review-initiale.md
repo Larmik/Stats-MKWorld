@@ -14,12 +14,12 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 0 | 12 |
 | A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 0 | 8 |
 | A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 0 | 10 |
-| A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 5 | 14 |
-| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 1 | 12 |
+| A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 0 | 14 |
+| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 0 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 0 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 3 | 7 | 107 |
-| **Total dédoublonné** | **2** | **7** | **101** |
+| Total relevé par zone | 3 | 1 | 107 |
+| **Total dédoublonné** | **2** | **1** | **101** |
 
 Fusions : secret Discord (A01, A09), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06).
 
@@ -40,22 +40,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | [~] O16 | Une war lancée sur un autre appareil pendant la saisie ne grise ses joueurs qu'après une synchro ou une réouverture de l'assistant (`users/` n'est pas écouté). | — (correctness) | `screen/addWar/AddWarViewModel.kt:148`, `extension/PlayerEntityExtension.kt` | A03 | — |
-
-### A07 — Cellules et cartes de stats partagées
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-| O69 | Écusson d'équipe transparent quand le logo manque, charge ou échoue : `Color(it)` lit l'index de palette MKCentral (1 à 39) comme une valeur ARGB, donc alpha 0. Il faut `toTeamColor()`, comme `MKTeamLogo`. Visible sur la carte de score et la saisie des scores 24p ; `WarCell` et `CurrentWarCell` forcent le noir. | `ui-components.md` (réutiliser l'existant) | `ui/cells/TeamCrest.kt:23` | A07 | — |
-| O71 | Bouton « − » d'éclairs toujours actif à 0, alors que celui de position se désactive en butée. Le VM borne la valeur, mais l'édition d'une course s'active quand même (`edited = true`) sans changement. « + » reste aussi actif à 3. | `stats-shocks-bagging.md` | `ui/cells/PlayerShockCell.kt:82,129` | A07 | — |
-| O72 | `initialsOf` prend `it.first()`, un demi-caractère pour un emoji : initiale illisible pour un pseudo comme « Léa 🏎️ ». Prendre le premier point de code. | — | `ui/stats/MKPodiumCell.kt:154` | A07 | — |
-| O73 | Avant la première émission du VM, `State()` vaut `outcome = 0` et des listes vides : la cellule peut afficher « N » et « vs » vide, et une war 24p s'affiche d'abord en 12p. Score, date et issue sont pourtant connus dès la création (`WarDetails`). Déduit du code, durée non mesurée. | — | `ui/cells/WarCellViewModel.kt:38,59`, `ui/cells/WarCell.kt:46` | A07 | — |
-| O74 | Cibles tactiles de 22 dp (±, empilées à 9 dp) et 23 dp (ⓘ), sous les 48 dp exigés par CT-20.5. Compose étend la zone de toucher, mais les boutons voisins se la partagent. | — | `ui/cells/PlayerShockCell.kt:158`, `ui/stats/MKStatInfoButton.kt:41` | A07 | — |
-
-### A08 — Composants transverses, use cases, workers, schémas proto
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-| O85 | Commandes maison sans rôle ni état pour TalkBack (case, onglet, étape, pastille). Accessibilité hors v1 selon le pôle 27. | — | `ui/MKCheckbox.kt:33`, `ui/MKSegmentedSelector.kt:49`, `ui/MKStepper.kt:41`, `ui/MKChip.kt:37` | A08 | — |
 
 ## 🔵 Améliorations, par thème
 
@@ -123,7 +107,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 - Clic déclaré deux fois, sur la bannière et sur la cellule qu'elle contient — `ui/cells/CurrentWarBanner.kt:63,72` (A07)
 - Tuiles voisines sans hauteur commune (`IntrinsicSize.Min`) : un libellé sur 2 lignes décale la rangée — `ui/stats/MKStatCard.kt:187`, `ui/cells/ProfileCells.kt:156`, `ui/cells/WarSummaryCells.kt:285` (A07 ; `ui-cell-layout.md`)
 - Histogramme : hauteur figée à 116 dp avec un texte en sp ; en grande police, les barres hautes sont écrasées — `ui/stats/MKDistributionCard.kt:46,53` (A07 ; `ui-cell-layout.md`)
-- Bouton ± désactivé : `alpha` placé après fond et bordure, seul le symbole est grisé — `ui/cells/PlayerShockCell.kt:163` (A07)
+- Bouton ± désactivé : `alpha` placé après fond et bordure, seul le symbole est grisé — `ui/cells/PlayerShockCell.kt:161` (A07)
 - `clickable` sans `clip` : l'ondulation déborde des coins arrondis — `ui/cells/WarCell.kt:60`, `ui/cells/CurrentWarCell.kt:61,98`, `ui/cells/PlayerCell.kt:39`, `ui/cells/TeamCell.kt:45`, `ui/cells/PositionCell.kt:29` (A07)
 - Place prise masquée par alpha 0, mais toujours cliquable pour TalkBack ; chaîne de modificateurs sur une seule ligne — `ui/cells/PositionCell.kt:29` (A07)
 - Couleurs, tailles et polices passées à la main là où un `TextStyles` existe ou manque — `ui/BaseScreen.kt:108-110`, `ui/MKChip.kt:42-51`, `ui/MKStepper.kt:45-51` (A08 ; `ui-components.md`)
@@ -365,7 +349,6 @@ Pôle 10
 Pôle 11
 
 - Édition de course ou sélection de pénalité conservée après plus de 5 s en arrière-plan ; CT-13.11 ne couvre que le Tab — `screen/editTrack/EditTrackViewModel.kt:69-89` (A04)
-- Butées du résumé : bouton « − » grisé à 0 éclair — `ui/cells/PlayerShockCell.kt:82` (A07)
 
 Pôle 14
 
@@ -475,7 +458,6 @@ Pôle 23
 - CT-18.5 : le second bouton est « Retour », pas « Annuler » (`TeamProfileScreen.kt:160`) ; la saison 5 débute à 00:01, pas 00:00 (`repository/SeasonRepository.kt:75`) (A06, A03)
 - CT-18.9 : étape 4, le toast est le même qu'à l'étape 3 (« … pendant une war »), pas un toast de lecture — `TeamProfileViewModel.kt:213` (A06)
 - CT-20.1 : attend « 1-loss streak » et l'équivalent « 1 défaite » ; le code affiche « Série de 1 défaites » — `res/values-fr/strings.xml:187`. Y ajouter la recherche de libellés anglais ou « ally » dans l'interface française (A09)
-- CT-20.5 — 48 dp exigés ; cotes du code 22 dp (±) et 23 dp (ⓘ) : KO attendu tant que O74 reste ouvert — `ui/cells/PlayerShockCell.kt:158`, `ui/stats/MKStatInfoButton.kt:41` (A07)
 - CT-22.1 et CT-22.2 : ids fictifs (99901 à 99904) toujours écartés, et nom lu sur MKCentral et non en RTDB : utiliser des ids réels — `usecase/FetchUseCase.kt:230-232` (A08)
 - CT-23.2, étape 4, ne vérifie que la racine ; comparer les règles déployées à `database.rules.json` entier. Ses écritures sur `debug/ct232` seront à déplacer si le nœud `debug` est retiré — `database.rules.json:29-32` (A10)
 - CT-25.5 : la fiche Circuit affiche la position du **joueur courant** dans les deux modes — `MapDetailViewModel.kt:135` (A05)

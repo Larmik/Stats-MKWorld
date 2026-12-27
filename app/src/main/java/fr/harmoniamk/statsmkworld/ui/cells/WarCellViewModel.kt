@@ -47,16 +47,19 @@ class WarCellViewModel @AssistedInject constructor(
 
     val state = combine(warDetails, dataStoreRepository.mkcTeam) { details, host -> details to host }
         .map { (details, host) ->
-            val mapsWon = details.warTracks.filter { it.trackOutcome() > 0 }.size
-
-            State(
-                header = WarCellHeader.of(details, host, databaseRepository.opponentTeams(details.war), databaseRepository.unknownTeamName),
-                date = Date(details.war.id).displayedString("dd/MM/yyyy"),
-                mapsWon = mapsWon,
-                outcome = details.outcome(),
-                tournament = Tournament.fromId(details.war.tournamentId)
+            stateOf(details).copy(
+                header = WarCellHeader.of(details, host, databaseRepository.opponentTeams(details.war), databaseRepository.unknownTeamName)
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), stateOf(details))
+
+    // État sans les équipes : évite un premier rendu avec une issue « N » et un score vide.
+    private fun stateOf(details: WarDetails) = State(
+        header = WarCellHeader.pending(details),
+        date = Date(details.war.id).displayedString("dd/MM/yyyy"),
+        mapsWon = details.warTracks.count { it.trackOutcome() > 0 },
+        outcome = details.outcome(),
+        tournament = Tournament.fromId(details.war.tournamentId)
+    )
 
     fun onWarChanged(details: WarDetails) {
         warDetails.value = details

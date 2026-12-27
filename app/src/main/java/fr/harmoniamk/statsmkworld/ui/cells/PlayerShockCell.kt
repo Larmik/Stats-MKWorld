@@ -19,10 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.positionColor
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
@@ -56,7 +57,7 @@ fun PlayerShockCell(
         modifier
             .clip(MKShapes.card)
             .background(Colors.white30, MKShapes.card)
-            .padding(Spacing.s11),
+            .padding(horizontal = Spacing.s4, vertical = Spacing.s11),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.s9)
     ) {
@@ -66,103 +67,101 @@ fun PlayerShockCell(
             maxLines = 1
         )
         // Grille 3 colonnes à rangées de hauteur fixe (steppers alignés) ; position = numéro coloré seul.
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s8)
-        ) {
+        // Pas d'espacement : la marge des cibles tactiles de 48 dp en tient lieu.
+        Row(verticalAlignment = Alignment.CenterVertically) {
             // Colonne des « − » : position (haut, optionnel) + shock (bas).
             Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.s9),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                StepperSlot(height = PositionRowHeight) {
+                StepperSlot {
                     onDecreasePosition?.let { StepperButton(symbol = "−", enabled = position > 1, onClick = it) }
                 }
-                StepperSlot(height = ShockRowHeight) {
-                    StepperButton(symbol = "−", onClick = onRemoveShock)
+                StepperSlot {
+                    StepperButton(symbol = "−", enabled = shockCount > 0, onClick = onRemoveShock)
                 }
             }
             // Colonne centrale : valeur de position (haut) + [icône shock + compteur] (bas).
+            // Mesurée après les colonnes ± : elle cède la place, ses textes rétrécissent.
             Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.s9),
+                modifier = Modifier.weight(1f, fill = false),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                StepperSlot(height = PositionRowHeight) {
+                StepperSlot {
                     MKText(
                         text = position.toString(),
                         font = Fonts.MKPosition,
                         textColor = position.positionColor(is24p),
                         fontSize = 34,
-                        resizable = false
+                        maxLines = 1
                     )
                 }
-                StepperSlot(height = ShockRowHeight) {
-                    // Illustration du shock collée à GAUCHE du compteur.
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.s4)
-                    ) {
+                StepperSlot {
+                    // Icône au-dessus du compteur (colonne étroite) ; elle cède la hauteur en grande police.
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Image(
                             painter = painterResource(R.drawable.shock),
                             contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.weight(1f, fill = false).size(20.dp)
                         )
                         MKText(
                             text = "×$shockCount",
                             font = Fonts.Urbanist,
                             textColor = Colors.white,
                             fontSize = 13,
-                            resizable = false
+                            maxLines = 1
                         )
                     }
                 }
             }
             // Colonne des « + » : position (haut, optionnel) + shock (bas).
             Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.s9),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                StepperSlot(height = PositionRowHeight) {
+                StepperSlot {
                     onIncreasePosition?.let { StepperButton(symbol = "+", enabled = position < maxPosition, onClick = it) }
                 }
-                StepperSlot(height = ShockRowHeight) {
-                    StepperButton(symbol = "+", onClick = onAddShock)
+                StepperSlot {
+                    StepperButton(symbol = "+", enabled = shockCount < ScoringConstants.MAX_SHOCKS, onClick = onAddShock)
                 }
             }
         }
     }
 }
 
-/** Hauteur de rangée « position » (aligne le numéro et les boutons ± de position). */
-private val PositionRowHeight = 34.dp
-
-/** Hauteur de rangée « shock » (aligne l'icône+compteur et les boutons ± de shock). */
-private val ShockRowHeight = 22.dp
+/** Hauteur de rangée et côté de la cible tactile des boutons ±. */
+private val StepperRowHeight = 48.dp
 
 /** Emplacement de grille à hauteur fixe : contenu centré, ou vide pour réserver la place. */
 @Composable
-private fun StepperSlot(height: Dp, content: @Composable () -> Unit) {
+private fun StepperSlot(content: @Composable () -> Unit) {
     Box(
-        Modifier.height(height),
+        Modifier.height(StepperRowHeight),
         contentAlignment = Alignment.Center
     ) {
         content()
     }
 }
 
-/** Bouton carré `−`/`+` ; [enabled] false = grisé et non cliquable (butée). */
+/** Bouton carré `−`/`+` (22 dp visibles, 48 dp tactiles) ; [enabled] false = grisé et non cliquable (butée). */
 @Composable
 private fun StepperButton(symbol: String, onClick: () -> Unit, enabled: Boolean = true) {
     Box(
         Modifier
-            .size(22.dp)
+            .size(StepperRowHeight)
             .clip(MKShapes.card)
-            .background(Colors.white30, MKShapes.card)
-            .border(1.dp, Colors.whiteBorderSoft, MKShapes.card)
-            .clickable(enabled = enabled, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.4f),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        MKText(text = symbol, style = TextStyles.urbanist15White, resizable = false)
+        Box(
+            Modifier
+                .size(22.dp)
+                .clip(MKShapes.card)
+                .background(Colors.white30, MKShapes.card)
+                .border(1.dp, Colors.whiteBorderSoft, MKShapes.card)
+                .alpha(if (enabled) 1f else 0.4f),
+            contentAlignment = Alignment.Center
+        ) {
+            MKText(text = symbol, style = TextStyles.urbanist15White, resizable = false)
+        }
     }
 }

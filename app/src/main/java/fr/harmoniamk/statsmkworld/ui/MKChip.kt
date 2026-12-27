@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
@@ -34,7 +37,10 @@ fun MKChip(
                 MKShapes.pill
             )
             .then(
-                if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick)
+                if (onClick != null) Modifier
+                    .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                    // Pas d'état « non sélectionné » : la pilule sert aussi de simple bouton.
+                    .semantics { if (active) selected = true }
                 else Modifier
             )
             .padding(horizontal = Spacing.s12, vertical = Spacing.s6)

@@ -2,7 +2,8 @@ package fr.harmoniamk.statsmkworld.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
@@ -36,7 +38,8 @@ fun MKSegmentedSelector(
             .fillMaxWidth()
             .background(containerColor, MKShapes.button)
             .border(1.dp, Colors.whiteBorderSoft, MKShapes.button)
-            .padding(Spacing.s3),
+            .padding(Spacing.s3)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s3)
     ) {
         items.forEachIndexed { index, label ->
@@ -46,7 +49,7 @@ fun MKSegmentedSelector(
                     .weight(1f)
                     .clip(MKShapes.chip)
                     .background(if (active) Colors.white else Colors.transparent)
-                    .clickable { onClick(index) }
+                    .selectable(selected = active, role = Role.Tab) { onClick(index) }
                     .padding(vertical = Spacing.s9),
                 contentAlignment = Alignment.Center
             ) {
