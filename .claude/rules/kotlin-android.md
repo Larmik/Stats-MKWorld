@@ -30,5 +30,3 @@ dans `ContextExtension.kt`.
 Toute classe construite par Hilt déclare un `@Inject constructor` (`@Singleton` si unique). Jamais
 de dépendance construite à la main, jamais de `@Provides` qui n'appelle qu'un constructeur ; les
 modules gardent `@Binds`, et `@Provides` pour ce que Hilt ne sait pas construire.
-Existant en tort : les `*LocalDataSource` qui font `MKDatabase.getInstance(context)` ; cible = un
-module `@Provides` de la base et des DAO.
