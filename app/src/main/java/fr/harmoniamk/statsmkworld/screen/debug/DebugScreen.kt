@@ -138,94 +138,19 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
     BaseScreen(title = stringResource(R.string.debug_title), onBack = onBack) {
         LazyColumn {
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { scope.launch { sheetState.show() } }) {
-                    MKText(
-                        text = stringResource(R.string.debug_create_test_war),
-                        style = TextStyles.urbanist14Black,
-                        modifier = Modifier.padding(vertical = Spacing.s20)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(Spacing.s1)
-                        .background(Colors.blackAlphaed)
-                )
+                DebugActionRow(stringResource(R.string.debug_create_test_war), onClick = { scope.launch { sheetState.show() } })
             }
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.onUpdateTags() }) {
-                    MKText(
-                        text = stringResource(R.string.debug_update_tags),
-                        style = TextStyles.urbanist14Black,
-                        modifier = Modifier.padding(vertical = Spacing.s20)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(Spacing.s1)
-                        .background(Colors.blackAlphaed)
-                )
+                DebugActionRow(stringResource(R.string.debug_update_tags), onClick = { viewModel.onUpdateTags() })
             }
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.onUpdateBotData() }) {
-                    MKText(
-                        text = stringResource(R.string.debug_update_bot_data),
-                        style = TextStyles.urbanist14Black,
-                        modifier = Modifier.padding(vertical = Spacing.s20)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(Spacing.s1)
-                        .background(Colors.blackAlphaed)
-                )
+                DebugActionRow(stringResource(R.string.debug_update_bot_data), onClick = { viewModel.onUpdateBotData() })
             }
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.onManageTransferts() }) {
-                    MKText(
-                        text = stringResource(R.string.debug_update_transfers),
-                        style = TextStyles.urbanist14Black,
-                        modifier = Modifier.padding(vertical = Spacing.s20)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(Spacing.s1)
-                        .background(Colors.blackAlphaed)
-                )
+                DebugActionRow(stringResource(R.string.debug_update_transfers), onClick = { viewModel.onManageTransferts() })
             }
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.onDiagnoseUnknownOpponents() }) {
-                    MKText(
-                        text = stringResource(R.string.debug_diag_opponents),
-                        style = TextStyles.urbanist14Black,
-                        modifier = Modifier.padding(vertical = Spacing.s20)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(Spacing.s1)
-                        .background(Colors.blackAlphaed)
-                )
+                DebugActionRow(stringResource(R.string.debug_diag_opponents), onClick = { viewModel.onDiagnoseUnknownOpponents() })
             }
             items(diagnostics, key = { it.warId }) { diagnostic ->
                 UnknownOpponentCell(
@@ -237,22 +162,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                 )
             }
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.onDiagnoseMissingPlayers() }) {
-                    MKText(
-                        text = stringResource(R.string.debug_diag_players),
-                        style = TextStyles.urbanist14Black,
-                        modifier = Modifier.padding(vertical = Spacing.s20)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(Spacing.s1)
-                        .background(Colors.blackAlphaed)
-                )
+                DebugActionRow(stringResource(R.string.debug_diag_players), onClick = { viewModel.onDiagnoseMissingPlayers() })
             }
             items(missingPlayers, key = { it.playerId }) { missingPlayer ->
                 MissingPlayerCell(
@@ -262,22 +172,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
             }
             // Migration rétroactive des wars officielles : aperçu d'abord, écriture à la confirmation.
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.onPreviewOfficialWars() }) {
-                    MKText(
-                        text = stringResource(R.string.debug_official_wars_preview),
-                        style = TextStyles.urbanist14Black,
-                        modifier = Modifier.padding(vertical = Spacing.s20)
-                    )
-                }
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(Spacing.s1)
-                        .background(Colors.blackAlphaed)
-                )
+                DebugActionRow(stringResource(R.string.debug_official_wars_preview), onClick = { viewModel.onPreviewOfficialWars() })
             }
             officialWars.candidates?.let { candidates ->
                 item {
@@ -307,130 +202,48 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
             }
 
             item {
-                Column {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(Modifier.weight(1f).clickable {
-                            viewModel.onNotif()
-                        }) {
-                            MKText(
-                                text = stringResource(R.string.debug_test_notif),
-                                style = TextStyles.urbanist14Black,
-                                modifier = Modifier.padding(vertical = Spacing.s20)
-                            )
-                        }
-                    }
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.s1)
-                            .background(Colors.blackAlphaed)
-                    )
-                }
+                DebugActionRow(stringResource(R.string.debug_test_notif), onClick = { viewModel.onNotif() })
             }
             item {
-                Column {
-
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(Modifier.weight(1f).clickable {
-                            when (matrixMode.value) {
-                                true -> viewModel.onMatrixEnd()
-                                else -> viewModel.onMatrix(playerId.value)
-                            }
-                        }) {
-                            MKText(
-                                text = when (matrixMode.value) {
-                                    true -> stringResource(R.string.debug_matrix_exit)
-                                    else -> stringResource(R.string.debug_matrix_enter)
-                                },
-                                style = TextStyles.urbanist14Black,
-                                modifier = Modifier.padding(vertical = Spacing.s20)
-                            )
+                DebugActionRow(
+                    text = when (matrixMode.value) {
+                        true -> stringResource(R.string.debug_matrix_exit)
+                        else -> stringResource(R.string.debug_matrix_enter)
+                    },
+                    onClick = {
+                        when (matrixMode.value) {
+                            true -> viewModel.onMatrixEnd()
+                            else -> viewModel.onMatrix(playerId.value)
                         }
-                        if (!matrixMode.value)
-                            MKTextField(
-                                modifier = Modifier.width(100.dp),
-                                value = playerId.value,
-                                backgroundColor = Colors.blackAlphaed,
-                                onValueChange = {
-                                    playerId.value = it
-                                },
-                                placeHolderRes = R.string.id_joueur
-                            )
                     }
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.s1)
-                            .background(Colors.blackAlphaed)
-                    )
+                ) {
+                    if (!matrixMode.value)
+                        MKTextField(
+                            modifier = Modifier.width(100.dp),
+                            value = playerId.value,
+                            backgroundColor = Colors.blackAlphaed,
+                            onValueChange = { playerId.value = it },
+                            placeHolderRes = R.string.id_joueur
+                        )
                 }
             }
 
             // Outils de recette : build debug uniquement.
             if (BuildConfig.DEBUG) {
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.onRunUpdateWorker() }) {
-                        MKText(
-                            text = stringResource(R.string.debug_run_worker),
-                            style = TextStyles.urbanist14Black,
-                            modifier = Modifier.padding(vertical = Spacing.s20)
-                        )
-                    }
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.s1)
-                            .background(Colors.blackAlphaed)
-                    )
+                    DebugActionRow(stringResource(R.string.debug_run_worker), onClick = { viewModel.onRunUpdateWorker() })
                 }
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.onClearDataStore() }) {
-                        MKText(
-                            text = stringResource(R.string.debug_clear_team),
-                            style = TextStyles.urbanist14Black,
-                            modifier = Modifier.padding(vertical = Spacing.s20)
-                        )
-                    }
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.s1)
-                            .background(Colors.blackAlphaed)
-                    )
+                    DebugActionRow(stringResource(R.string.debug_clear_team), onClick = { viewModel.onClearDataStore() })
                 }
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.onArmClearTeamOnWarStart() }) {
-                        MKText(
-                            text = stringResource(R.string.debug_clear_team_next_war),
-                            style = TextStyles.urbanist14Black,
-                            modifier = Modifier.padding(vertical = Spacing.s20)
-                        )
-                    }
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.s1)
-                            .background(Colors.blackAlphaed)
-                    )
+                    DebugActionRow(stringResource(R.string.debug_clear_team_next_war), onClick = { viewModel.onArmClearTeamOnWarStart() })
                 }
                 item {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(Modifier.weight(1f).clickable { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }) {
-                            MKText(
-                                text = stringResource(R.string.debug_delete_room_player),
-                                style = TextStyles.urbanist14Black,
-                                modifier = Modifier.padding(vertical = Spacing.s20)
-                            )
-                        }
+                    DebugActionRow(
+                        text = stringResource(R.string.debug_delete_room_player),
+                        onClick = { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }
+                    ) {
                         MKTextField(
                             modifier = Modifier.width(100.dp),
                             value = roomPlayerId.value,
@@ -439,35 +252,35 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             placeHolderRes = R.string.id_joueur
                         )
                     }
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.s1)
-                            .background(Colors.blackAlphaed)
-                    )
                 }
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.onInvalidateToken() }) {
-                        MKText(
-                            text = stringResource(R.string.debug_invalidate_token),
-                            style = TextStyles.urbanist14Black,
-                            modifier = Modifier.padding(vertical = Spacing.s20)
-                        )
-                    }
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.s1)
-                            .background(Colors.blackAlphaed)
-                    )
+                    DebugActionRow(stringResource(R.string.debug_invalidate_token), onClick = { viewModel.onInvalidateToken() })
                 }
             }
         }
     }
     }
+}
+
+/** Ligne d'action du menu Debug (libellé cliquable, [trailing] optionnel) suivie de son séparateur. */
+@Composable
+private fun DebugActionRow(text: String, onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.weight(1f).clickable(onClick = onClick)) {
+            MKText(
+                text = text,
+                style = TextStyles.urbanist14Black,
+                modifier = Modifier.padding(vertical = Spacing.s20)
+            )
+        }
+        trailing()
+    }
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .height(Spacing.s1)
+            .background(Colors.blackAlphaed)
+    )
 }
 
 @Composable

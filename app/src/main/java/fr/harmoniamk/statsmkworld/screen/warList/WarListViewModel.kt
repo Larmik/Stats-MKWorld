@@ -16,7 +16,7 @@ import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
-import fr.harmoniamk.statsmkworld.extension.format
+import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.get
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
@@ -149,7 +149,7 @@ class WarListViewModel @AssistedInject constructor(
                         }.mapNotNull {
                             it.value.firstOrNull()?.war?.id?.let { id ->
                                 val date = Date(id)
-                                Pair(date.format("MMMM yyyy"), it.value)
+                                Pair(date.displayedString("MMMM yyyy"), it.value)
                             }
                         }
                     details to grouped

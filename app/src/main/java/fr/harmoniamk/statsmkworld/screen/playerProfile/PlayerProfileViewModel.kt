@@ -209,11 +209,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 databaseRepository.writePlayer(it.copy(role = newRole))
                 _state.value = _state.value.copy(
                     adminButtonLabel = when (newRole) {
-                        0 -> R.string.basculer_en_tant_qu_admin
+                        Role.MEMBER.firebaseValue -> R.string.basculer_en_tant_qu_admin
                         else -> R.string.basculer_en_tant_que_membre
                     },
                     role = when (newRole) {
-                        0 -> R.string.membre
+                        Role.MEMBER.firebaseValue -> R.string.membre
                         else -> R.string.admin
                     }
                 )

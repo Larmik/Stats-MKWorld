@@ -159,19 +159,48 @@ fun WinTieLossBar(won: Int, tied: Int, loss: Int) {
 
 /**
  * Carte « bilan » : gros winrate (vert) + résumé V/N/D + barre V/N/D.
- * Sans résultat (V+N+D = 0), « - » en blanc. [subtitle] libre (ex. « de winrate sur N wars/passages »). Utilisée par les fiches
- * Adversaire (« Bilan face à eux ») et Circuit (« Performance »).
+ * Sans résultat (V+N+D = 0), « - » en blanc si [dashWhenEmpty]. [subtitle] libre (ex. « de winrate sur N wars/passages ») ;
+ * sans lui, le résumé V/N/D prend sa place. [delta] de winrate et [titleTrailing] optionnels.
+ * Utilisée par les fiches Adversaire et Circuit et par l'écran Stats.
  */
 @Composable
-fun BalanceCard(title: String, winrate: Double, won: Int, tied: Int, loss: Int, subtitle: String) {
-    val empty = won + tied + loss == 0
-    StatCard(title = title) {
+fun BalanceCard(
+    title: String,
+    winrate: Double,
+    won: Int,
+    tied: Int,
+    loss: Int,
+    subtitle: String? = null,
+    delta: Double? = null,
+    winrateTint: Color = winrateColor(winrate),
+    titleTrailing: (@Composable () -> Unit)? = null,
+    dashWhenEmpty: Boolean = true
+) {
+    val empty = dashWhenEmpty && won + tied + loss == 0
+    val summary = stringResource(R.string.stats_balance_vnd, won, tied, loss)
+    StatCard(title = title, titleTrailing = titleTrailing) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            MKText(text = if (empty) "-" else winrate.toPercentString(), font = Fonts.Urbanist, textColor = if (empty) Colors.white else winrateColor(winrate), fontSize = 30, textAlign = TextAlign.Start)
-            MKText(text = subtitle, style = TextStyles.mutedCaption, textAlign = TextAlign.End, maxLines = 2)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
+                MKText(text = if (empty) "-" else winrate.toPercentString(), font = Fonts.Urbanist, textColor = if (empty) Colors.white else winrateTint, fontSize = 30, textAlign = TextAlign.Start)
+                delta?.takeIf { it != 0.0 }?.let {
+                    MKText(
+                        text = "${it.toPercentString(signed = true)} ${if (it > 0) "↗" else "↘"}",
+                        font = Fonts.NunitoBD,
+                        textColor = if (it > 0) Colors.green else Colors.red,
+                        fontSize = 12,
+                        modifier = Modifier.padding(bottom = Spacing.s4)
+                    )
+                }
+            }
+            when (subtitle) {
+                null -> MKText(text = summary, style = TextStyles.mutedCaption)
+                else -> MKText(text = subtitle, style = TextStyles.mutedCaption, textAlign = TextAlign.End, maxLines = 2)
+            }
         }
-        Spacer(Modifier.height(Spacing.s6))
-        MKText(text = stringResource(R.string.stats_balance_vnd, won, tied, loss), style = TextStyles.mutedCaption, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+        subtitle?.let {
+            Spacer(Modifier.height(Spacing.s6))
+            MKText(text = summary, style = TextStyles.mutedCaption, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+        }
         Spacer(Modifier.height(Spacing.s11))
         WinTieLossBar(won, tied, loss)
     }

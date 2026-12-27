@@ -38,7 +38,21 @@ class MKCentralRepository @Inject constructor(
     override suspend fun findPlayer(discordId: String) = mkCentralDataSource.findPlayer(discordId)
     override suspend fun getPlayer(playerId: String) = mkCentralDataSource.getPlayer(playerId)
     override suspend fun getTeam(teamId: String) = mkCentralDataSource.getTeam(teamId)
-    override suspend fun searchAllPlayers(term: String) = mkCentralDataSource.searchAllPlayers(term)
+
+    // Pages parcourues en séquence (pas de parallélisme vers MKCentral), plafonnées : la recherche
+    // « detailed » est lente par page. shortcut: 2 pages max, affiner le terme au-delà.
+    override suspend fun searchAllPlayers(term: String): List<MKCPlayer>? {
+        val players = mutableListOf<MKCPlayer>()
+        var page = 1
+        do {
+            val response = mkCentralDataSource.searchPlayers(page, term).successResponse
+            if (response == null && page == 1) return null
+            players.addAll(response?.playerList.orEmpty())
+            val pageCount = response?.pageCount ?: 0
+        } while (page++ < minOf(pageCount, 2)) // 2 pages max
+        // Un joueur répété d'une page à l'autre ferait planter les clés de la grille.
+        return players.distinctBy { it.id }
+    }
 
     // Séquentiel : une rafale parallèle se fait throttler par MKCentral.
     override suspend fun getAvatars(playerIds: List<String>): Map<String, String?> =

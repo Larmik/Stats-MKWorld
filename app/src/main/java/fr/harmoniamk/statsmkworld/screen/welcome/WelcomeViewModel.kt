@@ -17,7 +17,6 @@ import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.extension.safeSubList
 import fr.harmoniamk.statsmkworld.extension.withFullStats
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
@@ -39,13 +38,14 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class WelcomeViewModel @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    firebaseRepository: FirebaseRepositoryInterface,
+    private val firebaseRepository: FirebaseRepositoryInterface,
     databaseRepository: DatabaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface
 ) : ViewModel() {
@@ -102,14 +102,7 @@ class WelcomeViewModel @Inject constructor(
                 firebaseRepository.listenToCurrentWar(rosterId)
                     // Lecture refusée : la dernière valeur reste.
                     .catch {}
-                    // Restauration en échec : tracée, l'écoute continue.
-                    .onEach { war ->
-                        runCatching { firebaseRepository.restoreCurrentWarIfHost(war) }
-                            .onFailure {
-                                if (it is CancellationException) throw it
-                                FirebaseCrashlytics.getInstance().recordException(it)
-                            }
-                    }
+                    .onEach(::restoreCurrentWar)
                     // Hors ligne le listener peut ne jamais émettre : sans amorce, l'Accueil reste en loader.
                     // Amorce = war déjà affichée, pour que la bannière ne clignote pas à la reprise.
                     .onStart { emit(_state.value.currentWar?.takeIf { it.teamHost == rosterId }) }
@@ -143,11 +136,11 @@ class WelcomeViewModel @Inject constructor(
                         ?.withFullStats(is24p = false),
                     playerStats = wars.takeIf { it.isNotEmpty() }
                         ?.withFullStats(userId = player.id.toString(), is24p = false),
-                    teamRecentResults = wars.safeSubList(0, 3),
+                    teamRecentResults = wars.take(3),
                     // Vue Moi : même critère de participation que `playerStats` (`playedWholeWar`).
                     playerRecentResults = wars
                         .filter { it.war.playedWholeWar(player.id.toString()) }
-                        .safeSubList(0, 3)
+                        .take(3)
                 )
             }
 
@@ -165,6 +158,17 @@ class WelcomeViewModel @Inject constructor(
             )
         }
         .mergedStateIn(viewModelScope, _state)
+
+    /** Écriture hors de la chaîne `state` ; un échec est tracé. */
+    private fun restoreCurrentWar(war: War?) {
+        viewModelScope.launch {
+            runCatching { firebaseRepository.restoreCurrentWarIfHost(war) }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    FirebaseCrashlytics.getInstance().recordException(it)
+                }
+        }
+    }
 
     /** Sélection de saison (null = tout l'historique). Pose `loading` immédiatement ; le
      * `combine` émet ensuite `loading = false`. */

@@ -23,12 +23,6 @@ fun List<Maps>.displayedMap(): Maps? = lastOrNull()
 /** Tag affiché sous le nom du circuit ; aucun pour une course avec intermission. */
 fun List<Maps>.displayedTag(): String? = singleOrNull()?.name
 
-fun <T> List<T>.safeSubList(from: Int, to: Int): List<T> = when {
-    this.size < to -> this
-    to < from -> listOf()
-    else -> this.subList(from, to)
-}
-
 /** Taille de la liste, ou 1 si elle est vide — évite une division par zéro dans les moyennes. */
 fun List<*>.sizeOrOne(): Int = size.takeIf { it > 0 } ?: 1
 

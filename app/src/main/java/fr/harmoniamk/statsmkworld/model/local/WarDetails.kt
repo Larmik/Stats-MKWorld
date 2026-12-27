@@ -133,8 +133,7 @@ data class WarTrackDetails(val track: WarTrack, val is24p: Boolean): Parcelable,
         teamScore.takeIf { it != 0 }?.let { maxPointsPerTrack - it } ?: 0
     }
 
-    private val diffScore: Int =
-        opponentScore.takeIf { it != 0 }?.let { teamScore - it } ?: 0
+    private val diffScore: Int = track.diffScore(is24p)
 
     val displayedResult: String = "$teamScore - $opponentScore"
 

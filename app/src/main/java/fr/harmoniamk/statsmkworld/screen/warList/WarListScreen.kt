@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import androidx.compose.runtime.remember
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +74,13 @@ fun WarListScreen(
 
     // Sous-titre : « wars de <joueur> » si filtré sur un joueur, sinon « N wars ».
     // Compteur calculé après le filtre de résultat.
-    val warCount = state.value.wars.sumOf { (_, list) -> list.count { matches(it, filter) } }
+    val wars = state.value.wars
+    // Mois sans war retenue écartés.
+    val filteredWars = remember(wars, filter) {
+        wars.map { (month, list) -> month to list.filter { matches(it, filter) } }
+            .filter { (_, list) -> list.isNotEmpty() }
+    }
+    val warCount = filteredWars.sumOf { (_, list) -> list.size }
     val subtitle = state.value.playerName
         ?.let { stringResource(R.string.wars_of_player, it, warCount) }
         ?: stringResource(R.string.wars_count, warCount)
@@ -132,40 +139,37 @@ fun WarListScreen(
                 }
             }
 
-            if (state.value.wars.all { (_, list) -> list.none { matches(it, filter) } }) item {
+            if (filteredWars.isEmpty()) item {
                 MKEmptyState(if (state.value.wars.isEmpty()) R.string.empty_wars else R.string.search_no_result)
             }
 
             // 2. Historique groupé par mois (sticky headers), filtré par résultat.
-            state.value.wars.forEach { (month, wars) ->
-                val filtered = wars.filter { matches(it, filter) }
-                if (filtered.isNotEmpty()) {
-                    stickyHeader {
-                        Row(
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .mkCard()
-                        ) {
-                            MKText(
-                                text = "$month (${filtered.size})",
-                                style = TextStyles.bold14White,
-                                modifier = Modifier.padding(vertical = Spacing.s8)
-                            )
-                        }
-                    }
-                    items(filtered, key = { it.war.id }) {
-                        WarCell(
-                            viewModel = hiltViewModel(
-                                key = it.war.id.toString(),
-                                creationCallback = { factory: WarCellViewModel.Factory ->
-                                    factory.create(it)
-                                }
-                            ),
-                            details = it,
-                            onClick = onWarDetailsClick
+            filteredWars.forEach { (month, filtered) ->
+                stickyHeader {
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .mkCard()
+                    ) {
+                        MKText(
+                            text = "$month (${filtered.size})",
+                            style = TextStyles.bold14White,
+                            modifier = Modifier.padding(vertical = Spacing.s8)
                         )
                     }
+                }
+                items(filtered, key = { it.war.id }) {
+                    WarCell(
+                        viewModel = hiltViewModel(
+                            key = it.war.id.toString(),
+                            creationCallback = { factory: WarCellViewModel.Factory ->
+                                factory.create(it)
+                            }
+                        ),
+                        details = it,
+                        onClick = onWarDetailsClick
+                    )
                 }
             }
         }

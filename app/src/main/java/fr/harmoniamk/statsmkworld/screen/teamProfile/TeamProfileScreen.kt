@@ -73,15 +73,34 @@ fun TeamProfileScreen(
     onBack: () -> Unit,
     onPlayerClick: (String) -> Unit
 ) {
+    AddAllySheet(viewModel = viewModel, onBack = onBack) { onAddAllyClick ->
+        BaseScreen(title = stringResource(R.string.team_profile), onBack = onBack) {
+            TeamProfileContent(
+                viewModel = viewModel,
+                onPlayerClick = onPlayerClick,
+                onAddAllyClick = onAddAllyClick
+            )
+        }
+    }
+}
+
+/**
+ * Sheet « Ajouter un ally » autour de [content], qui reçoit l'action d'ouverture. Mutualisé entre
+ * [TeamProfileScreen] et le pôle Profil.
+ */
+@Composable
+fun AddAllySheet(
+    viewModel: TeamProfileViewModel,
+    onBack: () -> Unit,
+    content: @Composable (onAddAllyClick: () -> Unit) -> Unit
+) {
     val bottomSheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
     val scope = rememberCoroutineScope()
     val state = viewModel.state.collectAsStateWithLifecycle()
     val playerSearch = rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
-        viewModel.onDismiss.collect {
-            bottomSheetState.hide()
-        }
+        viewModel.onDismiss.collect { bottomSheetState.hide() }
     }
 
     MKBottomSheet(
@@ -110,17 +129,11 @@ fun TeamProfileScreen(
             }
         }
     ) {
-        BaseScreen(title = stringResource(R.string.team_profile), onBack = onBack) {
-            TeamProfileContent(
-                viewModel = viewModel,
-                onPlayerClick = onPlayerClick,
-                onAddAllyClick = {
-                    // Bottomsheet réinitialisé à chaque ouverture.
-                    playerSearch.value = ""
-                    viewModel.onSearchPlayers("")
-                    scope.launch { bottomSheetState.show() }
-                }
-            )
+        content {
+            // Bottomsheet réinitialisé à chaque ouverture.
+            playerSearch.value = ""
+            viewModel.onSearchPlayers("")
+            scope.launch { bottomSheetState.show() }
         }
     }
 }
@@ -130,7 +143,7 @@ fun TeamProfileScreen(
  * titre : posé dans un [ColumnScope]. Mutualisé entre [TeamProfileScreen] et l'onglet Équipe du
  * pôle Profil.
  *
- * @param onAddAllyClick ouvre le sheet « Ajouter un ally » (hébergé par l'appelant).
+ * @param onAddAllyClick ouvre le sheet « Ajouter un ally » (cf. [AddAllySheet]).
  */
 @Composable
 fun ColumnScope.TeamProfileContent(

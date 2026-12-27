@@ -527,7 +527,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             val is24p = it.arguments?.getBoolean("is24p")
             EditTrackScreen(
                 viewModel = hiltViewModel(
-                    key = "${track?.track?.id}",
+                    key = "${track?.track?.id}-$is24p",
                     creationCallback = { factory: EditTrackViewModel.Factory ->
                         factory.create(track, is24p == true)
                     }

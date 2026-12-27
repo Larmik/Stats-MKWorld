@@ -111,15 +111,15 @@ class PDFRepository @Inject constructor(
         val tempFile = File(context.cacheDir, "temp_doc.pdf")
         FileOutputStream(tempFile).use { pdfDocument.writeTo(it) }
         pdfDocument.close()
-        val fileDescriptor = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY)
-        val pdfRenderer = PdfRenderer(fileDescriptor)
-        val page = pdfRenderer.openPage(0)
-        val bitmap = createBitmap(page.width, page.height)
-        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        val compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
-        page.close()
-        pdfRenderer.close()
-        fileDescriptor.close()
+        val compressed = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY).use { fileDescriptor ->
+            PdfRenderer(fileDescriptor).use { pdfRenderer ->
+                pdfRenderer.openPage(0).use { page ->
+                    val bitmap = createBitmap(page.width, page.height)
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
+                }
+            }
+        }
         tempFile.delete()
         // `compress` signale un échec par `false` : levé pour que l'entrée MediaStore soit supprimée.
         if (!compressed) throw IOException("Compression JPEG en échec")

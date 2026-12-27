@@ -5,6 +5,7 @@ option java_multiple_files = true;
 
 
 message MKCPlayerProto {
+  reserved 4 to 6, 11;
   int64 id = 1;
   string name = 2;
   string country_code = 3;

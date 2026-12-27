@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -11,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 
 /**
  * Pastille cliquable de header, composant **partagé unique** : fond blanc translucide,
@@ -29,8 +27,7 @@ fun MKHeaderChip(
     Row(
         modifier = modifier
             .clip(shape)
-            .background(Colors.white30, shape)
-            .border(1.dp, Colors.whiteBorderSoft, shape)
+            .mkPill(shape)
             .clickable(onClick = onClick)
             .padding(horizontal = Spacing.s10, vertical = Spacing.s7),
         verticalAlignment = Alignment.CenterVertically,

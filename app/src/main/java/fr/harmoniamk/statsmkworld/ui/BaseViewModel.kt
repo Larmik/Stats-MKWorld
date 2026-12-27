@@ -10,6 +10,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+// Initiale et émise identiques ; ordre inversé en build debug.
+private val defaultColors = listOf(Colors.blue, Colors.green, Colors.yellow, Colors.red, Colors.purple)
+    .let { if (BuildConfig.DEBUG) it.reversed() else it }
+    .let { listOf(Colors.black) + it + Colors.black }
+
 @HiltViewModel
 class BaseViewModel @Inject constructor(dataStoreRepository: DataStoreRepositoryInterface): ViewModel() {
     val colors = dataStoreRepository.matrixMode
@@ -26,32 +31,7 @@ class BaseViewModel @Inject constructor(dataStoreRepository: DataStoreRepository
                     Colors.grey70,
                     Colors.grey90
                 )
-                BuildConfig.DEBUG -> listOf(
-                    Colors.black,
-                    Colors.purple,
-                    Colors.red,
-                    Colors.yellow,
-                    Colors.green,
-                    Colors.blue,
-                    Colors.black
-                )
-                else -> listOf(
-                    Colors.black,
-                    Colors.blue,
-                    Colors.green,
-                    Colors.yellow,
-                    Colors.red,
-                    Colors.purple,
-                    Colors.black
-                )
+                else -> defaultColors
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000),  listOf(
-            Colors.black,
-            Colors.blue,
-            Colors.green,
-            Colors.yellow,
-            Colors.red,
-            Colors.purple,
-            Colors.black
-        ))
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), defaultColors)
 }

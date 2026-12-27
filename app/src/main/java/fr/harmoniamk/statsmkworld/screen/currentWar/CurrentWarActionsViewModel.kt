@@ -95,11 +95,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                 isCreator = isCreator,
                 players = players,
                 penalties = (listOfNotNull(roster?.id).map { it.toString() } + teamOpponents.map { it.id })
-                    .flatMap { team -> listOf(
-                        PenaltyType.Minus10(team),
-                        PenaltyType.Minus15(team),
-                        PenaltyType.Minus20(team)
-                    ) }
+                    .flatMap { team -> listOf(10, 15, 20).map { PenaltyType(team, it) } }
                     .map { PenaltySelector(it, it == selectedPenalty) },
                 teamHost = teamHost,
                 teamOpponent = teamOpponents,
@@ -138,11 +134,7 @@ class CurrentWarActionsViewModel @Inject constructor(
     fun onPenaltyValidated() {
         if (!state.value.isCreator || penaltyInProgress) return
         state.value.penalties?.singleOrNull { it.isSelected }?.penalty?.let { penaltyType ->
-            val penalty = when (penaltyType) {
-                is PenaltyType.Minus10 -> WarPenalty(teamId = penaltyType.teamId, 10)
-                is PenaltyType.Minus15 -> WarPenalty(teamId = penaltyType.teamId, 15)
-                is PenaltyType.Minus20 -> WarPenalty(teamId = penaltyType.teamId, 20)
-             }
+            val penalty = WarPenalty(teamId = penaltyType.teamId, penaltyType.amount)
             state.value.war?.let {
                 penaltyInProgress = true
                 val penalties = mutableListOf<WarPenalty>()
@@ -207,14 +199,7 @@ class CurrentWarActionsViewModel @Inject constructor(
 
     fun clearPenalties() {
         _state.value = _state.value.copy(
-            penalties = (listOf(state.value.teamHost) + state.value.teamOpponent.orEmpty())
-            .filterNotNull()
-            .flatMap { team -> listOf(
-                PenaltyType.Minus10(team.id),
-                PenaltyType.Minus15(team.id),
-                PenaltyType.Minus20(team.id)
-            ) }
-            .map { PenaltySelector(it, false) })
+            penalties = state.value.penalties?.map { it.copy(isSelected = false) })
     }
 
     fun cancelWar() {
