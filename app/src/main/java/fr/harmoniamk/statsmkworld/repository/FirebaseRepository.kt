@@ -106,11 +106,15 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     private val database = Firebase.database.reference
 
-    override suspend fun signInAnonymously(): Boolean = suspendCancellableCoroutine { cont ->
-        Firebase.auth.signInAnonymously()
-            .addOnSuccessListener { cont.resume(true) }
-            .addOnFailureListener { cont.resume(false) }
-    }
+    // Délai borné : sur un réseau connecté mais muet, le splash ne reste pas suspendu.
+    override suspend fun signInAnonymously(): Boolean =
+        withTimeoutOrNull(FIREBASE_TIMEOUT_MS) {
+            suspendCancellableCoroutine<Boolean> { cont ->
+                Firebase.auth.signInAnonymously()
+                    .addOnSuccessListener { cont.resume(true) }
+                    .addOnFailureListener { cont.resume(false) }
+            }
+        } ?: false
 
     override fun isUserConnected(): Boolean = Firebase.auth.currentUser != null
 

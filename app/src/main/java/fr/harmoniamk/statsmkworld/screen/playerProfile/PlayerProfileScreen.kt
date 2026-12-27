@@ -48,6 +48,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKDialog
+import fr.harmoniamk.statsmkworld.ui.MKLoadError
 import fr.harmoniamk.statsmkworld.ui.MKLoaderDialog
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.OnLifecycleEvent
@@ -175,7 +176,10 @@ fun ColumnScope.PlayerProfileContent(
     }
 
     when (val player = state.value.player) {
-        null -> CircularProgressIndicator()
+        null -> when (state.value.loadError) {
+            true -> MKLoadError(onRetry = viewModel::onRetry)
+            else -> CircularProgressIndicator()
+        }
         else -> {
             val roster = player.mkWorldRoster()
             val avatar = player.userSettings?.avatar?.mkcentralUrl

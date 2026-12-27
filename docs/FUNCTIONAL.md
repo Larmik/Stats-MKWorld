@@ -181,7 +181,7 @@ Les **informations officielles** des tournois viennent de **MKCentral** (les log
 
 Le pôle **Wars** rassemble tout ce qui concerne tes matchs. **Comment y accéder :** icône drapeau dans la barre du bas.
 
-En haut de l'écran, le titre indique le **nombre total de wars**. À droite, un bouton **« + » (Créer une war)** te permet de lancer un nouveau match — il est réservé aux **Admins et Leaders** et disparaît tant qu'une war est déjà en cours (on ne peut suivre qu'une war à la fois). Le détail de la création est expliqué au [chapitre 11](#11-enregistrer-une-war-pas-à-pas).
+En haut de l'écran, le titre indique le **nombre total de wars**. À droite, un bouton **« + » (Créer une war)** te permet de lancer un nouveau match — il est réservé aux **Admins et Leaders** et disparaît tant qu'une war est déjà en cours (on ne peut suivre qu'une war à la fois). Il reste aussi masqué tant que l'app n'a pas pu lire la war en cours ou ton rôle (démarrage hors connexion, par exemple). Le détail de la création est expliqué au [chapitre 11](#11-enregistrer-une-war-pas-à-pas).
 
 > **Où reprendre une war en cours ?** Ce n'est pas sur cet écran, mais depuis l'**Accueil** (la bannière verte « En direct »). L'historique des Wars ne montre que les wars **terminées**.
 
@@ -299,12 +299,12 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 
 ### Onglet Équipe
 
-Si ton équipe est introuvable sur l'appareil, l'onglet affiche « Équipe introuvable ».
+L'onglet s'affiche d'abord avec les données enregistrées sur ton téléphone ; les rôles à jour, les boutons puis les photos manquantes arrivent ensuite. Si ton équipe est introuvable sur l'appareil, l'onglet affiche « Équipe introuvable ».
 
 - **La carte d'identité de l'équipe** : logo (ou tag), nom, tag, date de création et bio.
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
-  - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Manager, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche.
+  - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Manager, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche (si elle ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent).
   - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
@@ -319,7 +319,7 @@ L'**Annuaire** te permet de chercher n'importe quel joueur ou équipe enregistr�
 Deux onglets :
 
 - **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Un loader s'affiche pendant la recherche, puis le message « Aucun résultat » s'il n'y a rien ou un message d'erreur réseau (par exemple hors connexion) ; la recherche ne remonte que les premiers résultats, affine le terme pour cibler un joueur. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
-- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs) ; la recherche ignore la casse et les accents. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs). Une requête sans équipe correspondante affiche « Aucun résultat ». Les textes saisis dans les deux onglets sont conservés : au retour d'un profil, les champs et les listes filtrées sont retrouvés.
+- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs) ; la recherche ignore la casse et les accents. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs) : les membres apparaissent avec leurs initiales, puis les photos s'affichent. Si la fiche ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent. Une requête sans équipe correspondante affiche « Aucun résultat ». Les textes saisis dans les deux onglets sont conservés : au retour d'un profil, les champs et les listes filtrées sont retrouvés.
 
 ---
 
@@ -327,7 +327,7 @@ Deux onglets :
 
 C'est la fonctionnalité centrale de l'application : suivre une war en direct. Voici le parcours complet.
 
-> **Qui peut créer une war ?** Les **Admins et Leaders**, dès qu'il n'y a **aucune war en cours**.
+> **Qui peut créer une war ?** Les **Admins et Leaders**, dès qu'il n'y a **aucune war en cours** (le bouton reste masqué tant que l'app n'a pas pu le vérifier, hors connexion par exemple).
 
 ### Lancer une nouvelle war
 
@@ -554,7 +554,7 @@ Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la
 
 Concrètement :
 
-- Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours.
+- Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours ; il reste masqué tant que la war en cours ou ton rôle n'a pas pu être lu.
 - L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un ally »** de l'onglet Équipe.
 - Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader (ni manager MKCentral).
 - **« Démarrer une nouvelle saison »** est réservé aux **Leaders** (pas aux Admins).
@@ -573,7 +573,7 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 - **Notifications** — Te préviennent quand une mise à jour de tes données est terminée. Appuyer sur la notification ouvre l'app (ou la ramène au premier plan) sur l'Accueil.
 - **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation.
 - **Déconnexion** — Te déconnecte, efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion (jamais sur la page d'erreur du parcours d'inscription). La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
-- **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone) : l'Accueil s'affiche avec ces données dès le lancement, sans attendre le réseau. En revanche, le pôle **Wars** et l'onglet **Équipe** du Profil ne s'affichent pas à partir des données locales. La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
+- **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone) : l'Accueil s'affiche avec ces données dès le lancement, sans attendre le réseau, comme le pôle **Wars** et l'onglet **Équipe** du Profil (le bouton « + » reste masqué hors connexion au démarrage). La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
 
 ---
 
@@ -583,7 +583,7 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 Non. L'application ne gère qu'**une war en cours à la fois**. Il faut valider ou annuler la war courante avant d'en créer une nouvelle.
 
 **Je ne vois pas le bouton pour créer une war. Pourquoi ?**
-Soit une war est déjà en cours (le bouton est caché tant qu'elle n'est pas validée ou annulée), soit tu es **Membre** : seuls les Admins et Leaders créent les wars.
+Soit une war est déjà en cours (le bouton est caché tant qu'elle n'est pas validée ou annulée), soit tu es **Membre** : seuls les Admins et Leaders créent les wars. Il est aussi masqué tant que l'app n'a pas pu lire la war en cours ou ton rôle (démarrage hors connexion, par exemple).
 
 **Un adversaire s'affiche « Équipe inconnue ». C'est grave ?**
 Non. Cela arrive quand une équipe adverse a disparu du registre ou n'a jamais été synchronisée. La war reste valable et ses scores sont intacts ; seul le nom ne peut plus être retrouvé.

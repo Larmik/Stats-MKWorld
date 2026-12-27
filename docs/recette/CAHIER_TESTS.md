@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 484 cas, 111 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436) plus les lots #248 et #249.
+- **Périmètre actuel** : 486 cas, 112 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -288,6 +288,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Publier `minimumVersion` = `versionCode` + 1. 2. `am force-stop`. 3. Ouvrir le lien `https://statsmkworld.com/?code=test` (`am start -a android.intent.action.VIEW -d …`). 4. Attendre 10 s ; dump. 5. Restaurer `minimumVersion`.
 - **Attendu** : le dialogue « Mise à jour nécessaire » reste affiché et bloque l'app ; l'écran d'inscription n'apparaît pas.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `RC-MinVer` · **Grappe** : `G-LECTURE` · **Raison** : publication Remote Config par l'humain
+- [ ] OK [ ] KO
+
+### CT-2.9 — Splash sur un réseau connecté mais muet  📱🎯 `#437`
+- **Étapes** : 1. Réinstaller l'app (`I-Neuf`). 2. Proxy retenant toutes les requêtes sans répondre (appareil toujours « connecté »). 3. Lancer l'app ; attendre 20 s ; dump. 4. Retirer le proxy.
+- **Attendu** : le splash est quitté : l'onboarding (« Bienvenue ! ») s'affiche.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : réseau muet simulé par proxy
 - [ ] OK [ ] KO
 
 ---
@@ -1098,10 +1104,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : coupure à chronométrer
 - [ ] OK [ ] KO
 
-### CT-7.30 — Pôle Wars après un démarrage à froid hors ligne  📱🎯
-- **Note** : KO attendu tant que R12 reste ouvert (`review-initiale.md`).
+### CT-7.30 — Pôle Wars après un démarrage à froid hors ligne  📱🎯 `#437`
 - **Étapes** : 1. Mode avion ; `am force-stop` ; relancer. 2. Onglet « Wars » ; attendre 15 s ; dump.
-- **Attendu** : l'historique s'affiche depuis les données locales.
+- **Attendu** : l'historique s'affiche depuis les données locales, sans bouton « + ».
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
@@ -1123,6 +1128,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Ouvrir le détail d'une war contre une équipe sans logo ; capture. 2. Mode avion ; `pm` cache image vidé ; rouvrir ; capture.
 - **Attendu** : l'écusson a un fond coloré portant le tag (jamais transparent).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : couleur jugée sur capture
+- [ ] OK [ ] KO
+
+### CT-7.34 — Bouton « + » au retour du réseau  📱🎯 `#437`
+- **Étapes** : 1. Mode avion ; `am force-stop` ; relancer ; onglet « Wars » ; dump. 2. Désactiver le mode avion, sans quitter l'écran ; attendre 30 s ; dump.
+- **Attendu** : après 1 : historique affiché, pas de « + » ; après 2 : le « + » apparaît (Leader, aucune war en cours).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
 ---
@@ -1246,9 +1257,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.18 — Une war déjà en cours : création impossible  📱🎯 `#253` `#302`
-- **Étapes** : 1. A2 : session `C-Leader` Marss (13963) ; créer une war contre « Dash Team ». 2. A1 : session `C-Leader` Larii, synchronisé ; onglet Wars ; dump → `sync`. 3. A1 : mode avion on ; `force-stop` ; relancer ; Wars › « + » › choisir un adversaire › 6 joueurs › « Démarrer la war » ; mode avion off ; `GET currentWars/3931.json` → `rtdb`.
-- **Attendu** : `sync` : pas de bouton « + » ; `rtdb` : la war créée en 1 est **intacte** (même adversaire « Dash Team », mêmes courses) et aucune seconde war n'existe ; **verdict humain sur capture** : toast « Impossible de démarrer la war : une war est déjà en cours » si la création a pu être tentée.
+### CT-8.18 — Une war déjà en cours : création impossible  📱🎯 `#253` `#302` `#437`
+- **Étapes** : 1. A1 : session `C-Leader` Larii, synchronisé, aucune war en cours ; Wars › « + » › choisir un adversaire › 6 joueurs ; rester au récap. 2. A1 : mode avion on. 3. A2 : session `C-Leader` Marss (13963) ; créer une war contre « Dash Team ». 4. A1 : « Démarrer la war » ; mode avion off ; `GET currentWars/3931.json` → `rtdb`. 5. A1 : revenir à l'onglet Wars ; dump → `sync`.
+- **Attendu** : `sync` : pas de bouton « + » ; `rtdb` : la war créée en 3 est **intacte** (même adversaire « Dash Team », mêmes courses) et aucune seconde war n'existe ; **verdict humain sur capture** : un toast signale que la war n'a pas démarré (hors ligne ou war déjà en cours).
 - **Constat recette 20/12** : KO. Créée hors synchro avec une war en cours, la nouvelle war écrase l'existante : vérifier l'absence de war en cours avant toute création.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours`, `N-Avion` · **Grappe** : `G-WAR` · **Raison** : 2ᵉ appareil (`A2`) et reproduction de l'état « non synchronisé » (cache local sans la war) à l'étape 3 : non automatisés ; toast éphémère à juger sur capture
 - [ ] OK [ ] KO
@@ -2585,9 +2596,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : échecs RTDB à provoquer
 - [ ] OK [ ] KO
 
-### CT-17.26 — Fiche d'un autre joueur hors ligne  📱🎯
-- **Étapes** : 1. Mode avion. 2. Profil › Équipe › ouvrir un membre ; attendre 15 s ; dump.
-- **Attendu** : la fiche s'affiche ou un message d'erreur apparaît, pas de loader sans fin.
+### CT-17.26 — Fiche d'un autre joueur hors ligne  📱🎯 `#437`
+- **Étapes** : 1. Mode avion. 2. Profil › Équipe › ouvrir un membre ; attendre 15 s ; dump. 3. Désactiver le mode avion ; « Recommencer » ; dump.
+- **Attendu** : après 2 : message d'erreur et bouton « Recommencer », pas de loader sans fin ; après 3 : la fiche s'affiche.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
@@ -2598,10 +2609,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console`, `N-Avion` · **Grappe** : `G-DESTRUCTIF` · **Raison** : cohérence à juger
 - [ ] OK [ ] KO
 
-### CT-17.28 — Onglet Équipe hors ligne et fiche publique sans MKCentral  📱🎯
-- **Note** : KO attendu tant que O53 reste ouvert (`review-initiale.md`).
-- **Étapes** : 1. Mode avion ; Profil › « Équipe ». 2. Rétablir, bloquer MKCentral ; ouvrir la fiche d'une autre équipe.
-- **Attendu** : l'onglet Équipe affiche les données locales ; la fiche publique signale l'erreur sans loader sans fin.
+### CT-17.28 — Onglet Équipe hors ligne et fiche publique sans MKCentral  📱🎯 `#437`
+- **Étapes** : 1. Mode avion ; Profil › « Équipe ». 2. Rétablir, bloquer MKCentral ; ouvrir la fiche d'une autre équipe. 3. Débloquer MKCentral ; « Recommencer ».
+- **Attendu** : l'onglet Équipe affiche les données locales ; la fiche publique affiche un message et « Recommencer », sans loader sans fin ; après 3 : la fiche s'affiche.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : blocage MKCentral par proxy
 - [ ] OK [ ] KO
 
@@ -4230,8 +4240,9 @@ Recette du 2026-12-25.
 | #434 | Crash quand la war n'est pas d'un roster de l'équipe en cache | CT-7.29 |
 | #435 | Saisie de course : places attribuées au mauvais joueur et doubles appuis | CT-11.7, CT-11.30, CT-11.31 |
 | #436 | Création de war : saisie perdue, échec muet hors ligne et joueurs proposés | CT-8.2, CT-8.3, CT-8.4, CT-8.8, CT-8.17, CT-8.22, CT-8.23, CT-8.24, CT-8.25, CT-8.26, CT-8.27, CT-8.28, CT-9.11, CT-10.15, CT-17.29 |
+| #437 | Écrans vides ou bloqués en attente du réseau | CT-2.9, CT-7.30, CT-7.34, CT-8.18, CT-17.26, CT-17.28 |
 
-**Total : 97 tickets référencés.**
+**Total : 98 tickets référencés.**
 
 ---
 
