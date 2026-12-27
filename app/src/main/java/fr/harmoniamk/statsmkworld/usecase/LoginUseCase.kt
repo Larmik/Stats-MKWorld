@@ -5,14 +5,11 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.flow.firstOrNull
-import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
@@ -36,7 +33,6 @@ interface LoginUseCaseModule {
 class LoginUseCase @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
-    private val databaseRepository: DatabaseRepositoryInterface,
     private val fetchUseCase: FetchUseCaseInterface
 ) : LoginUseCaseInterface {
 
@@ -54,19 +50,12 @@ class LoginUseCase @Inject constructor(
         val syncedTeamId = fetchUseCase.fetchData(player.id.toString(), callback)
 
         val team = dataStoreRepository.mkcTeam.firstOrNull()
-        val rosters = team?.mkWorldRosters()
-        val rosterPlayer = rosters?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
+        val rosterPlayer = team?.mkWorldRosters()?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
 
-        // Joueur sans roster mkworld : rien n'est écrit sous users/.
-        if (team != null && rosterPlayer != null) {
+        // Joueur sans roster mkworld : rien n'est écrit sous users/. La ligne Room vient de la synchro.
+        if (team != null && rosterPlayer != null)
             firebaseRepository.upsertUser(team.id.toString(), user, rosterPlayer.leader || rosterPlayer.manager)
-            databaseRepository.writePlayer(PlayerEntity(
-                player = rosterPlayer,
-                rosterId = rosters.orEmpty().singleOrNull { it.players.map { it.playerId }.contains(rosterPlayer.playerId) }?.id?.toString().orEmpty()
-            ))
-        }
 
-        dataStoreRepository.setLastUpdate(Date().time)
         return syncedTeamId
     }
 }

@@ -29,7 +29,7 @@ Fixe aussi ce qui n'est jamais versionné (`.gitignore`) et les consignes charg�
 ## Dépendances et flux
 
 - `settings.gradle.kts` → `build.gradle.kts` → `app/build.gradle.kts` (A09), versions dans `gradle/libs.versions.toml`.
-- `FirebaseRepository` lit et écrit `users`, `newAllies`, `wars`, `seasons`, `currentWars`, `tags` ; aucun appel à `debug`. L'auth anonyme vient de `MainViewModel.kt:44` et `LoginUseCase.kt:46`.
+- `FirebaseRepository` lit et écrit `users`, `newAllies`, `wars`, `seasons`, `currentWars`, `tags` ; aucun appel à `debug`. L'auth anonyme vient de `MainViewModel.kt:44` et `LoginUseCase.kt:42`.
 - Les droits Leader / Admin / Membre ne sont appliqués que dans l'app : les règles ne les connaissent pas.
 - WarOverlay et LariisBot utilisent la même base (selon `docs/TECHNICAL.md`) : à prendre en compte avant tout durcissement.
 - Déploiement des règles : manuel, par la CLI Firebase ; aucune CI.

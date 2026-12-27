@@ -30,6 +30,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,17 +71,25 @@ class FetchUseCase @Inject constructor(
     private val seasonRepository: SeasonRepositoryInterface
 ) : FetchUseCaseInterface {
 
+    // Une seule synchro à la fois (worker, login, rafraîchissement).
+    private val syncMutex = Mutex()
+
     override suspend fun fetchData(
         playerId: String,
         callback: SyncProgressCallback?
     ): String? {
-        var current = SyncStep.FETCH_PLAYER
-        return try {
-            withTimeout(25_000L) { syncAll(playerId, callback) { current = it } }
-        } catch (e: TimeoutCancellationException) {
-            // Données locales conservées : chaque purge + réécriture Room est non annulable, faite après lecture complète.
-            callback?.onError(current)
-            null
+        // Émis avant le verrou : le chargement s'affiche même si une autre synchro est en cours.
+        callback?.onStep(SyncStep.FETCH_PLAYER)
+        return syncMutex.withLock {
+            var current = SyncStep.FETCH_PLAYER
+            // Le délai ne court qu'une fois le verrou obtenu.
+            try {
+                withTimeout(25_000L) { syncAll(playerId, callback) { current = it } }
+            } catch (e: TimeoutCancellationException) {
+                // Données locales conservées : chaque purge + réécriture Room est non annulable, faite après lecture complète.
+                callback?.onError(current)
+                null
+            }
         }
     }
 
@@ -90,8 +100,7 @@ class FetchUseCase @Inject constructor(
     ): String? {
         fun step(s: SyncStep) { onCurrent(s); callback?.onStep(s) }
 
-        // 1. Joueur
-        step(SyncStep.FETCH_PLAYER)
+        // 1. Joueur (étape déjà émise par fetchData)
         val player = fetchPlayer(playerId)
         if (player == null) {
             callback?.onError(SyncStep.FETCH_PLAYER)
@@ -111,7 +120,7 @@ class FetchUseCase @Inject constructor(
             return null
         }
 
-        // 3. Alliés (purge locale seulement si la lecture a réussi)
+        // 3. Alliés (purge des alliés seulement si la lecture a réussi)
         step(SyncStep.FETCH_ALLIES)
         fetchAllies(team.id.toString())
 
@@ -176,9 +185,12 @@ class FetchUseCase @Inject constructor(
                     PlayerEntity(player = player, role = role, currentWar = user?.currentWar.orEmpty(), discordId = user?.discordId.orEmpty(), rosterId = roster.id.toString(), avatar = avatar)
                 }
             }
-            // Purge + écriture non annulables : un timeout ne laisse jamais la table vide ou partielle.
+            // Les alliés sont conservés (gérés par fetchAllies). Non annulable : jamais de table partielle.
             withContext(NonCancellable) {
-                databaseRepository.clearPlayers()
+                val memberIds = entities.map { entity -> entity.id }.toSet()
+                databaseRepository.getPlayers().firstOrNull().orEmpty()
+                    .filter { player -> !player.isAlly && player.id !in memberIds }
+                    .forEach { player -> databaseRepository.deletePlayer(player.id) }
                 entities.forEach { entity -> databaseRepository.writePlayer(entity) }
             }
         }
@@ -206,30 +218,33 @@ class FetchUseCase @Inject constructor(
     }
 
     override suspend fun fetchAllies(teamId: String) {
+        // Room lu avant RTDB : un allié ajouté entre les deux lectures n'est pas purgé.
+        val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
         // Lecture en échec : le cache local reste intact.
         val allies = firebaseRepository.getAllies(teamId) ?: return
-        val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
-        val playerIds = players.map { it.id }.toSet()
+        val memberIds = players.filter { !it.isAlly }.map { it.id }.toSet()
 
         // Purge locale des alliés obsolètes (plus présents dans Firebase)
-        databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }?.forEach { ally ->
+        players.filter { it.isAlly }.forEach { ally ->
             if (ally.id !in allies.map { it.id }) {
                 databaseRepository.deletePlayer(ally.id)
             }
         }
 
         allies.forEach { ally ->
-            if (playerIds.contains(ally.id)) {
+            if (ally.id in memberIds) {
                 // Déjà en base comme joueur principal → migrer vers roster
                 databaseRepository.getPlayer(ally.id).firstOrNull()?.let { player ->
                     firebaseRepository.deleteAlly(teamId, ally.id)
                     databaseRepository.updateUserRoster(ally.id, player.rosterId)
                 }
             } else {
-                // Nouvel allié : récupérer depuis MKCentral et ajouter
-                mkCentralDataSource.getPlayer(ally.id).successResponse?.let {
-                    databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
-                }
+                // Allié nouveau ou à rafraîchir ; fiche MKCentral indisponible : ligne existante conservée.
+                runCatching { mkCentralDataSource.getPlayer(ally.id).successResponse }
+                    .onFailure { if (it is CancellationException) throw it }
+                    .getOrNull()?.let {
+                        databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true).copy(currentWar = ally.currentWar.orEmpty()))
+                    }
             }
         }
     }
