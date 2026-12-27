@@ -520,7 +520,7 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
             MKStatInfoButton(
                 title = tile.label,
                 message = info,
-                modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.s6)
+                modifier = Modifier.align(Alignment.TopEnd)
             )
         }
     }

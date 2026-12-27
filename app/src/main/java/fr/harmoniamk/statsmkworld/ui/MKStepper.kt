@@ -1,7 +1,8 @@
 package fr.harmoniamk.statsmkworld.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
@@ -27,7 +29,7 @@ fun MKStepper(
     onStepClick: (Int) -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s6)
     ) {
         steps.forEachIndexed { index, label ->
@@ -38,7 +40,7 @@ fun MKStepper(
                     .weight(1f)
                     .clip(MKShapes.card)
                     .background(if (active) Colors.white else Colors.white30)
-                    .let { base -> if (clickable) base.clickable { onStepClick(index) } else base }
+                    .selectable(selected = active, enabled = clickable, role = Role.Tab) { onStepClick(index) }
                     .padding(vertical = Spacing.s7, horizontal = Spacing.s3),
                 contentAlignment = Alignment.Center
             ) {

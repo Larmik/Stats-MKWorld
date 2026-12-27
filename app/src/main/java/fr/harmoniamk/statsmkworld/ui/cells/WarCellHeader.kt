@@ -15,13 +15,17 @@ data class WarCellHeader(
     val rosterId: String? = null
 ) {
     companion object {
-        fun of(details: WarDetails, host: MKCTeam?, opponents: List<TeamEntity>, unknownName: String) = WarCellHeader(
+        /** Partie connue dès la création, avant la résolution des équipes. */
+        fun pending(details: WarDetails) = WarCellHeader(
             details = details,
-            teamHost = host.hostDisplayTeam(details.war.teamHost, unknownName),
-            teamOpponent = opponents,
             score = details.displayedScore,
             diff = details.displayedDiff,
             rosterId = details.war.teamHost
+        )
+
+        fun of(details: WarDetails, host: MKCTeam?, opponents: List<TeamEntity>, unknownName: String) = pending(details).copy(
+            teamHost = host.hostDisplayTeam(details.war.teamHost, unknownName),
+            teamOpponent = opponents
         )
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
+import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKAsyncImage
 import fr.harmoniamk.statsmkworld.ui.MKTeamCrestPlaceholder
@@ -20,7 +21,7 @@ fun TeamCrest(
     team: TeamEntity?,
     size: Dp,
     fontSize: Int = 14,
-    color: Color = team?.color?.let { Color(it) } ?: Colors.blue,
+    color: Color = team?.color.toTeamColor(),
     text: String = team?.tag?.take(2)?.uppercase().orEmpty()
 ) {
     MKAsyncImage(
