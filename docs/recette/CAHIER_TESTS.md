@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 492 cas, 118 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443) plus les lots #248 et #249.
+- **Périmètre actuel** : 499 cas, 119 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1346,6 +1346,19 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump : à juger sur capture
 - [ ] OK [ ] KO
 
+### CT-8.29 — Création : réseau coupé pendant l'envoi des joueurs  📱🔥🎯 `#444`
+- **Étapes** : 1. Session `C-Leader` Larii ; Wars › « + » › « Dash Team » › 6 joueurs, jusqu'au récap. 2. Appuyer sur « Démarrer la war » et couper le réseau aussitôt (mode avion). 3. Attendre le retour du bouton ; capture. 4. Rétablir ; attendre 10 s ; `GET currentWars/3931.json` et `users/874.json`.
+- **Attendu** : toast « Impossible de démarrer la war : vérifie ta connexion et réessaie », l'écran reste sur le récap ; `currentWars/3931` = `null` ; les 6 joueurs ont `currentWar` vide et restent sélectionnables. Si la coupure arrive après les écritures, la war est créée : recommencer.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : coupure à synchroniser avec l'appui
+- [ ] OK [ ] KO
+
+### CT-8.30 — Création : joueur au nœud sans `id`  📱🔥🎯 `#444`
+- **Prérequis** : équipe 3266 ; `currentWars/4076.json` = `null`.
+- **Étapes** : 1. Session `S-Matrice` 62790 iKamZ, synchro faite. 2. Par REST : `PUT <RTDB>/users/3266/76090.json` avec `{"currentWar":""}`. 3. Wars › « + » › « Butiteam » › 6 joueurs dont Kira (76090) › « Démarrer la war ». 4. `GET users/3266/76090.json`. 5. Annuler la war ; réimporter `/users/3266`.
+- **Attendu** : la war est créée ; le nœud contient `id`, `name`, `role` et `currentWar` (id de la war), sans `discordId` (vide dans le jeu de test).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
 ---
 
 ## 9. War en cours : suivi, annulation et reprise
@@ -1416,8 +1429,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Admin`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-9.10 — Fin de war reçue sur un écran enfant  📱🎯
-- **Note** : KO attendu tant que O35 reste ouvert (`review-initiale.md`).
+### CT-9.10 — Fin de war reçue sur un écran enfant  📱🎯 `#444`
 - **Étapes** : 1. A1 : war en cours, ouvrir une course (puis Actions, puis la saisie). 2. A2 : annuler la war. 3. A1 : attendre 15 s, revenir en arrière.
 - **Attendu** : A1 ne montre plus une war terminée : retour à l'Accueil.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `A2`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : 2ᵉ appareil requis
@@ -1428,6 +1440,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Ouvrir la war en cours ; dump. 2. « Plus d'actions » › « Remplacement » : choisir un sortant et un entrant, « Remplacer » ; dump ; `GET users/874.json`. 3. « Annuler la war » ; `GET currentWars/3931.json` et `users/874.json`. 4. Resynchroniser, créer une war de test terminée non validée, vider de nouveau l'équipe, la valider ; mêmes lectures.
 - **Attendu** : après 1 : la war s'affiche, aucun crash ; après 2 : le remplacement est appliqué ; dans RTDB (`users/874.json`), le sortant a `currentWar` vide et l'entrant porte l'id de la war ; après 3 et 4 : war retirée de `currentWars`, joueurs libérés (`currentWar` vide).
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console` · **Grappe** : `G-WAR` · **Raison** : outil Debug et état RTDB à juger
+- [ ] OK [ ] KO
+
+### CT-9.12 — Double appui sur l'annulation  📱🔥🎯 `#444`
+- **Étapes** : 1. Debug › « Créer une war de test » (non terminée) ; ouvrir la bannière. 2. « Plus d'actions » › « Annuler la war » ; `adb shell "input tap X Y & input tap X Y & input tap X Y"` sur « Supprimer la war ». 3. Attendre 5 s ; dump ; `GET currentWars/3931.json` et `users/874.json`.
+- **Attendu** : un seul retour à l'Accueil (pas d'écran vide ni de retour en trop) ; war supprimée, joueurs libérés (`currentWar` vide) ; `pidof` non vide.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ---
@@ -1530,11 +1548,25 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-10.15 — Annulation puis remplacement hors ligne  📱🔥🎯 `#436`
-- **Note** : KO attendu tant que O33 / O34 reste ouvert (`review-initiale.md`). Les libérations de joueurs (annulation, joueur sortant) partent en file sans lecture ; le joueur entrant d'un remplacement exige encore une lecture.
+### CT-10.15 — Annulation puis remplacement hors ligne  📱🔥🎯 `#436` `#444`
+- **Note** : les libérations de joueurs (annulation) partent en file sans lecture ; le remplacement exige la lecture puis l'écriture du joueur entrant. Si le réseau tombe entre les deux, l'écriture reste en file RTDB et peut aboutir plus tard.
 - **Étapes** : 1. War en cours ; mode avion. 2. « Remplacement » ; relever le délai de retour et l'écran. 3. « Annuler la war » ; idem. 4. Rétablir ; comparer Room (écran) et RTDB.
-- **Attendu** : chaque action aboutit ou signale l'échec, sans attente silencieuse ; Room et RTDB restent cohérents.
+- **Attendu** : après 2 : loader « Remplacement en cours… » puis, en ~10 s au plus, toast « Échec du remplacement, vérifie ta connexion » ; l'écran reste sur les actions, Room (composition affichée) est inchangé. Après 3 : la war est annulée sans attente. Après 4 : Room et RTDB sont cohérents.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `W-EnCours`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : délais et cohérence à juger
+- [ ] OK [ ] KO
+
+### CT-10.16 — Remplacement : entrants selon Multi-roster  📱 `#444`
+- **Prérequis** : **E-Multi** (équipe 2601, rosters 4642 et 4217) ; war en cours du roster 4642.
+- **Étapes** : 1. Session `E-Multi` 28695 Sheidow, « Multi-roster » éteint ; créer une war (« Dash Team », 6 joueurs). 2. « Plus d'actions » › « Remplacement » ; dump des « Joueur entrant » → `off`. 3. Profil › « Multi-roster » › « OK » ; relancer l'app ; rouvrir « Remplacement » ; dump → `on`. 4. Annuler la war ; remettre l'option initiale.
+- **Attendu** : `off` : uniquement des joueurs du roster 4642 et des alliés (**pas** Fraude ni Kuru) ; `on` : les joueurs du roster 4217 sont aussi proposés (Fraude, Kuru). Dans les deux cas, aucun joueur déjà dans la war ; aucun entrant grisé (pas d'autre war en cours).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-10.17 — Remplacement : entrant engagé dans une autre war  📱🔥🎯 `#444`
+- **Prérequis** : **E-Multi** (équipe 2601, rosters 4642 et 4217) ; `currentWars/4642` et `currentWars/4217` = `null`.
+- **Étapes** : 1. Session `E-Multi` 20230 Fraude : créer une war (roster 4217) ; relever son id `W`. 2. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session 28695 Sheidow : créer une war (roster 4642) sans Joubak (45). 3. `PATCH <RTDB>/users/2601/45.json` avec `{"currentWar":"W"}`. 4. « Plus d'actions » › « Remplacement » ; dump + capture → `engage` ; appuyer sur Joubak. 5. `DELETE <RTDB>/currentWars/4217.json` sans quitter l'écran ; dump → `libre`. 6. Annuler la war ; réimporter `/users/2601`.
+- **Attendu** : `engage` : Joubak est listé, grisé et `enabled=false` / non cliquable (aucune coche après l'appui) ; « Remplacer » ne le prend pas. `libre` : Joubak est sélectionnable.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ---
@@ -1820,6 +1852,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Horloge`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
+### CT-12.10 — Validation : joueurs libérés dans la RTDB  📱🔥🎯 `#444`
+- **Étapes** : 1. Debug › « Créer une war de test » (terminée) ; ouvrir la bannière ; `GET users/874.json` : les 6 joueurs portent l'id de la war. 2. « Valider la war » ; attendre 10 s. 3. `GET users/874.json` et `currentWars/3931.json`.
+- **Attendu** : après 3 : `currentWar` vide pour les 6 joueurs ; `currentWars/3931` = `null`.
+- **Note** : à confirmer sur appareil (la libération précède le retour à l'Accueil).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
 ---
 
 ## 13. Tab (PDF)
@@ -1850,10 +1889,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : saisie Unicode non assurée par `input text` et rendu jugé sur capture ; absence de crash assertable
 - [ ] OK [ ] KO
 
-### CT-13.5 — Scores adverses incohérents  📱🎯 `#307` `#341`
+### CT-13.5 — Scores adverses incohérents  📱🎯 `#307` `#341` `#444`
 - **Étapes** : 1. Formulaire de la war n° 129 (adversaire attendu 424) ; saisir 6 lignes dont les scores totalisent 430 (100, 90, 85, 80, 45, 30) ; appuyer sur « Générer le tab (classique) » ; dump → `trop`. 2. Corriger pour 420 (100, 90, 85, 80, 35, 30) ; générer ; dump → `manque`. 3. Dans un champ score, saisir « abc » puis « -5 » ; dump → `invalide`.
 - **Attendu** : `trop` contient « Les scores des joueurs sont incorrects (6 points en trop) » ; `manque` contient « (4 points manquants) » ; dans les deux cas, pas de partage ni d'aperçu ; `invalide` : le champ score ne contient que des chiffres (lettres et « - » refusés) ; `pidof` non vide.
-- **Note** : KO attendu tant que O32 reste ouvert (`review-initiale.md`) : le champ score adverse ne filtre rien (« -5 » accepté, « abc » compte pour 0). Cas à rejouer.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2623,8 +2661,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-17.27 — Bascule de rôle hors ligne  📱🔥🎯
-- **Note** : KO attendu tant que O27 reste ouvert (`review-initiale.md`).
+### CT-17.27 — Bascule de rôle hors ligne  📱🔥🎯 `#444`
 - **Étapes** : 1. Fiche d'un membre ; mode avion ; « Changer le rôle ». 2. Rétablir ; comparer l'écran et `users/`.
 - **Attendu** : l'échec est signalé et le rôle affiché ne change pas.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console`, `N-Avion` · **Grappe** : `G-DESTRUCTIF` · **Raison** : cohérence à juger
@@ -2641,6 +2678,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Profil › « Équipe » ; attendre 3 s ; dump.
 - **Attendu** : le dump contient « Équipe introuvable », sans loader permanent ; aucun crash.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
+- [ ] OK [ ] KO
+
+### CT-17.30 — Bascule de rôle d'un membre sans nœud `users/`  📱🔥🎯 `#444`
+- **Étapes** : 1. Session `C-Leader` Hope (16304), synchro faite ; `DELETE users/3240/54894.json`. 2. Profil › « Équipe » › mattias08 ; « Changer le rôle » ; `GET users/3240/54894.json`. 3. Réimporter `/users/3240`.
+- **Attendu** : le nœud est recréé avec `id`, `name` et `role` (Admin, 1), sans `discordId` (vide dans le jeu de test, donc non écrit) ; le rôle affiché change.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ---
@@ -4259,8 +4302,9 @@ Recette du 2026-12-25.
 | #441 | Chargement infini et état réinitialisé au retour sur un écran | CT-4.20, CT-6.24, CT-11.33, CT-14.29, CT-15.27, CT-16.14, CT-17.23, CT-19.13 |
 | #442 | Classements et fiches : adversaires absents et mauvais périmètre | CT-15.7, CT-15.10, CT-15.25, CT-15.26, CT-15.28, CT-15.29, CT-15.32, CT-25.20, CT-25.21 |
 | #443 | Stats, périodes et saisons : valeurs fausses | CT-6.10, CT-6.22, CT-6.25, CT-7.24, CT-7.31, CT-7.32, CT-13.23, CT-14.28, CT-18.15, CT-18.16, CT-25.15, CT-25.23, CT-26.13 |
+| #444 | War en cours : écritures partielles à l'annulation, au remplacement et à la validation | CT-8.29, CT-8.30, CT-9.10, CT-9.12, CT-10.15, CT-10.16, CT-10.17, CT-12.10, CT-13.5, CT-17.27, CT-17.30 |
 
-**Total : 101 tickets référencés.**
+**Total : 102 tickets référencés.**
 
 ---
 
@@ -4275,15 +4319,15 @@ Recette du 2026-12-25.
 | 6 Accueil | 24 | | | | |
 | 7 Wars : historique, détails, tournoi et période | 33 | | | | |
 | 8 Création d'une war | 24 | | | | |
-| 9 War en cours : suivi, annulation et reprise | 10 | | | | |
-| 10 Pénalités et remplacements | 15 | | | | |
+| 9 War en cours : suivi, annulation et reprise | 11 | | | | |
+| 10 Pénalités et remplacements | 16 | | | | |
 | 11 Saisie et édition d'une course | 34 | | | | |
-| 12 Validation d'une war et scores (12p) | 9 | | | | |
+| 12 Validation d'une war et scores (12p) | 10 | | | | |
 | 13 Tab (PDF) | 22 | | | | |
 | 14 Stats (Mes stats / Équipe) | 29 | | | | |
 | 15 Classements et fiches détaillées | 30 | | | | |
 | 16 Annuaire | 14 | | | | |
-| 17 Profil, équipe, rôles et droits | 28 | | | | |
+| 17 Profil, équipe, rôles et droits | 29 | | | | |
 | 18 Saisons | 16 | | | | |
 | 19 Navigation, filtres et état | 15 | | | | |
 | 20 Affichage : langues, thèmes et écrans | 10 (1 N/A) | | | | |
@@ -4294,7 +4338,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **459** | | | | |
+| **Total (hors N/A)** | **463** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

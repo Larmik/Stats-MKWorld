@@ -11,15 +11,15 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 | A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 1 | 2 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 1 | 9 |
 | A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 7 | 9 |
-| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 9 | 12 |
+| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 1 | 12 |
 | A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 3 | 8 |
 | A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 7 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 5 | 14 |
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 9 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 3 | 49 | 107 |
-| **Total dédoublonné** | **2** | **47** | **101** |
+| Total relevé par zone | 3 | 41 | 107 |
+| **Total dédoublonné** | **2** | **39** | **101** |
 
 Fusions : secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
@@ -28,9 +28,9 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 ### Causes communes
 
-- **Échec de lecture RTDB pris pour une absence** : O13, O34.
+- **Échec de lecture RTDB pris pour une absence** : O13.
 - **Synchro destructive** (purge avant lecture ou non protégée) : O79, O80.
-- **Double appui non gardé** : O33, O63.
+- **Double appui non gardé** : O63.
 
 ## 🔴 Bloquants
 
@@ -58,7 +58,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| [~] O12 | « Remplacer » ne fait rien et n'affiche aucun message si `hostTeamId` rend `null` (sans équipe en cache et war hors du roster du compte). | — (correctness) | `screen/currentWar/CurrentWarActionsViewModel.kt:143` | A04 | — |
 | O13 | `getUsers` renvoie une liste vide sur échec de lecture. `FetchUseCase.fetchTeam` réécrit alors Room avec rôle Membre, `currentWar` vide et sans id Discord pour tous les non-dirigeants (Admins compris), jusqu'à la synchro suivante. | `data-repositories.md` | `repository/FirebaseRepository.kt:160`, `usecase/FetchUseCase.kt:154,164-176` | A03, A08 | — |
 | O15 | Recherche sensible aux accents pour les adversaires (AddWar), les circuits (AddTrack) et les Classements, alors que `String.normalized()` sert déjà à l'Annuaire. AddWar n'a en plus aucun état vide « Aucun résultat ». | `code-style.md` | `screen/addWar/AddWarViewModel.kt:229`, `screen/addTrack/AddTrackViewModel.kt:131`, `screen/stats/ranking/StatsRankingViewModel.kt:309,361` | A03, A05 | — |
 | [~] O16 | Une war lancée sur un autre appareil pendant la saisie ne grise ses joueurs qu'après une synchro ou une réouverture de l'assistant (`users/` n'est pas écouté). | — (correctness) | `screen/addWar/AddWarViewModel.kt:148`, `extension/PlayerEntityExtension.kt` | A03 | — |
@@ -71,14 +70,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O27 | Bascule de rôle par `writeUser` (`setValue`) : tout le nœud RTDB est réécrit depuis Room, `currentWar`, `name` et `discordId` compris. Le retour est ignoré, donc Room et l'écran changent même si l'écriture échoue. `updateUserRole` existe et ne touche que `role`. | data-firebase-users | `screen/playerProfile/PlayerProfileViewModel.kt:185-199` | A04 | — |
 | O31 | Pôle Profil : « Ajouter un ally » s'ouvre sans vider la recherche ni les résultats, contrairement à `TeamProfileScreen.kt:119-123` et à la doc. | ui-components | `screen/profile/ProfileScreen.kt:114` | A04 | — |
-| O32 | Score adverse du Tab non filtré : « -5 » est accepté dans la somme et « abc » compte pour 0. `CurrentWarScreen.kt:310` filtre, lui, les chiffres. | kotlin-style | `screen/editTab/EditTabScreen.kt:128`, `screen/editTab/EditTabViewModel.kt:154` | A04 | — |
-| O33 | Annulation : sans loader ni garde anti double appui. | viewmodel-actions | `screen/currentWar/CurrentWarActionsViewModel.kt:171-185` | A04 | — |
-| O34 | Remplacement hors ligne : Room est modifié, mais `updatePlayerCurrentWar` n'engage pas l'entrant si la lecture échoue, et l'écran se ferme sans message. La synchro suivante peut rétablir l'ancienne composition. | viewmodel-actions | `screen/currentWar/CurrentWarActionsViewModel.kt:151-155` | A04 | — |
-| O35 | `backToHome` est un `SharedFlow` sans replay, collecté par `CurrentWarScreen` seul. Si la war prend fin pendant l'affichage d'un écran enfant, l'événement est perdu et le retour montre une war périmée. | viewmodel-actions | `screen/currentWar/CurrentWarViewModel.kt:77-79` | A04 | — |
-| O36 | Validation : la libération RTDB des joueurs suit `_backToHome`, qui dépile l'écran et annule `viewModelScope`. Elle peut ne pas s'exécuter ; lire l'équipe et libérer avant l'émission. À confirmer sur appareil. | viewmodel-actions | `screen/currentWar/CurrentWarViewModel.kt:174-177` | A04 | — |
-| O38 | Joueurs entrants : tous les joueurs Room, donc tous les rosters, même option Multi-roster éteinte. `AddWarViewModel.kt:135` se limite au roster hôte et aux alliés. Intention à trancher. | — | `screen/currentWar/CurrentWarActionsViewModel.kt:83` | A04 | — |
 
 ### A05 — Annuaire, inscription, statistiques
 
@@ -326,12 +318,10 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 - §9.12 — modifier — routes et Factory des fiches : ajouter `{kind}` / `kindFilter` — `OpponentDetailViewModel.kt:64-69`, `MapDetailViewModel.kt:59-64` (A05)
 - §9.12 « Écarts documentés » — supprimer — `BaseScreen` a une flèche de retour, câblée ici — `MapDetailScreen.kt:60` (A05)
 - §9 (l. 823) — modifier — `PlayerMapsRankingScreen` et `PlayerOpponentsRankingScreen` n'utilisent que `RankingFrame`, comme `StatsRankingScreen` ; `RankingListScreen` sert aux 6 écrans `Map*` / `Opponent*` — `ui/stats/RankingListScreen.kt:25,40` (A07)
-- §11 FirebaseRepository — ajouter — `updateUserRole` manque au tableau et à la liste des écritures attendues — `repository/FirebaseRepository.kt:210` (A03)
 - §11 SeasonRepository et `AllyRepository` — modifier — « `false` sans équipe courante » ne se produit pas : `mkcTeam` émet toujours une équipe (id 0 si le proto est vide) — `repository/AllyRepository.kt:35`, `DataStoreRepository.kt:198` (A03)
 - §11 SeasonRepository — modifier — l'hydratation à la connexion passe par `fetchData`, pas par `SignupViewModel` ; seuls appelants : `usecase/FetchUseCase.kt:128`, `worker/InitStatsWorker.kt:46` (A03, A08)
 - §11 WorkerRepository — ajouter — `launchUpdateDataNow()` (décrit seulement au § 14) — `repository/WorkerRepository.kt:64` (A03)
 - §11 — ajouter — pas d'entrée pour `DatabaseRepository`, ni de renvoi vers `TournamentRepository`, `TranslationRepository` (§ 7) et `DiagnosticRepository` (§ 6, § 13) (A03)
-- (l. 936) — modifier : la validation libère les joueurs par `releaseCurrentWar`, pas par `updatePlayerCurrentWar` — `screen/currentWar/CurrentWarViewModel.kt:177` (A04)
 - §11, §13 — modifier — la chaîne de login est dans `LoginUseCase`, plus dans `SignupViewModel` — `SignupViewModel.kt:88` (A05)
 - §11 SeasonRepository — modifier — `seasonFilterRepository.select` → `seasonRepository.select` — `TeamProfileViewModel.kt:217` (A06)
 - §11 (l. 931) — supprimer — `log(message, type)` vers `debug/…` n'existe plus dans `FirebaseRepository` ; T§19 (l. 1190) : préciser que le nœud `debug` n'est plus utilisé par l'app — `database.rules.json:29-32` (A10, A03)
@@ -449,7 +439,7 @@ Pôle 9
 
 Pôle 10
 
-- Annulation puis remplacement hors ligne : état Room / RTDB et délai de retour — `screen/currentWar/CurrentWarActionsViewModel.kt:137-183` (A04)
+- Annulation puis remplacement hors ligne : état Room / RTDB et délai de retour — `screen/currentWar/CurrentWarActionsViewModel.kt:162-224` (A04)
 
 Pôle 11
 

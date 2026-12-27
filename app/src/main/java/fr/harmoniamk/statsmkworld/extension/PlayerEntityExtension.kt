@@ -9,3 +9,7 @@ val PlayerEntity.isAlly: Boolean get() = rosterId == ALLY_ROSTER_ID
 
 /** Joueur déjà engagé dans une war. */
 val PlayerEntity.isEngaged: Boolean get() = currentWar.isNotEmpty()
+
+/** Un `currentWar` qui ne désigne aucune war en cours n'engage personne ; [activeWarIds] `null` = inconnues. */
+fun PlayerEntity.releaseIfOrphan(activeWarIds: Set<String>?): PlayerEntity =
+    if (activeWarIds == null || currentWar in activeWarIds) this else copy(currentWar = "")

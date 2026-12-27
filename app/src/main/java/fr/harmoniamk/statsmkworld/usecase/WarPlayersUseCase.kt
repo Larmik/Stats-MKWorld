@@ -12,6 +12,11 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import javax.inject.Inject
 import javax.inject.Singleton
 import fr.harmoniamk.statsmkworld.extension.is24p
@@ -20,6 +25,12 @@ import fr.harmoniamk.statsmkworld.extension.is24p
 interface WarPlayersUseCaseInterface {
     /** Liste fournie par un appelant qui boucle sur plusieurs wars ([preloadedPlayers]) : lue une seule fois. */
     suspend fun withPlayersList(war: War, preloadedPlayers: List<PlayerEntity>? = null): List<PlayerScore>
+
+    /** Recopie en Room les `currentWar` RTDB des membres et alliés ; lecture en échec : Room inchangé. */
+    suspend fun refreshCurrentWars()
+
+    /** Ids des wars en cours des rosters de l'équipe ; rien n'est émis tant que tous n'ont pas répondu. */
+    fun activeWarIds(): Flow<Set<String>>
 }
 
 @Module
@@ -80,5 +91,22 @@ class WarPlayersUseCase @Inject constructor(
             }
         // Joueurs sans course (entrants) : résolus seulement.
         return finalList + players.filter { it.player != null && it.player.id !in playerIdsInWar }
+    }
+
+    override suspend fun refreshCurrentWars() {
+        val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return
+        // Alliés en dernier : leur nœud prime sur un reliquat sous `users`.
+        (firebaseRepository.getUsers(teamId) + firebaseRepository.getAllies(teamId).orEmpty())
+            .associate { it.id to it.currentWar.orEmpty() }
+            .forEach { (id, currentWar) -> databaseRepository.updateUser(id, currentWar) }
+    }
+
+    override fun activeWarIds(): Flow<Set<String>> = flow {
+        val rosters = dataStoreRepository.mkcTeam.firstOrNull()?.mkWorldRosters().orEmpty()
+        emitAll(
+            combine(rosters.map { firebaseRepository.listenToCurrentWar(it.id.toString()) }) { wars ->
+                wars.mapNotNull { it?.id?.toString() }.toSet()
+            }
+        )
     }
 }

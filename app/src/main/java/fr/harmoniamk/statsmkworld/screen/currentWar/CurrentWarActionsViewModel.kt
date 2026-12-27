@@ -1,6 +1,12 @@
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.isEngaged
+import fr.harmoniamk.statsmkworld.extension.releaseIfOrphan
+import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,8 +29,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -32,11 +38,14 @@ import javax.inject.Inject
 class CurrentWarActionsViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val firebaseRepository: FirebaseRepositoryInterface
+    private val firebaseRepository: FirebaseRepositoryInterface,
+    private val warPlayersUseCase: WarPlayersUseCaseInterface
 ) : ViewModel() {
 
     private val _backToWelcome = MutableSharedFlow<Unit>()
     private val _onBack = MutableSharedFlow<Unit>()
+    private val _toast = MutableSharedFlow<Int>()
+    val toast = _toast.asSharedFlow()
     val backToWelcome = _backToWelcome.asSharedFlow()
     val onBack = _onBack.asSharedFlow()
 
@@ -49,17 +58,21 @@ class CurrentWarActionsViewModel @Inject constructor(
         val teamOpponent: List<TeamEntity>? = null,
         val currentPlayers: List<PlayerSelector>? = null,
         val otherPlayers: List<PlayerSelector>? = null,
+        val isSubstituting: Boolean = false,
     )
 
     private val _state = MutableStateFlow(State())
 
     // Évite le cumul de pénalités par appuis répétés pendant la transition de retour.
     private var penaltyInProgress = false
+    // Remplacement ou annulation : un seul à la fois, verrou conservé après succès.
+    private var actionInProgress = false
 
-    val state = flowOf(Unit)
-        .mapNotNull {
+    // Null tant que les wars en cours sont inconnues (hors ligne) : Room fait foi.
+    private val activeWarIds = MutableStateFlow<Set<String>?>(null)
+
+    val state = combine(databaseRepository.getPlayers(), activeWarIds) { players, activeIds ->
             val war = dataStoreRepository.war.firstOrNull()
-            val players = databaseRepository.getPlayers().firstOrNull()
             val warId = war?.id?.toString()
             val mkcTeam = dataStoreRepository.mkcTeam.firstOrNull()
             val roster = mkcTeam?.rosters?.singleOrNull { it.id.toString() == war?.teamHost }
@@ -69,6 +82,9 @@ class CurrentWarActionsViewModel @Inject constructor(
 
             // Lu avant `_state.value` : une sélection faite pendant cette lecture serait écrasée.
             val isCreator = war?.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L) == true
+
+            // Option off : mêmes joueurs qu'à la création de war (roster hôte et alliés).
+            val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
 
             // La source réémet à la reprise de collecte : les sélections sont conservées.
             val current = _state.value
@@ -90,10 +106,24 @@ class CurrentWarActionsViewModel @Inject constructor(
                 teamHost = teamHost,
                 teamOpponent = teamOpponents,
                 currentPlayers = players?.filter { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, it.id in oldIds) },
-                otherPlayers = players?.filterNot { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, it.id in newIds) }
+                otherPlayers = players
+                    ?.filterNot { warId != null && it.currentWar == warId }
+                    ?.filter { multiRoster || it.isAlly || it.rosterId == war?.teamHost }
+                    // Engagé dans une autre war : listé mais non sélectionnable.
+                    ?.map { it.releaseIfOrphan(activeIds) }
+                    ?.map { PlayerSelector(it, it.id in newIds && !it.isEngaged) },
+                isSubstituting = current.isSubstituting
             )
         }
         .mergedStateIn(viewModelScope, _state)
+
+    private val currentWarRefresh = viewModelScope.launch { warPlayersUseCase.refreshCurrentWars() }
+
+    init {
+        viewModelScope.launch {
+            warPlayersUseCase.activeWarIds().collect { activeWarIds.value = it }
+        }
+    }
 
     fun onPenaltySelected(penalty: PenaltySelector) {
         val newList = mutableListOf<PenaltySelector>()
@@ -148,20 +178,32 @@ class CurrentWarActionsViewModel @Inject constructor(
         if (!state.value.isCreator) return
         // Remplacement sans effet après la dernière course.
         if ((state.value.war?.tracks?.size ?: 0) >= ScoringConstants.TRACKS_PER_WAR) return
+        if (actionInProgress) return
+        val war = state.value.war ?: return
+        val oldPlayer = state.value.currentPlayers?.singleOrNull { it.isSelected }?.player ?: return
+        val newPlayer = state.value.otherPlayers?.singleOrNull { it.isSelected }?.player ?: return
+        actionInProgress = true
+        _state.value = state.value.copy(isSubstituting = true)
         viewModelScope.launch {
-            val war = state.value.war ?: return@launch
-            val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return@launch
-            val oldPlayer = state.value.currentPlayers?.singleOrNull { it.isSelected }
-            val newPlayer = state.value.otherPlayers?.singleOrNull { it.isSelected }
-            oldPlayer?.player?.let {
-                databaseRepository.updateUser(it.id, "")
-                firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)
+            withContext(NonCancellable) {
+                // La relecture d'ouverture ne doit pas écraser les currentWar écrits ci-dessous.
+                currentWarRefresh.cancelAndJoin()
+                val teamId = dataStoreRepository.hostTeamId(war.teamHost)
+                // Entrant d'abord : si sa lecture préalable échoue (hors ligne), ni RTDB ni Room ne changent.
+                val written = teamId != null &&
+                        firebaseRepository.updatePlayerCurrentWar(teamId, newPlayer, war.id.toString())
+                if (teamId != null && written) {
+                    firebaseRepository.releaseCurrentWar(teamId, oldPlayer.id, oldPlayer.isAlly)
+                    databaseRepository.updateUser(oldPlayer.id, "")
+                    databaseRepository.updateUser(newPlayer.id, war.id.toString())
+                }
+                _state.value = _state.value.copy(isSubstituting = false)
+                if (written) _onBack.emit(Unit)
+                else {
+                    actionInProgress = false
+                    _toast.emit(R.string.sub_error)
+                }
             }
-            newPlayer?.player?.let {
-                databaseRepository.updateUser(it.id, war.id.toString())
-                firebaseRepository.updatePlayerCurrentWar(teamId, it, war.id.toString())
-            }
-            _onBack.emit(Unit)
         }
     }
 
@@ -178,18 +220,23 @@ class CurrentWarActionsViewModel @Inject constructor(
     }
 
     fun cancelWar() {
-        if (!state.value.isCreator) return
+        if (!state.value.isCreator || actionInProgress) return
+        val war = state.value.war ?: return
+        actionInProgress = true
         viewModelScope.launch {
-            val war = state.value.war ?: return@launch
-            val teamId = dataStoreRepository.hostTeamId(war.teamHost)
-            state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
-                databaseRepository.updateUser(it.id, "")
-                // Sans lecture : mise en file par le SDK hors ligne, comme la suppression de la war.
-                if (teamId != null) firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)
+            // Quitter l'écran ne doit pas laisser une annulation à moitié faite.
+            withContext(NonCancellable) {
+                currentWarRefresh.cancelAndJoin()
+                val teamId = dataStoreRepository.hostTeamId(war.teamHost)
+                state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
+                    databaseRepository.updateUser(it.id, "")
+                    // Sans lecture : mise en file par le SDK hors ligne, comme la suppression de la war.
+                    if (teamId != null) firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)
+                }
+                firebaseRepository.deleteCurrentWar(war.teamHost)
+                dataStoreRepository.deleteCurrentWar()
+                _backToWelcome.emit(Unit)
             }
-            firebaseRepository.deleteCurrentWar(war.teamHost)
-            dataStoreRepository.deleteCurrentWar()
-            _backToWelcome.emit(Unit)
         }
     }
 
