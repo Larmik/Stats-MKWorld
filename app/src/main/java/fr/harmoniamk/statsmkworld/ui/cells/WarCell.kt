@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -52,6 +53,7 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
     Row(
         modifier
             .mkCard()
+            .clip(MKShapes.card)
             .clickable(onClick = onClick)
             .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
@@ -99,6 +101,7 @@ private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClic
         modifier
             .background(Colors.whiteAlphaed, MKShapes.cell)
             .border(2.dp, borderColor, MKShapes.cell)
+            .clip(MKShapes.cell)
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

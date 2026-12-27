@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 519 cas, 131 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #467, #468, #469, #472) plus les lots #248 et #249.
+- **Périmètre actuel** : 519 cas, 132 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #467, #468, #469, #472) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -250,9 +250,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `RC-MinVer`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : dépend de CT-2.1 (`minimumVersion` publié par l'humain) ; l'ouverture du Play Store se juge à la capture
 - [ ] OK [ ] KO
 
-### CT-2.3 — Démarrage nominal inchangé  📱 `#116` `#294` `#296`
+### CT-2.3 — Démarrage nominal inchangé  📱 `#116` `#294` `#296` `#452`
 - **Prérequis** : `minimumVersion` ≤ `versionCode`.
-- **Étapes** : 1. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 2. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 3. Attendre l'écran Accueil (dump : texte « Momentum »). 4. Dump UI complet. 5. Profil › « Déconnection » › (dialogue) « Déconnection ». 6. Répéter 1 et 2. 7. Attendre l'écran de connexion (dump).
+- **Étapes** : 1. `adb shell am force-stop fr.harmoniamk.statsmkworld`. 2. `adb shell monkey -p fr.harmoniamk.statsmkworld -c android.intent.category.LAUNCHER 1`. 3. Attendre l'écran Accueil (dump : texte « Momentum »). 4. Dump UI complet. 5. Profil › « Déconnexion » › (dialogue) « Déconnexion ». 6. Répéter 1 et 2. 7. Attendre l'écran de connexion (dump).
 - **Attendu** : après 3 : le dump contient « Momentum » ; après 4 : il ne contient ni « Mise à jour nécessaire » ni « L'application a besoin d'une mise à jour » ; après 7 : l'écran de connexion est affiché (aucun « Momentum »).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `RC-MinVer`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
@@ -359,9 +359,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Note #337** : la session Debug passe par `LoginUseCase`, comme le login réel (création du nœud `users/` et rôle)
 - [ ] OK [ ] KO
 
-### CT-3.9 — Reconnexion d'un Admin : rôle conservé  📱🔥 `#177` `#294` `#297`
+### CT-3.9 — Reconnexion d'un Admin : rôle conservé  📱🔥 `#177` `#294` `#297` `#452`
 - **Prérequis** : C-Admin (`role = 1` en RTDB).
-- **Étapes** : 1. Session `C-Admin` Guyal (5052) : capture Profil (pastille de rôle). 2. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion. 4. Se reconnecter avec le même compte Discord (**action humaine**, OAuth). 5. Attendre l'Accueil. 6. Profil : dump + capture. 7. REST : `GET users/874/5052/role.json`.
+- **Étapes** : 1. Session `C-Admin` Guyal (5052) : capture Profil (pastille de rôle). 2. Profil › « Se déconnecter » › (dialogue) « Déconnexion ». 3. Attendre l'écran de connexion. 4. Se reconnecter avec le même compte Discord (**action humaine**, OAuth). 5. Attendre l'Accueil. 6. Profil : dump + capture. 7. REST : `GET users/874/5052/role.json`.
 - **Attendu** : après 7 : la réponse REST vaut `1` ; après 6 : le dump contient « Admin » dans la pastille de rôle (couleur bleue : jugée sur la capture) ; les actions réservées Admin sont encore présentes dans le dump.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : session Admin (Guyal 5052) : le compte Discord de l'appareil n'est pas Admin, reconnexion à faire à la main
 - [ ] OK [ ] KO
@@ -411,8 +411,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : les animations en boucle se jugent à la comparaison des captures ; les titres de pages sont assertés par l'agent
 - [ ] OK [ ] KO
 
-### CT-3.16 — Utilisateur multi-profils / appareil partagé  📱 `#297`
-- **Étapes** : 1. Session `C-Leader` Larii (18595, équipe 874) ; Accueil : dump → `avant.xml`. 2. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion. 4. Ouvrir la session Debug de Hope (16304, équipe 3240, `C-Membre`) ; attendre « Momentum ». 5. Accueil, Profil, liste des wars : dump à chaque écran.
+### CT-3.16 — Utilisateur multi-profils / appareil partagé  📱 `#297` `#452`
+- **Étapes** : 1. Session `C-Leader` Larii (18595, équipe 874) ; Accueil : dump → `avant.xml`. 2. Profil › « Se déconnecter » › (dialogue) « Déconnexion ». 3. Attendre l'écran de connexion. 4. Ouvrir la session Debug de Hope (16304, équipe 3240, `C-Membre`) ; attendre « Momentum ». 5. Accueil, Profil, liste des wars : dump à chaque écran.
 - **Attendu** : après 5 : aucun dump ne contient « Larii » ni un adversaire ou allié propre à l'équipe 874 repéré dans `avant.xml` ; le dump du Profil contient « Hope ».
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
@@ -430,9 +430,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-3.19 — Déconnexion : données vidées  📱🧰 `#191` `#297`
+### CT-3.19 — Déconnexion : données vidées  📱🧰 `#191` `#297` `#452`
 - **Prérequis** : session `C-Leader` (18595 Larii) avec une war en cours.
-- **Étapes** : 1. Créer la war de test en cours (Debug / Matrice › « Créer une war de test »). 2. Profil : activer « Multi-roster » et « Notifications » (dump après chaque bascule). 3. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files files/datastore` → `avant.txt`. 4. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 5. Attendre l'écran de connexion. 6. Même commande qu'en 3 → `apres.txt`. 7. Se reconnecter en session `C-Leader` ; Profil : dump.
+- **Étapes** : 1. Créer la war de test en cours (Debug / Matrice › « Créer une war de test »). 2. Profil : activer « Multi-roster » et « Notifications » (dump après chaque bascule). 3. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files files/datastore` → `avant.txt`. 4. Profil › « Se déconnecter » › (dialogue) « Déconnexion ». 5. Attendre l'écran de connexion. 6. Même commande qu'en 3 → `apres.txt`. 7. Se reconnecter en session `C-Leader` ; Profil : dump.
 - **Attendu** : après 3 : `avant.txt` liste la base Room et les fichiers DataStore/protos ; après 6 : plus de base Room ni de fichier de préférence ou de proto joueur / équipe / war en cours (liste vide ou fichiers vierges) ; après 7 : les interrupteurs « Multi-roster » et « Notifications » sont revenus à leur valeur par défaut (dump), aucune war en cours sur l'Accueil.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
@@ -444,22 +444,22 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.21 — Retour depuis Signup : quitte l'app  📱 `#191` `#297`
-- **Étapes** : 1. Session `C-Leader`. 2. Profil › « Se déconnecter » (seul point de déconnexion : `onDisconnect` n'est câblé que sur Profil) › (dialogue) « Déconnection ». 3. Attendre l'écran de connexion ; dump. 4. `adb shell input keyevent KEYCODE_BACK`. 5. Attendre 3 s ; `adb shell pidof fr.harmoniamk.statsmkworld` ; `adb shell dumpsys activity activities | grep -c "mResumedActivity.*statsmkworld"`.
+### CT-3.21 — Retour depuis Signup : quitte l'app  📱 `#191` `#297` `#452`
+- **Étapes** : 1. Session `C-Leader`. 2. Profil › « Se déconnecter » (seul point de déconnexion : `onDisconnect` n'est câblé que sur Profil) › (dialogue) « Déconnexion ». 3. Attendre l'écran de connexion ; dump. 4. `adb shell input keyevent KEYCODE_BACK`. 5. Attendre 3 s ; `adb shell pidof fr.harmoniamk.statsmkworld` ; `adb shell dumpsys activity activities | grep -c "mResumedActivity.*statsmkworld"`.
 - **Attendu** : après 3 : le dump contient « Bienvenue sur Stats MKWorld ! » ou « Connexion via Discord » (aucun « Momentum ») ; après 5 : `pidof` vide ou l'app n'est plus l'activité au premier plan (compte = 0) ; aucun écran authentifié vide n'est apparu (dump à 4 + 1 s sans « Momentum »).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268` `#294` `#297`
-- **Étapes** : 1. Session `C-Leader`, Profil ; dump. 2. Appuyer sur « Se déconnecter » ; dump UI. 3. Appuyer sur « Retour » ; dump. 4. Appuyer de nouveau sur « Se déconnecter », puis sur « Déconnection » (bouton du dialogue). 5. Attendre l'écran de connexion ; dump. 6. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files` (build debug).
+### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268` `#294` `#297` `#452`
+- **Étapes** : 1. Session `C-Leader`, Profil ; dump. 2. Appuyer sur « Se déconnecter » ; dump UI. 3. Appuyer sur « Retour » ; dump. 4. Appuyer de nouveau sur « Se déconnecter », puis sur « Déconnexion » (bouton du dialogue). 5. Attendre l'écran de connexion ; dump. 6. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files` (build debug).
 - **Attendu** : après 2 : le dump contient « Es-tu sûr(e) de vouloir te déconnecter ? » ; après 3 : le dialogue est fermé, Profil toujours affiché ; après 5 : l'écran de connexion est affiché (aucun « Momentum ») ; après 6 : plus de base locale ni de fichier de session (cf. CT-3.19). Se reconnecter ensuite par OAuth Discord relève de l'humain.
 - **Note #268** : le code OAuth consommé est abandonné à la déconnexion (`RootScreen`) ; plus de retour sur la page d'erreur d'inscription.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `X-Locale` (langue app = fr, `--locales fr`), `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.23 — Déconnexion pendant une war en cours  📱🔥🎯 `#297`
+### CT-3.23 — Déconnexion pendant une war en cours  📱🔥🎯 `#297` `#452`
 - **Prérequis** : session `C-Leader` (18595 Larii, équipe 874, roster 3931).
-- **Étapes** : 1. Créer la war de test en cours (Debug / Matrice › « Créer une war de test », non terminée). 2. REST : `GET currentWars/3931.json` → `avant.json`. 3. Profil › « Se déconnecter » › (dialogue) « Déconnection ». 4. Attendre l'écran de connexion. 5. REST : `GET currentWars/3931.json` → `apres.json`. 6. Rouvrir la session Debug sur 18595 ; attendre « Momentum ». 7. Dump de l'Accueil ; capture.
+- **Étapes** : 1. Créer la war de test en cours (Debug / Matrice › « Créer une war de test », non terminée). 2. REST : `GET currentWars/3931.json` → `avant.json`. 3. Profil › « Se déconnecter » › (dialogue) « Déconnexion ». 4. Attendre l'écran de connexion. 5. REST : `GET currentWars/3931.json` → `apres.json`. 6. Rouvrir la session Debug sur 18595 ; attendre « Momentum ». 7. Dump de l'Accueil ; capture.
 - **Attendu** : après 5 : `apres.json` est identique à `avant.json` (war non détruite côté Firebase) ; après 7 : le dump contient « War en cours » (war de nouveau suivie, cf. CT-3.10).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
@@ -634,9 +634,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture ; la fermeture du dialogue est assertée par l'agent
 - [ ] OK [ ] KO
 
-### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163` `#298` `#440`
+### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163` `#298` `#440` `#452`
 - **Prérequis** : build debug ; `debug_player_id` (Remote Config) renseigné.
-- **Étapes** : 1. Session `S-Matrice` / `T-Dédiée`, Profil › « Debug / Matrice » : entrer dans la matrice avec « 16304 » (Hope, équipe 3240, roster 4031). 2. REST : `GET <RTDB_URL>/users/3240/16304/role.json` (Leader). 3. REST : `PUT <RTDB_URL>/users/3240/54894/role.json` avec `1` (mattias08 passé Admin ; membre du roster mkworld). 4. Debug : « Supprimer un joueur de Room » › « 54894 » ; « Diagnostiquer les joueurs manquants » ; « Ajouter en ally » sur 54894 (allié promu déjà présent dans `users/`). 5. « Mettre à jour les transferts » ; capture immédiate après la fin (toast). 6. REST : `GET` des rôles `users/3240/16304/role.json` et `users/3240/54894/role.json`, puis `newAllies/3240/54894.json`. 7. Remise à zéro : réimporter `/users/3240` (`T-Dédiée`).
+- **Étapes** : 1. Session `S-Matrice` / `T-Dédiée`, Profil › « Debug / Matrice » : entrer dans la matrice avec « 16304 » (Hope, équipe 3240, roster 4031). 2. REST : `GET <RTDB_URL>/users/3240/16304/role.json` (Leader). 3. REST : `PUT <RTDB_URL>/users/3240/54894/role.json` avec `1` (mattias08 passé Admin ; membre du roster mkworld). 4. Debug : « Supprimer un joueur de Room » › « 54894 » ; « Diagnostiquer les joueurs manquants » ; « Ajouter en allié » sur 54894 (allié promu déjà présent dans `users/`). 5. « Mettre à jour les transferts » ; capture immédiate après la fin (toast). 6. REST : `GET` des rôles `users/3240/16304/role.json` et `users/3240/54894/role.json`, puis `newAllies/3240/54894.json`. 7. Remise à zéro : réimporter `/users/3240` (`T-Dédiée`).
 - **Attendu** : après 2 : `2` ; après 5 : toast « Transferts effectués » ; après 6 : `2` pour 16304 et `1` pour 54894 (rôles **inchangés**, aucune remise à `0`), `newAllies/3240/54894` vaut `null`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
@@ -1452,9 +1452,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-9.7 — Annuler la war : confirmation et refus  📱 `#303`
+### CT-9.7 — Annuler la war : confirmation et refus  📱 `#303` `#452`
 - **Étapes** : 1. Debug › « Créer une war de test » (non terminée, N courses) ; ouvrir la bannière. 2. « Plus d'actions » › « Annuler la war » ; dump → `dlg`. 3. Appuyer sur « Annuler » (refus) ; dump ; `GET currentWars/3931.json` → `r1`. 4. Rouvrir le dialogue ; appuyer sur « Supprimer la war » ; attendre 5 s ; dump ; `GET currentWars/3931.json` → `r2`.
-- **Attendu** : `dlg` : « Cette action supprime définitivement la war en cours et toutes ses courses. Êtes-vous sûr ? » ; après 3 : toujours « WAR EN COURS », `r1` non nul avec N courses ; après 4 : l'Accueil sans « En direct », `r2` = `null`.
+- **Attendu** : `dlg` : « Cette action supprime définitivement la war en cours et toutes ses courses. Es-tu sûr(e) ? » ; après 3 : toujours « WAR EN COURS », `r1` non nul avec N courses ; après 4 : l'Accueil sans « En direct », `r2` = `null`.
 - **War de test** : le nombre de courses d'une war de test non terminée est tiré au hasard (3 à 9) et ne se choisit pas : relever N après création.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
@@ -1585,9 +1585,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-10.13 — Remplacement après la dernière course : bloqué  📱🎯 `#268` `#304`
+### CT-10.13 — Remplacement après la dernière course : bloqué  📱🎯 `#268` `#304` `#452`
 - **Étapes** : 1. Debug › « Créer une war de test » (terminée, 12 courses, non validée) ; ouvrir la bannière. 2. « Plus d'actions » › « Remplacement » ; sélectionner un sortant et un entrant ; dump.
-- **Attendu** : le bouton « Remplacer » est `enabled=false` (ou l'entrée « Remplacement » est absente du menu) ; `GET currentWars/3931.json` ne contient aucun remplacement ; l'écran affiche « 0 courses restantes ».
+- **Attendu** : le bouton « Remplacer » est `enabled=false` (ou l'entrée « Remplacement » est absente du menu) ; `GET currentWars/3931.json` ne contient aucun remplacement ; l'écran affiche « 0 course restante ».
 - **Note #268** : bouton de validation du remplacement désactivé quand la war compte 12 courses (`ScoringConstants.TRACKS_PER_WAR`), garde aussi dans `onSub`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
@@ -1666,15 +1666,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.7 — Confirmation : double appui  📱🎯 `#305` `#435`
+### CT-11.7 — Confirmation : double appui  📱🎯 `#305` `#435` `#452`
 - **Étapes** : 1. War créée par l'assistant (« 12 courses restantes ») ; `SC` jusqu'au résumé (1,3,5,8,10,12). 2. `adb shell "input tap X Y & input tap X Y"` sur « Confirmer » (X Y lus dans le dump) ; attendre 5 s ; dump ; `GET currentWars/3931.json`.
-- **Attendu** : le dump contient « 11 courses restantes » et « Courses jouées · 1 » ; RTDB : **une seule** course.
+- **Attendu** : le dump contient « 11 course restante » et « Courses jouées · 1 » ; RTDB : **une seule** course.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.8 — Nombre de courses restantes  📱 `#305`
+### CT-11.8 — Nombre de courses restantes  📱 `#305` `#452`
 - **Étapes** : 1. War créée par l'assistant. 2. Saisir 12 fois `SC(1,3,5,8,10,12)` ; après chaque « Confirmer », dump de la carte de score.
-- **Attendu** : le compteur affiche « 11 courses restantes », « 10 », … « 1 courses restantes », puis « 0 courses restantes » (12 → 11 → … → 0) ; tant que n < 12 le dump contient « Course suivante » ; à 0, il contient « Valider la war » et **ne contient plus** « Course suivante ».
+- **Attendu** : le compteur affiche « 11 course restante », « 10 », … « 1 course restante », puis « 0 course restante » (12 → 11 → … → 0) ; tant que n < 12 le dump contient « Course suivante » ; à 0, il contient « Valider la war » et **ne contient plus** « Course suivante ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -1684,9 +1684,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.10 — 13ᵉ course impossible  📱🎯 `#305`
+### CT-11.10 — 13ᵉ course impossible  📱🎯 `#305` `#452`
 - **Étapes** : 1. Debug › « Créer une war de test » (terminée, 12 courses, non validée) ; bannière ; dump.
-- **Attendu** : le dump contient « 0 courses restantes » et « Valider la war » ; il **ne contient pas** « Course suivante » (aucune 13ᵉ course saisissable).
+- **Attendu** : le dump contient « 0 course restante » et « Valider la war » ; il **ne contient pas** « Course suivante » (aucune 13ᵉ course saisissable).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -1722,9 +1722,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.16 — Éditer une course : circuit, position, éclairs  📱 `#305`
+### CT-11.16 — Éditer une course : circuit, position, éclairs  📱 `#305` `#452`
 - **Étapes** : 1. War créée par l'assistant ; `SC(1,3,5,8,10,12)` sur « Circuit Mario 1 » ; dump → `avant` (score 42 – 40). 2. Ouvrir la 1ʳᵉ tuile › « Éditer la course ». 3. Changer le circuit pour « Île Choco 1 ». 4. Positions : donner au 6ᵉ joueur la place 2 (au lieu de 12) ; ajouter 1 shock au 1ᵉʳ joueur. 5. « Confirmer » ; dump → `apres` ; ouvrir la 1ʳᵉ tuile.
-- **Attendu** : `apres` : circuit « Île Choco 1 » ; score de la course **53 – 29** (42 − 1 + 12 ; 82 − 53), écart **+24** ; carte de score de la war identique (53 – 29) ; « 1 shocks » ; les places des 6 joueurs sont deux à deux distinctes.
+- **Attendu** : `apres` : circuit « Île Choco 1 » ; score de la course **53 – 29** (42 − 1 + 12 ; 82 − 53), écart **+24** ; carte de score de la war identique (53 – 29) ; « 1 shock » ; les places des 6 joueurs sont deux à deux distinctes.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -1897,9 +1897,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-12.8 — Validation impossible avant 12 courses  📱🎯 `#306`
+### CT-12.8 — Validation impossible avant 12 courses  📱🎯 `#306` `#452`
 - **Étapes** : 1. Wars › « + » › « Dash Team » › 6 joueurs › « Démarrer la war » ; dump → `c0`. 2. `SC(1,3,5,8,10,12)` ; répéter jusqu'à 8 courses ; dump → `c8`. 3. Jusqu'à 11 courses ; dump → `c11`. 4. 12ᵉ course ; dump → `c12`.
-- **Attendu** : `c0`, `c8`, `c11` ne contiennent **pas** « Valider la war » (ils contiennent « Course suivante » ; « 12 courses restantes », « 4 courses restantes », « 1 courses restantes ») ; `c12` contient « Valider la war » et plus « Course suivante ». Aucune war de 0 course ne peut être validée : `Valider la war` n'apparaît jamais dans `c0`.
+- **Attendu** : `c0`, `c8`, `c11` ne contiennent **pas** « Valider la war » (ils contiennent « Course suivante » ; « 12 courses restantes », « 4 courses restantes », « 1 course restante ») ; `c12` contient « Valider la war » et plus « Course suivante ». Aucune war de 0 course ne peut être validée : `Valider la war` n'apparaît jamais dans `c0`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -2314,15 +2314,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.10 — Fiche adversaire : un seul affrontement  📱🎯 `#309` `#442` `#467`
+### CT-15.10 — Fiche adversaire : un seul affrontement  📱🎯 `#309` `#442` `#467` `#452`
 - **Étapes** : 1. Classements › « Adversaires » ; taper « 6v6 » ; ouvrir « 6v6 Squad » (war n° 77, 543 – 441, 25/08/2025) ; dump + capture. 2. Appuyer sur « Équipe » puis « Joueur » ; dump + capture. 3. Ouvrir la fiche « Dash Team » (65 confrontations) ; capture.
-- **Attendu** : le dump contient « 1 confrontations » (ou « 1 confrontation »), bilan **1-0-0**, winrate 100 %, le message « Pas assez de données sur cette période pour un classement complet. » pour les podiums ; `pidof` non vide. **Verdict humain sur captures** : winrate en vert (100 %) pour « 6v6 Squad », rouge pour un adversaire < 50 % (ex. « Hades », 33,33 %), pas de couleur incohérente ; « Différence moy. » en vert sur la fiche « Dash Team » (+28,6).
+- **Attendu** : le dump contient « 1 confrontation », bilan **1-0-0**, winrate 100 %, le message « Pas assez de données sur cette période pour un classement complet. » pour les podiums ; `pidof` non vide. **Verdict humain sur captures** : winrate en vert (100 %) pour « 6v6 Squad », rouge pour un adversaire < 50 % (ex. « Hades », 33,33 %), pas de couleur incohérente ; « Différence moy. » en vert sur la fiche « Dash Team » (+28,6).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs jugées sur capture ; contenu et absence de crash assertables
 - [ ] OK [ ] KO
 
-### CT-15.11 — Fiche adversaire : « Équipe inconnue »  📱🎯 `#309`
+### CT-15.11 — Fiche adversaire : « Équipe inconnue »  📱🎯 `#309` `#452`
 - **Étapes** : 1. Wars › « Saison 1 » ; ouvrir la war n° 54 (03/08/2025, « Équipe inconnue », 445 – 539) ; dump. 2. Appuyer sur « Voir l'adversaire » ; dump.
-- **Attendu** : 1 : le dump contient « Équipe inconnue » et les scores **445 – 539** ; 2 : la fiche s'ouvre sans crash (`pidof` non vide), contient « Équipe inconnue » et « 1 confrontations » ; les scores des wars restent intacts.
+- **Attendu** : 1 : le dump contient « Équipe inconnue » et les scores **445 – 539** ; 2 : la fiche s'ouvre sans crash (`pidof` non vide), contient « Équipe inconnue » et « 1 confrontation » ; les scores des wars restent intacts.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2498,9 +2498,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.40 — « Classement entier » depuis Stats › Équipe : circuits et adversaires  📱🎯 `#431`
+### CT-15.40 — « Classement entier » depuis Stats › Équipe : circuits et adversaires  📱🎯 `#431` `#452`
 - **Étapes** : 1. Stats › « Équipe », « Tout l'historique », « Amicaux » et « Officiels » cochés ; carte « Meilleurs / pires circuits » › « Classement entier → » ; dump avec défilement → `co`. 2. Tri « Winrate » ; remonter en haut ; dump → `cw`. 3. Tri « Score » ; dump → `cs`. 4. Retour ; dump. 5. Carte « Meilleurs / pires adversaires » › « Classement entier → » ; dump → `ao`. 6. Tri « Winrate » ; dump → `aw`. 7. Tri « Score » ; dump → `as`. 8. Retour ; menu de saison « Saison 3 » ; décocher « Officiels » ; dump avec défilement des podiums circuits et adversaires (tri « Occurrences ») → `p`. 9. « Classement entier → » des circuits ; dump ; retour. 10. « Classement entier → » des adversaires ; dump ; retour.
-- **Attendu** (`ATTENDUS.md` § Roster 3931) : `co` : « Île Choco 1 » en tête (Joué **382**, winrate 51,05 %), puis Joué **348** et **343**. `cw` : « Trophéopolis » (71,43 %), « Cité Fleur-de-sel 2 » (70 %), « Stade Wario » (65,62 %) en tête ; aucun « Joué » < 3. `cs` : écarts signés décroissants, aucun « Joué » < 3. `ao` : « Butiteam » (106, 51,89 %), « Dash Team » (65, 53,85 %), « Hades » (45, 33,33 %) en tête. `aw` : « Arcanum Spearhead » (100 %) en tête, aucun « Joué » < 3. `as` : écarts signés décroissants, aucun « Joué » < 3. Étapes 9 et 10 : les 3 premières cellules de chaque liste = « Plus joués » / « Plus affrontés » de `p`, « Joué » plus petits que dans `co` / `ao`. Chaque retour ramène sur Stats › « Équipe » (« Saison 3 » et « Amicaux » conservés après 9 et 10).
+- **Attendu** (`ATTENDUS.md` § Roster 3931) : `co` : « Île Choco 1 » en tête (Joué **382**, winrate 51,05 %), puis Joué **348** et **343**. `cw` : « Trophéopolis » (71,43 %), « Cité Fleur-de-Sel 2 » (70 %), « Stade Wario » (65,62 %) en tête ; aucun « Joué » < 3. `cs` : écarts signés décroissants, aucun « Joué » < 3. `ao` : « Butiteam » (106, 51,89 %), « Dash Team » (65, 53,85 %), « Hades » (45, 33,33 %) en tête. `aw` : « Arcanum Spearhead » (100 %) en tête, aucun « Joué » < 3. `as` : écarts signés décroissants, aucun « Joué » < 3. Étapes 9 et 10 : les 3 premières cellules de chaque liste = « Plus joués » / « Plus affrontés » de `p`, « Joué » plus petits que dans `co` / `ao`. Chaque retour ramène sur Stats › « Équipe » (« Saison 3 » et « Amicaux » conservés après 9 et 10).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2508,11 +2508,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ## 16. Annuaire
 
-> **Périmètre** : Recherche de joueurs et d'équipes MKCentral, profils. Sauf mention, session `C-Leader` Larii (18595, équipe 874) ; accès : icône loupe de la barre d'en-tête (« Rechercher ») › écran « Registre » ; onglets « Joueurs » / « Equipes ». La recherche de joueurs interroge MKCentral en lecture seule (production) ; la recherche d'équipes porte sur les équipes synchronisées localement. Chaque lecture = un `uiautomator dump`.
+> **Périmètre** : Recherche de joueurs et d'équipes MKCentral, profils. Sauf mention, session `C-Leader` Larii (18595, équipe 874) ; accès : icône loupe de la barre d'en-tête (« Rechercher ») › écran « Registre » ; onglets « Joueurs » / « Équipes ». La recherche de joueurs interroge MKCentral en lecture seule (production) ; la recherche d'équipes porte sur les équipes synchronisées localement. Chaque lecture = un `uiautomator dump`.
 
-### CT-16.1 — Onglets Joueurs / Équipes  📱 `#310`
-- **Étapes** : 1. Appuyer sur la loupe ; dump → `j`. 2. Taper « lar » dans le champ de l'onglet « Joueurs ». 3. Appuyer sur « Equipes » ; dump → `e`. 4. Taper « Dash » dans le champ ; dump. 5. Revenir sur « Joueurs » ; dump → `j2`.
-- **Attendu** : `j` et `e` contiennent les deux onglets « Joueurs » et « Equipes » (celui de l'écran actif sélectionné) ; `e` contient un champ de recherche **vide** (indépendant de celui des joueurs) ; `j2` contient toujours « lar » dans son champ.
+### CT-16.1 — Onglets Joueurs / Équipes  📱 `#310` `#452`
+- **Étapes** : 1. Appuyer sur la loupe ; dump → `j`. 2. Taper « lar » dans le champ de l'onglet « Joueurs ». 3. Appuyer sur « Équipes » ; dump → `e`. 4. Taper « Dash » dans le champ ; dump. 5. Revenir sur « Joueurs » ; dump → `j2`.
+- **Attendu** : `j` et `e` contiennent les deux onglets « Joueurs » et « Équipes » (celui de l'écran actif sélectionné) ; `e` contient un champ de recherche **vide** (indépendant de celui des joueurs) ; `j2` contient toujours « lar » dans son champ.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2538,9 +2538,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-16.5 — Profil d'un joueur hors équipe  📱 `#310`
-- **Étapes** : 1. Session `C-Admin` Guyal (5052) ; Registre › « Joueurs » ; taper « Gohna » ; appuyer sur le résultat (12374, équipe 2601) ; dump → `fiche`. 2. Appuyer sur « Ajouter en tant qu'ally » ; attendre 3 s ; dump. 3. Profil › « Équipe » › « Alliés » ; dump → `allies`. 4. Session `C-Membre` AFtt11 (71991) ; ouvrir la même fiche ; dump → `membre`. 5. Retirer l'allié ajouté (`DELETE <RTDB>/newAllies/874/12374.json`).
-- **Attendu** : `fiche` : pseudo « Gohna », pays, équipe (2601) ; « Ajouter en tant qu'ally » présent ; après 2 : le dump contient « Ce joueur est un ally de l'équipe » (bouton absent) ; `allies` : « Gohna » listé ; `membre` : **pas** de bouton « Ajouter en tant qu'ally ».
+### CT-16.5 — Profil d'un joueur hors équipe  📱 `#310` `#452`
+- **Étapes** : 1. Session `C-Admin` Guyal (5052) ; Registre › « Joueurs » ; taper « Gohna » ; appuyer sur le résultat (12374, équipe 2601) ; dump → `fiche`. 2. Appuyer sur « Ajouter en tant qu'allié » ; attendre 3 s ; dump. 3. Profil › « Équipe » › « Alliés » ; dump → `allies`. 4. Session `C-Membre` AFtt11 (71991) ; ouvrir la même fiche ; dump → `membre`. 5. Retirer l'allié ajouté (`DELETE <RTDB>/newAllies/874/12374.json`).
+- **Attendu** : `fiche` : pseudo « Gohna », pays, équipe (2601) ; « Ajouter en tant qu'allié » présent ; après 2 : le dump contient « Ce joueur est un allié de l'équipe » (bouton absent) ; `allies` : « Gohna » listé ; `membre` : **pas** de bouton « Ajouter en tant qu'allié ».
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `C-Membre`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2550,20 +2550,20 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-SansAvatar` · **Grappe** : `G-LECTURE` · **Raison** : zones vides et avatar de repli jugés sur capture ; absence de « null » assertable
 - [ ] OK [ ] KO
 
-### CT-16.7 — Recherche d'équipes : nom, tag, locale  📱 `#310`
-- **Étapes** : 1. Registre › « Equipes » ; taper « dash » ; dump → `a`. 2. Effacer ; taper « DASH » ; dump → `b`. 3. Effacer ; taper le tag de « Dash Team » (visible dans `a`) en minuscules puis majuscules ; dumps → `c`, `d`. 4. Mode avion on ; effacer ; taper « butiteam » ; dump → `e`. 5. Mode avion off.
+### CT-16.7 — Recherche d'équipes : nom, tag, locale  📱 `#310` `#452`
+- **Étapes** : 1. Registre › « Équipes » ; taper « dash » ; dump → `a`. 2. Effacer ; taper « DASH » ; dump → `b`. 3. Effacer ; taper le tag de « Dash Team » (visible dans `a`) en minuscules puis majuscules ; dumps → `c`, `d`. 4. Mode avion on ; effacer ; taper « butiteam » ; dump → `e`. 5. Mode avion off.
 - **Attendu** : `a` = `b` et contiennent « Dash Team » ; `c` = `d` contiennent « Dash Team » ; `e` contient « Butiteam » **sans réseau** (équipes synchronisées localement) ; seules des équipes de 6 joueurs ou plus sont proposées (aucune équipe de moins de 6 joueurs dans les résultats).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-16.8 — Profil d'équipe (Annuaire)  📱 `#310` `#344`
-- **Étapes** : 1. Registre › « Equipes » ; taper « dash » ; appuyer sur « Dash Team » ; dump + capture → `eq`. 2. Appuyer sur un joueur de la fiche ; dump → `jo`. 3. `adb shell input keyevent KEYCODE_BACK` ; dump → `retour1`. 4. `KEYCODE_BACK` ; dump → `retour2`. 5. `KEYCODE_BACK` ; dump → `retour3`.
-- **Attendu** : `eq` : titre « Profil équipe », nom, rosters et joueurs ; `jo` : le pseudo choisi ; `retour1` = `eq` ; `retour2` = liste « Equipes » filtrée **et** champ de recherche contenant « dash » (requête conservée, pas le placeholder) ; `retour3` : sortie du Registre. **Verdict humain sur capture** : fiche équipe lisible (logo, rosters).
+### CT-16.8 — Profil d'équipe (Annuaire)  📱 `#310` `#344` `#452`
+- **Étapes** : 1. Registre › « Équipes » ; taper « dash » ; appuyer sur « Dash Team » ; dump + capture → `eq`. 2. Appuyer sur un joueur de la fiche ; dump → `jo`. 3. `adb shell input keyevent KEYCODE_BACK` ; dump → `retour1`. 4. `KEYCODE_BACK` ; dump → `retour2`. 5. `KEYCODE_BACK` ; dump → `retour3`.
+- **Attendu** : `eq` : titre « Profil équipe », nom, rosters et joueurs ; `jo` : le pseudo choisi ; `retour1` = `eq` ; `retour2` = liste « Équipes » filtrée **et** champ de recherche contenant « dash » (requête conservée, pas le placeholder) ; `retour3` : sortie du Registre. **Verdict humain sur capture** : fiche équipe lisible (logo, rosters).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : logo et mise en page jugés sur capture ; navigation de retour assertable
 - [ ] OK [ ] KO
 
-### CT-16.9 — Recherche de joueurs : dernier terme gagnant  📱 `#118` `#192` `#310`
-- **Étapes** : 1. Registre › « Joueurs » ; taper « mar » puis, sans attendre (< 300 ms), « io » (soit « mario »). 2. Attendre 15 s ; dump → `a`. 3. Fiche « Dash Team » (Équipe 874 › Alliés › « Ajouter un ally ») ; répéter 1 et 2 dans le champ de recherche du bottomsheet ; dump → `b`.
+### CT-16.9 — Recherche de joueurs : dernier terme gagnant  📱 `#118` `#192` `#310` `#452`
+- **Étapes** : 1. Registre › « Joueurs » ; taper « mar » puis, sans attendre (< 300 ms), « io » (soit « mario »). 2. Attendre 15 s ; dump → `a`. 3. Fiche « Dash Team » (Équipe 874 › Alliés › « Ajouter un allié ») ; répéter 1 et 2 dans le champ de recherche du bottomsheet ; dump → `b`.
 - **Attendu** : `a` et `b` : le champ contient « mario » et **toutes** les lignes de résultat contiennent « mario » (insensible à la casse) ; aucune ligne propre à « mar » seul (ex. « Marss », « Mark ») n'est présente.
 - **Constat recette 20/12** : OK mais la recherche dans le registre joueurs est **extrêmement lente** : optimiser (cf. CT-16.13).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
@@ -2576,20 +2576,20 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : le build debug ne garantit pas de journal HTTP : si `logcat` est muet, un proxy sur l'hôte (`P-Proxy`, mitmproxy, § 0.1) est nécessaire et le comptage est confirmé par un humain
 - [ ] OK [ ] KO
 
-### CT-16.11 — Fiche équipe : alliés déjà présents exclus  📱 `#118` `#192` `#310` `#345`
-- **Étapes** : 1. Session `C-Admin` Guyal ; Profil › « Équipe » › « Alliés » ; dump → `liste` (ex. « Hope », « mattias08 »). 2. Appuyer sur « Ajouter un ally » ; taper « Hope » ; attendre 10 s ; dump (page 1) ; défiler ; dump (page 2). 3. Idem avec « mattias » .
+### CT-16.11 — Fiche équipe : alliés déjà présents exclus  📱 `#118` `#192` `#310` `#345` `#452`
+- **Étapes** : 1. Session `C-Admin` Guyal ; Profil › « Équipe » › « Alliés » ; dump → `liste` (ex. « Hope », « mattias08 »). 2. Appuyer sur « Ajouter un allié » ; taper « Hope » ; attendre 10 s ; dump (page 1) ; défiler ; dump (page 2). 3. Idem avec « mattias » .
 - **Attendu** : « Hope » (16304) et « mattias08 » (54894), déjà alliés de l'équipe 874, n'apparaissent sur **aucune** page de résultats, première page comprise (exclusion par id, jamais par nom) ; d'autres joueurs au pseudo voisin, eux, apparaissent.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-16.12 — Annuaire : la recherche joueurs ne vide pas Équipes  📱 `#192` `#310`
-- **Étapes** : 1. Registre › « Joueurs » ; taper « lar » ; attendre 10 s. 2. Appuyer sur « Equipes » ; dump.
-- **Attendu** : la liste « Equipes » contient les équipes synchronisées (« Dash Team », « Butiteam », « Hades »…), champ de recherche vide ; elle n'est ni vide ni filtrée par « lar ».
+### CT-16.12 — Annuaire : la recherche joueurs ne vide pas Équipes  📱 `#192` `#310` `#452`
+- **Étapes** : 1. Registre › « Joueurs » ; taper « lar » ; attendre 10 s. 2. Appuyer sur « Équipes » ; dump.
+- **Attendu** : la liste « Équipes » contient les équipes synchronisées (« Dash Team », « Butiteam », « Hades »…), champ de recherche vide ; elle n'est ni vide ni filtrée par « lar ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-16.13 — Recherche de joueurs : temps de réponse  📱🎯 `#118` `#310`
-- **Étapes** : 1. Registre › « Joueurs » ; noter l'heure `t0` (`adb shell date +%s`) ; taper « mar ». 2. Relever le dump toutes les secondes jusqu'à l'apparition d'une ligne de résultat → `t1` (heure) ; vérifier la présence d'un `ProgressBar` entre-temps. 3. Répéter dans l'ajout d'allié (Profil › « Équipe » › « Alliés » › « Ajouter un ally »).
+### CT-16.13 — Recherche de joueurs : temps de réponse  📱🎯 `#118` `#310` `#452`
+- **Étapes** : 1. Registre › « Joueurs » ; noter l'heure `t0` (`adb shell date +%s`) ; taper « mar ». 2. Relever le dump toutes les secondes jusqu'à l'apparition d'une ligne de résultat → `t1` (heure) ; vérifier la présence d'un `ProgressBar` entre-temps. 3. Répéter dans l'ajout d'allié (Profil › « Équipe » › « Alliés » › « Ajouter un allié »).
 - **Attendu** : `t1 − t0` ≤ **10 s** ; un `ProgressBar` visible pendant l'attente ; l'app répond aux frappes (aucun dump manqué ni ANR). Un dépassement est un KO (performance à optimiser).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
@@ -2604,7 +2604,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ## 17. Profil, équipe, rôles et droits
 
-> **Périmètre** : Onglets Joueur et Équipe, alliés, rôles, matrice des droits, multi-roster. Sauf mention, session `C-Leader` Larii (18595, équipe 874, roster 3931), onglet Profil ; sous-onglets « Joueur » / « Équipe » ; dans « Équipe » : « Membres » / « Alliés » ; lignes de réglages « Rafraîchir les données », « Notifications », « Multi-roster », « Démarrer une nouvelle saison » ; bouton « Ajouter un ally » (onglet Équipe, Alliés) ; bouton « Ajouter en tant qu'ally » et « Basculer en tant que membre » / « Basculer en tant qu'admin » (fiche d'un joueur). Rôles du jeu de test : `users.json` (Larii et Marss Leader, Guyal et Nosta Admin, les autres Membres). Lecture RTDB : `GET <URL RTDB stats-mkworld-debug>/users/874.json`. Chaque lecture = un `uiautomator dump`.
+> **Périmètre** : Onglets Joueur et Équipe, alliés, rôles, matrice des droits, multi-roster. Sauf mention, session `C-Leader` Larii (18595, équipe 874, roster 3931), onglet Profil ; sous-onglets « Joueur » / « Équipe » ; dans « Équipe » : « Membres » / « Alliés » ; lignes de réglages « Rafraîchir les données », « Notifications », « Multi-roster », « Démarrer une nouvelle saison » ; bouton « Ajouter un allié » (onglet Équipe, Alliés) ; bouton « Ajouter en tant qu'allié » et « Basculer en tant que membre » / « Basculer en tant qu'admin » (fiche d'un joueur). Rôles du jeu de test : `users.json` (Larii et Marss Leader, Guyal et Nosta Admin, les autres Membres). Lecture RTDB : `GET <URL RTDB stats-mkworld-debug>/users/874.json`. Chaque lecture = un `uiautomator dump`.
 
 ### CT-17.1 — Onglet Joueur : carte et informations  📱 `#311`
 - **Étapes** : 1. Profil › « Joueur » ; dump + capture.
@@ -2638,41 +2638,41 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs des pastilles jugées sur capture ; regroupement et libellés de rôle assertables
 - [ ] OK [ ] KO
 
-### CT-17.6 — Alliés : liste vide  📱🎯 `#311`
+### CT-17.6 — Alliés : liste vide  📱🎯 `#311` `#452`
 - **Prérequis** : équipe sans allié.
 - **Étapes** : 1. `T-Dédiée` : `DELETE <RTDB>/newAllies/3240.json` ; session `C-Leader` Hope (16304) ; synchro (« Rafraîchir les données »). 2. Profil › « Équipe » › « Alliés » ; dump + capture → `leader`. 3. Session `C-Membre` mattias08 (54894) ; même écran ; dump → `membre`. 4. Réimporter `/newAllies/3240`.
-- **Attendu** : `leader` : aucune ligne d'allié, bouton « Ajouter un ally » présent ; `membre` : même état vide, bouton **absent**. **Verdict humain sur capture** : état vide lisible.
+- **Attendu** : `leader` : aucune ligne d'allié, bouton « Ajouter un allié » présent ; `membre` : même état vide, bouton **absent**. **Verdict humain sur capture** : état vide lisible.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `C-Membre`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF` · **Raison** : lisibilité de l'état vide jugée sur capture ; liste et bouton assertables
 - [ ] OK [ ] KO
 
-### CT-17.7 — Ajouter un allié : nominal et échec  📱 `#270` `#311` `#448`
-- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un ally » ; taper « Gohna » ; attendre 10 s ; appuyer sur le résultat « Gohna » ; dump → `ok`. 2. Rouvrir « Ajouter un ally » ; dump → `reouvert`. 3. Mode avion on ; taper « Phenix » (résultat déjà chargé : rechercher d'abord en ligne puis couper) ; appuyer sur « Phenix » ; dump + capture → `echec` ; mode avion off. 4. Supprimer l'allié ajouté (`DELETE <RTDB>/newAllies/874/12374.json`).
+### CT-17.7 — Ajouter un allié : nominal et échec  📱 `#270` `#311` `#448` `#452`
+- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un allié » ; taper « Gohna » ; attendre 10 s ; appuyer sur le résultat « Gohna » ; dump → `ok`. 2. Rouvrir « Ajouter un allié » ; dump → `reouvert`. 3. Mode avion on ; taper « Phenix » (résultat déjà chargé : rechercher d'abord en ligne puis couper) ; appuyer sur « Phenix » ; dump + capture → `echec` ; mode avion off. 4. Supprimer l'allié ajouté (`DELETE <RTDB>/newAllies/874/12374.json`).
 - **Attendu** : `ok` : « Gohna » est dans la liste « Alliés » ; `reouvert` : champ de recherche **vide** et aucun résultat (l'allié tout juste ajouté n'est plus proposé) ; `echec` : le bottomsheet est fermé, « Phenix » **absent** des alliés ; **verdict humain sur capture** : toast « Échec de l'ajout de l'allié ».
 - **Constat recette 20/12** : KO. En cas d'échec il ne se passe rien. De plus la recherche et le contenu du bottomsheet ne sont pas réinitialisés (l'allié ajouté reste présent dans la recherche).
 - **Note #270** : échec → toast + fermeture du bottomsheet ; champ et résultats vidés à chaque ouverture, depuis le Profil comme depuis la fiche équipe.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; reste assertable
 - [ ] OK [ ] KO
 
-### CT-17.8 — Ajouter un allié déjà membre ou déjà allié  📱🎯 `#311` `#345`
-- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un ally » ; taper « Hope » (déjà allié) ; dump → `a`. 2. Taper « Guyal » (déjà membre) ; dump → `b`. 3. Registre › « Joueurs » › « Hope » ; ouvrir la fiche ; dump → `fa`. 4. Registre › « Joueurs » › « Guyal » ; dump → `fb`.
-- **Attendu** : `a` et `b` : aucune ligne « Hope » / « Guyal » dans les résultats, membres comme alliés exclus par id (cf. CT-16.11) ; `fa` : « Ce joueur est un ally de l'équipe » et **pas** de bouton « Ajouter en tant qu'ally » ; `fb` : pas de bouton « Ajouter en tant qu'ally ».
+### CT-17.8 — Ajouter un allié déjà membre ou déjà allié  📱🎯 `#311` `#345` `#452`
+- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un allié » ; taper « Hope » (déjà allié) ; dump → `a`. 2. Taper « Guyal » (déjà membre) ; dump → `b`. 3. Registre › « Joueurs » › « Hope » ; ouvrir la fiche ; dump → `fa`. 4. Registre › « Joueurs » › « Guyal » ; dump → `fb`.
+- **Attendu** : `a` et `b` : aucune ligne « Hope » / « Guyal » dans les résultats, membres comme alliés exclus par id (cf. CT-16.11) ; `fa` : « Ce joueur est un allié de l'équipe » et **pas** de bouton « Ajouter en tant qu'allié » ; `fb` : pas de bouton « Ajouter en tant qu'allié ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.9 — Ajout d'allié : pas de réécriture parasite  📱🔥 `#190` `#311`
-- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un ally » › « Gohna » ; dump → `a1` (l'écran Équipe reste ouvert). 2. `curl -sD - <RTDB>/newAllies/874/12374.json -H 'X-Firebase-ETag: true'` → `etag1`. 3. « Rafraîchir les données » ; attendre la fin ; dump → `a2` ; `curl` identique → `etag2`. 4. Console Firebase › Usage : volume d'écritures (si disponible). 5. `DELETE …/12374.json`. 6. Répéter 1 à 3 depuis une fiche joueur du Registre (« Gohna » › « Ajouter en tant qu'ally »).
+### CT-17.9 — Ajout d'allié : pas de réécriture parasite  📱🔥 `#190` `#311` `#452`
+- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un allié » › « Gohna » ; dump → `a1` (l'écran Équipe reste ouvert). 2. `curl -sD - <RTDB>/newAllies/874/12374.json -H 'X-Firebase-ETag: true'` → `etag1`. 3. « Rafraîchir les données » ; attendre la fin ; dump → `a2` ; `curl` identique → `etag2`. 4. Console Firebase › Usage : volume d'écritures (si disponible). 5. `DELETE …/12374.json`. 6. Répéter 1 à 3 depuis une fiche joueur du Registre (« Gohna » › « Ajouter en tant qu'allié »).
 - **Attendu** : `a1` et `a2` : la liste « Alliés » contient « Gohna » **une seule fois** et l'écran Équipe n'est **pas** refermé automatiquement ; `etag1` = `etag2` et le nœud reste identique (pas de doublon de clé) ; écritures supplémentaires à confirmer par un humain dans la console (une réécriture identique est invisible en REST).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : une réécriture à valeur identique ne change ni le nœud ni l'ETag : l'absence d'écriture se confirme dans l'onglet Usage de la console (accès humain)
 - [ ] OK [ ] KO
 
-### CT-17.10 — Ajouts successifs  📱 `#190` `#311`
-- **Étapes** : 1. Profil › « Équipe » › « Alliés » (10 alliés) ; ajouter successivement « Gohna », « key » et « Phenix » (« Ajouter un ally », recherche, résultat). 2. Dump → `apres`. 3. « Rafraîchir les données » ; dump → `refresh`. 4. `GET <RTDB>/newAllies/874.json?shallow=true`. 5. Supprimer les 3 nœuds (`DELETE …/12374`, `…/43429`, `…/251`).
+### CT-17.10 — Ajouts successifs  📱 `#190` `#311` `#452`
+- **Étapes** : 1. Profil › « Équipe » › « Alliés » (10 alliés) ; ajouter successivement « Gohna », « key » et « Phenix » (« Ajouter un allié », recherche, résultat). 2. Dump → `apres`. 3. « Rafraîchir les données » ; dump → `refresh`. 4. `GET <RTDB>/newAllies/874.json?shallow=true`. 5. Supprimer les 3 nœuds (`DELETE …/12374`, `…/43429`, `…/251`).
 - **Attendu** : `apres` et `refresh` : **13** alliés, chacun une seule fois ; REST : 13 clés (10 + 3), aucune dupliquée.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.11 — Ajout d'allié : deux points d'entrée, même comportement  📱🧰 `#190` `#311`
-- **Étapes** : 1. Point (a) : Registre › « Joueurs » › « Gohna » › « Ajouter en tant qu'ally » ; dump ; `GET newAllies/874/12374.json` ; `DELETE`. 2. Point (b) : Profil › « Équipe » › « Alliés » › « Ajouter un ally » › « Gohna » ; dump ; `GET` ; `DELETE`. 3. Répéter (a) puis (b) avec mode avion on ; capture à chaque échec.
+### CT-17.11 — Ajout d'allié : deux points d'entrée, même comportement  📱🧰 `#190` `#311` `#452`
+- **Étapes** : 1. Point (a) : Registre › « Joueurs » › « Gohna » › « Ajouter en tant qu'allié » ; dump ; `GET newAllies/874/12374.json` ; `DELETE`. 2. Point (b) : Profil › « Équipe » › « Alliés » › « Ajouter un allié » › « Gohna » ; dump ; `GET` ; `DELETE`. 3. Répéter (a) puis (b) avec mode avion on ; capture à chaque échec.
 - **Attendu** : (a) et (b) donnent le même résultat en ligne (« Gohna » en allié, nœud créé avec `role` 0) ; hors-ligne : rien d'ajouté (nœud absent). **Verdict humain sur captures** : toast « Échec de l'ajout de l'allié » dans les deux cas.
 - **Remarque** : L'outil Debug ne permet plus d'ajouter un allié (point d'entrée retiré).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; création / absence du nœud assertables
@@ -2684,9 +2684,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.13 — Matrice des droits par rôle  📱🎯 `#311` `#207`
+### CT-17.13 — Matrice des droits par rôle  📱🎯 `#311` `#207` `#452`
 - **Étapes** : 1. Pour chaque session (`C-Membre` AFtt11, `C-Admin` Guyal, `C-Leader` Larii) : (a) onglet Wars ; dump ; (b) Profil › « Équipe » › « Alliés » ; dump ; (c) fiche du Registre (« Gohna ») ; dump ; (d) fiche d'un Membre (« Aiko ») ; dump ; (e) Profil › « Équipe » ; dump (ligne « Démarrer une nouvelle saison »). 2. Remplir la matrice des présences.
-- **Attendu** : Membre : « + » (Wars), « Ajouter un ally », « Ajouter en tant qu'ally », « Basculer… » et « Démarrer une nouvelle saison » **tous absents** ; Admin : « + », « Ajouter un ally » et « Ajouter en tant qu'ally » **présents**, « Basculer… » et « Démarrer une nouvelle saison » absents ; Leader : **tout présent**.
+- **Attendu** : Membre : « + » (Wars), « Ajouter un allié », « Ajouter en tant qu'allié », « Basculer… » et « Démarrer une nouvelle saison » **tous absents** ; Admin : « + », « Ajouter un allié » et « Ajouter en tant qu'allié » **présents**, « Basculer… » et « Démarrer une nouvelle saison » absents ; Leader : **tout présent**.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2710,8 +2710,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs des pastilles jugées sur capture ; libellés assertables
 - [ ] OK [ ] KO
 
-### CT-17.17 — Valeurs persistées inchangées  🔥🧰 `#107` `#311`
-- **Étapes** : 1. `GET <RTDB>/users/874.json` → `u` (rôles de Aiko, Guyal, Larii). 2. Session `C-Leader` Larii ; ajouter l'allié « Gohna » (Profil › « Équipe » › « Alliés » › « Ajouter un ally ») ; `GET <RTDB>/newAllies/874/12374.json` → `al` ; `DELETE`. 3. `GET <RTDB>/wars/3931.json` filtré sur l'équipe « 6v6 Squad » (war n° 77, id adversaire `123456789`).
+### CT-17.17 — Valeurs persistées inchangées  🔥🧰 `#107` `#311` `#452`
+- **Étapes** : 1. `GET <RTDB>/users/874.json` → `u` (rôles de Aiko, Guyal, Larii). 2. Session `C-Leader` Larii ; ajouter l'allié « Gohna » (Profil › « Équipe » › « Alliés » › « Ajouter un allié ») ; `GET <RTDB>/newAllies/874/12374.json` → `al` ; `DELETE`. 3. `GET <RTDB>/wars/3931.json` filtré sur l'équipe « 6v6 Squad » (war n° 77, id adversaire `123456789`).
 - **Attendu** : `u` : Aiko `role` **0**, Guyal **1**, Larii **2** ; `al` : `role` = **0** (et, si le champ est écrit, `rosterId` = `"-1"`) ; la war n° 77 garde l'adversaire `123456789` (« 6v6 Squad ») inchangé.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
@@ -2796,8 +2796,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-17.31 — Recherche d'allié : chargement, aucun résultat, échec  📱🎯 `#448`
-- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un ally » ; taper « zzzqxwv » ; dump à 0,5 s → `t0`, à 15 s → `t1`. 2. Mode avion on ; taper « Gohna » ; dump → `e` ; mode avion off. 3. Fermer, rouvrir ; dump → `r`. 4. Répéter 1 depuis la fiche de l'équipe.
+### CT-17.31 — Recherche d'allié : chargement, aucun résultat, échec  📱🎯 `#448` `#452`
+- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un allié » ; taper « zzzqxwv » ; dump à 0,5 s → `t0`, à 15 s → `t1`. 2. Mode avion on ; taper « Gohna » ; dump → `e` ; mode avion off. 3. Fermer, rouvrir ; dump → `r`. 4. Répéter 1 depuis la fiche de l'équipe.
 - **Attendu** : `t0` contient un nœud `ProgressBar` ; `t1` contient « Aucun résultat » sans `ProgressBar` ; `e` contient le message d'erreur de recherche, pas « Aucun résultat » ; `r` : champ vide, ni résultat ni message.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
@@ -3021,12 +3021,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : Langues, thème sombre/clair, petits écrans, plein écran, images, animations. Sauf mention, session `C-Leader` Larii (18595). Langue : `adb shell cmd locale set-app-locales fr.harmoniamk.statsmkworld --locales fr|en|de` ; thème : `adb shell cmd uimode night yes|no`. Écrans de référence : Accueil, Wars, détail d'une war (n° 129), Statistiques (Individuelles et Équipe), Classements (3 onglets), Registre, Profil (Joueur, Équipe), assistant de création de war. Chaque lecture = un `uiautomator dump`.
 
-### CT-20.1 — Langue FR / EN  📱 `#209` `#314`
+### CT-20.1 — Langue FR / EN  📱 `#209` `#314` `#452`
 - **Étapes** : 1. Générer la liste des libellés FR à surveiller : valeurs de `values-fr/strings.xml` différentes de `values/strings.xml` (hors `translatable="false"`). 2. `--locales en` ; parcourir les écrans de référence ; dump de chacun. 3. Rechercher dans les dumps chaque libellé FR de la liste, « Équipe inconnue » (hors `strings.xml`) et les motifs `???` / `R.string` ; en FR, rechercher les libellés anglais et « ally ». 4. Accueil, « Équipe » : relever le libellé de série (« 3-win streak ») ; « 1 défaite » équivalent. 5. `--locales fr` ; relire l'Accueil.
-  En EN, relever aussi : content-desc de la barre du bas ; formulaire Tab (PDF) (« Opponent n », « Score », « − row » / « + row ») ; cartes de stats (bilan « W · D · L », « Tops » / « Bottoms », « Top 3 ») ; ligne « Penalty » du tab ; en FR, « Alliés » / « Allié ».
-- **Attendu** : aucun dump EN ne contient un libellé FR de la liste ni `???` ; barre du bas en « Home », « Wars », « Statistics », « Rankings », « Profile » ; bilan « W · D · L » en EN et « V · N · D » en FR ; le pluriel est correct (« 3-win streak », « 1-loss streak ») ; après 5, l'Accueil est de nouveau en FR (« Momentum », « Série de 3 victoires »).
+  En EN, relever aussi : content-desc de la barre du bas ; formulaire Tab (PDF) (« Opponent n », « Score », « − row » / « + row ») ; cartes de stats (bilan « W · T · L », « Tops » / « Bottoms », « Top 3 ») ; ligne « Penalty » du tab ; en FR, « Alliés » / « Allié ».
+- **Attendu** : aucun dump EN ne contient un libellé FR de la liste ni `???` ; barre du bas en « Home », « Wars », « Statistics », « Rankings », « Profile » ; bilan « W · T · L » en EN et « V · N · D » en FR ; le pluriel est correct (« 3-win streak », « 1-loss streak ») ; après 5, l'Accueil est de nouveau en FR (« Momentum », « Série de 3 victoires »).
 - **Constat recette 20/12** : KO. Tout n'est pas traduit.
-- **Note** : KO attendu : le code affiche « Série de 1 défaites » au lieu de « Série de 1 défaite ».
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
@@ -3285,10 +3284,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `D-Fixtures`, `C-Leader` · **Grappe** : `G-FIXTURES`
 - [ ] OK [ ] KO
 
-### CT-24.10 — Clôture de saison puis cohérence des stats  📱🎯 `#277` `#350`
+### CT-24.10 — Clôture de saison puis cohérence des stats  📱🎯 `#277` `#350` `#452`
 - **Prérequis** : `T-Dédiée` (équipe 3240), session `C-Leader` (Hope 16304), 4 saisons dont la 4ᵉ en cours.
 - **Étapes** : 1. Dump UI du menu de saison et des stats « saison » (3240). 2. Équipe › Démarrer une nouvelle saison › confirmer. 3. Dump UI du menu de saison. 4. Dump UI des stats « saison » et « tout l'historique ». 5. Debug › « Créer une war de test » (terminée) puis « Valider la war » (sans saisie). 6. Dump UI de Wars.
-- **Attendu** : 5 saisons dont la 4ᵉ close (avec `end`) ; la 5ᵉ sélectionnée par défaut ; stats saison à 0 wars ; « tout l'historique » inchangé avant la war ; la war créée et validée le jour même (règle de CT-24.6) est comptée dans la saison 4 (+1 war), la saison 5 reste à 0 et « tout l'historique » gagne 1 war ; une war d'un autre jour que la création relèverait de la saison 5 (horloge `X-Horloge`).
+- **Attendu** : 5 saisons dont la 4ᵉ close (avec `end`) ; la 5ᵉ sélectionnée par défaut ; stats saison à 0 war ; « tout l'historique » inchangé avant la war ; la war créée et validée le jour même (règle de CT-24.6) est comptée dans la saison 4 (+1 war), la saison 5 reste à 0 et « tout l'historique » gagne 1 war ; une war d'un autre jour que la création relèverait de la saison 5 (horloge `X-Horloge`).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `T-Dédiée`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
@@ -4171,7 +4170,6 @@ Recette du 2026-12-25.
 | 🟡 Bug | CT-19.9 | Accueil, Stats, Classements : décocher Amicaux **et** Officiels vide l'écran (case restée cochée). | Dernière case verrouillée, comme sur Wars. |
 | 🟡 Bug | CT-18.2 | Équipe sans nœud `seasons/` : pas d'écriture mais saisons toujours présentes en local. | Cache local des saisons vidé. |
 | 🟡 Bug | CT-7.27 | Période sans saison : début = fin = aujourd'hui. | Plage par défaut = tout l'historique. |
-| 🟡 Bug | CT-20.1 | Traductions incomplètes. | Tout traduit (FR/EN). |
 | 🔵 Suggestion | CT-10.13 | Le remplacement après la dernière course est possible mais inutile. | Bloquer l'action. |
 | 🔵 Écart | CT-7.12 | Détail de war : le nombre de courses des deux joueurs remplacés n'est pas affiché entre parenthèses. | Afficher (n) à côté de chaque joueur. |
 | 🔵 Écart | CT-11.1 | Recherche de circuit sans résultat : aucun message. | Message « aucun résultat ». |
@@ -4423,12 +4421,13 @@ Recette du 2026-12-25.
 | #448 | Retours d'erreur, recherche et robustesse | CT-7.35, CT-8.7, CT-9.13, CT-11.32, CT-11.35, CT-15.30, CT-16.3, CT-17.7, CT-17.24, CT-17.31 |
 | #449 | Cellules et composants : affichages incorrects et cibles tactiles | CT-7.33, CT-11.6, CT-20.5, CT-22.4 |
 | #450 | Code mort, commentaires faux et nommage | CT-2.6 |
+| #452 | Interface, textes et build | CT-2.3, CT-3.9, CT-3.16, CT-3.19, CT-3.21, CT-3.22, CT-3.23, CT-4.18, CT-9.7, CT-10.13, CT-11.7, CT-11.8, CT-11.10, CT-11.16, CT-12.8, CT-15.10, CT-15.11, CT-15.40, CT-16.1, CT-16.5, CT-16.7, CT-16.8, CT-16.9, CT-16.11, CT-16.12, CT-16.13, CT-17.6, CT-17.7, CT-17.8, CT-17.9, CT-17.10, CT-17.11, CT-17.13, CT-17.17, CT-17.31, CT-20.1, CT-24.10 |
 | #467 | Fiche adversaire : écart moyen tronqué par une division entière | CT-15.8, CT-15.10 |
 | #468 | Stats Équipe : delta en points bruts sous un écart doublé | CT-14.30 |
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 
-**Total : 130 tickets référencés.**
+**Total : 131 tickets référencés.**
 
 ---
 

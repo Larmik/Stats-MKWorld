@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.editTab
 
+import androidx.compose.ui.res.pluralStringResource
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -63,7 +64,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
     LaunchedEffect(viewModel) {
         launch {
             viewModel.toast.collect { message ->
-                val text = message.count?.let { context.getString(message.text, it) } ?: context.getString(message.text)
+                val text = message.count?.let { context.resources.getQuantityString(message.text, it, it) } ?: context.getString(message.text)
                 Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
             }
         }
@@ -94,7 +95,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                         onClick = { viewModel.onManageRows(false) }
                     )
                     MKChip(
-                        label = stringResource(R.string.tab_rows_count, rows),
+                        label = pluralStringResource(R.plurals.tab_rows_count, rows, rows),
                         active = true
                     )
                     MKChip(
@@ -124,7 +125,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                             value = valuesListScore[index],
                             backgroundColor = Colors.blackAlphaed,
                             onValueChange = { valuesListScore[index] = it.filter { c -> c in '0'..'9' } },
-                            placeHolder = stringResource(R.string.tab_score),
+                            placeHolder = stringResource(R.string.score),
                             keyboardType = KeyboardType.Number,
                             imeAction = when (index == rows - 1) {
                                 true -> ImeAction.Done

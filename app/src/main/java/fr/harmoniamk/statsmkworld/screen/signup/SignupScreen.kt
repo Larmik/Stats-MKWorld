@@ -118,7 +118,7 @@ fun SignupScreen(
             }
 
         if (BuildConfig.DEBUG)
-            MKButton(modifier = Modifier.align(Alignment.TopEnd), text = stringResource(R.string.debug_button), onClick = onDebug)
+            MKButton(modifier = Modifier.align(Alignment.TopEnd), text = stringResource(R.string.debug), onClick = onDebug)
         }
     }
 }

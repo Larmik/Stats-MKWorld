@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
+import fr.harmoniamk.statsmkworld.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,8 +20,8 @@ class DebugSessionViewModel @Inject constructor(
     private val loginUseCase: LoginUseCaseInterface
 ) : ViewModel() {
 
-    private val _sharedToast = MutableSharedFlow<String>()
-    private val _sharedLoading = MutableStateFlow<String?>(null)
+    private val _sharedToast = MutableSharedFlow<Int>()
+    private val _sharedLoading = MutableStateFlow<Int?>(null)
     private val _sessionStarted = MutableSharedFlow<Unit>()
 
     val sharedToast = _sharedToast.asSharedFlow()
@@ -33,14 +34,14 @@ class DebugSessionViewModel @Inject constructor(
         viewModelScope.launch {
             val player = playerId.takeIf { it.isNotEmpty() }?.let { mkCentralRepository.getPlayer(it).successResponse }
             if (player?.mkWorldRoster() == null) {
-                _sharedToast.emit("Joueur introuvable ou sans roster mkworld")
+                _sharedToast.emit(R.string.debug_session_player_not_found)
                 return@launch
             }
-            _sharedLoading.emit("Connexion...")
+            _sharedLoading.emit(R.string.debug_session_logging_in)
             val discordId = if (unlinkedDiscord) "" else player.discord?.discordID.orEmpty()
             val teamId = loginUseCase.loginOrRestore(player, discordId)
             _sharedLoading.emit(null)
-            if (teamId == null) _sharedToast.emit("Échec de la synchro") else _sessionStarted.emit(Unit)
+            if (teamId == null) _sharedToast.emit(R.string.debug_session_sync_failed) else _sessionStarted.emit(Unit)
         }
     }
 }

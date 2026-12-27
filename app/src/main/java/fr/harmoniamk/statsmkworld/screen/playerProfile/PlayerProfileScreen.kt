@@ -72,7 +72,7 @@ fun PlayerProfileScreen(
     onDebug: () -> Unit
 ) {
     BackHandler { onBack() }
-    BaseScreen(title = stringResource(R.string.profil_joueur), onBack = onBack) {
+    BaseScreen(title = stringResource(R.string.player_profile), onBack = onBack) {
         PlayerProfileContent(
             viewModel = viewModel,
             onDisconnect = onDisconnect,
@@ -211,7 +211,7 @@ fun ColumnScope.PlayerProfileContent(
                 item {
                     val infos = buildList {
                         roster?.let {
-                            add(ProfileInfo(stringResource(R.string.profile_info_team), it.teamName, it.teamTag))
+                            add(ProfileInfo(stringResource(R.string.team), it.teamName, it.teamTag))
                             add(ProfileInfo(stringResource(R.string.profile_info_member_since), Date(it.joinDate * 1000).displayedString("dd/MM/yyyy")))
                         }
                         player.friendCodes?.firstOrNull { it.type == "switch" }?.fc?.let {
@@ -233,7 +233,7 @@ fun ColumnScope.PlayerProfileContent(
                 if (state.value.buttonVisible) item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                         MKButton(
-                            text = stringResource(R.string.ajouter_en_tant_qu_ally),
+                            text = stringResource(R.string.add_as_ally),
                             onClick = viewModel::onAddAlly
                         )
                     }
@@ -262,7 +262,7 @@ fun ColumnScope.PlayerProfileContent(
                 if (state.value.showMenu) {
                     item {
                         val showDebug = (state.value.debugPlayerId.isNotEmpty() && state.value.player?.id?.toString() == state.value.debugPlayerId) || state.value.isMatrixMode
-                        StatCard(title = stringResource(R.string.reglages)) {
+                        StatCard(title = stringResource(R.string.settings)) {
                             ProfileSettingRow(
                                 title = stringResource(R.string.refresh),
                                 leadingIcon = R.drawable.ic_refresh,

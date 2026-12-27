@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.welcome
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -83,7 +84,7 @@ fun WelcomeScreen(
     var profileIndex by rememberSaveable { mutableIntStateOf(0) }
     var windowIndex by rememberSaveable { mutableIntStateOf(0) }
     BaseScreen(
-        title = stringResource(R.string.accueil),
+        title = stringResource(R.string.home),
         modifier = Modifier.padding(bottom = BottomBarInset),
         onSearch = onSearch,
         // Dropdown de saison : filtre tous les agrégats du dashboard.
@@ -145,7 +146,7 @@ fun WelcomeScreen(
                             // 2. War en cours (→ CurrentWar) : bannière « En direct ».
                             state.value.currentWar?.let { war ->
                                 item {
-                                    Eyebrow(stringResource(R.string.war_en_cours))
+                                    Eyebrow(stringResource(R.string.current_war))
                                     Spacer(Modifier.height(Spacing.s6))
                                     CurrentWarBanner(war = war, onClick = onCurrentWar)
                                 }
@@ -259,7 +260,7 @@ private fun GreetingCard(
         }
         Spacer(Modifier.height(Spacing.s12))
         MKSegmentedSelector(
-            items = listOf(stringResource(R.string.home_scope_me), stringResource(R.string.home_scope_team)),
+            items = listOf(stringResource(R.string.home_scope_me), stringResource(R.string.team)),
             page = profileIndex,
             onDark = true,
             onClick = onProfileChange
@@ -319,7 +320,7 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
                 ) {
                     Sparkline(values, trendColor, Modifier.width(110.dp).height(44.dp))
                     MKText(
-                        text = stringResource(R.string.home_score_evolution_cap, count),
+                        text = pluralStringResource(R.plurals.home_score_evolution_cap, count, count),
                         style = TextStyles.mutedCaption,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = Spacing.s4)
@@ -404,8 +405,8 @@ private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
     StatCard {
         Eyebrow(stringResource(R.string.home_key_figures))
         Spacer(Modifier.height(Spacing.s11))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
-            StatTileCell(value = stats.allTimeForm?.winrate?.toPercentString() ?: "-", label = stringResource(R.string.form_winrate), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
+            StatTileCell(value = stats.allTimeForm?.winrate?.toPercentString() ?: "-", label = stringResource(R.string.winrate), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
             when (isPlayer) {
                 true -> {
                     StatTileCell(value = stats.allTimeForm?.averageScore?.toCompactString() ?: "-", label = stringResource(R.string.form_score), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
@@ -413,7 +414,7 @@ private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
                 }
                 else -> {
                     StatTileCell(value = stats.averagePointsLabel, label = stringResource(R.string.form_score_team), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
-                    StatTileCell(value = stats.mapsWon ?: "-", label = stringResource(R.string.maps_gagn_es), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
+                    StatTileCell(value = stats.mapsWon ?: "-", label = stringResource(R.string.maps_won_title), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
                 }
             }
         }
@@ -426,8 +427,8 @@ private fun StreakBanner(stats: Stats) {
     val streak = stats.currentStreak
     val isWin = streak > 0
     val (title, record) = when {
-        isWin -> stringResource(R.string.home_win_streak, streak) to stats.bestWinStreak
-        else -> stringResource(R.string.home_loss_streak, -streak) to stats.worstLossStreak
+        isWin -> pluralStringResource(R.plurals.home_win_streak, streak, streak) to stats.bestWinStreak
+        else -> pluralStringResource(R.plurals.home_loss_streak, -streak, -streak) to stats.worstLossStreak
     }
     val accent = if (isWin) Colors.green else Colors.red
     StatCard {

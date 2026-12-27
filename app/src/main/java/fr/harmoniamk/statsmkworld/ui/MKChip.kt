@@ -41,13 +41,11 @@ fun MKChip(
     ) {
         MKText(
             text = label,
-            font = Fonts.NunitoBD,
-            textColor = when {
-                !enabled -> Colors.whiteAlphaed
-                active -> Colors.black
-                else -> Colors.white
-            },
-            fontSize = 12
+            style = when {
+                !enabled -> TextStyles.bold12WhiteAlphaed
+                active -> TextStyles.bold12Black
+                else -> TextStyles.bold12White
+            }
         )
     }
 }

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import androidx.compose.ui.res.pluralStringResource
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -89,8 +90,8 @@ fun PeriodScreen(
         // Onglets Wars / Joueurs (segmented partagé). Fond clair du dégradé → onDark = false.
         MKSegmentedSelector(
             items = listOf(
-                stringResource(R.string.period_tab_wars),
-                stringResource(R.string.period_tab_players)
+                stringResource(R.string.wars),
+                stringResource(R.string.players)
             ),
             page = tabIndex,
             onClick = { tabIndex = it }
@@ -127,7 +128,7 @@ private fun WarsTab(wars: List<WarDetails>, onWarDetailsClick: (WarDetails) -> U
     ) {
         item {
             MKText(
-                text = stringResource(R.string.period_wars_count, wars.size),
+                text = pluralStringResource(R.plurals.period_wars_count, wars.size, wars.size),
                 style = TextStyles.bold14White,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth()
@@ -177,10 +178,10 @@ private fun podiumEntryOf(stats: PeriodViewModel.PlayerPeriodStats): PodiumEntry
     initials = initialsOf(stats.player.name.displayName),
     avatar = stats.player.avatar,
     stats = listOf(
-        R.string.period_players_wars_short to stats.warsPlayed.toString(),
+        R.string.wars to stats.warsPlayed.toString(),
         R.string.participation_rate_short to stats.participationRate.toPercentString(),
-        R.string.period_players_average_short to stats.averageScore.toCompactString(),
-        R.string.period_players_shocks_short to stats.shockCount.toString()
+        R.string.average_score_short to stats.averageScore.toCompactString(),
+        R.string.shocks to stats.shockCount.toString()
     )
 )
 

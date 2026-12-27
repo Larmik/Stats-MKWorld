@@ -17,7 +17,6 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
@@ -93,7 +92,7 @@ class AddWarViewModel @AssistedInject constructor(
         // id de l'équipe dont le sélecteur de roster multi-rosters est déplié inline (null = aucun).
         val expandedRosterTeamId: String? = null,
         val expandedRosters: List<RosterInfo> = listOf(),
-        // Photos MKCentral des joueurs (playerId → url préfixée, depuis PlayerEntity.avatar) ;
+        // Photos MKCentral des joueurs (playerId → chemin relatif MKCentral, depuis PlayerEntity.avatar) ;
         // initiales en fallback quand absentes.
         val playerAvatars: Map<String, String> = emptyMap(),
         // Tournoi choisi au Récap ; null = war amicale (défaut).
@@ -159,7 +158,7 @@ class AddWarViewModel @AssistedInject constructor(
                     },
                     buttonEnabled = visiblePlayers.count { it.id in selectedIds } == ScoringConstants.LINEUP_SIZE,
                     playerAvatars = visiblePlayers.mapNotNull { player ->
-                        player.avatar?.let { player.id to it.mkcentralUrl }
+                        player.avatar?.let { player.id to it }
                     }.toMap()
                 )
             }

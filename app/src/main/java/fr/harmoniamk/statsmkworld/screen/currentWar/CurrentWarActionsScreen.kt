@@ -85,7 +85,7 @@ fun CurrentWarActionsScreen(
         MKSegmentedSelector(
             items = listOf(
                 stringResource(R.string.penalties),
-                stringResource(R.string.remplacement),
+                stringResource(R.string.substitution),
                 stringResource(R.string.cancel_war)
             ),
             page = tab,
@@ -148,7 +148,7 @@ private fun ColumnScope.PenaltiesPanel(
     }
     Spacer(Modifier.height(Spacing.s5))
     ActionButtons(
-        primaryLabel = stringResource(R.string.valider),
+        primaryLabel = stringResource(R.string.validate),
         primaryEnabled = state.penalties?.any { it.isSelected } == true,
         onPrimary = {
             viewModel.onPenaltyValidated()
@@ -191,19 +191,19 @@ private fun ColumnScope.SubPanel(
     viewModel: CurrentWarActionsViewModel,
     onBack: () -> Unit
 ) {
-    Eyebrow(stringResource(R.string.joueur_sortant))
+    Eyebrow(stringResource(R.string.outgoing_player))
     state.currentPlayers.orEmpty().forEach { selector ->
         PlayerSelectRow(selector) { viewModel.onOldPlayerSelected(selector.player) }
     }
     Spacer(Modifier.height(Spacing.s9))
-    Eyebrow(stringResource(R.string.joueur_entrant))
+    Eyebrow(stringResource(R.string.incoming_player))
     state.otherPlayers.orEmpty().forEach { selector ->
         // Engagé dans une autre war : visible mais grisé et non cliquable.
         PlayerSelectRow(selector, enabled = !selector.player.isEngaged) { viewModel.onNewPlayerSelected(selector.player) }
     }
     Spacer(Modifier.height(Spacing.s5))
     ActionButtons(
-        primaryLabel = stringResource(R.string.remplacer),
+        primaryLabel = stringResource(R.string.substitute),
         primaryEnabled = (state.war?.tracks?.size ?: 0) < ScoringConstants.TRACKS_PER_WAR &&
                 state.currentPlayers.orEmpty().any { it.isSelected } &&
                 state.otherPlayers.orEmpty().any { it.isSelected },

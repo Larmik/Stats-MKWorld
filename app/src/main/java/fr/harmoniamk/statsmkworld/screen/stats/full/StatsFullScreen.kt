@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.full
 
+import androidx.compose.ui.res.pluralStringResource
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import androidx.compose.foundation.lazy.LazyListScope
@@ -149,7 +150,7 @@ fun StatsFullScreen(
         onOpponentSortChange = { opponentSortIndex = it }
     )
     BaseScreen(
-        title = stringResource(R.string.statistiques),
+        title = stringResource(R.string.statistics),
         subtitle = subtitle,
         // Retour d'appbar seulement en fiche poussée (showTabs=false) ; pas en onglet.
         onBack = onBack?.takeIf { !viewModel.showTabs },
@@ -170,7 +171,7 @@ fun StatsFullScreen(
             MKSegmentedSelector(
                 items = listOf(
                     stringResource(R.string.stats_scope_individual),
-                    stringResource(R.string.stats_scope_team)
+                    stringResource(R.string.team)
                 ),
                 page = scopeIndex,
                 onClick = { scopeIndex = it }
@@ -245,7 +246,7 @@ private fun LazyListScope.individualSections(
     if (showTabs) item {
         HeaderCard(
             name = state.playerName.orEmpty(),
-            subtitle = stringResource(R.string.stats_player_subtitle, stats.warStats.warsPlayed),
+            subtitle = pluralStringResource(R.plurals.stats_player_subtitle, stats.warStats.warsPlayed, stats.warStats.warsPlayed),
             color = Colors.blue,
             logo = state.playerLogo,
             isTeam = false
@@ -283,7 +284,7 @@ private fun LazyListScope.individualSections(
                         iconSize = 34.dp,
                         title = stringResource(R.string.stats_contribution_value, contributor.pointsShare.toPercentString()),
                         subtitle = meContributorRank
-                            ?.let { stringResource(R.string.stats_contribution_rank, it + 1) }
+                            ?.let { pluralStringResource(R.plurals.stats_contribution_rank, it + 1, it + 1) }
                             ?: ""
                     )
                     // Part de shocks (comme « Baggeurs »), masquée si aucun shock sur la fenêtre.
@@ -294,7 +295,7 @@ private fun LazyListScope.individualSections(
                             accent = Colors.yellow,
                             title = stringResource(R.string.stats_bag_contribution_value, contributor.shockShare.toPercentString()),
                             subtitle = meBaggerRank
-                                ?.let { stringResource(R.string.stats_bag_contribution_rank, it + 1) }
+                                ?.let { pluralStringResource(R.plurals.stats_bag_contribution_rank, it + 1, it + 1) }
                                 ?: ""
                         )
                     }
@@ -338,7 +339,7 @@ private fun LazyListScope.teamSections(
     item {
         HeaderCard(
             name = state.teamName.orEmpty(),
-            subtitle = stringResource(R.string.stats_team_subtitle, stats.warStats.warsPlayed),
+            subtitle = pluralStringResource(R.plurals.stats_team_subtitle, stats.warStats.warsPlayed, stats.warStats.warsPlayed),
             color = Colors.purple,
             logo = state.teamLogo,
             isTeam = true
@@ -433,7 +434,7 @@ private fun IndicatorsCard(
                     add(MetricTile(stringResource(R.string.average_map_score_short), window?.averageMapScore?.trackScoreToDiff(false) ?: "-", if (showDelta) window?.averageMapScore?.let { value -> allTime?.averageMapScore?.let { value.scoreDiffDelta(it, ScoringConstants.MID_TRACK_SCORE) } } else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_average_map_score)))
                 }
             }
-            add(MetricTile(stringResource(R.string.maps_gagn_es), window?.mapsWonPercent?.toPercentString() ?: "-", if (showDelta) window?.mapsWonDelta else null, true, DeltaPolarity.HIGHER, stringResource(R.string.info_maps_won)))
+            add(MetricTile(stringResource(R.string.maps_won_title), window?.mapsWonPercent?.toPercentString() ?: "-", if (showDelta) window?.mapsWonDelta else null, true, DeltaPolarity.HIGHER, stringResource(R.string.info_maps_won)))
             add(MetricTile(stringResource(R.string.stats_regularity), window?.scoreStdDev?.let { stringResource(R.string.signed_plus_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_score_std_dev)))
             add(MetricTile(stringResource(R.string.avg_win_margin), window?.winMargin?.let { stringResource(R.string.signed_plus, it.roundToInt()) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_win_margin)))
             add(MetricTile(stringResource(R.string.avg_loss_margin), window?.lossMargin?.let { stringResource(R.string.signed_minus, it.roundToInt()) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_loss_margin)))
@@ -583,7 +584,7 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
             pictureRes = map?.picture,
             stats = listOf(
                 R.string.times_played_short to track.totalPlayed.toString(),
-                R.string.form_winrate to (track.winRate ?: 0.0).toPercentString(),
+                R.string.winrate to (track.winRate ?: 0.0).toPercentString(),
                 scoreLabel to scoreValue
             )
         )
@@ -596,7 +597,7 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
         SortSelector(
             selectors.trackSortIndex,
             selectors.onTrackSortChange,
-            scoreLabel = stringResource(if (userId != null) R.string.stats_sort_position else R.string.stats_sort_score)
+            scoreLabel = stringResource(if (userId != null) R.string.stats_sort_position else R.string.score)
         )
         Spacer(Modifier.height(Spacing.s11))
         // Occurrences : « Plus / Moins joués », pas un classement de performance.
@@ -638,7 +639,7 @@ private fun OpponentsPodiumCard(
             logo = opponent.team.logo,
             stats = listOf(
                 R.string.times_played_short to opponent.warsPlayedLabel,
-                R.string.form_winrate to opponent.winrateLabel,
+                R.string.winrate to opponent.winrateLabel,
                 R.string.form_score to scoreValue
             )
         )
@@ -662,12 +663,12 @@ private fun OpponentsPodiumCard(
 private fun ColumnScope.SortSelector(
     index: Int,
     onChange: (Int) -> Unit,
-    scoreLabel: String = stringResource(R.string.stats_sort_score)
+    scoreLabel: String = stringResource(R.string.score)
 ) {
     MKSegmentedSelector(
         items = listOf(
-            stringResource(R.string.stats_sort_occurrences),
-            stringResource(R.string.stats_sort_winrate),
+            stringResource(R.string.occurrences),
+            stringResource(R.string.winrate),
             scoreLabel
         ),
         page = index,
@@ -759,9 +760,9 @@ private fun FormStreakCard(stats: Stats, title: String) {
     val isWin = streak >= 0
     val accent = if (isWin) Colors.green else Colors.red
     val streakText = when {
-        streak > 0 -> stringResource(R.string.home_win_streak, streak)
-        streak < 0 -> stringResource(R.string.home_loss_streak, -streak)
-        else -> stringResource(R.string.no_streak)
+        streak > 0 -> pluralStringResource(R.plurals.home_win_streak, streak, streak)
+        streak < 0 -> pluralStringResource(R.plurals.home_loss_streak, -streak, -streak)
+        else -> stringResource(R.string.none)
     }
     val delta = stats.recentForm10?.winrateDelta
     val record = if (isWin) stats.bestWinStreak else stats.worstLossStreak
@@ -865,7 +866,7 @@ private fun ContributorRow(rank: Int, contributor: StatsFullViewModel.Contributo
         }
         Column(horizontalAlignment = Alignment.End) {
             MKText(text = contributor.winrate.toPercentString(), style = TextStyles.urbanist14White)
-            MKText(text = stringResource(R.string.form_winrate).lowercase(), textColor = Colors.white55, fontSize = 9)
+            MKText(text = stringResource(R.string.winrate).lowercase(), textColor = Colors.white55, fontSize = 9)
         }
     }
 }

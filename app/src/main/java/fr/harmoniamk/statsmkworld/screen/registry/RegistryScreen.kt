@@ -42,10 +42,10 @@ fun RegistryScreen(
     val state = viewModel.state.collectAsStateWithLifecycle()
     val playerQuery = viewModel.playerQuery.collectAsStateWithLifecycle()
     val teamQuery = viewModel.teamQuery.collectAsStateWithLifecycle()
-    BaseScreen(title = stringResource(R.string.registre), onBack = onBack) {
+    BaseScreen(title = stringResource(R.string.registry), onBack = onBack) {
 
         MKSegmentedSelector(
-            items = listOf(stringResource(R.string.joueurs), stringResource(R.string.equipes)),
+            items = listOf(stringResource(R.string.players), stringResource(R.string.teams)),
             page = pagerState.currentPage,
             onClick = {
                 scope.launch {
@@ -68,7 +68,7 @@ fun RegistryScreen(
                     0 -> {
                         MKTextField(
                             backgroundColor = Colors.blackAlphaed,
-                            placeHolderRes = R.string.rechercher_un_joueur,
+                            placeHolderRes = R.string.search_player_hint,
                             value = playerQuery.value,
                             onValueChange = {
                                 viewModel.onSearchPlayers(it)

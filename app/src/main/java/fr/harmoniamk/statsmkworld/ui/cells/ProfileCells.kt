@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.compose.foundation.background
@@ -154,12 +156,13 @@ fun ProfileInfoCard(infos: List<ProfileInfo>) {
     StatCard(title = stringResource(R.string.profile_information)) {
         infos.chunked(2).forEach { rowInfos ->
             Row(
-                Modifier.fillMaxWidth().padding(bottom = Spacing.s9),
+                Modifier.fillMaxWidth().padding(bottom = Spacing.s9).height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s9)
             ) {
                 rowInfos.forEach { info ->
                     Column(
                         Modifier.weight(1f)
+                            .fillMaxHeight()
                             .background(Colors.white30, MKShapes.card)
                             .padding(Spacing.s11)
                     ) {

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.runtime.remember
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -83,7 +84,7 @@ fun WarListScreen(
     val warCount = filteredWars.sumOf { (_, list) -> list.size }
     val subtitle = state.value.playerName
         ?.let { stringResource(R.string.wars_of_player, it, warCount) }
-        ?: stringResource(R.string.wars_count, warCount)
+        ?: pluralStringResource(R.plurals.wars_count, warCount, warCount)
     BaseScreen(
         title = stringResource(R.string.wars),
         subtitle = subtitle,
@@ -91,7 +92,7 @@ fun WarListScreen(
         // « Créer une war », affichée seulement s'il n'y a pas de war en cours.
         onSearch = { onAddWar(false) }.takeIf { state.value.currentWar == null && state.value.canCreateWar },
         actionIcon = R.drawable.ic_add,
-        actionContentDescription = stringResource(R.string.nouvelle_war),
+        actionContentDescription = stringResource(R.string.new_war),
         // Header trailing : « Voir par période » (si onPeriodView fourni) + dropdown
         // de saison, même style de pastille (MKHeaderChip).
         headerTrailing = {
@@ -115,7 +116,8 @@ fun WarListScreen(
     ) {
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = BottomBarInset),
+            // Seul le pôle (sans retour) a une barre du bas.
+            contentPadding = PaddingValues(bottom = if (onBack == null) BottomBarInset else Spacing.s0),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.s11)
         ) {

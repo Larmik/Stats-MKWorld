@@ -15,7 +15,7 @@ fun BaggerRanking.toPodiumEntry(): PodiumEntry =
         avatarColor = playerAvatarColor(player.id),
         stats = listOf(
             R.string.times_played_short to played.toString(),
-            R.string.stats_bag_share_short to shockCount.toString(),
+            R.string.shocks to shockCount.toString(),
             R.string.stats_bag_share_pct to shockShare.toPercentString()
         )
     )

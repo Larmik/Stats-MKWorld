@@ -49,6 +49,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             isDebuggable = false
             enableUnitTestCoverage = false
             manifestPlaceholders["appLabel"] = "Stats MKWorld"
@@ -86,7 +87,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
-    implementation(libs.material)
+    implementation(libs.material) // colorSecondary du thème et ConstraintLayout de tab_pdf.xml
     implementation(libs.androidx.material3)
     implementation(libs.androidx.ui.tooling.preview)
     testImplementation(libs.junit)
@@ -99,7 +100,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.fragment.compose)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
@@ -121,7 +121,6 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     ksp(libs.hilt.android.compiler)
     ksp(libs.androidx.hilt.compiler)
-    implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.hilt.work)
@@ -129,11 +128,9 @@ dependencies {
     //OkHttp - Retrofit
     implementation(dependencyNotation = libs.okhttp)
     implementation(dependencyNotation = libs.retrofit2.retrofit)
-    implementation(dependencyNotation = libs.logging.interceptor)
     // Moshi
     implementation(dependencyNotation = libs.moshi)
     implementation(dependencyNotation = libs.moshi.kotlin)
-    implementation(dependencyNotation = libs.moshi.adapters)
     implementation(dependencyNotation = libs.converter.moshi)
     ksp(dependencyNotation = libs.moshi.kotlin.codegen)
 
@@ -147,9 +144,6 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.datastore)
     implementation(libs.protobuf.kotlin.lite)
-    //Serialization
-    implementation(libs.kotlinx.serialization.json)
-
     // Splashscreen
     implementation(libs.androidx.core.splashscreen)
     implementation(dependencyNotation = libs.androidx.material)

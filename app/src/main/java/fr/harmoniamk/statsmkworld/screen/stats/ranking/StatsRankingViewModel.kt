@@ -324,9 +324,9 @@ class StatsRankingViewModel @Inject constructor(
         return when (tab) {
             RankingTab.PLAYERS -> {
                 val sections = listOf(
-                    PlayerSection(R.string.rankings_section_members,
+                    PlayerSection(R.string.members,
                         rankings.members.finalize(sort, query, newMin, { it.player.name }, { it.stats.averagePoints }, { it.participationRate })),
-                    PlayerSection(R.string.rankings_section_allies,
+                    PlayerSection(R.string.allies,
                         rankings.allies.finalize(sort, query, newMin, { it.player.name }, { it.stats.averagePoints }, { it.participationRate }))
                 ).filter { it.players.isNotEmpty() }
                 base.copy(playerSections = sections, opponents = listOf(), tracks = listOf(),

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
@@ -49,7 +50,7 @@ fun MapDetailScreen(
     BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    BaseScreen(title = stringResource(R.string.map_detail_title), onBack = onBack) {
+    BaseScreen(title = stringResource(R.string.track), onBack = onBack) {
         val mapStats = state.mapStats
         when {
             state.loading -> CircularProgressIndicator()
@@ -63,8 +64,8 @@ fun MapDetailScreen(
                 // Sélecteur Indiv/Équipe (composant partagé) — sur fond clair (onDark false).
                 MKSegmentedSelector(
                     items = listOf(
-                        stringResource(R.string.map_detail_scope_indiv),
-                        stringResource(R.string.map_detail_scope_team)
+                        stringResource(R.string.player),
+                        stringResource(R.string.team)
                     ),
                     page = if (state.isIndiv) 0 else 1,
                     onClick = { index -> viewModel.onModeChange(index == 0) }
@@ -78,7 +79,7 @@ fun MapDetailScreen(
                     item {
                         StatHeaderCard(
                             name = map?.label?.let { stringResource(it) } ?: "-",
-                            subtitle = stringResource(R.string.map_detail_header, mapStats.trackPlayed),
+                            subtitle = pluralStringResource(R.plurals.map_detail_header, mapStats.trackPlayed, mapStats.trackPlayed),
                             color = Colors.purple,
                             pictureRes = map?.picture,
                             tag = state.maps.displayedTag()
@@ -92,7 +93,7 @@ fun MapDetailScreen(
                             won = mapStats.trackWon,
                             tied = mapStats.trackTie,
                             loss = mapStats.trackLoss,
-                            subtitle = stringResource(R.string.map_detail_winrate_sub, mapStats.trackPlayed)
+                            subtitle = pluralStringResource(R.plurals.map_detail_winrate_sub, mapStats.trackPlayed, mapStats.trackPlayed)
                         )
                     }
                     // 3. Scores moyens : score équipe + position joueur (fixes) + shocks (suit le mode).
@@ -106,7 +107,7 @@ fun MapDetailScreen(
                                         value = state.teamScore.trackScoreToDiff(false)
                                     ),
                                     StatTile(
-                                        label = stringResource(R.string.map_detail_player_position),
+                                        label = stringResource(R.string.average_position_short),
                                         value = state.playerPositionLabel
                                     ),
                                     StatTile(

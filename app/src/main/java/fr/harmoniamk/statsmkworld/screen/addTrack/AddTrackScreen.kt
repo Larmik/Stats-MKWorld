@@ -88,13 +88,13 @@ fun AddTrackScreen(viewModel: AddTrackViewModel = hiltViewModel(), onBack: () ->
         // Libellés d'étapes selon le mode : Intermission seulement en 24p (3 étapes en 12p, 4 en 24p).
         val steps = when (state.is24p) {
             true -> listOf(
-                stringResource(R.string.addtrack_step_circuit),
+                stringResource(R.string.track),
                 stringResource(R.string.addtrack_step_intermission),
                 stringResource(R.string.addtrack_step_positions),
                 stringResource(R.string.addtrack_step_summary)
             )
             else -> listOf(
-                stringResource(R.string.addtrack_step_circuit),
+                stringResource(R.string.track),
                 stringResource(R.string.addtrack_step_positions),
                 stringResource(R.string.addtrack_step_summary)
             )
@@ -165,7 +165,7 @@ private fun ColumnScope.CircuitStep(
     MKTextField(
         value = search,
         onValueChange = onSearch,
-        placeHolderRes = R.string.rechercher_un_circuit,
+        placeHolderRes = R.string.search_track_hint,
         backgroundColor = Colors.blackAlphaed
     )
     Spacer(Modifier.height(Spacing.s9))
@@ -246,7 +246,7 @@ private fun IntermissionNoneChip(selected: Boolean, onClick: () -> Unit, modifie
         contentAlignment = Alignment.Center
     ) {
         MKText(
-            text = stringResource(R.string.addtrack_intermission_none),
+            text = stringResource(R.string.none),
             font = Fonts.NunitoBD,
             textColor = if (selected) Colors.black else Colors.white
         )
@@ -364,7 +364,7 @@ private fun ColumnScope.SummaryStep(
     Spacer(Modifier.height(Spacing.s9))
     WizNav(
         onPrevious = onPrevious,
-        nextLabel = stringResource(R.string.confirmer),
+        nextLabel = stringResource(R.string.confirm),
         onNext = onValidate
     )
 }

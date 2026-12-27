@@ -105,16 +105,16 @@ fun BaseScreen(
                         )
                     }
                     Column(Modifier.weight(1f)) {
-                        MKText(text = it, textColor = Colors.white, fontSize = 22, font = Fonts.Bungee, textAlign = TextAlign.Start)
+                        MKText(text = it, style = TextStyles.bungee22White, textAlign = TextAlign.Start)
                         subtitle?.let { sub ->
-                            MKText(text = sub, textColor = Colors.white66, fontSize = 14, font = Fonts.NunitoBD, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s2))
+                            MKText(text = sub, style = TextStyles.bold14White66, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s2))
                         }
                     }
                     headerTrailing?.invoke()
                     onSearch?.let { action ->
                         AppBarIconButton(
                             iconRes = actionIcon,
-                            contentDescription = actionContentDescription ?: stringResource(R.string.rechercher),
+                            contentDescription = actionContentDescription ?: stringResource(R.string.search),
                             onClick = action
                         )
                     }

@@ -45,9 +45,7 @@ fun MKStepper(
             ) {
                 MKText(
                     text = label,
-                    font = Fonts.NunitoBD,
-                    textColor = if (active) Colors.black else Colors.white55,
-                    fontSize = 11,
+                    style = if (active) TextStyles.bold11Black else TextStyles.bold11White55,
                     maxLines = 1
                 )
             }

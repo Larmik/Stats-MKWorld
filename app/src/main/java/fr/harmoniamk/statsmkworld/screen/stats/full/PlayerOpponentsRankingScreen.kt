@@ -65,9 +65,9 @@ fun PlayerOpponentsRankingScreen(
             else -> {
                 MKSegmentedSelector(
                     items = listOf(
-                        stringResource(R.string.stats_sort_occurrences),
-                        stringResource(R.string.stats_sort_winrate),
-                        stringResource(R.string.stats_sort_score)
+                        stringResource(R.string.occurrences),
+                        stringResource(R.string.winrate),
+                        stringResource(R.string.score)
                     ),
                     page = sortIndex,
                     onClick = { sortIndex = it }
@@ -95,7 +95,7 @@ private fun podiumEntryOf(ranking: RankingItem.OpponentRanking, isTeam: Boolean)
         logo = ranking.team.logo,
         stats = listOf(
             R.string.times_played_short to ranking.warsPlayedLabel,
-            R.string.form_winrate to ranking.winrateLabel,
+            R.string.winrate to ranking.winrateLabel,
             R.string.form_score to if (isTeam) ranking.stats.averagePointsLabel else ranking.stats.averagePoints.toCompactString()
         )
     )

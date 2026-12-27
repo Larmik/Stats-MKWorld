@@ -15,18 +15,6 @@
 
 -keep public class * extends java.lang.Exception
 
-# For native methods, see http://proguard.sourceforge.net/manual/examples.html#native
--keepclasseswithmembernames class * {
-    native <methods>;
-}
-
-# keep setters in Views so that animations can still work.
-# see http://proguard.sourceforge.net/manual/examples.html#beans
--keepclassmembers public class * extends android.view.View {
-   void set*(***);
-   *** get*();
-}
-
 -keepattributes SourceFile,LineNumberTable,*Annotation*
 -keepattributes InnerClasses
 # Modèles Firebase RTDB : écrits via `setValue(obj)` (réflexion sur getters/champs)
@@ -60,21 +48,6 @@
 -keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
 -keep class androidx.datastore.*.** {*;}
 
-
-
-
-# Keep Fragment for Android Navigation Component shrinking
-# For argType in navigation XML, add a rule for the referenced classes Parcelable / Serializable
-# See: https://developer.android.com/guide/navigation/navigation-pass-data#proguard_considerations
--keep class * extends androidx.fragment.app.Fragment{}
--keepnames class * extends android.os.Parcelable
--keepnames class * extends java.io.Serializable
-
-# We want to keep methods in Activity that could be used in the XML attribute onClick
--keepclassmembers class * extends android.app.Activity {
-   public void *(android.view.View);
-}
-
 # For enumeration classes, see http://proguard.sourceforge.net/manual/examples.html#enumerations
 -keepclassmembers enum * {
     public static **[] values();
@@ -88,15 +61,6 @@
 -keepclassmembers class **.R$* {
     public static <fields>;
 }
-
-# The support library contains references to newer platform versions.
-# Don't warn about those in case this app is linking against an older
-# platform version.  We know about them, and they are safe.
--dontwarn android.support.**
-
--dontwarn org.xmlpull.v1.XmlPullParser
--dontwarn org.xmlpull.v1.XmlSerializer
--keep class org.xmlpull.v1.* {*;}
 
 -dontwarn okhttp3.**
 -dontwarn okio.**
@@ -113,9 +77,6 @@
 -keepattributes Signature
 # Retain declared checked exceptions for use by a Proxy instance.
 -keepattributes Exceptions
-
-
-
 
 # JSR 305 annotations are for embedding nullability information.
 -dontwarn javax.annotation.**
@@ -149,19 +110,6 @@
 -dontwarn androidx.window.sidecar.SidecarInterface
 -dontwarn androidx.window.sidecar.SidecarProvider
 -dontwarn androidx.window.sidecar.SidecarWindowLayoutInfo
--dontwarn javax.xml.stream.Location
--dontwarn javax.xml.stream.XMLEventReader
--dontwarn javax.xml.stream.XMLInputFactory
--dontwarn javax.xml.stream.events.Attribute
--dontwarn javax.xml.stream.events.Characters
--dontwarn javax.xml.stream.events.StartElement
--dontwarn javax.xml.stream.events.XMLEvent
-
-
--dontwarn javax.naming.*
--dontwarn javax.naming.**
--dontwarn lombok.*
--dontwarn lombok.**
 
 # OkHttp platform used only on JVM and when Conscrypt and other security providers are available.
 -dontwarn okhttp3.internal.platform.**

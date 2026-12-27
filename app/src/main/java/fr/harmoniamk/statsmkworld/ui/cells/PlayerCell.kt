@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
@@ -35,6 +36,7 @@ fun PlayerCell(
         modifier
             .background(Colors.blackAlphaed, MKShapes.cell)
             .border(1.dp, Colors.white, MKShapes.cell)
+            .clip(MKShapes.cell)
             .clickable {
                 keyboardController?.hide()
                 player?.let(onClick)

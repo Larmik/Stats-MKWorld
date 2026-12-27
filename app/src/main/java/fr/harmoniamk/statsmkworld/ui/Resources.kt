@@ -28,6 +28,7 @@ object Colors{
     // Blancs translucides (bordures / libellés secondaires des cartes sombres du dashboard).
     val whiteBorder = Color(0xEBFFFFFF) // rgba(255,255,255,.92) — bordure de carte
     val whiteBorderSoft = Color(0x73FFFFFF) // rgba(255,255,255,.45) — bordure douce (segmented)
+    val black24 = Color(0x3D000000) // piste de progression
     val white30 = Color(0x4DFFFFFF) // rgba(255,255,255,.30) — fond translucide (tuiles/segmented)
     val white85 = Color(0xD9FFFFFF) // rgba(255,255,255,.85) — bordure de pastille
     val white70 = Color(0xB3FFFFFF)
@@ -114,6 +115,10 @@ object TextStyles {
     val bold10White66 = MKTextStyle(fontSize = 10, textColor = Colors.white66, font = Fonts.NunitoBD)
     val bold12Black = MKTextStyle(fontSize = 12, textColor = Colors.black, font = Fonts.NunitoBD)
     val bold12White = MKTextStyle(fontSize = 12, textColor = Colors.white, font = Fonts.NunitoBD)
+    val bold12WhiteAlphaed = MKTextStyle(fontSize = 12, textColor = Colors.whiteAlphaed, font = Fonts.NunitoBD)
+    val bold11Black = MKTextStyle(fontSize = 11, textColor = Colors.black, font = Fonts.NunitoBD)
+    val bold11White55 = MKTextStyle(fontSize = 11, textColor = Colors.white55, font = Fonts.NunitoBD)
+    val bold14White66 = MKTextStyle(fontSize = 14, textColor = Colors.white66, font = Fonts.NunitoBD)
     val bold12Yellow = MKTextStyle(fontSize = 12, textColor = Colors.yellow, font = Fonts.NunitoBD)
     val bold13Black = MKTextStyle(fontSize = 13, textColor = Colors.black, font = Fonts.NunitoBD)
     val bold13White = MKTextStyle(fontSize = 13, textColor = Colors.white, font = Fonts.NunitoBD)
@@ -122,6 +127,7 @@ object TextStyles {
     val bold15White = MKTextStyle(fontSize = 15, textColor = Colors.white, font = Fonts.NunitoBD)
     val bold22White = MKTextStyle(fontSize = 22, textColor = Colors.white, font = Fonts.NunitoBD)
     val bold24Black = MKTextStyle(fontSize = 24, textColor = Colors.black, font = Fonts.NunitoBD)
+    val bungee22White = MKTextStyle(fontSize = 22, textColor = Colors.white, font = Fonts.Bungee)
     val bungee17White = MKTextStyle(fontSize = 17, textColor = Colors.white, font = Fonts.Bungee)
     val reg10White66 = MKTextStyle(fontSize = 10, textColor = Colors.white66)
     val reg10White70 = MKTextStyle(fontSize = 10, textColor = Colors.white70)

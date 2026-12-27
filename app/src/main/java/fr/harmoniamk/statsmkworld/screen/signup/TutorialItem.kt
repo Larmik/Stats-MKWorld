@@ -27,7 +27,7 @@ enum class TutorialItem(
     NOTIFICATIONS(
         title = R.string.tuto_3_title,
         text = R.string.tuto_3_text,
-        buttonText = R.string.activer,
+        buttonText = R.string.enable,
         lottie = R.raw.notif,
         secondText = R.string.tuto_3_second_text
     ),

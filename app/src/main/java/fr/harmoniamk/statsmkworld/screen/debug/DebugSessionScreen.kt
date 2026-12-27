@@ -33,11 +33,11 @@ fun DebugSessionScreen(viewModel: DebugSessionViewModel = hiltViewModel(), onSes
     val loading = viewModel.sharedLoading.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
-        viewModel.sharedToast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+        viewModel.sharedToast.collect { Toast.makeText(context, context.getString(it), Toast.LENGTH_SHORT).show() }
     }
     LaunchedEffect(Unit) { viewModel.sessionStarted.collect { onSession() } }
 
-    loading.value?.let { MKLoaderDialog(it) }
+    loading.value?.let { MKLoaderDialog(stringResource(it)) }
 
     BaseScreen(title = stringResource(R.string.debug_session_title)) {
         Column(

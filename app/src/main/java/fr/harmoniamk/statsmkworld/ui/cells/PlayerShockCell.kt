@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.res.stringResource
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.Image
@@ -104,7 +105,7 @@ fun PlayerShockCell(
                             modifier = Modifier.weight(1f, fill = false).size(20.dp)
                         )
                         MKText(
-                            text = "×$shockCount",
+                            text = stringResource(R.string.shock_count_format, shockCount),
                             font = Fonts.Urbanist,
                             textColor = Colors.white,
                             fontSize = 13,
@@ -155,10 +156,10 @@ private fun StepperButton(symbol: String, onClick: () -> Unit, enabled: Boolean 
         Box(
             Modifier
                 .size(22.dp)
+                .alpha(if (enabled) 1f else 0.4f)
                 .clip(MKShapes.card)
                 .background(Colors.white30, MKShapes.card)
-                .border(1.dp, Colors.whiteBorderSoft, MKShapes.card)
-                .alpha(if (enabled) 1f else 0.4f),
+                .border(1.dp, Colors.whiteBorderSoft, MKShapes.card),
             contentAlignment = Alignment.Center
         ) {
             MKText(text = symbol, style = TextStyles.urbanist15White, resizable = false)

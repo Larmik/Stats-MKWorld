@@ -115,7 +115,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
             title = stringResource(R.string.debug_dialog_delete_war_title),
             message = stringResource(R.string.debug_dialog_delete_war_message, warId, hostRosterId),
             buttonText = stringResource(R.string.debug_delete),
-            secondButtonText = stringResource(R.string.debug_cancel),
+            secondButtonText = stringResource(R.string.cancel),
             onButtonClick = {
                 viewModel.onDeleteWar(hostRosterId, warId)
                 warToDelete = null
@@ -135,7 +135,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
             })
         }
     ) {
-    BaseScreen(title = stringResource(R.string.debug_title), onBack = onBack) {
+    BaseScreen(title = stringResource(R.string.debug), onBack = onBack) {
         LazyColumn {
             item {
                 DebugActionRow(stringResource(R.string.debug_create_test_war), onClick = { scope.launch { sheetState.show() } })
@@ -223,7 +223,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             value = playerId.value,
                             backgroundColor = Colors.blackAlphaed,
                             onValueChange = { playerId.value = it },
-                            placeHolderRes = R.string.id_joueur
+                            placeHolderRes = R.string.player_id
                         )
                 }
             }
@@ -249,7 +249,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             value = roomPlayerId.value,
                             backgroundColor = Colors.blackAlphaed,
                             onValueChange = { roomPlayerId.value = it },
-                            placeHolderRes = R.string.id_joueur
+                            placeHolderRes = R.string.player_id
                         )
                     }
                 }
@@ -292,7 +292,7 @@ private fun TestWarSheet(onGenerate: (TestWarParams) -> Unit) {
     var penaltyOnHost by remember { mutableIntStateOf(0) }
     var withSub by remember { mutableIntStateOf(0) }
     val penaltyAmounts = listOf(0, 10, 15, 20)
-    val none = stringResource(R.string.debug_sheet_none)
+    val none = stringResource(R.string.none)
 
     BaseScreen(title = stringResource(R.string.debug_create_test_war)) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.s12)) {
@@ -307,14 +307,14 @@ private fun TestWarSheet(onGenerate: (TestWarParams) -> Unit) {
                 onValueChange = { shocks = it.filter(Char::isDigit).take(3) },
                 keyboardType = KeyboardType.Number
             )
-            MKText(text = stringResource(R.string.debug_sheet_penalty), style = TextStyles.bold13Black)
+            MKText(text = stringResource(R.string.penalty), style = TextStyles.bold13Black)
             MKSegmentedSelector(
                 items = penaltyAmounts.map { if (it == 0) none else "-$it" },
                 page = penaltyIndex,
                 onClick = { penaltyIndex = it }
             )
             if (penaltyIndex > 0)
-                MKSegmentedSelector(items = listOf(stringResource(R.string.debug_sheet_our_team), stringResource(R.string.debug_sheet_opponent)), page = penaltyOnHost, onClick = { penaltyOnHost = it })
+                MKSegmentedSelector(items = listOf(stringResource(R.string.debug_sheet_our_team), stringResource(R.string.opponent)), page = penaltyOnHost, onClick = { penaltyOnHost = it })
             MKText(text = stringResource(R.string.debug_sheet_sub), style = TextStyles.bold13Black)
             MKSegmentedSelector(items = listOf(stringResource(R.string.debug_sheet_no_sub), stringResource(R.string.debug_sheet_random)), page = withSub, onClick = { withSub = it })
             MKButton(
@@ -390,7 +390,7 @@ private fun UnknownOpponentCell(
         }
         Spacer(Modifier.height(Spacing.s6))
         MKButton(
-            text = stringResource(R.string.debug_delete_war),
+            text = stringResource(R.string.delete_war),
             onClick = onDelete
         )
         Spacer(

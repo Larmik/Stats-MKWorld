@@ -132,7 +132,7 @@ private fun PositionShockTile(
                     modifier = Modifier.size(18.dp)
                 )
                 MKText(
-                    text = "x$shockCount",
+                    text = stringResource(R.string.shock_count_format, shockCount),
                     font = Fonts.Urbanist,
                     textColor = Colors.white,
                     fontSize = 12,

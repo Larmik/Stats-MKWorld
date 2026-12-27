@@ -3,7 +3,7 @@
     <string name="login">Connexion</string>
     <string name="welcome">Bienvenue !</string>
     <string name="search_team">Rechercher une équipe…</string>
-    <string name="rechercher_un_joueur">Rechercher un joueur</string>
+    <string name="search_player_hint">Rechercher un joueur</string>
     <string name="mbc">Circuit Mario Bros.</string>
     <string name="cc1">Trophéopolis</string>
     <string name="ws">Mont Tchou Tchou</string>
@@ -34,34 +34,34 @@
     <string name="mc">Circuit Mario</string>
     <string name="rr">Route Arc-en-ciel</string>
     <string name="ah">Chemin du chêne</string>
-    <string name="rechercher_un_circuit">Rechercher un circuit…</string>
-    <string name="edittrack_no_circuit">Aucun circuit trouvé.</string>
-    <string name="confirmer">Confirmer</string>
+    <string name="search_track_hint">Rechercher un circuit…</string>
+    <string name="edittrack_no_track">Aucun circuit trouvé.</string>
+    <string name="confirm">Confirmer</string>
     <string name="allies">Alliés</string>
     <string name="roster">Roster</string>
     <string name="actions">Actions</string>
-    <string name="remaining_courses">Courses restantes: %1$s</string>
-    <string name="war_en_cours">War en cours</string>
-    <string name="valider_la_war">Valider la war</string>
-    <string name="course_suivante">Course suivante</string>
+    <string name="races_left">Courses restantes: %1$s</string>
+    <string name="current_war">War en cours</string>
+    <string name="save_war">Valider la war</string>
+    <string name="next_race">Course suivante</string>
     <string name="more_actions">Plus d\'actions</string>
-    <string name="edition_circuit">Éditer la course</string>
-    <string name="circuit">Circuit</string>
+    <string name="edit_track">Éditer la course</string>
+    <string name="track">Circuit</string>
     <string name="edittrack_tab_positions_shocks">Positions/Shocks</string>
     <string name="shock_count_format">×%1$d</string>
     <string name="logout">Se déconnecter</string>
-    <string name="logout_btn">Déconnection</string>
+    <string name="logout_btn">Déconnexion</string>
     <string name="back">Retour</string>
-    <string name="profil_joueur">Profil joueur</string>
-    <string name="ajouter_en_tant_qu_ally">Ajouter en tant qu\'ally</string>
-    <string name="already_ally">Ce joueur est un ally de l\'équipe</string>
+    <string name="player_profile">Profil joueur</string>
+    <string name="add_as_ally">Ajouter en tant qu\'allié</string>
+    <string name="already_ally">Ce joueur est un allié de l\'équipe</string>
     <string name="refresh">Rafraîchir les données</string>
     <string name="last_update">Dernière mise à jour : %1$s</string>
-    <string name="registre">Registre</string>
-    <string name="joueurs">Joueurs</string>
-    <string name="equipes">Equipes</string>
+    <string name="registry">Registre</string>
+    <string name="players">Joueurs</string>
+    <string name="teams">Équipes</string>
     <string name="tuto_1_title">Bienvenue sur Stats MKWorld !</string>
-    <string name="tuto_1_text">Tu t\'apprêtes à entrer dans le monde merveilleux des statistiques compétitives sur le nouveau jeu Mario Kart World. \n \n Cet application est un outil afin de connaître la progression d\'un joueur ainsi que son équipe à travers des stats récoltées grâce à la saisie des matchs. Ces stats seront détaillées entre différents aspects (joueurs, adversaires, circuits, scores…) et donneront accès à des moyennes, des records ainsi que des indicateurs de progression.</string>
+    <string name="tuto_1_text">Tu t\'apprêtes à entrer dans le monde merveilleux des statistiques compétitives sur le nouveau jeu Mario Kart World. \n \n Cette application est un outil afin de connaître la progression d\'un joueur ainsi que son équipe à travers des stats récoltées grâce à la saisie des matchs. Ces stats seront détaillées entre différents aspects (joueurs, adversaires, circuits, scores…) et donneront accès à des moyennes, des records ainsi que des indicateurs de progression.</string>
     <string name="next">Suivant</string>
     <string name="tuto_1_second_text">Avant de commencer, il existe des prérequis quant à son utilisation : \n \n - Le projet est lié à la plateforme MKCentral, il est obligatoire d\'être inscrit en tant que joueur sur le site. \n \n - Il est aussi obligatoire d\'avoir un compte Discord lié à son profil MKCentral. \n \n  Si l\'une de ces conditions n\'est pas remplie, il te sera impossible de t\'inscrire sur l\'application.</string>
     <string name="tuto_2_title">Autoriser l\'ouverture des liens</string>
@@ -70,7 +70,7 @@
     <string name="tuto_2_second_text">Une fois dans les paramètres, il te suffit de sélectionner \"Ajouter un lien\" et d\'ajouter le lien \"statsmkworld.com\" proposé afin d\'autoriser son ouverture dans l\'application.</string>
     <string name="tuto_3_title">Autoriser les notifications</string>
     <string name="tuto_3_text">L\'application a également besoin de t\'envoyer des notifications pour te tenir informé de l\'avancée de certains processus. \n  \n Cette autorisation est demandée sur les appareils à partir de Android 13.</string>
-    <string name="activer">Activer</string>
+    <string name="enable">Activer</string>
     <string name="tuto_3_second_text">Ne t\'inquiète pas, l\'application ne te spammera sous aucun prétexte.</string>
     <string name="tuto_4_title">Connexion via Discord</string>
     <string name="tuto_4_text">Parfait ! C\'est le moment de t\'authentifier à l\'aide de ton compte Discord.</string>
@@ -79,27 +79,27 @@
     <string name="tuto_6_title">Tout est prêt !</string>
     <string name="tuto_6_text">Il ne te reste plus qu\'à profiter de toutes les fonctionnalités qu\'offre l\'application. Bonne chance sur les circuits de MKWorld !</string>
     <string name="tuto_7_title">Oups !</string>
-    <string name="tuto_7_message">Une erreur est survenue durant la recherche de ton profil MKCentral. Il y\'a trois raisons principales :\n \n -Ton compte Discord n\'est pas lié à MKCentral. \n -Le serveur MKCentral ne répond pas \n -Une mauvaise connexion réseau</string>
+    <string name="tuto_7_message">Une erreur est survenue durant la recherche de ton profil MKCentral. Il y a trois raisons principales :\n \n -Ton compte Discord n\'est pas lié à MKCentral. \n -Le serveur MKCentral ne répond pas \n -Une mauvaise connexion réseau</string>
     <string name="retry">Recommencer</string>
     <string name="tuto_7_second_text">Note: Tu dois être inscrit sur MKCentral afin de pouvoir utiliser l\'application.</string>
     <string name="no_app_available">Aucune application ne permet d\'ouvrir cette page.</string>
     <string name="team_profile">Profil équipe</string>
-    <string name="accueil">Accueil</string>
+    <string name="home">Accueil</string>
     <string name="wars">Wars</string>
-    <string name="classements">Classements</string>
-    <string name="profil">Profil</string>
-    <string name="rechercher">Rechercher</string>
-    <string name="nouvelle_war">Nouvelle war</string>
+    <string name="rankings">Classements</string>
+    <string name="profile">Profil</string>
+    <string name="search">Rechercher</string>
+    <string name="new_war">Nouvelle war</string>
     <string name="last_results">Derniers résultats :</string>
     <string name="welcome_text">Ton équipe n\'a pas encore enregistré de résultats sur cette application. Pour créer une nouvelle war, va dans l\'onglet Wars si tu as le rôle approprié. \n \n Si tu ne peux pas saisir de résultats, rapproche-toi d\'un leader de ton équipe pour qu\'il t\'accorde le bon rôle.</string>
     <string name="welcome_title">Bienvenue, joueur de MKWorld ! \n \n</string>
     <string name="cancel">Annuler</string>
-    <string name="valider">Valider</string>
+    <string name="validate">Valider</string>
     <string name="penalties">Pénalités</string>
     <string name="penalties_hint">Appliquer une pénalité de points à une équipe.</string>
-    <string name="remplacement">Remplacement</string>
+    <string name="substitution">Remplacement</string>
     <string name="cancel_war">Annuler la war</string>
-    <string name="cancel_war_hint">Cette action supprime définitivement la war en cours et toutes ses courses. Êtes-vous sûr ?</string>
+    <string name="cancel_war_hint">Cette action supprime définitivement la war en cours et toutes ses courses. Es-tu sûr(e) ?</string>
     <string name="delete_war">Supprimer la war</string>
     <string name="force_update_title">Mise à jour nécessaire</string>
     <string name="force_update_message">L\'application a besoin d\'une mise à jour pour continuer à fonctionner correctement.</string>
@@ -108,45 +108,43 @@
     <string name="admin">Admin</string>
     <string name="leader">Leader</string>
     <string name="manager">Manager</string>
-    <string name="membre">Membre</string>
+    <string name="member">Membre</string>
     <string name="fetch_player">Récupération du joueur…</string>
     <string name="fetch_team">Récupération de l\'équipe…</string>
-    <string name="fetch_allies">Récupération des allies…</string>
+    <string name="fetch_allies">Récupération des alliés…</string>
     <string name="fetch_opponents">Récupération des adversaires…</string>
-    <string name="fetch_Wars">Récupération des wars…</string>
+    <string name="fetch_wars">Récupération des wars…</string>
     <string name="fetch_seasons">Récupération des saisons…</string>
     <string name="fetch_done">Synchronisation terminée</string>
     <string name="logout_confirm">Es-tu sûr(e) de vouloir te déconnecter ?</string>
     <string name="maps_won">Maps gagnées : %1$s/12</string>
-    <string name="basculer_en_tant_que_membre">Basculer en tant que membre</string>
-    <string name="basculer_en_tant_qu_admin">Basculer en tant qu\'admin</string>
-    <string name="maps_gagn_es">Maps gagnées</string>
-    <string name="statistiques">Statistiques</string>
-    <string name="v">V</string>
-    <string name="n">N</string>
-    <string name="d">D</string>
+    <string name="switch_to_member">Basculer en tant que membre</string>
+    <string name="switch_to_admin">Basculer en tant qu\'admin</string>
+    <string name="maps_won_title">Maps gagnées</string>
+    <string name="statistics">Statistiques</string>
+    <string name="win_short">V</string>
+    <string name="tie_short">N</string>
+    <string name="loss_short">D</string>
     <!-- Stats enrichies : records/séries, maps & adversaires par winrate/score -->
     <string name="records_series">Records &amp; séries</string>
     <string name="best_win_streak">Record de victoires</string>
     <string name="worst_loss_streak">Record de défaites</string>
-    <string name="no_streak">Aucune</string>
+    <string name="none">Aucune</string>
     <string name="top6_count">Nombre de Top6</string>
     <string name="bot6_count">Nombre de Bot6</string>
     <string name="best_maps_section">Meilleurs / pires circuits</string>
     <string name="best_opponents_section">Meilleurs / pires adversaires</string>
     <!-- Pôle Classements -->
-    <string name="rankings_tab_players">Joueurs</string>
     <string name="rankings_tab_opponents">Adversaires</string>
     <string name="rankings_tab_tracks">Circuits</string>
-    <string name="rankings_sort_winrate">Winrate</string>
+    <string name="winrate">Winrate</string>
     <string name="rankings_sort_score">Score moy.</string>
-    <string name="rankings_sort_occurrences">Occurrences</string>
+    <string name="occurrences">Occurrences</string>
     <string name="rankings_sort_frequency">Fréquence</string>
     <string name="rankings_search_player">Rechercher un joueur</string>
     <string name="rankings_search_opponent">Rechercher une équipe</string>
     <string name="rankings_search_track">Rechercher un circuit</string>
-    <string name="rankings_section_members">Membres</string>
-    <string name="rankings_section_allies">Alliés</string>
+    <string name="members">Membres</string>
     <string name="rankings_min_occurrences">Minimum : %1$d</string>
     <!-- Stats supplémentaires (bis) : forme récente, contribution, régularité… -->
     <string name="last_n_short">%1$d dern.</string>
@@ -155,7 +153,6 @@
     <!-- Filtre par saison -->
     <string name="season_label">Saison %1$d</string>
     <string name="all_seasons">Tout l\'historique</string>
-    <string name="form_winrate">Winrate</string>
     <string name="form_score">Score moyen</string>
     <string name="form_score_team">Écart moyen</string>
     <string name="average_position_short">Position moy.</string>
@@ -164,31 +161,43 @@
     <string name="avg_win_margin">Marge moyenne de victoire</string>
     <string name="avg_loss_margin">Marge moyenne de défaite</string>
     <string name="penalty_points_lost">Points perdus en pénalités</string>
-    <string name="joueur_sortant">Joueur sortant</string>
-    <string name="remplacer">Remplacer</string>
-    <string name="joueur_entrant">Joueur entrant</string>
-    <string name="id_joueur">ID joueur</string>
+    <string name="outgoing_player">Joueur sortant</string>
+    <string name="substitute">Remplacer</string>
+    <string name="incoming_player">Joueur entrant</string>
+    <string name="player_id">ID joueur</string>
     <!-- Écran Accueil / dashboard -->
     <string name="home_greeting">Salut, %1$s</string>
     <string name="home_scope_me">Moi</string>
     <string name="home_no_player_results">Tu n\'as participé à aucune war sur cette période.</string>
     <string name="unknown_player">Joueur inconnu</string>
-    <string name="home_scope_team">Équipe</string>
+    <string name="team">Équipe</string>
     <string name="home_momentum">Momentum</string>
     <string name="home_last_5">5 dernières</string>
     <string name="home_last_10">10 dernières</string>
     <string name="home_form_delta_cap_season">forme %1$d wars vs moyenne de la saison</string>
     <string name="home_form_delta_cap_all">forme %1$d wars vs moyenne globale</string>
-    <string name="home_score_evolution_cap">évolution du score sur %1$d wars</string>
+    <plurals name="home_score_evolution_cap">
+        <item quantity="one">évolution du score sur %1$d war</item>
+        <item quantity="other">évolution du score sur %1$d wars</item>
+    </plurals>
     <string name="home_live_players">En direct · %1$d joueurs</string>
     <string name="home_vs">vs %1$s</string>
     <string name="home_key_figures">Chiffres clés</string>
-    <string name="home_win_streak">Série de %1$d victoires</string>
-    <string name="home_loss_streak">Série de %1$d défaites</string>
+    <plurals name="home_win_streak">
+        <item quantity="one">Série de %1$d victoire</item>
+        <item quantity="other">Série de %1$d victoires</item>
+    </plurals>
+    <plurals name="home_loss_streak">
+        <item quantity="one">Série de %1$d défaite</item>
+        <item quantity="other">Série de %1$d défaites</item>
+    </plurals>
     <string name="home_streak_record">En cours — record : %1$d</string>
     <string name="see_all">Voir tout →</string>
     <!-- Pôle Wars -->
-    <string name="wars_count">%1$d wars</string>
+    <plurals name="wars_count">
+        <item quantity="one">%1$d war</item>
+        <item quantity="other">%1$d wars</item>
+    </plurals>
     <string name="wars_of_player">Wars de %1$s · %2$d</string>
     <string name="wars_filter_all">Tous</string>
     <string name="wars_filter_wins">Victoires</string>
@@ -201,7 +210,7 @@
     <string name="addwar_step_opponent">1 · Adversaire</string>
     <string name="addwar_step_players">2 · Joueurs</string>
     <string name="addwar_step_recap">3 · Récap</string>
-    <string name="addwar_recap_opponent">Adversaire</string>
+    <string name="opponent">Adversaire</string>
     <string name="addwar_recap_players">Ta line-up</string>
     <string name="addwar_search_team">Rechercher une équipe / un tag</string>
     <string name="addwar_select_opponent">Sélectionner l\'adversaire</string>
@@ -238,11 +247,9 @@
     <string name="addwar_start_war">Démarrer la war</string>
     <!-- AddTrack wizard — écran Ajouter une course -->
     <string name="addtrack_title">AJOUTER UNE COURSE</string>
-    <string name="addtrack_step_circuit">Circuit</string>
     <string name="addtrack_step_intermission">Intermission</string>
     <string name="addtrack_step_positions">Positions</string>
     <string name="addtrack_step_summary">Résumé</string>
-    <string name="addtrack_intermission_none">Aucune</string>
     <string name="addtrack_next_positions">Suivant · Positions</string>
     <string name="addtrack_progress">Joueur %1$d / %2$d</string>
     <string name="addtrack_summary_score">Score de la manche</string>
@@ -263,16 +270,27 @@
     <string name="tab_lorenzi_preview">Aperçu du tab</string>
     <string name="tab_lorenzi_error">Générateur HLorenzi injoignable : tab classique généré à la place</string>
     <string name="tab_write_error">Impossible d\'enregistrer l\'image</string>
-    <string name="tab_scores_too_many">Les scores des joueurs sont incorrects (%1$d points en trop)</string>
-    <string name="tab_scores_missing">Les scores des joueurs sont incorrects (%1$d points manquants)</string>
+    <plurals name="tab_scores_too_many">
+        <item quantity="one">Les scores des joueurs sont incorrects (%1$d point en trop)</item>
+        <item quantity="other">Les scores des joueurs sont incorrects (%1$d points en trop)</item>
+    </plurals>
+    <plurals name="tab_scores_missing">
+        <item quantity="one">Les scores des joueurs sont incorrects (%1$d point manquant)</item>
+        <item quantity="other">Les scores des joueurs sont incorrects (%1$d points manquants)</item>
+    </plurals>
     <string name="wardetails_see_opponent">Voir l\'adversaire</string>
-    <string name="wardetails_points_suffix">pts</string>
+    <string name="points_short">pts</string>
     <!-- Pôle Stats — écran Statistiques -->
     <string name="stats_scope_individual">Individuelles</string>
-    <string name="stats_scope_team">Équipe</string>
     <string name="stats_me_tag">toi</string>
-    <string name="stats_player_subtitle">Performances · %1$d wars</string>
-    <string name="stats_team_subtitle">Performances collectives · %1$d wars</string>
+    <plurals name="stats_player_subtitle">
+        <item quantity="one">Performances · %1$d war</item>
+        <item quantity="other">Performances · %1$d wars</item>
+    </plurals>
+    <plurals name="stats_team_subtitle">
+        <item quantity="one">Performances collectives · %1$d war</item>
+        <item quantity="other">Performances collectives · %1$d wars</item>
+    </plurals>
     <string name="stats_balance_title">Bilan</string>
     <string name="stats_results_link">Résultats →</string>
     <string name="stats_player_indicators">Indicateurs</string>
@@ -281,9 +299,15 @@
     <string name="stats_regularity">Régularité</string>
     <string name="stats_contribution_title">Contribution</string>
     <string name="stats_contribution_value">%1$s des points de l\'équipe</string>
-    <string name="stats_contribution_rank">%1$dᵉ contributeur du roster</string>
+    <plurals name="stats_contribution_rank">
+        <item quantity="one">%1$dᵉʳ contributeur du roster</item>
+        <item quantity="other">%1$dᵉ contributeur du roster</item>
+    </plurals>
     <string name="stats_bag_contribution_value">%1$s des shocks de l\'équipe</string>
-    <string name="stats_bag_contribution_rank">%1$dᵉ baggeur du roster</string>
+    <plurals name="stats_bag_contribution_rank">
+        <item quantity="one">%1$dᵉʳ baggeur du roster</item>
+        <item quantity="other">%1$dᵉ baggeur du roster</item>
+    </plurals>
     <string name="stats_player_form_title">Forme &amp; séries</string>
     <string name="stats_team_form_title">Forme &amp; séries équipe</string>
     <string name="stats_form_delta">Forme %1$s sur 10 wars</string>
@@ -300,12 +324,10 @@
     <string name="stats_podium_most_faced">Plus affrontés</string>
     <string name="stats_podium_least_faced">Moins affrontés</string>
     <string name="stats_podium_not_enough">Pas assez de données sur cette période pour un classement complet.</string>
-    <string name="stats_sort_winrate">Winrate</string>
-    <string name="stats_sort_score">Score</string>
+    <string name="score">Score</string>
     <string name="stats_sort_position">Position</string>
     <string name="stats_amplitude_min">Score min</string>
     <string name="stats_amplitude_max">Score max</string>
-    <string name="stats_sort_occurrences">Occurrences</string>
     <string name="times_played_short">Joué</string>
     <!-- Taux de participation, présence du joueur aux wars de l'équipe sur la période. -->
     <string name="participation_rate">Taux de participation</string>
@@ -313,32 +335,38 @@
     <string name="empty_wars">Aucune war sur cette saison</string>
     <string name="stats_no_data">Aucune donnée sur cette période</string>
     <!-- Fiches détail Adversaire & Circuit -->
-    <string name="opponent_detail_title">Adversaire</string>
-    <string name="opponent_detail_header">%1$d confrontations · dernier : %2$s</string>
-    <string name="opponent_detail_scope_indiv">Joueur</string>
-    <string name="opponent_detail_scope_team">Équipe</string>
+    <plurals name="opponent_detail_header">
+        <item quantity="one">%1$d confrontation · dernier : %2$s</item>
+        <item quantity="other">%1$d confrontations · dernier : %2$s</item>
+    </plurals>
+    <string name="player">Joueur</string>
     <string name="opponent_detail_balance">Bilan face à eux</string>
-    <string name="opponent_detail_winrate_sub">de winrate\nsur %1$d wars</string>
+    <plurals name="opponent_detail_winrate_sub">
+        <item quantity="one">de winrate\nsur %1$d war</item>
+        <item quantity="other">de winrate\nsur %1$d wars</item>
+    </plurals>
     <string name="opponent_detail_recent">5 dernières face à eux</string>
     <string name="opponent_detail_streaks_scores">Séries &amp; scores</string>
     <string name="opponent_detail_current_streak">Série en cours</string>
     <string name="opponent_detail_record_wins">Record série de victoires</string>
     <string name="opponent_detail_record_losses">Record série de défaites</string>
     <string name="opponent_detail_avg_diff">Différence moy.</string>
-    <string name="opponent_detail_player_score">Score moyen</string>
+    <string name="average_score_short">Score moyen</string>
     <string name="opponent_detail_best_tracks">Circuits contre eux</string>
     <string name="opponent_detail_pilots">Pilotes contre eux</string>
     <string name="opponent_detail_baggers">Baggeurs contre eux</string>
     <string name="opponent_detail_history">Historique des wars</string>
-    <string name="map_detail_title">Circuit</string>
-    <string name="map_detail_header">joué %1$d fois</string>
+    <plurals name="map_detail_header">
+        <item quantity="one">joué %1$d fois</item>
+        <item quantity="other">joué %1$d fois</item>
+    </plurals>
     <string name="map_detail_performance">Performance</string>
-    <string name="map_detail_winrate_sub">de winrate\nsur %1$d passages</string>
-    <string name="map_detail_scope_indiv">Joueur</string>
-    <string name="map_detail_scope_team">Équipe</string>
+    <plurals name="map_detail_winrate_sub">
+        <item quantity="one">de winrate\nsur %1$d passage</item>
+        <item quantity="other">de winrate\nsur %1$d passages</item>
+    </plurals>
     <string name="map_detail_avg_scores">Scores moyens</string>
     <string name="map_detail_team_score">Score équipe</string>
-    <string name="map_detail_player_position">Position moy.</string>
     <string name="map_detail_pilots">Pilotes sur ce circuit</string>
     <string name="map_detail_baggers">Baggeurs sur ce circuit</string>
     <string name="map_detail_opponents">Adversaires sur ce circuit</string>
@@ -347,31 +375,24 @@
     <string name="stats_top_bottom_opponent_title">Top / Bot adversaire</string>
     <string name="stats_shocks_played">Shocks obtenus</string>
     <string name="stats_shocks_per_war">Shocks/War</string>
-    <string name="stats_bag_share_short">Shocks</string>
+    <string name="shocks">Shocks</string>
     <string name="stats_bag_share_pct">Part</string>
     <string name="stats_see_full_ranking">Classement entier →</string>
-    <string name="profile_tab_player">Joueur</string>
-    <string name="profile_tab_team">Équipe</string>
     <string name="profile_information">Informations</string>
     <string name="profile_badge_player">Profil MKCentral</string>
     <string name="profile_badge_team">Équipe MKCentral</string>
-    <string name="profile_info_team">Équipe</string>
     <string name="profile_info_member_since">Membre depuis</string>
     <string name="profile_info_friend_code">Code ami</string>
     <string name="profile_info_discord">Discord</string>
     <string name="profile_info_join">Inscription</string>
     <string name="profile_info_role">Rôle</string>
     <string name="profile_info_created">Créée le</string>
-    <string name="profile_info_members">Membres</string>
-    <string name="profile_info_allies">Alliés</string>
-    <string name="profile_members">Membres</string>
-    <string name="profile_allies">Alliés</string>
-    <string name="ajouter_un_ally">Ajouter un ally</string>
+    <string name="add_ally">Ajouter un allié</string>
     <string name="profile_setting_refresh_sub">Joueur · équipe · alliés · adversaires · wars</string>
-    <string name="reglages">Réglages</string>
+    <string name="settings">Réglages</string>
     <string name="notifications">Notifications</string>
     <string name="multi_roster">Multi-roster</string>
-    <string name="multi_roster_popup_message">Activé : statistiques calculées sur l\'activité de tous les rosters de l\'équipe.\n\nDésactivé : statistiques calculées sur votre roster uniquement.\n\nUn redémarrage de l\'application est nécessaire pour prendre en compte ce paramètre.</string>
+    <string name="multi_roster_popup_message">Activé : statistiques calculées sur l\'activité de tous les rosters de l\'équipe.\n\nDésactivé : statistiques calculées sur ton roster uniquement.\n\nUn redémarrage de l\'application est nécessaire pour prendre en compte ce paramètre.</string>
     <string name="ok">OK</string>
     <string name="profile_setting_notif_sub">Alertes push</string>
     <string name="profile_setting_multiroster_sub">Stats sur tous les rosters (redémarrage requis)</string>
@@ -386,9 +407,14 @@
     <string name="profile_ally_external">roster externe</string>
     <!-- Écran War en cours -->
     <string name="currentwar_title">WAR EN COURS</string>
-    <string name="currentwar_tracks_remaining">%1$d courses restantes</string>
-    <string name="currentwar_total_shocks">%1$d shocks</string>
-    <string name="currentwar_points_short">pts</string>
+    <plurals name="currentwar_tracks_remaining">
+        <item quantity="one">%1$d course restante</item>
+        <item quantity="other">%1$d courses restantes</item>
+    </plurals>
+    <plurals name="currentwar_total_shocks">
+        <item quantity="one">%1$d shock</item>
+        <item quantity="other">%1$d shocks</item>
+    </plurals>
     <string name="currentwar_tracks_count">Courses jouées · %1$d</string>
     <string name="currentwar_opponent_scores">Scores des équipes adverses</string>
     <string name="currentwar_opponent_scores_hint">Saisir le score de chaque équipe adverse avant de valider. Total à répartir : %1$d points (pénalités exclues).</string>
@@ -399,13 +425,11 @@
     <string name="period_from">Du</string>
     <string name="period_to">Au</string>
     <string name="period_apply">Appliquer</string>
-    <string name="period_tab_wars">Wars</string>
-    <string name="period_tab_players">Joueurs</string>
-    <string name="period_wars_count">%1$d wars sur la période</string>
+    <plurals name="period_wars_count">
+        <item quantity="one">%1$d war sur la période</item>
+        <item quantity="other">%1$d wars sur la période</item>
+    </plurals>
     <string name="period_empty">Aucune war sur cette période</string>
-    <string name="period_players_wars_short">Wars</string>
-    <string name="period_players_average_short">Score moyen</string>
-    <string name="period_players_shocks_short">Shocks</string>
     <!-- Explications des indicateurs de stats (bouton info ⓘ, dialog) -->
     <string name="info_maps_won">Part des courses remportées par l\'équipe (son score de course dépasse la moitié du barème). Mesure la régularité course par course, indépendamment du résultat final de la war. Une course pile à la moitié n\'est pas comptée gagnée.</string>
     <string name="info_shocks_per_war">Nombre moyen d\'éclairs obtenus par war. Reflet du bagging, qui dépend de la situation (sans rôle fixe). Plus ou moins d\'éclairs n\'est pas un verdict, et cela n\'a pas de lien avec la position finale.</string>
@@ -433,14 +457,14 @@
     <string name="rmc2">Circuit Mario 2</string>
     <string name="rmc3">Circuit Mario 3</string>
     <string name="rvl1">Lac Vanille 1</string>
-    <string name="mbc2">Circuit Mario Bros 2</string>
+    <string name="mbc2">Circuit Mario Bros. 2</string>
     <string name="rktb2">Plage Koopa 2</string>
-    <string name="sss2">Cité Fleur-de-sel 2</string>
+    <string name="sss2">Cité Fleur-de-Sel 2</string>
     <string name="rdkp2">Alpes DK 2</string>
     <string name="rdh2">Désert du Soleil 2</string>
     <string name="rsgb2">Souk Maskass 2</string>
     <string name="rws2">Stade Wario 2</string>
-    <string name="raf2">Bateau Volant 2</string>
+    <string name="raf2">Bateau volant 2</string>
     <string name="team_add_ally_error">Échec de l\'ajout de l\'allié</string>
     <string name="team_new_season_error">Impossible de démarrer une nouvelle saison : lecture ou écriture des saisons en échec</string>
     <string name="team_new_season_war_in_progress">Impossible de démarrer une nouvelle saison pendant une war</string>
@@ -460,7 +484,10 @@
     <string name="debug_session_player_id">ID joueur MKCentral</string>
     <string name="debug_session_discord_unlinked">Discord non lié</string>
     <string name="debug_session_login">Se connecter</string>
-    <string name="debug_button">Debug</string>
+    <string name="debug_session_player_not_found">Joueur introuvable ou sans roster mkworld</string>
+    <string name="debug_session_logging_in">Connexion…</string>
+    <string name="debug_session_sync_failed">Échec de la synchro</string>
+    <string name="debug">Debug</string>
     <string name="debug_dialog_delete_war_message">Suppression définitive de la war %1$s (hôte %2$s) sur Firebase. Action irréversible.</string>
     <string name="debug_war_line">War %1$s — %2$s — %3$s</string>
     <string name="debug_host_line">hôte %1$s (nœud %2$s)</string>
@@ -471,8 +498,6 @@
     <string name="debug_player_line">id %1$s — %2$d war(s)</string>
     <string name="debug_dialog_delete_war_title">Supprimer la war ?</string>
     <string name="debug_delete">Supprimer</string>
-    <string name="debug_cancel">Annuler</string>
-    <string name="debug_title">Debug</string>
     <string name="debug_create_test_war">Créer une war de test</string>
     <string name="debug_update_bot_data">Mettre à jour les données LariisBot</string>
     <string name="debug_update_transfers">Mettre à jour les transferts</string>
@@ -493,17 +518,14 @@
     <string name="debug_sheet_win">Victoire</string>
     <string name="debug_sheet_loss">Défaite</string>
     <string name="debug_sheet_shocks">Éclairs</string>
-    <string name="debug_sheet_penalty">Pénalité</string>
-    <string name="debug_sheet_none">Aucune</string>
+    <string name="penalty">Pénalité</string>
     <string name="debug_sheet_our_team">Notre équipe</string>
-    <string name="debug_sheet_opponent">Adversaire</string>
     <string name="debug_sheet_sub">Remplacement</string>
     <string name="debug_sheet_no_sub">Aucun</string>
     <string name="debug_sheet_random">Aléatoire</string>
     <string name="debug_sheet_generate">Générer</string>
     <string name="debug_reattribute">Réattribuer</string>
-    <string name="debug_delete_war">Supprimer la war</string>
-    <string name="debug_add_ally">Ajouter en ally</string>
+    <string name="debug_add_ally">Ajouter en allié</string>
     <string name="debug_no_candidate">aucun candidat mkworld par nom/tag (irrécupérable en l\'état)</string>
     <string name="debug_candidates">candidats mkworld (nom/tag) :</string>
     <string name="debug_notification_text">Test notification</string>
@@ -547,18 +569,15 @@
     <string name="debug_loading_bot_data">Mise à jour des données du bot...</string>
     <string name="debug_toast_bot_data_updated">Données du bot mises à jour</string>
     <string name="debug_update_tags">Mettre à jour les tags</string>
-    <string name="nav_home">Accueil</string>
-    <string name="nav_wars">Wars</string>
-    <string name="nav_stats">Statistiques</string>
-    <string name="nav_rankings">Classements</string>
-    <string name="nav_profile">Profil</string>
     <string name="tab_pdf_title">Tab (PDF)</string>
     <string name="tab_share_chooser">Partager l\'image</string>
     <string name="tab_row_remove">− ligne</string>
     <string name="tab_row_add">+ ligne</string>
-    <string name="tab_rows_count">%1$d lignes</string>
+    <plurals name="tab_rows_count">
+        <item quantity="one">%1$d ligne</item>
+        <item quantity="other">%1$d lignes</item>
+    </plurals>
     <string name="tab_opponent_n">Adversaire %1$d</string>
-    <string name="tab_score">Score</string>
     <string name="notif_permission_title">Activer les notifications</string>
     <string name="notif_permission_message">Tu dois activer les notifications dans les paramètres</string>
     <string name="notif_permission_button">Ouvrir les paramètres</string>
@@ -574,7 +593,6 @@
     <string name="signed_plus">+%1$s</string>
     <string name="signed_minus">-%1$s</string>
     <string name="signed_plus_minus">±%1$s</string>
-    <string name="pdf_penalty">Pénalité</string>
     <string name="pdf_rank">{0,selectordinal,one{#er}other{#e}}</string>
     <string name="pdf_rank_locale">fr</string>
     <string name="team_role_error">Échec du changement de rôle, vérifie ta connexion</string>

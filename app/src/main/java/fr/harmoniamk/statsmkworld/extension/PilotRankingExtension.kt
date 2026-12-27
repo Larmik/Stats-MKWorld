@@ -15,7 +15,7 @@ fun PilotRanking.toPodiumEntry(): PodiumEntry =
         avatarColor = playerAvatarColor(player.id),
         stats = listOf(
             R.string.times_played_short to played.toString(),
-            R.string.form_winrate to winrate.toPercentString(),
+            R.string.winrate to winrate.toPercentString(),
             R.string.average_position_short to averagePosition.toCompactString()
         )
     )
