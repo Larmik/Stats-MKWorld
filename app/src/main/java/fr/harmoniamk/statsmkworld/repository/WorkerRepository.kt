@@ -1,6 +1,8 @@
 package fr.harmoniamk.statsmkworld.repository
 
 import android.content.Context
+import androidx.work.Constraints
+import androidx.work.NetworkType
 import androidx.work.Data
 import androidx.work.ListenableWorker
 import androidx.work.OneTimeWorkRequest
@@ -22,7 +24,8 @@ import javax.inject.Singleton
 interface WorkerRepositoryInterface {
     /**
      * Enfile une tâche unique par `tag` : annule toute tâche existante portant ce même tag
-     * avant d'enfiler la nouvelle (une seule instance active par tag).
+     * avant d'enfiler la nouvelle (une seule instance active par tag). Exécutée dès que le réseau
+     * est disponible.
      *
      * @param workerClass Classe du `ListenableWorker` à exécuter.
      * @param tag Étiquette d'unicité de la tâche.
@@ -54,6 +57,8 @@ class WorkerRepository @Inject constructor(@ApplicationContext val context: Cont
     override fun <T : ListenableWorker> launchBackgroundTask(workerClass: Class<T>, tag: String, data: Data?) {
         val builder = OneTimeWorkRequest.Builder(workerClass)
             .addTag(tag)
+            // Démarrage hors ligne : la tâche attend le réseau au lieu de tourner à vide.
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
         data?.let { builder.setInputData(it) }
         val request = builder.build()
         // Unicité par tag : on annule l'éventuelle tâche précédente de même tag avant d'enfiler.
@@ -63,6 +68,8 @@ class WorkerRepository @Inject constructor(@ApplicationContext val context: Cont
 
     override fun launchUpdateDataNow() = MKWorkerBuilder.enqueueOneTime<UpdateDataWorker>(context)
 
-    override fun enqueuePeriodicSync() = MKWorkerBuilder.enqueueUniquePeriodicWork<UpdateDataWorker>(context)
+    override fun enqueuePeriodicSync() {
+        MKWorkerBuilder.enqueueUniquePeriodicWork<UpdateDataWorker>(context)
+    }
 
 }

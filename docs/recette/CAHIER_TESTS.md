@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 499 cas, 119 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444) plus les lots #248 et #249.
+- **Périmètre actuel** : 503 cas, 120 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -641,9 +641,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.19 — Synchro journalière (worker) : délai et exécution  🧰 `#203` `#298`
+### CT-4.19 — Synchro journalière (worker) : délai et exécution  🧰 `#203` `#298` `#445`
 - **Étapes** : 1. `adb shell settings put global auto_time 0` ; régler l'heure de l'émulateur à **02:30** (`X-Horloge`). 2. `adb shell pm clear fr.harmoniamk.statsmkworld` ; session `C-Leader`, notifications activées (Profil). 3. `adb shell dumpsys jobscheduler | grep -B2 -A12 UpdateDataWorker` : relever `<jobId>` et « Minimum latency ». Puis `am force-stop`, rouvrir l'app et relever de nouveau la latence. 4. Refaire 1 à 3 avec l'heure à **10:00**. 5. `adb shell cmd jobscheduler run -f fr.harmoniamk.statsmkworld <jobId>` ; attendre 30 s. 6. `adb shell dumpsys notification --noredact | grep "Données mises à jour"`. 7. Restaurer l'heure (`auto_time 1`).
-- **Attendu** : après 3 : latence initiale ≈ **2 h** (le worker vise 4 h : `(24 + 4 − heure) % 24`) ; après réouverture de l'app, la latence vise toujours 4 h (elle n'est pas repoussée) ; après 4 : ≈ **18 h** ; après 5 : le job passe à l'état en cours puis terminé (`dumpsys jobscheduler`, sans erreur) ; après 6 : la notification « Données mises à jour » est présente (notifications actives) ; le job est contraint au réseau connecté.
+- **Attendu** : après 3 : latence initiale ≈ **1 h 30** (prochain passage posé à 4 h 00) ; après réouverture de l'app, la latence vise toujours la même heure (elle n'est pas repoussée) ; après 4 : ≈ **18 h** ; après 5 : le job passe à l'état en cours puis terminé (`dumpsys jobscheduler`, sans erreur) et le suivant vise de nouveau 4 h ; après 6 : la notification « Données mises à jour » est présente (notifications actives) ; le job est contraint au réseau connecté.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Horloge` · **Grappe** : `G-SYSTEME` · **Raison** : l'exécution quotidienne réelle est remplacée par un lancement forcé du job (`cmd jobscheduler run -f`)
 - [ ] OK [ ] KO
 
@@ -665,9 +665,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : clé Remote Config modifiée par l'humain
 - [ ] OK [ ] KO
 
-### CT-4.23 — Synchro avec RTDB refusée et MKCentral joignable  📱🔥🎯 `#438`
+### CT-4.23 — Synchro avec RTDB refusée et MKCentral joignable  📱🔥🎯 `#438` `#445`
 - **Étapes** : 1. Relever alliés, rôle Admin et `currentWar` d'un engagé. 2. Refuser ou bloquer la lecture RTDB (MKCentral répondant). 3. « Rafraîchir les données » ; attendre 30 s. 4. Relire les mêmes données ; rétablir.
-- **Attendu** : alliés, rôle Admin et engagements sont conservés.
+- **Attendu** : le message d'échec de synchronisation s'affiche ; alliés, rôle Admin, engagements et id Discord des membres sont conservés.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règles RTDB à modifier sur la base de test
 - [ ] OK [ ] KO
 
@@ -683,20 +683,20 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.26 — Pas de notification si le worker échoue ou sans session  📱🎯
-- **Étapes** : 1. Notifications activées ; mode avion ; forcer le job `UpdateDataWorker` ; lire `dumpsys notification`. 2. Se déconnecter ; rétablir le réseau ; forcer de nouveau ; relire.
-- **Attendu** : aucune notification « Données mises à jour » dans les deux cas.
+### CT-4.26 — Worker en échec ou sans session : pas de notification, reprise  📱🎯 `#445`
+- **Étapes** : 1. Notifications activées ; mode avion ; Debug › « Lancer la synchro (worker) » ; attendre 10 s ; lire `dumpsys notification`. 2. Rétablir le réseau ; attendre 3 min sans rien relancer ; relire. 3. Effacer la notification ; se déconnecter ; forcer le job `UpdateDataWorker` ; relire.
+- **Attendu** : après 1 : aucune notification « Données mises à jour » ; après 2 : la nouvelle tentative réussit et la notification apparaît ; après 3 : aucune notification.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
-### CT-4.27 — Réouvertures avant la première synchro automatique  🧰🎯
+### CT-4.27 — Réouvertures avant la première synchro automatique  🧰🎯 `#445`
 - **Étapes** : 1. Heure 02:30 ; `pm clear` ; session. 2. Rouvrir l'app plusieurs fois à des heures différentes. 3. Relever la latence du job `UpdateDataWorker`.
 - **Attendu** : la première exécution reste prévue vers 4 h.
+- **Note** : sur une installation déjà planifiée à une autre heure (mise à jour de l'app), le prochain passage garde cette heure ; le suivant revient à 4 h.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `X-Horloge` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
-### CT-4.28 — Deux rosters avec chacun une war en cours  📱🔥🎯
-- **Note** : KO attendu tant que O81 reste ouvert (`review-initiale.md`).
+### CT-4.28 — Deux rosters avec chacun une war en cours  📱🔥🎯 `#445`
 - **Étapes** : 1. Équipe 2601 : créer une war en cours sur chacun de deux rosters, avec un allié engagé dans chacune. 2. « Rafraîchir les données ». 3. Ouvrir chaque war et AddWar.
 - **Attendu** : les alliés engagés sont rétablis dans les deux rosters.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-WAR` · **Raison** : deux sessions et préparation RTDB
@@ -707,6 +707,30 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Session `S-Matrice`, Profil › « Debug / Matrice » : entrer dans la matrice avec « 28695 ». 2. `adb shell cmd connectivity airplane-mode enable`. 3. « Sortir de la matrice » ; captures à 1 s, 2 s, 4 s (toast éphémère) ; attendre 30 s ; dump. 4. `airplane-mode disable` ; Profil › « Joueur ».
 - **Attendu** : après 3 : toast « Échec de la synchro (étape … », dialogue fermé, bouton « Sortir de la matrice » toujours présent ; après 4 : le joueur affiché reste celui de la matrice (28695).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère
+- [ ] OK [ ] KO
+
+### CT-4.30 — Avatars MKCentral lents : synchro réussie  📱🎯 `#445`
+- **Étapes** : 1. Synchro normale ; Profil › Équipe : noter les avatars. 2. Retarder de 4 s les réponses `registry/players/{id}` des autres membres (`P-Proxy`). 3. « Rafraîchir les données » ; attendre 30 s.
+- **Attendu** : aucun message d'échec ; wars et saisons à jour ; les avatars déjà connus restent affichés.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : retard de requêtes précises
+- [ ] OK [ ] KO
+
+### CT-4.31 — Page d'équipes en échec : annuaire conservé  📱🎯 `#445`
+- **Étapes** : 1. Synchro normale ; relever dans l'annuaire une équipe absente de la première page MKCentral. 2. Bloquer la page 2 de la liste des équipes (`P-Proxy`). 3. « Rafraîchir les données » ; ouvrir l'annuaire et une war contre cette équipe.
+- **Attendu** : l'équipe reste dans l'annuaire et son nom s'affiche sur la war (pas « Équipe inconnue »).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : blocage d'une page précise
+- [ ] OK [ ] KO
+
+### CT-4.32 — Saisons conservées après une synchro au délai dépassé  📱🎯 `#445`
+- **Étapes** : 1. Équipe avec au moins deux saisons ; vérifier le sélecteur de saison. 2. Brider fortement le réseau ; « Rafraîchir les données » jusqu'au message d'échec. 3. Passer en mode avion ; relancer l'app ; rouvrir le sélecteur.
+- **Attendu** : toutes les saisons sont encore proposées.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : débit bridé ; l'instant exact du délai n'est pas maîtrisable
+- [ ] OK [ ] KO
+
+### CT-4.33 — Démarrage hors ligne : saisons rattrapées au retour du réseau  📱🔥🎯 `#445`
+- **Étapes** : 1. Ajouter une saison à l'équipe par REST. 2. Mode avion ; fermer puis relancer l'app. 3. Rétablir le réseau sans relancer l'app ; attendre 30 s ; ouvrir le sélecteur de saison.
+- **Attendu** : la nouvelle saison est proposée.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
 ---
@@ -4303,6 +4327,7 @@ Recette du 2026-12-25.
 | #442 | Classements et fiches : adversaires absents et mauvais périmètre | CT-15.7, CT-15.10, CT-15.25, CT-15.26, CT-15.28, CT-15.29, CT-15.32, CT-25.20, CT-25.21 |
 | #443 | Stats, périodes et saisons : valeurs fausses | CT-6.10, CT-6.22, CT-6.25, CT-7.24, CT-7.31, CT-7.32, CT-13.23, CT-14.28, CT-18.15, CT-18.16, CT-25.15, CT-25.23, CT-26.13 |
 | #444 | War en cours : écritures partielles à l'annulation, au remplacement et à la validation | CT-8.29, CT-8.30, CT-9.10, CT-9.12, CT-10.15, CT-10.16, CT-10.17, CT-12.10, CT-13.5, CT-17.27, CT-17.30 |
+| #445 | Synchro : lectures en échec, délais et workers | CT-4.19, CT-4.23, CT-4.26 à CT-4.28, CT-4.30 à CT-4.33 |
 
 **Total : 102 tickets référencés.**
 

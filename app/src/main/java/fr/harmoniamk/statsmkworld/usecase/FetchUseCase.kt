@@ -28,6 +28,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -135,10 +136,10 @@ class FetchUseCase @Inject constructor(
         step(SyncStep.FETCH_SEASONS)
         seasonRepository.fetchSeasons(team.id.toString())
 
-        // 6 bis. Joueurs de la war en cours (reconnexion)
+        // 6 bis. Joueurs des wars en cours, une par roster (reconnexion)
         team.mkWorldRosters()
-            .firstNotNullOfOrNull { firebaseRepository.getCurrentWar(it.id.toString()) }
-            ?.let { restoreCurrentWarPlayers(it) }
+            .mapNotNull { firebaseRepository.getCurrentWar(it.id.toString()) }
+            .forEach { restoreCurrentWarPlayers(it) }
 
         // 7. Fin
         dataStoreRepository.setLastUpdate(Date().time)
@@ -159,21 +160,31 @@ class FetchUseCase @Inject constructor(
         team?.let {
             dataStoreRepository.setMKCTeam(it)
             // Une seule lecture RTDB (délai borné) plutôt qu'une par joueur : rôle et currentWar.
-            val users = runCatching { firebaseRepository.getUsers(teamId) }.getOrDefault(emptyList()).associateBy { user -> user.id }
+            // Lecture en échec : Room intact (rôles, currentWar, id Discord) et synchro en échec.
+            val users = firebaseRepository.getMembers(teamId)?.associateBy { user -> user.id } ?: return null
             // Avatar des membres : seul registry/players/{id} le porte (pas les endpoints
             // équipe) → résolu PAR membre, SÉQUENTIELLEMENT (une rafale parallèle se
-            // fait throttler par MKCentral → successResponse=null sans exception). Chaque appel
-            // tolérant aux échecs (runCatching → avatar null = initiales), tous traités pareil.
+            // fait throttler par MKCentral → successResponse=null sans exception). Délai global borné
+            // pour ne pas épuiser celui de la synchro ; appel en échec ou non tenté : avatar en cache.
             val mkWorldRosters = it.mkWorldRosters()
+            val avatars = databaseRepository.getPlayers().firstOrNull().orEmpty()
+                .associate { player -> player.id to player.avatar }.toMutableMap()
+            withTimeoutOrNull(8_000L) {
+                mkWorldRosters.flatMap { roster -> roster.players }.map { player -> player.playerId }.distinct()
+                    // Sans avatar en cache d'abord : un délai atteint ne les écarte pas à chaque synchro.
+                    .sortedBy { id -> avatars[id] != null }
+                    .forEach { id ->
+                        runCatching { mkCentralDataSource.getPlayer(id).successResponse }
+                            .onFailure { error -> if (error is CancellationException) throw error }
+                            .getOrNull()
+                            ?.let { player -> avatars[id] = player.userSettings?.avatar?.takeIf { avatar -> avatar.isNotEmpty() } }
+                    }
+            }
             // Rôle calculé par joueur : leader/manager dans un seul de ses rosters suffit.
             val leaderIds = mkWorldRosters.flatMap { roster -> roster.players }.filter { player -> player.leader || player.manager }.map { player -> player.playerId }.toSet()
             val entities = mkWorldRosters.flatMap { roster ->
                 roster.players.map { player ->
                     val user = users[player.playerId]
-                    val avatar = runCatching {
-                        mkCentralDataSource.getPlayer(player.playerId).successResponse
-                            ?.userSettings?.avatar?.takeIf { avatar -> avatar.isNotEmpty() }
-                    }.onFailure { error -> if (error is CancellationException) throw error }.getOrNull()
                     // Leader/manager MKCentral = Leader RTDB ; leader déchu → Membre ; sinon RTDB fait foi (Admin).
                     val role = when {
                         player.playerId in leaderIds -> Role.LEADER.firebaseValue
@@ -181,7 +192,7 @@ class FetchUseCase @Inject constructor(
                         else -> user?.role ?: Role.MEMBER.firebaseValue
                     }
                     if (user != null && user.role != role) firebaseRepository.updateUserRole(teamId, user.id, role)
-                    PlayerEntity(player = player, role = role, currentWar = user?.currentWar.orEmpty(), discordId = user?.discordId.orEmpty(), rosterId = roster.id.toString(), avatar = avatar)
+                    PlayerEntity(player = player, role = role, currentWar = user?.currentWar.orEmpty(), discordId = user?.discordId.orEmpty(), rosterId = roster.id.toString(), avatar = avatars[player.playerId])
                 }
             }
             // Les alliés sont conservés (gérés par fetchAllies). Non annulable : jamais de table partielle.
@@ -255,18 +266,21 @@ class FetchUseCase @Inject constructor(
         // TeamEntity(MKCTeam) porte aussi ses rosters {id, nom, tag} (déjà dans la réponse liste).
         teams.addAll(firstResponse.second?.map { TeamEntity(it) }.orEmpty())
         // Pages 2..N par lots bornés (anti-throttle MKCentral) ; une page en échec n'interrompt pas
-        // les autres : ses équipes manquent (comme avant en séquentiel), sans bloquer la purge.
-        (2..(firstResponse.first ?: 1)).chunked(3).forEach { batch ->
+        // les autres.
+        val pages = (2..(firstResponse.first ?: 1)).chunked(3).flatMap { batch ->
             coroutineScope {
                 batch.map { page -> async { runCatching { getTeams(page) }.onFailure { if (it is CancellationException) throw it }.getOrNull() } }.awaitAll()
-            }.forEach { page -> teams.addAll(page?.second?.map { TeamEntity(it) }.orEmpty()) }
+            }
         }
-        // Purge + réécriture : le cache reflète EXACTEMENT la récupération courante (flushe les
-        // reliquats périmés → doublons de registre). GARDE-FOU anti-wipe : on ne purge que si la
-        // page 1 est revenue non nulle (sinon rien, pour ne pas effacer sur erreur réseau).
+        pages.forEach { page -> teams.addAll(page?.second?.map { TeamEntity(it) }.orEmpty()) }
+        val complete = pages.all { it?.second != null }
+        // Toutes les pages lues : purge + réécriture, le cache reflète EXACTEMENT la récupération
+        // (flushe les reliquats périmés → doublons de registre). GARDE-FOU anti-wipe : une page en
+        // échec → pas de purge, les équipes lues sont seulement ajoutées ou mises à jour ; page 1
+        // en échec → rien.
         firstResponse.second?.let {
             withContext(NonCancellable) {
-                databaseRepository.clearTeams()
+                if (complete) databaseRepository.clearTeams()
                 // Pas d'équipe sans roster mkworld (non résoluble à la granularité roster).
                 databaseRepository.writeTeams(teams.filter { it.rosters.isNotEmpty() })
                 // « 6v6 Squad » (wars amicales sans adversaire MKCentral) conservée hors filtre roster.
