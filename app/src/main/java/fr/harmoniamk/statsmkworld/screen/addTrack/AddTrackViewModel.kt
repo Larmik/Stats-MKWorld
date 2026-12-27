@@ -127,7 +127,6 @@ class AddTrackViewModel @AssistedInject constructor(
                 scores = details.scores
             )
         }
-        .onEach { _state.value = it }
         .mergedStateIn(viewModelScope, _state)
 
     fun onSearch(searched: String) {

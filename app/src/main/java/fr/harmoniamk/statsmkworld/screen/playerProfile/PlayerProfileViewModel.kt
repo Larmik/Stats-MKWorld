@@ -139,7 +139,9 @@ class PlayerProfileViewModel @AssistedInject constructor(
             val matrixMode = dataStoreRepository.matrixMode.firstOrNull()
             val notificationsActivated = dataStoreRepository.notifEnabled.firstOrNull() == true
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-            State(
+            // Copie : dialogues et identifiant Debug survivent aux réémissions.
+            _state.value.copy(
+                loadError = false,
                 player = it,
                 buttonVisible = canAlly && !isAlly && currentRole >= Role.ADMIN,
                 isAlly = isAlly,
@@ -178,7 +180,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             if (currentRoleUseCase.currentRole() < Role.ADMIN) return@launch
             state.value.player?.let {
                 when (allyRepository.addAlly(it)) {
-                    true -> _state.value = state.value.copy(buttonVisible = false, isAlly = true)
+                    true -> _state.value = _state.value.copy(buttonVisible = false, isAlly = true)
                     else -> _toast.emit(R.string.team_add_ally_error)
                 }
             }
@@ -197,7 +199,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 val updatedPlayer = it.copy(role = newRole)
                 team?.let { team -> firebaseRepository.writeUser(team.id.toString(), User(updatedPlayer)) }
                 databaseRepository.writePlayer(updatedPlayer)
-                _state.value = state.value.copy(
+                _state.value = _state.value.copy(
                     adminButtonLabel = when (newRole) {
                         0 -> R.string.basculer_en_tant_qu_admin
                         else -> R.string.basculer_en_tant_que_membre
@@ -213,12 +215,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            _state.value = state.value.copy(debugPlayerId = remoteConfigRepository.debugPlayerId())
+            _state.value = _state.value.copy(debugPlayerId = remoteConfigRepository.debugPlayerId())
         }
         dataStoreRepository.lastUpdate
             .onEach {
                 _state.value =
-                    state.value.copy(lastUpdate = Date(it).displayedString("dd/MM/yyyy - HH:mm"))
+                    _state.value.copy(lastUpdate = Date(it).displayedString("dd/MM/yyyy - HH:mm"))
             }
             .launchIn(viewModelScope)
     }
@@ -253,11 +255,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
     }
 
     fun onLogoutClick() {
-        _state.value = state.value.copy(confirmDialog = R.string.logout_confirm)
+        _state.value = _state.value.copy(confirmDialog = R.string.logout_confirm)
     }
 
     fun dismissPopup() {
-        _state.value = state.value.copy(confirmDialog = null)
+        _state.value = _state.value.copy(confirmDialog = null)
     }
 
     fun onLogout() {
@@ -268,7 +270,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             databaseRepository.clearSeasons()
             discordRepository.revokeToken(dataStoreRepository.accessToken.firstOrNull().orEmpty())
             dataStoreRepository.clearAll()
-            _state.value = state.value.copy(confirmDialog = null)
+            _state.value = _state.value.copy(confirmDialog = null)
             _backToLogin.emit(Unit)
         }
     }
@@ -279,12 +281,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 !notificationRepository.notificationsEnabled -> _showNotif.emit(notificationRepository.notifAlreadyRequested.firstOrNull() == true)
                 notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() != true -> {
                     dataStoreRepository.setNotificationsEnabled(true)
-                    _state.value = state.value.copy(notificationsEnabled = true)
+                    _state.value = _state.value.copy(notificationsEnabled = true)
                 }
 
                 notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() == true -> {
                     dataStoreRepository.setNotificationsEnabled(false)
-                    _state.value = state.value.copy(notificationsEnabled = false)
+                    _state.value = _state.value.copy(notificationsEnabled = false)
                 }
             }
         }
@@ -299,12 +301,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
             when (dataStoreRepository.multiRosterEnabled.firstOrNull()) {
                 true -> {
                     dataStoreRepository.setMultiRosterEnabled(false)
-                    _state.value = state.value.copy(multiRosterEnabled = false)
+                    _state.value = _state.value.copy(multiRosterEnabled = false)
                 }
 
                 else -> {
                     dataStoreRepository.setMultiRosterEnabled(true)
-                    _state.value = state.value.copy(multiRosterEnabled = true)
+                    _state.value = _state.value.copy(multiRosterEnabled = true)
                 }
 
             }
@@ -316,7 +318,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
     fun onResume() {
         viewModelScope.launch {
             _state.value =
-                state.value.copy(notificationsEnabled = notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() == true)
+                _state.value.copy(notificationsEnabled = notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() == true)
         }
     }
 }

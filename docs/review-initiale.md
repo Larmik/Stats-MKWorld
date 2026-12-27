@@ -11,26 +11,23 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 | A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 3 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 2 | 9 |
 | A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 8 | 9 |
-| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 12 | 12 |
-| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 3 | 9 | 8 |
-| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 14 | 10 |
+| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 9 | 12 |
+| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 2 | 7 | 8 |
+| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 12 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 6 | 14 |
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 10 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 7 | 70 | 107 |
-| **Total dédoublonné** | **5** | **68** | **101** |
+| Total relevé par zone | 6 | 63 | 107 |
+| **Total dédoublonné** | **4** | **61** | **101** |
 
 Fusions : adversaires sans roster (A01, A05), secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
 Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
 
-Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil, A06 y décrivait l'effet inverse ; A06 a raison (O55).
 
 ### Causes communes
 
-- **Relance de la chaîne après 5 s sans collecteur** (`mergedStateIn` / `WhileSubscribed(5000)`) : O28, O29, O37, O49, O56. Un état saisi doit survivre à une réémission de la source.
-- **`_state` et `state` divergents, `StateFlow` qui n'émet pas une valeur égale** : R9, O45, O55.
 - **Échec de lecture RTDB pris pour une absence** : O13, O34.
 - **Synchro destructive** (purge avant lecture ou non protégée) : O79, O80.
 - **Double appui non gardé** : O33, O63.
@@ -41,7 +38,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 |---|---|---|---|---|---|
 | R1 | « 6v6 Squad » et tout adversaire sans roster en cache (id inconnu, ancien id d'équipe comme Hades 3176) absents des classements et des podiums. Depuis #412 (commit `ed42a29`), seuls les rosters du cache sont parcourus ; or « 6v6 Squad » est créée sans roster à la synchro. Leurs wars comptent au bilan sans avoir de ligne. À trancher : l'omission des anciens ids d'équipe est-elle voulue (CT-15.7 se contredit, B11 et CT-25.21 les attendent) ? | `data-mkworld-only.md`, `ui-roster-player.md` | `extension/ListExtension.kt:156-161`, `usecase/FetchUseCase.kt:259-268`, `screen/stats/ranking/StatsRankingViewModel.kt:242-248`, `screen/stats/full/StatsFullViewModel.kt:230-232` | A01, A05 | — |
 | R3 | Secret client OAuth Discord compilé dans l'APK (`BuildConfig`), extractible par décompilation. | `build-release-securite.md` | `app/build.gradle.kts:32`, `datasource/network/DiscordDataSource.kt:36,52` | A01, A09 | AUDIT A4, #126 (coté 🟠 dans l'audit) |
-| R9 | Chargement infini si l'on choisit de nouveau la saison déjà sélectionnée : `loading = true` est posé, puis `select()` remet la même valeur dans un `StateFlow`, qui n'émet pas. `resetKindFilter` se protège déjà de ce piège. L'Accueil n'est pas touché : son `copy` identique n'émet rien (O55). | `viewmodel-actions.md` | `screen/stats/full/StatsFullViewModel.kt:159-162`, `screen/stats/ranking/StatsRankingViewModel.kt:260-263` | A05 | — |
 | R10 | Fiche Adversaire en mode « Joueur » : « Classement entier » ouvre les circuits de l'**équipe**. La route reprend le `userId` d'ouverture (`null` depuis Classements) et un nouveau VM est créé, tri remis à Occurrences. | `viewmodel-filtres.md` | `screen/RootScreen.kt:178,185-186`, `screen/stats/opponent/OpponentTracksRankingScreen.kt:18-19` | A05 | — |
 | R16 | Tout compte anonyme peut lire, modifier ou effacer les données de toutes les équipes, rôles compris : `auth != null` est la seule condition, sans `.validate`, et l'app crée elle-même ces comptes. Les droits Leader / Admin / créateur ne tiennent que dans l'app. 🔴 ici selon l'échelle « sécurité, perte de données ». | aucune | `database.rules.json:3-4` | A10 | AUDIT A2, #129 (coté 🟠 dans l'audit) |
 
@@ -81,15 +77,12 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | O27 | Bascule de rôle par `writeUser` (`setValue`) : tout le nœud RTDB est réécrit depuis Room, `currentWar`, `name` et `discordId` compris. Le retour est ignoré, donc Room et l'écran changent même si l'écriture échoue. `updateUserRole` existe et ne touche que `role`. | data-firebase-users | `screen/playerProfile/PlayerProfileViewModel.kt:185-199` | A04 | — |
-| O28 | `debugPlayerId` n'est posé que dans `_state` par l'`init` ; la chaîne source émet un `State` sans ce champ. Si elle émet après (Remote Config rapide, retour après 5 s d'arrière-plan), l'entrée Debug disparaît. | viewmodel-actions | `screen/playerProfile/PlayerProfileViewModel.kt:137-162,206` | A04 | — |
-| O29 | `onRefresh` copie `_state.value` au lieu de `state.value`. Si `_state` n'a jamais reçu `player`, le profil devient un loader, et le reste après un échec de synchro. À confirmer sur appareil. | viewmodel-actions | `screen/playerProfile/PlayerProfileViewModel.kt:222,240` | A04 | — |
 | O31 | Pôle Profil : « Ajouter un ally » s'ouvre sans vider la recherche ni les résultats, contrairement à `TeamProfileScreen.kt:119-123` et à la doc. | ui-components | `screen/profile/ProfileScreen.kt:114` | A04 | — |
 | O32 | Score adverse du Tab non filtré : « -5 » est accepté dans la somme et « abc » compte pour 0. `CurrentWarScreen.kt:310` filtre, lui, les chiffres. | kotlin-style | `screen/editTab/EditTabScreen.kt:128`, `screen/editTab/EditTabViewModel.kt:154` | A04 | — |
 | O33 | Annulation : sans loader ni garde anti double appui. | viewmodel-actions | `screen/currentWar/CurrentWarActionsViewModel.kt:171-185` | A04 | — |
 | O34 | Remplacement hors ligne : Room est modifié, mais `updatePlayerCurrentWar` n'engage pas l'entrant si la lecture échoue, et l'écran se ferme sans message. La synchro suivante peut rétablir l'ancienne composition. | viewmodel-actions | `screen/currentWar/CurrentWarActionsViewModel.kt:151-155` | A04 | — |
 | O35 | `backToHome` est un `SharedFlow` sans replay, collecté par `CurrentWarScreen` seul. Si la war prend fin pendant l'affichage d'un écran enfant, l'événement est perdu et le retour montre une war périmée. | viewmodel-actions | `screen/currentWar/CurrentWarViewModel.kt:77-79` | A04 | — |
 | O36 | Validation : la libération RTDB des joueurs suit `_backToHome`, qui dépile l'écran et annule `viewModelScope`. Elle peut ne pas s'exécuter ; lire l'équipe et libérer avant l'émission. À confirmer sur appareil. | viewmodel-actions | `screen/currentWar/CurrentWarViewModel.kt:174-177` | A04 | — |
-| O37 | Saisie perdue après 5 s d'arrière-plan : la chaîne source se relance et réémet l'état initial par-dessus les modifications. Même effet sur les sélections de pénalité et de remplacement. | viewmodel-actions | `screen/editTrack/EditTrackViewModel.kt:69-89`, `screen/currentWar/CurrentWarActionsViewModel.kt:58-86` | A04 | — |
 | O38 | Joueurs entrants : tous les joueurs Room, donc tous les rosters, même option Multi-roster éteinte. `AddWarViewModel.kt:135` se limite au roster hôte et aux alliés. Intention à trancher. | — | `screen/currentWar/CurrentWarActionsViewModel.kt:83` | A04 | — |
 
 ### A05 — Annuaire, inscription, statistiques
@@ -99,18 +92,14 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | O42 | Fiches Adversaire et Circuit sans `forRoster` : multi-roster désactivé, elles comptent les wars de tous les rosters alors que le classement d'origine n'en compte qu'un. | `viewmodel-filtres.md` | `screen/stats/opponent/OpponentDetailViewModel.kt:134-137`, `screen/stats/map/MapDetailViewModel.kt:105-107` | A05 | — |
 | O43 | Circuits contre un adversaire, liste entière : tris Winrate et Score sans seuil `MIN_RANKING_SAMPLE`. | `stats-calculs.md` | `screen/stats/opponent/OpponentDetailViewModel.kt:214` | A05 | — |
 | O44 | Éclairs / war en mode Joueur : numérateur sur toutes les courses, dénominateur sur les seules wars entières ; ratio gonflé après un remplacement. | `stats-calculs.md` | `screen/stats/opponent/OpponentDetailViewModel.kt:157-166` | A05 | — |
-| O45 | Curseur « occurrences minimum » : la remise à 1 après changement de saison n'est pas reportée dans `_state` ; le premier tri ou la première recherche ramène l'ancien seuil. | `viewmodel-actions.md` | `screen/stats/ranking/StatsRankingViewModel.kt:196-200,287-294` | A05 | — |
 | O46 | Fiche Circuit : si le joueur n'a jamais couru le circuit, « Position moy. » affiche celle de l'équipe sans le dire. | `stats-calculs.md` | `screen/stats/map/MapDetailViewModel.kt:135-136` | A05 | — |
 | O47 | Annuaire : le contenu dépend de `pagerState.currentPage`, pas de la page rendue ; pendant un glissement, les deux pages montrent le même onglet. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:60-70` | A05 | — |
 | O48 | Annuaire : clé `it.id` sur deux pages concaténées sans dédoublonnage ; un joueur renvoyé deux fois ferait planter la grille. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:91`, `datasource/network/MKCentralDataSource.kt:73-83` | A05 | — |
-| O49 | Annuaire : après plus de 5 s sur un profil, la recherche joueurs est relancée au retour ; liste vidée, erreur si hors ligne, contre « listes retrouvées » (F§10). | — | `screen/registry/RegistryViewModel.kt:58,70` | A05 | — |
 
 ### A06 — Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O55 | **Pas de chargement visible au changement de saison sur l'Accueil.** `_state` vaut déjà `loading = true` ; `copy(loading = true)` redonne la même valeur et `MutableStateFlow` n'émet rien. `onKindFilterChange` part, lui, de `state.value`. | `viewmodel-actions.md` | `screen/welcome/WelcomeViewModel.kt:161` | A06 | — |
-| O56 | **État périmé réémis au retour.** Après 5 s sans collecteur, `mergedStateIn` relance le flux et réémet `_state`, soit l'état initial : l'Accueil repasse en spinner plein écran, la fiche équipe recharge tout, la période se vide un instant ; le défilement est perdu. Déduit du code, à confirmer sur appareil. | `viewmodel-actions.md` (fusion) | `extension/FlowExtension.kt` (`mergedStateIn`) ; `WelcomeViewModel.kt:156`, `TeamProfileViewModel.kt:140`, `PeriodViewModel.kt:161` | A06 | — |
 | O57 | **Message de bienvenue à tort.** « Ton équipe n'a pas encore enregistré de résultats » s'affiche dès que la saison ou le filtre ne contient aucune war, donc le jour d'une nouvelle saison. Il renvoie aussi à un « bouton ci-dessous » absent. | — | `screen/welcome/WelcomeScreen.kt:178` ; `res/values-fr/strings.xml:93` | A06 | — |
 | O58 | **Période inversée le jour d'une nouvelle saison.** La saison en cours débute le lendemain à 00:01 : « Du » = demain, « Au » = aujourd'hui, liste vide. Borner le début à aujourd'hui ou garder la saison précédente. | — | `screen/warList/period/PeriodViewModel.kt:93-97` | A06 | — |
 | O59 | **Score moyen par période faussé.** Une war jouée en partie compte comme entière, ce qui abaisse la moyenne d'un remplacé, à l'inverse de Stats. La division est en plus entière. Trancher si la participation garde les wars partielles. | `stats-calculs.md` (war incomplète) | `screen/warList/period/PeriodViewModel.kt:129`, `:146` | A06 | — |
@@ -171,7 +160,7 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - Imports inutilisés dans une vingtaine de fichiers d'écran et de ViewModel — `screen/addWar/AddWarScreen.kt:7`, `AddWarViewModel.kt:3,19`, `screen/addTrack/AddTrackScreen.kt:57`, `screen/currentWar/CurrentWarScreen.kt:8-47`, `screen/currentWar/CurrentWarActionsViewModel.kt:3,11`, `screen/debug/DebugViewModel.kt:31-38`, `screen/playerProfile/PlayerProfileScreen.kt:55`, `screen/stats/map/MapDetailScreen.kt:19-40`, `screen/stats/opponent/OpponentDetailScreen.kt:33-64`, `screen/stats/full/StatsFullScreen.kt:14,41,47`, `screen/registry/RegistryScreen.kt:14`, `WarListScreen.kt:5-17`, `TeamProfileScreen.kt:8-15`, `WelcomeScreen.kt:10-25`, `WarDetailsScreen.kt:8-22` (A03, A04, A05, A06 ; `code-style.md`)
 - Membres sans lecteur : `StatsType.title`, `StatsType.is24PEnabled`, `State.currentUserId` des Classements — `screen/stats/StatsType.kt:24`, `screen/stats/ranking/StatsRankingViewModel.kt:148` (A05 ; `scope.md`)
 - Segment `{season}` de `Statsfull/…` et `Home/WarList/…` transporté mais jamais appliqué ; il n'entre que dans la clé du VM — `screen/RootScreen.kt:220`, `:304`, `:312-316` (A06 ; `scope.md` (code mort))
-- Champs sans lecteur : `WelcomeViewModel.State.teamLogo`, `WarDetailsViewModel.State.roster` ; `_state` jamais modifié dans `WarDetailsViewModel` et `PeriodViewModel` — `WelcomeViewModel.kt:56`, `WarDetailsViewModel.kt:44,47`, `PeriodViewModel.kt:82` (A06 ; `scope.md`)
+- Champs sans lecteur : `WelcomeViewModel.State.teamLogo`, `WarDetailsViewModel.State.roster` — `WelcomeViewModel.kt:56`, `WarDetailsViewModel.kt:44,47` (A06 ; `scope.md`)
 - `withPlayers` et `callToAction` jamais passés ; la KDoc annonce un usage dans l'historique Wars, seul l'Accueil l'utilise — `ui/cells/CurrentWarBanner.kt:37-46` (A07 ; `code-style.md`, `scope.md`)
 - `WarScoreView` sans appelant, avec « Pénalités » en dur alors que `R.string.penalties` existe, et des `when (is24p)` toujours vrais — `ui/WarScoreView.kt:37,139,150,169,340` (A08 ; `scope.md`, `ui-strings.md` ; suivi AUDIT D34)
 - Paramètres et branches sans usage : `iterations`, `isPlaying`, `onDismiss` (Lottie) ; `errorMessage` et mot de passe (`MKTextField`) ; donc `MKAnimation`, dont c'est le seul usage — `ui/LottieAnimComposable.kt:18-20`, `ui/MKTextField.kt:53,92,123`, `ui/MKAnimation.kt:20` (A08 ; `code-style.md`)
@@ -302,9 +291,7 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §2 (l. 68) — modifier : `kotlinx-serialization-json` est déclarée mais jamais importée — `app/build.gradle.kts:153` (A09)
 - §3 (l. 114) — modifier : `CurrentWarScreen` n'a plus de `ScoreCard` ni de `TracksGrid` privés ; il utilise `WarScoreCard` et `WarTracksSection` — `screen/currentWar/CurrentWarScreen.kt:98,148` (A04)
 - §3 (l. 102) — modifier : `MKBottomSheet` sert aussi à `ProfileScreen` et `DebugScreen` — `screen/profile/ProfileScreen.kt:75`, `screen/debug/DebugScreen.kt:129` (A04)
-- §3 (chargement, l. 119) — modifier — les interactions légères posent `loading = false` — `StatsRankingViewModel.kt:277-301` (A05)
 - §3 (l. 118) — modifier — `StatsFullViewModel` lit DataStore et Room dans `withContext(Default)`, pas sur le collecteur — `StatsFullViewModel.kt:196-232` (A05)
-- §3 État de chargement — modifier — sur l'Accueil, `onSeasonSelected` ne montre jamais le chargement (O55) — `WelcomeViewModel.kt:161` (A06)
 - §3 (l. 104) — ajouter — `MKListRow` sert aussi à `CurrentWarActionsScreen` et `DebugScreen` — `ui/cells/MKListRow.kt:46` (A07)
 - §5 (graphe `RootScreen`) — supprimer l'enregistrement de `UpdateDataWorker` par `RootScreen` : fait par `MainViewModel` — `activity/MainViewModel.kt:66` (A01, A06)
 - §5 (`MainViewModel`) — modifier : `initStats()` part de l'activité, à chaque état avec destination, et enfile aussi la synchro périodique — `activity/MainActivity.kt:92`, `activity/MainViewModel.kt:64-67` (A01)

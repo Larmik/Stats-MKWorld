@@ -87,7 +87,7 @@ class WelcomeViewModel @Inject constructor(
     )
 
     // War live en source du `combine` (comme WarListViewModel) : source unique de
-    // `State.currentWar`, pas de one-shot concurrent écrasé via le `mergeWith` non ordonné.
+    // `State.currentWar`, pas de one-shot concurrent.
     val state = dataStoreRepository.mkcPlayer
         .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
         .flatMapLatest { rosterId ->
@@ -99,7 +99,8 @@ class WelcomeViewModel @Inject constructor(
                 firebaseRepository.listenToCurrentWar(rosterId)
                     .onEach { firebaseRepository.restoreCurrentWarIfHost(it) }
                     // Hors ligne le listener peut ne jamais émettre : sans amorce, l'Accueil reste en loader.
-                    .onStart { emit(null) }
+                    // Amorce = war déjà affichée, pour que la bannière ne clignote pas à la reprise.
+                    .onStart { emit(_state.value.currentWar?.takeIf { it.teamHost == rosterId }) }
             ) { player, (seasonFilter, kindFilter), seasons, (wars, team), currentWar ->
                 Sources(player, seasonFilter, seasons, kindFilter, wars, team, currentWar)
             }
@@ -158,13 +159,17 @@ class WelcomeViewModel @Inject constructor(
     /** Sélection de saison (null = tout l'historique). Pose `loading` immédiatement ; le
      * `combine` émet ensuite `loading = false`. */
     fun onSeasonSelected(number: Int?) {
+        val filter = SeasonFilter.of(number)
+        // Saison inchangée : la source n'émet pas, `loading` resterait bloqué.
+        if (filter == seasonRepository.seasonFilter.value) return
         _state.value = _state.value.copy(loading = true)
-        seasonRepository.select(SeasonFilter.of(number))
+        seasonRepository.select(filter)
     }
 
     /** Filtre Amicaux / Officiels : même chargement que la saison. */
     fun onKindFilterChange(filter: WarKindFilter) {
-        _state.value = state.value.copy(loading = true, kindFilter = filter)
+        if (filter == _kindFilter.value) return
+        _state.value = _state.value.copy(loading = true, kindFilter = filter)
         _kindFilter.value = filter
     }
 }

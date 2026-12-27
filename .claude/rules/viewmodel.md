@@ -25,7 +25,7 @@ Les initialiseurs s'exécutent dans l'ordre du texte, et un `Flow` Room/DataStor
 dès la souscription.
 
 - Ordre : 1. propriétés mutables (`_state`, `_events`, caches) ; 2. flow exposé (`val state =
-  … .mergeWith(_state).stateIn(…)`) ; 3. `init { … launchIn(…) }` ; 4. fonctions.
+  … .mergedStateIn(viewModelScope, _state)`) ; 3. `init { … launchIn(…) }` ; 4. fonctions.
 - Un `init` placé avant le `StateFlow` qu'il lit provoque un NPE sur `StateFlow.getValue()` :
   corriger en réordonnant, pas par un accès null-safe.
 
@@ -65,7 +65,7 @@ via `withContext(Dispatchers.Default)` (#73).
   obsolète n'est pas émis. Un très long calcul en boucle peut appeler `ensureActive()` / `yield()`.
 - Une lecture de source ne se répète pas par war dans une boucle : la lire une fois avant.
 - `withContext` plutôt que `flowOn(Dispatchers.Default)`, qui déplace aussi les lectures de
-  sources et peut réordonner un `mergeWith` (merge non ordonné).
+  sources.
 
 ```kotlin
 val state = combine(getWars(), _seasonFilter, getSeasons(), _kindFilter, ::Sources)

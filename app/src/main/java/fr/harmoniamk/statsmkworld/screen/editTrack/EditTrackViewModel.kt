@@ -79,7 +79,10 @@ class EditTrackViewModel @AssistedInject constructor(
                 PlayerPosition(player = player, position = warPosition)
             }.sortedBy { it.position.position }
 
-            State(
+            // Saisie commencée : une réémission de la war ne l'écrase pas.
+            if (edited) return@map _state.value
+
+            _state.value.copy(
                 selectedPositions = positions,
                 mapSelected = details?.maps.orEmpty(),
                 shocks = details?.track?.shocks.orEmpty().associate { it.playerId to it.count },

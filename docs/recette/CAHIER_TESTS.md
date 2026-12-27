@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 488 cas, 115 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440) plus les lots #248 et #249.
+- **Périmètre actuel** : 489 cas, 116 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -647,8 +647,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Horloge` · **Grappe** : `G-SYSTEME` · **Raison** : l'exécution quotidienne réelle est remplacée par un lancement forcé du job (`cmd jobscheduler run -f`)
 - [ ] OK [ ] KO
 
-### CT-4.20 — Profil conservé après un rafraîchissement en échec  📱🎯
-- **Note** : KO attendu tant que O29 reste ouvert (`review-initiale.md`).
+### CT-4.20 — Profil conservé après un rafraîchissement en échec  📱🎯 `#441`
 - **Étapes** : 1. Profil › « Joueur ». 2. Mode avion ; « Rafraîchir les données » ; attendre 30 s. 3. Dump ; `airplane-mode disable`.
 - **Attendu** : le dialogue se ferme, un message d'échec apparaît et le profil du joueur reste affiché (pas de loader).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion` · **Grappe** : `G-RESEAU`
@@ -920,6 +919,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Accueil « Équipe » ; décocher « Amicaux ». 2. « Voir tout » ; dump.
 - **Attendu** : l'historique ouvert ne liste que les wars officielles, filtre conservé.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-6.24 — Chargement visible au changement de saison de l'Accueil  📱🎯 `#441`
+- **Étapes** : 1. Accueil, « Équipe » ; démarrer un enregistrement d'écran. 2. Menu de saison › « Tout l'historique » ; arrêter l'enregistrement. 3. Menu de saison › « Tout l'historique » de nouveau ; attendre 5 s ; dump.
+- **Attendu** : au 2, un chargement s'affiche sous l'en-tête puis les données de tout l'historique ; au 3, les données restent affichées, sans chargement qui persiste.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : chargement transitoire jugé sur l'enregistrement
 - [ ] OK [ ] KO
 
 ---
@@ -1737,8 +1742,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.33 — Édition et pénalité conservées en arrière-plan  📱🎯
-- **Note** : KO attendu tant que O37 reste ouvert (`review-initiale.md`).
+### CT-11.33 — Édition et pénalité conservées en arrière-plan  📱🎯 `#441`
 - **Étapes** : 1. Éditer une course, changer une position ; arrière-plan 10 s ; retour. 2. Sélectionner une pénalité sans valider ; même séquence.
 - **Attendu** : la modification et la sélection sont conservées.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
@@ -2132,8 +2136,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : sélection à repérer
 - [ ] OK [ ] KO
 
-### CT-14.29 — Re-sélection de la saison déjà choisie  📱🎯
-- **Note** : KO attendu tant que R9 reste ouvert (`review-initiale.md`).
+### CT-14.29 — Re-sélection de la saison déjà choisie  📱🎯 `#441`
 - **Étapes** : 1. Stats : menu de saison › la saison déjà choisie ; attendre 5 s ; dump. 2. Même chose dans Classements.
 - **Attendu** : le chargement se termine et les données sont affichées.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
@@ -2307,7 +2310,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.27 — Curseur après changement de saison puis de tri  📱🎯
+### CT-15.27 — Curseur après changement de saison puis de tri  📱🎯 `#441`
 - **Étapes** : 1. Classements ; curseur à 5 ; changer de saison ; changer de tri ; dump.
 - **Attendu** : le curseur reste à 1 et la liste correspond.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
@@ -2429,7 +2432,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-16.14 — Annuaire : glissement entre onglets et retour  📱
+### CT-16.14 — Annuaire : glissement entre onglets et retour  📱 `#441`
 - **Étapes** : 1. Annuaire ; glisser d'un onglet à l'autre. 2. Ouvrir un profil joueur, attendre 10 s, revenir.
 - **Attendu** : l'onglet sélectionné suit le contenu ; recherche et résultats conservés.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE`
@@ -2581,7 +2584,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `X-Locale` · **Grappe** : `G-SYSTEME`
 - [ ] OK [ ] KO
 
-### CT-17.23 — Entrée « Debug / Matrice » : conditions d'activation  📱🔥🎯 `#108`
+### CT-17.23 — Entrée « Debug / Matrice » : conditions d'activation  📱🔥🎯 `#108` `#441`
 - **Prérequis** : clé Remote Config `debug_player_id` du projet `stats-mkworld-debug` (console Firebase) ; id du joueur Larii : 18595.
 - **Étapes** : 1. Clé = `18595`, session `C-Leader` Larii ; relancer l'app (fetch borné à 3 s) ; Profil › « Joueur » ; dump → `a`. 2. Même clé, session `C-Admin` Guyal ; Profil › « Joueur » ; dump → `b`. 3. Clé vide (ou supprimée), session Larii ; `pm clear` puis session Debug Larii ; Profil › « Joueur » ; dump → `c`. 4. Clé = `18595`, session Larii, mode avion avant le premier lancement après `pm clear` ; Profil › « Joueur » ; dump → `d` ; remettre le réseau. Après chaque affichage, mettre l'app en arrière-plan 10 s, revenir et refaire le dump. 5. Clé vide, entrer en mode matrice sur un autre joueur (Debug / Matrice › id « 28695 » › « Entrer dans la matrice », à partir d'une session où l'entrée est visible) ; Profil › « Joueur » ; dump → `e`.
 - **Attendu** : `a` contient « Debug / Matrice » ; `b`, `c` et `d` n'en contiennent **pas** (mode désactivé tant que la clé distante n'est pas récupérée, vide, ou différente du joueur connecté). les dumps pris après retour d'arrière-plan sont identiques (pas d'entrée apparue à tort) ; `e` en contient **toujours** : en mode matrice l'entrée reste accessible quel que soit l'id du joueur courant.
@@ -2824,8 +2827,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-19.13 — Accueil et fiche équipe rouverts après 5 s  📱🎯
-- **Note** : KO attendu tant que O56 reste ouvert (`review-initiale.md`).
+### CT-19.13 — Accueil et fiche équipe rouverts après 5 s  📱🎯 `#441`
 - **Étapes** : 1. Faire défiler l'Accueil ; aller sur un autre pôle 10 s ; revenir. 2. Même séquence sur la fiche équipe.
 - **Attendu** : contenu et défilement conservés, sans spinner plein écran.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
@@ -4247,6 +4249,7 @@ Recette du 2026-12-25.
 | #438 | Connexion et synchro des alliés : données effacées | CT-3.10, CT-3.30, CT-4.9, CT-4.23, CT-4.24, CT-4.25 |
 | #439 | Démarrage et inscription : synchro en échec traitée comme un succès | CT-2.8, CT-3.1, CT-3.4, CT-3.12, CT-3.13, CT-3.18, CT-3.26, CT-3.29, CT-3.32, CT-3.33 |
 | #440 | Outils Debug : rôles perdus et écritures non vérifiées en production | CT-4.12, CT-4.13, CT-4.18, CT-4.22, CT-4.29, CT-17.25 |
+| #441 | Chargement infini et état réinitialisé au retour sur un écran | CT-4.20, CT-6.24, CT-11.33, CT-14.29, CT-15.27, CT-16.14, CT-17.23, CT-19.13 |
 
 **Total : 100 tickets référencés.**
 

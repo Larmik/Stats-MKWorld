@@ -67,9 +67,18 @@ class CurrentWarActionsViewModel @Inject constructor(
             val teamHost = mkcTeam?.let { TeamEntity(it).copy(name = roster?.name ?: it.name, tag = roster?.tag ?: it.tag) }
             val teamOpponents = war?.let { databaseRepository.opponentTeams(it) }.orEmpty()
 
+            // Lu avant `_state.value` : une sélection faite pendant cette lecture serait écrasée.
+            val isCreator = war?.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L) == true
+
+            // La source réémet à la reprise de collecte : les sélections sont conservées.
+            val current = _state.value
+            val selectedPenalty = current.penalties?.singleOrNull { it.isSelected }?.penalty
+            val oldIds = current.currentPlayers.orEmpty().filter { it.isSelected }.map { it.player.id }
+            val newIds = current.otherPlayers.orEmpty().filter { it.isSelected }.map { it.player.id }
+
             State(
                 war = war,
-                isCreator = war?.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L) == true,
+                isCreator = isCreator,
                 players = players,
                 penalties = (listOfNotNull(roster?.id).map { it.toString() } + teamOpponents.map { it.id })
                     .flatMap { team -> listOf(
@@ -77,11 +86,11 @@ class CurrentWarActionsViewModel @Inject constructor(
                         PenaltyType.Minus15(team),
                         PenaltyType.Minus20(team)
                     ) }
-                    .map { PenaltySelector(it, false) },
+                    .map { PenaltySelector(it, it == selectedPenalty) },
                 teamHost = teamHost,
                 teamOpponent = teamOpponents,
-                currentPlayers = players?.filter { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, false) },
-                otherPlayers = players?.filterNot { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, false) }
+                currentPlayers = players?.filter { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, it.id in oldIds) },
+                otherPlayers = players?.filterNot { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, it.id in newIds) }
             )
         }
         .mergedStateIn(viewModelScope, _state)
@@ -117,7 +126,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                     firebaseRepository.writeCurrentWar(war)
                     dataStoreRepository.setCurrentWar(war)
                     clearPenalties()
-                    _state.value = state.value.copy(war = war)
+                    _state.value = _state.value.copy(war = war)
                     _onBack.emit(Unit)
                     penaltyInProgress = false
                 }
@@ -157,7 +166,7 @@ class CurrentWarActionsViewModel @Inject constructor(
     }
 
     fun clearPenalties() {
-        _state.value = state.value.copy(
+        _state.value = _state.value.copy(
             penalties = (listOf(state.value.teamHost) + state.value.teamOpponent.orEmpty())
             .filterNotNull()
             .flatMap { team -> listOf(

@@ -175,6 +175,9 @@ class StatsRankingViewModel @Inject constructor(
 
     private val _rankings = MutableStateFlow(Rankings())
 
+    // Saison et filtre du dernier calcul : le curseur ne revient à 1 que s'ils changent.
+    private var computedFilters: Pair<Int?, WarKindFilter>? = null
+
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
     private data class Sources(
         val warEntities: List<WarEntity>,
@@ -193,11 +196,14 @@ class StatsRankingViewModel @Inject constructor(
             //. Filtres : host/roster + mode 12p/24p.
             _rankings.value = computeRankings(warEntities.filterBySeason(activeSeason).filterByKind(kindFilter), is24p, currentUser)
                 .copy(seasons = seasons, selectedSeasonNumber = activeSeason?.number)
+            val filters = activeSeason?.number to kindFilter
+            val filtersChanged = filters != computedFilters
+            computedFilters = filters
             _state.value.copy(
                 loading = false,
                 currentUserId = currentUser?.id?.toString(),
                 is24PEnabled = is24p
-            ).recompute(resetOccurrences = true)
+            ).recompute(resetOccurrences = filtersChanged)
         }
         .mergedStateIn(viewModelScope, _state)
 
@@ -258,52 +264,53 @@ class StatsRankingViewModel @Inject constructor(
     /** Sélection de saison (`number` null = tout l'historique). Pose `loading` via `recompute()`
      * pendant le recompute off-main ; la branche `combine` émet ensuite `loading = false`. */
     fun onSeasonSelected(number: Int?) {
+        val filter = SeasonFilter.of(number)
+        // Saison inchangée : la source n'émet pas, `loading` resterait bloqué.
+        if (filter == seasonRepository.seasonFilter.value) return
         _state.value = _state.value.copy(loading = true).recompute()
-        seasonRepository.select(SeasonFilter.of(number))
+        seasonRepository.select(filter)
     }
 
     /** Filtre Amicaux / Officiels : même chargement que la saison. */
     fun onKindFilterChange(filter: WarKindFilter) {
+        if (filter == _kindFilter.value) return
         _state.value = _state.value.copy(loading = true, kindFilter = filter).recompute()
         _kindFilter.value = filter
     }
 
     /** Sortie de l'écran : filtre Amicaux / Officiels remis à sa valeur par défaut. */
     fun resetKindFilter() {
-        // Sans changement, `_kindFilter` n'émet pas : `loading = true` resterait bloqué.
-        if (_kindFilter.value != WarKindFilter()) onKindFilterChange(WarKindFilter())
+        onKindFilterChange(WarKindFilter())
     }
 
-    // Interactions légères (onglet/tri/recherche/curseur) : re-filtrage instantané → posent
-    // explicitement `loading = false` (la branche `combine` n'écrit jamais dans `_state`, qui
-    // resterait sinon à `true` et masquerait la liste). Seul `onSeasonSelected` pose `true`.
+    // Interactions légères (onglet/tri/recherche/curseur) : re-filtrage instantané, sans toucher
+    // à `loading`.
     fun onTabSelected(index: Int) {
         val tab = RankingTab.entries.getOrElse(index) { RankingTab.PLAYERS }
         // Nouvel onglet : tri par défaut, recherche vide, curseur réinitialisé.
-        _state.value = _state.value.copy(loading = false, tab = tab, sort = SortType.COUNT, search = "")
+        _state.value = _state.value.copy(tab = tab, sort = SortType.COUNT, search = "")
             .recompute(resetOccurrences = true)
     }
 
     fun onSortSelected(index: Int) {
         val sort = SortType.entries.getOrElse(index) { SortType.COUNT }
-        _state.value = _state.value.copy(loading = false, sort = sort).recompute()
+        _state.value = _state.value.copy(sort = sort).recompute()
     }
 
     fun onSearch(search: String) {
-        _state.value = _state.value.copy(loading = false, search = search).recompute()
+        _state.value = _state.value.copy(search = search).recompute()
     }
 
     /** Valeur du curseur « occurrences minimum » (bornée [1, maxOccurrences]). */
     fun onMinOccurrencesChange(value: Int) {
         _state.value = _state.value.copy(
-            loading = false,
             minOccurrences = value.coerceIn(1, _state.value.maxOccurrences)
         ).recompute()
     }
 
     /**
      * Recherche + filtre « occurrences min » + tri sur les listes brutes de l'onglet courant.
-     * [resetOccurrences] recalcule le max du curseur et remet le min à 1 (changement d'onglet / (re)chargement).
+     * [resetOccurrences] recalcule le max du curseur et remet le min à 1 (changement d'onglet, de saison ou de filtre).
      */
     private fun State.recompute(resetOccurrences: Boolean = false): State {
         val query = search.trim().lowercase()

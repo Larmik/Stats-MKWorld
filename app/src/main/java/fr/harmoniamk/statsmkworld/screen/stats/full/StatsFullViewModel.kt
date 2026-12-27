@@ -145,25 +145,23 @@ class StatsFullViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow(State(kindFilter = initialKindFilter))
 
-    // Dernier State complet calculé : `onSeasonSelected` pose `loading = true`
-    // dessus (pas sur le `_state` vide) pour ne pas faire disparaître le header ni les données.
-    @Volatile
-    private var lastComputedState: State = State(kindFilter = initialKindFilter)
-
     val state = compute()
         .mergedStateIn(viewModelScope, _state)
 
-    /** Sélection de saison (`number` null = tout l'historique). Pose `loading` sur le dernier
-     * state complet (via `_state`) pour afficher le loader sans vider le header
-     * pendant le compute off-main. */
+    /** Sélection de saison (`number` null = tout l'historique). Pose `loading` sur le state
+     * courant pour afficher le loader sans vider le header pendant le compute off-main. */
     fun onSeasonSelected(number: Int?) {
-        _state.value = lastComputedState.copy(loading = true)
-        seasonRepository.select(SeasonFilter.of(number))
+        val filter = SeasonFilter.of(number)
+        // Saison inchangée : la source n'émet pas, `loading` resterait bloqué.
+        if (filter == seasonRepository.seasonFilter.value) return
+        _state.value = _state.value.copy(loading = true)
+        seasonRepository.select(filter)
     }
 
     /** Filtre Amicaux / Officiels : même chargement que la saison. */
     fun onKindFilterChange(filter: WarKindFilter) {
-        _state.value = lastComputedState.copy(loading = true, kindFilter = filter)
+        if (filter == _kindFilter.value) return
+        _state.value = _state.value.copy(loading = true, kindFilter = filter)
         _kindFilter.value = filter
     }
 
@@ -183,11 +181,10 @@ class StatsFullViewModel @AssistedInject constructor(
             val filteredWars = warEntities.filterBySeason(activeSeason).filterByKind(kindFilter)
             computeState(filteredWars, seasons, activeSeason?.number)
                 .copy(kindFilter = kindFilter)
-                .also { lastComputedState = it }  // dernier state complet pour `onSeasonSelected`
         }
 
     // Agrégats CPU-lourds déportés sur `Dispatchers.Default` via `withContext` — pas `flowOn`
-    // qui, sur la chaîne `mergeWith`/`flattenMerge`, peut réordonner les émissions. `seasons`/
+    // qui déplacerait aussi les lectures de sources. `seasons`/
     // `activeSeasonNumber` résolus sur le collecteur, toujours reportés dans le State.
     private suspend fun computeState(
         warEntities: List<WarEntity>,
