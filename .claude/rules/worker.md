@@ -4,6 +4,7 @@ description: Workers — enfilage via WorkerRepository, nom de classe = identifi
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/worker/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/WorkerRepository.kt"
+  - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/ContextExtension.kt"
 ---
 
 # Workers (WorkManager)
