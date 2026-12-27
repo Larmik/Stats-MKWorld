@@ -215,7 +215,6 @@ class StatsRankingViewModel @Inject constructor(
         // Lectures DataStore / Room avant le calcul CPU.
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
         val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
-        val currentTeam = dataStoreRepository.mkcTeam.firstOrNull()
         val userList = databaseRepository.getPlayers().firstOrNull().orEmpty().sortedBy { it.name }
         val allTeams = databaseRepository.getTeams().firstOrNull().orEmpty()
         return withContext(Dispatchers.Default) {
@@ -245,10 +244,7 @@ class StatsRankingViewModel @Inject constructor(
                 }
 
             // Adversaires (perspective équipe : pas de switch indiv/équipe).
-            val teams = allTeams
-                .filterNot { it.id == currentTeam?.id?.toString() }
-                .sortedBy { it.name }
-            val opponents = teams
+            val opponents = allTeams
                 .withFullTeamStats(wars = warDetailsList, is24p = is24p)
                 .sortedByDescending { it.second.warStats.warsPlayed }
                 .map { RankingItem.OpponentRanking(it.first, it.second) }

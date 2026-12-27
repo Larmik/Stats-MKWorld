@@ -17,7 +17,7 @@ Aucun écran propre, hormis le dialogue « mise à jour requise ».
 - Demande de permission de notification : dialogue système ou réglages (`MainActivity.kt:49-57`).
 - Lancement des tâches de fond au démarrage (`MainViewModel.kt:75-78`). App verrouillée en portrait.
 - Barèmes 12 et 24 joueurs, écarts signés, couleurs de position et d'équipe (`extension/IntegerExtension.kt`).
-- Stats : bilan, score par war, agrégats par circuit, un item par roster adverse, pilotes, baggeurs, Top / Flop disjoints (`extension/ListExtension.kt`).
+- Stats : bilan, score par war, agrégats par circuit, un item par id d'adversaire, pilotes, baggeurs, Top / Flop disjoints (`extension/ListExtension.kt`).
 - Pourcentages au centième (`percentOf`, `percentShares`) et format localisé (`toPercentString`).
 - Filtres saison, Amicaux / Officiels, roster / multi-roster (`ListExtension.kt:220-221,292-301`).
 - Affichage : premier pseudo, drapeau, recherche sans accents ni casse, notification locale.

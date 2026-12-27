@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -183,7 +184,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
         // Classements complets face à l'adversaire (« Voir en entier »).
         statsComposable("Opponent", "teamId", "/Tracks") { args ->
-            OpponentTracksRankingScreen(viewModel = args.opponentViewModel("-tracks"), onBack = { navController.popBackStack() })
+            // VM de la fiche : mode et tri conservés.
+            val fiche = remember { navController.getBackStackEntry("Opponent/{teamId}/{userId}/{season}/{kind}") }
+            OpponentTracksRankingScreen(viewModel = args.opponentViewModel(owner = fiche), onBack = { navController.popBackStack() })
         }
         statsComposable("Opponent", "teamId", "/Pilots") { args ->
             OpponentPilotsRankingScreen(viewModel = args.opponentViewModel("-pilots"), onBack = { navController.popBackStack() })
@@ -599,7 +602,11 @@ private fun NavGraphBuilder.statsComposable(
 }
 
 @Composable
-private fun StatsRouteArgs.opponentViewModel(tag: String = ""): OpponentDetailViewModel = hiltViewModel(
+private fun StatsRouteArgs.opponentViewModel(
+    tag: String = "",
+    owner: ViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)
+): OpponentDetailViewModel = hiltViewModel(
+    viewModelStoreOwner = owner,
     key = "$id-$userId-$season-$kind$tag",
     creationCallback = { factory: OpponentDetailViewModel.Factory ->
         factory.create(teamId = id, initialUserId = userId, seasonNumber = seasonNumber, kindFilter = kindFilter)

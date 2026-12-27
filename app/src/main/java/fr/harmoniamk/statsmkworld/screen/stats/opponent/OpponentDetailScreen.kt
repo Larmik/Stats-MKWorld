@@ -143,7 +143,7 @@ fun OpponentDetailScreen(
                     stats?.let { s -> item { StreaksScoresCard(state, s) } }
                     // 5. Circuits contre eux (podium Top3/Flop3 trié) + sélecteur + voir en entier.
                     // Carte gardée dès qu'un circuit existe : un tri sous le seuil dégrade en message.
-                    if (state.allTracks.isNotEmpty()) item {
+                    if (state.stats?.maps.orEmpty().isNotEmpty()) item {
                         // Occurrences : « Plus / Moins joués », pas un classement de performance.
                         val byCount = state.tracksSort == SortType.COUNT
                         PodiumSectionCard(
