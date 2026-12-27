@@ -45,10 +45,12 @@ import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.positionColor
+import fr.harmoniamk.statsmkworld.extension.scoreDiffDelta
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
@@ -427,10 +429,11 @@ private fun IndicatorsCard(
                     }
                 }
                 else -> {
+                    val allTime = windowForm(stats, 0)
                     // Vue équipe : « Écart moyen » = écart de points (warScoreToDiff), pas le total.
-                    add(MetricTile(stringResource(R.string.form_score_team), window?.averageScore?.warScoreToDiff(false) ?: "-", if (showDelta) window?.scoreDelta else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_form_score_team)))
+                    add(MetricTile(stringResource(R.string.form_score_team), window?.averageScore?.warScoreToDiff(false) ?: "-", if (showDelta) window?.averageScore?.let { value -> allTime?.averageScore?.let { value.scoreDiffDelta(it, ScoringConstants.MID_WAR_SCORE) } } else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_form_score_team)))
                     // Score/map = écart de points par manche (trackScoreToDiff), pas le total.
-                    add(MetricTile(stringResource(R.string.average_map_score_short), window?.averageMapScore?.trackScoreToDiff(false) ?: "-", if (showDelta) window?.mapScoreDelta else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_average_map_score)))
+                    add(MetricTile(stringResource(R.string.average_map_score_short), window?.averageMapScore?.trackScoreToDiff(false) ?: "-", if (showDelta) window?.averageMapScore?.let { value -> allTime?.averageMapScore?.let { value.scoreDiffDelta(it, ScoringConstants.MID_TRACK_SCORE) } } else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_average_map_score)))
                 }
             }
             add(MetricTile(stringResource(R.string.maps_gagn_es), window?.mapsWonPercent?.toPercentString() ?: "-", if (showDelta) window?.mapsWonDelta else null, true, DeltaPolarity.HIGHER, stringResource(R.string.info_maps_won)))

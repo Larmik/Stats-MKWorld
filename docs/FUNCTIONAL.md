@@ -476,7 +476,7 @@ Ce sont des cas **exacts** : une course répartie entre le haut et le bas du cla
 
 Plusieurs écrans comparent ta forme **récente** à la moyenne de toutes les wars **de la saison sélectionnée**, sous forme d'une flèche colorée avec un chiffre :
 
-- pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ; la flèche du winrate n'apparaît que sur les périodes « 5 dern. » et « 10 dern. » ;
+- pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ; la flèche du winrate n'apparaît que sur les périodes « 5 dern. » et « 10 dern. » ; en vue Équipe, le chiffre des tuiles « Écart moyen » et « Score/map » est la différence entre les deux écarts affichés (période choisie et toute la sélection) ;
 - pour la **position moyenne** : une **baisse** est bonne (couleur inversée), puisqu'être plus proche de la 1ʳᵉ place est meilleur ; son écart s'affiche avec **une décimale** (ex. « +0,3 ») et disparaît s'il s'arrondit à 0 ;
 - pour les **éclairs** : le pôle Stats n'affiche aucune évolution.
 
