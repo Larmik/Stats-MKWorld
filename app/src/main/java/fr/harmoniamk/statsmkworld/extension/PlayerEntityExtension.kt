@@ -6,3 +6,6 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 const val ALLY_ROSTER_ID = "-1"
 
 val PlayerEntity.isAlly: Boolean get() = rosterId == ALLY_ROSTER_ID
+
+/** Joueur déjà engagé dans une war. */
+val PlayerEntity.isEngaged: Boolean get() = currentWar.isNotEmpty()

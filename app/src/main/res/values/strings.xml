@@ -449,6 +449,7 @@
     <string name="sync_error">Synchronization failed, please try again</string>
     <string name="addwar_error_no_roster">Can\'t start the war: you have no mkworld roster</string>
     <string name="addwar_error_no_team">Can\'t start the war: your team could not be found</string>
+    <string name="team_profile_no_team">Your team could not be found</string>
     <string name="addwar_error_war_exists">Can\'t start the war: a war is already in progress</string>
     <string name="addwar_error_season">Could not start the war: seasons could not be read or saved</string>
     <string name="addwar_error_offline">Can\'t start the war: check your connection and try again</string>

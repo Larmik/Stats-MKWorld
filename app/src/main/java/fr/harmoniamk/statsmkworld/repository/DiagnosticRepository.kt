@@ -437,7 +437,7 @@ class DiagnosticRepository @Inject constructor(
     }
 
     override suspend fun manageTransferts() {
-        val team = mkCentralDataSource.getTeam(dataStoreRepository.mkcTeam.first().id.toString()).successResponse
+        val team = dataStoreRepository.mkcTeam.first()?.let { mkCentralDataSource.getTeam(it.id.toString()).successResponse }
         val players = databaseRepository.getPlayers().first()
         // Un joueur de n'importe quel roster mkworld n'est jamais traité comme parti.
         val memberIds = team?.mkWorldRosters()?.flatMap { it.players }?.map { it.playerId }?.toSet()?.takeIf { it.isNotEmpty() }

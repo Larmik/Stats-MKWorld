@@ -48,6 +48,8 @@ interface FirebaseRepositoryInterface {
     //SplashScreen/Login
     suspend fun getUsers(teamId: String): List<User>
     suspend fun getUser(teamId: String, id: String): User?
+    /** Rôle brut d'un membre ; `null` si la lecture échoue, celui de Membre si le nœud est absent. */
+    suspend fun getRole(teamId: String, id: String): Int?
     suspend fun writeUser(teamId: String, user: User): Boolean
     suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
     /** Écrit `currentWar` du [player] sous `newAllies` (allié) ou `users` (membre) ; `""` = libéré. */
@@ -136,6 +138,11 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun getUser(teamId: String, id: String): User? = withContext(Dispatchers.IO) {
         database.child("users").child(teamId).child(id).get().awaitSnapshot()?.toUser()
+    }
+
+    override suspend fun getRole(teamId: String, id: String): Int? = withContext(Dispatchers.IO) {
+        database.child("users").child(teamId).child(id).get().awaitSnapshot()
+            ?.let { it.toUser()?.role ?: Role.MEMBER.firebaseValue }
     }
 
     override suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean) = withContext(Dispatchers.IO) {

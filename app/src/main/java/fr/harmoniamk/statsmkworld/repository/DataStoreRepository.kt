@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import kotlinx.coroutines.flow.firstOrNull
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -57,7 +59,10 @@ interface DataStoreRepositoryInterface {
     val accessToken: Flow<String>
     val matrixMode: Flow<Boolean>
     val mkcPlayer: Flow<MKCPlayer>
-    val mkcTeam: Flow<MKCTeam>
+    /** `null` si aucune équipe n'est enregistrée. */
+    val mkcTeam: Flow<MKCTeam?>
+    /** Id de l'équipe hôte d'une war ; sans équipe en cache, tiré du roster du compte. */
+    suspend fun hostTeamId(hostRosterId: String): String?
     val war: Flow<War?>
     val lastUpdate: Flow<Long>
     val notifEnabled: Flow<Boolean>
@@ -195,9 +200,14 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
         get() = context.mkcPlayerDataStore.data
             .map { MKCPlayer(it) }
 
-    override val mkcTeam: Flow<MKCTeam>
+    override val mkcTeam: Flow<MKCTeam?>
         get() = context.mkcTeamDataStore.data
-            .map { MKCTeam(it) }
+            .map { MKCTeam(it).takeIf { team -> team.id != 0L } }
+
+    override suspend fun hostTeamId(hostRosterId: String): String? =
+        mkcTeam.firstOrNull()?.id?.toString()
+            ?: mkcPlayer.firstOrNull()?.mkWorldRosters()
+                ?.firstOrNull { it.rosterID.toString() == hostRosterId }?.teamID?.toString()
 
     override val war: Flow<War?>
         get() = context.warDataStore.data

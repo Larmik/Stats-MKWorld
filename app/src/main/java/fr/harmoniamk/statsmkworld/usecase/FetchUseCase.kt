@@ -186,7 +186,7 @@ class FetchUseCase @Inject constructor(
     }
 
     override suspend fun restoreCurrentWarPlayers(war: War) {
-        val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return
+        val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return
         val warId = war.id.toString()
         val engaged = (firebaseRepository.getUsers(teamId) + firebaseRepository.getAllies(teamId).orEmpty())
             .filter { it.currentWar == warId }

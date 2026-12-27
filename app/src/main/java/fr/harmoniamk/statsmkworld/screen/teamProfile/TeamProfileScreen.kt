@@ -165,7 +165,10 @@ fun ColumnScope.TeamProfileContent(
     }
 
     when (val team = state.value.team) {
-        null -> CircularProgressIndicator()
+        null -> when (state.value.noTeam) {
+            true -> MKText(text = stringResource(R.string.team_profile_no_team))
+            else -> CircularProgressIndicator()
+        }
         else -> {
             val members = state.value.members
             val allies = state.value.allyList

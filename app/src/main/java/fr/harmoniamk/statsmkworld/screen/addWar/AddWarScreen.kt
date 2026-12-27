@@ -31,11 +31,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,7 +45,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
+import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.extension.isEngaged
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.model.local.Tournament
@@ -285,23 +289,30 @@ private fun ColumnScope.PlayersStep(
         }
 
         // 2. Ton roster : lignes sélectionnables (toggle pastille verte ✓).
-        state.playerList.forEach { (rosterName, list) ->
+        state.playerList.forEach { (roster, list) ->
+            val (rosterId, rosterName) = roster
             item {
                 Eyebrow(
-                    when (rosterName.isEmpty()) {
-                        true -> stringResource(R.string.allies)
+                    when {
+                        rosterId == ALLY_ROSTER_ID -> stringResource(R.string.allies)
+                        rosterName.isEmpty() -> stringResource(R.string.roster)
                         else -> "${stringResource(R.string.addwar_your_roster)} · $rosterName"
                     }
                 )
             }
             items(list, key = { it.player.id }) { selector ->
+                // Engagé dans une autre war : visible mais grisé et non cliquable.
+                val engaged = selector.player.isEngaged
                 MKListRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = when (engaged) {
+                        true -> Modifier.fillMaxWidth().alpha(0.45f).semantics { disabled() }
+                        else -> Modifier.fillMaxWidth()
+                    },
                     initials = initialsOf(selector.player.name.displayName),
                     avatarColor = playerAvatarColor(selector.player.id),
                     avatarUrl = state.playerAvatars[selector.player.id],
                     name = selector.player.name.displayName,
-                    onClick = { onPlayerSelected(selector.player) },
+                    onClick = if (engaged) null else ({ onPlayerSelected(selector.player) }),
                     trailing = { MKListRowCheck(selected = selector.isSelected) }
                 )
             }

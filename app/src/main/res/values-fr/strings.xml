@@ -449,6 +449,7 @@
     <string name="sync_error">Échec de la synchronisation, réessaie plus tard</string>
     <string name="addwar_error_no_roster">Impossible de démarrer la war : tu n\'as pas de roster mkworld</string>
     <string name="addwar_error_no_team">Impossible de démarrer la war : équipe introuvable</string>
+    <string name="team_profile_no_team">Équipe introuvable</string>
     <string name="addwar_error_war_exists">Impossible de démarrer la war : une war est déjà en cours</string>
     <string name="addwar_error_season">Impossible de démarrer la war : lecture ou écriture des saisons en échec</string>
     <string name="addwar_error_offline">Impossible de démarrer la war : vérifie ta connexion et réessaie</string>
