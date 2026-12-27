@@ -173,13 +173,21 @@ fun WelcomeScreen(
                             }
 
                             // 6. Derniers résultats (→ WarDetails) + « Voir tout » (→ historique).
-                            // Bienvenue seulement si l'équipe n'a aucune war ; vue Moi vide → message dédié.
+                            // Bienvenue seulement si l'équipe n'a aucune war ; saison / filtre ou vue Moi
+                            // vide → message dédié.
                             when {
-                                state.value.teamRecentResults.isEmpty() -> item {
+                                !state.value.teamHasWars -> item {
                                     Column(Modifier.padding(top = Spacing.s15), horizontalAlignment = Alignment.CenterHorizontally) {
                                         MKText(text = stringResource(R.string.welcome_title), font = Fonts.NunitoBD, fontSize = 16)
                                         MKText(text = stringResource(R.string.welcome_text), style = TextStyles.reg16Black)
                                     }
+                                }
+                                state.value.teamRecentResults.isEmpty() -> item {
+                                    MKText(
+                                        text = stringResource(R.string.empty_wars),
+                                        style = TextStyles.mutedBody,
+                                        modifier = Modifier.fillMaxWidth().padding(top = Spacing.s15)
+                                    )
                                 }
                                 else -> {
                                     item {
@@ -293,8 +301,13 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
                 style = TextStyles.reg11White55)
         }
         scores.takeIf { it.size >= 2 }?.let { values ->
-            // Couleur de tendance : delta ≥ 0 (ou indisponible) → vert, sinon rouge.
-            val trendColor = if ((form?.winrateDelta ?: 0.0) < 0) Colors.red else Colors.green
+            // Couleur de tendance : hausse → vert, baisse → rouge, écart nul ou indisponible → blanc.
+            val trendDelta = form?.winrateDelta ?: 0.0
+            val trendColor = when {
+                trendDelta > 0 -> Colors.green
+                trendDelta < 0 -> Colors.red
+                else -> Colors.white
+            }
             Spacer(Modifier.height(Spacing.s12))
             // Deux demi-colonnes égales : gauche = sparkline + hint « évolution score »,
             // droite = delta de forme + hint. IntrinsicSize.Min + SpaceBetween → hints alignés en bas.
@@ -325,9 +338,13 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
                 ) {
                     form?.winrateDelta?.let { delta ->
                         MKText(
-                            text = "${if (delta >= 0) "↗" else "↘"} ${delta.toPercentString(signed = true)}",
+                            text = when {
+                                delta > 0 -> "↗ ${delta.toPercentString(signed = true)}"
+                                delta < 0 -> "↘ ${delta.toPercentString(signed = true)}"
+                                else -> "→ ${delta.toPercentString()}"
+                            },
                             font = Fonts.NunitoBD,
-                            textColor = if (delta >= 0) Colors.green else Colors.red,
+                            textColor = trendColor,
                             fontSize = 20,
                             textAlign = TextAlign.Center
                         )
@@ -396,7 +413,7 @@ private fun KeyFiguresCard(stats: Stats, isPlayer: Boolean) {
             StatTileCell(value = stats.allTimeForm?.winrate?.toPercentString() ?: "-", label = stringResource(R.string.form_winrate), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
             when (isPlayer) {
                 true -> {
-                    StatTileCell(value = stats.averagePoints.toString(), label = stringResource(R.string.form_score), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
+                    StatTileCell(value = stats.allTimeForm?.averageScore?.toCompactString() ?: "-", label = stringResource(R.string.form_score), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
                     StatTileCell(value = stats.averagePlayerPosition?.toCompactString() ?: "-", label = stringResource(R.string.average_position_short), valueStyle = TextStyles.bold22White, contentPadding = KeyTilePadding, centered = true)
                 }
                 else -> {

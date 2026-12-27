@@ -292,7 +292,7 @@ fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: 
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             MKText(
-                                text = (score.player?.name.orEmpty().displayName +
+                                text = ((score.player?.name?.displayName ?: stringResource(R.string.unknown_player)) +
                                         if (score.trackPlayed in 1 until trackCount) " (${score.trackPlayed})" else "").uppercase(),
                                 style = TextStyles.bold10White66,
                                 maxLines = 1,

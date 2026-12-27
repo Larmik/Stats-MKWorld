@@ -91,7 +91,7 @@
     <string name="rechercher">Search</string>
     <string name="nouvelle_war">New war</string>
     <string name="last_results">Latest results:</string>
-    <string name="welcome_text">Your team hasn\'t yet recorded results on this app. To create a new war, click the button below if you have the appropriate role.\n\nIf you can\'t enter results, contact a team leader to grant you the correct role.</string>
+    <string name="welcome_text">Your team hasn\'t yet recorded results on this app. To create a new war, go to the Wars tab if you have the appropriate role.\n\nIf you can\'t enter results, contact a team leader to grant you the correct role.</string>
     <string name="welcome_title">Welcome, MKWorld player!\n\n</string>
     <string name="cancel">Cancel</string>
     <string name="penalties">Penalties</string>
@@ -175,6 +175,7 @@
     <string name="home_greeting">Hi, %1$s</string>
     <string name="home_scope_me">Me</string>
     <string name="home_no_player_results">You haven\'t played any war in this period.</string>
+    <string name="unknown_player">Unknown player</string>
     <string name="home_scope_team">Team</string>
     <string name="home_momentum">Momentum</string>
     <string name="home_last_5">Last 5</string>
@@ -447,6 +448,7 @@
     <string name="team_add_ally_error">Failed to add the ally</string>
     <string name="team_new_season_error">Could not start a new season: seasons could not be read or saved</string>
     <string name="team_new_season_war_in_progress">Cannot start a new season while a war is in progress</string>
+    <string name="team_new_season_already_started">A new season has already been started: it begins tomorrow</string>
     <string name="sync_error">Synchronization failed, please try again</string>
     <string name="addwar_error_no_roster">Can\'t start the war: you have no mkworld roster</string>
     <string name="addwar_error_no_team">Can\'t start the war: your team could not be found</string>

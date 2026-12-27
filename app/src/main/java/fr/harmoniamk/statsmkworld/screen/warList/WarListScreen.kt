@@ -52,14 +52,14 @@ private enum class WarFilter(val labelRes: Int) {
     LOSSES(R.string.wars_filter_losses)
 }
 
-/** Résultat V/N/D d'une war (12j comme 24j) via la marge de score signée. */
+/** Résultat V/N/D d'une war (12j comme 24j). */
 private fun matches(details: WarDetails, filter: WarFilter): Boolean {
     if (filter == WarFilter.ALL) return true
-    val margin = details.scoreMargin()
+    val outcome = details.outcome()
     return when (filter) {
-        WarFilter.WINS -> margin > 0
-        WarFilter.LOSSES -> margin < 0
-        WarFilter.TIES -> margin == 0
+        WarFilter.WINS -> outcome > 0
+        WarFilter.LOSSES -> outcome < 0
+        WarFilter.TIES -> outcome == 0
         WarFilter.ALL -> true
     }
 }

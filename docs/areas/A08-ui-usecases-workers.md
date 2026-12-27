@@ -29,7 +29,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - `FetchUseCase` : point d'entrée unique de la synchro ; sérialisée par un `Mutex` ; purge puis réécriture de Room sous `NonCancellable`, alliés gérés à part.
 - `LoginUseCase` : auth anonyme, joueur en DataStore, synchro, nœud `users/` ; `loginOrRestore` / `restoreOnFailure` pour Debug (`WorkerRepository`).
 - `CurrentRoleUseCase` : lecture unique du rôle RTDB ; Membre par défaut.
-- `WarPlayersUseCase` : `PlayerScore` par joueur ; joueurs non résolus regroupés sous une clé `null`.
+- `WarPlayersUseCase` : `PlayerScore` par joueur ; un joueur non résolu garde sa propre ligne (`player` null).
 - `SyncProgressCallback`, `SyncStep` : progression et étape en échec, sans libellé.
 - `MKCoroutineWorker` : base (3 reprises au plus) ; `MKWorkerBuilder` : enfilage périodique ou immédiat.
 - `UpdateDataWorker` (24 h), `InitStatsWorker` (chaque démarrage).

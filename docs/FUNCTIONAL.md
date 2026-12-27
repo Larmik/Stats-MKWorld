@@ -148,14 +148,14 @@ De haut en bas, tu y trouves :
 
 3. **Le Momentum (ta dynamique)** — Un aperçu de ta forme récente. Tu peux choisir la fenêtre **« 5 dernières » ou « 10 dernières »** wars. Tu y vois :
    - une **bande de pastilles** vertes (victoire), blanches (nul) et rouges (défaite) qui résume tes derniers résultats ;
-   - une **petite courbe** de l'évolution de ton score (verte ou rouge selon l'écart entre le winrate de la fenêtre et ta moyenne) ;
-   - un **indicateur d'évolution** de ta forme (une flèche ↗ ou ↘ avec un pourcentage), qui compare ta forme récente à ta moyenne de la saison sélectionnée (« vs moyenne de la saison ») ou, avec « Tout l'historique », à ta moyenne globale (« vs moyenne globale »).
+   - une **petite courbe** de l'évolution de ton score (verte ou rouge selon que le winrate de la fenêtre est au-dessus ou au-dessous de ta moyenne, blanche s'il est égal) ;
+   - un **indicateur d'évolution** de ta forme (une flèche ↗ verte ou ↘ rouge avec un pourcentage, « → 0 % » en blanc si rien ne change), qui compare ta forme récente à ta moyenne de la saison sélectionnée (« vs moyenne de la saison ») ou, avec « Tout l'historique », à ta moyenne globale (« vs moyenne globale »).
 
-4. **Les chiffres clés** — Trois valeurs essentielles : ton **winrate**, ton **score moyen** en vue « Moi » (ou l'**écart moyen** en vue « Équipe ») et une troisième donnée (ta **position moyenne** en vue « Moi », ou le **pourcentage de courses gagnées** en vue « Équipe »).
+4. **Les chiffres clés** — Trois valeurs essentielles : ton **winrate**, ton **score moyen** en vue « Moi » (ou l'**écart moyen** en vue « Équipe ») et une troisième donnée (ta **position moyenne** en vue « Moi », ou le **pourcentage de courses gagnées** en vue « Équipe »). Sans aucune war jouée en entier, ton score moyen affiche « - ».
 
 5. **La série en cours** — Si tu es sur une série de victoires (ou de défaites), un bandeau avec une **flamme** l'annonce : « Série de 4 victoires », avec le rappel de ton record. La flamme est verte pour une série de victoires, rouge pour une série de défaites.
 
-6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars que tu as jouées en entier (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, complet (pôle Wars) en vue Équipe.
+6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars que tu as jouées en entier (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Si la saison ou le filtre choisi ne contient aucune war, l'écran indique « Aucune war sur cette saison » ; le message de bienvenue est réservé à une équipe qui n'a encore aucune war. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, complet (pôle Wars) en vue Équipe.
 
 L'Accueil est **réactif** : une war qui se termine, est modifiée ou arrive par la synchro met à jour le tableau de bord et les cartes de war sans rouvrir l'écran.
 
@@ -189,7 +189,7 @@ En haut de l'écran, le titre indique le **nombre total de wars**. À droite, un
 
 L'écran propose :
 
-- **Des filtres de résultat** : « Tous » (par défaut), « Victoires », « Nuls », « Défaites ». Ils affinent la liste sans quitter l'écran.
+- **Des filtres de résultat** : « Tous » (par défaut), « Victoires », « Nuls », « Défaites ». Ils affinent la liste sans quitter l'écran. Ils suivent l'issue de la war : en 24 joueurs, finir dans les deux premiers est une victoire.
 - **Le filtre « Amicaux » / « Officiels »** (cf. [chapitre 5](#wars-amicales-et-wars-officielles)).
 - **L'historique complet** de tes wars, **regroupé par mois** et trié de la plus récente à la plus ancienne. Les deux formats (12 et 24 joueurs) apparaissent ensemble. Une war de tournoi affiche le **logo du tournoi** à côté de sa date. Appuie sur une war pour ouvrir son **détail**.
 - **Un menu de saison** en haut pour n'afficher que les wars d'une saison donnée. Le compteur de wars s'ajuste à ta sélection, y compris au filtre de résultat (Victoires / Nuls / Défaites).
@@ -200,9 +200,9 @@ L'écran propose :
 En tête de l'historique, un bouton **« Voir par période »** ouvre un écran d'aide à la composition des équipes. Tu choisis **deux dates** (« Du » et « Au »), et l'app te montre, pour cette plage en **jours entiers** (de minuit le jour « Du » jusqu'à la fin du jour « Au » inclus, à l'heure de ton téléphone ; seules les wars **12 joueurs** comptent) :
 
 - l'onglet **Wars** : toutes les wars de la période ;
-- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun. Une war jouée en partie compte dans le nombre de wars et dans le score moyen.
+- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war **en entier** sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun. Comme dans les Stats, une war jouée en partie (remplacement) ne compte ni dans le nombre de wars, ni dans la participation, ni dans le score moyen ; ses éclairs, eux, sont comptés.
 
-Par défaut, la période couvre la **saison en cours** (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
+Par défaut, la période couvre la **dernière saison commencée** (le jour où une nouvelle saison est lancée, c'est encore la précédente) (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
 
 ### Le détail d'une war
 
@@ -440,6 +440,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 - **Régularité** — À quel point tes scores sont constants d'une war à l'autre. Affichée en « ± X » : plus le chiffre est **bas**, plus tu es régulier·e ; plus il est haut, plus tu fais des hauts et des bas.
 - **Amplitude du score (min – max)** — Ton pire et ton meilleur score sur la période. Un grand écart signale des performances variables.
+- **Moyennes de points** — Les scores et écarts moyens s'affichent avec au plus une décimale, sans être tronqués.
 - **Marge moyenne de victoire** — De combien de points tu gagnes en moyenne **quand tu gagnes** (ex. « +45 »), arrondie à l'entier.
 - **Marge moyenne de défaite** — De combien tu perds en moyenne **quand tu perds** (ex. « -30 »), arrondie à l'entier. L'idéal : gagner large et perdre serré.
 - **Points perdus en pénalités** — Le total des points retirés à ton équipe par les pénalités. Un repère du « coût » cumulé des sanctions.
@@ -509,7 +510,7 @@ Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performan
 
 Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle Stats**, mais pour le joueur choisi : son bilan, ses indicateurs, ses séries, sa répartition de positions, ses meilleurs circuits et adversaires. Un lien **« Résultats → »** ouvre l'historique des wars de ce joueur.
 
-> **Le filtre de saison suit** : la saison choisie est commune à tout l'app (Accueil, Wars, Stats, Classements, « voir tout », historique filtré). Les fiches d'un adversaire ou d'un circuit gardent la saison avec laquelle elles ont été ouvertes. Seul « Voir par période » repart sur la saison en cours.
+> **Le filtre de saison suit** : la saison choisie est commune à tout l'app (Accueil, Wars, Stats, Classements, « voir tout », historique filtré). Les fiches d'un adversaire ou d'un circuit gardent la saison avec laquelle elles ont été ouvertes. Seul « Voir par période » repart sur la dernière saison commencée.
 
 ---
 
@@ -532,7 +533,7 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 
 **Données envoyées :** le tab HLorenzi est fabriqué par un service externe (gb2.hlorenzi.com). Pour le générer, l'app lui transmet les pseudos des joueurs (les tiens et ceux des adversaires saisis), les tags et noms des équipes, les scores et la date de la war.
 
-Dans le détail d'une war, un joueur qui a été **remplacé** (il n'a pas joué toutes les courses de la war) voit son nombre de courses jouées indiqué entre parenthèses à côté de son nom dans le classement des joueurs (ex. « PSEUDO (7) ») ; le sortant comme l'entrant.
+Dans le détail d'une war, un joueur qui a été **remplacé** (il n'a pas joué toutes les courses de la war) voit son nombre de courses jouées indiqué entre parenthèses à côté de son nom dans le classement des joueurs (ex. « PSEUDO (7) ») ; le sortant comme l'entrant. Un joueur que l'app ne reconnaît pas apparaît sur sa propre ligne « Joueur inconnu » (détail de la war, war en cours, Tab).
 
 ---
 
@@ -567,7 +568,7 @@ Une **saison** est une période de jeu de ton équipe. Les saisons de ton équip
 
 Si ton équipe n'a aucune saison enregistrée, le menu de saison ne propose que « Tout l'historique » et les saisons déjà présentes sur ton téléphone sont supprimées à la synchronisation.
 
-Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte. Une nouvelle saison est **refusée pendant une war en cours** de l'équipe (ou si l'app ne peut pas le vérifier, par exemple hors connexion) : un message l'indique et rien n'est modifié. Après la création, les écrans repartent sur la nouvelle saison. Si la lecture ou l'écriture des saisons échoue, un message l'indique et aucune saison n'est modifiée.
+Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet Équipe de ton Profil. Une confirmation t'avertit que l'action est **importante et définitive** : elle **clôt** la saison en cours (à la fin de la journée) et en **démarre** une nouvelle (le lendemain). Une saison close ne peut plus être rouverte. Une nouvelle saison est **refusée pendant une war en cours** de l'équipe (ou si l'app ne peut pas le vérifier, par exemple hors connexion) : un message l'indique et rien n'est modifié. Tant que la nouvelle saison n'a pas commencé (elle débute le lendemain), en démarrer une autre est refusé (« Une nouvelle saison est déjà lancée : elle commence demain »). Après la création, les écrans repartent sur la nouvelle saison. Si la lecture ou l'écriture des saisons échoue, un message l'indique et aucune saison n'est modifiée.
 
 ### Les autres réglages
 

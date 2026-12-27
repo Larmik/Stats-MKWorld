@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
@@ -95,6 +96,6 @@ private fun podiumEntryOf(ranking: RankingItem.OpponentRanking, isTeam: Boolean)
         stats = listOf(
             R.string.times_played_short to ranking.warsPlayedLabel,
             R.string.form_winrate to ranking.winrateLabel,
-            R.string.form_score to if (isTeam) ranking.stats.averagePointsLabel else ranking.stats.averagePoints.toString()
+            R.string.form_score to if (isTeam) ranking.stats.averagePointsLabel else ranking.stats.averagePoints.toCompactString()
         )
     )

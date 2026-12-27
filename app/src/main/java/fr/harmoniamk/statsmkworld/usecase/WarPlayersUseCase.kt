@@ -65,20 +65,20 @@ class WarPlayersUseCase @Inject constructor(
         val shocks = trackList.flatMap { it.shocks.orEmpty() }
         val is24p = war.is24p
         val playersById = players.mapNotNull { it.player }.associateBy { it.id }
-        // Joueurs non résolus : regroupés sous la clé `null`.
+        // Groupés par id : chaque joueur non résolu garde sa ligne (`player` null).
         val finalList = trackList.flatMap { it.positions }
-            .groupBy { playersById[it.playerId] }
-            .map { (player, playerPositions) -> player to playerPositions.sumOf { it.position.positionToPoints(is24p) } }
+            .groupBy { it.playerId }
+            .map { (playerId, playerPositions) -> playerId to playerPositions.sumOf { it.position.positionToPoints(is24p) } }
             .sortedByDescending { it.second }
-            .map { (player, score) ->
+            .map { (playerId, score) ->
                 PlayerScore(
-                    player = player,
+                    player = playersById[playerId],
                     score = score,
-                    trackPlayed = trackList.count { track -> track.positions.any { it.playerId == player?.id } },
-                    shockCount = shocks.filter { it.playerId == player?.id }.sumOf { it.count }
+                    trackPlayed = trackList.count { it.hasPlayer(playerId) },
+                    shockCount = shocks.filter { it.playerId == playerId }.sumOf { it.count }
                 )
             }
-        val scoredPlayerIds = finalList.mapTo(HashSet()) { it.player?.id }
-        return finalList + players.filter { !scoredPlayerIds.contains(it.player?.id) }
+        // Joueurs sans course (entrants) : résolus seulement.
+        return finalList + players.filter { it.player != null && it.player.id !in playerIdsInWar }
     }
 }

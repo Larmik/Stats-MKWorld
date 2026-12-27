@@ -66,6 +66,8 @@ class SeasonRepository @Inject constructor(
     override suspend fun startNewSeason(teamId: String): Boolean {
         // échec lecture Firebase → abandon + toast au VM
         val seasons = firebaseRepository.getSeasons(teamId) ?: return false
+        // Saison ouverte pas encore commencée : la clore donnerait une fin avant son début.
+        if (seasons.any { it.end == null && it.start > System.currentTimeMillis() }) return false
 
         // Bornes autour de minuit dans le fuseau de l'APPAREIL : la saison courante se
         // termine le jour du clic à 23:59, la nouvelle commence le lendemain à 00:01.

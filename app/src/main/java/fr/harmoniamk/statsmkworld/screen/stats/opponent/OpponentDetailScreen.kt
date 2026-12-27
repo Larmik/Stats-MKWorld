@@ -224,7 +224,7 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
     val scoreLabel: String
     when (state.isIndiv) {
         true -> {
-            scoreValue = state.playerAverageScore.toString()
+            scoreValue = state.playerAverageScore.toCompactString()
             scoreColor = Colors.white
             scoreLabel = stringResource(R.string.opponent_detail_player_score)
         }

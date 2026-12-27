@@ -91,7 +91,7 @@
     <string name="rechercher">Rechercher</string>
     <string name="nouvelle_war">Nouvelle war</string>
     <string name="last_results">Derniers résultats :</string>
-    <string name="welcome_text">Ton équipe n\'a pas encore enregistré de résultats sur cette application. Pour créer une nouvelle war, tu peux cliquer sur le bouton ci-dessous si tu as le rôle approprié. \n \n Si tu ne peux pas saisir de résultats, rapproche-toi d\'un leader de ton équipe pour qu\'il t\'accorde le bon rôle.</string>
+    <string name="welcome_text">Ton équipe n\'a pas encore enregistré de résultats sur cette application. Pour créer une nouvelle war, va dans l\'onglet Wars si tu as le rôle approprié. \n \n Si tu ne peux pas saisir de résultats, rapproche-toi d\'un leader de ton équipe pour qu\'il t\'accorde le bon rôle.</string>
     <string name="welcome_title">Bienvenue, joueur de MKWorld ! \n \n</string>
     <string name="cancel">Annuler</string>
     <string name="valider">Valider</string>
@@ -175,6 +175,7 @@
     <string name="home_greeting">Salut, %1$s</string>
     <string name="home_scope_me">Moi</string>
     <string name="home_no_player_results">Tu n\'as participé à aucune war sur cette période.</string>
+    <string name="unknown_player">Joueur inconnu</string>
     <string name="home_scope_team">Équipe</string>
     <string name="home_momentum">Momentum</string>
     <string name="home_last_5">5 dernières</string>
@@ -447,6 +448,7 @@
     <string name="team_add_ally_error">Échec de l\'ajout de l\'allié</string>
     <string name="team_new_season_error">Impossible de démarrer une nouvelle saison : lecture ou écriture des saisons en échec</string>
     <string name="team_new_season_war_in_progress">Impossible de démarrer une nouvelle saison pendant une war</string>
+    <string name="team_new_season_already_started">Une nouvelle saison est déjà lancée : elle commence demain</string>
     <string name="sync_error">Échec de la synchronisation, réessaie plus tard</string>
     <string name="addwar_error_no_roster">Impossible de démarrer la war : tu n\'as pas de roster mkworld</string>
     <string name="addwar_error_no_team">Impossible de démarrer la war : équipe introuvable</string>

@@ -52,20 +52,20 @@ class PeriodViewModel @AssistedInject constructor(
     }
 
     /**
-     * Agrégat par joueur sur la période : [warsPlayed] (wars jouées), [participationRate]
-     * (`warsPlayed.percentOf(nb wars équipe)`, 0 % si dénominateur nul), [averageScore] (points /
-     * warsPlayed, moyenne par war), [shockCount] (cumul des shocks).
+     * Agrégat par joueur sur la période : [warsPlayed] (wars jouées en entier), [participationRate]
+     * (`warsPlayed.percentOf(nb wars équipe)`), [averageScore] (points / warsPlayed, moyenne par
+     * war), [shockCount] (cumul des shocks, wars partielles comprises).
      */
     data class PlayerPeriodStats(
         val player: PlayerEntity,
         val warsPlayed: Int,
         val participationRate: Double,
-        val averageScore: Int,
+        val averageScore: Double,
         val shockCount: Int
     )
 
     data class State(
-        // Plage sélectionnée (epoch ms). Semée sur la saison en cours au chargement.
+        // Plage sélectionnée (epoch ms). Semée sur la dernière saison commencée.
         val dateA: Long? = null,
         val dateB: Long? = null,
         // Wars de la plage (12p, roster hôte), triées récentes → anciennes.
@@ -86,12 +86,13 @@ class PeriodViewModel @AssistedInject constructor(
         val rosterId = dataStoreRepository.mkcPlayer.firstOrNull()
             ?.mkWorldRoster()?.rosterID?.toString()
 
-        // Bornes par défaut = saison en cours (borne haute plafonnée à aujourd'hui), puis
+        // Bornes par défaut = dernière saison commencée (borne haute plafonnée à aujourd'hui), puis
         // sélection utilisateur une fois la plage semée.
         val effectiveRange = range ?: run {
             val seasons = databaseRepository.getSeasons().firstOrNull().orEmpty()
-            val currentSeason = seasons.lastOrNull { it.end == null } ?: seasons.maxByOrNull { it.number }
             val now = System.currentTimeMillis()
+            // Une saison ouverte le jour même ne débute que le lendemain : on garde la précédente.
+            val currentSeason = seasons.filter { it.start <= now }.maxByOrNull { it.number }
             // Sans saison : tout l'historique (jour de la 1ʳᵉ war).
             val start = currentSeason?.start ?: warEntities.mapNotNull { it.id.toLongOrNull() }.minOrNull() ?: now
             val end = currentSeason?.end?.coerceAtMost(now) ?: now
@@ -117,8 +118,8 @@ class PeriodViewModel @AssistedInject constructor(
                 .map { War(it) }
                 .sortedByDescending { it.id }
 
-            // Agrégats par joueur via withPlayersList (score/shocks/présence). trackPlayed > 0 = « a
-            // joué » la war. Dénominateur participation = nb wars équipe de la période.
+            // Agrégats par joueur via withPlayersList. Comme les stats : points et wars jouées ne
+            // comptent que les wars jouées en entier. Participation sur les wars équipe de la période.
             val teamWarsCount = periodWars.size
             val scoreSum = HashMap<String, Int>()
             val shockSum = HashMap<String, Int>()
@@ -129,10 +130,12 @@ class PeriodViewModel @AssistedInject constructor(
                     .filter { it.trackPlayed > 0 }
                     .forEach { playerScore ->
                         val player = playerScore.player ?: return@forEach
-                        playersById[player.id] = player
-                        scoreSum[player.id] = (scoreSum[player.id] ?: 0) + playerScore.score
                         shockSum[player.id] = (shockSum[player.id] ?: 0) + playerScore.shockCount
-                        warsPlayed[player.id] = (warsPlayed[player.id] ?: 0) + 1
+                        if (war.playedWholeWar(player.id)) {
+                            playersById[player.id] = player
+                            scoreSum[player.id] = (scoreSum[player.id] ?: 0) + playerScore.score
+                            warsPlayed[player.id] = (warsPlayed[player.id] ?: 0) + 1
+                        }
                     }
             }
             periodWars.map { WarDetails(it) } to playersById.values.map { player ->
@@ -141,10 +144,8 @@ class PeriodViewModel @AssistedInject constructor(
                     player = player,
                     warsPlayed = played,
                     participationRate = played.percentOf(teamWarsCount),
-                    averageScore = when (played) {
-                        0 -> 0
-                        else -> (scoreSum[player.id] ?: 0) / played
-                    },
+                    // `played` ≥ 1 : seuls les joueurs avec une war entière sont listés.
+                    averageScore = (scoreSum[player.id] ?: 0).toDouble() / played,
                     shockCount = shockSum[player.id] ?: 0
                 )
             }.sortedByDescending { it.warsPlayed }

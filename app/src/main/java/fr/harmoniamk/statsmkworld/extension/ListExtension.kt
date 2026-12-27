@@ -66,7 +66,7 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
                 averageForMaps.add(
                     TrackStats(
                         trackIndex = track.index.map { it.toInt() },
-                        teamScore = teamScoreForTrack,
+                        teamScore = teamScoreForTrack.toDouble(),
                         playerScore = playerScoreForTrack,
                         shockCount = shockCount
                     )
@@ -193,7 +193,7 @@ private fun trackStatsOf(tracks: List<Pair<WarTrack, Boolean>>, userId: String?)
                 totalPlayed = played,
                 winRate = tracksOfMap.count { (track, is24p) -> track.diffScore(is24p) > 0 }.percentOf(played),
                 teamScore = tracksOfMap.sumOf { (track, is24p) -> track.positions.sumOf { it.position.positionToPoints(is24p) } }
-                    .let { total -> if (indexes.size == 2) total else total / played },
+                    .let { total -> if (indexes.size == 2) total.toDouble() else total.toDouble() / played },
                 shockCount = tracksOfMap.sumOf { (track, _) -> track.shocks?.sumOf { it.count } ?: 0 },
                 playerScore = playerPositions.sumOf { (position, is24p) -> position.positionToPoints(is24p) } / played,
                 averagePosition = playerPositions.takeIf { it.isNotEmpty() }?.map { it.first }?.average()
@@ -268,7 +268,7 @@ fun rankBaggers(
  */
 fun List<TrackStats>.sortedByTrackScore(isIndiv: Boolean): List<TrackStats> = when (isIndiv) {
     true -> sortedBy { it.averagePosition ?: Double.MAX_VALUE }
-    else -> sortedByDescending { it.teamScore ?: 0 }
+    else -> sortedByDescending { it.teamScore ?: 0.0 }
 }
 
 /**
@@ -282,13 +282,14 @@ fun <T> List<T>.flopExcludingTop(): List<T> = drop(3).takeLast(3).reversed()
  * Filtre les wars sur l'intervalle d'une saison. Rattachement calculé (pas de
  * `seasonId` sur la war) : `war.id` = timestamp epoch ms, une war est dans la saison dont
  * `[start, end]` le contient. [season] `null` = tout l'historique ; `end == null` (saison
- * en cours) → borne haute = maintenant.
+ * en cours) → borne haute = maintenant. Les bornes écrites (début 00:01, fin 23:59) sont
+ * élargies à la minute pour qu'aucune war ne tombe entre deux saisons.
  */
 fun List<WarEntity>.filterBySeason(season: SeasonEntity?): List<WarEntity> {
     season ?: return this
-    val upperBound = season.end ?: System.currentTimeMillis()
+    val upperBound = season.end?.let { it + 59_999 } ?: System.currentTimeMillis()
     // WarEntity.id est le timestamp (epoch ms) stocké en String → conversion pour comparer.
-    return filter { war -> war.id.toLongOrNull()?.let { it in season.start..upperBound } == true }
+    return filter { war -> war.id.toLongOrNull()?.let { it in (season.start - 60_000)..upperBound } == true }
 }
 
 /** Filtre Amicaux / Officiels, appliqué avant tout calcul : amical = sans `tournamentId`. */

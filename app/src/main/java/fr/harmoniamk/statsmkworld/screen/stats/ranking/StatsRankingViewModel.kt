@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
@@ -78,7 +79,7 @@ sealed interface RankingItem {
             get() = stats.warStats.warsWon.percentOf(stats.warStats.warsPlayed)
 
         val averageLabel: String
-            get() = stats.averagePoints.toString()
+            get() = stats.averagePoints.toCompactString()
 
         val warsPlayedLabel: String
             get() = stats.warStats.warsPlayed.toString()
@@ -343,7 +344,7 @@ class StatsRankingViewModel @Inject constructor(
             RankingTab.TRACKS -> base.copy(
                 playerSections = listOf(),
                 opponents = listOf(),
-                tracks = rankings.tracks.finalize(sort, query, newMin, { it.trackName() }, { it.stats.teamScore ?: 0 }),
+                tracks = rankings.tracks.finalize(sort, query, newMin, { it.trackName() }, { it.stats.teamScore ?: 0.0 }),
                 minOccurrences = newMin, maxOccurrences = newMax
             )
         }
@@ -358,7 +359,7 @@ class StatsRankingViewModel @Inject constructor(
         query: String,
         min: Int,
         name: (T) -> String,
-        average: (T) -> Int,
+        average: (T) -> Double,
         count: (T) -> Double = { it.sampleSize.toDouble() }
     ): List<T> = this
         .filter { query.isEmpty() || name(it).lowercase().contains(query) }

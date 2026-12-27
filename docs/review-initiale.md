@@ -8,18 +8,18 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 
 | Zone | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 1 | 3 | 12 |
-| A02 — [Modèles](areas/A02-modeles.md) | 0 | 2 | 9 |
-| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 8 | 9 |
+| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 1 | 2 | 12 |
+| A02 — [Modèles](areas/A02-modeles.md) | 0 | 1 | 9 |
+| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 7 | 9 |
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 9 | 12 |
 | A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 3 | 8 |
-| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 12 | 10 |
-| A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 6 | 14 |
-| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 10 | 12 |
+| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 7 | 10 |
+| A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 5 | 14 |
+| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 9 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 3 | 59 | 107 |
-| **Total dédoublonné** | **2** | **57** | **101** |
+| Total relevé par zone | 3 | 49 | 107 |
+| **Total dédoublonné** | **2** | **47** | **101** |
 
 Fusions : secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
@@ -47,13 +47,11 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 |---|---|---|---|---|---|
 | O4 | Tout échec réseau part en `recordException`, y compris les appels annulés (recherche à la saisie, timeout de synchro) et l'absence de réseau : Crashlytics est pollué. | — | `api/NetworkResponseCallAdapterFactory.kt:49-51,79-81` | A01 | — |
 | O5 | « Équipe inconnue » en dur : affiché en français dans l'app en anglais. | `ui-strings.md` | `database/entities/TeamEntity.kt:46` | A01 | — |
-| O6 | Entre la clôture (23:59:00) et l'ouverture (00:01:00) de saison, une war n'appartient à aucune saison ; elle n'apparaît que dans « Tout l'historique ». | `stats-calculs.md` | `extension/ListExtension.kt:292-297` (bornes : `repository/SeasonRepository.kt:74-75`) | A01 | — |
 
 ### A02 — Modèles
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O7 | **Moyennes de score tronquées avant d'être doublées.** `averageMapScore`, `MapStats.teamScore`, `averagePoints` et `averageScore` utilisent une division entière, puis l'écart affiché double la distance au milieu. Une équipe à 41,9 pts par course affiche « 0 » alors qu'elle domine de 1,8 pt par course ; toujours en défaveur de l'équipe. Garder un `Double` jusqu'à l'affichage. | `stats-calculs.md` § justesse | `model/local/Stats.kt:23`, `:159`, `:244`, `:354` | A02 | — |
 | O8 | **Champs absents relus comme chaînes vides.** `MKCTeam(proto).logo`, `MKCUserSettings.aboutMe` et `MKCFriendCode.description` rendent `""` au lieu de `null` ; `MKCPlayer(proto)` crée toujours un `discord`, même absent. Effets : ligne Discord vide sur le profil, requête inutile vers `https://mkcentral.com` pour une équipe sans logo. Deux VM compensent par `takeIf { isNotEmpty() }`. | `data-proto-datastore.md` | `model/network/mkcentral/MKCTeam.kt:28`, `MKCPlayer.kt:24`, `MKCUserSettings.kt:20`, `MKCFriendCode.kt:27` ; `screen/playerProfile/PlayerProfileScreen.kt:220` | A02 | — |
 
 ### A03 — Repositories, création de war, saisie de course
@@ -64,7 +62,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 | O13 | `getUsers` renvoie une liste vide sur échec de lecture. `FetchUseCase.fetchTeam` réécrit alors Room avec rôle Membre, `currentWar` vide et sans id Discord pour tous les non-dirigeants (Admins compris), jusqu'à la synchro suivante. | `data-repositories.md` | `repository/FirebaseRepository.kt:160`, `usecase/FetchUseCase.kt:154,164-176` | A03, A08 | — |
 | O15 | Recherche sensible aux accents pour les adversaires (AddWar), les circuits (AddTrack) et les Classements, alors que `String.normalized()` sert déjà à l'Annuaire. AddWar n'a en plus aucun état vide « Aucun résultat ». | `code-style.md` | `screen/addWar/AddWarViewModel.kt:229`, `screen/addTrack/AddTrackViewModel.kt:131`, `screen/stats/ranking/StatsRankingViewModel.kt:309,361` | A03, A05 | — |
 | [~] O16 | Une war lancée sur un autre appareil pendant la saisie ne grise ses joueurs qu'après une synchro ou une réouverture de l'assistant (`users/` n'est pas écouté). | — (correctness) | `screen/addWar/AddWarViewModel.kt:148`, `extension/PlayerEntityExtension.kt` | A03 | — |
-| O18 | Deuxième « nouvelle saison » le même jour : la saison ouverte (début demain 00:01) est close aujourd'hui 23:59, donc fin avant début ; aucune garde dans le VM appelant. Irréversible côté app | `stats-calculs.md` | `repository/SeasonRepository.kt:83` | A03 | — |
 | O23 | `onCancelled` vide : un refus des règles RTDB rend le flux muet, sans trace ni fermeture ; AddWar l'affiche comme « hors ligne » | `data-repositories.md` | `repository/FirebaseRepository.kt:200` | A03 | — |
 | O24 | `runCatching` autour d'appels `suspend` sans relancer `CancellationException` : l'annulation du worker est avalée et la boucle continue | `kotlin-android.md` | `repository/TournamentRepository.kt:45,74` | A03 | — |
 | O25 | Écriture d'image en échec après l'insertion MediaStore : l'entrée vide reste dans la galerie | — (correctness) | `repository/PDFRepository.kt:91` | A03 | — |
@@ -94,17 +91,12 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O57 | **Message de bienvenue à tort.** « Ton équipe n'a pas encore enregistré de résultats » s'affiche dès que la saison ou le filtre ne contient aucune war, donc le jour d'une nouvelle saison. Il renvoie aussi à un « bouton ci-dessous » absent. | — | `screen/welcome/WelcomeScreen.kt:178` ; `res/values-fr/strings.xml:93` | A06 | — |
-| O58 | **Période inversée le jour d'une nouvelle saison.** La saison en cours débute le lendemain à 00:01 : « Du » = demain, « Au » = aujourd'hui, liste vide. Borner le début à aujourd'hui ou garder la saison précédente. | — | `screen/warList/period/PeriodViewModel.kt:93-97` | A06 | — |
-| O59 | **Score moyen par période faussé.** Une war jouée en partie compte comme entière, ce qui abaisse la moyenne d'un remplacé, à l'inverse de Stats. La division est en plus entière. Trancher si la participation garde les wars partielles. | `stats-calculs.md` (war incomplète) | `screen/warList/period/PeriodViewModel.kt:129`, `:146` | A06 | — |
-| O60 | **Filtre Victoires / Défaites contraire à l'issue en 24p.** L'écran utilise le signe de `scoreMargin()` ; une war 24p finie 2ᵉ est une victoire selon `outcome()` et la cellule, mais tombe dans « Défaites ». | `stats-calculs.md` (`outcome()` unique) | `screen/warList/WarListScreen.kt:56-65` | A06 | — |
 | O61 | **Accueil recréé en quittant la war en cours.** `popUpTo(HOME) { inclusive = true }` détruit l'entrée Home : vue, filtres et position de tous les pôles sont perdus. `popBackStack(Routes.HOME, false)` suffit. | `ui-compose.md` (navigation) | `screen/RootScreen.kt:406-411`, `:442-447` | A06 | — |
 | O62 | **« Voir tout » en vue Équipe perd le filtre Amicaux / Officiels.** `kindFilter` est fourni par l'Accueil puis ignoré. | `viewmodel-filtres.md` | `screen/home/HomeScreen.kt:145` ; `screen/welcome/WelcomeScreen.kt:193` | A06 | — |
 | O63 | **Double appui sur ← : écran vide possible.** `popBackStack()` n'est pas gardé ; un second appui pendant la transition de 700 ms peut dépiler Home. Déduit du code, non reproduit. | — | `screen/RootScreen.kt:162`, `:459`, `:491`, `:522` | A06 | — |
 | O64 | **Payload relu à chaque recomposition.** `previousPayload` dépend de la pile courante ; pendant une transition il peut valoir `null` et créer un ViewModel de clé « null », donc un écran vide. Le mémoriser par entrée. À confirmer sur appareil. | `ui-compose.md` | `screen/RootScreen.kt:451`, `:496`, `:512`, `:535` | A06 | — |
 | O65 | **Onglets du pôle Stats perdus après mort du process.** Si l'app est restaurée sur un classement entier « me », ce dernier crée le VM partagé avec `showTabs = false` ; le pôle Stats le réutilise sans sélecteur Moi / Équipe. À confirmer sur appareil. | `viewmodel.md` (clé) | `screen/RootScreen.kt:262-267`, `:289-294` | A06 | — |
 | O66 | **Joueur absent de Room masqué dans le détail de course.** Sa position est ignorée : moins de 6 tuiles, sans avertissement, alors que le score l'inclut. | `ui-roster-player.md` (dégrader, par analogie) | `screen/trackDetails/TrackDetailsViewModel.kt:59-63` | A06 | — |
-| O67 | **Valeurs trompeuses sur l'Accueil.** Écart nul affiché « ↗ +0 % » en vert, notamment quand la fenêtre couvre toutes les wars ; « Score moyen 0 » pour un joueur sans participation, à côté de « - » pour les autres tuiles. | `stats-calculs.md` (justesse) | `screen/welcome/WelcomeScreen.kt:326-332`, `:399` | A06 | — |
 | O68 | **Recherche d'allié sans retour.** Un échec réseau et une recherche sans résultat laissent la même feuille vide, sans chargement ni message. | `viewmodel-actions.md` | `screen/teamProfile/TeamProfileViewModel.kt:110`, `TeamProfileScreen.kt:104-111` | A06 | — |
 
 ### A07 — Cellules et cartes de stats partagées
@@ -112,7 +104,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | O69 | Écusson d'équipe transparent quand le logo manque, charge ou échoue : `Color(it)` lit l'index de palette MKCentral (1 à 39) comme une valeur ARGB, donc alpha 0. Il faut `toTeamColor()`, comme `MKTeamLogo`. Visible sur la carte de score et la saisie des scores 24p ; `WarCell` et `CurrentWarCell` forcent le noir. | `ui-components.md` (réutiliser l'existant) | `ui/cells/TeamCrest.kt:23` | A07 | — |
-| O70 | Cellule 24p : la victoire est recalculée localement (`take(2)`) au lieu de `WarDetails.outcome()`. Bordure verte possible sur une défaite à égalité de frontière, et verte aussi si aucun score n'est saisi. Wars 24p seulement. | `stats-calculs.md` (`outcome()` seule définition) | `ui/cells/WarCell.kt:98-100` | A07 | — |
 | O71 | Bouton « − » d'éclairs toujours actif à 0, alors que celui de position se désactive en butée. Le VM borne la valeur, mais l'édition d'une course s'active quand même (`edited = true`) sans changement. « + » reste aussi actif à 3. | `stats-shocks-bagging.md` | `ui/cells/PlayerShockCell.kt:82,129` | A07 | — |
 | O72 | `initialsOf` prend `it.first()`, un demi-caractère pour un emoji : initiale illisible pour un pseudo comme « Léa 🏎️ ». Prendre le premier point de code. | — | `ui/stats/MKPodiumCell.kt:154` | A07 | — |
 | O73 | Avant la première émission du VM, `State()` vaut `outcome = 0` et des listes vides : la cellule peut afficher « N » et « vs » vide, et une war 24p s'affiche d'abord en 12p. Score, date et issue sont pourtant connus dès la création (`WarDetails`). Déduit du code, durée non mesurée. | — | `ui/cells/WarCellViewModel.kt:38,59`, `ui/cells/WarCell.kt:46` | A07 | — |
@@ -127,7 +118,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 | O79 | Une page d'équipes en échec (2 à N) n'empêche pas la purge : ses équipes deviennent « Équipe inconnue » et disparaissent de l'annuaire jusqu'à la synchro suivante. Choix commenté, à confirmer. | `data-repositories.md` | `usecase/FetchUseCase.kt:243-257` | A08 | — |
 | O80 | Purge et réécriture des saisons hors `NonCancellable` : si le plafond de 25 s tombe entre les deux, plus aucune saison en Room. | `data-repositories.md` | `usecase/FetchUseCase.kt:80,128`, `repository/SeasonRepository.kt:58-64` | A08 | — |
 | O81 | Deux rosters en war en même temps : seule la première war trouvée est restaurée ; les alliés engagés dans l'autre perdent leur engagement en Room. | — | `usecase/FetchUseCase.kt:131-133` | A08 | — |
-| O82 | Joueurs non résolus fondus en une ligne sans nom : points additionnés, mais 0 course et 0 éclair. | `ui-roster-player.md` | `usecase/WarPlayersUseCase.kt:68-80` | A08 | — |
 | O83 | Dérive de l'heure : la politique `UPDATE` garde l'heure d'enfilage d'origine, mais prend le nouveau délai. Installée à 10 h puis rouverte à 23 h, l'app synchronise aussitôt, puis chaque jour vers 23 h. Lu dans les sources de WorkManager 2.11.2, non reproduit. | `worker.md` (délai vers 4 h) | `worker/MKCoroutineWorker.kt:40-58` | A08 | — |
 | O84 | `InitStatsWorker` n'étend pas `MKCoroutineWorker` : ni reprise ni journal en cas d'exception. Sans contrainte réseau, un démarrage hors ligne ne rattrape rien avant le suivant. | `worker.md` | `worker/InitStatsWorker.kt:35,40` | A08 | — |
 | O85 | Commandes maison sans rôle ni état pour TalkBack (case, onglet, étape, pastille). Accessibilité hors v1 selon le pôle 27. | — | `ui/MKCheckbox.kt:33`, `ui/MKSegmentedSelector.kt:49`, `ui/MKStepper.kt:41`, `ui/MKChip.kt:37` | A08 | — |
@@ -592,10 +582,8 @@ Pôle 23
 - CT-23.2, étape 4, ne vérifie que la racine ; comparer les règles déployées à `database.rules.json` entier. Ses écritures sur `debug/ct232` seront à déplacer si le nœud `debug` est retiré — `database.rules.json:29-32` (A10)
 - CT-25.5 : la fiche Circuit affiche la position du **joueur courant** dans les deux modes — `MapDetailViewModel.kt:135` (A05)
 - CT-25.13 : retirer « invaincu depuis » (non affiché, déjà noté « non vérifié » en recette) (A02, A05)
-- CT-25.15 et CT-25.23 : les valeurs 42 et 41 figent la moyenne tronquée ; à recalculer si O7 est corrigé (A02)
 - CT-25.21 : attendus 3176 et 123456789 dans Classements non tenus. Son « OK » en annexe A (l. 3438) est à rejouer si la passe précède #412 (A01, A05)
 - CT-25.25 : les membres à 0 war sont absents de la liste — `StatsRankingViewModel.kt:232` (A05)
-- CT-26.13 (24p, hors v1) — ajouter la couleur de bordure de la cellule à l'égalité — `ui/cells/WarCell.kt:99` (A07)
 - Si les libellés sont corrigés : « Déconnection » (CT des l. 352, 403, 436, 442, 450), « Equipes » (CT-16.1, 16.7, 16.8, 16.12), « ally » (pôles 16 et 17) (A09)
 
 ### Cas obsolètes (4)

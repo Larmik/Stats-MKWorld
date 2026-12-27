@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.editTab
 
+import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -8,6 +9,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
@@ -33,6 +35,7 @@ import java.util.Date
 @HiltViewModel(assistedFactory = EditTabViewModel.Factory::class)
 class EditTabViewModel @AssistedInject constructor(
     @Assisted val details: WarDetails?,
+    @ApplicationContext private val context: Context,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val warPlayersUseCase: WarPlayersUseCaseInterface,
     private val pdfRepository: PDFRepositoryInterface,
@@ -171,6 +174,8 @@ class EditTabViewModel @AssistedInject constructor(
     private suspend fun hostScores(war: War): List<PlayerScoreForTab> =
         warPlayersUseCase.withPlayersList(war)
             .map { PlayerScoreForTab(it, war.tracks.size) }
+            // Joueur non résolu : libellé générique plutôt qu'une ligne sans nom.
+            .map { it.copy(player = it.player.ifEmpty { context.getString(R.string.unknown_player) }) }
 
     /** Équipe hôte au nom/tag du roster de la war ; id = rosterId pour l'appariement des pénalités. */
     private suspend fun hostTeam(war: War): TeamEntity? =
