@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.model.local
 
+import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import kotlin.math.abs
@@ -33,10 +34,13 @@ data class Stats(
         it.count { (it.teamScore ?: 0.0) > ScoringConstants.MID_TRACK_SCORE }.percentOf(it.size).toPercentString()
     }
 
-    // Wars triées chronologiquement (war.id = timestamp). Source UNIQUE de tri pour toutes
-    // les stats temporelles (séries, forme récente) — ne pas réintroduire de tri parallèle.
+    // Tri chronologique (war.id = timestamp), couple (WarDetails, score). Source UNIQUE de tri pour
+    // toutes les stats temporelles (séries, forme récente) — ne pas réintroduire de tri parallèle.
+    private val chronologicalScores: List<RankedWarScore> =
+        warScores.sortedBy { it.war.war.id }
+
     val chronologicalWars: List<WarDetails> =
-        warScores.sortedBy { it.war.war.id }.map { it.war }
+        chronologicalScores.map { it.war }
 
     // Mode 12p/24p (propagé depuis WarStats) : base des marges/outcomes et étendue de la
     // distribution des positions (P1→P12 ou P1→P24).
@@ -49,7 +53,7 @@ data class Stats(
     val chronologicalOutcomes: List<Int> = chronologicalWars.map { it.outcome() }
 
     /** Score par war (joueur ou équipe) en ordre chronologique — sparkline « Momentum » (`takeLast(n)`). */
-    val scoreTimeline: List<Int> = warScores.sortedBy { it.war.war.id }.map { it.score }
+    val scoreTimeline: List<Int> = chronologicalScores.map { it.score }
 
     /** Record de série de victoires (max historique). */
     val bestWinStreak: Int = longestStreak(chronologicalWars) { it > 0 }
@@ -103,11 +107,6 @@ data class Stats(
     val topMapsByCount: List<TrackStats> = mapsByCount.take(3)
     val flopMapsByCount: List<TrackStats> = mapsByCount.flopExcludingTop()
 
-    // warScores triés chronologiquement (même clé de tri que chronologicalWars :
-    // war.war.id). Conserve le couple (WarDetails, score) pour la forme récente.
-    private val chronologicalScores: List<RankedWarScore> =
-        warScores.sortedBy { it.war.war.id }
-
     // « Forme récente » = comparaison de 3 fenêtres (all-time, 5 dernières, 10 dernières wars)
     // sur les mêmes indicateurs :
     // - winrate (wars gagnées / jouées) ;
@@ -158,14 +157,7 @@ data class Stats(
         // Shocks par war — shocks filtrés selon la vue / nb de wars.
         val shocksPerWar = wars
             .takeIf { it.isNotEmpty() }
-            ?.let { list ->
-                val total = list.sumOf { war ->
-                    war.war.tracks.sumOf { track ->
-                        track.shocks?.filter { userId == null || it.playerId == userId }?.sumOf { it.count } ?: 0
-                    }
-                }
-                total.toFloat() / list.size
-            }
+            ?.let { it.totalShocks(userId).toFloat() / it.size }
 
         // Régularité (écart-type) & amplitude min/max des scores sur la fenêtre.
         val windowScores = scores.map { it.score }
@@ -186,9 +178,8 @@ data class Stats(
         // teamScore de manche == 61, Bot6 == 21). `scores` est déjà trié chrono.
         val windowWins = longestStreak(wars) { it > 0 }
         val windowLosses = longestStreak(wars) { it < 0 }
-        val windowTracks = wars.flatMap { it.warTracks }
-        val windowTop6 = windowTracks.count { it.teamScore == 61 } // 6 premières places (6v6)
-        val windowBot6 = windowTracks.count { it.teamScore == 21 } // 6 dernières places (6v6)
+        val windowTop6 = tracks.count { it.teamScore == 61 } // 6 premières places (6v6)
+        val windowBot6 = tracks.count { it.teamScore == 21 } // 6 dernières places (6v6)
         // Points perdus en pénalités par l'équipe hôte, sur la FENÊTRE (même définition
         // que penaltyPointsLost all-time mais restreinte aux wars fenêtrées).
         val windowPenalty = wars.sumOf { war ->

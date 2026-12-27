@@ -2,6 +2,9 @@
 
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,24 +84,12 @@ class PeriodViewModel @AssistedInject constructor(
     private val _range = MutableStateFlow<Pair<Long, Long>?>(null)
     private val _kindFilter = MutableStateFlow(initialKindFilter)
 
-    val state = combine(databaseRepository.getWars(), _range, _kindFilter, ::Triple).mapLatest { (warEntities, range, kindFilter) ->
+    val state = combine(databaseRepository.getWars(), _range.filterNotNull(), _kindFilter, ::Triple).mapLatest { (warEntities, range, kindFilter) ->
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
         val rosterId = dataStoreRepository.mkcPlayer.firstOrNull()
             ?.mkWorldRoster()?.rosterID?.toString()
 
-        // Bornes par défaut = dernière saison commencée (borne haute plafonnée à aujourd'hui), puis
-        // sélection utilisateur une fois la plage semée.
-        val effectiveRange = range ?: run {
-            val seasons = databaseRepository.getSeasons().firstOrNull().orEmpty()
-            val now = System.currentTimeMillis()
-            // Une saison ouverte le jour même ne débute que le lendemain : on garde la précédente.
-            val currentSeason = seasons.filter { it.start <= now }.maxByOrNull { it.number }
-            // Sans saison : tout l'historique (jour de la 1ʳᵉ war).
-            val start = currentSeason?.start ?: warEntities.mapNotNull { it.id.toLongOrNull() }.minOrNull() ?: now
-            val end = currentSeason?.end?.coerceAtMost(now) ?: now
-            (start to end).also { _range.value = it }
-        }
-        val (dateA, dateB) = effectiveRange
+        val (dateA, dateB) = range
         // Jours entiers en heure locale : de minuit du jour « Du » à minuit du lendemain du jour « Au » (exclu).
         val zone = ZoneId.systemDefault()
         val start = Instant.ofEpochMilli(dateA).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
@@ -160,6 +151,22 @@ class PeriodViewModel @AssistedInject constructor(
         )
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State(kindFilter = initialKindFilter))
+
+    // Bornes par défaut = dernière saison commencée (borne haute plafonnée à aujourd'hui), semées
+    // une seule fois ; une sélection utilisateur antérieure est conservée.
+    init {
+        viewModelScope.launch {
+            val warEntities = databaseRepository.getWars().first()
+            val seasons = databaseRepository.getSeasons().firstOrNull().orEmpty()
+            val now = System.currentTimeMillis()
+            // Une saison ouverte le jour même ne débute que le lendemain : on garde la précédente.
+            val currentSeason = seasons.filter { it.start <= now }.maxByOrNull { it.number }
+            // Sans saison : tout l'historique (jour de la 1ʳᵉ war).
+            val start = currentSeason?.start ?: warEntities.mapNotNull { it.id.toLongOrNull() }.minOrNull() ?: now
+            val end = currentSeason?.end?.coerceAtMost(now) ?: now
+            _range.compareAndSet(null, start to end)
+        }
+    }
 
     /** Sélection utilisateur d'une plage (dateA ≤ dateB garanti par l'appelant / borné ici). */
     fun onRangeSelected(dateA: Long, dateB: Long) {

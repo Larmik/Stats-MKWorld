@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -11,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
 
 /**
@@ -29,8 +27,7 @@ fun MKCheckbox(
     Row(
         modifier
             .clip(shape)
-            .background(Colors.white30, shape)
-            .border(1.dp, Colors.whiteBorderSoft, shape)
+            .mkPill(shape)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
             .padding(start = Spacing.s6, end = Spacing.s12, top = Spacing.s4, bottom = Spacing.s4),
         verticalAlignment = Alignment.CenterVertically,

@@ -60,7 +60,7 @@ Aucune entrée ouverte.
 
 ### 4.3 Couche UI (`ui/`, `ui/cells/`, `ui/stats/`)
 
-- [ ] 🟡 **D38 — `BalanceCard` en double.** Une version privée dans [StatsFullScreen.kt:708](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/full/StatsFullScreen.kt) (winrate vert fixe + lien « Résultats ») fait doublon avec la version publique de [MKStatCard.kt:166](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/stats/MKStatCard.kt) (titre, `winrateColor`, sous-titre). → Généraliser la version partagée par paramètres optionnels (lien, couleur) et supprimer la copie privée. *Prévention : `ui-components.md`.*
+Aucune entrée ouverte.
 
 ### 4.4 Écrans & ViewModels (`screen/`)
 
@@ -130,7 +130,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Écoute Firebase trop large | Écouteur ou lecture posé sur la racine ou un id vide | `data-repositories.md` § `suspend` / `Flow` |
 | Rafales réseau | Parallélisme non borné vers MKCentral | `data-network.md` |
 | I/O au démarrage | Appel réseau bloquant le routage | `kotlin-android.md` § threading |
-| Composants UI dupliqués (D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
+| Composants UI dupliqués | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
 | Marge bottombar absente / superflue | Écran de pôle ajouté sans `BottomBarInset` | `ui-bottom-nav.md` § marge basse |
 | Collecte d'état Compose | `collectAsState()` hors cycle de vie | `ui-compose.md` § collecte |
 | Logique dupliquée | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |

@@ -114,16 +114,10 @@ class OpponentDetailViewModel @AssistedInject constructor(
     // Tri réactif des circuits (Occurrences par défaut, comme l'écran Classements).
     private val tracksSort = MutableStateFlow(SortType.COUNT)
 
-    val state = databaseRepository.getWars()
-        .combine(databaseRepository.getSeasons()) { wars, seasons -> wars to seasons }
-        .mapLatest { (wars, seasons) ->
+    val state = combine(databaseRepository.getWars(), databaseRepository.getSeasons(), isIndiv, ::Triple)
+        .mapLatest { (allWars, seasons, indiv) ->
             // Filtre saison avant tout ; `seasonNumber` null → tout l'historique.
             val season = seasonNumber?.let { number -> seasons.firstOrNull { it.number == number } }
-            wars to season
-        }
-        .combine(isIndiv) { warsAndSeason, indiv -> warsAndSeason to indiv }
-        .mapLatest { (warsAndSeason, indiv) ->
-            val (allWars, season) = warsAndSeason
             // Même périmètre roster que les classements d'origine.
             val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val currentPlayer = dataStoreRepository.mkcPlayer.firstOrNull()

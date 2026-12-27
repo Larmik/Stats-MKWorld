@@ -91,32 +91,35 @@ class DebugViewModel @Inject constructor(
                 return@launch
             }
 
-            val syncedTeamId = loginUseCase.loginOrRestore(player, player.discord?.discordID.orEmpty(), object : SyncProgressCallback {
-                override fun onStep(step: SyncStep) {
-                    viewModelScope.launch {
-                        _sharedLoading.emit(when (step) {
-                            SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
-                            SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
-                            SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
-                            SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
-                            SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
-                            SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
-                            SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
-                        })
-                    }
-                }
-                override fun onError(step: SyncStep) {
-                    viewModelScope.launch {
-                        _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
-                    }
-                }
-            })
+            val syncedTeamId = loginUseCase.loginOrRestore(player, player.discord?.discordID.orEmpty(), syncProgressCallback())
 
             _sharedLoading.emit(null)
             // Synchro en échec : mode matrice non activé (le toast d'erreur vient du callback).
             syncedTeamId?.let {
                 dataStoreRepository.setMatrixMode(true)
                 _sharedToast.emit(DebugMessage(R.string.debug_toast_matrix_on))
+            }
+        }
+    }
+
+    /** Suivi d'une synchro : loader par étape, toast à l'échec. */
+    private fun syncProgressCallback() = object : SyncProgressCallback {
+        override fun onStep(step: SyncStep) {
+            viewModelScope.launch {
+                _sharedLoading.emit(when (step) {
+                    SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
+                    SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
+                    SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
+                    SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
+                    SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
+                    SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
+                    SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
+                })
+            }
+        }
+        override fun onError(step: SyncStep) {
+            viewModelScope.launch {
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
             }
         }
     }
@@ -130,26 +133,7 @@ class DebugViewModel @Inject constructor(
             }
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_matrix_exit))
             val syncedTeamId = loginUseCase.restoreOnFailure {
-                fetchUseCase.fetchData(debugPlayerId, object : SyncProgressCallback {
-                    override fun onStep(step: SyncStep) {
-                        viewModelScope.launch {
-                            _sharedLoading.emit(when (step) {
-                                SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
-                                SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
-                                SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
-                                SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
-                                SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
-                                SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
-                                SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
-                            })
-                        }
-                    }
-                    override fun onError(step: SyncStep) {
-                        viewModelScope.launch {
-                            _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
-                        }
-                    }
-                }, allowPartial = true)
+                fetchUseCase.fetchData(debugPlayerId, syncProgressCallback(), allowPartial = true)
             }
             // Synchro en échec (hors échec partiel, toléré) : on reste en mode matrice (le toast d'erreur vient du callback).
             if (syncedTeamId != null) dataStoreRepository.setMatrixMode(false)

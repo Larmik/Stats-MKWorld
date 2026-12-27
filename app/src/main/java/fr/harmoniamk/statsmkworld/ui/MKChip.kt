@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -10,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 
 /**
  * Pilule interactive : actif = fond blanc/texte sombre, inactif = translucide.
@@ -27,14 +25,10 @@ fun MKChip(
 ) {
     Row(
         modifier
-            .background(
-                if (active) Colors.white else Colors.white30,
-                MKShapes.pill
-            )
-            .border(
-                1.dp,
-                if (active) Colors.white else Colors.whiteBorderSoft,
-                MKShapes.pill
+            .mkPill(
+                MKShapes.pill,
+                fill = if (active) Colors.white else Colors.white30,
+                stroke = if (active) Colors.white else Colors.whiteBorderSoft
             )
             .then(
                 if (onClick != null) Modifier

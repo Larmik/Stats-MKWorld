@@ -51,6 +51,8 @@ interface LorenziRepositoryModule {
     fun bind(impl: LorenziRepository): LorenziRepositoryInterface
 }
 
+private val whitespaceRegex = Regex("\\s+")
+
 class LorenziRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val lorenziDataSource: LorenziDataSourceInterface
@@ -186,7 +188,7 @@ class LorenziRepository @Inject constructor(
      * ces motifs ; les textes sans risque restent intacts (la couleur auto dépend du tag).
      */
     private fun lorenziSafe(text: String): String {
-        val singleLine = text.replace(Regex("\\s+"), " ").trim()
+        val singleLine = text.replace(whitespaceRegex, " ").trim()
         val prefix = if (singleLine.startsWith("#")) ZERO_WIDTH_SPACE else ""
         val suffix = if (lorenziTrailingSyntax.containsMatchIn(singleLine)) ZERO_WIDTH_SPACE else ""
         return prefix + singleLine + suffix

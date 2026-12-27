@@ -247,8 +247,8 @@ fun WarTracksSection(
         tracks.chunked(2).forEachIndexed { rowIndex, pair ->
             if (rowIndex > 0) Spacer(Modifier.height(Spacing.s8))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
-                pair.forEach { track ->
-                    val courseNumber = tracks.indexOf(track) + 1
+                pair.forEachIndexed { i, track ->
+                    val courseNumber = rowIndex * 2 + i + 1
                     MKTrackCell(
                         modifier = Modifier.weight(1f),
                         track = track,

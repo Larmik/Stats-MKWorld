@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.widget.Toast
@@ -276,8 +277,8 @@ private fun ColumnScope.PlayersStep(
         // 1. Carte de progression (compteur + barre).
         item {
             ProgressCard(
-                label = stringResource(R.string.addwar_progress, state.selectedPlayerCount, 6),
-                fraction = (state.selectedPlayerCount.toFloat() / 6).coerceIn(0f, 1f),
+                label = stringResource(R.string.addwar_progress, state.selectedPlayerCount, ScoringConstants.LINEUP_SIZE),
+                fraction = (state.selectedPlayerCount.toFloat() / ScoringConstants.LINEUP_SIZE).coerceIn(0f, 1f),
                 hint = stringResource(R.string.addwar_progress_hint),
                 font = Fonts.Urbanist,
                 trackColor = Color(0x3D000000)

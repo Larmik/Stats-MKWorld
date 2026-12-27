@@ -367,11 +367,11 @@ class DiagnosticRepository @Inject constructor(
         // Jamais d'écrasement d'une war en cours (locale ou RTDB) ; lecture en échec = refus.
         if (dataStoreRepository.war.firstOrNull() != null || firebaseRepository.hasCurrentWar(rosterId) != false) return false
         val roster = databaseRepository.getPlayers().firstOrNull().orEmpty().filter { it.rosterId == rosterId }.shuffled()
-        if (roster.size < if (params.withSub) 7 else 6) return false
+        if (roster.size < if (params.withSub) ScoringConstants.LINEUP_SIZE + 1 else ScoringConstants.LINEUP_SIZE) return false
         val opponent = databaseRepository.getTeams().firstOrNull().orEmpty()
             .flatMap { it.rosters }.filter { it.id != rosterId }.randomOrNull()?.id ?: return false
 
-        val lineup = roster.take(6)
+        val lineup = roster.take(ScoringConstants.LINEUP_SIZE)
         val trackCount = if (params.finished) ScoringConstants.TRACKS_PER_WAR else (3..9).random()
         // Remplacement : un titulaire sort à la course [subAt], le 7e joueur entre.
         val subAt = (1 until trackCount).random()
@@ -385,8 +385,8 @@ class DiagnosticRepository @Inject constructor(
 
         repeat(1000) {
             val tracks = (0 until trackCount).map { i ->
-                val players = if (params.withSub && i >= subAt) lineup - outPlayer + roster[6] else lineup
-                val positions = (1..12).shuffled().take(6)
+                val players = if (params.withSub && i >= subAt) lineup - outPlayer + roster[ScoringConstants.LINEUP_SIZE] else lineup
+                val positions = (1..12).shuffled().take(ScoringConstants.LINEUP_SIZE)
                 WarTrack(
                     id = warId + i,
                     index = listOf(maps[i].ordinal.toString()),
@@ -411,7 +411,7 @@ class DiagnosticRepository @Inject constructor(
                 t.copy(shocks = shocks.filterKeys { it.first == i }.map { (k, v) -> Shock(k.second, v) }.takeIf { it.isNotEmpty() })
             })
 
-            val active = if (params.withSub) lineup - outPlayer + roster[6] else lineup
+            val active = if (params.withSub) lineup - outPlayer + roster[ScoringConstants.LINEUP_SIZE] else lineup
             roster.forEach { p ->
                 val current = if (p in active) warId.toString() else ""
                 databaseRepository.updateUser(p.id, current)

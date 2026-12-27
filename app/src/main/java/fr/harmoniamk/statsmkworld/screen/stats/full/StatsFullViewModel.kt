@@ -184,28 +184,33 @@ class StatsFullViewModel @AssistedInject constructor(
         }
 
     // Agrégats CPU-lourds déportés sur `Dispatchers.Default` via `withContext` — pas `flowOn`
-    // qui déplacerait aussi les lectures de sources. `seasons`/
+    // qui déplacerait aussi les lectures de sources, faites ici avant le calcul. `seasons`/
     // `activeSeasonNumber` résolus sur le collecteur, toujours reportés dans le State.
     private suspend fun computeState(
         warEntities: List<WarEntity>,
         seasons: List<SeasonEntity>,
         activeSeasonNumber: Int?
-    ) = withContext(Dispatchers.Default) { warEntities
-        .let { warEntities ->
-            val currentPlayer = dataStoreRepository.mkcPlayer.firstOrNull()
-            val targetUserId = userId ?: currentPlayer?.id?.toString()
-            val team = dataStoreRepository.mkcTeam.firstOrNull()
-            val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-            val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
+    ): State {
+        val currentPlayer = dataStoreRepository.mkcPlayer.firstOrNull()
+        val targetUserId = userId ?: currentPlayer?.id?.toString()
+        val team = dataStoreRepository.mkcTeam.firstOrNull()
+        val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
+        val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
+        val playerName = targetUserId
+            ?.let { databaseRepository.getPlayer(it).firstOrNull()?.name }
+        // Équipes adverses et membres invariants au fenêtrage : lus une seule fois.
+        val opponentTeams = databaseRepository.getTeams().firstOrNull().orEmpty()
+        val members = databaseRepository.getPlayers().firstOrNull()
+            .orEmpty()
+            .filterNot { it.isAlly }
 
+        return withContext(Dispatchers.Default) {
             // Wars 12p de l'équipe (host = notre roster, sauf multi-roster qui prend tout).
             val teamWarsMode = warEntities
                 .forRoster(rosterId, multiRosterEnabled)
                 .filter { !it.is24p }
                 .map { WarDetails(War(it)) }
 
-            val playerName = targetUserId
-                ?.let { databaseRepository.getPlayer(it).firstOrNull()?.name }
             val teamName = team?.name
             // Avatar joueur résoluble seulement pour le joueur courant (userSettings.avatar en
             // DataStore) ; pour un autre joueur (statsfull), fallback initiales.
@@ -218,10 +223,6 @@ class StatsFullViewModel @AssistedInject constructor(
             // Wars de l'équipe triées chrono (war.id = timestamp) : base commune du fenêtrage
             // de toutes les sections. Fenêtre N = N dernières wars.
             val chronologicalWars = teamWarsMode.sortedBy { it.war.id }
-
-            // Équipes adverses invariantes au fenêtrage : lues une seule fois ici (perf) au
-            // lieu de 6× dans `computeOpponentRankings` (2 vues × 3 fenêtres).
-            val opponentTeams = databaseRepository.getTeams().firstOrNull().orEmpty()
 
             // Chaque section déclinée sur les 3 fenêtres (0/1/2), keyée par index. Fenêtrage à la
             // demande via `takeLast(n)` des wars chrono.
@@ -254,7 +255,7 @@ class StatsFullViewModel @AssistedInject constructor(
             }
 
             // Contributeurs du roster par fenêtre. `chronologicalWars` déjà trié → pas de re-tri (perf).
-            val contributorsByWindow = computeContributorsByWindow(chronologicalWars, targetUserId)
+            val contributorsByWindow = computeContributorsByWindow(chronologicalWars, members, targetUserId)
             // Meilleurs baggeurs : mêmes lignes triées par part de SHOCKS.
             val baggersByWindow = contributorsByWindow.mapValues { (_, contributors) ->
                 contributors.sortedByDescending { it.shockShare }
@@ -322,11 +323,9 @@ class StatsFullViewModel @AssistedInject constructor(
      */
     private suspend fun computeContributorsByWindow(
         wars: List<WarDetails>,
+        members: List<PlayerEntity>,
         meId: String?
     ): Map<Int, List<Contributor>> {
-        val members = databaseRepository.getPlayers().firstOrNull()
-            .orEmpty()
-            .filterNot { it.isAlly }
         return windowSizes.associate { (index, lastN) ->
             index to computeContributors(wars, members, meId, lastN)
         }

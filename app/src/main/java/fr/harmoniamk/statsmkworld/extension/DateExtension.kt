@@ -20,10 +20,3 @@ fun Date.get(field: Int = Calendar.DATE): Int {
     calendar.time = this
     return calendar.get(field)
 }
-
-/**
- * Formate cette date selon un patron `SimpleDateFormat` et la locale courante (alias de
- * [displayedString]).
- * @param format Patron de formatage.
- */
-fun Date.format(format: String): String = SimpleDateFormat(format, Locale.getDefault()).format(this)

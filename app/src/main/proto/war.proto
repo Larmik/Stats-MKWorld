@@ -22,12 +22,12 @@ message WarTrackProto {
 }
 
 message WarPenaltyProto {
-    string teamId = 1;
+    string team_id = 1;
     int32 amount = 2;
 }
 
 message WarScoreProto {
-    string teamId = 1;
+    string team_id = 1;
     int32 score = 2;
 }
 

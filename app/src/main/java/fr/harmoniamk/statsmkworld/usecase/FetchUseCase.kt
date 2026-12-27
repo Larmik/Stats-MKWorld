@@ -259,12 +259,7 @@ class FetchUseCase @Inject constructor(
 
         val (migrated, external) = allies.partition { it.id in memberIds }
         // Déjà en base comme joueur principal → migrer vers roster
-        migrated.forEach { ally ->
-            databaseRepository.getPlayer(ally.id).firstOrNull()?.let { player ->
-                firebaseRepository.deleteAlly(teamId, ally.id)
-                databaseRepository.updateUserRoster(ally.id, player.rosterId)
-            }
-        }
+        migrated.forEach { ally -> firebaseRepository.deleteAlly(teamId, ally.id) }
 
         // Délai global borné pour ne pas épuiser celui de la synchro ; fiche MKCentral indisponible
         // ou non lue : ligne existante conservée.

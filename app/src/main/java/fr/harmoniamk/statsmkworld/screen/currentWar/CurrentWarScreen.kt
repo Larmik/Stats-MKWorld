@@ -95,7 +95,7 @@ fun CurrentWarScreen(
                             is24p = is24p,
                             subtitle = stringResource(
                                 R.string.currentwar_tracks_remaining,
-                                12 - details.warTracks.size
+                                ScoringConstants.TRACKS_PER_WAR - details.warTracks.size
                             ),
                             onTournamentClick = onTournament
                         )

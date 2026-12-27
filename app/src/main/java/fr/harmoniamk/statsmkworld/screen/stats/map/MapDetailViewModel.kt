@@ -2,6 +2,8 @@
 
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
+import fr.harmoniamk.statsmkworld.extension.opponentTeam
+import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import fr.harmoniamk.statsmkworld.extension.is24p
 import androidx.lifecycle.ViewModel
@@ -89,16 +91,10 @@ class MapDetailViewModel @AssistedInject constructor(
 
     private val trackKey = trackIndex.map { it.toString() }
 
-    val state = databaseRepository.getWars()
-        .combine(databaseRepository.getSeasons()) { wars, seasons -> wars to seasons }
-        .mapLatest { (wars, seasons) ->
+    val state = combine(databaseRepository.getWars(), databaseRepository.getSeasons(), isIndiv, ::Triple)
+        .mapLatest { (wars, seasons, indiv) ->
             // Filtre saison avant tout ; `seasonNumber` null → tout l'historique.
             val season = seasonNumber?.let { number -> seasons.firstOrNull { it.number == number } }
-            wars to season
-        }
-        .combine(isIndiv) { warsAndSeason, indiv -> warsAndSeason to indiv }
-        .mapLatest { (warsAndSeason, indiv) ->
-            val (wars, season) = warsAndSeason
             // Joueur courant toujours résolu (position moyenne joueur affichée en permanence) ;
             // en mode Équipe il ne scope pas les sections (scope = null).
             val currentPlayer = dataStoreRepository.mkcPlayer.firstOrNull()
@@ -106,6 +102,9 @@ class MapDetailViewModel @AssistedInject constructor(
             // Même périmètre roster que les classements d'origine.
             val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
+            // Lectures Room avant le calcul CPU.
+            val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
+            val teams = databaseRepository.getTeams().firstOrNull().orEmpty()
             // Calcul CPU-lourd déporté sur `Dispatchers.Default` — pas `flowOn`.
             withContext(Dispatchers.Default) {
             val warEntities = wars.forRoster(rosterId, multiRoster)
@@ -142,11 +141,11 @@ class MapDetailViewModel @AssistedInject constructor(
                     playerPositionLabel = teamMapStats.playerPosition?.toCompactString() ?: "-",
                     shockCount = mapStats.shockCount,
                     // Pilotes : toutes les manches, membres uniquement.
-                    pilots = computePilots(allTrackDetails),
+                    pilots = computePilots(allTrackDetails, players),
                     // Baggeurs : part de shocks (total/total), membres uniquement.
-                    baggers = computeBaggers(allTrackDetails),
+                    baggers = computeBaggers(allTrackDetails, players),
                     // Adversaires rencontrés, toutes les manches.
-                    opponents = computeOpponents(allTrackDetails)
+                    opponents = computeOpponents(allTrackDetails, teams)
                 )
             }
             }
@@ -159,17 +158,16 @@ class MapDetailViewModel @AssistedInject constructor(
     }
 
     /** Pilotes sur ce circuit ; « joué » = manches sur le circuit. */
-    private suspend fun computePilots(details: List<MapDetails>): List<PilotRanking> {
+    private fun computePilots(details: List<MapDetails>, players: List<PlayerEntity>): List<PilotRanking> {
         val positionsByPlayer = details
             .flatMap { it.warTrack.track.positions }
             .groupBy({ it.playerId }, { it.position })
         if (positionsByPlayer.isEmpty()) return listOf()
-        val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
         return rankPilots(positionsByPlayer, positionsByPlayer.mapValues { it.value.size }, players)
     }
 
     /** Baggeurs sur ce circuit ; « joué » = manches courues. */
-    private suspend fun computeBaggers(details: List<MapDetails>): List<BaggerRanking> {
+    private fun computeBaggers(details: List<MapDetails>, players: List<PlayerEntity>): List<BaggerRanking> {
         val allShocks = details.flatMap { it.warTrack.track.shocks.orEmpty() }
         val totalTeamShocks = allShocks.sumOf { it.count }.takeIf { it > 0 } ?: return listOf()
         val runsByPlayer = details
@@ -179,7 +177,6 @@ class MapDetailViewModel @AssistedInject constructor(
         val shocksByPlayer = allShocks
             .groupBy { it.playerId }
             .mapValues { (_, shocks) -> shocks.sumOf { it.count } }
-        val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
         return rankBaggers(shocksByPlayer, totalTeamShocks, runsByPlayer, players)
     }
 
@@ -188,7 +185,7 @@ class MapDetailViewModel @AssistedInject constructor(
      * Winrate = manches gagnées (`trackOutcome > 0`) / total. Adversaire non résolu →
      * `TeamEntity.unknown`. Seuil [Stats.MIN_RANKING_SAMPLE].
      */
-    private suspend fun computeOpponents(details: List<MapDetails>): List<OpponentRanking> {
+    private fun computeOpponents(details: List<MapDetails>, teams: List<TeamEntity>): List<OpponentRanking> {
         // 12p : opposant unique par war → groupe les manches du circuit par opposant.
         val tracksByOpponent = details
             .mapNotNull { detail -> detail.war.war.teamOpponent.firstOrNull()?.let { it to detail.warTrack } }
@@ -202,7 +199,7 @@ class MapDetailViewModel @AssistedInject constructor(
                 val wonCount = tracks.count { it.trackOutcome() > 0 }
                 val winrate = wonCount.percentOf(tracks.size)
                 // Nom/tag du roster, logo de l'équipe parente ; non résolu → dégradé.
-                val team = databaseRepository.opponentTeam(opponentId)
+                val team = teams.opponentTeam(opponentId, databaseRepository.unknownTeamName)
                 OpponentRanking(
                     team = team,
                     averageTeamScore = averageTeamScore,

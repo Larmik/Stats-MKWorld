@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import com.google.firebase.database.DatabaseException
 import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.extension.isAlly
@@ -156,7 +157,7 @@ class AddWarViewModel @AssistedInject constructor(
                         val rosterId = selector.player.rosterId
                         rosterId to team?.rosters?.firstOrNull { it.id.toString() == rosterId }?.name.orEmpty()
                     },
-                    buttonEnabled = visiblePlayers.count { it.id in selectedIds } == 6,
+                    buttonEnabled = visiblePlayers.count { it.id in selectedIds } == ScoringConstants.LINEUP_SIZE,
                     playerAvatars = visiblePlayers.mapNotNull { player ->
                         player.avatar?.let { player.id to it.mkcentralUrl }
                     }.toMap()
@@ -326,7 +327,7 @@ class AddWarViewModel @AssistedInject constructor(
         val visibleIds = players.map { it.id }.toSet()
         val available = databaseRepository.getPlayers().firstOrNull().orEmpty()
             .count { it.id in visibleIds && !it.releaseIfOrphan(activeWarIds.value).isEngaged }
-        if (available < 6) _toast.emit(R.string.addwar_error_not_enough_players)
+        if (available < ScoringConstants.LINEUP_SIZE) _toast.emit(R.string.addwar_error_not_enough_players)
     }
 
     fun onRemoveTeam() {
@@ -352,7 +353,7 @@ class AddWarViewModel @AssistedInject constructor(
             list.map { it.copy(isSelected = it.player.id in selectedIds) }
         }
         // 6 joueurs → bascule auto sur le Récap ; en retirer un ramène à l'étape Joueurs.
-        val complete = newValues.values.flatten().count { it.isSelected } == 6
+        val complete = newValues.values.flatten().count { it.isSelected } == ScoringConstants.LINEUP_SIZE
         _state.value = current.copy(
             step = if (complete) 2 else 1,
             selectedPlayerIds = selectedIds,

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.full
 
+import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.Image
@@ -67,7 +68,6 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionChart
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionFooter
-import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
 import fr.harmoniamk.statsmkworld.ui.stats.MKStatInfoButton
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumOrMessage
@@ -75,7 +75,6 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.TopBottomColumns
 import fr.harmoniamk.statsmkworld.ui.stats.hasDisplayableTopBottom
-import fr.harmoniamk.statsmkworld.ui.stats.WinTieLossBar
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
@@ -253,7 +252,7 @@ private fun LazyListScope.individualSections(
         )
     }
     // 2. Bilan (lien « Résultats → » toujours visible → historique filtré sur le joueur).
-    item { BalanceCard(stats, showResultsLink = true, onResults = onResults, winrateDelta = windowForm(allTimeStats, selectors.windowIndex)?.winrateDelta) }
+    item { StatsBalanceCard(stats, onResults = onResults, winrateDelta = windowForm(allTimeStats, selectors.windowIndex)?.winrateDelta) }
     // 3. Indicateurs — vue joueur (points/war, position, marges, pénalités, maps, shocks…).
     item {
         IndicatorsCard(
@@ -346,7 +345,7 @@ private fun LazyListScope.teamSections(
         )
     }
     // 2. Bilan équipe.
-    item { BalanceCard(stats, showResultsLink = false, onResults = null, winrateDelta = windowForm(allTimeStats, selectors.windowIndex)?.winrateDelta) }
+    item { StatsBalanceCard(stats, onResults = null, winrateDelta = windowForm(allTimeStats, selectors.windowIndex)?.winrateDelta) }
     // 3. Détails équipe — score = écart de points (warScoreToDiff), score/manche, marges, pénalités…
     item { IndicatorsCard(stats = allTimeStats, isPlayer = false, selectors = selectors) }
     // 4. Forme & séries équipe (série = all-time) + Records.
@@ -703,44 +702,30 @@ private fun HeaderCard(name: String, subtitle: String, color: Color, logo: Strin
     )
 }
 
-/** Carte « bilan » : gros winrate + V/N/D + barre V/N/D (+ lien Résultats optionnel). */
+/** Carte « bilan » de l'écran Stats : winrate vert, delta de fenêtre et lien Résultats optionnel. */
 @Composable
-private fun BalanceCard(stats: Stats, showResultsLink: Boolean, onResults: (() -> Unit)?, winrateDelta: Double? = null) {
+private fun StatsBalanceCard(stats: Stats, onResults: (() -> Unit)?, winrateDelta: Double?) {
     val won = stats.warStats.warsWon
-    val tied = stats.warStats.warsTied
-    val loss = stats.warStats.warsLoss
-    val winrate = stats.allTimeForm?.winrate ?: won.percentOf(stats.warStats.warsPlayed)
-    StatCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Eyebrow(stringResource(R.string.stats_balance_title))
-            Spacer(Modifier.weight(1f))
-            if (showResultsLink && onResults != null) {
+    BalanceCard(
+        title = stringResource(R.string.stats_balance_title),
+        winrate = stats.allTimeForm?.winrate ?: won.percentOf(stats.warStats.warsPlayed),
+        won = won,
+        tied = stats.warStats.warsTied,
+        loss = stats.warStats.warsLoss,
+        delta = winrateDelta,
+        winrateTint = Colors.green,
+        // Fenêtre sans war : le pourcentage reste affiché.
+        dashWhenEmpty = false,
+        titleTrailing = onResults?.let {
+            {
                 MKText(
                     text = stringResource(R.string.stats_results_link),
                     style = TextStyles.bold12Yellow,
-                    modifier = Modifier.clickable(onClick = onResults)
+                    modifier = Modifier.clickable(onClick = it)
                 )
             }
         }
-        Spacer(Modifier.height(Spacing.s11))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
-                MKText(text = winrate.toPercentString(), font = Fonts.Urbanist, textColor = Colors.green, fontSize = 30, textAlign = TextAlign.Start)
-                winrateDelta?.takeIf { it != 0.0 }?.let { delta ->
-                    MKText(
-                        text = "${delta.toPercentString(signed = true)} ${if (delta > 0) "↗" else "↘"}",
-                        font = Fonts.NunitoBD,
-                        textColor = if (delta > 0) Colors.green else Colors.red,
-                        fontSize = 12,
-                        modifier = Modifier.padding(bottom = Spacing.s4)
-                    )
-                }
-            }
-            MKText(text = stringResource(R.string.stats_balance_vnd, won, tied, loss), style = TextStyles.mutedCaption)
-        }
-        Spacer(Modifier.height(Spacing.s11))
-        WinTieLossBar(won, tied, loss)
-    }
+    )
 }
 
 /**
