@@ -6,7 +6,10 @@ package fr.harmoniamk.statsmkworld.usecase
  */
 interface SyncProgressCallback {
     fun onStep(step: SyncStep)
-    /** Sortie anticipée de la synchro à l'étape [step] (joueur, roster ou équipe introuvable). */
+    /**
+     * Échec de la synchro à l'étape [step] : sortie immédiate (joueur, roster ou équipe introuvable,
+     * délai global dépassé) ou, en fin de chaîne, première étape dont la lecture a échoué.
+     */
     fun onError(step: SyncStep)
 }
 

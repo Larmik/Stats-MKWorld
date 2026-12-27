@@ -17,11 +17,14 @@ import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import java.util.Date
 
+/** Date de synchro d'une session ouverte sans synchro complète : non nulle (session valide), jamais affichée. */
+const val NEVER_FULLY_SYNCED = 1L
+
 /** Ouverture de session (rôle + écriture sous `users/`), partagée par le login réel et Debug. */
 interface LoginUseCaseInterface {
     /**
-     * Ouvre la session de [player] avec [discordId] ; renvoie l'id d'équipe synchronisé, `null` si la synchro échoue,
-     * vide si le joueur n'a pas de roster mkworld (rien à synchroniser, session ouverte).
+     * Ouvre la session de [player] avec [discordId] ; renvoie l'id d'équipe synchronisé, `null` si la synchro échoue
+     * (échec partiel toléré), vide si le joueur n'a pas de roster mkworld (rien à synchroniser, session ouverte).
      */
     suspend fun login(player: MKCPlayer, discordId: String, callback: SyncProgressCallback? = null): String?
 
@@ -79,7 +82,7 @@ class LoginUseCase @Inject constructor(
         val user = User(player.id.toString(), discordId = discordId, name = player.name)
 
         // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster)
-        val syncedTeamId = fetchUseCase.fetchData(player.id.toString(), callback)
+        val syncedTeamId = fetchUseCase.fetchData(player.id.toString(), callback, allowPartial = true)
 
         val team = dataStoreRepository.mkcTeam.firstOrNull()
         val rosterPlayer = team?.mkWorldRosters()?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
@@ -87,6 +90,9 @@ class LoginUseCase @Inject constructor(
         // La ligne Room vient de la synchro.
         if (team != null && rosterPlayer != null)
             firebaseRepository.upsertUser(team.id.toString(), user, rosterPlayer.leader || rosterPlayer.manager)
+
+        if (syncedTeamId != null && dataStoreRepository.lastUpdate.firstOrNull() == 0L)
+            dataStoreRepository.setLastUpdate(NEVER_FULLY_SYNCED)
 
         return syncedTeamId
     }

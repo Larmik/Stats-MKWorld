@@ -47,7 +47,7 @@ class MainViewModel @Inject constructor(
             if (remoteConfigRepository.minimumVersion() > BuildConfig.VERSION_CODE)
                 return@map State(needUpdate = true)
             val code = oauthCode?.await()
-            // Session ouverte seulement après une synchro réussie (le joueur est écrit avant elle)
+            // Session ouverte après la synchro, échec partiel toléré (le joueur est écrit avant elle)
             val connected = dataStoreRepository.mkcPlayer.firstOrNull()?.id != 0L
                     && dataStoreRepository.lastUpdate.firstOrNull() != 0L
             when {

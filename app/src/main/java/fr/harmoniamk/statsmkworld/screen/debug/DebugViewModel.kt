@@ -154,9 +154,9 @@ class DebugViewModel @Inject constructor(
                             _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
                         }
                     }
-                })
+                }, allowPartial = true)
             }
-            // Synchro en échec : on reste en mode matrice (le toast d'erreur vient du callback).
+            // Synchro en échec (hors échec partiel, toléré) : on reste en mode matrice (le toast d'erreur vient du callback).
             if (syncedTeamId != null) dataStoreRepository.setMatrixMode(false)
             _sharedLoading.emit(null)
         }
