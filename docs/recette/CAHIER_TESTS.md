@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 507 cas, 124 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449) plus les lots #248 et #249.
+- **Périmètre actuel** : 507 cas, 125 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #467) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2277,9 +2277,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.8 — Fiche adversaire : contenu  📱 `#309`
+### CT-15.8 — Fiche adversaire : contenu  📱 `#309` `#467`
 - **Étapes** : 1. Classements › « Adversaires » › « Dash Team » ; dump ; défiler ; dump (jusqu'au bas).
-- **Attendu** : le dump contient « 65 confrontations · dernier : 15/12/2026 » (la dernière war contre Dash Team : n° 436, 15/12/2026), « Bilan face à eux » (**35-0-30**), le winrate **53,85 %** (au-dessus de 50 %), « 5 dernières face à eux », « Séries & scores » (« Série en cours », « Record série de victoires », « Record série de défaites », « Différence moy. »), « Circuits contre eux » et « Historique des wars ». Couleur rouge/vert du winrate : cf. CT-15.10 (capture).
+- **Attendu** : le dump contient « 65 confrontations · dernier : 15/12/2026 » (la dernière war contre Dash Team : n° 436, 15/12/2026), « Bilan face à eux » (**35-0-30**), le winrate **53,85 %** (au-dessus de 50 %), « 5 dernières face à eux », « Séries & scores » (« Série en cours », « Record série de victoires », « Record série de défaites », « Différence moy. »), « Circuits contre eux » et « Historique des wars ». En vue « Équipe » (par défaut), « Différence moy. » vaut **+28,6** (signe et une décimale, non tronquée à « +28 »). Couleurs rouge/vert du winrate et de l'écart : cf. CT-15.10 (capture).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2289,9 +2289,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.10 — Fiche adversaire : un seul affrontement  📱🎯 `#309` `#442`
+### CT-15.10 — Fiche adversaire : un seul affrontement  📱🎯 `#309` `#442` `#467`
 - **Étapes** : 1. Classements › « Adversaires » ; taper « 6v6 » ; ouvrir « 6v6 Squad » (war n° 77, 543 – 441, 25/08/2025) ; dump + capture. 2. Appuyer sur « Équipe » puis « Joueur » ; dump + capture. 3. Ouvrir la fiche « Dash Team » (65 confrontations) ; capture.
-- **Attendu** : le dump contient « 1 confrontations » (ou « 1 confrontation »), bilan **1-0-0**, winrate 100 %, le message « Pas assez de données sur cette période pour un classement complet. » pour les podiums ; `pidof` non vide. **Verdict humain sur captures** : winrate en vert (100 %) pour « 6v6 Squad », rouge pour un adversaire < 50 % (ex. « Hades », 33,33 %), pas de couleur incohérente.
+- **Attendu** : le dump contient « 1 confrontations » (ou « 1 confrontation »), bilan **1-0-0**, winrate 100 %, le message « Pas assez de données sur cette période pour un classement complet. » pour les podiums ; `pidof` non vide. **Verdict humain sur captures** : winrate en vert (100 %) pour « 6v6 Squad », rouge pour un adversaire < 50 % (ex. « Hades », 33,33 %), pas de couleur incohérente ; « Différence moy. » en vert sur la fiche « Dash Team » (+28,6).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs jugées sur capture ; contenu et absence de crash assertables
 - [ ] OK [ ] KO
 
@@ -4347,8 +4347,9 @@ Recette du 2026-12-25.
 | #447 | Navigation et Annuaire : retours, filtres perdus et pages mélangées | CT-6.23, CT-16.14, CT-19.14, CT-19.15 |
 | #448 | Retours d'erreur, recherche et robustesse | CT-7.35, CT-8.7, CT-9.13, CT-11.32, CT-11.35, CT-15.30, CT-16.3, CT-17.7, CT-17.24, CT-17.31 |
 | #449 | Cellules et composants : affichages incorrects et cibles tactiles | CT-7.33, CT-11.6, CT-20.5, CT-22.4 |
+| #467 | Fiche adversaire : écart moyen tronqué par une division entière | CT-15.8, CT-15.10 |
 
-**Total : 104 tickets référencés.**
+**Total : 125 tickets référencés.**
 
 ---
 
