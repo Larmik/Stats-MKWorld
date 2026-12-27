@@ -82,7 +82,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
         // 5 dernières confrontations, plus récente en dernier (V=1 / N=0 / D=-1).
         val recentOutcomes: List<Int> = listOf(),
         // Différence de score moyenne (pour − contre) par war, pénalités incluses (mode Équipe).
-        val averageScoreDiff: Int = 0,
+        val averageScoreDiff: Double = 0.0,
         // Score moyen du JOUEUR courant contre cet adversaire (points) — mode Individuel.
         val playerAverageScore: Double = 0.0,
         // Nombre de shocks obtenus (par le joueur en indiv, par l'équipe sinon).
@@ -157,7 +157,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
                 // Score moyen = DIFFÉRENCE (pour − contre) par war, pénalités incluses.
                 val averageDiff = chronological
                     .map { it.scoreHostWithPenalties - it.scoreOpponentWithPenalties }
-                    .takeIf { it.isNotEmpty() }?.let { it.sum() / it.size } ?: 0
+                    .takeIf { it.isNotEmpty() }?.average() ?: 0.0
 
                 // Stats de manche (équipe OU joueur selon le mode) sur toutes les manches face
                 // à eux : Top/Bot 2→6, distribution des positions, shocks obtenus.

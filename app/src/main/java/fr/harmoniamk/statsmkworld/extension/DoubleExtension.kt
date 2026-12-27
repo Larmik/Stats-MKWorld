@@ -46,13 +46,13 @@ fun Double.warScoreToDiff(is24p: Boolean = false): String =
 fun Double.trackScoreToDiff(is24p: Boolean = false): String =
     scoreToDiff(if (is24p) 72 /* 144 / 2 */ else ScoringConstants.MID_TRACK_SCORE)
 
-/** Double de la distance au [midpoint], signé « +N » / « -N » à une décimale, « 0 » à l'égalité. */
-private fun Double.scoreToDiff(midpoint: Int): String {
-    val diff = (this - midpoint) * 2
+/** Double de la distance au [midpoint], signé. */
+private fun Double.scoreToDiff(midpoint: Int): String = ((this - midpoint) * 2).toSignedString()
+
+/** Écart signé « +N » / « -N » à une décimale, « 0 » à l'égalité. */
+fun Double.toSignedString(): String = when {
     // Écart qui s'arrondit à 0 : pas de signe.
-    return when {
-        abs(diff) < 0.05 -> "0"
-        diff > 0 -> "+${diff.toCompactString()}"
-        else -> diff.toCompactString()
-    }
+    abs(this) < 0.05 -> "0"
+    this > 0 -> "+${toCompactString()}"
+    else -> toCompactString()
 }

@@ -37,6 +37,7 @@ import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
+import fr.harmoniamk.statsmkworld.extension.toSignedString
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
@@ -229,11 +230,11 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
             scoreLabel = stringResource(R.string.opponent_detail_player_score)
         }
         else -> {
-            scoreValue = with(state.averageScoreDiff) { if (this > 0) "+$this" else toString() }
+            scoreValue = state.averageScoreDiff.toSignedString()
             scoreColor = when {
+                scoreValue == "0" -> Colors.white
                 state.averageScoreDiff > 0 -> Colors.green
-                state.averageScoreDiff < 0 -> Colors.red
-                else -> Colors.white
+                else -> Colors.red
             }
             scoreLabel = stringResource(R.string.opponent_detail_avg_diff)
         }
