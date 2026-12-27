@@ -99,6 +99,7 @@ class AddTrackViewModel @AssistedInject constructor(
     private val positions = mutableListOf<PlayerPosition>()
     val backToWar = _backToWar.asSharedFlow()
     private var details: WarDetails? = null
+    private var isValidating = false
 
     val state = dataStoreRepository.war
         .filterNotNull()
@@ -115,7 +116,8 @@ class AddTrackViewModel @AssistedInject constructor(
                 teamHost = displayedHost,
                 teamOpponent = teamOpponents,
                 players = players,
-                currentPlayer = players.firstOrNull(),
+                // La source peut réémettre en pleine saisie : on reprend au rang atteint.
+                currentPlayer = players.getOrNull(positions.size),
                 rosterName = displayedHost.name,
                 rosterId = details.war.teamHost,
                 totalPositions = when (teamOpponents.size > 1) {
@@ -233,6 +235,8 @@ class AddTrackViewModel @AssistedInject constructor(
     }
 
     fun onPositionClick(position: Int) {
+        // Un second appui avant recomposition vise une place prise ou une line-up complète.
+        if (positions.size >= _state.value.players.size || positions.any { it.position.position == position }) return
         val pos = PlayerPosition(
             player = _state.value.currentPlayer,
             position = WarPosition(
@@ -305,6 +309,9 @@ class AddTrackViewModel @AssistedInject constructor(
 
     fun onValidate() {
         details?.war?.let {
+            // Un seul envoi par écran : l'écran est dépilé après l'écriture.
+            if (isValidating) return
+            isValidating = true
             val shockList = state.value.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }.takeIf { it.isNotEmpty() }
             val track = WarTrack(
                 id = System.currentTimeMillis(),

@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 478 cas, 109 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434) plus les lots #248 et #249.
+- **Périmètre actuel** : 478 cas, 110 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1528,7 +1528,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.7 — Confirmation : double appui  📱🎯 `#305`
+### CT-11.7 — Confirmation : double appui  📱🎯 `#305` `#435`
 - **Étapes** : 1. War créée par l'assistant (« 12 courses restantes ») ; `SC` jusqu'au résumé (1,3,5,8,10,12). 2. `adb shell "input tap X Y & input tap X Y"` sur « Confirmer » (X Y lus dans le dump) ; attendre 5 s ; dump ; `GET currentWars/3931.json`.
 - **Attendu** : le dump contient « 11 courses restantes » et « Courses jouées · 1 » ; RTDB : **une seule** course.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
@@ -1674,14 +1674,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.30 — Saisie : arrière-plan après 3 positions  📱🎯
-- **Note** : KO attendu tant que R5 reste ouvert (`review-initiale.md`).
+### CT-11.30 — Saisie : arrière-plan après 3 positions  📱🎯 `#435`
 - **Étapes** : 1. « Course suivante », circuit, 3 positions. 2. Arrière-plan 10 s, retour. 3. Terminer la saisie ; « Confirmer ».
 - **Attendu** : la saisie reprend au 4ᵉ joueur et la course enregistrée porte 6 joueurs distincts.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.31 — Saisie : double appui sur une place  📱🎯
+### CT-11.31 — Saisie : double appui sur une place  📱🎯 `#435`
 - **Étapes** : 1. À l'étape Positions, double appui rapide sur une place. 2. Recommencer sur la dernière place.
 - **Attendu** : une place par joueur, aucun doublon ni joueur sauté.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
@@ -4198,6 +4197,7 @@ Recette du 2026-12-25.
 | #409 | Hygiène : rang ex æquo du tab, classements entiers sous le seuil, marges arrondies | CT-13.18, CT-14.11, CT-15.24 |
 | #433 | Connexion avec un compte Discord sans avatar | CT-3.5, CT-3.25 |
 | #434 | Crash quand la war n'est pas d'un roster de l'équipe en cache | CT-7.29 |
+| #435 | Saisie de course : places attribuées au mauvais joueur et doubles appuis | CT-11.7, CT-11.30, CT-11.31 |
 
 **Total : 96 tickets référencés.**
 
