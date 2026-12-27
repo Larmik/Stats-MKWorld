@@ -79,7 +79,8 @@ class MKCentralDataSource @Inject constructor() : MKCentralDataSourceInterface {
             players.addAll(response?.playerList.orEmpty())
             val pageCount = response?.pageCount ?: 0
         } while (page++ < minOf(pageCount, 2)) // 2 pages max
-        return players
+        // Un joueur répété d'une page à l'autre ferait planter les clés de la grille.
+        return players.distinctBy { it.id }
     }
 
     override suspend fun getTournaments(seriesId: Int?, name: String?): NetworkResponse<MKCTournamentList> = RetrofitUtils.createRetrofit(

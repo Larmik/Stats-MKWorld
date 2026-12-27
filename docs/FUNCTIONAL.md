@@ -144,7 +144,7 @@ De haut en bas, tu y trouves :
 
 1. **La carte de salutation** — « Salut, [ton prénom] », avec ta photo (ou tes initiales) et le nom de ton équipe (la carte n'est pas cliquable). Juste en dessous, un sélecteur **« Moi » / « Équipe »** te laisse choisir si le tableau de bord parle de **tes** performances ou de celles de **l'équipe**. Le basculement est instantané.
 
-2. **La war en cours** — Si une war est en cours, une bannière verte **« En direct »** s'affiche avec l'adversaire et le score actuel. Appuie dessus pour **reprendre** la war là où tu l'avais laissée. (S'il n'y a aucune war en cours, cette bannière n'apparaît pas.)
+2. **La war en cours** — Si une war est en cours, une bannière verte **« En direct »** s'affiche avec l'adversaire et le score actuel. Appuie dessus pour **reprendre** la war là où tu l'avais laissée. En la quittant, tu retrouves l'Accueil tel que tu l'avais laissé (vue, filtres et position). (S'il n'y a aucune war en cours, cette bannière n'apparaît pas.)
 
 3. **Le Momentum (ta dynamique)** — Un aperçu de ta forme récente. Tu peux choisir la fenêtre **« 5 dernières » ou « 10 dernières »** wars. Tu y vois :
    - une **bande de pastilles** vertes (victoire), blanches (nul) et rouges (défaite) qui résume tes derniers résultats ;
@@ -155,7 +155,7 @@ De haut en bas, tu y trouves :
 
 5. **La série en cours** — Si tu es sur une série de victoires (ou de défaites), un bandeau avec une **flamme** l'annonce : « Série de 4 victoires », avec le rappel de ton record. La flamme est verte pour une série de victoires, rouge pour une série de défaites.
 
-6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars que tu as jouées en entier (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Si la saison ou le filtre choisi ne contient aucune war, l'écran indique « Aucune war sur cette saison » ; le message de bienvenue est réservé à une équipe qui n'a encore aucune war. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, complet (pôle Wars) en vue Équipe.
+6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars que tu as jouées en entier (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Si la saison ou le filtre choisi ne contient aucune war, l'écran indique « Aucune war sur cette saison » ; le message de bienvenue est réservé à une équipe qui n'a encore aucune war. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, celui de toute l'équipe (pôle Wars) en vue Équipe ; le filtre Amicaux / Officiels est repris dans les deux cas.
 
 L'Accueil est **réactif** : une war qui se termine, est modifiée ou arrive par la synchro met à jour le tableau de bord et les cartes de war sans rouvrir l'écran.
 
@@ -171,7 +171,7 @@ Sous les sélecteurs de l'Accueil, des Wars, des Stats, des Classements et de «
 - **Amicaux** seule : uniquement les wars sans tournoi ;
 - **Officiels** seule : uniquement les wars de tournoi.
 
-Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle (pour les Classements, dès que tu quittes le pôle ; ouvrir une fiche puis revenir ne le réinitialise pas). En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine. Exception : le « Voir tout » de l'Accueil reprend le filtre en vue **Moi**, pas en vue **Équipe**.
+Il est impossible de tout décocher : la dernière case cochée reste cochée et l'écran n'est jamais vidé ni bloqué en chargement. Le filtre n'est **pas mémorisé** : il revient à « les deux cochées » quand tu rouvres un pôle (pour les Classements, dès que tu quittes le pôle ; ouvrir une fiche puis revenir ne le réinitialise pas). En revanche, un écran ouvert depuis un écran filtré (fiche d'un joueur, d'un adversaire ou d'un circuit, « voir tout », historique filtré sur un joueur, « Voir par période ») **reprend le filtre** de l'écran d'origine.
 
 Les **informations officielles** des tournois viennent de **MKCentral** (les logos, eux, sont intégrés à l'app) : l'app récupère la **dernière saison** de chacun des quatre tournois au démarrage (tant qu'elle ne les a pas encore) puis à chaque synchronisation de nuit, donc une nouvelle saison apparaît toute seule.
 

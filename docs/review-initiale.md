@@ -12,23 +12,19 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 1 | 9 |
 | A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 6 | 9 |
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 1 | 12 |
-| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 3 | 8 |
-| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 7 | 10 |
+| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 1 | 8 |
+| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 2 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 5 | 14 |
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 1 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 0 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 3 | 26 | 107 |
-| **Total dédoublonné** | **2** | **25** | **101** |
+| Total relevé par zone | 3 | 19 | 107 |
+| **Total dédoublonné** | **2** | **18** | **101** |
 
-Fusions : secret Discord (A01, A09), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
+Fusions : secret Discord (A01, A09), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06).
 
 Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
 
-
-### Causes communes
-
-- **Double appui non gardé** : O63.
 
 ## 🔴 Bloquants
 
@@ -73,18 +69,11 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O47 | Annuaire : le contenu dépend de `pagerState.currentPage`, pas de la page rendue ; pendant un glissement, les deux pages montrent le même onglet. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:60-70` | A05 | — |
-| O48 | Annuaire : clé `it.id` sur deux pages concaténées sans dédoublonnage ; un joueur renvoyé deux fois ferait planter la grille. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:91`, `datasource/network/MKCentralDataSource.kt:73-83` | A05 | — |
 
 ### A06 — Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O61 | **Accueil recréé en quittant la war en cours.** `popUpTo(HOME) { inclusive = true }` détruit l'entrée Home : vue, filtres et position de tous les pôles sont perdus. `popBackStack(Routes.HOME, false)` suffit. | `ui-compose.md` (navigation) | `screen/RootScreen.kt:406-411`, `:442-447` | A06 | — |
-| O62 | **« Voir tout » en vue Équipe perd le filtre Amicaux / Officiels.** `kindFilter` est fourni par l'Accueil puis ignoré. | `viewmodel-filtres.md` | `screen/home/HomeScreen.kt:145` ; `screen/welcome/WelcomeScreen.kt:193` | A06 | — |
-| O63 | **Double appui sur ← : écran vide possible.** `popBackStack()` n'est pas gardé ; un second appui pendant la transition de 700 ms peut dépiler Home. Déduit du code, non reproduit. | — | `screen/RootScreen.kt:162`, `:459`, `:491`, `:522` | A06 | — |
-| O64 | **Payload relu à chaque recomposition.** `previousPayload` dépend de la pile courante ; pendant une transition il peut valoir `null` et créer un ViewModel de clé « null », donc un écran vide. Le mémoriser par entrée. À confirmer sur appareil. | `ui-compose.md` | `screen/RootScreen.kt:451`, `:496`, `:512`, `:535` | A06 | — |
-| O65 | **Onglets du pôle Stats perdus après mort du process.** Si l'app est restaurée sur un classement entier « me », ce dernier crée le VM partagé avec `showTabs = false` ; le pôle Stats le réutilise sans sélecteur Moi / Équipe. À confirmer sur appareil. | `viewmodel.md` (clé) | `screen/RootScreen.kt:262-267`, `:289-294` | A06 | — |
 | O66 | **Joueur absent de Room masqué dans le détail de course.** Sa position est ignorée : moins de 6 tuiles, sans avertissement, alors que le score l'inclut. | `ui-roster-player.md` (dégrader, par analogie) | `screen/trackDetails/TrackDetailsViewModel.kt:59-63` | A06 | — |
 | O68 | **Recherche d'allié sans retour.** Un échec réseau et une recherche sans résultat laissent la même feuille vide, sans chargement ni message. | `viewmodel-actions.md` | `screen/teamProfile/TeamProfileViewModel.kt:110`, `TeamProfileScreen.kt:104-111` | A06 | — |
 
@@ -327,9 +316,8 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 - §19 (l. 1190) — modifier — `firebase deploy --only database` ne suffit pas : aucun `.firebaserc` suivi, il faut `--project <id>` (base de test et production sont distinctes) — `firebase.json:1-5` (A10)
 - Renvois morts vers l'audit — supprimer : B27 (l. 315), G5 (l. 331), B39 (l. 938), C9 (l. 1032) (docs)
 
-### FUNCTIONAL.md (19)
+### FUNCTIONAL.md (18)
 
-- §5 Wars amicales et officielles — modifier — « voir tout » reprend le filtre : vrai en vue Moi, faux en vue Équipe — `screen/home/HomeScreen.kt:145` (A06)
 - §5 Momentum — modifier — la couleur de la courbe suit l'écart de winrate à la moyenne, pas la pente du score — `screen/welcome/WelcomeScreen.kt:297` (A06)
 - §5 Derniers résultats — modifier — en vue Moi, seules les wars jouées **en entier** apparaissent, pas toutes celles « auxquelles tu as participé » — `screen/welcome/WelcomeViewModel.kt:137`, `screen/warList/WarListViewModel.kt:128` (A06)
 - §6 — ajouter — « + » réservé aux Admins et Leaders (dit seulement au §15) — `screen/warList/WarListScreen.kt:93` (A06)

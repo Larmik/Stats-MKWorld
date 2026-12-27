@@ -142,7 +142,11 @@ fun HomeScreen(
                         onWarListClick = { isPlayer, seasonNumber, kindFilter ->
                             when (isPlayer) {
                                 true -> onResults(seasonNumber, kindFilter)
-                                else -> navController.navigate("Home/WarList")
+                                else -> {
+                                    navController.navigate("Home/WarList")
+                                    // Route d'onglet sans argument : filtre déposé sur la nouvelle entrée.
+                                    navController.currentBackStackEntry?.savedStateHandle?.set("kind", kindFilter.routeSegment)
+                                }
                             }
                         },
                         onSearch = onSearch
@@ -154,7 +158,7 @@ fun HomeScreen(
                         viewModel = hiltViewModel(
                             key = "warlist-all",
                             creationCallback = { factory: WarListViewModel.Factory ->
-                                factory.create(userId = null, initialKindFilter = WarKindFilter())
+                                factory.create(userId = null, initialKindFilter = WarKindFilter.fromRouteSegment(it.savedStateHandle["kind"]))
                             }
                         ),
                         onWarDetailsClick = onWarDetailsClick,

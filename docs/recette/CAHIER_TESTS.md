@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 503 cas, 121 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446) plus les lots #248 et #249.
+- **Périmètre actuel** : 503 cas, 122 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -937,8 +937,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `T-Dédiée`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : verdict en partie visuel ou dépendant d'une manipulation humaine
 - [ ] OK [ ] KO
 
-### CT-6.23 — « Voir tout » en vue Équipe avec « Officiels » seul  📱
-- **Note** : KO attendu tant que O62 reste ouvert (`review-initiale.md`).
+### CT-6.23 — « Voir tout » en vue Équipe avec « Officiels » seul  📱 `#447`
 - **Étapes** : 1. Accueil « Équipe » ; décocher « Amicaux ». 2. « Voir tout » ; dump.
 - **Attendu** : l'historique ouvert ne liste que les wars officielles, filtre conservé.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
@@ -2507,7 +2506,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-16.14 — Annuaire : glissement entre onglets et retour  📱 `#441`
+### CT-16.14 — Annuaire : glissement entre onglets et retour  📱 `#441` `#447`
 - **Étapes** : 1. Annuaire ; glisser d'un onglet à l'autre. 2. Ouvrir un profil joueur, attendre 10 s, revenir.
 - **Attendu** : l'onglet sélectionné suit le contenu ; recherche et résultats conservés.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE`
@@ -2911,13 +2910,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-19.14 — Retour à l'Accueil depuis la war en cours  📱
+### CT-19.14 — Retour à l'Accueil depuis la war en cours  📱 `#447`
 - **Étapes** : 1. Accueil « Équipe », saison 3, « Officiels » seul. 2. Ouvrir la bannière ; revenir.
-- **Attendu** : vue et filtres conservés.
+- **Attendu** : vue, filtres et position de défilement conservés.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-19.15 — Double appui sur la flèche de retour  📱🎯
+### CT-19.15 — Double appui sur la flèche de retour  📱🎯 `#447`
 - **Étapes** : 1. Ouvrir une fiche ; double appui rapide sur ← ; dump.
 - **Attendu** : un seul écran dépilé ou retour à l'écran racine, jamais d'écran vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE`
@@ -4329,6 +4328,7 @@ Recette du 2026-12-25.
 | #444 | War en cours : écritures partielles à l'annulation, au remplacement et à la validation | CT-8.29, CT-8.30, CT-9.10, CT-9.12, CT-10.15, CT-10.16, CT-10.17, CT-12.10, CT-13.5, CT-17.27, CT-17.30 |
 | #445 | Synchro : lectures en échec, délais et workers | CT-4.19, CT-4.23, CT-4.26 à CT-4.28, CT-4.30 à CT-4.33 |
 | #446 | Tab et ressources : partage impossible sur Android 9, rendu et icônes | CT-13.18 à CT-13.22, CT-20.10 |
+| #447 | Navigation et Annuaire : retours, filtres perdus et pages mélangées | CT-6.23, CT-16.14, CT-19.14, CT-19.15 |
 
 **Total : 102 tickets référencés.**
 
