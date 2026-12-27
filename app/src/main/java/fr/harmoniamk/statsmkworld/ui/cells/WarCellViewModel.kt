@@ -50,7 +50,7 @@ class WarCellViewModel @AssistedInject constructor(
             val mapsWon = details.warTracks.filter { it.trackOutcome() > 0 }.size
 
             State(
-                header = WarCellHeader.of(details, host, databaseRepository.opponentTeams(details.war)),
+                header = WarCellHeader.of(details, host, databaseRepository.opponentTeams(details.war), databaseRepository.unknownTeamName),
                 date = Date(details.war.id).displayedString("dd/MM/yyyy"),
                 mapsWon = mapsWon,
                 outcome = details.outcome(),

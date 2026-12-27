@@ -2,6 +2,9 @@
 
 package fr.harmoniamk.statsmkworld.screen.welcome
 
+import kotlinx.coroutines.CancellationException
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -99,7 +102,16 @@ class WelcomeViewModel @Inject constructor(
                 databaseRepository.getSeasons(),
                 combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair),
                 firebaseRepository.listenToCurrentWar(rosterId)
-                    .onEach { firebaseRepository.restoreCurrentWarIfHost(it) }
+                    // Lecture refusée : la dernière valeur reste.
+                    .catch {}
+                    // Restauration en échec : tracée, l'écoute continue.
+                    .onEach { war ->
+                        runCatching { firebaseRepository.restoreCurrentWarIfHost(war) }
+                            .onFailure {
+                                if (it is CancellationException) throw it
+                                FirebaseCrashlytics.getInstance().recordException(it)
+                            }
+                    }
                     // Hors ligne le listener peut ne jamais émettre : sans amorce, l'Accueil reste en loader.
                     // Amorce = war déjà affichée, pour que la bannière ne clignote pas à la reprise.
                     .onStart { emit(_state.value.currentWar?.takeIf { it.teamHost == rosterId }) }
@@ -146,10 +158,10 @@ class WelcomeViewModel @Inject constructor(
                     loading = false,
                     teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
                     teamName = team?.name,
-                    teamLogo = team?.logo?.takeIf { it.isNotEmpty() }?.mkcentralUrl,
+                    teamLogo = team?.logo?.mkcentralUrl,
                     teamColor = team?.color?.takeIf { it != 0L },
                     playerName = player.name,
-                    playerLogo = player.userSettings?.avatar?.takeIf { it.isNotEmpty() },
+                    playerLogo = player.userSettings?.avatar,
                     currentWar = currentWar,
                     seasons = seasons,
                     selectedSeasonNumber = activeSeason?.number,

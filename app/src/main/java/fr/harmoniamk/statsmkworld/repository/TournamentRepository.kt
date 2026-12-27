@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import kotlinx.coroutines.CancellationException
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -60,7 +61,7 @@ class TournamentRepository @Inject constructor(
                             )
                         )
                     }
-            }
+            }.onFailure { if (it is CancellationException) throw it }
         }
         translateTournaments()
     }
@@ -73,7 +74,7 @@ class TournamentRepository @Inject constructor(
             if (pending.isNotEmpty()) {
                 val translations = runCatching {
                     translationRepository.translateMarkdown(pending.flatMap { listOf(it.description, it.ruleset) }, language)
-                }.getOrNull()
+                }.onFailure { if (it is CancellationException) throw it }.getOrNull()
                 translations?.chunked(2)?.zip(pending)?.forEach { (texts, tournament) ->
                     databaseRepository.writeTournament(
                         tournament.copy(descriptionTranslated = texts[0], rulesetTranslated = texts[1], translationLanguage = language)

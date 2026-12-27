@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addTrack
 
+import fr.harmoniamk.statsmkworld.extension.normalized
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.Context
@@ -107,7 +108,7 @@ class AddTrackViewModel @AssistedInject constructor(
         .onEach { details = it }
         .zip(dataStoreRepository.mkcTeam) { details, teamHost  ->
             val teamOpponents = databaseRepository.opponentTeams(details.war)
-            val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost)
+            val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost, databaseRepository.unknownTeamName)
             val players = databaseRepository.getPlayers().firstOrNull()
                 ?.filter { it.currentWar == details.war.id.toString() }?.sortedBy { it.name }.orEmpty()
             _state.value.copy(
@@ -130,10 +131,9 @@ class AddTrackViewModel @AssistedInject constructor(
         .mergedStateIn(viewModelScope, _state)
 
     fun onSearch(searched: String) {
+        val query = searched.normalized()
         _state.value = _state.value.copy(mapList = Maps.entries.filter {
-            it.name.lowercase()
-                .contains(searched.lowercase()) || context.getString(it.label)
-                .lowercase().contains(searched.lowercase())
+            it.name.normalized().contains(query) || context.getString(it.label).normalized().contains(query)
         })
     }
 

@@ -21,7 +21,7 @@ data class MKCPlayer (
         name = proto.name,
         countryCode = proto.countryCode,
         joinDate = proto.joinDate,
-        discord = MKCDiscordInfo(proto.discord),
+        discord = proto.discord.takeIf { it.discordId.isNotEmpty() }?.let { MKCDiscordInfo(it) },
         friendCodes = proto.friendCodesList.map { MKCFriendCode(it) },
         rosters = proto.rostersList.map { MKCPlayerRoster(it) },
         userSettings = MKCUserSettings(proto.userSettings)

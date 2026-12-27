@@ -273,7 +273,7 @@ Quand un onglet n'a rien à lister, un message le dit : « Aucune war sur cette 
 
 Sur chaque onglet, tu disposes de :
 
-- **une recherche par nom** ;
+- **une recherche par nom** (sans tenir compte de la casse ni des accents) ;
 - **un tri à trois choix** (par exemple : par nombre de fois joué, par winrate, par score) ;
 - **le masquage des petits échantillons** : triées par winrate ou score, les entrées comptant moins de 3 occurrences sont masquées, comme dans le pôle Stats ;
 - **le filtre Amicaux / Officiels** ;
@@ -307,7 +307,7 @@ L'onglet s'affiche d'abord avec les données enregistrées sur ton téléphone ;
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Manager, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche (si elle ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent).
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre, depuis l'onglet Équipe de ton Profil comme depuis la fiche de l'équipe. Elle se lance à partir de 3 caractères : un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien, ou un message d'erreur réseau. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** et **Manager** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -339,7 +339,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 ### Étape 1 — Choisir l'adversaire
 
-- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; si tu reviens à cette étape, ta recherche est conservée et la liste reste filtrée.
+- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche ignore la casse et les accents et fonctionne aussi sur les noms de rosters ; « Aucun résultat » s'affiche si elle ne trouve rien. Si tu reviens à cette étape, ta recherche est conservée et la liste reste filtrée.
 - **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun des rosters dont tu fais partie n'est sélectionnable.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
@@ -357,13 +357,13 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 - Vérifie l'**adversaire** et ta **composition**.
 - Choisis éventuellement le **tournoi** : « Aucun (amical) » est sélectionné par défaut, ou l'un des tournois officiels (avec son logo). Ce choix est **définitif** : une war terminée ne peut plus être modifiée, tournoi compris.
-- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, lecture de ton rôle ou de la war en cours) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique. De même, si l'envoi des joueurs échoue (connexion coupée pendant la création), la war n'est pas créée, les joueurs sont libérés et un message l'indique.
+- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. Si la lecture de la war en cours est refusée par le serveur, le message « Impossible de lire la war en cours » s'affiche et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, lecture de ton rôle ou de la war en cours) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique. De même, si l'envoi des joueurs échoue (connexion coupée pendant la création), la war n'est pas créée, les joueurs sont libérés et un message l'indique.
 
 > **Bon à savoir :** si tu reviens en arrière dans l'assistant, la sélection de l'étape que tu rejoins est **remise à zéro** (revenir tout au début efface l'adversaire *et* la composition ; quitter le récapitulatif efface aussi le tournoi choisi). C'est voulu : quand tu recules, c'est pour refaire ton choix.
 
 ### La war en cours
 
-Une fois la war lancée, tu arrives sur l'écran de suivi :
+Une fois la war lancée, tu arrives sur l'écran de suivi (si le serveur refuse la lecture de la war et que rien n'est encore affiché, il indique « Impossible de lire la war en cours ») :
 
 - **La carte de score** : ton équipe face à l'adversaire, la différence au centre (colorée, surmontée du **logo du tournoi** si la war est officielle, qui ouvre la **fiche du tournoi**), les pénalités éventuelles, le total d'éclairs et le **nombre de courses restantes**.
 - **Les scores des joueurs** : chaque joueur avec ses points cumulés (et une pastille d'éclair si applicable).
@@ -376,7 +376,7 @@ Une fois la war lancée, tu arrives sur l'écran de suivi :
 
 Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
-1. **Circuit** — Cherche et choisis le circuit joué (« Aucun résultat » s'affiche si la recherche ne trouve rien).
+1. **Circuit** — Cherche (sans tenir compte de la casse ni des accents) et choisis le circuit joué (« Aucun résultat » s'affiche si la recherche ne trouve rien).
 2. **Positions** — Saisis la position d'arrivée **joueur par joueur** : pour chaque joueur, appuie sur sa place (de 1 à 12). Les places déjà prises sont verrouillées. Après la dernière position, tu passes au résumé. Une erreur de saisie ? Le **retour** (bouton retour du téléphone ou flèche **←** en haut) annule la **dernière position saisie** : la place redevient libre et c'est de nouveau au joueur concerné. Répète-le pour annuler plusieurs positions, dans l'ordre inverse ; sans aucune position saisie, le retour te ramène à l'étape précédente. Le bouton **« Précédent »**, lui, revient directement à l'étape précédente et efface toute la saisie.
 3. **Résumé** — L'app affiche le **score de la course** (calculé automatiquement) et te permet, pour chaque joueur, d'**ajouter ou retirer des éclairs** (3 au maximum par joueur et par course) avec les boutons « − » et « + ». Appuie sur **« Confirmer »** pour enregistrer la course.
 
@@ -386,7 +386,7 @@ Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
 Tu t'es trompé·e sur une place ou sur un nombre d'éclairs ? Tant que la war **n'est pas encore validée**, tu peux revenir sur n'importe quelle course enregistrée pour la corriger. Depuis la war en cours (ou depuis le détail d'une course), ouvre la course concernée puis appuie sur **« Éditer la course »**. Tu peux alors ajuster :
 
-- le **circuit** joué (un champ de recherche filtre la liste ; « Aucun circuit trouvé. » s'affiche si rien ne correspond) ;
+- le **circuit** joué (un champ de recherche filtre la liste, sans tenir compte de la casse ni des accents ; « Aucun circuit trouvé. » s'affiche si rien ne correspond) ;
 - les **positions** d'arrivée de chaque joueur (les places doivent rester toutes différentes) ;
 - le **nombre d'éclairs** de chaque joueur.
 
@@ -533,7 +533,7 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 
 **Données envoyées :** le tab HLorenzi est fabriqué par un service externe (gb2.hlorenzi.com). Pour le générer, l'app lui transmet les pseudos des joueurs (les tiens et ceux des adversaires saisis), les tags et noms des équipes, les scores et la date de la war.
 
-Dans le détail d'une war, un joueur qui a été **remplacé** (il n'a pas joué toutes les courses de la war) voit son nombre de courses jouées indiqué entre parenthèses à côté de son nom dans le classement des joueurs (ex. « PSEUDO (7) ») ; le sortant comme l'entrant. Un joueur que l'app ne reconnaît pas apparaît sur sa propre ligne « Joueur inconnu » (détail de la war, war en cours, Tab).
+Dans le détail d'une war, un joueur qui a été **remplacé** (il n'a pas joué toutes les courses de la war) voit son nombre de courses jouées indiqué entre parenthèses à côté de son nom dans le classement des joueurs (ex. « PSEUDO (7) ») ; le sortant comme l'entrant. Un joueur que l'app ne reconnaît pas apparaît sur sa propre ligne « Joueur inconnu » (détail de la war, war en cours, Tab) ; dans le détail et l'édition d'une course, sa position reste affichée sous ce même nom.
 
 ---
 

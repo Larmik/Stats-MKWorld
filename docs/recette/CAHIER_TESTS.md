@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 503 cas, 122 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447) plus les lots #248 et #249.
+- **Périmètre actuel** : 507 cas, 123 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1175,6 +1175,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
+### CT-7.35 — Détail de course : joueur absent de la base locale  📱🔥🎯 `#448`
+- **Étapes** : 1. Sur la base de test, dans une war validée, remplacer le `playerId` d'une position de la course 1 par `999999999` ; « Rafraîchir les données ». 2. Ouvrir le détail de la war, puis la course 1 ; dump. 3. Restaurer la valeur.
+- **Attendu** : 6 tuiles ; la position modifiée est affichée sous « Joueur inconnu » avec ses éclairs éventuels ; score de la course inchangé.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console` · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
 ---
 
 ## 8. Création d'une war
@@ -1224,10 +1230,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱 `#302` `#344` `#346`
+### CT-8.7 — Recherche d'adversaire : nom, tag, roster  📱 `#302` `#344` `#346` `#448`
 - **Étapes** : 1. Wars › « + » ; taper « dash » dans le champ de recherche ; dump → `d1`. 2. Effacer ; taper « DASH TEAM » ; dump → `d2`. 3. Effacer ; taper le tag de l'équipe (visible dans la ligne « Dash Team » du dump `d1`) ; dump → `d3`. 4. Effacer ; taper « Fantôme » puis « fantome » ; dumps → `d4a`, `d4b`. 5. Effacer ; taper « zzzzqx » ; dump → `d5`.
 - **Attendu** : `d1`, `d2`, `d3` contiennent « Dash Team » ; `d4a` et `d4b` contiennent « Brigade Fantôme » (insensible à la casse et aux accents) ; `d5` contient « Aucun résultat » (message d'état vide) et aucune ligne d'équipe ; la liste initiale (champ vide) n'affiche pas ce message.
-- **Note** : KO attendu tant que O15 reste ouvert (`review-initiale.md`) : recherche sensible aux accents, aucun message « Aucun résultat ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1469,6 +1474,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Debug › « Créer une war de test » (non terminée) ; ouvrir la bannière. 2. « Plus d'actions » › « Annuler la war » ; `adb shell "input tap X Y & input tap X Y & input tap X Y"` sur « Supprimer la war ». 3. Attendre 5 s ; dump ; `GET currentWars/3931.json` et `users/874.json`.
 - **Attendu** : un seul retour à l'Accueil (pas d'écran vide ni de retour en trop) ; war supprimée, joueurs libérés (`currentWar` vide) ; `pidof` non vide.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-9.13 — Lecture de la war en cours refusée par les règles  📱🔥🎯 `#448`
+- **Étapes** : 1. Session `C-Leader` Larii, aucune war en cours ; Wars › « + » ; aller jusqu'au récap. 2. Console (base de test uniquement) : règles RTDB refusant la lecture de `currentWars`. 3. Appuyer sur « Démarrer la war » ; capture + dump. 4. Restaurer les règles.
+- **Attendu** : toast « Impossible de lire la war en cours » (et non le message hors ligne) ; aucune war créée (`currentWars/3931` absent) ; `pidof` non vide.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : modifier les règles RTDB demande la console Firebase (humain)
 - [ ] OK [ ] KO
 
 ---
@@ -1795,8 +1806,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.32 — Recherche de circuit sans accent  📱
-- **Note** : KO attendu tant que O15 reste ouvert (`review-initiale.md`).
+### CT-11.32 — Recherche de circuit sans accent  📱 `#448`
 - **Étapes** : 1. « Course suivante » ; taper « ile choco ».
 - **Attendu** : « Île Choco 1 » et « Île Choco 2 » sont listés.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
@@ -1812,6 +1822,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Résumé d'une course ; joueur à 0 éclair ; dump du bouton « − ».
 - **Attendu** : le bouton « − » est grisé à 0 éclair.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-11.35 — Édition d'une course : joueur absent de la base locale  📱🔥🎯 `#448`
+- **Étapes** : 1. Sur la base de test, dans la war en cours (au moins une course validée), remplacer le `playerId` d'une position de la course 1 par `999999999` ; « Rafraîchir les données ». 2. Tuile « Course 1 » › « Éditer la course », onglet des positions ; dump. 3. Restaurer la valeur.
+- **Attendu** : la ligne de la position modifiée est nommée « Joueur inconnu », sans l'id brut.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ---
@@ -2397,8 +2413,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : valeur attendue à calculer
 - [ ] OK [ ] KO
 
-### CT-15.30 — Recherche de circuit sans accent dans les Classements  📱
-- **Note** : KO attendu tant que O15 reste ouvert (`review-initiale.md`).
+### CT-15.30 — Recherche de circuit sans accent dans les Classements  📱 `#448`
 - **Étapes** : 1. Classements › Circuits ; taper « ile ».
 - **Attendu** : « Île Choco 1 » est listé.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
@@ -2434,11 +2449,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-16.3 — Recherche de joueurs : aucun résultat  📱🎯 `#270` `#310`
+### CT-16.3 — Recherche de joueurs : aucun résultat  📱🎯 `#270` `#310` `#448`
 - **Étapes** : 1. Registre › « Joueurs » ; taper « zzzqxwv » ; dump à 0,5 s → `t0`. 2. Dump à 15 s → `t1`.
 - **Attendu** : `t0` contient un indicateur de chargement (nœud `ProgressBar`) ; `t1` ne contient plus de `ProgressBar` et contient « Aucun résultat » ; ni écran vide, ni spinner infini.
 - **Constat recette 20/12** : KO. L'écran reste vide : ni spinner ni message.
-- **Note #270** : loader puis « Aucun résultat » (`RegistryViewModel.SearchStatus`). La recherche est plafonnée à 2 pages de résultats.
+- **Note #270** : loader puis « Aucun résultat » (`SearchStatus`). La recherche est plafonnée à 2 pages de résultats.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2557,11 +2572,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `C-Membre`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF` · **Raison** : lisibilité de l'état vide jugée sur capture ; liste et bouton assertables
 - [ ] OK [ ] KO
 
-### CT-17.7 — Ajouter un allié : nominal et échec  📱 `#270` `#311`
+### CT-17.7 — Ajouter un allié : nominal et échec  📱 `#270` `#311` `#448`
 - **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un ally » ; taper « Gohna » ; attendre 10 s ; appuyer sur le résultat « Gohna » ; dump → `ok`. 2. Rouvrir « Ajouter un ally » ; dump → `reouvert`. 3. Mode avion on ; taper « Phenix » (résultat déjà chargé : rechercher d'abord en ligne puis couper) ; appuyer sur « Phenix » ; dump + capture → `echec` ; mode avion off. 4. Supprimer l'allié ajouté (`DELETE <RTDB>/newAllies/874/12374.json`).
 - **Attendu** : `ok` : « Gohna » est dans la liste « Alliés » ; `reouvert` : champ de recherche **vide** et aucun résultat (l'allié tout juste ajouté n'est plus proposé) ; `echec` : le bottomsheet est fermé, « Phenix » **absent** des alliés ; **verdict humain sur capture** : toast « Échec de l'ajout de l'allié ».
 - **Constat recette 20/12** : KO. En cas d'échec il ne se passe rien. De plus la recherche et le contenu du bottomsheet ne sont pas réinitialisés (l'allié ajouté reste présent dans la recherche).
-- **Note #270** : échec → toast + fermeture du bottomsheet ; champ et résultats vidés à chaque ouverture.
+- **Note #270** : échec → toast + fermeture du bottomsheet ; champ et résultats vidés à chaque ouverture, depuis le Profil comme depuis la fiche équipe.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; reste assertable
 - [ ] OK [ ] KO
 
@@ -2665,8 +2680,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Admin`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : modifier la clé Remote Config demande la console Firebase (humain)
 - [ ] OK [ ] KO
 
-### CT-17.24 — Profil Joueur sans compte Discord relu du cache  📱🎯
-- **Note** : KO attendu tant que O8 reste ouvert (`review-initiale.md`).
+### CT-17.24 — Profil Joueur sans compte Discord relu du cache  📱🎯 `#448`
 - **Étapes** : 1. Profil d'un joueur sans compte Discord ; `am force-stop` ; relancer ; Profil › « Joueur ».
 - **Attendu** : aucune ligne Discord vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE`
@@ -2707,6 +2721,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Session `C-Leader` Hope (16304), synchro faite ; `DELETE users/3240/54894.json`. 2. Profil › « Équipe » › mattias08 ; « Changer le rôle » ; `GET users/3240/54894.json`. 3. Réimporter `/users/3240`.
 - **Attendu** : le nœud est recréé avec `id`, `name` et `role` (Admin, 1), sans `discordId` (vide dans le jeu de test, donc non écrit) ; le rôle affiché change.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
+- [ ] OK [ ] KO
+
+### CT-17.31 — Recherche d'allié : chargement, aucun résultat, échec  📱🎯 `#448`
+- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un ally » ; taper « zzzqxwv » ; dump à 0,5 s → `t0`, à 15 s → `t1`. 2. Mode avion on ; taper « Gohna » ; dump → `e` ; mode avion off. 3. Fermer, rouvrir ; dump → `r`. 4. Répéter 1 depuis la fiche de l'équipe.
+- **Attendu** : `t0` contient un nœud `ProgressBar` ; `t1` contient « Aucun résultat » sans `ProgressBar` ; `e` contient le message d'erreur de recherche, pas « Aucun résultat » ; `r` : champ vide, ni résultat ni message.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
 ---
@@ -4074,7 +4094,6 @@ Recette du 2026-12-25.
 | 🟠 Bug / évolution | CT-18.8, CT-18.7 | Les wars créées avant la première saison sont orphelines. | La saison 1 démarre de facto avec la première war. |
 | 🟠 Évolution | CT-18.9 | Une saison peut être créée pendant une war en cours. | Action indisponible pour tous pendant une war. |
 | 🟠 Comportement | CT-12.5 | Validation hors-ligne : rien ne se passe, puis validation silencieuse au retour du réseau. | Valider en local, rediriger vers l'Accueil, synchroniser plus tard. |
-| 🟡 Bug | CT-17.7 | Ajout d'allié en échec : aucun retour ; recherche et résultats non réinitialisés à la réouverture. | Erreur affichée + bottomsheet fermé ; état réinitialisé à chaque ouverture. |
 | 🟡 Bug | CT-16.3, CT-16.4 | Annuaire : ni loader ni message (aucun résultat / hors-ligne), écran vide. | Loader + messages explicites. |
 | 🟡 Bug | CT-2.4 | Lancement hors-ligne : l'Accueil « tourne dans le vide ». | Afficher les données locales. |
 | 🟡 Bug | CT-5.8 | Un clic sur la notification n'ouvre pas l'app. | Ouverture sur l'Accueil. |
@@ -4329,8 +4348,9 @@ Recette du 2026-12-25.
 | #445 | Synchro : lectures en échec, délais et workers | CT-4.19, CT-4.23, CT-4.26 à CT-4.28, CT-4.30 à CT-4.33 |
 | #446 | Tab et ressources : partage impossible sur Android 9, rendu et icônes | CT-13.18 à CT-13.22, CT-20.10 |
 | #447 | Navigation et Annuaire : retours, filtres perdus et pages mélangées | CT-6.23, CT-16.14, CT-19.14, CT-19.15 |
+| #448 | Retours d'erreur, recherche et robustesse | CT-7.35, CT-8.7, CT-9.13, CT-11.32, CT-11.35, CT-15.30, CT-16.3, CT-17.7, CT-17.24, CT-17.31 |
 
-**Total : 102 tickets référencés.**
+**Total : 103 tickets référencés.**
 
 ---
 
@@ -4343,17 +4363,17 @@ Recette du 2026-12-25.
 | 4 Synchronisation et cohérence des données | 28 | | | | |
 | 5 Notifications | 8 | | | | |
 | 6 Accueil | 24 | | | | |
-| 7 Wars : historique, détails, tournoi et période | 33 | | | | |
+| 7 Wars : historique, détails, tournoi et période | 34 | | | | |
 | 8 Création d'une war | 24 | | | | |
-| 9 War en cours : suivi, annulation et reprise | 11 | | | | |
+| 9 War en cours : suivi, annulation et reprise | 12 | | | | |
 | 10 Pénalités et remplacements | 16 | | | | |
-| 11 Saisie et édition d'une course | 34 | | | | |
+| 11 Saisie et édition d'une course | 35 | | | | |
 | 12 Validation d'une war et scores (12p) | 10 | | | | |
 | 13 Tab (PDF) | 22 | | | | |
 | 14 Stats (Mes stats / Équipe) | 29 | | | | |
 | 15 Classements et fiches détaillées | 30 | | | | |
 | 16 Annuaire | 14 | | | | |
-| 17 Profil, équipe, rôles et droits | 29 | | | | |
+| 17 Profil, équipe, rôles et droits | 30 | | | | |
 | 18 Saisons | 16 | | | | |
 | 19 Navigation, filtres et état | 15 | | | | |
 | 20 Affichage : langues, thèmes et écrans | 10 (1 N/A) | | | | |
@@ -4364,7 +4384,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **463** | | | | |
+| **Total (hors N/A)** | **467** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

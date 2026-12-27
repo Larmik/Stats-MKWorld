@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import com.google.firebase.database.DatabaseException
+import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.isEngaged
 import androidx.lifecycle.ViewModel
@@ -252,15 +254,15 @@ class AddWarViewModel @AssistedInject constructor(
 
     /** Équipes proposées : hors [selected] et filtrées par le terme de recherche courant. */
     private fun visibleTeams(selected: List<TeamEntity>): List<TeamEntity> {
-        val query = searchQuery.lowercase()
+        val query = searchQuery.normalized()
         val selectedIds = selected.map { it.id }.toSet()
         val available = teams.filterNot { it.id in selectedIds }
         if (query.isEmpty()) return available
         return available.filter { team ->
-            team.tag.lowercase().contains(query)
-                    || team.name.lowercase().contains(query)
+            team.tag.normalized().contains(query)
+                    || team.name.normalized().contains(query)
                     || team.rosters.any {
-                it.name.lowercase().contains(query) || it.tag.lowercase().contains(query)
+                it.name.normalized().contains(query) || it.tag.normalized().contains(query)
             }
         }.sortedBy { it.name }
     }
@@ -422,8 +424,13 @@ class AddWarViewModel @AssistedInject constructor(
             return false
         }
         // Timeout distinct de « nœud absent » (le flow émet null dans ce cas).
-        val remote = withTimeoutOrNull(5_000L) {
-            firebaseRepository.listenToCurrentWar(roster).map { Optional.ofNullable(it) }.first()
+        val remote = try {
+            withTimeoutOrNull(5_000L) {
+                firebaseRepository.listenToCurrentWar(roster).map { Optional.ofNullable(it) }.first()
+            }
+        } catch (_: DatabaseException) {
+            _toast.emit(R.string.addwar_error_read)
+            return false
         }
         if (remote == null) {
             _toast.emit(R.string.addwar_error_offline)

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -200,6 +201,7 @@ private fun ColumnScope.OpponentStep(
         item {
             Eyebrow(stringResource(R.string.addwar_select_opponent))
         }
+        if (search.isNotEmpty() && state.teamList.isEmpty()) item { MKEmptyState(R.string.search_no_result) }
         items(state.teamList, key = { it.id }) { team ->
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 val rosterCount = team.rosters.size

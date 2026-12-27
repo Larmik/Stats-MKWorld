@@ -43,6 +43,6 @@ data class TeamEntity(
          * Adversaire irrésoluble (roster/équipe hors cache) : dégradé plutôt
          * qu'effacé, l'[id] est conservé pour l'appariement score/pénalité.
          */
-        fun unknown(id: String) = TeamEntity(id = id, name = "Équipe inconnue", tag = "???", color = null, logo = null)
+        fun unknown(id: String, name: String) = TeamEntity(id = id, name = name, tag = "???", color = null, logo = null)
     }
 }

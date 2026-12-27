@@ -14,6 +14,6 @@ fun MKCTeam.mkWorldRosters(): List<MKCTeamRoster> = rosters.filter { it.game == 
 fun MKCTeam?.hostRoster(hostRosterId: String): MKCTeamRoster? = this?.rosters?.singleOrNull { it.id.toString() == hostRosterId }
 
 /** Équipe hôte affichée : avatar de l'équipe, nom et tag du roster hôte ; inconnue si roster absent. */
-fun MKCTeam?.hostDisplayTeam(hostRosterId: String): TeamEntity =
+fun MKCTeam?.hostDisplayTeam(hostRosterId: String, unknownName: String): TeamEntity =
     this?.let { team -> hostRoster(hostRosterId)?.let { TeamEntity(team).copy(name = it.name, tag = it.tag) } }
-        ?: TeamEntity.unknown(hostRosterId)
+        ?: TeamEntity.unknown(hostRosterId, unknownName)

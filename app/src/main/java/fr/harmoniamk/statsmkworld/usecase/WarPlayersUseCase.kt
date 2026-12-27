@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.usecase
 
+import kotlinx.coroutines.flow.catch
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -103,10 +104,11 @@ class WarPlayersUseCase @Inject constructor(
 
     override fun activeWarIds(): Flow<Set<String>> = flow {
         val rosters = dataStoreRepository.mkcTeam.firstOrNull()?.mkWorldRosters().orEmpty()
+        // Lecture refusée : le dernier ensemble émis est conservé, aucun s'il n'y en a pas eu.
         emitAll(
             combine(rosters.map { firebaseRepository.listenToCurrentWar(it.id.toString()) }) { wars ->
                 wars.mapNotNull { it?.id?.toString() }.toSet()
-            }
+            }.catch {}
         )
     }
 }

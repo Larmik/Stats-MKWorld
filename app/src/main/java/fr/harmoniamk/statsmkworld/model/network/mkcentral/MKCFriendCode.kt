@@ -24,7 +24,7 @@ data class MKCFriendCode (
         isVerified = proto.isVerified,
         isPrimary = proto.isPrimary,
         creationDate = proto.creationDate,
-        description = proto.description,
+        description = proto.description.takeIf { it.isNotEmpty() },
         isActive = proto.isActive
     )
 

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.registry
 
+import fr.harmoniamk.statsmkworld.ui.MKSearchStatus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -8,7 +9,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +25,8 @@ import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKEmptyState
-import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.Spacing
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerCell
 import fr.harmoniamk.statsmkworld.ui.cells.TeamCell
 import kotlinx.coroutines.launch
@@ -78,15 +76,7 @@ fun RegistryScreen(
                             }
                         )
 
-                        when (state.value.playerStatus) {
-                            RegistryViewModel.SearchStatus.LOADING -> CircularProgressIndicator(Modifier.padding(top = Spacing.s20))
-                            RegistryViewModel.SearchStatus.ERROR -> MKText(text = stringResource(R.string.search_error), style = TextStyles.mutedBody, modifier = Modifier.padding(top = Spacing.s20))
-                            RegistryViewModel.SearchStatus.DONE -> {
-                                if (state.value.playerList.isEmpty())
-                                    MKEmptyState(R.string.search_no_result)
-                            }
-                            else -> Unit
-                        }
+                        MKSearchStatus(state.value.playerStatus, state.value.playerList.isEmpty())
                         LazyVerticalGrid(columns = GridCells.Adaptive(150.dp)) {
                             items(state.value.playerList, key = { it.id }) {
                                 PlayerCell(

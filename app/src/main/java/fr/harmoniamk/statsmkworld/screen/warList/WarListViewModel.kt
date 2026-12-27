@@ -2,6 +2,7 @@
 
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import kotlinx.coroutines.flow.catch
 import fr.harmoniamk.statsmkworld.screen.Routes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -106,6 +107,8 @@ class WarListViewModel @AssistedInject constructor(
                 // Amorce : l'historique Room s'affiche sans attendre le réseau.
                 firebaseRepository.listenToCurrentWar(rosterId)
                     .map { true to it }
+                    // Lecture refusée : la dernière valeur reste.
+                    .catch {}
                     .onStart { emit(false to null) },
                 seasonRepository.seasonFilter,
                 databaseRepository.getSeasons(),
@@ -166,6 +169,7 @@ class WarListViewModel @AssistedInject constructor(
             // Relu à chaque émission du listener ; lecture en échec (`null`) retentée, la RTDB
             // ne réémettant pas une valeur inchangée au retour du réseau.
             val isAdmin = firebaseRepository.listenToCurrentWar(rosterId)
+                .catch {}
                 .mapLatest {
                     var role = currentRoleUseCase.currentRoleOrNull()
                     while (role == null) {

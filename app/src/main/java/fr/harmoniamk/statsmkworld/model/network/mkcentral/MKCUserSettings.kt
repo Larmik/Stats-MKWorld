@@ -17,7 +17,7 @@ data class MKCUserSettings (
     constructor(proto: MKCUserSettingsProto) : this(
         userID = proto.userId,
         avatar = proto.avatar.takeIf { it.isNotEmpty() },
-        aboutMe = proto.aboutMe,
+        aboutMe = proto.aboutMe.takeIf { it.isNotEmpty() },
         language = proto.language,
         colorScheme = proto.colorScheme,
         timezone = proto.timezone,

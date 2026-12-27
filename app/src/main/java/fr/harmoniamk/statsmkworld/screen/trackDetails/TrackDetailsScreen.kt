@@ -70,7 +70,7 @@ fun TrackDetailsScreen(
                             PositionShockTile(
                                 playerPosition = playerPosition,
                                 is24p = track.is24p,
-                                shockCount = state.shocks[playerPosition.player?.id] ?: 0,
+                                shockCount = state.shocks[playerPosition.position.playerId] ?: 0,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -108,7 +108,7 @@ private fun PositionShockTile(
             .padding(Spacing.s11)
     ) {
         MKText(
-            text = playerPosition.player?.name.orEmpty().displayName,
+            text = playerPosition.player?.name?.displayName ?: stringResource(R.string.unknown_player),
             style = TextStyles.bold10White66,
             textAlign = TextAlign.Start,
             maxLines = 1

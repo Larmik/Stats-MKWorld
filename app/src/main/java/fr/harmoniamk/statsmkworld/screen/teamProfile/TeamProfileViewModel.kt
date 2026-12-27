@@ -2,6 +2,7 @@
 
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import fr.harmoniamk.statsmkworld.model.local.SearchStatus
 import fr.harmoniamk.statsmkworld.screen.Routes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -33,7 +34,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.transformLatest
@@ -81,6 +81,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         val allyList: List<PlayerEntity> = listOf(),
         val playerList: List<MKCPlayer> = listOf(),
         val addAllyVisible: Boolean = false,
+        val searchStatus: SearchStatus = SearchStatus.IDLE,
         // Leader strict (role == 2) de mon équipe : conditionne l'action « nouvelle saison ».
         val newSeasonVisible: Boolean = false,
         // Affiche le dialog de confirmation « nouvelle saison » (irréversible).
@@ -107,14 +108,19 @@ class TeamProfileViewModel @AssistedInject constructor(
             _playerTerm
                 .debounce(300)
                 .distinctUntilChanged()
-                .mapLatest { term ->
+                .transformLatest { term ->
                     if (term.length >= 3) {
+                        emit(listOf<MKCPlayer>() to SearchStatus.LOADING)
                         // Membres et alliés = joueurs Room, comparés par id (jamais par nom).
                         val knownIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
-                        mkCentralRepository.searchAllPlayers(term).orEmpty().filterNot { knownIds.contains(it.id.toString()) }
-                    } else listOf()
+                        val players = mkCentralRepository.searchAllPlayers(term)
+                        emit(
+                            players.orEmpty().filterNot { knownIds.contains(it.id.toString()) } to
+                                    if (players == null) SearchStatus.ERROR else SearchStatus.DONE
+                        )
+                    } else emit(listOf<MKCPlayer>() to SearchStatus.IDLE)
                 }
-                .collect { _state.value = _state.value.copy(playerList = it) }
+                .collect { (players, status) -> _state.value = _state.value.copy(playerList = players, searchStatus = status) }
         }
     }
 

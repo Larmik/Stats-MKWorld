@@ -584,4 +584,6 @@
     <string name="team_role_error">Role change failed, check your connection</string>
     <string name="sub_error">Substitution failed, check your connection</string>
     <string name="sub_loading">Substituting…</string>
+    <string name="unknown_team">Unknown team</string>
+    <string name="addwar_error_read">Can\'t read the current war</string>
 </resources>

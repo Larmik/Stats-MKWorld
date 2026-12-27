@@ -88,8 +88,15 @@ class PDFRepository @Inject constructor(
                 put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
                 put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
             }
-            resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)?.takeIf { uri ->
-                resolver.openOutputStream(uri)?.use(writeContent) != null
+            resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)?.let { uri ->
+                var written = false
+                try {
+                    written = resolver.openOutputStream(uri)?.use(writeContent) != null
+                } finally {
+                    // Écriture en échec : pas d'entrée vide laissée dans la galerie.
+                    if (!written) resolver.delete(uri, null, null)
+                }
+                uri.takeIf { written }
             }
         } else {
             val tabsDir = File(context.cacheDir, "tabs").apply { mkdirs() }
@@ -109,11 +116,13 @@ class PDFRepository @Inject constructor(
         val page = pdfRenderer.openPage(0)
         val bitmap = createBitmap(page.width, page.height)
         page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
+        val compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
         page.close()
         pdfRenderer.close()
         fileDescriptor.close()
         tempFile.delete()
+        // `compress` signale un échec par `false` : levé pour que l'entrée MediaStore soit supprimée.
+        if (!compressed) throw IOException("Compression JPEG en échec")
     }
 
 }
