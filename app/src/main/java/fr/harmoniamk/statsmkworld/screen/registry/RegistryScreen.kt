@@ -60,14 +60,14 @@ fun RegistryScreen(
         HorizontalPager(
             beyondViewportPageCount = 2,
             state = pagerState
-        ) {
+        ) { page ->
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(top = Spacing.s15),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                when (pagerState.currentPage) {
+                when (page) {
                     0 -> {
                         MKTextField(
                             backgroundColor = Colors.blackAlphaed,
