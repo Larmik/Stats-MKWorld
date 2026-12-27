@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.api
 
+import com.squareup.moshi.JsonEncodingException
+import java.io.IOException
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import fr.harmoniamk.statsmkworld.model.network.NetworkResponse
 import okhttp3.Request
@@ -77,6 +79,10 @@ private fun <T> Response<T>.toNetworkResponse(): NetworkResponse<T> = when {
 }
 
 private fun <T> Throwable.toNetworkError(): NetworkResponse<T> {
-    FirebaseCrashlytics.getInstance().recordException(this)
+    // Appel annulé, réseau absent ou lent (IOException) : simple trace. JSON illisible : signalé.
+    when {
+        this is IOException && this !is JsonEncodingException -> FirebaseCrashlytics.getInstance().log("Network failure: $message")
+        else -> FirebaseCrashlytics.getInstance().recordException(this)
+    }
     return NetworkResponse.Error(message ?: "Unknown")
 }

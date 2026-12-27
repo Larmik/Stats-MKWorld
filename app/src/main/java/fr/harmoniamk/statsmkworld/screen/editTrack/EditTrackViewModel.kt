@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.editTrack
 
+import fr.harmoniamk.statsmkworld.extension.normalized
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.Context
@@ -92,10 +93,9 @@ class EditTrackViewModel @AssistedInject constructor(
         .mergedStateIn(viewModelScope, _state)
 
     fun onSearch(searched: String) {
+        val query = searched.normalized()
         _state.value = state.value.copy(mapList = Maps.entries.filter {
-            it.name.lowercase().contains(searched.lowercase()) ||
-                    context.getString(it.label)
-                        .lowercase().contains(searched.lowercase())
+            it.name.normalized().contains(query) || context.getString(it.label).normalized().contains(query)
         })
     }
 

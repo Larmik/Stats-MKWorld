@@ -86,7 +86,10 @@ fun CurrentWarScreen(
         onBack = onBack
     ) {
         when (val details = state.value.details) {
-            null -> CircularProgressIndicator()
+            null -> when (state.value.readError) {
+                true -> MKText(text = stringResource(R.string.addwar_error_read), style = TextStyles.mutedBody)
+                else -> CircularProgressIndicator()
+            }
             else -> {
                 val is24p = state.value.teamOpponent.orEmpty().size > 1
                 LazyColumn(

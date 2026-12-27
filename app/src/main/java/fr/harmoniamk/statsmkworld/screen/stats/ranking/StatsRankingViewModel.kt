@@ -2,6 +2,7 @@
 
 package fr.harmoniamk.statsmkworld.screen.stats.ranking
 
+import fr.harmoniamk.statsmkworld.extension.normalized
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -246,7 +247,7 @@ class StatsRankingViewModel @Inject constructor(
 
             // Adversaires (perspective équipe : pas de switch indiv/équipe).
             val opponents = allTeams
-                .withFullTeamStats(wars = warDetailsList, is24p = is24p)
+                .withFullTeamStats(wars = warDetailsList, unknownName = databaseRepository.unknownTeamName, is24p = is24p)
                 .sortedByDescending { it.second.warStats.warsPlayed }
                 .map { RankingItem.OpponentRanking(it.first, it.second) }
             Rankings(
@@ -310,7 +311,7 @@ class StatsRankingViewModel @Inject constructor(
      * [resetOccurrences] recalcule le max du curseur et remet le min à 1 (changement d'onglet, de saison ou de filtre).
      */
     private fun State.recompute(resetOccurrences: Boolean = false): State {
-        val query = search.trim().lowercase()
+        val query = search.trim().normalized()
         val rankings = _rankings.value
         // Compteur max de l'onglet (borne haute du curseur), sur les données non filtrées.
         val newMax = when (tab) {
@@ -362,7 +363,7 @@ class StatsRankingViewModel @Inject constructor(
         average: (T) -> Double,
         count: (T) -> Double = { it.sampleSize.toDouble() }
     ): List<T> = this
-        .filter { query.isEmpty() || name(it).lowercase().contains(query) }
+        .filter { query.isEmpty() || name(it).normalized().contains(query) }
         .filter { it.sampleSize >= min }
         // Tris de performance : sous le seuil d'échantillon, le classement serait faussé.
         .filter { sort == SortType.COUNT || it.sampleSize >= Stats.MIN_RANKING_SAMPLE }

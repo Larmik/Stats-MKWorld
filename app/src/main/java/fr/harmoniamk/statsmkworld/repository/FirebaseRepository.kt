@@ -77,7 +77,7 @@ interface FirebaseRepositoryInterface {
     suspend fun writeWar(teamId: String, war: War): Boolean
     suspend fun deleteWar(teamId: String, warId: String): Boolean
 
-    /** War en cours de l'équipe, en temps réel ; `null` = aucune war en cours (nœud absent). */
+    /** War en cours de l'équipe, en temps réel ; `null` = aucune war en cours (nœud absent). Lecture refusée → flux fermé en erreur. */
     fun listenToCurrentWar(teamId: String): Flow<War?>
     /** Lecture ponctuelle de la war en cours ; `null` si absente ou lecture en échec. */
     suspend fun getCurrentWar(teamId: String): War?
@@ -218,7 +218,11 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
                 }
             }
 
+            // Lecture refusée (règles RTDB) : le flux se ferme en erreur, à intercepter par le collecteur.
             override fun onCancelled(databaseError: DatabaseError) {
+                val error = databaseError.toException()
+                FirebaseCrashlytics.getInstance().recordException(error)
+                close(error)
             }
         }
         warRef.addValueEventListener(postListener)

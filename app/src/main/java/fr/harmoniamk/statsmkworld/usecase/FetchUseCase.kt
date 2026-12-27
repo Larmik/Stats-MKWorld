@@ -220,10 +220,12 @@ class FetchUseCase @Inject constructor(
             .filter { it !in localIds }
             .forEach { id ->
                 // Hors ligne : le repli MKCentral lève, on l'ignore.
-                runCatching { mkCentralDataSource.getPlayer(id).successResponse }.getOrNull()?.let {
-                    databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
-                    if (id in engaged) databaseRepository.updateUser(id, warId)
-                }
+                runCatching { mkCentralDataSource.getPlayer(id).successResponse }
+                    .onFailure { error -> if (error is CancellationException) throw error }
+                    .getOrNull()?.let {
+                        databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
+                        if (id in engaged) databaseRepository.updateUser(id, warId)
+                    }
             }
     }
 

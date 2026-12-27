@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.profile
 
+import fr.harmoniamk.statsmkworld.ui.MKSearchStatus
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.screen.Routes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -86,6 +87,7 @@ fun ProfileScreen(
                         teamViewModel.onSearchPlayers(it)
                     }
                 )
+                MKSearchStatus(teamState.value.searchStatus, teamState.value.playerList.isEmpty())
                 LazyVerticalGrid(columns = GridCells.Adaptive(150.dp)) {
                     items(teamState.value.playerList, key = { it.id }) { player ->
                         PlayerCell(
@@ -111,7 +113,12 @@ fun ProfileScreen(
                 1 -> TeamProfileContent(
                     viewModel = teamViewModel,
                     onPlayerClick = onPlayerClick,
-                    onAddAllyClick = { scope.launch { bottomSheetState.show() } }
+                    onAddAllyClick = {
+                        // Bottomsheet réinitialisé à chaque ouverture.
+                        playerSearch.value = ""
+                        teamViewModel.onSearchPlayers("")
+                        scope.launch { bottomSheetState.show() }
+                    }
                 )
                 else -> PlayerProfileContent(
                     viewModel = playerViewModel,

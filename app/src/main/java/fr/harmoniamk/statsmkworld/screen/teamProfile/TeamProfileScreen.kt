@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import fr.harmoniamk.statsmkworld.ui.MKSearchStatus
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.screen.Routes
 import android.widget.Toast
@@ -102,6 +103,7 @@ fun TeamProfileScreen(
                         viewModel.onSearchPlayers(it)
                     }
                 )
+                MKSearchStatus(state.value.searchStatus, state.value.playerList.isEmpty())
                 LazyVerticalGrid(columns = GridCells.Adaptive(150.dp)) {
                     gridItems(state.value.playerList, key = { it.id }) { player ->
                         PlayerCell(

@@ -55,11 +55,9 @@ class TrackDetailsViewModel @AssistedInject constructor(
         .map { track ->
             // Éditable tant que la war n'est pas validée et que l'appelant l'autorise.
             val hasCurrentWar = dataStoreRepository.war.firstOrNull() != null
-            val players = mutableListOf<PlayerPosition>()
-            track.track.positions.forEach { position ->
-                databaseRepository.getPlayer(position.playerId).firstOrNull()?.let {
-                    players.add(PlayerPosition(it, position))
-                }
+            // Joueur absent de Room : tuile conservée (« Joueur inconnu »), sa position compte dans le score.
+            val players = track.track.positions.map { position ->
+                PlayerPosition(databaseRepository.getPlayer(position.playerId).firstOrNull(), position)
             }
             State(
                 track = track,

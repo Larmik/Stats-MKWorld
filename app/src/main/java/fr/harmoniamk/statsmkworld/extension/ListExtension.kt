@@ -142,6 +142,7 @@ fun List<Int>.percentShares(total: Int = sum()): List<Double> {
  */
 fun List<TeamEntity>.withFullTeamStats(
     wars: List<WarDetails>,
+    unknownName: String,
     userId: String? = null,
     is24p: Boolean = false
 ): List<Pair<TeamEntity, Stats>> {
@@ -153,7 +154,7 @@ fun List<TeamEntity>.withFullTeamStats(
         }
     }
     return warsByOpponentId
-        .map { (id, opponentWars) -> opponentTeam(id) to opponentWars.withFullStats(userId, is24p = is24p) }
+        .map { (id, opponentWars) -> opponentTeam(id, unknownName) to opponentWars.withFullStats(userId, is24p = is24p) }
         .sortedBy { it.first.name }
 }
 
@@ -301,7 +302,7 @@ fun List<TeamEntity>.findTeam(id: String): TeamEntity? =
     firstOrNull { it.id == id } ?: firstOrNull { team -> team.rosters.any { it.id == id } }
 
 /** Adversaire à la granularité roster : nom et tag du roster, `TeamEntity.unknown` si irrésoluble. */
-fun List<TeamEntity>.opponentTeam(rosterId: String): TeamEntity =
+fun List<TeamEntity>.opponentTeam(rosterId: String, unknownName: String): TeamEntity =
     // Roster d'abord : un rosterId peut être aussi l'id d'une autre équipe.
     (firstOrNull { team -> team.rosters.any { it.id == rosterId } } ?: findTeam(rosterId))?.let { team ->
         val roster = team.rosters.firstOrNull { it.id == rosterId }
@@ -310,4 +311,4 @@ fun List<TeamEntity>.opponentTeam(rosterId: String): TeamEntity =
             name = roster?.name ?: team.name,
             tag = roster?.tag ?: team.tag
         )
-    } ?: TeamEntity.unknown(rosterId)
+    } ?: TeamEntity.unknown(rosterId, unknownName)

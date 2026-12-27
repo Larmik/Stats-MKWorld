@@ -33,7 +33,7 @@ Aucun écran propre, hormis le dialogue « mise à jour requise ».
 - `MKDatabase` (v10) et `DatabaseModule` : base `mk_db`, 5 DAO, migration destructive.
 - `*LocalDataSource` (joueur, équipe, war, saison, tournoi) : enveloppes fines des DAO.
 - `MoshiListConverter<T>` : base des convertisseurs JSON ; `WarTrackConverter` tolère les types numériques.
-- `PlayerEntity`, `TeamEntity`, `WarEntity`, `SeasonEntity`, `TournamentEntity` ; `TeamEntity.unknown(id)` pour l'adversaire non résolu.
+- `PlayerEntity`, `TeamEntity`, `WarEntity`, `SeasonEntity`, `TournamentEntity` ; `TeamEntity.unknown(id, name)` pour l'adversaire non résolu.
 - `ListExtension` : `withFullStats`, `withFullTeamStats`, `withTrackStats`, `rankPilots`, `rankBaggers`, `percentShares`.
 - `DataSnapshotExtension` : `toWar` / `toUser` / `toSeason`, nœud invalide → `null`.
 - `WarExtension` : `is24p`, `withTracks` (score hôte brut), `isCreator`.

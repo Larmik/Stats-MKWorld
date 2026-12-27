@@ -211,11 +211,9 @@ class StatsFullViewModel @AssistedInject constructor(
             // DataStore) ; pour un autre joueur (statsfull), fallback initiales.
             val isCurrentPlayer = userId == null || userId == currentPlayer?.id?.toString()
             val playerLogo = currentPlayer?.userSettings?.avatar
-                ?.takeIf { it.isNotEmpty() && isCurrentPlayer }
+                ?.takeIf { isCurrentPlayer }
                 ?.mkcentralUrl
-            val teamLogo = team?.logo
-                ?.takeIf { it.isNotEmpty() }
-                ?.mkcentralUrl
+            val teamLogo = team?.logo?.mkcentralUrl
 
             // Wars de l'équipe triées chrono (war.id = timestamp) : base commune du fenêtrage
             // de toutes les sections. Fenêtre N = N dernières wars.
@@ -299,7 +297,7 @@ class StatsFullViewModel @AssistedInject constructor(
     ): OpponentPodiums {
         if (wars.isEmpty()) return OpponentPodiums()
         val all = opponentTeams
-            .withFullTeamStats(wars = wars, userId = userId, is24p = is24p)
+            .withFullTeamStats(wars = wars, unknownName = databaseRepository.unknownTeamName, userId = userId, is24p = is24p)
             .map { RankingItem.OpponentRanking(it.first, it.second) }
         val rankable = all.filter { it.stats.warStats.warsPlayed >= Stats.MIN_RANKING_SAMPLE }
         val byCount = all.sortedByDescending { it.stats.warStats.warsPlayed }

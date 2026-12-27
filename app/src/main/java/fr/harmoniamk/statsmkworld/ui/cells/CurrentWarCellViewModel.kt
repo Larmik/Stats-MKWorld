@@ -40,7 +40,7 @@ class CurrentWarCellViewModel @AssistedInject constructor(
     val state = combine(warFlow.filterNotNull(), dataStoreRepository.mkcTeam) { war, teamHost ->
                 val details = WarDetails(war)
                 State(
-                    header = WarCellHeader.of(details, teamHost, databaseRepository.opponentTeams(details.war)),
+                    header = WarCellHeader.of(details, teamHost, databaseRepository.opponentTeams(details.war), databaseRepository.unknownTeamName),
                     remaining = ScoringConstants.TRACKS_PER_WAR - war.tracks.size
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())

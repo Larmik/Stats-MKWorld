@@ -1,5 +1,8 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import fr.harmoniamk.statsmkworld.R
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import fr.harmoniamk.statsmkworld.extension.findTeam
 import fr.harmoniamk.statsmkworld.extension.opponentTeam
 import dagger.Binds
@@ -15,7 +18,7 @@ import fr.harmoniamk.statsmkworld.datasource.local.PlayerLocalDataSourceInterfac
 import fr.harmoniamk.statsmkworld.datasource.local.SeasonLocalDataSourceInterface
 import fr.harmoniamk.statsmkworld.datasource.local.TeamLocalDataSourceInterface
 import fr.harmoniamk.statsmkworld.datasource.local.TournamentLocalDataSourceInterface
-import fr.harmoniamk.statsmkworld.datasource.local.WarLocalDataSource
+import fr.harmoniamk.statsmkworld.datasource.local.WarLocalDataSourceInterface
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +41,8 @@ interface DatabaseRepositoryInterface {
 
     suspend fun addAlly(entity: PlayerEntity)
 
+    /** Libellé localisé d'une équipe irrésoluble (`TeamEntity.unknown`). */
+    val unknownTeamName: String
     fun getTeams(): Flow<List<TeamEntity>>
     suspend fun getTeam(id: String): TeamEntity?
     /**
@@ -79,12 +84,16 @@ interface DatabaseRepositoryModule {
 }
 
 class DatabaseRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val playerLocalDataSource: PlayerLocalDataSourceInterface,
     private val teamLocalDataSource: TeamLocalDataSourceInterface,
-    private val warLocalDataSource: WarLocalDataSource,
+    private val warLocalDataSource: WarLocalDataSourceInterface,
     private val seasonLocalDataSource: SeasonLocalDataSourceInterface,
     private val tournamentLocalDataSource: TournamentLocalDataSourceInterface,
 ) : DatabaseRepositoryInterface {
+
+    override val unknownTeamName: String
+        get() = context.getString(R.string.unknown_team)
 
     override fun getPlayers(): Flow<List<PlayerEntity>> = playerLocalDataSource.getAll().flowOn(Dispatchers.IO)
     override fun getPlayer(playerId: String): Flow<PlayerEntity?> = playerLocalDataSource.getById(playerId)
@@ -120,10 +129,10 @@ class DatabaseRepository @Inject constructor(
     override suspend fun writeTournament(tournament: TournamentEntity) = withContext(Dispatchers.IO) { tournamentLocalDataSource.upsert(tournament) }
 
     override suspend fun opponentTeam(rosterId: String): TeamEntity =
-        getTeams().firstOrNull().orEmpty().opponentTeam(rosterId)
+        getTeams().firstOrNull().orEmpty().opponentTeam(rosterId, unknownTeamName)
 
     override suspend fun opponentTeams(war: War): List<TeamEntity> {
         val teams = getTeams().firstOrNull().orEmpty()
-        return war.teamOpponent.map { teams.opponentTeam(it) }
+        return war.teamOpponent.map { teams.opponentTeam(it, unknownTeamName) }
     }
 }

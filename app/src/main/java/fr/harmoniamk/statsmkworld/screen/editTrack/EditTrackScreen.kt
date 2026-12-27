@@ -197,7 +197,7 @@ private fun ColumnScope.PositionsTab(
                         pair.forEach { playerPosition ->
                             val playerId = playerPosition.position.playerId
                             PlayerShockCell(
-                                name = (playerPosition.player?.name ?: playerId).displayName,
+                                name = playerPosition.player?.name?.displayName ?: stringResource(R.string.unknown_player),
                                 position = playerPosition.position.position,
                                 is24p = state.is24p,
                                 maxPosition = state.maxPosition,

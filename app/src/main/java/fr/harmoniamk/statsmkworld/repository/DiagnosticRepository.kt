@@ -318,7 +318,7 @@ class DiagnosticRepository @Inject constructor(
                                 war = war,
                                 tournament = tournament,
                                 createdAt = createdAt,
-                                opponents = war.teamOpponent.map { localTeams.opponentTeam(it) }
+                                opponents = war.teamOpponent.map { localTeams.opponentTeam(it, databaseRepository.unknownTeamName) }
                             )
                         }
                 }

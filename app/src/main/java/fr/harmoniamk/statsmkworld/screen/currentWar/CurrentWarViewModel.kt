@@ -2,6 +2,8 @@
 
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.channels.Channel
@@ -58,7 +60,8 @@ class CurrentWarViewModel @Inject constructor(
         val buttonsVisible: Boolean = false,
         val isCreator: Boolean = false,
         val roster: MKCTeamRoster? = null,
-        val opponentsScores: Map<String, Int> = mapOf()
+        val opponentsScores: Map<String, Int> = mapOf(),
+        val readError: Boolean = false
 
     )
 
@@ -78,7 +81,11 @@ class CurrentWarViewModel @Inject constructor(
     init {
         dataStoreRepository.mkcPlayer
             .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
-            .flatMapLatest { firebaseRepository.listenToCurrentWar(it) }
+            // Lecture refusée (tracée par le repository) : dernier état conservé, message si rien n'est affiché.
+            .flatMapLatest {
+                firebaseRepository.listenToCurrentWar(it)
+                    .catch { _state.value = _state.value.copy(readError = true) }
+            }
             .onEach { war ->
                 // War supprimée (fin ou annulation sur un autre appareil) : retour à l'accueil.
                 if (war == null) {
@@ -93,6 +100,7 @@ class CurrentWarViewModel @Inject constructor(
                 if (war.tracks.any { track -> track.positions.any { it.playerId !in localIds } })
                     // Hors ligne : le repli MKCentral peut lever, l'affichage ne doit pas en pâtir.
                     runCatching { fetchUseCase.restoreCurrentWarPlayers(war) }
+                        .onFailure { if (it is CancellationException) throw it }
                 // Équipe absente du cache : la war s'affiche quand même, hôte inconnu.
                 val team = dataStoreRepository.mkcTeam.firstOrNull()
                 val teamOpponents = databaseRepository.opponentTeams(war)
@@ -104,7 +112,7 @@ class CurrentWarViewModel @Inject constructor(
                     details = WarDetails(war),
                     players = warPlayersUseCase.withPlayersList(war),
                     // Avatar de l'équipe, nom/tag du roster hôte.
-                    teamHost = team.hostDisplayTeam(war.teamHost),
+                    teamHost = team.hostDisplayTeam(war.teamHost, databaseRepository.unknownTeamName),
                     teamOpponent = teamOpponents,
                     buttonsVisible = buttonsVisible,
                     isCreator = isCreator,

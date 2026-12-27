@@ -54,7 +54,7 @@ class WarDetailsViewModel @AssistedInject constructor(
             State(
                 details = details,
                 players = warPlayersUseCase.withPlayersList(details.war),
-                teamHost = teamHost.hostDisplayTeam(details.war.teamHost),
+                teamHost = teamHost.hostDisplayTeam(details.war.teamHost, databaseRepository.unknownTeamName),
                 teamOpponent = teamOpponents,
                 roster = roster
             )

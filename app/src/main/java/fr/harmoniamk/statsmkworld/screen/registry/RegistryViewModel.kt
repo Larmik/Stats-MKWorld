@@ -2,6 +2,7 @@
 
 package fr.harmoniamk.statsmkworld.screen.registry
 
+import fr.harmoniamk.statsmkworld.model.local.SearchStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import androidx.lifecycle.ViewModel
@@ -27,8 +28,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RegistryViewModel @Inject constructor(private val mkCentralRepository: MKCentralRepositoryInterface, databaseRepository: DatabaseRepositoryInterface) : ViewModel() {
-
-    enum class SearchStatus { IDLE, LOADING, DONE, ERROR }
 
     data class State(
         val playerList: List<MKCPlayer> = listOf(),

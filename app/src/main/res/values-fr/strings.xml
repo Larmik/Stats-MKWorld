@@ -584,4 +584,6 @@
     <string name="team_role_error">Échec du changement de rôle, vérifie ta connexion</string>
     <string name="sub_error">Échec du remplacement, vérifie ta connexion</string>
     <string name="sub_loading">Remplacement en cours…</string>
+    <string name="unknown_team">Équipe inconnue</string>
+    <string name="addwar_error_read">Impossible de lire la war en cours</string>
 </resources>

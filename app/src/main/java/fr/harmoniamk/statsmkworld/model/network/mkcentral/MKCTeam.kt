@@ -25,7 +25,7 @@ data class MKCTeam(
         creationDate = proto.creationDate,
         language = proto.language,
         color = proto.color,
-        logo = proto.logo,
+        logo = proto.logo.takeIf { it.isNotEmpty() },
         approvalStatus = proto.approvalStatus,
         rosters = proto.rostersList.map { MKCTeamRoster(it) }
 

@@ -8,20 +8,20 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 
 | Zone | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 1 | 2 | 12 |
-| A02 — [Modèles](areas/A02-modeles.md) | 0 | 1 | 9 |
-| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 6 | 9 |
-| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 1 | 12 |
-| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 1 | 8 |
-| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 2 | 10 |
+| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 1 | 0 | 12 |
+| A02 — [Modèles](areas/A02-modeles.md) | 0 | 0 | 9 |
+| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 1 | 9 |
+| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 0 | 12 |
+| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 0 | 8 |
+| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 0 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 5 | 14 |
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 1 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 0 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 3 | 19 | 107 |
-| **Total dédoublonné** | **2** | **18** | **101** |
+| Total relevé par zone | 3 | 7 | 107 |
+| **Total dédoublonné** | **2** | **7** | **101** |
 
-Fusions : secret Discord (A01, A09), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06).
+Fusions : secret Discord (A01, A09), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06).
 
 Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
 
@@ -35,47 +35,11 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 
 ## 🟠 Importants
 
-### A01 — Socle : activité, API, base locale, data sources, extensions
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-| O4 | Tout échec réseau part en `recordException`, y compris les appels annulés (recherche à la saisie, timeout de synchro) et l'absence de réseau : Crashlytics est pollué. | — | `api/NetworkResponseCallAdapterFactory.kt:49-51,79-81` | A01 | — |
-| O5 | « Équipe inconnue » en dur : affiché en français dans l'app en anglais. | `ui-strings.md` | `database/entities/TeamEntity.kt:46` | A01 | — |
-
-### A02 — Modèles
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-| O8 | **Champs absents relus comme chaînes vides.** `MKCTeam(proto).logo`, `MKCUserSettings.aboutMe` et `MKCFriendCode.description` rendent `""` au lieu de `null` ; `MKCPlayer(proto)` crée toujours un `discord`, même absent. Effets : ligne Discord vide sur le profil, requête inutile vers `https://mkcentral.com` pour une équipe sans logo. Deux VM compensent par `takeIf { isNotEmpty() }`. | `data-proto-datastore.md` | `model/network/mkcentral/MKCTeam.kt:28`, `MKCPlayer.kt:24`, `MKCUserSettings.kt:20`, `MKCFriendCode.kt:27` ; `screen/playerProfile/PlayerProfileScreen.kt:220` | A02 | — |
-
 ### A03 — Repositories, création de war, saisie de course
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O15 | Recherche sensible aux accents pour les adversaires (AddWar), les circuits (AddTrack) et les Classements, alors que `String.normalized()` sert déjà à l'Annuaire. AddWar n'a en plus aucun état vide « Aucun résultat ». | `code-style.md` | `screen/addWar/AddWarViewModel.kt:229`, `screen/addTrack/AddTrackViewModel.kt:131`, `screen/stats/ranking/StatsRankingViewModel.kt:309,361` | A03, A05 | — |
 | [~] O16 | Une war lancée sur un autre appareil pendant la saisie ne grise ses joueurs qu'après une synchro ou une réouverture de l'assistant (`users/` n'est pas écouté). | — (correctness) | `screen/addWar/AddWarViewModel.kt:148`, `extension/PlayerEntityExtension.kt` | A03 | — |
-| O23 | `onCancelled` vide : un refus des règles RTDB rend le flux muet, sans trace ni fermeture ; AddWar l'affiche comme « hors ligne » | `data-repositories.md` | `repository/FirebaseRepository.kt:200` | A03 | — |
-| O24 | `runCatching` autour d'appels `suspend` sans relancer `CancellationException` : l'annulation du worker est avalée et la boucle continue | `kotlin-android.md` | `repository/TournamentRepository.kt:45,74` | A03 | — |
-| O25 | Écriture d'image en échec après l'insertion MediaStore : l'entrée vide reste dans la galerie | — (correctness) | `repository/PDFRepository.kt:91` | A03 | — |
-| O26 | `DatabaseRepository` injecte la classe `WarLocalDataSource` au lieu de son interface, seule des cinq data sources | `architecture.md` | `repository/DatabaseRepository.kt:82` | A03 | — |
-
-### A04 — War en cours, Tab, coquille Accueil, Profil, Debug
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-| O31 | Pôle Profil : « Ajouter un ally » s'ouvre sans vider la recherche ni les résultats, contrairement à `TeamProfileScreen.kt:119-123` et à la doc. | ui-components | `screen/profile/ProfileScreen.kt:114` | A04 | — |
-
-### A05 — Annuaire, inscription, statistiques
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-
-### A06 — Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-| O66 | **Joueur absent de Room masqué dans le détail de course.** Sa position est ignorée : moins de 6 tuiles, sans avertissement, alors que le score l'inclut. | `ui-roster-player.md` (dégrader, par analogie) | `screen/trackDetails/TrackDetailsViewModel.kt:59-63` | A06 | — |
-| O68 | **Recherche d'allié sans retour.** Un échec réseau et une recherche sans résultat laissent la même feuille vide, sans chargement ni message. | `viewmodel-actions.md` | `screen/teamProfile/TeamProfileViewModel.kt:110`, `TeamProfileScreen.kt:104-111` | A06 | — |
 
 ### A07 — Cellules et cartes de stats partagées
 
@@ -92,11 +56,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | O85 | Commandes maison sans rôle ni état pour TalkBack (case, onglet, étape, pastille). Accessibilité hors v1 selon le pôle 27. | — | `ui/MKCheckbox.kt:33`, `ui/MKSegmentedSelector.kt:49`, `ui/MKStepper.kt:41`, `ui/MKChip.kt:37` | A08 | — |
-
-### A09 — Ressources, manifeste et module app
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
 
 ## 🔵 Améliorations, par thème
 
@@ -358,7 +317,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `
 - `CLAUDE.md` § Build (l. 23) — modifier — même affirmation : « Échoue sans `local.properties` » — `app/build.gradle.kts:15-18` (A10)
 - `CLAUDE.md` § Layout (l. 14-17) — ajouter — `activity/`, `api/`, `application/`, `serializers/` et `model/selectors/` existent et ne sont pas cités. Fichier au plafond de 40 lignes : compléter les lignes existantes (A10)
 
-À ne pas modifier : FUNCTIONAL §9 (Alliés) annonce la remise à zéro de la recherche à chaque ouverture ; c'est le code qui est en tort (O31).
 
 ## Cahier de tests
 
@@ -406,7 +364,6 @@ Pôle 10
 
 Pôle 11
 
-- AddTrack : recherche sans accent (« ile choco ») — `screen/addTrack/AddTrackViewModel.kt:131` (A03)
 - Édition de course ou sélection de pénalité conservée après plus de 5 s en arrière-plan ; CT-13.11 ne couvre que le Tab — `screen/editTrack/EditTrackViewModel.kt:69-89` (A04)
 - Butées du résumé : bouton « − » grisé à 0 éclair — `ui/cells/PlayerShockCell.kt:82` (A07)
 
@@ -422,7 +379,6 @@ Pôle 15
 - Curseur à 5, changer de saison, puis changer de tri : le curseur doit rester à 1 — `StatsRankingViewModel.kt:196-200,289` (A05)
 - Multi-roster désactivé (équipe 2601) : totaux de la fiche = totaux du classement (CT-25.35 ne lit que Accueil et Stats) (A05)
 - Fiche Adversaire « Joueur » avec une war partielle : éclairs / war — `OpponentDetailViewModel.kt:164-166` (A05)
-- Recherche sans accent dans Classements › Circuits (« ile » pour « Île Choco 1 ») — `StatsRankingViewModel.kt:361` (A05)
 - Cartes « Top / Bot équipe » et « adversaire » : ligne Top 6 absente, lignes à 0 masquées, carte absente en vue Joueur. Aucun cas trouvé par recherche — `ui/stats/MKTopBottomStatsCard.kt:46-52` (A07)
 
 Pôle 16
@@ -477,7 +433,6 @@ Pôle 23
 - CT-8.2 — un appareil hors ligne n'atteint pas le toast attendu ; garder l'attendu si le code est corrigé — `AddWarViewModel.kt:364` (A03)
 - CT-8.3 — l'attendu (« équipe introuvable », aucune war) contredit le code actuel : la garde `team == null` n'est jamais vraie — `AddWarViewModel.kt:409` (A03)
 - CT-8.5 — pas de bouton « Suivant » dans AddWar : passage automatique — `AddWarViewModel.kt:297,341` (A03)
-- CT-8.7 — attendus non tenus : recherche sensible aux accents, aucun message « Aucun résultat » — `AddWarViewModel.kt:229`, `AddWarScreen.kt:199` (A03)
 - CT-8.8 et CT-8.13 — contradictoires sur la liste au retour (filtrée / complète) ; le code affiche un champ rempli et une liste complète — `AddWarViewModel.kt:185`, `AddWarScreen.kt:83` (A03)
 - CT-8.9 — le libellé « roster unique » n'existe pas : la ligne affiche « roster · TAG » — `AddWarScreen.kt:210` (A03)
 - CT-8.10 — étapes 4 et 5 infaisables : au 6ᵉ joueur, le Récap remplace la liste — `AddWarViewModel.kt:341` (A03)
@@ -519,7 +474,6 @@ Pôle 23
 - CT-17.16 — « Ally » attendu ; en français l'app affiche « Allié », en majuscules dans la pastille — `res/values-fr/strings.xml:387`, `ui/cells/ProfileCells.kt:64`. Idem pour les autres rôles : « LEADER », « ADMIN », « MEMBRE » (A07, A06)
 - CT-18.5 : le second bouton est « Retour », pas « Annuler » (`TeamProfileScreen.kt:160`) ; la saison 5 débute à 00:01, pas 00:00 (`repository/SeasonRepository.kt:75`) (A06, A03)
 - CT-18.9 : étape 4, le toast est le même qu'à l'étape 3 (« … pendant une war »), pas un toast de lecture — `TeamProfileViewModel.kt:213` (A06)
-- CT-20.1 : ajouter « Équipe inconnue » aux textes à surveiller en anglais : hors `strings.xml`, la recherche ne le voit pas — `database/entities/TeamEntity.kt:46` (A01)
 - CT-20.1 : attend « 1-loss streak » et l'équivalent « 1 défaite » ; le code affiche « Série de 1 défaites » — `res/values-fr/strings.xml:187`. Y ajouter la recherche de libellés anglais ou « ally » dans l'interface française (A09)
 - CT-20.5 — 48 dp exigés ; cotes du code 22 dp (±) et 23 dp (ⓘ) : KO attendu tant que O74 reste ouvert — `ui/cells/PlayerShockCell.kt:158`, `ui/stats/MKStatInfoButton.kt:41` (A07)
 - CT-22.1 et CT-22.2 : ids fictifs (99901 à 99904) toujours écartés, et nom lu sur MKCentral et non en RTDB : utiliser des ids réels — `usecase/FetchUseCase.kt:230-232` (A08)
