@@ -299,3 +299,18 @@ fun List<WarEntity>.filterBySeason(season: SeasonEntity?): List<WarEntity> {
 /** Filtre Amicaux / Officiels, appliqué avant tout calcul : amical = sans `tournamentId`. */
 fun List<WarEntity>.filterByKind(kind: WarKindFilter): List<WarEntity> =
     filter { war -> if (war.tournamentId == null) kind.friendly else kind.official }
+
+/** Équipe portant [id] comme teamId, à défaut comme rosterId (équipe parente). */
+fun List<TeamEntity>.findTeam(id: String): TeamEntity? =
+    firstOrNull { it.id == id } ?: firstOrNull { team -> team.rosters.any { it.id == id } }
+
+/** Adversaire à la granularité roster : nom et tag du roster, `TeamEntity.unknown` si irrésoluble. */
+fun List<TeamEntity>.opponentTeam(rosterId: String): TeamEntity =
+    findTeam(rosterId)?.let { team ->
+        val roster = team.rosters.firstOrNull { it.id == rosterId }
+        team.copy(
+            id = rosterId,
+            name = roster?.name ?: team.name,
+            tag = roster?.tag ?: team.tag
+        )
+    } ?: TeamEntity.unknown(rosterId)

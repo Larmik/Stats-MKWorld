@@ -30,12 +30,12 @@ Outillage Debug : mode matrice, diagnostics, migrations, outils de recette, sess
 - `ProfileScreen` : onglets Joueur / Équipe et sheet « Ajouter un ally ».
 - `PlayerProfileScreen`, `PlayerProfileContent` / `PlayerProfileViewModel` : fiche joueur partagée entre le pôle (`Routes.ME_ID`) et la route `Player/Profile/{id}`.
 - `DebugScreen` / `DebugViewModel` : outils et diagnostics ; `DebugMessage` porte id de ressource et arguments.
-- `DebugSessionScreen` / `DebugSessionViewModel` : connexion par id joueur, via `LoginUseCase`.
+- `DebugSessionScreen` / `DebugSessionViewModel` : connexion par id joueur, via `LoginUseCase` (identité précédente rétablie si la synchro échoue).
 
 ## Dépendances et flux
 
 - **Entrées** : routes de `RootScreen.kt` (`Home`, `Home/CurrentWar`, `Home/CurrentWar/Actions`, `Home/EditTrack/{is24p}`, `Player/Profile/{id}`, `Player/Profile/Debug`, `Signup/Debug`) ; objets `WarDetails` / `WarTrackDetails` par `NavPayload`.
-- **Utilise** : `FirebaseRepository`, `DataStoreRepository`, `DatabaseRepository`, `DiagnosticRepository`, `LorenziRepository`, `PDFRepository`, `AllyRepository`, `NotificationRepository`, `RemoteConfigRepository`, `WorkerRepository` ; `FetchUseCase`, `LoginUseCase`, `CurrentRoleUseCase`, `WarPlayersUseCase`.
+- **Utilise** : `FirebaseRepository`, `DataStoreRepository`, `DatabaseRepository`, `DiagnosticRepository`, `LorenziRepository`, `PDFRepository`, `AllyRepository`, `MKCentralRepository`, `NotificationRepository`, `RemoteConfigRepository`, `WorkerRepository` ; `FetchUseCase`, `LoginUseCase`, `CurrentRoleUseCase`, `WarPlayersUseCase`.
 - **War en cours** : RTDB `currentWars` → `listenToCurrentWar` → `WarDetails` → écran. Écritures : RTDB puis DataStore (pénalité, course) ; Room et DataStore puis RTDB (validation).
 - **Tab** : saisie → contrôle contre `WarDetails.scoreOpponent` (brut) → PNG HLorenzi ou JPEG local → `Intent.ACTION_SEND`.
 - **Profil** : DataStore `mkcPlayer` (moi) ou MKCentral `getPlayer` (autre) → rôle RTDB → `State` ; `fetchData` pour la synchro.

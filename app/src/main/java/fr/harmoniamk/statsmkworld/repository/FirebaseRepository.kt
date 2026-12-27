@@ -47,6 +47,8 @@ interface FirebaseRepositoryInterface {
 
     //SplashScreen/Login
     suspend fun getUsers(teamId: String): List<User>
+    /** Membres de l'équipe ; `null` si la lecture échoue, liste vide si le nœud est absent. */
+    suspend fun getMembers(teamId: String): List<User>?
     suspend fun getUser(teamId: String, id: String): User?
     /** Rôle brut d'un membre ; `null` si la lecture échoue, celui de Membre si le nœud est absent. */
     suspend fun getRole(teamId: String, id: String): Int?
@@ -57,6 +59,9 @@ interface FirebaseRepositoryInterface {
 
     /** Met à jour le seul rôle d'un membre existant (`updateChildren`, les autres champs sont préservés). */
     suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean
+
+    /** Met à jour les seuls nom et id Discord d'un membre existant (rôle préservé). */
+    suspend fun updateUserIdentity(teamId: String, id: String, name: String, discordId: String): Boolean
 
     /** Libère un joueur (ou allié) sans lecture préalable : l'écriture est mise en file par le SDK hors ligne. */
     fun releaseCurrentWar(teamId: String, playerId: String, isAlly: Boolean)
@@ -90,7 +95,7 @@ interface FirebaseRepositoryInterface {
     suspend fun writeAlly(teamId: String, user: User): Boolean
     suspend fun deleteAlly(teamId: String, ally: String): Boolean
 
-    suspend fun writeTags(tags: List<Tag>)
+    suspend fun writeTags(tags: List<Tag>): Boolean
 }
 
 @Module
@@ -168,10 +173,11 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         }
     }
 
-    override suspend fun getUsers(teamId: String): List<User> = withContext(Dispatchers.IO) {
+    override suspend fun getUsers(teamId: String): List<User> = getMembers(teamId).orEmpty()
+
+    override suspend fun getMembers(teamId: String): List<User>? = withContext(Dispatchers.IO) {
         database.child("users").child(teamId).get().awaitSnapshot()?.children
             ?.mapNotNull { it.toUser() }
-            .orEmpty()
     }
 
     override suspend fun getAllies(teamId: String): List<User>? = withContext(Dispatchers.IO) {
@@ -220,6 +226,9 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun updateUserRole(teamId: String, id: String, role: Int): Boolean =
         database.child("users").child(teamId).child(id).updateChildren(mapOf("role" to role)).awaitWrite()
+
+    override suspend fun updateUserIdentity(teamId: String, id: String, name: String, discordId: String): Boolean =
+        database.child("users").child(teamId).child(id).updateChildren(mapOf("name" to name, "discordId" to discordId)).awaitWrite()
 
     override suspend fun updatePlayerCurrentWar(teamId: String, player: PlayerEntity, currentWar: String) = withContext(Dispatchers.IO) {
         val ref = database.child(if (player.isAlly) "newAllies" else "users").child(teamId).child(player.id)
@@ -298,7 +307,6 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     override suspend fun deleteAlly(teamId: String, ally: String): Boolean =
         database.child("newAllies").child(teamId).child(ally).removeValue().awaitWrite()
 
-    override suspend fun writeTags(tags: List<Tag>) {
-        database.child("tags").setValue(tags)
-    }
+    override suspend fun writeTags(tags: List<Tag>): Boolean =
+        database.child("tags").setValue(tags).awaitWrite()
 }
