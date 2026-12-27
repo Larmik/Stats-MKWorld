@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
+import fr.harmoniamk.statsmkworld.extension.hostRoster
 import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
@@ -86,27 +88,24 @@ class CurrentWarViewModel @Inject constructor(
                 if (war.tracks.any { track -> track.positions.any { it.playerId !in localIds } })
                     // Hors ligne : le repli MKCentral peut lever, l'affichage ne doit pas en pâtir.
                     runCatching { fetchUseCase.restoreCurrentWarPlayers(war) }
-                dataStoreRepository.mkcTeam.firstOrNull()?.let { teamHost ->
-                    val teamOpponents = databaseRepository.opponentTeams(war)
-                    val isCreator = war.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
-                    val buttonsVisible = isCreator && dataStoreRepository.war.firstOrNull() != null
-                    val roster = teamHost.rosters.singleOrNull { roster -> roster.id.toString() == war.teamHost }
+                // Équipe absente du cache : la war s'affiche quand même, hôte inconnu.
+                val team = dataStoreRepository.mkcTeam.firstOrNull()
+                val teamOpponents = databaseRepository.opponentTeams(war)
+                val isCreator = war.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
+                val buttonsVisible = isCreator && dataStoreRepository.war.firstOrNull() != null
+                val roster = team.hostRoster(war.teamHost)
 
-                    _state.value = state.value.copy(
-                        details = WarDetails(war),
-                        players = warPlayersUseCase.withPlayersList(war),
-                        // Avatar de l'équipe, nom/tag du roster hôte.
-                        teamHost = TeamEntity(teamHost).copy(
-                            name = roster?.name ?: teamHost.name,
-                            tag = roster?.tag ?: teamHost.tag
-                        ),
-                        teamOpponent = teamOpponents,
-                        buttonsVisible = buttonsVisible,
-                        isCreator = isCreator,
-                        isOver = war.tracks.size == ScoringConstants.TRACKS_PER_WAR,
-                        roster = roster
-                    )
-                }
+                _state.value = state.value.copy(
+                    details = WarDetails(war),
+                    players = warPlayersUseCase.withPlayersList(war),
+                    // Avatar de l'équipe, nom/tag du roster hôte.
+                    teamHost = team.hostDisplayTeam(war.teamHost),
+                    teamOpponent = teamOpponents,
+                    buttonsVisible = buttonsVisible,
+                    isCreator = isCreator,
+                    isOver = war.tracks.size == ScoringConstants.TRACKS_PER_WAR,
+                    roster = roster
+                )
             }
             .launchIn(viewModelScope)
     }
@@ -173,8 +172,8 @@ class CurrentWarViewModel @Inject constructor(
             firebaseRepository.deleteCurrentWar(war.teamHost)
             _backToHome.emit(Unit)
             // Libération des joueurs côté RTDB sans lecture (file SDK si hors ligne).
-            val team = dataStoreRepository.mkcTeam.firstOrNull() ?: return@launch
-            players.forEach { firebaseRepository.releaseCurrentWar(team.id.toString(), it.id, it.rosterId == ALLY_ROSTER_ID) }
+            val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return@launch
+            players.forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.rosterId == ALLY_ROSTER_ID) }
         }
     }
 

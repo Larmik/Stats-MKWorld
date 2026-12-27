@@ -40,7 +40,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 - **Utilise** : `datasource/{local,network}` (A01), `extension/` (`mergedStateIn`, `withTracks`, `isCreator`, `mkWorldRosters`), `model/*` (A02), `CurrentRoleUseCase`, `MKWorkerBuilder` (A08), composants `ui/` (A07, A08).
 - **Utilisé par** : tous les ViewModels, `FetchUseCase`, `LoginUseCase`, `WarPlayersUseCase`, workers, `MainViewModel` ; `DiagnosticRepository` par `DebugViewModel` seul.
-- **Création de war** : rôle RTDB → roster (proto joueur) → war locale → `currentWars/{rosterId}` (5 s) → équipe (proto) → saison 1 → `currentWar` de chaque joueur (RTDB puis Room) → proto war → `currentWars/{rosterId}` → écran War en cours.
+- **Création de war** : à l'ouverture, `currentWar` de `users` / `newAllies` recopiés en Room ; au clic, saisie figée → équipe (proto) → rôle RTDB → roster (proto joueur) → war locale → `currentWars/{rosterId}` (5 s) → équipe relue → saison 1 → `currentWar` de chaque joueur (RTDB puis Room) → proto war → `currentWars/{rosterId}` → écran War en cours.
 - **Ajout de course** : proto war + proto équipe + joueurs Room (`currentWar == war.id`) → `War.withTracks` → `currentWars/{rosterId}` → proto war → retour.
 - **Contrat externe** : `currentWars/` et `tags/` sont lus par WarOverlay.
 

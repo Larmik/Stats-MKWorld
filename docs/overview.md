@@ -152,9 +152,8 @@ Issus d'une lecture statique, non reproduits sur appareil ; détail et référen
 
 - **Sécurité** : secret Discord dans l'APK (R3, #126) ; toute la RTDB ouverte à un compte anonyme (R16, #129).
 - **Connexion** : synchro initiale en échec présentée comme réussie (R11).
-- **Saisie** : retour d'arrière-plan qui réinitialise la création de war (R6).
 - **Synchro** : alliés effacés du cache ou de la RTDB (R14, R15), joueur reconnecté absent de sa war (R13).
-- **Hors ligne** : pôle Wars vide (R12), « Démarrer la war » sans message (R7).
+- **Hors ligne** : pôle Wars vide (R12).
 - **Stats** : adversaires sans roster absents des classements (R1), chargement infini (R9).
 - **Contrat externe** : tout changement de `currentWars/`, de `tags/` ou du barème touche WarOverlay.
 - **Pas de tests automatisés ni de CI** ; recette manuelle par le cahier de tests.

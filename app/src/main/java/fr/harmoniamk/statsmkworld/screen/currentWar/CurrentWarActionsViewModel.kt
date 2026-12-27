@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -139,17 +140,17 @@ class CurrentWarActionsViewModel @Inject constructor(
         // Remplacement sans effet après la dernière course.
         if ((state.value.war?.tracks?.size ?: 0) >= ScoringConstants.TRACKS_PER_WAR) return
         viewModelScope.launch {
-            val team = dataStoreRepository.mkcTeam.firstOrNull() ?: return@launch
             val war = state.value.war ?: return@launch
+            val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return@launch
             val oldPlayer = state.value.currentPlayers?.singleOrNull { it.isSelected }
             val newPlayer = state.value.otherPlayers?.singleOrNull { it.isSelected }
             oldPlayer?.player?.let {
                 databaseRepository.updateUser(it.id, "")
-                firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, "")
+                firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)
             }
             newPlayer?.player?.let {
                 databaseRepository.updateUser(it.id, war.id.toString())
-                firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, war.id.toString())
+                firebaseRepository.updatePlayerCurrentWar(teamId, it, war.id.toString())
             }
             _onBack.emit(Unit)
         }
@@ -171,10 +172,11 @@ class CurrentWarActionsViewModel @Inject constructor(
         if (!state.value.isCreator) return
         viewModelScope.launch {
             val war = state.value.war ?: return@launch
-            val team = dataStoreRepository.mkcTeam.firstOrNull()
+            val teamId = dataStoreRepository.hostTeamId(war.teamHost)
             state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
                 databaseRepository.updateUser(it.id, "")
-                if (team != null) firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, "")
+                // Sans lecture : mise en file par le SDK hors ligne, comme la suppression de la war.
+                if (teamId != null) firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)
             }
             firebaseRepository.deleteCurrentWar(war.teamHost)
             dataStoreRepository.deleteCurrentWar()

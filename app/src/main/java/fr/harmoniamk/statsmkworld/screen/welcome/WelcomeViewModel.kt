@@ -82,7 +82,7 @@ class WelcomeViewModel @Inject constructor(
         val seasons: List<SeasonEntity>,
         val kindFilter: WarKindFilter,
         val wars: List<WarEntity>,
-        val team: MKCTeam,
+        val team: MKCTeam?,
         val currentWar: War?
     )
 
@@ -141,9 +141,9 @@ class WelcomeViewModel @Inject constructor(
 
                 computed.copy(
                     loading = false,
-                    teamName = team.name,
-                    teamLogo = team.logo?.takeIf { it.isNotEmpty() }?.mkcentralUrl,
-                    teamColor = team.color.takeIf { it != 0L },
+                    teamName = team?.name,
+                    teamLogo = team?.logo?.takeIf { it.isNotEmpty() }?.mkcentralUrl,
+                    teamColor = team?.color?.takeIf { it != 0L },
                     playerName = player.name,
                     playerLogo = player.userSettings?.avatar?.takeIf { it.isNotEmpty() },
                     currentWar = currentWar,

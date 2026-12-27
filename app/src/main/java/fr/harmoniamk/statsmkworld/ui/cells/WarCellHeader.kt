@@ -15,7 +15,7 @@ data class WarCellHeader(
     val rosterId: String? = null
 ) {
     companion object {
-        fun of(details: WarDetails, host: MKCTeam, opponents: List<TeamEntity>) = WarCellHeader(
+        fun of(details: WarDetails, host: MKCTeam?, opponents: List<TeamEntity>) = WarCellHeader(
             details = details,
             teamHost = host.hostDisplayTeam(details.war.teamHost),
             teamOpponent = opponents,

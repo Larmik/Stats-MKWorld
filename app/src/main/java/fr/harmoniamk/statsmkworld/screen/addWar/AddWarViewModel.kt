@@ -1,7 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
-import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.isEngaged
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -28,6 +28,7 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Optional
@@ -73,7 +75,10 @@ class AddWarViewModel @AssistedInject constructor(
         // Mode courant : pilote le nombre d'adversaires (1 en 12p, 3 en 24p).
         val is24p: Boolean = false,
         val teamList: List<TeamEntity> = listOf(),
-        val playerList: Map<String, List<PlayerSelector>> = mapOf(),
+        // Joueurs groupés par (rosterId, nom du roster).
+        val playerList: Map<Pair<String, String>, List<PlayerSelector>> = mapOf(),
+        // Saisie de la line-up, conservée même si la liste est momentanément vidée par une synchro.
+        val selectedPlayerIds: Set<String> = emptySet(),
         val teamSelected: List<TeamEntity>? = null,
         // Rosters adverses retenus, alignés sur teamSelected (null = équipe sans roster
         // mkworld). Portent le nom/tag du roster ; l'avatar reste celui de l'équipe.
@@ -122,8 +127,10 @@ class AddWarViewModel @AssistedInject constructor(
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
 
-    val state = databaseRepository.getTeams()
-        .combine(databaseRepository.getPlayers()) { teams, players ->
+    // Ids des wars en cours des rosters de l'équipe ; null tant que tous n'ont pas répondu (hors ligne).
+    private val activeWarIds = MutableStateFlow<Set<String>?>(null)
+
+    val state = combine(databaseRepository.getTeams(), databaseRepository.getPlayers(), activeWarIds) { teams, players, activeIds ->
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             hostTeamId = team?.id?.toString()
             val ownRosters = dataStoreRepository.mkcPlayer.firstOrNull()
@@ -133,26 +140,54 @@ class AddWarViewModel @AssistedInject constructor(
             // Option off : seul le roster du compte est listé (relue à chaque ouverture) ; alliés conservés.
             val multiRoster = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val visiblePlayers = players.filter { multiRoster || it.isAlly || it.rosterId == hostRosterId }
+                .map { releaseIfOrphan(it, activeIds) }
             // Équipe mono-roster : sa propre équipe n'est pas proposée comme adversaire.
             val hostIsMono = (team?.mkWorldRosters()?.size ?: 0) <= 1
             val teams = teams.filterNot { hostIsMono && it.id == hostTeamId }
             this.teams = teams
             this.players = visiblePlayers
             this.currentTeam = team
-            State(
-                is24p = is24p,
-                teamList = visibleTeams(listOf()),
-                isCreating = _state.value.isCreating,
-                playerList = visiblePlayers.map { PlayerSelector(it, false) }.groupBy { selector ->
-                    val roster = team?.rosters?.firstOrNull { it.id.toString() == selector.player.rosterId }
-                    roster?.name.orEmpty()
-                },
-                playerAvatars = visiblePlayers.mapNotNull { player ->
-                    player.avatar?.let { player.id to it.mkcentralUrl }
-                }.toMap()
-            )
+            // La saisie survit aux réémissions (synchro, reprise de collecte) : on ne rafraîchit que les listes.
+            _state.updateAndGet { current ->
+                val selectedIds = current.selectedPlayerIds - visiblePlayers.filter { it.isEngaged }.map { it.id }.toSet()
+                current.copy(
+                    teamList = visibleTeams(current.teamSelected.orEmpty()),
+                    selectedPlayerIds = selectedIds,
+                    playerList = visiblePlayers.map { PlayerSelector(it, it.id in selectedIds) }.groupBy { selector ->
+                        val rosterId = selector.player.rosterId
+                        rosterId to team?.rosters?.firstOrNull { it.id.toString() == rosterId }?.name.orEmpty()
+                    },
+                    buttonEnabled = visiblePlayers.count { it.id in selectedIds } == 6,
+                    playerAvatars = visiblePlayers.mapNotNull { player ->
+                        player.avatar?.let { player.id to it.mkcentralUrl }
+                    }.toMap()
+                )
+            }
         }
         .mergedStateIn(viewModelScope, _state)
+
+    private val currentWarRefresh = viewModelScope.launch {
+        // Le currentWar en cache peut dater d'une war terminée sur un autre appareil : relu à
+        // l'ouverture. Lecture en échec (hors ligne) : liste vide, Room reste tel quel.
+        val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return@launch
+        // Alliés en dernier : leur nœud prime sur un reliquat sous `users`.
+        (firebaseRepository.getUsers(teamId) + firebaseRepository.getAllies(teamId).orEmpty())
+            .associate { it.id to it.currentWar.orEmpty() }
+            .forEach { (id, currentWar) -> databaseRepository.updateUser(id, currentWar) }
+    }
+
+    init {
+        viewModelScope.launch {
+            val rosters = dataStoreRepository.mkcTeam.firstOrNull()?.mkWorldRosters().orEmpty()
+            combine(rosters.map { firebaseRepository.listenToCurrentWar(it.id.toString()) }) { wars ->
+                wars.mapNotNull { it?.id?.toString() }.toSet()
+            }.collect { activeWarIds.value = it }
+        }
+    }
+
+    /** Un currentWar qui ne désigne aucune war en cours n'engage personne. */
+    private fun releaseIfOrphan(player: PlayerEntity, activeIds: Set<String>?): PlayerEntity =
+        if (activeIds == null || player.currentWar in activeIds) player else player.copy(currentWar = "")
 
     /**
      * Bascule 12↔24 sans re-navigation : le nombre d'adversaires change (1 vs 3),
@@ -169,9 +204,9 @@ class AddWarViewModel @AssistedInject constructor(
      * rejointe (Adversaire = reset complet, Joueurs = line-up) ; aller en avant ne réinitialise rien.
      */
     fun onStepChange(step: Int) {
-        val current = state.value.step
+        val current = _state.value.step
         when {
-            step >= current -> _state.value = state.value.copy(step = step)
+            step >= current -> _state.value = _state.value.copy(step = step)
             step == 0 -> resetOpponentSelection()
             else -> resetPlayerSelection()
         }
@@ -182,8 +217,7 @@ class AddWarViewModel @AssistedInject constructor(
      * entre [onModeChange] et [onStepChange] (≥ 2 appelants).
      */
     private fun resetOpponentSelection() {
-        searchQuery = ""
-        _state.value = state.value.copy(
+        _state.value = _state.value.copy(
             step = 0,
             is24p = is24p,
             teamList = visibleTeams(listOf()),
@@ -195,7 +229,8 @@ class AddWarViewModel @AssistedInject constructor(
             expandedRosterTeamId = null,
             expandedRosters = listOf(),
             // Repart d'une line-up vierge (retour à la première étape = restart complet).
-            playerList = state.value.playerList.mapValues { (_, list) ->
+            selectedPlayerIds = emptySet(),
+            playerList = _state.value.playerList.mapValues { (_, list) ->
                 list.map { it.copy(isSelected = false) }
             },
             buttonEnabled = false,
@@ -205,9 +240,10 @@ class AddWarViewModel @AssistedInject constructor(
 
     /** Remet la line-up et le tournoi du Récap à zéro (retour arrière vers l'étape Joueurs). */
     private fun resetPlayerSelection() {
-        _state.value = state.value.copy(
+        _state.value = _state.value.copy(
             step = 1,
-            playerList = state.value.playerList.mapValues { (_, list) ->
+            selectedPlayerIds = emptySet(),
+            playerList = _state.value.playerList.mapValues { (_, list) ->
                 list.map { it.copy(isSelected = false) }
             },
             buttonEnabled = false,
@@ -217,18 +253,19 @@ class AddWarViewModel @AssistedInject constructor(
 
     /** Tournoi choisi au Récap (`null` = amical). */
     fun onTournamentSelected(tournament: Tournament?) {
-        _state.value = state.value.copy(tournament = tournament)
+        _state.value = _state.value.copy(tournament = tournament)
     }
 
     /** Replie le sélecteur de roster inline éventuellement déplié (étape 1). */
     fun collapseRosterPicker() {
-        _state.value = state.value.copy(expandedRosterTeamId = null, expandedRosters = listOf())
+        _state.value = _state.value.copy(expandedRosterTeamId = null, expandedRosters = listOf())
     }
 
     /** Équipes proposées : hors [selected] et filtrées par le terme de recherche courant. */
     private fun visibleTeams(selected: List<TeamEntity>): List<TeamEntity> {
         val query = searchQuery.lowercase()
-        val available = teams.filterNot { selected.contains(it) }
+        val selectedIds = selected.map { it.id }.toSet()
+        val available = teams.filterNot { it.id in selectedIds }
         if (query.isEmpty()) return available
         return available.filter { team ->
             team.tag.lowercase().contains(query)
@@ -241,15 +278,15 @@ class AddWarViewModel @AssistedInject constructor(
 
     fun onSearchTeam(search: String) {
         searchQuery = search
-        _state.value = state.value.copy(teamList = visibleTeams(state.value.teamSelected.orEmpty()))
+        _state.value = _state.value.copy(teamList = visibleTeams(_state.value.teamSelected.orEmpty()))
     }
 
     fun onTeamSelected(team: TeamEntity) {
         // Rosters résolus localement (TeamEntity.rosters), sans appel réseau.
         when {
             // Plusieurs rosters mkworld : déplie le sélecteur inline (2ᵉ clic → replie).
-            team.rosters.size > 1 -> _state.value = state.value.copy(
-                expandedRosterTeamId = team.id.takeIf { it != state.value.expandedRosterTeamId },
+            team.rosters.size > 1 -> _state.value = _state.value.copy(
+                expandedRosterTeamId = team.id.takeIf { it != _state.value.expandedRosterTeamId },
                 // Notre propre roster n'est pas sélectionnable comme adversaire.
                 expandedRosters = team.rosters.filterNot { it.id in ownRosterIds }
             )
@@ -276,7 +313,7 @@ class AddWarViewModel @AssistedInject constructor(
     }
 
     private fun commitTeam(team: TeamEntity, roster: RosterInfo?) {
-        val current = state.value
+        val current = _state.value
         // Garde d'unicité : pas d'ajout en double (double-clic). État courant =
         // source de vérité unique → teamSelected/rostersSelected restent alignés.
         if (current.teamSelected.orEmpty().any { it.id == team.id }) return
@@ -291,7 +328,7 @@ class AddWarViewModel @AssistedInject constructor(
         )
         val allOpponentsPicked = selectedTeams.size == current.opponentCount
         // Moins de 6 joueurs disponibles : la line-up sera impossible, on le dit.
-        if (allOpponentsPicked && players.size < 6) viewModelScope.launch { _toast.emit(R.string.addwar_error_not_enough_players) }
+        if (allOpponentsPicked) viewModelScope.launch { warnIfNotEnoughPlayers() }
         _state.value = current.copy(
             // À l'issue de la sélection complète, on bascule sur l'étape Joueurs.
             step = if (allOpponentsPicked) 1 else 0,
@@ -309,36 +346,46 @@ class AddWarViewModel @AssistedInject constructor(
         )
     }
 
+    private suspend fun warnIfNotEnoughPlayers() {
+        // Attend la relecture des currentWar et les wars en cours ; au-delà de 5 s (hors ligne), Room fait foi.
+        withTimeoutOrNull(5_000L) {
+            currentWarRefresh.join()
+            activeWarIds.first { it != null }
+        }
+        val visibleIds = players.map { it.id }.toSet()
+        val available = databaseRepository.getPlayers().firstOrNull().orEmpty()
+            .count { it.id in visibleIds && !releaseIfOrphan(it, activeWarIds.value).isEngaged }
+        if (available < 6) _toast.emit(R.string.addwar_error_not_enough_players)
+    }
+
     fun onRemoveTeam() {
-        val selectedTeams = state.value.teamSelected.orEmpty().toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
-        val selectedRosterMetas = state.value.rostersSelected.toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
-        val previews = state.value.opponentPreviews.toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
-        _state.value = state.value.copy(
+        val selectedTeams = _state.value.teamSelected.orEmpty().toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
+        val selectedRosterMetas = _state.value.rostersSelected.toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
+        val previews = _state.value.opponentPreviews.toMutableList().apply { if (isNotEmpty()) removeAt(lastIndex) }
+        _state.value = _state.value.copy(
             teamList = visibleTeams(selectedTeams),
             teamSelected = selectedTeams,
             rostersSelected = selectedRosterMetas,
             opponentPreviews = previews,
-            nextButtonEnabled = selectedTeams.size == state.value.opponentCount,
+            nextButtonEnabled = selectedTeams.size == _state.value.opponentCount,
             warName = warName(selectedRosterMetas, selectedTeams)
         )
     }
 
     fun onPlayerSelected(player: PlayerEntity) {
-        val newValues = mutableMapOf<String, List<PlayerSelector>>()
-        state.value.playerList.forEach { pair ->
-            val newList = mutableListOf<PlayerSelector>()
-            pair.value.forEach {
-                when (it.player.id == player.id) {
-                    true -> newList.add(it.copy(isSelected = !it.isSelected))
-                    else -> newList.add(it)
-                }
-            }
-            newValues[pair.key] = newList
+        val current = _state.value
+        val selectedIds = when (player.id in current.selectedPlayerIds) {
+            true -> current.selectedPlayerIds - player.id
+            else -> current.selectedPlayerIds + player.id
+        }
+        val newValues = current.playerList.mapValues { (_, list) ->
+            list.map { it.copy(isSelected = it.player.id in selectedIds) }
         }
         // 6 joueurs → bascule auto sur le Récap ; en retirer un ramène à l'étape Joueurs.
-        val complete = newValues.flatMap { it.value }.count { it.isSelected } == 6
-        _state.value = state.value.copy(
+        val complete = newValues.values.flatten().count { it.isSelected } == 6
+        _state.value = current.copy(
             step = if (complete) 2 else 1,
+            selectedPlayerIds = selectedIds,
             playerList = newValues,
             buttonEnabled = complete
         )
@@ -346,11 +393,13 @@ class AddWarViewModel @AssistedInject constructor(
 
     fun createWar() {
         if (_state.value.isCreating) return
-        _state.value = _state.value.copy(isCreating = true)
+        // Saisie figée au clic : une réémission ou un retour pendant l'écriture ne la modifie pas.
+        val form = _state.value
+        _state.value = form.copy(isCreating = true)
         viewModelScope.launch {
             var ok = false
             try {
-                ok = createWarInternal()
+                ok = createWarInternal(form)
             } finally {
                 // Couvre aussi l'annulation et les exceptions : le bouton ne reste jamais bloqué.
                 if (!ok) _state.value = _state.value.copy(isCreating = false)
@@ -358,10 +407,19 @@ class AddWarViewModel @AssistedInject constructor(
         }
     }
 
-    /** Retourne true si la war est créée ; false sur tout refus ou échec (refus de droits silencieux, toast sur échec). */
-    private suspend fun createWarInternal(): Boolean {
+    /** Retourne true si la war est créée ; false sur tout refus ou échec (droits insuffisants silencieux, toast sur échec). */
+    private suspend fun createWarInternal(form: State): Boolean {
+        if (dataStoreRepository.mkcTeam.firstOrNull() == null) {
+            _toast.emit(R.string.addwar_error_no_team)
+            return false
+        }
         // Garde de droits : Admin/Leader seulement, aucune écriture sinon.
-        if (currentRoleUseCase.currentRole() < Role.ADMIN) return false
+        val role = currentRoleUseCase.currentRoleOrNull()
+        if (role == null) {
+            _toast.emit(R.string.addwar_error_offline)
+            return false
+        }
+        if (role < Role.ADMIN) return false
         val roster = dataStoreRepository.mkcPlayer.firstOrNull()
             ?.mkWorldRoster()?.rosterID?.toString()
         if (roster == null) {
@@ -388,9 +446,8 @@ class AddWarViewModel @AssistedInject constructor(
         }
         // Ids d'opposant dérivés de l'état : rosterId mkworld retenu, sinon
         // fallback teamId, alignés index par index sur teamSelected.
-        val currentState = state.value
-        val selectedTeams = currentState.teamSelected.orEmpty()
-        val opponents = currentState.rostersSelected.mapIndexed { index, rosterMeta ->
+        val selectedTeams = form.teamSelected.orEmpty()
+        val opponents = form.rostersSelected.mapIndexed { index, rosterMeta ->
             rosterMeta?.id ?: selectedTeams.getOrNull(index)?.id.orEmpty()
         }
         val teams = listOf(roster) + opponents
@@ -401,7 +458,7 @@ class AddWarViewModel @AssistedInject constructor(
             tracks = listOf(),
             penalties = listOf(),
             scores = teams.map { WarScore(teamId = it, score = 0) },
-            tournamentId = currentState.tournament?.name
+            tournamentId = form.tournament?.name
         )
         // Debug : vidage différé armé depuis le menu Debug (CT-8.3).
         if (dataStoreRepository.consumeClearTeamOnWarStart()) dataStoreRepository.clearTeam()
@@ -415,9 +472,11 @@ class AddWarViewModel @AssistedInject constructor(
             _toast.emit(R.string.addwar_error_season)
             return false
         }
-        _state.value.playerList.flatMap { it.value }.filter { it.isSelected }.forEach {
-            firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it.player, war.id.toString())
-            databaseRepository.updateUser(it.player.id, war.id.toString())
+        // La relecture d'ouverture ne doit pas écraser les currentWar écrits ci-dessous.
+        currentWarRefresh.cancelAndJoin()
+        form.selectedPlayers.forEach {
+            firebaseRepository.updatePlayerCurrentWar(team.id.toString(), it, war.id.toString())
+            databaseRepository.updateUser(it.id, war.id.toString())
         }
         dataStoreRepository.setCurrentWar(war)
         firebaseRepository.writeCurrentWar(war)

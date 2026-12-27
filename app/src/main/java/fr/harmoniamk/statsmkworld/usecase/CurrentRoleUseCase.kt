@@ -15,6 +15,9 @@ import javax.inject.Singleton
 interface CurrentRoleUseCaseInterface {
     /** Rôle courant ; [Role.MEMBER] si joueur ou équipe absent. */
     suspend fun currentRole(): Role
+
+    /** Comme [currentRole], mais `null` si le rôle est illisible (lecture RTDB en échec). */
+    suspend fun currentRoleOrNull(): Role?
 }
 
 @Module
@@ -30,10 +33,11 @@ class CurrentRoleUseCase @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface
 ) : CurrentRoleUseCaseInterface {
 
-    override suspend fun currentRole(): Role {
+    override suspend fun currentRole(): Role = currentRoleOrNull() ?: Role.MEMBER
+
+    override suspend fun currentRoleOrNull(): Role? {
         val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id ?: return Role.MEMBER
         val playerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: return Role.MEMBER
-        val value = firebaseRepository.getUser(teamId.toString(), playerId.toString())?.role
-        return value?.let { Role.fromFirebase(it) } ?: Role.MEMBER
+        return firebaseRepository.getRole(teamId.toString(), playerId.toString())?.let { Role.fromFirebase(it) }
     }
 }

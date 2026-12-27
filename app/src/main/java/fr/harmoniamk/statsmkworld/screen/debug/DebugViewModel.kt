@@ -23,6 +23,7 @@ import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -308,6 +309,7 @@ class DebugViewModel @Inject constructor(
 
     fun onUpdateBotData() {
         dataStoreRepository.mkcTeam
+            .filterNotNull()
             .onEach {
                 firebaseRepository.getUsers(it.id.toString()).forEach { user ->
                     mkCentralRepository.getPlayer(user.id).successResponse?.let { player ->

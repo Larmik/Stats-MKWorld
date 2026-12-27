@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 478 cas, 110 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435) plus les lots #248 et #249.
+- **Périmètre actuel** : 484 cas, 111 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1138,28 +1138,26 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-8.2 — Démarrer une war hors-ligne  📱🔥 `#186` `#253` `#259` `#302`
+### CT-8.2 — Démarrer une war hors-ligne  📱🔥 `#186` `#253` `#259` `#302` `#436`
 - **Étapes** : 1. Session `C-Leader` Larii ; Wars › « + » ; choisir « Dash Team » puis 6 joueurs jusqu'au récap (« 3 · Récap »). 2. Mode avion on. 3. Appuyer sur « Démarrer la war » ; attendre 12 s ; dump + capture → `off`. 4. `GET currentWars/3931.json`. 5. Mode avion off ; attendre 5 s. 6. Appuyer **deux fois** sur « Démarrer la war » à moins de 200 ms (`adb shell "input tap X Y & input tap X Y"`) ; attendre « WAR EN COURS » ; `GET currentWars/3931.json`.
 - **Attendu** : après 3 : le dump est toujours le récap (« Démarrer la war » présent), pas « WAR EN COURS » ; après 4 : la réponse est `null` (aucune war partielle) ; **verdict humain sur la capture** : toast « Impossible de démarrer la war : vérifie ta connexion et réessaie » vu dans les ~12 s ; après 6 : une seule war dans `currentWars/3931` et un seul écran « WAR EN COURS ».
 - **Constat recette 20/12** : KO. Hors-ligne, il ne se passe rien. Avec réseau, des clics successifs sur Démarrer provoquent des comportements étranges. Suggestion : bloquer le bouton le temps de la requête.
-- **Note** : KO attendu tant que R7 reste ouvert (`review-initiale.md`) : hors ligne, aucun toast (le contrôle de rôle échoue avant celui du réseau).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture ; absence de war et unicité assertables
 - [ ] OK [ ] KO
 
-### CT-8.3 — Démarrer sans équipe en base  📱🔧 `#186` `#302` `#338` `#361`
+### CT-8.3 — Démarrer sans équipe en base  📱🔧 `#186` `#302` `#338` `#361` `#436`
 - **Prérequis** : équipe absente du DataStore (état après échec de synchro / données vidées en Debug).
 - **Étapes** : 1. Session `C-Leader` Larii ; Profil › Debug › « Vider l'équipe au prochain démarrage de war » (§ 0.6). 2. Wars › « + » ; choisir « Dash Team » puis 6 joueurs jusqu'au récap. 3. Appuyer sur « Démarrer la war » ; dump + capture ; `GET currentWars/3931.json`.
 - **Attendu** : le dump reste au récap ou revient à l'Accueil sans « WAR EN COURS » ; `GET` renvoie `null` ; `pidof` non vide (pas de crash). **Verdict humain sur capture** : toast « Impossible de démarrer la war : équipe introuvable ».
 - **Outil requis** : Debug › **Vider l'équipe au prochain démarrage de war** (cf. § 0.6).
-- **Note** : KO attendu tant que O12 reste ouvert (`review-initiale.md`) : la garde « équipe absente » n'est jamais vraie, la war est créée.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump ; l'outil Debug « Vider l'équipe au prochain démarrage de war » est disponible (#361)
 - [ ] OK [ ] KO
 
-### CT-8.4 — Étape Joueurs rafraîchie  📱 `#186` `#302`
-- **Étapes** : 1. Session `C-Leader` Larii ; Wars › « + » › « Dash Team » ; rester à l'étape « 2 · Joueurs » ; dump → `avant` (état de la ligne « Louloutre »). 2. Par REST : `PATCH <RTDB>/users/874/54540.json` avec `{"currentWar":"test-8.4"}` (Louloutre engagé dans une autre war). 3. Provoquer une synchro (l'app n'écoute pas `users/` : un `PATCH` seul ne change rien), par le worker de synchro, sans quitter l'assistant ; attendre 15 s ; dump → `apres`. 4. Remettre : `PATCH … {"currentWar":""}`.
-- **Attendu** : `avant` : Louloutre sélectionnable ; `apres` : Louloutre **indisponible** (non cliquable ou retiré de la liste) et le dump contient toujours « 2 · Joueurs » (l'étape précédente n'a pas été rouverte).
-- **Note** : KO attendu tant que O16 reste ouvert (`review-initiale.md`) : les joueurs engagés dans une autre war restent proposés (règle produit à confirmer).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
+### CT-8.4 — Étape Joueurs rafraîchie  📱 `#186` `#302` `#436`
+- **Prérequis** : `currentWars/4217.json` = `null` ; Aqua (36237, équipe 2601, roster 4642) avec `currentWar` vide.
+- **Étapes** : 1. Session `E-Multi` 28695 Sheidow (roster 4642) ; Wars › « + » › « Dash Team » ; rester à l'étape « 2 · Joueurs » ; dump → `avant` (état de la ligne « Aqua »). 2. Par REST : `PUT <RTDB>/currentWars/4217.json` avec `{"id":436804,"teamHost":"4217","teamOpponent":["3931"]}`, puis `PATCH <RTDB>/users/2601/36237.json` avec `{"currentWar":"436804"}` (Aqua engagé dans une war en cours d'un autre roster). 3. Provoquer une synchro (l'app n'écoute pas `users/` : un `PATCH` seul ne change rien), par le worker de synchro, sans quitter l'assistant ; attendre 15 s ; dump → `apres`. 4. Quitter l'assistant et le rouvrir (sans synchro) jusqu'à « 2 · Joueurs » ; dump + capture → `rouvert`. 5. Sans quitter l'assistant : `DELETE <RTDB>/currentWars/4217.json` (le `currentWar` d'Aqua reste rempli) ; attendre 5 s ; dump → `libere`. 6. Remettre : `PATCH <RTDB>/users/2601/36237.json` avec `{"currentWar":""}`.
+- **Attendu** : `avant` : Aqua sélectionnable ; `apres` et `rouvert` : Aqua **visible, grisé et non cliquable**, et le dump `apres` contient toujours « 2 · Joueurs » (l'étape précédente n'a pas été rouverte) ; `libere` : Aqua de nouveau sélectionnable.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Multi`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-8.5 — Parcours nominal  📱 `#186` `#270` `#294` `#302`
@@ -1183,12 +1181,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.8 — Adversaire multi-roster : sélecteur  📱 `#270` `#302` `#344`
+### CT-8.8 — Adversaire multi-roster : sélecteur  📱 `#270` `#302` `#344` `#436`
 - **Étapes** : 1. Session `C-Leader` Larii (équipe 874) ; Wars › « + » ; taper le nom d'une équipe à plusieurs rosters mkworld (ligne portant « 2 rosters mkworld » dans le dump) ; appuyer dessus ; dump → `d1`. 2. Appuyer sur le 2ᵉ roster ; dump → `d2`. 3. Appuyer sur « Précédent » ; dump → `d3`. 4. Rouvrir l'équipe, choisir l'autre roster ; dump → `d4`.
 - **Attendu** : `d1` : titre « Choisir le roster » et les rosters sous le nom de l'équipe ; `d2` : « 2 · Joueurs » ; `d3` : la barre de recherche et la liste sont cohérentes (champ rempli et liste filtrée par ce texte, ou champ vide et liste entière) ; `d4` : le roster retenu est le 2ᵉ choisi.
 - **Constat recette 20/12** : KO. Au retour, la barre de recherche est remplie mais la liste n'est pas filtrée (liste entière).
 - **Note #270** : le terme de recherche est conservé par le VM et réappliqué à la liste. **#344** : la recherche d'équipes ignore casse et accents.
-- **Note** : KO attendu tant que O14 reste ouvert (`review-initiale.md`) : le retour vide le terme de recherche du VM, champ rempli et liste entière.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1242,10 +1239,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-8.17 — Création : droits selon le rôle  📱🎯 `#302` `#207`
+### CT-8.17 — Création : droits selon le rôle  📱🎯 `#302` `#207` `#436`
 - **Étapes** : 1. Session `C-Membre` AFtt11 (71991, équipe 874) ; onglet Wars ; dump → `membre`. 2. Session `C-Admin` Guyal (5052) ; onglet Wars ; dump → `admin`. 3. Session `C-Leader` Larii ; onglet Wars ; dump → `leader`.
 - **Attendu** : `membre` ne contient **pas** le bouton « + » ; `admin` et `leader` le contiennent.
-- **Note** : création aussi refusée côté ViewModel (aucune écriture) pour un rôle < Admin ; le rôle est relu via `CurrentRoleUseCase` (repli Membre si rôle introuvable).
+- **Note** : création aussi refusée côté ViewModel (aucune écriture) pour un rôle < Admin ; le rôle est relu via `CurrentRoleUseCase` (Membre si le nœud est absent). Rôle illisible (lecture RTDB en échec) : aucune écriture et toast « Impossible de démarrer la war : vérifie ta connexion et réessaie ».
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `C-Admin`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1276,27 +1273,50 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Mono`, `E-Multi`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-8.22 — Nombre de joueurs insuffisant pour démarrer  📱🎯 `#270` `#302`
-- **Étapes** : 1. Équipe 3266 : 3 membres + 4 alliés = 7 joueurs disponibles. Par REST, engager 2 d'entre eux dans une autre war : `PATCH <RTDB>/users/3266/76090.json` et `…/9478.json` avec `{"currentWar":"x"}` (5 disponibles). 2. Session `S-Matrice` 62790 iKamZ ; Wars › « + » ; choisir « Butiteam » ; dump + capture immédiate. 3. Réimporter `/users/3266`.
-- **Attendu** : le dump après 2 ne permet pas de valider l'étape « 2 · Joueurs » (pas de passage à « 3 · Récap ») et « Précédent » reste actif (app non bloquée), `pidof` non vide. **Verdict humain sur capture** : toast « Pas assez de joueurs disponibles pour lancer une war (6 requis) » dès le choix de l'adversaire.
-- **Note #270** : toast « Pas assez de joueurs disponibles pour lancer une war (6 requis) » dès que l'adversaire est choisi.
+### CT-8.22 — Nombre de joueurs insuffisant pour démarrer  📱🎯 `#270` `#302` `#436`
+- **Étapes** : 1. Équipe 3266 : 3 membres + 4 alliés = 7 joueurs disponibles ; `currentWars/4076.json` = `null`. Par REST, engager 2 d'entre eux : `PATCH <RTDB>/users/3266/76090.json` et `…/9478.json` avec `{"currentWar":"436822"}`. 2. Session `S-Matrice` 62790 iKamZ (roster 4076) ; Wars › « + » (assistant ouvert **avant** l'étape 3 : la war est sur le roster du compte). 3. `PUT <RTDB>/currentWars/4076.json` avec `{"id":436822,"teamHost":"4076","teamOpponent":["3931"]}` (5 disponibles). 4. Choisir « Butiteam » ; dump + capture immédiate. 5. `DELETE <RTDB>/currentWars/4076.json` et réimporter `/users/3266`.
+- **Attendu** : le dump après 4 ne permet pas de valider l'étape « 2 · Joueurs » (pas de passage à « 3 · Récap ») et « Précédent » reste actif (app non bloquée), `pidof` non vide. **Verdict humain sur capture** : toast « Pas assez de joueurs disponibles pour lancer une war (6 requis) » dès le choix de l'adversaire.
+- **Note #270** : toast « Pas assez de joueurs disponibles pour lancer une war (6 requis) » après le choix de l'adversaire (5 s au plus) ; les joueurs engagés dans une war en cours ne sont pas comptés comme disponibles.
 - **Constat recette 20/12** : KO. On ne peut pas créer la war et l'app n'est pas bloquée, mais aucun message n'avertit l'utilisateur.
-- **Note** : KO attendu tant que O16 reste ouvert (`review-initiale.md`) : les joueurs engagés restent comptés comme disponibles.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump : à juger sur capture ; blocage de l'étape assertable
 - [ ] OK [ ] KO
 
-### CT-8.23 — AddWar : arrière-plan aux étapes Joueurs et Récap  📱🎯
-- **Note** : KO attendu tant que R6 reste ouvert (`review-initiale.md`).
+### CT-8.23 — AddWar : arrière-plan aux étapes Joueurs et Récap  📱🎯 `#436`
 - **Étapes** : 1. AddWar jusqu'à « 2 · Joueurs » (3 joueurs). 2. Accueil du système, attendre 10 s, revenir. 3. Idem au « 3 · Récap » avec un tournoi choisi.
 - **Attendu** : étape, adversaire, joueurs et tournoi sont conservés.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-8.24 — AddWar : synchro automatique pendant l'assistant  📱🎯
-- **Note** : KO attendu tant que R6 reste ouvert (`review-initiale.md`).
+### CT-8.24 — AddWar : synchro automatique pendant l'assistant  📱🎯 `#436`
 - **Étapes** : 1. AddWar jusqu'au Récap. 2. Forcer le job `UpdateDataWorker`. 3. Attendre 30 s ; dump.
 - **Attendu** : l'assistant reste au Récap avec la même sélection.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-8.25 — Recherche d'adversaire conservée au retour  📱 `#436`
+- **Étapes** : 1. Session `C-Leader` Larii ; Wars › « + » ; taper « Dash » ; dump → `avant`. 2. Appuyer sur « Dash Team » ; attendre « 2 · Joueurs ». 3. « Précédent » ; dump → `apres`.
+- **Attendu** : `apres` : étape « 1 · Adversaire », le champ contient « Dash » et la liste est la même que dans `avant`.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `E-Mono`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-8.26 — Étape Joueurs : roster inconnu ou homonyme  📱🔥🎯 `#436`
+- **Prérequis** : **E-Multi** (équipe 2601), option Multi-roster activée ; un joueur dont le `rosterId` en base n'est pas un roster de l'équipe en cache ; si possible, deux rosters de même nom.
+- **Étapes** : 1. Wars › « + » › adversaire « Dash Team » ; étape « 2 · Joueurs » ; dump avec défilement.
+- **Attendu** : le joueur au roster inconnu est dans une section « Roster », jamais sous « Alliés » ; « Alliés » ne contient que les alliés ; deux rosters de même nom forment deux sections ; aucun crash.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `E-Multi`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : état de données à fabriquer
+- [ ] OK [ ] KO
+
+### CT-8.27 — Annulation hors ligne puis nouvelle war  📱🔥🎯 `#436`
+- **Étapes** : 1. Session `C-Leader` Larii ; créer une war (CT-8.5). 2. Mode avion on ; « Plus d'actions » › « Annuler la war » › confirmer ; relever le délai. 3. Mode avion off ; attendre 10 s ; `GET users/874.json` et `newAllies/874.json`. 4. Wars › « + » › « Dash Team » ; dump.
+- **Attendu** : après 2 : retour à l'Accueil sans attente ; après 3 : les 6 joueurs ont `currentWar` vide ; après 4 : ils sont tous sélectionnables (aucun grisé).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : délai et état RTDB à juger
+- [ ] OK [ ] KO
+
+### CT-8.28 — AddWar : joueur marqué engagé sans war en cours  📱🔥🎯 `#436`
+- **Prérequis** : équipe 3266 (3 membres + 4 alliés) ; `currentWars/4076.json` = `null`.
+- **Étapes** : 1. Par REST : `PATCH <RTDB>/users/3266/76090.json` et `…/9478.json` avec `{"currentWar":"436828"}` (aucune war de cet id). 2. Session `S-Matrice` 62790 iKamZ ; Wars › « + » › « Butiteam » ; dump + capture immédiate → `orphelin`. 3. Choisir Kira (76090). 4. Forcer le job `UpdateDataWorker` ; attendre 30 s ; dump → `apres`. 5. Réimporter `/users/3266`.
+- **Attendu** : `orphelin` : Kira et Razmo sélectionnables (non grisés), 7 joueurs disponibles ; **verdict humain sur capture** : aucun toast « Pas assez de joueurs disponibles » ; `apres` : Kira est toujours dans la line-up.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR` · **Raison** : toast éphémère absent du dump : à juger sur capture
 - [ ] OK [ ] KO
 
 ---
@@ -1374,6 +1394,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. A1 : war en cours, ouvrir une course (puis Actions, puis la saisie). 2. A2 : annuler la war. 3. A1 : attendre 15 s, revenir en arrière.
 - **Attendu** : A1 ne montre plus une war terminée : retour à l'Accueil.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `A2`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : 2ᵉ appareil requis
+- [ ] OK [ ] KO
+
+### CT-9.11 — War en cours sans équipe en base : remplacement, annulation, validation  📱🔧🎯 `#436`
+- **Prérequis** : war de test en cours ; Profil › Debug › « Vider l'équipe (DataStore) » (§ 0.6).
+- **Étapes** : 1. Ouvrir la war en cours ; dump. 2. « Plus d'actions » › « Remplacement » : choisir un sortant et un entrant, « Remplacer » ; dump ; `GET users/874.json`. 3. « Annuler la war » ; `GET currentWars/3931.json` et `users/874.json`. 4. Resynchroniser, créer une war de test terminée non validée, vider de nouveau l'équipe, la valider ; mêmes lectures.
+- **Attendu** : après 1 : la war s'affiche, aucun crash ; après 2 : le remplacement est appliqué ; dans RTDB (`users/874.json`), le sortant a `currentWar` vide et l'entrant porte l'id de la war ; après 3 et 4 : war retirée de `currentWars`, joueurs libérés (`currentWar` vide).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console` · **Grappe** : `G-WAR` · **Raison** : outil Debug et état RTDB à juger
 - [ ] OK [ ] KO
 
 ---
@@ -1476,8 +1503,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-10.15 — Annulation puis remplacement hors ligne  📱🔥🎯
-- **Note** : KO attendu tant que O33 / O34 reste ouvert (`review-initiale.md`).
+### CT-10.15 — Annulation puis remplacement hors ligne  📱🔥🎯 `#436`
+- **Note** : KO attendu tant que O33 / O34 reste ouvert (`review-initiale.md`). Les libérations de joueurs (annulation, joueur sortant) partent en file sans lecture ; le joueur entrant d'un remplacement exige encore une lecture.
 - **Étapes** : 1. War en cours ; mode avion. 2. « Remplacement » ; relever le délai de retour et l'écran. 3. « Annuler la war » ; idem. 4. Rétablir ; comparer Room (écran) et RTDB.
 - **Attendu** : chaque action aboutit ou signale l'échec, sans attente silencieuse ; Room et RTDB restent cohérents.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `W-EnCours`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : délais et cohérence à juger
@@ -2576,6 +2603,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Mode avion ; Profil › « Équipe ». 2. Rétablir, bloquer MKCentral ; ouvrir la fiche d'une autre équipe.
 - **Attendu** : l'onglet Équipe affiche les données locales ; la fiche publique signale l'erreur sans loader sans fin.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : blocage MKCentral par proxy
+- [ ] OK [ ] KO
+
+### CT-17.29 — Onglet Équipe sans équipe en base  📱🔧🎯 `#436`
+- **Prérequis** : Profil › Debug › « Vider l'équipe (DataStore) » (§ 0.6).
+- **Étapes** : 1. Profil › « Équipe » ; attendre 3 s ; dump.
+- **Attendu** : le dump contient « Équipe introuvable », sans loader permanent ; aucun crash.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ---
@@ -3952,9 +3986,6 @@ Recette du 2026-12-25.
 | 🟠 Bug / évolution | CT-18.8, CT-18.7 | Les wars créées avant la première saison sont orphelines. | La saison 1 démarre de facto avec la première war. |
 | 🟠 Évolution | CT-18.9 | Une saison peut être créée pendant une war en cours. | Action indisponible pour tous pendant une war. |
 | 🟠 Comportement | CT-12.5 | Validation hors-ligne : rien ne se passe, puis validation silencieuse au retour du réseau. | Valider en local, rediriger vers l'Accueil, synchroniser plus tard. |
-| 🟠 Bug | CT-8.2, CT-8.16 | Clics successifs sur « Démarrer la war » : comportements étranges ; hors-ligne : rien ne se passe. | Bouton bloqué pendant la requête ; message clair hors-ligne. |
-| 🟠 Bug | CT-8.22 | Pas assez de joueurs : création impossible mais aucun message. | Message explicite. |
-| 🟡 Bug | CT-8.8 | Retour à la sélection d'équipe : barre remplie mais liste non filtrée. | Liste filtrée (ou champ vidé). |
 | 🟡 Bug | CT-17.7 | Ajout d'allié en échec : aucun retour ; recherche et résultats non réinitialisés à la réouverture. | Erreur affichée + bottomsheet fermé ; état réinitialisé à chaque ouverture. |
 | 🟡 Bug | CT-16.3, CT-16.4 | Annuaire : ni loader ni message (aucun résultat / hors-ligne), écran vide. | Loader + messages explicites. |
 | 🟡 Bug | CT-2.4 | Lancement hors-ligne : l'Accueil « tourne dans le vide ». | Afficher les données locales. |
@@ -4198,8 +4229,9 @@ Recette du 2026-12-25.
 | #433 | Connexion avec un compte Discord sans avatar | CT-3.5, CT-3.25 |
 | #434 | Crash quand la war n'est pas d'un roster de l'équipe en cache | CT-7.29 |
 | #435 | Saisie de course : places attribuées au mauvais joueur et doubles appuis | CT-11.7, CT-11.30, CT-11.31 |
+| #436 | Création de war : saisie perdue, échec muet hors ligne et joueurs proposés | CT-8.2, CT-8.3, CT-8.4, CT-8.8, CT-8.17, CT-8.22, CT-8.23, CT-8.24, CT-8.25, CT-8.26, CT-8.27, CT-8.28, CT-9.11, CT-10.15, CT-17.29 |
 
-**Total : 96 tickets référencés.**
+**Total : 97 tickets référencés.**
 
 ---
 

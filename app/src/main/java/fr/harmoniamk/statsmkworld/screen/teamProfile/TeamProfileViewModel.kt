@@ -74,6 +74,8 @@ class TeamProfileViewModel @AssistedInject constructor(
 
     data class State(
         val team: MKCTeam? = null,
+        // Mon équipe absente du cache : message à la place du loader.
+        val noTeam: Boolean = false,
         val members: List<MemberInfo> = listOf(),
         val allyList: List<PlayerEntity> = listOf(),
         val playerList: List<MKCPlayer> = listOf(),
@@ -115,13 +117,14 @@ class TeamProfileViewModel @AssistedInject constructor(
     }
 
     val state =  flowOf(Unit)
-        .mapNotNull {
+        .map {
             when (id) {
                 Routes.ME_ID -> dataStoreRepository.mkcTeam.firstOrNull()
                 else -> mkCentralRepository.getTeam(id).successResponse
             }
         }
-        .map { team ->
+        .mapNotNull { team ->
+            if (team == null) return@mapNotNull State(noTeam = true).takeIf { id == Routes.ME_ID }
             val allyList = when (id) {
                 Routes.ME_ID -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                 else -> listOf()

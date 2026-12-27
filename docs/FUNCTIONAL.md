@@ -299,6 +299,8 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 
 ### Onglet Équipe
 
+Si ton équipe est introuvable sur l'appareil, l'onglet affiche « Équipe introuvable ».
+
 - **La carte d'identité de l'équipe** : logo (ou tag), nom, tag, date de création et bio.
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
@@ -335,7 +337,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 ### Étape 1 — Choisir l'adversaire
 
-- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; revenir à cette étape efface la recherche.
+- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche fonctionne aussi sur les noms de rosters ; si tu reviens à cette étape, ta recherche est conservée et la liste reste filtrée.
 - **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun de tes rosters n'est sélectionnable.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
@@ -344,14 +346,16 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 ### Étape 2 — Composer ton équipe
 
 - Sélectionne **exactement 6 joueurs** parmi ton roster (et tes alliés) ; avec l'option **Multi-roster** activée, parmi les joueurs de tous les rosters de l'équipe (l'option est relue à chaque ouverture de l'assistant). Une pastille verte ✓ apparaît sur chaque joueur choisi ; un compteur « n / 6 » suit ta progression.
-- Si ton équipe (membres et alliés) compte moins de 6 joueurs disponibles, un message l'indique dès le choix de l'adversaire.
+- Un joueur **déjà engagé dans une autre war** encore en cours reste visible mais **grisé** : il n'est pas sélectionnable. La liste est actualisée à l'ouverture de l'assistant (en ligne). Une war terminée libère ses joueurs, même assistant ouvert ; hors ligne, un joueur peut rester grisé.
+- Si ta liste (membres et alliés) compte moins de 6 joueurs disponibles, joueurs engagés non comptés, un message l'indique après le choix de l'adversaire (au bout de 5 s au plus).
+- Ta saisie (adversaire, joueurs, tournoi) est conservée si tu passes l'appli en arrière-plan ou pendant une synchronisation.
 - Dès que les 6 joueurs sont sélectionnés, l'assistant passe **automatiquement** à l'étape suivante. Pour changer la composition, appuie sur « Précédent » : la sélection des joueurs est vidée.
 
 ### Étape 3 — Récapitulatif
 
 - Vérifie l'**adversaire** et ta **composition**.
 - Choisis éventuellement le **tournoi** : « Aucun (amical) » est sélectionné par défaut, ou l'un des tournois officiels (avec son logo). Ce choix est **définitif** : une war terminée ne peut plus être modifiée, tournoi compris.
-- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, au bout de 5 s) : un message l'indique. Hors ligne, il arrive toutefois qu'aucun message ne s'affiche, la vérification de ton rôle échouant avant celle du réseau. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique.
+- Appuie sur **« Démarrer la war »** pour lancer le match. Si tu n'as pas de roster Mario Kart World ou si ton équipe est introuvable, un message l'explique et la war n'est pas lancée. La war n'est pas non plus lancée si une war est déjà en cours pour ton roster (enregistrée sur l'appareil ou sur Firebase) ou si l'appli ne peut pas joindre Firebase (hors-ligne, lecture de ton rôle ou de la war en cours) : un message l'indique. Pendant la création, le bouton est désactivé, donc plusieurs appuis ne créent qu'une seule war. Si ton équipe n'a encore aucune saison, la **saison 1** démarre avec ta première war (à la date de cette war) ; si la lecture ou l'écriture des saisons échoue, la war n'est pas lancée et un message l'indique.
 
 > **Bon à savoir :** si tu reviens en arrière dans l'assistant, la sélection de l'étape que tu rejoins est **remise à zéro** (revenir tout au début efface l'adversaire *et* la composition ; quitter le récapitulatif efface aussi le tournoi choisi). C'est voulu : quand tu recules, c'est pour refaire ton choix.
 
@@ -391,7 +395,7 @@ Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la
 Le bouton **« Plus d'actions »** ouvre trois onglets :
 
 - **Pénalités** — Applique une pénalité (−10, −15 ou −20) à ton équipe ou à l'adversaire. Choisis le montant et l'équipe visée, puis valide : les points sont déduits du score de l'équipe concernée.
-- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Indisponible une fois les 12 courses jouées (bouton grisé).
+- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Indisponible une fois les 12 courses jouées (bouton grisé). « Remplacer » fonctionne même sans équipe enregistrée sur l'appareil si le roster de la war est celui de ton compte ; sinon il est sans effet et aucun message ne s'affiche.
 - **Annuler la war** — Supprime définitivement la war en cours et toutes ses courses (avec une confirmation). À utiliser si la war n'a finalement pas eu lieu.
 
 ### Valider la war
