@@ -25,16 +25,16 @@ Fournit aussi les valeurs Remote Config par défaut et les chemins du FileProvid
 
 - `app/build.gradle.kts` : SDK 28 / 37 / 37, version 4.1.1 (27), signature, `BuildConfig`, dépendances, `protoc` selon l'OS.
 - `app/proguard-rules.pro` : conserve `model.firebase`, `model.local`, `model.network` en `.**`, adapters Moshi, Protobuf, DataStore, Retrofit ; `-dontoptimize`.
-- `AndroidManifest.xml` : 2 permissions, 1 activité exportée, FileProvider, initialiseur WorkManager retiré (Hilt s'en charge).
+- `AndroidManifest.xml` : 1 permission, 1 activité exportée, FileProvider, initialiseur WorkManager retiré (Hilt s'en charge).
 - `res/values/strings.xml`, `res/values-fr/strings.xml` : textes. `res/values/themes.xml` : splash et thème AppCompat ; le design-system réel est dans `ui/Resources.kt`.
 - `res/font/` : Bungee, Nunito (4), Urbanist, mkworld (positions).
 - `res/xml/remote_config_defaults.xml` : `minimumVersion` = 16, `debug_player_id` vide.
-- `res/xml/provider_paths.xml` : `Pictures/` uniquement.
+- `res/xml/provider_paths.xml` : cache `tabs/` uniquement.
 
 ## Dépendances et flux
 
 - `Maps` et `Tournament` (A02) référencent libellés et images ; les écrans et cellules les affichent par `painterResource`.
-- `EditTabViewModel` → `PDFRepository` → `TabRenderer` → `tab_pdf.xml` → JPEG dans Pictures → partage. `LorenziRepository` lit les mêmes fonds sans mise à l'échelle.
+- `EditTabViewModel` → `PDFRepository` → `TabRenderer` → `tab_pdf.xml` → JPEG (Pictures dès Android 10, cache avant) → partage. `LorenziRepository` lit les mêmes fonds sans mise à l'échelle.
 - `local.properties` → Gradle → `BuildConfig.DISCORD_API_*` → `DiscordApi`, `DiscordDataSource`.
 - `RemoteConfigRepository` charge les défauts XML ; `MainViewModel` compare `minimumVersion` au `versionCode`.
 - Catalogue de versions et `gradle.properties` : zone A10.
@@ -44,4 +44,4 @@ Fournit aussi les valeurs Remote Config par défaut et les chemins du FileProvid
 - Services branchés par le module : Firebase (RTDB, Auth, Remote Config, Crashlytics, Analytics), ML Kit Translate, Room (schémas exportés dans `app/schemas/`), WorkManager.
 - Secrets et config (emplacements seuls) : `local.properties` (Discord, keystore), `app/google-services.json`, `app/src/debug/google-services.json` ; tous ignorés par Git.
 - `allowBackup="false"` : aucune sauvegarde Android des données.
-- Poids : environ 19 Mo de PNG dans `res/drawable/`.
+- Poids : environ 19 Mo de PNG, les images de circuits étant dans `res/drawable-nodpi/`.

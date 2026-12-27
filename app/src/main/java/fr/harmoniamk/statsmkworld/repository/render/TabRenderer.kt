@@ -1,10 +1,14 @@
 package fr.harmoniamk.statsmkworld.repository.render
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.pdf.PdfDocument
+import android.icu.text.MessageFormat
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import dagger.Binds
 import dagger.Module
@@ -17,6 +21,7 @@ import fr.harmoniamk.statsmkworld.model.local.PlayerScoreForTab
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import javax.inject.Inject
 import javax.inject.Singleton
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Rendu du tab (gabarit `tab_pdf`) en document PDF ; l'écriture du fichier reste dans `PDFRepository`. */
@@ -63,6 +68,11 @@ class TabRenderer @Inject constructor(@ApplicationContext private val context: C
             details.war.teamOpponent.contains(teamLose?.id) -> details.scoreOpponentWithPenalties.toString()
             else -> ""
         }
+
+        // À égalité, aucune équipe n'est désignée vainqueur.
+        val isTie = details.scoreHostWithPenalties == details.scoreOpponentWithPenalties
+        pdfView.findViewById<View>(R.id.tab_winner_team_asset).isInvisible = isTie
+        pdfView.findViewById<View>(R.id.tab_loser_team_asset).isInvisible = isTie
 
         setPlayerRow(pdfView, playersWin.getOrNull(0), R.id.tab_winner_team_first_player_layout, R.id.tab_winner_team_first_player_name, R.id.tab_winner_team_first_player_score, R.id.tab_winner_team_first_player_rank, R.id.tab_winner_team_first_player_asset)
         setPlayerRow(pdfView, playersWin.getOrNull(1), R.id.tab_winner_team_second_player_layout, R.id.tab_winner_team_second_player_name, R.id.tab_winner_team_second_player_score, R.id.tab_winner_team_second_player_rank, R.id.tab_winner_team_second_player_asset)
@@ -115,7 +125,10 @@ class TabRenderer @Inject constructor(@ApplicationContext private val context: C
                 else -> {
                     pdfView.findViewById<TextView>(rankId).isVisible = true
                     assetId?.let { pdfView.findViewById<ImageView>(it).isVisible = false }
-                    pdfView.findViewById<TextView>(rankId).text = context.getString(R.string.pdf_rank, rank)
+                    // Ordinal selon la langue de la ressource, pas celle du téléphone (repli anglais).
+                    val locale = Locale.forLanguageTag(context.getString(R.string.pdf_rank_locale))
+                    pdfView.findViewById<TextView>(rankId).text =
+                        MessageFormat(context.getString(R.string.pdf_rank), locale).format(arrayOf(rank))
                 }
             }
         } ?: run { pdfView.findViewById<View>(layoutId).isVisible = false }
@@ -142,7 +155,11 @@ class TabRenderer @Inject constructor(@ApplicationContext private val context: C
 
         val doc = PdfDocument()
         val pageWidthPx = scale(1630)
-        val pdfView: View = View.inflate(context, R.layout.tab_pdf, null)
+        // Taille de police du téléphone ignorée : l'image partagée a une largeur fixe.
+        val tabContext = ContextThemeWrapper(context, R.style.SplashScreen).apply {
+            applyOverrideConfiguration(Configuration().apply { fontScale = 1f })
+        }
+        val pdfView: View = View.inflate(tabContext, R.layout.tab_pdf, null)
         // Peupler AVANT de mesurer : la hauteur dépend des lignes visibles (jusqu'à
         // 9 joueurs/équipe + pénalités).
         setPdfData(pdfView, details, teamWin, teamLose, allScores)

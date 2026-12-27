@@ -37,7 +37,7 @@ interface PDFRepositoryInterface {
     }
 
     suspend fun write(pdfDocument: PdfDocument, fileName: String): Uri?
-    /** Enregistre une image déjà encodée (ex. PNG HLorenzi) dans Pictures ; `null` si l'écriture échoue. */
+    /** Enregistre une image déjà encodée (ex. PNG HLorenzi) pour le partage ; `null` si l'écriture échoue. */
     suspend fun writeImage(bytes: ByteArray, fileName: String, mimeType: String): Uri?
     fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>): PdfDocument
 }
@@ -62,7 +62,7 @@ class PDFRepository @Inject constructor(
     override suspend fun write(pdfDocument: PdfDocument, fileName: String): Uri? =
         withContext(Dispatchers.IO) {
             try {
-                saveToPictures(fileName, PDFRepositoryInterface.MIME_JPEG) { pdfToJpg(pdfDocument, it) }
+                saveForSharing(fileName, PDFRepositoryInterface.MIME_JPEG) { pdfToJpg(pdfDocument, it) }
             } catch (_: IOException) {
                 null
             } finally {
@@ -73,14 +73,14 @@ class PDFRepository @Inject constructor(
     override suspend fun writeImage(bytes: ByteArray, fileName: String, mimeType: String): Uri? =
         withContext(Dispatchers.IO) {
             try {
-                saveToPictures(fileName, mimeType) { it.write(bytes) }
+                saveForSharing(fileName, mimeType) { it.write(bytes) }
             } catch (_: IOException) {
                 null
             }
         }
 
-    /** MediaStore (API ≥ 29) ou fichier public + FileProvider ; `null` si MediaStore refuse l'insertion. */
-    private fun saveToPictures(fileName: String, mimeType: String, writeContent: (OutputStream) -> Unit): Uri? =
+    /** MediaStore (API ≥ 29) ou cache + FileProvider (aucune permission) ; `null` si MediaStore refuse l'insertion. */
+    private fun saveForSharing(fileName: String, mimeType: String, writeContent: (OutputStream) -> Unit): Uri? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
             val contentValues = ContentValues().apply {
@@ -92,9 +92,9 @@ class PDFRepository @Inject constructor(
                 resolver.openOutputStream(uri)?.use(writeContent) != null
             }
         } else {
-            val picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-            if (!picturesDir.exists()) picturesDir.mkdirs()
-            val imageFile = File(picturesDir, fileName)
+            val tabsDir = File(context.cacheDir, "tabs").apply { mkdirs() }
+            // MediaStore ajoute l'extension d'après le type MIME, pas un fichier.
+            val imageFile = File(tabsDir, "$fileName.${mimeType.substringAfter('/')}")
             FileOutputStream(imageFile).use(writeContent)
             FileProvider.getUriForFile(context, "${context.packageName}.provider", imageFile)
         }

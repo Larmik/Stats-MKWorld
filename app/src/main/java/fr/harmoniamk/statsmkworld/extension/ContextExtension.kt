@@ -39,7 +39,7 @@ fun Context.getActivity(): Activity? {
  */
 fun Context.sendDebugNotification(label: String) {
     val builder = NotificationCompat.Builder(this, "DEBUG")
-        .setSmallIcon(R.mipmap.appicon_round)
+        .setSmallIcon(R.drawable.ic_bell)
         .setContentTitle("Stats MKWorld")
         .setContentText(label)
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)

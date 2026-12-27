@@ -17,7 +17,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - **Saisons** : filtre global, clôture + ouverture, saison 1 automatique à la première war.
 - **Alliés** : ajout RTDB puis Room.
 - **Tournois officiels** : synchro MKCentral et traduction sur l'appareil, Markdown préservé.
-- **Tab** : rendu HLorenzi (contraste adapté au fond) ou local (PDF → JPEG), enregistrement dans Pictures.
+- **Tab** : rendu HLorenzi (contraste adapté au fond) ou local (PDF → JPEG), écriture pour le partage (Pictures dès Android 10, cache avant).
 - **Debug** : adversaires inconnus, joueurs manquants, migration des wars officielles, transferts, tags, war de test.
 
 ## Éléments clés
@@ -51,5 +51,5 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - **DataStore** : préférences `datastore` (dont le token Discord), protos joueur, équipe et war.
 - **Réseau** : MKCentral, Discord OAuth2, `gb2.hlorenzi.com` (pseudos, tags et date envoyés à un tiers).
 - **SDK** : Firebase RTDB, Auth, Crashlytics, Remote Config (`minimumVersion`, `debug_player_id`, défauts dans `res/xml/remote_config_defaults.xml`) ; ML Kit Translate (modèle en Wi-Fi) ; WorkManager.
-- **Fichiers** : `Pictures/` (MediaStore, ou FileProvider sous API 29), `cacheDir/temp_doc.pdf`.
+- **Fichiers** : `Pictures/` (MediaStore) ou, sous API 29, `cacheDir/tabs/` (FileProvider), `cacheDir/temp_doc.pdf`.
 - **Secrets** : aucun en dur dans la zone ; ceux de Discord sont consommés par `DiscordDataSource` (`BuildConfig`).

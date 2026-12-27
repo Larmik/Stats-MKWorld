@@ -30,13 +30,14 @@
 
         <ImageView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
             android:alpha="0.5"
             android:id="@+id/tab_bg"
             android:scaleType="fitXY"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             android:src="@drawable/rsl"/>
 
         <RelativeLayout
@@ -66,6 +67,7 @@
                         android:layout_weight="1"
                         android:layout_height="wrap_content">
                         <ImageView
+                            android:id="@+id/tab_winner_team_asset"
                             android:layout_width="50dp"
                             android:layout_height="50dp"
                             android:translationY="14dp"
@@ -660,6 +662,7 @@
                         android:gravity="center"
                         android:orientation="horizontal">
                         <ImageView
+                            android:id="@+id/tab_loser_team_asset"
                             android:layout_width="50dp"
                             android:layout_height="50dp"
                             android:translationY="14dp"
