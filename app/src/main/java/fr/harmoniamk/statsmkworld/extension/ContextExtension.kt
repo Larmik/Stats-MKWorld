@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.extension
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.app.NotificationChannel
 import android.app.PendingIntent
 import android.app.NotificationManager
@@ -8,6 +9,7 @@ import android.content.Context
 import android.content.Context.NOTIFICATION_SERVICE
 import android.content.ContextWrapper
 import android.content.Intent
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import fr.harmoniamk.statsmkworld.activity.MainActivity
 import fr.harmoniamk.statsmkworld.R
@@ -65,4 +67,13 @@ fun Context.sendDebugNotification(label: String) {
     builder.setChannelId("CHANNEL_ID")
 
     notificationManager.notify((Date().time / 1000L % Int.MAX_VALUE).toInt(), builder.build())
+}
+
+/** Ouvre [intent] ; si aucune application ne répond (navigateur, réglages), message au lieu d'un plantage. */
+fun Context.startActivitySafely(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.no_app_available, Toast.LENGTH_LONG).show()
+    }
 }

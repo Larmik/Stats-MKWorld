@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.emit
+import fr.harmoniamk.statsmkworld.extension.startActivitySafely
 import fr.harmoniamk.statsmkworld.screen.RootScreen
 import fr.harmoniamk.statsmkworld.ui.MKDialog
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -77,7 +78,7 @@ class MainActivity : AppCompatActivity() {
                             buttonText = stringResource(R.string.force_update_button),
                             secondButtonText = stringResource(R.string.close),
                             onButtonClick = {
-                                startActivity(
+                                startActivitySafely(
                                     Intent(
                                         Intent.ACTION_VIEW,
                                         Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
@@ -87,6 +88,8 @@ class MainActivity : AppCompatActivity() {
                             onSecondButtonClick = { finish() }
                         )
                     }
+                    // Version bloquée : rien d'autre ne doit remplacer le dialogue
+                    return@onEach
                 }
                 it.startDestination?.let { destination ->
                     viewModel.initStats()

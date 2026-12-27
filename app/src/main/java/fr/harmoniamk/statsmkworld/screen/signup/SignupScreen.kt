@@ -24,9 +24,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.api.DiscordApi
 import fr.harmoniamk.statsmkworld.activity.MainActivity
 import fr.harmoniamk.statsmkworld.extension.getActivity
+import fr.harmoniamk.statsmkworld.extension.startActivitySafely
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import kotlinx.coroutines.delay
@@ -45,8 +45,8 @@ fun SignupScreen(
 
     val scope = rememberCoroutineScope()
     val selectedIndex = remember { mutableIntStateOf(0) }
-    val pagerState = rememberPagerState(pageCount = { TutorialItem.entries.size })
     val state = viewModel.state.collectAsStateWithLifecycle()
+    val pagerState = rememberPagerState(initialPage = state.value.currentPage, pageCount = { TutorialItem.entries.size })
 
     LaunchedEffect(state.value.currentPage) {
         selectedIndex.intValue = state.value.currentPage
@@ -59,6 +59,10 @@ fun SignupScreen(
          }
     }
 
+
+    LaunchedEffect(Unit) {
+        viewModel.onAuth.collect { url -> context.startActivitySafely(Intent(Intent.ACTION_VIEW, url.toUri())) }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.showNotif.collect { alreadyRequested ->
@@ -90,18 +94,12 @@ fun SignupScreen(
                     TutorialPage(TutorialItem.entries[pagerScope],
                         onClick = {
                             when (it) {
-                                TutorialItem.AUTH -> {
-                                    val intent = Intent(
-                                        Intent.ACTION_VIEW,
-                                        DiscordApi.authorizeUrl.toUri()
-                                    )
-                                    context.startActivity(intent)
-                                }
+                                TutorialItem.AUTH -> viewModel.requestAuth()
                                 TutorialItem.NOTIFICATIONS -> viewModel.requestNotifications()
                                 TutorialItem.OPEN_APP -> {
                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                          val intent = Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                                         context.startActivity(intent)
+                                         context.startActivitySafely(intent)
                                    }
                                     selectedIndex.intValue += 1
                                     scope.launch {

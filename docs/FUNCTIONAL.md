@@ -106,7 +106,9 @@ Au tout premier lancement, l'application t'accompagne à travers quelques écran
 5. **Récupération de ton profil** — L'application retrouve ton profil et ton équipe sur MKCentral à partir de ton Discord. Cette étape est automatique.
 6. **Bienvenue !** — En cas de succès, tu es redirigé·e vers l'accueil au bout de quelques secondes.
 
-**Si la connexion échoue :** l'app affiche une erreur avec un bouton **Réessayer** (qui te ramène à la connexion Discord), même si ton Discord n'est pas relié à MKCentral ou si le joueur est introuvable. Un lien de retour Discord déjà utilisé donne aussi cette erreur. Les causes les plus fréquentes sont : ton **Discord n'est pas relié à MKCentral**, un souci de **réseau**, ou un **serveur momentanément indisponible**. Vérifie d'abord que ton compte Discord est bien lié sur MKCentral, puis réessaie.
+**Si la connexion échoue :** l'app affiche une erreur avec un bouton **Réessayer** (qui te ramène à la connexion Discord) : Discord non relié à MKCentral, joueur introuvable, ou synchronisation de tes données qui n'aboutit pas. Tant qu'elle n'a pas réussi, l'app ne s'ouvre pas sur un accueil vide : au lancement suivant, tu repasses par l'inscription. Les causes les plus fréquentes sont : ton **Discord n'est pas relié à MKCentral**, un souci de **réseau**, ou un **serveur momentanément indisponible**. Vérifie d'abord que ton compte Discord est bien lié sur MKCentral, puis réessaie.
+
+Un lien de retour Discord que l'app n'attend pas (déjà utilisé, ou d'une demande faite ailleurs) est ignoré : l'app démarre normalement. Si aucune application du téléphone ne peut ouvrir la page demandée (navigateur, réglages), un message te le dit.
 
 Tu n'as **rien d'autre à configurer** : ni mot de passe, ni saisie manuelle de ton pseudo. Tout est récupéré depuis MKCentral.
 

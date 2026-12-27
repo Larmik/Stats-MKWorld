@@ -12,12 +12,15 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
+import java.util.Date
 
 /** Ouverture de session (rôle + écriture sous `users/`), partagée par le login réel et Debug. */
 interface LoginUseCaseInterface {
     /**
-     * Ouvre la session de [player] avec [discordId] ; renvoie l'id d'équipe synchronisé, `null` si la synchro échoue.
+     * Ouvre la session de [player] avec [discordId] ; renvoie l'id d'équipe synchronisé, `null` si la synchro échoue,
+     * vide si le joueur n'a pas de roster mkworld (rien à synchroniser, session ouverte).
      */
     suspend fun login(player: MKCPlayer, discordId: String, callback: SyncProgressCallback? = null): String?
 }
@@ -44,6 +47,11 @@ class LoginUseCase @Inject constructor(
 
         //Set player dans datastore puis écriture sur Firebase (si non existant)
         dataStoreRepository.setMKCPlayer(player)
+        // Sans roster mkworld : pas d'équipe à synchroniser, la session est complète en l'état
+        if (player.mkWorldRoster() == null) {
+            dataStoreRepository.setLastUpdate(Date().time)
+            return ""
+        }
         val user = User(player.id.toString(), discordId = discordId, name = player.name)
 
         // Fetch unifié (chaîne complète : joueur, équipe, alliés, adversaires, wars multi-roster)
@@ -52,7 +60,7 @@ class LoginUseCase @Inject constructor(
         val team = dataStoreRepository.mkcTeam.firstOrNull()
         val rosterPlayer = team?.mkWorldRosters()?.flatMap { it.players }?.singleOrNull { it.playerId == user.id }
 
-        // Joueur sans roster mkworld : rien n'est écrit sous users/. La ligne Room vient de la synchro.
+        // La ligne Room vient de la synchro.
         if (team != null && rosterPlayer != null)
             firebaseRepository.upsertUser(team.id.toString(), user, rosterPlayer.leader || rosterPlayer.manager)
 

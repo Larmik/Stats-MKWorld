@@ -32,9 +32,8 @@ fun <T> Flow<T>.mergeWith(flow: Flow<T>): Flow<T> = flowOf(this, flow)
  */
 fun <T> Flow<T>.mergedStateIn(
     scope: CoroutineScope,
-    mutableState: MutableStateFlow<T>,
-    started: SharingStarted = SharingStarted.WhileSubscribed(5000)
-): StateFlow<T> = mergeWith(mutableState).stateIn(scope, started, mutableState.value)
+    mutableState: MutableStateFlow<T>
+): StateFlow<T> = mergeWith(mutableState).stateIn(scope, SharingStarted.WhileSubscribed(5000), mutableState.value)
 
 /**
  * Émet une valeur dans ce `MutableSharedFlow` depuis un scope donné (helper pour émettre un

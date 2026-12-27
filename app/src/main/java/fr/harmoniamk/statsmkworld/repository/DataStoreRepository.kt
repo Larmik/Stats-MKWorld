@@ -44,6 +44,9 @@ interface DataStoreRepositoryInterface {
     suspend fun setNotifAlreadyRequested()
 
     suspend fun setMKCPlayer(player: MKCPlayer)
+    suspend fun setOAuthState(state: String)
+    /** Vrai si [state] est celui attendu ; il est alors effacé (usage unique). */
+    suspend fun consumeOAuthState(state: String): Boolean
     suspend fun setMKCTeam(team: MKCTeam)
     suspend fun setCurrentWar(war: War)
     suspend fun deleteCurrentWar()
@@ -83,6 +86,7 @@ interface DataStoreRepositoryModule {
 
 private object PrefKeys {
     val AccessToken = stringPreferencesKey("access_token")
+    val OAuthState = stringPreferencesKey("oauth_state")
     val ClearTeamOnWarStart = booleanPreferencesKey("clearTeamOnWarStart")
     val LastUpdate = longPreferencesKey("lastUpdate")
     val MatrixMode = booleanPreferencesKey("matrixMode")
@@ -101,6 +105,19 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
     }
 
 
+
+    override suspend fun setOAuthState(state: String) {
+        context.dataStore.edit { it[PrefKeys.OAuthState] = state }
+    }
+
+    override suspend fun consumeOAuthState(state: String): Boolean {
+        var matches = false
+        context.dataStore.edit {
+            matches = state.isNotEmpty() && it[PrefKeys.OAuthState] == state
+            if (matches) it.remove(PrefKeys.OAuthState)
+        }
+        return matches
+    }
 
     override suspend fun setMKCPlayer(player: MKCPlayer) {
         context.mkcPlayerDataStore.updateData {
