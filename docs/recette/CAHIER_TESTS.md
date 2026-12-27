@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 486 cas, 112 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437) plus les lots #248 et #249.
+- **Périmètre actuel** : 485 cas, 113 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -367,13 +367,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : session Admin (Guyal 5052) : le compte Discord de l'appareil n'est pas Admin, reconnexion à faire à la main
 - [ ] OK [ ] KO
 
-### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177` `#256` `#297`
+### CT-3.10 — Reconnexion en pleine war : `currentWar` conservé  📱🔥 `#177` `#256` `#297` `#438`
 - **Prérequis** : session `C-Leader` (18595 Larii, équipe 874, roster 3931) engagé dans une war en cours (`W-EnCours`).
 - **Étapes** : 1. Créer une war par l'assistant avec Larii dans la composition. 2. REST : `GET users/874/18595/currentWar.json` ; noter la valeur. 3. `adb shell pm clear fr.harmoniamk.statsmkworld`. 4. Rouvrir la session Debug sur 18595 ; attendre « Momentum ». 5. Appuyer sur la carte « War en cours » ; dump ; capture. 6. REST : `GET users/874/18595/currentWar.json`. Dès l'étape 5 et sans rafraîchir : « Course suivante », choisir un circuit, sélectionner une position pour **Larii** (joueur reconnecté) et terminer la course.
 - **Attendu** : après 2 : valeur non vide ; après 5 : le dump contient « War en cours » et le pseudo « Larii » dans la war, avec les champs de saisie de position actifs (éléments cliquables) ; après 6 : la valeur est identique à celle de 2 (non effacée) ; la position de Larii est sélectionnable et enregistrée.
 - **Constat recette 20/12** : KO. Le joueur n'est plus dans la war en cours : son score reste affiché correctement mais on ne peut plus lui sélectionner de position.
 - **Note #256** : à la synchro puis à l'ouverture de la war en cours, l'engagement `currentWar` des joueurs de la war est rétabli en Room d'après RTDB ; un joueur absent de Room est ajouté (repli MKCentral).
-- **Note** : KO attendu tant que R13 reste ouvert (`review-initiale.md`) : la connexion efface `currentWar`, avatar et rôle Admin de la ligne Room du joueur.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -503,17 +502,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : OAuth interactif et coupure chronométrée
 - [ ] OK [ ] KO
 
-### CT-3.30 — Après connexion : avatar et rôle du joueur courant  📱🎯
-- **Note** : KO attendu tant que R13 reste ouvert (`review-initiale.md`).
+### CT-3.30 — Après connexion : avatar et rôle du joueur courant  📱🎯 `#438`
 - **Étapes** : 1. Session d'un Admin avec avatar (session Debug). 2. Sans rafraîchir : Classements › Joueurs, puis Stats › « Équipe » ; dump + capture.
 - **Attendu** : l'avatar et le rôle Admin du joueur courant sont corrects dans les listes issues de Room.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Admin` · **Grappe** : `G-LECTURE` · **Raison** : verdict en partie visuel ou dépendant d'une manipulation humaine
-- [ ] OK [ ] KO
-
-### CT-3.31 — Joueur dans deux rosters de la même équipe  📱🔥🎯
-- **Étapes** : 1. Supprimer `users/<équipe>/<id>` d'un joueur inscrit dans deux rosters mkworld de la même équipe. 2. Ouvrir sa session. 3. `GET users/<équipe>/<id>.json`.
-- **Attendu** : le nœud `users/` est créé à la connexion.
-- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `Console`, `E-Multi` · **Grappe** : `G-DESTRUCTIF` · **Raison** : joueur à deux rosters à repérer dans le jeu de données
 - [ ] OK [ ] KO
 
 ---
@@ -574,11 +566,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `N-Avion` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.9 — Allié devenu membre : plus de doublon  📱🔥 `#229` `#226` `#298`
+### CT-4.9 — Allié devenu membre : plus de doublon  📱🔥 `#229` `#226` `#298` `#438`
 - **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240). 2. REST : `PUT <RTDB_URL>/newAllies/3240/4955.json` avec `{"id":"4955","role":0,"discordId":"","name":"Xiconnu/Orochi"}` (4955 est déjà membre du roster 4031). 3. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 4. Profil › Équipe › « Alliés » : dump. 5. REST : `GET <RTDB_URL>/newAllies/3240/4955.json`. 6. Faire échouer la seule lecture RTDB des alliés (base de test : refuser la lecture de `newAllies` dans les règles, MKCentral restant joignable) ; Profil › « Rafraîchir les données » ; attendre 30 s ; rétablir les règles. 7. Profil › Équipe › « Alliés » : dump. 8. Remise à zéro : réimporter `/newAllies/3240` (`T-Dédiée`).
 - **Attendu** : après 4 : « Xiconnu/Orochi » n'apparaît **pas** dans « Alliés » (il est Membre : présent dans la liste des membres du Profil › Équipe, une seule fois) ; après 5 : la réponse est `null` (nœud doublon nettoyé) ; après 7 : la liste des alliés est identique à celle de 4 (échec de lecture : listes **intactes**).
 - **Constat recette 20/12** : L'ancienne version (suppression d'un allié dans `newAllies`) n'avait pas de sens : un allié ne disparaît jamais, il devient Membre en rejoignant le roster.
-- **Note** : KO attendu tant que R14 reste ouvert (`review-initiale.md`) : la synchro vide les alliés avant de lire `newAllies/`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `P-Proxy` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
@@ -664,22 +655,19 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : clé Remote Config modifiée par l'humain
 - [ ] OK [ ] KO
 
-### CT-4.23 — Synchro avec RTDB refusée et MKCentral joignable  📱🔥🎯
-- **Note** : KO attendu tant que R14 / O13 reste ouvert (`review-initiale.md`).
+### CT-4.23 — Synchro avec RTDB refusée et MKCentral joignable  📱🔥🎯 `#438`
 - **Étapes** : 1. Relever alliés, rôle Admin et `currentWar` d'un engagé. 2. Refuser ou bloquer la lecture RTDB (MKCentral répondant). 3. « Rafraîchir les données » ; attendre 30 s. 4. Relire les mêmes données ; rétablir.
 - **Attendu** : alliés, rôle Admin et engagements sont conservés.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règles RTDB à modifier sur la base de test
 - [ ] OK [ ] KO
 
-### CT-4.24 — Allié dont la fiche MKCentral échoue  📱🎯
-- **Note** : KO attendu tant que R14 reste ouvert (`review-initiale.md`).
+### CT-4.24 — Allié dont la fiche MKCentral échoue  📱🎯 `#438`
 - **Étapes** : 1. Profil › Équipe › « Alliés » : relever la liste. 2. Faire échouer la requête MKCentral d'un allié (`P-Proxy`). 3. « Rafraîchir les données » ; relire la liste.
 - **Attendu** : l'allié reste dans la liste.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : blocage d'une requête précise
 - [ ] OK [ ] KO
 
-### CT-4.25 — Deux synchros simultanées  📱🔥🎯
-- **Note** : KO attendu tant que R15 reste ouvert (`review-initiale.md`).
+### CT-4.25 — Deux synchros simultanées  📱🔥🎯 `#438`
 - **Étapes** : 1. `GET newAllies/3240.json` → `avant`. 2. Debug › « Lancer la synchro (worker) » puis, sans attendre, Profil › « Rafraîchir les données ». 3. Attendre la fin ; `GET` → `apres`.
 - **Attendu** : `apres` = `avant` : aucun allié supprimé ni dupliqué.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF`
@@ -3988,7 +3976,6 @@ Recette du 2026-12-25.
 | 🔴 Bug (droits) | CT-9.9 | N'importe quel membre a accès aux actions d'écriture d'une war en cours. | Seul le créateur de la war peut écrire. |
 | 🔴 Bug | CT-24.3 | Pénalités déduites plusieurs fois sur le tab, pour chaque équipe (−45 au lieu de −15). | Une seule déduction par pénalité. |
 | 🔴 Bug (inscription) | CT-3.1, CT-3.3, CT-3.14 | Un retour pendant la recherche joueur laisse l'app connectée avec une base locale vide ; après un échec réseau on reste bloqué sur « recherche du profil » (aucune écriture, pas de Réessayer). | Erreur explicite + Réessayer ; jamais de session à moitié construite. |
-| 🔴 Bug | CT-3.10 | Après reconnexion, le joueur n'est plus dans la war en cours : son score reste mais on ne peut plus lui sélectionner de position. | Joueur toujours engagé et éditable. |
 | 🟠 Bug | CT-11.20 | Joueur sorti : score visible mais nom absent, plus éditable dans les positions/éclairs ; normal après refresh manuel. | S'assurer que tous les joueurs passés et présents de la war sont dans Room. |
 | 🟠 Bug | CT-14.3 | Le changement de saison dans un écran enfant ne remonte pas au parent. | Saison **globale** : changée partout. |
 | 🟠 Bug | CT-18.6 | Après création de saison, l'Accueil bugue : la barre du bas ne le rejoint plus, plusieurs retours système nécessaires. | Navigation immédiate. |
@@ -4241,8 +4228,9 @@ Recette du 2026-12-25.
 | #435 | Saisie de course : places attribuées au mauvais joueur et doubles appuis | CT-11.7, CT-11.30, CT-11.31 |
 | #436 | Création de war : saisie perdue, échec muet hors ligne et joueurs proposés | CT-8.2, CT-8.3, CT-8.4, CT-8.8, CT-8.17, CT-8.22, CT-8.23, CT-8.24, CT-8.25, CT-8.26, CT-8.27, CT-8.28, CT-9.11, CT-10.15, CT-17.29 |
 | #437 | Écrans vides ou bloqués en attente du réseau | CT-2.9, CT-7.30, CT-7.34, CT-8.18, CT-17.26, CT-17.28 |
+| #438 | Connexion et synchro des alliés : données effacées | CT-3.10, CT-3.30, CT-4.9, CT-4.23, CT-4.24, CT-4.25 |
 
-**Total : 98 tickets référencés.**
+**Total : 99 tickets référencés.**
 
 ---
 

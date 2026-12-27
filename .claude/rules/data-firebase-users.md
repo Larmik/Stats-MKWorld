@@ -26,6 +26,8 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
 - Droits : créer une war et ajouter un allié (profil d'un joueur comme onglet Équipe) = Admin et
   Leader (rôle ≥ 1) ; bascule de rôle et nouvelle saison = Leader (rôle 2) seul. Garde dans le VM,
   pas seulement sur l'affichage du bouton ; rôle lu via `CurrentRoleUseCase` (point unique).
+- Un joueur n'est que dans un seul roster MKWorld à la fois ; « multi-roster » désigne une équipe
+  à plusieurs rosters.
 - Un leader **ou** un manager MKCentral (dans l'un des rosters mkworld) est Leader RTDB (2),
   répercuté lors de `fetchTeam` ; un leader déchu repasse Membre, un Admin (1) non leader MKCentral
   est conservé.

@@ -32,7 +32,7 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - **Relance de la chaîne après 5 s sans collecteur** (`mergedStateIn` / `WhileSubscribed(5000)`) : O28, O29, O37, O49, O56. Un état saisi doit survivre à une réémission de la source.
 - **`_state` et `state` divergents, `StateFlow` qui n'émet pas une valeur égale** : R9, O45, O55.
 - **Échec de lecture RTDB pris pour une absence** : R8, O13, O34.
-- **Synchro destructive** (purge avant lecture, pas de verrou, ligne Room reconstruite) : R13, R14, R15, O79, O80, O19.
+- **Synchro destructive** (purge avant lecture ou non protégée) : O79, O80, O19.
 - **Double appui non gardé** : O33, O63.
 
 ## 🔴 Bloquants
@@ -45,9 +45,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | R9 | Chargement infini si l'on choisit de nouveau la saison déjà sélectionnée : `loading = true` est posé, puis `select()` remet la même valeur dans un `StateFlow`, qui n'émet pas. `resetKindFilter` se protège déjà de ce piège. L'Accueil n'est pas touché : son `copy` identique n'émet rien (O55). | `viewmodel-actions.md` | `screen/stats/full/StatsFullViewModel.kt:159-162`, `screen/stats/ranking/StatsRankingViewModel.kt:260-263` | A05 | — |
 | R10 | Fiche Adversaire en mode « Joueur » : « Classement entier » ouvre les circuits de l'**équipe**. La route reprend le `userId` d'ouverture (`null` depuis Classements) et un nouveau VM est créé, tri remis à Occurrences. | `viewmodel-filtres.md` | `screen/RootScreen.kt:178,185-186`, `screen/stats/opponent/OpponentTracksRankingScreen.kt:18-19` | A05 | — |
 | R11 | Synchro initiale en échec traitée comme un succès : le retour `null` de `login()` est ignoré, « Tout est prêt ! » puis Accueil vide. De plus `setMKCPlayer` précède la synchro : quitter pendant la recherche laisse une session connectée sans données (constat KO de CT-3.1). `null` couvre aussi le joueur sans roster, à distinguer. | `viewmodel-actions.md` | `screen/signup/SignupViewModel.kt:88-92`, `usecase/LoginUseCase.kt` (`login`) | A05 | KO de CT-3.1 (cahier) |
-| R13 | À la connexion, `writePlayer` remplace la ligne Room que la synchro vient d'écrire : `currentWar`, `discordId`, avatar et rôle Admin du joueur sont perdus. Reconnecté en pleine war, il disparaît de la composition (filtre `currentWar == war.id`) et n'a plus de position à saisir. C'est le KO de CT-3.10 (l. 3488). L'appel semble superflu, `fetchTeam` ayant déjà écrit la ligne. Déduit du code ; un rejeu partiel a été noté OK (l. 3085). | `data-firebase-users.md` | `usecase/LoginUseCase.kt:63-66`, `screen/addTrack/AddTrackViewModel.kt:111` | A08 | KO de CT-3.10 (cahier) |
-| R14 | La synchro vide toute la table des joueurs, alliés compris, avant de lire `newAllies/`. Lecture en échec, délai de 25 s atteint ou fiche MKCentral d'un allié indisponible : alliés absents de Room jusqu'à une synchro réussie. Les commentaires (l. 80, 209) et la doc affirment l'inverse. | `data-repositories.md` (écriture destructive) | `usecase/FetchUseCase.kt:180-183,209-210,229-232` | A08 | — |
-| R15 | `fetchAllies` traite tout joueur présent en Room comme membre, sans exclure les alliés, et supprime alors son nœud `newAllies/`. Une seule synchro ne le montre pas (table vidée juste avant), mais deux synchros croisées (worker et rafraîchissement) ou un allié ajouté pendant l'une effacent des alliés en RTDB pour toute l'équipe. Aucun verrou. Correctif : filtrer `!isAlly`. Course déduite du code, non reproduite. | `data-firebase-users.md`, `data-repositories.md` | `usecase/FetchUseCase.kt:211-226` | A08 | — |
 | R16 | Tout compte anonyme peut lire, modifier ou effacer les données de toutes les équipes, rôles compris : `auth != null` est la seule condition, sans `.validate`, et l'app crée elle-même ces comptes. Les droits Leader / Admin / créateur ne tiennent que dans l'app. 🔴 ici selon l'échelle « sécurité, perte de données ». | aucune | `database.rules.json:3-4` | A10 | AUDIT A2, #129 (coté 🟠 dans l'audit) |
 
 ## 🟠 Importants
@@ -156,8 +153,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O75 | Joueur inscrit dans deux rosters mkworld de l'équipe : `singleOrNull` renvoie `null`, son nœud `users/` n'est jamais créé. `fetchTeam` prévoit pourtant ce cas (l. 160). | `data-firebase-users.md` | `usecase/LoginUseCase.kt:58,65` | A08 | — |
-| O76 | Date de dernière synchro mise à jour même quand la synchro a échoué ; en succès, `fetchData` l'a déjà écrite. | — | `usecase/LoginUseCase.kt:69` | A08 | — |
 | O77 | Résultat de `fetchData` ignoré : la notification « Données mises à jour » part même après un échec, et aucune reprise n'est tentée. Déconnecté, l'id vaut 0 et non `null` : appel inutile et notification (active par défaut). | — | `worker/UpdateDataWorker.kt:27-32` | A08 | — |
 | O78 | Avatars lus un par un, 5 s au plus chacun, sous un plafond global de 25 s : cinq réponses lentes suffisent à faire échouer toute la synchro, avant les wars. | `data-network.md` | `usecase/FetchUseCase.kt:78,162-168` | A08 | — |
 | O79 | Une page d'équipes en échec (2 à N) n'empêche pas la purge : ses équipes deviennent « Équipe inconnue » et disparaissent de l'annuaire jusqu'à la synchro suivante. Choix commenté, à confirmer. | `data-repositories.md` | `usecase/FetchUseCase.kt:243-257` | A08 | — |
@@ -334,7 +329,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §5 Voir par période — modifier — bouton = `MKHeaderChip` dans l'appbar, pas `MKButton` en tête de liste ; route `Home/Period/{kind}` ; `WarPlayersUseCase.withPlayersList`, pas `War.withPlayersList` ; 4 stats par joueur, pas 3 — `WarListScreen.kt:104`, `RootScreen.kt:332`, `PeriodViewModel.kt:128`, `PeriodScreen.kt:179-184` (A06)
 - §5 HomeScreen, rôles et avatars — modifier — avatars lus en séquence par `MKCentralRepository.getAvatars`, pas en parallèle par `MKCentralDataSource` — `TeamProfileViewModel.kt:156` (A06)
 - §5 (l. 233) — modifier — `ProfileHeaderCard` s'appelle `ProfilePersonCard` — `ui/cells/ProfileCells.kt:100` (A07)
-- §5 (`LoginUseCase`) — ajouter : `writePlayer` remplace la ligne Room du joueur, sans `currentWar`, avatar ni rôle Admin — `usecase/LoginUseCase.kt:63-66` (A08)
 - §6 Chaînes de conversion — modifier — les modèles firebase n'ont pas de « constructor de parsing » : lecture typée par `getValue`, `var` + défauts ; `Shock` et `WarScore` sont seulement `Serializable`, `WarPosition` seulement `Parcelable` — `model/firebase/War.kt:10`, `Shock.kt:5`, `WarScore.kt:5`, `WarPosition.kt:11` (A02)
 - §6 tableau des couches — modifier — « parsing Map manuel (Moshi helpers) » et `Map.toSeason` : même motif — `model/firebase/Season.kt:11` (A02)
 - §6 Création de war (l. 305) — modifier — `onTeamSelected` n'appelle pas `mkCentralDataSource.getTeam` : rosters lus dans `TeamEntity.rosters` — `screen/addWar/AddWarViewModel.kt:247` (A03)
@@ -391,10 +385,9 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §12 NetworkResponse — supprimer — `errorResponse` n'existe pas — `model/network/NetworkResponse.kt:8` (A02)
 - §13 manageTransferts (l. 1062) — modifier — préciser qu'un partant garde son rôle dans `newAllies` et qu'il est aussi écrit dans `users/{nouvelle équipe}` — `repository/DiagnosticRepository.kt:447-454` (A03)
 - §13 — supprimer « implémente `CoroutineScope` (audit C12) » : ce n'est plus le cas — `usecase/FetchUseCase.kt:64-70` (A08)
-- §13 — supprimer « la chaîne de synchro est recopiée dans … (audit D26) » : tous les appelants passent par `fetchData` — `screen/playerProfile/PlayerProfileViewModel.kt:220`, `usecase/LoginUseCase.kt:54` (A08)
+- §13 — supprimer « la chaîne de synchro est recopiée dans … (audit D26) » : tous les appelants passent par `fetchData` — `screen/playerProfile/PlayerProfileViewModel.kt:220`, `usecase/LoginUseCase.kt:50` (A08)
 - §13 — supprimer « `manageTransferts()` reste un `Flow` (audit C9) » : contredit par le même §, la fonction est `suspend` — `repository/DiagnosticRepository.kt:439` (A08, A03)
-- §13 « Garantie sur le cache local » — modifier : fausse pour les alliés et les saisons — `usecase/FetchUseCase.kt:180-183,210,230`, `repository/SeasonRepository.kt:58-64` (A08)
-- §13 (extrait de code) — modifier « cache intact si lecture null » : `fetchTeam` a déjà vidé les alliés — `usecase/FetchUseCase.kt:181,210` (A08)
+- §13 « Garantie sur le cache local » — modifier : fausse pour les saisons — `repository/SeasonRepository.kt:58-64` (A08)
 - §13 (`fetchTeams`) — ajouter : une page 2 à N en échec retire ses équipes du cache jusqu'à la synchro suivante — `usecase/FetchUseCase.kt:247-257` (A08)
 - §14 — modifier « vise ~4 h » : l'heure peut dériver (O83) — `worker/MKCoroutineWorker.kt:40-58` (A08)
 - §15 (l. 1088) — modifier — `write` est `suspend` et renvoie `Uri?`, pas `Flow<Uri?>` ; `PlayerScoreForTab` a aussi `trackPlayed` et `totalTracks` — `repository/PDFRepository.kt:62` (A03, A09)
@@ -423,7 +416,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §7, §12 — modifier — l'évolution compare à toutes les wars **de la saison sélectionnée**, pas à la « moyenne de toujours » — `StatsFullViewModel.kt:183,244-250`, `Stats.kt:204` (A05)
 - §7 — supprimer — « Mode 24 joueurs : quand tes wars mélangent… » : les wars 24p sont exclues — `StatsFullViewModel.kt:207` (A05)
 - §8 — ajouter — tris winrate et score : entrées sous 3 occurrences masquées, comme en §7 ; filtre Amicaux / Officiels — `StatsRankingViewModel.kt:364` (A05)
-- §9 et §15 — modifier « tes données locales sont conservées » en cas d'échec : faux pour les alliés tant que R14 n'est pas corrigé — `usecase/FetchUseCase.kt:181,210` (A08)
 - §11 Étape 2 — modifier — « Retirer un joueur te ramène en arrière » : impossible, le Récap n'a pas de ligne joueur cliquable et « Précédent » vide la sélection — `screen/addWar/AddWarScreen.kt:369`, `AddWarViewModel.kt:207` (A03)
 - §11 Étape 3 — modifier ou corriger le code — hors ligne, aucun message : le contrôle de rôle échoue avant celui du réseau — `screen/addWar/AddWarViewModel.kt:364` (A03)
 - §12 Les séries — modifier — « Un match nul remet le compteur à zéro » : faux pour un nul en tête, ignoré — `model/local/Stats.kt:80` (A02)
@@ -477,17 +469,13 @@ Pôle 3
 - Recréation de l'activité (thème, langue) après un retour OAuth : pas de retour à l'inscription — `activity/MainActivity.kt:66` (A01)
 - Déconnexion ou entrée en matrice moins de 5 s après avoir affiché des wars : pas de crash — `extension/MKCTeamExtension.kt:14` (A01)
 - Inscription avec synchro en échec après identification du joueur — `SignupViewModel.kt:88` (A05)
-- Après connexion : avatar et rôle Admin du joueur courant corrects dans les listes issues de Room, sans rafraîchir — `usecase/LoginUseCase.kt:63-66` (A08)
-- Joueur inscrit dans deux rosters mkworld de la même équipe : nœud `users/` créé à la connexion — `usecase/LoginUseCase.kt:58` (A08)
 
 Pôle 4
 
 - Profil encore affiché après un rafraîchissement en échec ; CT-4.14 ne vérifie que la fermeture du dialogue — `screen/playerProfile/PlayerProfileViewModel.kt:240` (A04)
 - Matrice avec un joueur sans roster mkworld : identité d'origine conservée ; CT-4.12 ne teste qu'un id inexistant — `screen/debug/DebugViewModel.kt:89-99` (A04)
 - Sortie de matrice avec `debug_player_id` vide — `screen/debug/DebugViewModel.kt:134` (A04)
-- MKCentral joignable mais RTDB refusée ou muette pendant la synchro : alliés, rôle Admin et engagements conservés. En mode avion (CT-4.8, 4.14, 4.17), la synchro s'arrête en général au joueur, avant toute purge — `usecase/FetchUseCase.kt:96-99,154,181,210` (A08)
-- Un allié dont la fiche MKCentral échoue reste dans la liste — `usecase/FetchUseCase.kt:230` (A08)
-- Deux synchros simultanées (« Lancer la synchro (worker) » puis « Rafraîchir ») : `newAllies/` inchangé — `usecase/FetchUseCase.kt:211-226` (A08)
+- MKCentral joignable mais RTDB refusée ou muette pendant la synchro : rôle Admin et engagements conservés. En mode avion (CT-4.8, 4.14, 4.17), la synchro s'arrête en général au joueur, avant toute purge — `usecase/FetchUseCase.kt:96-99,154` (A08)
 - Worker en échec ou utilisateur déconnecté : pas de notification « Données mises à jour » — `worker/UpdateDataWorker.kt:27-32` (A08)
 - App rouverte plusieurs fois avant la première synchro automatique : elle reste vers 4 h — `worker/MKCoroutineWorker.kt:40-58` (A08)
 - Deux rosters avec chacun une war en cours, puis synchro : alliés engagés rétablis dans les deux — `usecase/FetchUseCase.kt:131-133` (A08)
@@ -582,10 +570,9 @@ Pôle 23
 - compte anonyme sans équipe qui lit puis écrit `wars/{autre équipe}`, `users/{équipe}/{id}/role` et `seasons/{équipe}`. Aujourd'hui **autorisé** ; à écrire avec le durcissement, attendu 401, sur la base de test — `database.rules.json:3-24` (A10)
 - nœud inconnu en écriture authentifiée, accepté par la règle racine — `database.rules.json:4` (A10)
 
-### Cas à modifier (78)
+### Cas à modifier (77)
 
 - CT-2.6 : attend une migration Room « sans perte », alors qu'elle est destructive (AUDIT C1) ; attendre plutôt une resynchronisation complète (A09)
-- CT-3.10 : exiger la sélection d'une position pour le joueur **reconnecté**, dès l'étape 5 et sans rafraîchir. Le « OK » (l. 3085) dit lui-même que la reconnexion réelle ne portait pas sur un joueur de la war ; le bug est encore listé (l. 3488) — `usecase/LoginUseCase.kt:63-66` (A08)
 - CT-4.9 : l'étape 7 (mode avion) ne prouve pas « échec de lecture : listes intactes », la synchro s'arrêtant avant — `usecase/FetchUseCase.kt:96-99` (A08)
 - CT-4.13 : ajouter le prérequis `debug_player_id` renseigné, sans quoi « Sortir de la matrice » est sans effet — `screen/debug/DebugViewModel.kt:134` (A04)
 - CT-4.19 : ajouter la réouverture de l'app entre l'enfilage et l'exécution — `worker/MKCoroutineWorker.kt:57` (A08)

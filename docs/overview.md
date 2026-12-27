@@ -81,7 +81,7 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 - **Démarrage** : `MainActivity` → `MainViewModel` (auth anonyme, version minimale, joueur local) →
   Accueil, inscription ou « mise à jour requise ».
 - **Connexion** : Discord OAuth2 → id Discord → joueur MKCentral → `LoginUseCase` → synchro.
-- **Synchro** (`FetchUseCase`, 25 s au plus) : joueur → équipe → `users/` → `newAllies/` → équipes →
+- **Synchro** (`FetchUseCase`, une à la fois, 25 s au plus) : joueur → équipe → `users/` → `newAllies/` → équipes →
   `wars/` → `seasons/` → `currentWars/`, puis écriture en Room et DataStore. Manuelle, à la
   connexion, ou par `UpdateDataWorker` toutes les 24 h.
 - **War en cours** : créateur → `currentWars/{rosterId}` (RTDB) → écoute temps réel des autres
@@ -152,7 +152,6 @@ Issus d'une lecture statique, non reproduits sur appareil ; détail et référen
 
 - **Sécurité** : secret Discord dans l'APK (R3, #126) ; toute la RTDB ouverte à un compte anonyme (R16, #129).
 - **Connexion** : synchro initiale en échec présentée comme réussie (R11).
-- **Synchro** : alliés effacés du cache ou de la RTDB (R14, R15), joueur reconnecté absent de sa war (R13).
 - **Stats** : adversaires sans roster absents des classements (R1), chargement infini (R9).
 - **Contrat externe** : tout changement de `currentWars/`, de `tags/` ou du barème touche WarOverlay.
 - **Pas de tests automatisés ni de CI** ; recette manuelle par le cahier de tests.
