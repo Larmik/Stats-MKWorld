@@ -60,11 +60,11 @@ fun HomeScreen(
     onStats: (StatsType) -> Unit,
     onSearch: () -> Unit,
     // Historique filtré sur « me » sur le graphe racine : « Résultats → » des Stats, « Voir tout » Accueil vue Moi.
-    onResults: (seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
+    onResults: (kindFilter: WarKindFilter) -> Unit,
     // « Classement entier » Circuits/Adversaires du pôle Stats → classement scopé.
     // `isTeam` = portée courante (Équipe vs Individuel).
-    onMapsRanking: (isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
-    onOpponentsRanking: (isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
+    onMapsRanking: (isTeam: Boolean, kindFilter: WarKindFilter) -> Unit,
+    onOpponentsRanking: (isTeam: Boolean, kindFilter: WarKindFilter) -> Unit,
     onDisconnect: () -> Unit,
     onDebug: () -> Unit
 ) {
@@ -139,9 +139,9 @@ fun HomeScreen(
                         onWarDetailsClick = onWarDetailsClick,
                         // Vue Moi → historique filtré « me » (graphe racine, comme « Résultats → » des Stats) ;
                         // vue Équipe → pôle Wars.
-                        onWarListClick = { isPlayer, seasonNumber, kindFilter ->
+                        onWarListClick = { isPlayer, kindFilter ->
                             when (isPlayer) {
-                                true -> onResults(seasonNumber, kindFilter)
+                                true -> onResults(kindFilter)
                                 else -> {
                                     navController.navigate("Home/WarList")
                                     // Route d'onglet sans argument : filtre déposé sur la nouvelle entrée.

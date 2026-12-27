@@ -8,7 +8,6 @@ data class PlayerScore(val player: PlayerEntity?, val score: Int, val trackPlaye
 data class PlayerScoreForTab(
     val player: String,
     val score: Int,
-    val shockCount: Int,
     // Courses réellement jouées par ce joueur / total de courses de la war. Un joueur
     // remplacé n'a joué qu'une partie des courses (trackPlayed < totalTracks).
     val trackPlayed: Int = 0,
@@ -18,7 +17,6 @@ data class PlayerScoreForTab(
         // Nom affiché sur le tab (image générée) : premier pseudo si concaténation MKCentral.
         player = score.player?.name.orEmpty().displayName,
         score = score.score,
-        shockCount = score.shockCount,
         trackPlayed = score.trackPlayed,
         totalTracks = totalTracks
     )

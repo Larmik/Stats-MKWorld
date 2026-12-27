@@ -54,7 +54,6 @@ import fr.harmoniamk.statsmkworld.ui.cells.PositionCell
 import fr.harmoniamk.statsmkworld.ui.cells.TrackCellHeight
 import fr.harmoniamk.statsmkworld.ui.cells.TrackHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.ProgressCard
-import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 
 /**
  * Ajout d'une course dans la war en cours — wizard `Circuit` → (`Intermission` 24p) →

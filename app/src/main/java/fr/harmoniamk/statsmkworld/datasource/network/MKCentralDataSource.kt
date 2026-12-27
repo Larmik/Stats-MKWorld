@@ -40,31 +40,31 @@ class MKCentralDataSource @Inject constructor() : MKCentralDataSourceInterface {
 
     override suspend fun findPlayer(discordId: String): NetworkResponse<MKCPlayerResponse> =  RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,
-        MKCentralApi.baseUrl,
+        MKCentralApi.BASE_URL,
         timeout = 5
     ).findPlayer(discordId)
 
     override suspend fun getPlayer(playerId: String): NetworkResponse<MKCPlayer>  = RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,
-        MKCentralApi.baseUrl,
+        MKCentralApi.BASE_URL,
         timeout = 5
     ).getPlayer(playerId)
 
     override suspend fun getTeam(teamId: String): NetworkResponse<MKCTeam> = RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,
-        MKCentralApi.baseUrl,
+        MKCentralApi.BASE_URL,
         timeout = 60
     ).getTeam(teamId)
 
     override suspend fun getTeams(page: Int): NetworkResponse<MKCTeamResponse>   = RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,
-        MKCentralApi.baseUrl,
+        MKCentralApi.BASE_URL,
         timeout = 60
     ).getTeams(page)
 
     override suspend fun searchPlayers(page: Int, term: String): NetworkResponse<MKCPlayerResponse> = RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,
-        MKCentralApi.baseUrl,
+        MKCentralApi.BASE_URL,
         timeout = 60
     ).searchPlayers(page, term)
 
@@ -85,13 +85,13 @@ class MKCentralDataSource @Inject constructor() : MKCentralDataSourceInterface {
 
     override suspend fun getTournaments(seriesId: Int?, name: String?): NetworkResponse<MKCTournamentList> = RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,
-        MKCentralApi.baseUrl,
+        MKCentralApi.BASE_URL,
         timeout = 60
     ).getTournaments(seriesId, name)
 
     override suspend fun getTournament(tournamentId: Int): NetworkResponse<MKCTournament> = RetrofitUtils.createRetrofit(
         MKCentralApi::class.java,
-        MKCentralApi.baseUrl,
+        MKCentralApi.BASE_URL,
         timeout = 60
     ).getTournament(tournamentId)
 }

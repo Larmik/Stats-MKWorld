@@ -13,11 +13,11 @@ import retrofit2.http.POST
 
 interface DiscordApi {
     companion object {
-        const val baseUrl: String = "https://discord.com/"
+        const val BASE_URL: String = "https://discord.com/"
         const val REDIRECT_URI = "https://statsmkworld.com"
         // Seul le scope identify est utilisé (id Discord)
         // `state` : valeur à usage unique, renvoyée par Discord au retour (anti-CSRF)
-        fun authorizeUrl(state: String): String = Uri.parse("${baseUrl}oauth2/authorize").buildUpon()
+        fun authorizeUrl(state: String): String = Uri.parse("${BASE_URL}oauth2/authorize").buildUpon()
             .appendQueryParameter("client_id", BuildConfig.DISCORD_API_CLIENT)
             .appendQueryParameter("response_type", "code")
             .appendQueryParameter("redirect_uri", REDIRECT_URI)

@@ -9,7 +9,7 @@ import retrofit2.http.POST
 /** Générateur de tab « GameBoards v2 » de HLorenzi (service tiers, sans authentification). */
 interface LorenziApi {
     companion object {
-        const val baseUrl: String = "https://gb2.hlorenzi.com/"
+        const val BASE_URL: String = "https://gb2.hlorenzi.com/"
     }
 
     /** Image PNG du tab (`image/png`). */

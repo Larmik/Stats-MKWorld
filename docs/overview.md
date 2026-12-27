@@ -106,8 +106,8 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 ## Données et stockage
 
 - **RTDB** : `wars`, `currentWars`, `users`, `newAllies`, `seasons`, `tags`.
-- **Room** `mk_db` v10 : joueurs, équipes, wars, saisons, tournois. Cache reconstruit par la synchro ;
-  migration destructive assumée.
+- **Room** `mk_db` v11 : joueurs, équipes, wars, saisons, tournois. Cache reconstruit par la synchro ;
+  AutoMigration 10→11 ; sans migration déclarée, migration destructive assumée.
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
 - **Preferences DataStore** : token Discord, dernière synchro, réglages.
 - **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée.

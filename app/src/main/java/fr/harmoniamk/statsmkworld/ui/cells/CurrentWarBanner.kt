@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,24 +33,17 @@ import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 
 /**
- * Bannière « War en cours », partagée par l'Accueil et l'historique Wars. Dégradé
- * vert→sombre, pastille « En direct » ; corps issu de [CurrentWarCell].
- *
- * @param callToAction texte d'appel à l'action au pied ; masqué si `null`.
+ * Bannière « War en cours » de l'Accueil. Dégradé vert→sombre, pastille « En direct » ;
+ * corps issu de [CurrentWarCell].
  */
 @Composable
 fun CurrentWarBanner(
     war: War,
-    withPlayers: Boolean = true,
-    callToAction: String? = null,
     onClick: () -> Unit
 ) {
     // Nombre de joueurs : 12p (1 adversaire) → 12, 24p (3 équipes) → 24.
     val players = if (war.is24p) 24 else 12
-    val eyebrow = when (withPlayers) {
-        true -> stringResource(R.string.home_live_players, players)
-        else -> stringResource(R.string.war_live)
-    }
+    val eyebrow = stringResource(R.string.home_live_players, players)
     Column(
         Modifier
             .fillMaxWidth()
@@ -76,9 +68,5 @@ fun CurrentWarBanner(
                 creationCallback = { factory: CurrentWarCellViewModel.Factory -> factory.create(war) }
             )
         )
-        callToAction?.let {
-            Spacer(Modifier.height(Spacing.s6))
-            MKText(text = it, font = Fonts.NunitoBD, textColor = Colors.green, fontSize = 13, textAlign = TextAlign.Start)
-        }
     }
 }

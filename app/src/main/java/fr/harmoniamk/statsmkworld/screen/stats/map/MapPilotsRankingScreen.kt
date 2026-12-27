@@ -11,7 +11,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.RankingListScreen
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
 /**
- * Classement complet des pilotes sur un circuit, par score perso moyen décroissant.
+ * Classement complet des pilotes sur un circuit, par position moyenne croissante.
  * Réutilise le même [MapDetailViewModel] et la grille `podiumRows`.
  */
 @Composable

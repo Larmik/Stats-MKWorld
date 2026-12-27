@@ -20,9 +20,8 @@ data class PlayerEntity(
     @ColumnInfo(name = "currentWar") val currentWar: String,
     @ColumnInfo(name = "rosterId") val rosterId: String,
     @ColumnInfo(name = "discordId") val discordId: String,
-    // Chemin RELATIF de la photo MKCentral (à préfixer par https://mkcentral.com à
-    // l'affichage). Null si indisponible : l'endpoint LISTE d'équipe (MKCTeamPlayer) ne
-    // le fournit pas — seuls le joueur courant (DataStore) et les alliés (MKCPlayer) l'ont.
+    // Chemin RELATIF de la photo MKCentral (à préfixer à l'affichage), rempli à la synchro.
+    // Null si indisponible.
     @ColumnInfo(name = "avatar") val avatar: String? = null,
 ) {
     constructor(player: MKCPlayer, role: Int = Role.MEMBER.firebaseValue, isAlly: Boolean) : this(

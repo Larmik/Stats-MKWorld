@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.stats.full
 
+import fr.harmoniamk.statsmkworld.model.local.TrackStats
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,13 +39,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.percentOf
-import fr.harmoniamk.statsmkworld.extension.positionColor
 import fr.harmoniamk.statsmkworld.extension.scoreDiffDelta
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
@@ -115,19 +114,19 @@ private fun windowForm(stats: Stats, index: Int) = when (index) {
  * - vue **pour un joueur donné** (`statsfull`, [showTabs] = false) : rendu Individuelles
  *   seul, avec barre de retour et sous-titre = nom du joueur.
  *
- * Toggle 12 j / 24 j réactif. Rendu réutilisant le vocabulaire visuel de l'Accueil (cartes translucides, eyebrows,
- * tuiles, barre V/N/D). Données réelles ; libellés de saison masqués.
+ * Rendu réutilisant le vocabulaire visuel de l'Accueil (cartes translucides, eyebrows, tuiles,
+ * barre V/N/D).
  */
 @Composable
 fun StatsFullScreen(
     viewModel: StatsFullViewModel,
     onBack: (() -> Unit)? = null,
     // Les écrans enfants héritent du filtre Amicaux/Officiels courant.
-    onResults: ((seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null,
+    onResults: ((kindFilter: WarKindFilter) -> Unit)? = null,
     // « Classement entier » Circuits / Adversaires : `isTeam` remonte la portée courante
     // (false = joueur, true = équipe) pour naviguer vers le bon classement. Masqués si null.
-    onMapsSeeAll: ((isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null,
-    onOpponentsSeeAll: ((isTeam: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit)? = null
+    onMapsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter) -> Unit)? = null,
+    onOpponentsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter) -> Unit)? = null
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
     // 0 = Individuelles, 1 = Équipe. Sur statsfull (pas d'onglets) → toujours 0.
@@ -199,7 +198,6 @@ fun StatsFullScreen(
         )
         Spacer(Modifier.height(Spacing.s11))
         val kindFilter = state.value.kindFilter
-        val seasonNumber = state.value.selectedSeasonNumber
         when {
             // Chargement circonscrit à la zone de données ; le header ci-dessus reste affiché.
             state.value.loading -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -215,13 +213,13 @@ fun StatsFullScreen(
                 when (scopeIndex) {
                     1 -> teamSections(
                         state.value, selectors,
-                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(true, seasonNumber, kindFilter) } },
-                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(true, seasonNumber, kindFilter) } }
+                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(true, kindFilter) } },
+                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(true, kindFilter) } }
                     )
                     else -> individualSections(
-                        state.value, viewModel.showTabs, onResults?.let { cb -> { cb(seasonNumber, kindFilter) } }, selectors,
-                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(false, seasonNumber, kindFilter) } },
-                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(false, seasonNumber, kindFilter) } }
+                        state.value, viewModel.showTabs, onResults?.let { cb -> { cb(kindFilter) } }, selectors,
+                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(false, kindFilter) } },
+                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(false, kindFilter) } }
                     )
                 }
             }
@@ -230,7 +228,7 @@ fun StatsFullScreen(
 }
 
 // Onglet Individuelles (et statsfull)
-private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
+private fun LazyListScope.individualSections(
     state: StatsFullViewModel.State,
     showTabs: Boolean,
     onResults: (() -> Unit)?,
@@ -325,7 +323,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.individualSections(
 }
 
 // Onglet Équipe
-private fun androidx.compose.foundation.lazy.LazyListScope.teamSections(
+private fun LazyListScope.teamSections(
     state: StatsFullViewModel.State,
     selectors: SectionSelectors,
     onMapsSeeAll: (() -> Unit)?,
@@ -574,7 +572,7 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
     val hasAnyMap = stats.topMapsByCount.isNotEmpty() || stats.topMapsByWinrate.isNotEmpty() || stats.topMapsByScore.isNotEmpty()
     if (!hasAnyMap) return
     val scoreLabel = if (userId != null) R.string.average_position_short else R.string.form_score
-    val toEntry: (fr.harmoniamk.statsmkworld.model.local.TrackStats) -> PodiumEntry = { track ->
+    val toEntry: (TrackStats) -> PodiumEntry = { track ->
         val map = track.map.orEmpty().displayedMap()
         val scoreValue = when {
             userId != null -> track.averagePosition?.toCompactString(2) ?: "-"

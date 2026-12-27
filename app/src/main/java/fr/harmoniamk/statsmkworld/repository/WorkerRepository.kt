@@ -12,7 +12,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import fr.harmoniamk.statsmkworld.worker.MKWorkerBuilder
+import fr.harmoniamk.statsmkworld.extension.enqueueOneTime
+import fr.harmoniamk.statsmkworld.extension.enqueueUniquePeriodicWork
 import fr.harmoniamk.statsmkworld.worker.UpdateDataWorker
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -66,10 +67,10 @@ class WorkerRepository @Inject constructor(@ApplicationContext val context: Cont
         manager.enqueue(request)
     }
 
-    override fun launchUpdateDataNow() = MKWorkerBuilder.enqueueOneTime<UpdateDataWorker>(context)
+    override fun launchUpdateDataNow() = context.enqueueOneTime<UpdateDataWorker>()
 
     override fun enqueuePeriodicSync() {
-        MKWorkerBuilder.enqueueUniquePeriodicWork<UpdateDataWorker>(context)
+        context.enqueueUniquePeriodicWork<UpdateDataWorker>()
     }
 
 }

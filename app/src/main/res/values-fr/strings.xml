@@ -122,9 +122,6 @@
     <string name="basculer_en_tant_qu_admin">Basculer en tant qu\'admin</string>
     <string name="maps_gagn_es">Maps gagnées</string>
     <string name="statistiques">Statistiques</string>
-    <string name="statistiques_du_joueur">Statistiques du joueur</string>
-    <string name="statistiques_de_l_adversaire">Statistiques de l\'adversaire</string>
-    <string name="statistiques_du_circuit">Statistiques du circuit</string>
     <string name="v">V</string>
     <string name="n">N</string>
     <string name="d">D</string>
@@ -193,7 +190,6 @@
     <!-- Pôle Wars -->
     <string name="wars_count">%1$d wars</string>
     <string name="wars_of_player">Wars de %1$s · %2$d</string>
-    <string name="war_live">En direct</string>
     <string name="wars_filter_all">Tous</string>
     <string name="wars_filter_wins">Victoires</string>
     <string name="wars_filter_ties">Nuls</string>

@@ -103,23 +103,17 @@ data class Stats(
     val topMapsByCount: List<TrackStats> = mapsByCount.take(3)
     val flopMapsByCount: List<TrackStats> = mapsByCount.flopExcludingTop()
 
-    // =====================================================================
-    // Stats supplémentaires (bis) — Vagues 1/2/3
-    // =====================================================================
-
     // warScores triés chronologiquement (même clé de tri que chronologicalWars :
     // war.war.id). Conserve le couple (WarDetails, score) pour la forme récente.
     private val chronologicalScores: List<RankedWarScore> =
         warScores.sortedBy { it.war.war.id }
 
-    // --- Vague 1 : forme récente vs historique -------------------------------
-    // « Forme récente » = comparaison de 3 fenêtres (all-time, 5 dernières, 10
-    // dernières wars) sur les mêmes indicateurs, calculés ici (calcul
-    // prioritaire). Chaque indicateur réutilise la définition all-time historique :
+    // « Forme récente » = comparaison de 3 fenêtres (all-time, 5 dernières, 10 dernières wars)
+    // sur les mêmes indicateurs :
     // - winrate (wars gagnées / jouées) ;
     // - score moyen par war (playerScore en vue joueur, total équipe sinon) ;
     // - position moyenne du joueur (vue joueur) / score moyen par manche (équipe) ;
-    // - % de manches gagnées (teamScore de manche > 41, cf. mapsWon historique) ;
+    // - % de manches gagnées (teamScore de manche > 41) ;
     // - shocks par war (total shocks filtrés joueur / nb de wars, cf. section détails).
     // Les deltas des 5/10 dernières sont mesurés vs l'all-time ; leur SENS dépend de
     // l'indicateur (position : plus bas = mieux) et est géré à l'affichage.
@@ -308,7 +302,6 @@ class RankedWarScore(
 )
 
 data class TrackStats(
-    val stats: Stats? = null,
     val map: List<Maps>? = null,
     val trackIndex: List<Int>? = null,
     val teamScore: Double? = null,
@@ -316,8 +309,7 @@ data class TrackStats(
     // Vraie moyenne des positions du joueur sur ses manches courues ; null en vue équipe.
     val averagePosition: Double? = null,
     val totalPlayed: Int = 0,
-    val winRate: Double? = null,
-    val shockCount: Int? = null
+    val winRate: Double? = null
 )
 
 data class WarStats(val list: List<WarDetails>, val is24p: Boolean = false) {

@@ -8,7 +8,7 @@ import fr.harmoniamk.statsmkworld.model.local.MapStats
 /**
  * Sections détaillées d'une sélection de manches ([MapStats]), mutualisées par les fiches
  * Adversaire et Circuit (mêmes rendus que `StatsFullScreen`) : répartition des positions
- * (histogramme + pied Top6/Bot6) et Top/Bot 2→6. Chaque bloc = un `item`. Rien si la sélection est vide.
+ * (histogramme + pied Top6/Bot6) et Top/Bot 5→2. Chaque bloc = un `item`. Rien si la sélection est vide.
  */
 fun LazyListScope.mapStatsDetailSections(mapStats: MapStats) {
     val distribution = mapStats.positionDistribution

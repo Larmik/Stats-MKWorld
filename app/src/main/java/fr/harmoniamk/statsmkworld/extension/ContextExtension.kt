@@ -1,19 +1,32 @@
 package fr.harmoniamk.statsmkworld.extension
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.app.NotificationChannel
-import android.app.PendingIntent
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Context.NOTIFICATION_SERVICE
 import android.content.ContextWrapper
 import android.content.Intent
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
-import fr.harmoniamk.statsmkworld.activity.MainActivity
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.Operation
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.activity.MainActivity
+import fr.harmoniamk.statsmkworld.worker.MKWorkerBuilder
+import java.util.Calendar
 import java.util.Date
+import java.util.concurrent.TimeUnit
+import kotlin.reflect.jvm.jvmName
 
 /**
  * Remonte la chaîne des [ContextWrapper] jusqu'à trouver l'[Activity] hôte, ou `null` si ce
@@ -32,13 +45,13 @@ fun Context.getActivity(): Activity? {
 }
 
 /**
- * Affiche une notification système de debug (canal « CHANNEL_ID ») portant [label] en contenu.
- * Réservé aux outils de diagnostic (écran Debug).
- *
- * @param label Texte affiché dans la notification.
+ * Affiche une notification système portant [label] (fin de synchro, écran Debug) ; un appui
+ * ouvre l'app.
  */
-fun Context.sendDebugNotification(label: String) {
-    val builder = NotificationCompat.Builder(this, "DEBUG")
+fun Context.sendNotification(label: String) {
+    // Identifiant conservé : en changer créerait un canal neuf et perdrait les réglages de l'utilisateur.
+    val channelId = "CHANNEL_ID"
+    val builder = NotificationCompat.Builder(this, channelId)
         .setSmallIcon(R.drawable.ic_bell)
         .setContentTitle("Stats MKWorld")
         .setContentText(label)
@@ -56,15 +69,13 @@ fun Context.sendDebugNotification(label: String) {
     val name = "Stats MKWorld"
     val descriptionText = label
     val importance = NotificationManager.IMPORTANCE_DEFAULT
-    val channel = NotificationChannel("CHANNEL_ID", name, importance).apply {
+    val channel = NotificationChannel(channelId, name, importance).apply {
         description = descriptionText
     }
-    // Register the channel with the system.
     val notificationManager: NotificationManager = applicationContext.getSystemService(
         NOTIFICATION_SERVICE
     ) as NotificationManager
     notificationManager.createNotificationChannel(channel)
-    builder.setChannelId("CHANNEL_ID")
 
     notificationManager.notify((Date().time / 1000L % Int.MAX_VALUE).toInt(), builder.build())
 }
@@ -76,4 +87,51 @@ fun Context.startActivitySafely(intent: Intent) {
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(this, R.string.no_app_available, Toast.LENGTH_LONG).show()
     }
+}
+
+// Exécution immédiate, hors planning périodique (debug / recette).
+inline fun <reified W : ListenableWorker> Context.enqueueOneTime() {
+    // KEEP : les taps répétés n'enfilent pas de worker concurrent.
+    WorkManager.getInstance(context = this).enqueueUniqueWork(
+        "debug_${W::class.jvmName}",
+        ExistingWorkPolicy.KEEP,
+        OneTimeWorkRequestBuilder<W>().addTag(MKWorkerBuilder.ONE_TIME_TAG).build()
+    )
+}
+
+// KEEP par défaut : reposer l'heure à l'ouverture de l'app repousserait au lendemain un passage
+// en retard ou en reprise. UPDATE est réservé au worker, à la fin d'un passage.
+inline fun <reified W : ListenableWorker> Context.enqueueUniquePeriodicWork(
+    policy: ExistingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.KEEP
+): Operation {
+
+    val constraint = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .setRequiresCharging(false)
+        .setRequiresBatteryNotLow(true)
+        .build()
+
+    // Heure absolue du prochain 4h : avec UPDATE, un délai initial serait compté depuis le
+    // dernier enfilage déjà enregistré et l'heure dériverait.
+    val next = Calendar.getInstance().apply {
+        if (get(Calendar.HOUR_OF_DAY) >= 4) add(Calendar.DAY_OF_MONTH, 1)
+        set(Calendar.HOUR_OF_DAY, 4)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+    }.timeInMillis
+    val request = PeriodicWorkRequestBuilder<W>(
+        repeatInterval = 24,
+        repeatIntervalTimeUnit = TimeUnit.HOURS
+    )
+        .setConstraints(constraint)
+        .setNextScheduleTimeOverride(next)
+        .build()
+
+    val uniqueWorkName = W::class.simpleName ?: W::class.qualifiedName ?: W::class.jvmName
+
+    return WorkManager.getInstance(context = this).enqueueUniquePeriodicWork(
+        uniqueWorkName = uniqueWorkName,
+        existingPeriodicWorkPolicy = policy,
+        request = request
+    )
 }

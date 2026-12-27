@@ -6,8 +6,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.Season
 
 /**
  * Cache local (Room) d'une saison, miroir de [Season] (RTDB `seasons/{teamId}`). Clé
- * composite `teamId + number` ; [end] `null` = saison en cours. Ré-hydratée depuis RTDB
- * (fallbackToDestructiveMigration, pas de migration).
+ * composite `teamId + number` ; [end] `null` = saison en cours. Ré-hydratée depuis RTDB.
  */
 @Entity(primaryKeys = ["teamId", "number"])
 data class SeasonEntity(

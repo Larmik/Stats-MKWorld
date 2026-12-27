@@ -16,7 +16,6 @@ import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.local.RankedWarScore
 import fr.harmoniamk.statsmkworld.model.local.WarStats
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 
 /** Circuit représentant une course : le dernier (arrivée) si intermission (`index` = [intermission, circuit]). */
 fun List<Maps>.displayedMap(): Maps? = lastOrNull()
@@ -60,15 +59,11 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
                     true -> playerScoreForTrack
                     else -> teamScoreForTrack
                 }
-                val shockCount = track.track.shocks
-                    ?.filter { userId == null || it.playerId == userId }
-                    ?.sumOf { it.count } ?: 0
                 averageForMaps.add(
                     TrackStats(
                         trackIndex = track.index.map { it.toInt() },
                         teamScore = teamScoreForTrack.toDouble(),
-                        playerScore = playerScoreForTrack,
-                        shockCount = shockCount
+                        playerScore = playerScoreForTrack
                     )
                 )
             }
@@ -108,13 +103,6 @@ fun List<WarDetails>.totalShocks(playerId: String? = null): Int = sumOf { war ->
             ?.sumOf { it.count } ?: 0
     }
 }
-
-/**
- * Part de shocks d'un joueur en % (ses shocks / total équipe). `null` si l'équipe n'a aucun
- * shock (pas de dénominateur). Règle unique des 4 classements « baggeurs ».
- */
-fun List<WarDetails>.shockShare(playerId: String): Double? =
-    totalShocks().takeIf { it > 0 }?.let { totalShocks(playerId).percentOf(it) }
 
 /**
  * Parts en % de chaque élément sur [total] (défaut : leur somme), au centième, par la méthode du
@@ -195,7 +183,6 @@ private fun trackStatsOf(tracks: List<Pair<WarTrack, Boolean>>, userId: String?)
                 winRate = tracksOfMap.count { (track, is24p) -> track.diffScore(is24p) > 0 }.percentOf(played),
                 teamScore = tracksOfMap.sumOf { (track, is24p) -> track.positions.sumOf { it.position.positionToPoints(is24p) } }
                     .let { total -> if (indexes.size == 2) total.toDouble() else total.toDouble() / played },
-                shockCount = tracksOfMap.sumOf { (track, _) -> track.shocks?.sumOf { it.count } ?: 0 },
                 playerScore = playerPositions.sumOf { (position, is24p) -> position.positionToPoints(is24p) } / played,
                 averagePosition = playerPositions.takeIf { it.isNotEmpty() }?.map { it.first }?.average()
             )

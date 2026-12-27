@@ -158,7 +158,7 @@ class EditTabViewModel @AssistedInject constructor(
         val diff = values.sum() - details.scoreOpponent
         return when {
             diff == 0 -> rows.mapIndexed { index, (name, _) ->
-                PlayerScoreForTab(name.displayName, values[index], 0)
+                PlayerScoreForTab(name.displayName, values[index])
             }
             diff > 0 -> {
                 _toast.emit(TabMessage(R.string.tab_scores_too_many, diff))

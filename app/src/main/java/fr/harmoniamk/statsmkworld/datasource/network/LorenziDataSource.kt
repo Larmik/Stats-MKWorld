@@ -27,5 +27,5 @@ interface LorenziDataSourceModule {
 class LorenziDataSource @Inject constructor() : LorenziDataSourceInterface {
 
     override suspend fun getTable(request: LorenziTableRequest): NetworkResponse<ResponseBody> =
-        RetrofitUtils.createRetrofit(LorenziApi::class.java, LorenziApi.baseUrl, timeout = 30).getTable(request)
+        RetrofitUtils.createRetrofit(LorenziApi::class.java, LorenziApi.BASE_URL, timeout = 30).getTable(request)
 }

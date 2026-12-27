@@ -147,7 +147,6 @@ class StatsRankingViewModel @Inject constructor(
         // l'onglet courant ; la liste ne montre que les entrées à sampleSize >= min.
         val minOccurrences: Int = 1,
         val maxOccurrences: Int = 1,
-        val currentUserId: String? = null,
         val is24PEnabled: Boolean? = null,
         // Filtre saison : `selectedSeasonNumber` null = tout l'historique, défaut = saison
         // en cours. Rankings recalculés à la volée sur l'intervalle.
@@ -195,7 +194,7 @@ class StatsRankingViewModel @Inject constructor(
             val is24p = dataStoreRepository.is24PEnabled.firstOrNull() == true
             val activeSeason = seasonFilter.resolve(seasons)
             // Rankings recalculés à la volée sur les wars filtrées par saison et Amicaux/Officiels
-            //. Filtres : host/roster + mode 12p/24p.
+            // Filtres : host/roster + mode 12p/24p.
             _rankings.value = computeRankings(warEntities.filterBySeason(activeSeason).filterByKind(kindFilter), is24p, currentUser)
                 .copy(seasons = seasons, selectedSeasonNumber = activeSeason?.number)
             val filters = activeSeason?.number to kindFilter
@@ -203,7 +202,6 @@ class StatsRankingViewModel @Inject constructor(
             computedFilters = filters
             _state.value.copy(
                 loading = false,
-                currentUserId = currentUser?.id?.toString(),
                 is24PEnabled = is24p
             ).recompute(resetOccurrences = filtersChanged)
         }

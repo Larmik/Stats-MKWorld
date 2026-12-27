@@ -37,7 +37,7 @@ import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Point d'entrée unique pour la chaîne de synchro complète (4 copies divergentes fusionnées). */
+/** Point d'entrée unique pour la chaîne de synchro complète. */
 interface FetchUseCaseInterface {
     /**
      * Id de l'équipe synchronisée, `null` si une lecture a échoué. Avec [allowPartial] (connexion, sortie de matrice), l'échec
@@ -48,14 +48,6 @@ interface FetchUseCaseInterface {
         callback: SyncProgressCallback? = null,
         allowPartial: Boolean = false
     ): String?
-    suspend fun fetchTeam(teamId: String): MKCTeam?
-    /**
-     * `false` si une lecture échoue (données locales non purgées), de même pour les deux suivantes,
-     * ou si le délai expire avant la lecture d'un allié absent de Room.
-     */
-    suspend fun fetchAllies(teamId: String): Boolean
-    suspend fun fetchTeams(): Boolean
-    suspend fun fetchWars(rosterIds: List<String>): Boolean
 
     /**
      * Rétablit en Room l'engagement (`currentWar`) des joueurs de la [war] en cours d'après RTDB et
@@ -94,7 +86,12 @@ class FetchUseCase @Inject constructor(
             var current = SyncStep.FETCH_PLAYER
             // Le délai ne court qu'une fois le verrou obtenu.
             try {
-                withTimeout(25_000L) { syncAll(playerId, callback, allowPartial) { current = it } }
+                withTimeout(25_000L) {
+                    syncAll(playerId, callback, allowPartial) {
+                        current = it
+                        callback?.onStep(it)
+                    }
+                }
             } catch (e: TimeoutCancellationException) {
                 // Données locales conservées : chaque purge + réécriture Room est non annulable, faite après lecture complète.
                 callback?.onError(current)
@@ -107,10 +104,8 @@ class FetchUseCase @Inject constructor(
         playerId: String,
         callback: SyncProgressCallback?,
         allowPartial: Boolean,
-        onCurrent: (SyncStep) -> Unit
+        onStep: (SyncStep) -> Unit
     ): String? {
-        fun step(s: SyncStep) { onCurrent(s); callback?.onStep(s) }
-
         // 1. Joueur (étape déjà émise par fetchData)
         val player = fetchPlayer(playerId)
         if (player == null) {
@@ -119,7 +114,7 @@ class FetchUseCase @Inject constructor(
         }
 
         // 2. Équipe (via le roster mkworld du joueur)
-        step(SyncStep.FETCH_TEAM)
+        onStep(SyncStep.FETCH_TEAM)
         val roster = player.mkWorldRoster()
         if (roster == null) {
             callback?.onError(SyncStep.FETCH_TEAM)
@@ -135,19 +130,19 @@ class FetchUseCase @Inject constructor(
         var failed: SyncStep? = null
 
         // 3. Alliés (purge des alliés seulement si la lecture a réussi)
-        step(SyncStep.FETCH_ALLIES)
+        onStep(SyncStep.FETCH_ALLIES)
         if (!fetchAllies(team.id.toString())) failed = SyncStep.FETCH_ALLIES
 
         // 4. Équipes adverses (liste complète MKCentral)
-        step(SyncStep.FETCH_TEAMS)
+        onStep(SyncStep.FETCH_TEAMS)
         if (!fetchTeams()) failed = failed ?: SyncStep.FETCH_TEAMS
 
         // 5. Wars de tous les rosters mkworld de l'équipe
-        step(SyncStep.FETCH_WARS)
+        onStep(SyncStep.FETCH_WARS)
         if (!fetchWars(team.mkWorldRosters().map { it.id.toString() })) failed = failed ?: SyncStep.FETCH_WARS
 
         // 6. Saisons (RTDB seasons/{teamId} → Room, attaché à l'ÉQUIPE)
-        step(SyncStep.FETCH_SEASONS)
+        onStep(SyncStep.FETCH_SEASONS)
         if (!seasonRepository.fetchSeasons(team.id.toString())) failed = failed ?: SyncStep.FETCH_SEASONS
 
         // 6 bis. Joueurs des wars en cours, une par roster (reconnexion)
@@ -161,7 +156,7 @@ class FetchUseCase @Inject constructor(
             return null
         }
         if (failed == null) dataStoreRepository.setLastUpdate(Date().time)
-        step(SyncStep.DONE)
+        onStep(SyncStep.DONE)
         return team.id.toString()
     }
 
@@ -173,7 +168,7 @@ class FetchUseCase @Inject constructor(
         return player
     }
 
-    override suspend fun fetchTeam(teamId: String): MKCTeam? {
+    private suspend fun fetchTeam(teamId: String): MKCTeam? {
         val team = mkCentralDataSource.getTeam(teamId).successResponse
         team?.let {
             dataStoreRepository.setMKCTeam(it)
@@ -237,7 +232,7 @@ class FetchUseCase @Inject constructor(
         (war.tracks.flatMap { track -> track.positions.map { it.playerId } } + engaged).distinct()
             .filter { it !in localIds }
             .forEach { id ->
-                // Hors ligne : le repli MKCentral lève, on l'ignore.
+                // Hors ligne, l'appel renvoie une erreur sans lever : joueur ignoré.
                 runCatching { mkCentralDataSource.getPlayer(id).successResponse }
                     .onFailure { error -> if (error is CancellationException) throw error }
                     .getOrNull()?.let {
@@ -247,7 +242,8 @@ class FetchUseCase @Inject constructor(
             }
     }
 
-    override suspend fun fetchAllies(teamId: String): Boolean {
+    /** `false` si une lecture échoue (données locales non purgées) ou si le délai expire avant la lecture d'un allié absent de Room. */
+    private suspend fun fetchAllies(teamId: String): Boolean {
         // Room lu avant RTDB : un allié ajouté entre les deux lectures n'est pas purgé.
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
         // Lecture en échec : le cache local reste intact.
@@ -289,7 +285,8 @@ class FetchUseCase @Inject constructor(
         return unread.isEmpty()
     }
 
-    override suspend fun fetchTeams(): Boolean {
+    /** `false` si une lecture échoue (données locales non purgées). */
+    private suspend fun fetchTeams(): Boolean {
         // Domaine exclusivement mkworld : on ne récupère/stocke QUE des équipes mkworld.
         val teams = mutableListOf<TeamEntity>()
         val firstResponse = getTeams(1)
@@ -329,7 +326,8 @@ class FetchUseCase @Inject constructor(
         return firstResponse.second != null && complete
     }
 
-    override suspend fun fetchWars(rosterIds: List<String>): Boolean {
+    /** `false` si une lecture échoue (données locales non purgées). */
+    private suspend fun fetchWars(rosterIds: List<String>): Boolean {
         if (rosterIds.isEmpty()) return true
         // Tous les rosters sont lus avant la purge : un échec laisse le cache intact.
         val wars = rosterIds.flatMap { firebaseRepository.getWars(it) ?: return false }

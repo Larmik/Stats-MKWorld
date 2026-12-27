@@ -24,7 +24,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
@@ -49,14 +48,9 @@ fun MKTextField(
     imeAction: ImeAction = ImeAction.Unspecified,
     backgroundColor: Color = Colors.transparent,
     borderColor: Color = Colors.white,
-    textColor: Color = Colors.white,
-    errorMessage: String? = null
+    textColor: Color = Colors.white
 ) {
 
-    val borderColor = when (errorMessage.isNullOrEmpty()) {
-        true -> borderColor
-        else -> Colors.red
-    }
     val interactionSource = remember { MutableInteractionSource() }
     val colors = TextFieldDefaults.colors(
         unfocusedTextColor = textColor,
@@ -88,10 +82,6 @@ fun MKTextField(
                 fontSize = TextUnit(14f, TextUnitType.Sp)
             ),
             cursorBrush = SolidColor(textColor),
-            visualTransformation = when (keyboardType) {
-                KeyboardType.Password -> PasswordVisualTransformation()
-                else -> VisualTransformation.None
-            },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
             keyboardActions =  keyboardActions,
             interactionSource = interactionSource,
@@ -120,9 +110,6 @@ fun MKTextField(
                 )
             }
         )
-        MKAnimation(visible = !errorMessage.isNullOrEmpty(), type = AnimationType.UP_TO_DOWN) {
-            MKText(text = errorMessage.orEmpty(), textColor = Colors.red, fontSize = 12)
-        }
     }
 
 }
@@ -130,6 +117,6 @@ fun MKTextField(
 @Preview
 @Composable
 @ExperimentalMaterial3Api
-fun MKTextFieldPreview() {
+private fun MKTextFieldPreview() {
     MKTextField(value = "", placeHolderRes = R.string.app_name, onValueChange = {})
 }

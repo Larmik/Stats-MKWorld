@@ -10,14 +10,6 @@ import javax.inject.Inject
 @HiltAndroidApp
 class MainApplication : Application(), Configuration.Provider {
 
-    companion object {
-        var instance: MainApplication? = null
-    }
-
-    init {
-        instance = this
-    }
-
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 

@@ -29,7 +29,7 @@ class TrackDetailsViewModel @AssistedInject constructor(
     @Assisted val editing: Boolean,
     @Assisted val courseNumber: Int,
     dataStoreRepository: DataStoreRepositoryInterface,
-    val databaseRepository: DatabaseRepositoryInterface
+    private val databaseRepository: DatabaseRepositoryInterface
 ) : ViewModel() {
 
     @AssistedFactory
