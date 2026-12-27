@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -215,7 +216,7 @@ fun BalanceCard(
 fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
     tiles.chunked(columns).forEach { rowTiles ->
         Row(
-            Modifier.fillMaxWidth().padding(bottom = Spacing.s8),
+            Modifier.fillMaxWidth().padding(bottom = Spacing.s8).height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s8)
         ) {
             rowTiles.forEach { tile ->
@@ -252,6 +253,7 @@ fun RowScope.StatTileCell(
     val textAlign = if (centered) TextAlign.Center else TextAlign.Start
     Column(
         Modifier.weight(1f)
+            .fillMaxHeight()
             .background(Colors.white30, MKShapes.card)
             .let { base -> borderColor?.let { base.border(1.dp, it.copy(alpha = 0.5f), MKShapes.card) } ?: base }
             .padding(contentPadding),

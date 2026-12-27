@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import androidx.compose.foundation.layout.heightIn
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
@@ -43,7 +44,7 @@ fun ColumnScope.DistributionChart(distribution: List<Pair<Int, Int>>) {
     ) {
         distribution.forEach { (position, count) ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().height(116.dp), contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 116.dp), contentAlignment = Alignment.BottomCenter) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         MKText(text = count.toString(), font = Fonts.Urbanist, textColor = Colors.white70, fontSize = 8)
                         Spacer(Modifier.height(Spacing.s2))

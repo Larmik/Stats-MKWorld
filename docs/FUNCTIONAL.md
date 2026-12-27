@@ -307,7 +307,7 @@ L'onglet s'affiche d'abord avec les données enregistrées sur ton téléphone ;
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Manager, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche (si elle ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent).
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un ally »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre, depuis l'onglet Équipe de ton Profil comme depuis la fiche de l'équipe. Elle se lance à partir de 3 caractères : un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien, ou un message d'erreur réseau. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un allié »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre, depuis l'onglet Équipe de ton Profil comme depuis la fiche de l'équipe. Elle se lance à partir de 3 caractères : un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien, ou un message d'erreur réseau. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** et **Manager** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -558,7 +558,7 @@ Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la
 Concrètement :
 
 - Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours ; il reste masqué tant que la war en cours ou ton rôle n'a pas pu être lu.
-- L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un ally »** de l'onglet Équipe.
+- L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un allié »** de l'onglet Équipe.
 - Le bouton **« Changer le rôle »** (Admin ↔ Membre) est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader (ni manager MKCentral). En cas d'échec, le message « Échec du changement de rôle, vérifie ta connexion » s'affiche et le rôle affiché ne change pas.
 - **« Démarrer une nouvelle saison »** est réservé aux **Leaders** (pas aux Admins).
 

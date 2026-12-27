@@ -67,10 +67,10 @@ fun EditTrackScreen(
         viewModel.backToCurrent.collect { onBackToCurrent() }
     }
 
-    BaseScreen(title = stringResource(R.string.edition_circuit), onBack = onBack, modifier = Modifier.fillMaxSize()) {
+    BaseScreen(title = stringResource(R.string.edit_track), onBack = onBack, modifier = Modifier.fillMaxSize()) {
         MKSegmentedSelector(
             items = listOf(
-                stringResource(R.string.circuit),
+                stringResource(R.string.track),
                 stringResource(R.string.edittrack_tab_positions_shocks)
             ),
             page = tab,
@@ -109,7 +109,7 @@ fun EditTrackScreen(
             )
             MKButton(
                 modifier = Modifier.weight(1f),
-                text = stringResource(R.string.confirmer),
+                text = stringResource(R.string.confirm),
                 enabled = state.buttonEnabled,
                 onClick = viewModel::onValidate
             )
@@ -131,13 +131,13 @@ private fun ColumnScope.CircuitTab(
     MKTextField(
         value = search,
         onValueChange = onSearch,
-        placeHolderRes = R.string.rechercher_un_circuit,
+        placeHolderRes = R.string.search_track_hint,
         backgroundColor = Colors.blackAlphaed
     )
     Spacer(Modifier.height(Spacing.s9))
     when (state.mapList.isEmpty()) {
         true -> MKText(
-            text = stringResource(R.string.edittrack_no_circuit),
+            text = stringResource(R.string.edittrack_no_track),
             style = TextStyles.mutedBody,
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.s6)
         )

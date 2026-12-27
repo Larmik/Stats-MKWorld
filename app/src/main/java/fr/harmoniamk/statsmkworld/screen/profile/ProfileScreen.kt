@@ -48,11 +48,11 @@ fun ProfileScreen(
     var tabIndex by rememberSaveable { mutableIntStateOf(0) }
 
     AddAllySheet(viewModel = teamViewModel, onBack = onBack) { onAddAllyClick ->
-        BaseScreen(title = stringResource(R.string.profil)) {
+        BaseScreen(title = stringResource(R.string.profile)) {
             MKSegmentedSelector(
                 items = listOf(
-                    stringResource(R.string.profile_tab_player),
-                    stringResource(R.string.profile_tab_team)
+                    stringResource(R.string.player),
+                    stringResource(R.string.team)
                 ),
                 page = tabIndex,
                 onClick = { tabIndex = it }

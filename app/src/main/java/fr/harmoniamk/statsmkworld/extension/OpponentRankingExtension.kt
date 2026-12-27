@@ -11,7 +11,7 @@ fun OpponentRanking.toPodiumEntry(): PodiumEntry =
         logo = team.logo,
         stats = listOf(
             R.string.times_played_short to played.toString(),
-            R.string.form_winrate to winrate.toPercentString(),
+            R.string.winrate to winrate.toPercentString(),
             R.string.form_score to averageTeamScore.trackScoreToDiff(false)
         )
     )

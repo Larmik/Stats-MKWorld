@@ -2,7 +2,6 @@ package fr.harmoniamk.statsmkworld.screen.editTab
 
 import android.content.Context
 import android.net.Uri
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -59,7 +58,8 @@ class EditTabViewModel @AssistedInject constructor(
 
     data class SharedTab(val uri: Uri, val mimeType: String)
 
-    data class TabMessage(@StringRes val text: Int, val count: Int? = null)
+    /** [text] : id `R.plurals` si [count] est fourni, `R.string` sinon. */
+    data class TabMessage(val text: Int, val count: Int? = null)
 
     private val _state = MutableStateFlow(State())
     private val _share = MutableSharedFlow<SharedTab>()
@@ -161,11 +161,11 @@ class EditTabViewModel @AssistedInject constructor(
                 PlayerScoreForTab(name.displayName, values[index])
             }
             diff > 0 -> {
-                _toast.emit(TabMessage(R.string.tab_scores_too_many, diff))
+                _toast.emit(TabMessage(R.plurals.tab_scores_too_many, diff))
                 null
             }
             else -> {
-                _toast.emit(TabMessage(R.string.tab_scores_missing, -diff))
+                _toast.emit(TabMessage(R.plurals.tab_scores_missing, -diff))
                 null
             }
         }

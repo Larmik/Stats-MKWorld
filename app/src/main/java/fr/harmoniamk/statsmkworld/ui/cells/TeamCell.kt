@@ -40,6 +40,7 @@ fun TeamCell(
         modifier
             .background(Colors.blackAlphaed, MKShapes.cell)
             .border(1.dp, Colors.white, MKShapes.cell)
+            .clip(MKShapes.cell)
             .clickable {
                 keyboardController?.hide()
                 team?.let(onClick)

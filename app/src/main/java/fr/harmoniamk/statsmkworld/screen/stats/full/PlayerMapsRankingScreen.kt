@@ -65,10 +65,10 @@ fun PlayerMapsRankingScreen(
             else -> {
                 MKSegmentedSelector(
                     items = listOf(
-                        stringResource(R.string.stats_sort_occurrences),
-                        stringResource(R.string.stats_sort_winrate),
+                        stringResource(R.string.occurrences),
+                        stringResource(R.string.winrate),
                         // Vue joueur : tri sur la position moyenne.
-                        stringResource(if (isTeam) R.string.stats_sort_score else R.string.stats_sort_position)
+                        stringResource(if (isTeam) R.string.score else R.string.stats_sort_position)
                     ),
                     page = sortIndex,
                     onClick = { sortIndex = it }

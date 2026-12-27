@@ -21,7 +21,7 @@ fun TrackStats.toPodiumEntry(isIndiv: Boolean): PodiumEntry {
         pictureRes = displayedMap?.picture,
         stats = listOf(
             R.string.times_played_short to totalPlayed.toString(),
-            R.string.form_winrate to (winRate ?: 0.0).toPercentString(),
+            R.string.winrate to (winRate ?: 0.0).toPercentString(),
             scoreLabel to scoreValue
         )
     )

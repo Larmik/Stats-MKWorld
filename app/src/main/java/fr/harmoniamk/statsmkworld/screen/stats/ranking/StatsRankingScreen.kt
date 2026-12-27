@@ -61,7 +61,7 @@ fun StatsRankingScreen(
     val is24p = state.is24PEnabled == true
 
     BaseScreen(
-        title = stringResource(R.string.classements),
+        title = stringResource(R.string.rankings),
         modifier = Modifier.padding(bottom = BottomBarInset),
         // Sélecteur de saison (MKSeasonDropdown partagé). Change l'état VM ⇒
         // recalcul à la volée (pas de re-nav).
@@ -75,7 +75,7 @@ fun StatsRankingScreen(
     ) {
         MKSegmentedSelector(
             items = listOf(
-                stringResource(R.string.rankings_tab_players),
+                stringResource(R.string.players),
                 stringResource(R.string.rankings_tab_opponents),
                 stringResource(R.string.rankings_tab_tracks)
             ),
@@ -104,11 +104,11 @@ fun StatsRankingScreen(
                 stringResource(
                     when (state.tab) {
                         RankingTab.PLAYERS -> R.string.participation_rate_short
-                        RankingTab.OPPONENTS -> R.string.rankings_sort_occurrences
+                        RankingTab.OPPONENTS -> R.string.occurrences
                         RankingTab.TRACKS -> R.string.rankings_sort_frequency
                     }
                 ),
-                stringResource(R.string.rankings_sort_winrate),
+                stringResource(R.string.winrate),
                 stringResource(R.string.rankings_sort_score)
             ),
             page = state.sort.ordinal,
@@ -185,7 +185,7 @@ private fun podiumEntryOf(ranking: RankingItem.PlayerRanking): Pair<PodiumEntry,
         stats = listOf(
             R.string.times_played_short to ranking.warsPlayedLabel,
             R.string.participation_rate_short to ranking.participationRateLabel,
-            R.string.form_winrate to ranking.winrateLabel,
+            R.string.winrate to ranking.winrateLabel,
             R.string.form_score to ranking.averageLabel
         )
     ) to ranking
@@ -197,7 +197,7 @@ private fun podiumEntryOf(ranking: RankingItem.OpponentRanking): Pair<PodiumEntr
         logo = ranking.team.logo,
         stats = listOf(
             R.string.times_played_short to ranking.warsPlayedLabel,
-            R.string.form_winrate to ranking.winrateLabel,
+            R.string.winrate to ranking.winrateLabel,
             R.string.form_score to ranking.averageLabel
         )
     ) to ranking
@@ -214,7 +214,7 @@ private fun podiumEntryOf(ranking: RankingItem.TrackRanking, is24p: Boolean): Pa
         pictureRes = map?.picture,
         stats = listOf(
             R.string.times_played_short to ranking.stats.totalPlayed.toString(),
-            R.string.form_winrate to (ranking.stats.winRate ?: 0.0).toPercentString(),
+            R.string.winrate to (ranking.stats.winRate ?: 0.0).toPercentString(),
             R.string.form_score to scoreValue
         )
     ) to ranking

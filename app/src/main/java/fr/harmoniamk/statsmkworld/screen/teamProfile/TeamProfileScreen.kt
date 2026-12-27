@@ -107,10 +107,10 @@ fun AddAllySheet(
         sheetState = bottomSheetState,
         onBack = onBack,
         sheetContent = {
-            BaseScreen(title = stringResource(R.string.ajouter_un_ally)) {
+            BaseScreen(title = stringResource(R.string.add_ally)) {
                 MKTextField(
                     backgroundColor = Colors.blackAlphaed,
-                    placeHolderRes = R.string.rechercher_un_joueur,
+                    placeHolderRes = R.string.search_player_hint,
                     value = playerSearch.value,
                     onValueChange = {
                         playerSearch.value = it
@@ -160,7 +160,7 @@ fun ColumnScope.TeamProfileContent(
     var subTab by rememberSaveable { mutableIntStateOf(0) }
     val isMe = viewModel.id == Routes.ME_ID
     // Résolu hors du LazyListScope (stringResource n'y est pas appelable).
-    val membersHeader = stringResource(R.string.profile_members)
+    val membersHeader = stringResource(R.string.members)
 
     // Confirmation « Démarrer une nouvelle saison » (leader strict) : action irréversible.
     if (state.value.newSeasonDialog) {
@@ -215,8 +215,8 @@ fun ColumnScope.TeamProfileContent(
                 // Carte Informations : Membres, Alliés (si mon équipe), Créée le (date exacte).
                 item {
                     val infos = buildList {
-                        add(ProfileInfo(stringResource(R.string.profile_info_members), members.size.toString()))
-                        if (isMe) add(ProfileInfo(stringResource(R.string.profile_info_allies), allies.size.toString()))
+                        add(ProfileInfo(stringResource(R.string.members), members.size.toString()))
+                        if (isMe) add(ProfileInfo(stringResource(R.string.allies), allies.size.toString()))
                         add(ProfileInfo(stringResource(R.string.profile_info_created), Date(team.creationDate * 1000).displayedString("dd MMMM yyyy")))
                     }
                     ProfileInfoCard(infos)
@@ -239,8 +239,8 @@ fun ColumnScope.TeamProfileContent(
                         item {
                             MKSegmentedSelector(
                                 items = listOf(
-                                    stringResource(R.string.profile_members),
-                                    stringResource(R.string.profile_allies)
+                                    stringResource(R.string.members),
+                                    stringResource(R.string.allies)
                                 ),
                                 page = subTab,
                                 onClick = { subTab = it }
@@ -252,7 +252,7 @@ fun ColumnScope.TeamProfileContent(
                                     // Bouton « Ajouter un ally » centré en largeur intrinsèque.
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                                         MKButton(
-                                            text = stringResource(R.string.ajouter_un_ally),
+                                            text = stringResource(R.string.add_ally),
                                             onClick = onAddAllyClick
                                         )
                                     }

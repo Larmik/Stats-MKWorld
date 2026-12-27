@@ -159,8 +159,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
                         .any { it.teamID.toString() == team?.id?.toString() }
                 }?.let {
                     when (it) {
-                        R.string.admin -> R.string.basculer_en_tant_que_membre
-                        else -> R.string.basculer_en_tant_qu_admin
+                        R.string.admin -> R.string.switch_to_member
+                        else -> R.string.switch_to_admin
                     }
                 },
                 teamId = team?.id?.toString(),
@@ -209,11 +209,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 databaseRepository.writePlayer(it.copy(role = newRole))
                 _state.value = _state.value.copy(
                     adminButtonLabel = when (newRole) {
-                        Role.MEMBER.firebaseValue -> R.string.basculer_en_tant_qu_admin
-                        else -> R.string.basculer_en_tant_que_membre
+                        Role.MEMBER.firebaseValue -> R.string.switch_to_admin
+                        else -> R.string.switch_to_member
                     },
                     role = when (newRole) {
-                        Role.MEMBER.firebaseValue -> R.string.membre
+                        Role.MEMBER.firebaseValue -> R.string.member
                         else -> R.string.admin
                     }
                 )
@@ -245,7 +245,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
                                 SyncStep.FETCH_TEAM -> R.string.fetch_team
                                 SyncStep.FETCH_ALLIES -> R.string.fetch_allies
                                 SyncStep.FETCH_TEAMS -> R.string.fetch_opponents
-                                SyncStep.FETCH_WARS -> R.string.fetch_Wars
+                                SyncStep.FETCH_WARS -> R.string.fetch_wars
                                 SyncStep.FETCH_SEASONS -> R.string.fetch_seasons
                                 SyncStep.DONE -> R.string.fetch_done
                             })

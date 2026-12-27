@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -281,7 +280,7 @@ private fun ColumnScope.PlayersStep(
                 fraction = (state.selectedPlayerCount.toFloat() / ScoringConstants.LINEUP_SIZE).coerceIn(0f, 1f),
                 hint = stringResource(R.string.addwar_progress_hint),
                 font = Fonts.Urbanist,
-                trackColor = Color(0x3D000000)
+                trackColor = Colors.black24
             )
         }
 
@@ -334,7 +333,7 @@ private fun ColumnScope.RecapStep(
         verticalArrangement = Arrangement.spacedBy(Spacing.s11)
     ) {
         // Adversaire(s) : nom/tag du roster, avatar de l'équipe.
-        item { Eyebrow(stringResource(R.string.addwar_recap_opponent)) }
+        item { Eyebrow(stringResource(R.string.opponent)) }
         items(state.opponentPreviews, key = { "${it.tag}-${it.name}" }) { preview ->
             MKListRow(
                 modifier = Modifier.fillMaxWidth(),

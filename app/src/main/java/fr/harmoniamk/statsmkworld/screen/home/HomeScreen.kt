@@ -39,11 +39,11 @@ import fr.harmoniamk.statsmkworld.screen.welcome.WelcomeScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 
 enum class BottomNavItem(var icon: Int, var route: String, @StringRes val labelRes: Int) {
-    WELCOME(R.drawable.ic_home, "Home/Welcome", R.string.nav_home),
-    WARS(R.drawable.ic_wars, "Home/WarList", R.string.nav_wars),
-    STATS(R.drawable.stats, "Home/Stats", R.string.nav_stats),
-    RANKINGS(R.drawable.ic_podium, "Home/Rankings", R.string.nav_rankings),
-    PROFILE(R.drawable.ic_profile, "Home/Profile", R.string.nav_profile),
+    WELCOME(R.drawable.ic_home, "Home/Welcome", R.string.home),
+    WARS(R.drawable.ic_wars, "Home/WarList", R.string.wars),
+    STATS(R.drawable.stats, "Home/Stats", R.string.statistics),
+    RANKINGS(R.drawable.ic_podium, "Home/Rankings", R.string.rankings),
+    PROFILE(R.drawable.ic_profile, "Home/Profile", R.string.profile),
 }
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")

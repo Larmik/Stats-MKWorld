@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
+import androidx.compose.ui.res.pluralStringResource
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.activity.compose.BackHandler
@@ -73,7 +74,7 @@ fun OpponentDetailScreen(
     BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    BaseScreen(title = stringResource(R.string.opponent_detail_title), onBack = onBack) {
+    BaseScreen(title = stringResource(R.string.opponent), onBack = onBack) {
         when {
             state.loading -> CircularProgressIndicator()
             else -> {
@@ -82,8 +83,8 @@ fun OpponentDetailScreen(
                 // Sélecteur Indiv/Équipe (composant partagé).
                 MKSegmentedSelector(
                     items = listOf(
-                        stringResource(R.string.opponent_detail_scope_indiv),
-                        stringResource(R.string.opponent_detail_scope_team)
+                        stringResource(R.string.player),
+                        stringResource(R.string.team)
                     ),
                     page = if (state.isIndiv) 0 else 1,
                     onClick = { index -> viewModel.onModeChange(index == 0) }
@@ -97,8 +98,9 @@ fun OpponentDetailScreen(
                     item {
                         StatHeaderCard(
                             name = team?.name.orEmpty(),
-                            subtitle = stringResource(
-                                R.string.opponent_detail_header,
+                            subtitle = pluralStringResource(
+                                R.plurals.opponent_detail_header,
+                                stats?.warStats?.warsPlayed ?: 0,
                                 stats?.warStats?.warsPlayed ?: 0,
                                 state.lastMeeting ?: "-"
                             ),
@@ -116,7 +118,7 @@ fun OpponentDetailScreen(
                                 won = s.warStats.warsWon,
                                 tied = s.warStats.warsTied,
                                 loss = s.warStats.warsLoss,
-                                subtitle = stringResource(R.string.opponent_detail_winrate_sub, s.warStats.warsPlayed)
+                                subtitle = pluralStringResource(R.plurals.opponent_detail_winrate_sub, s.warStats.warsPlayed, s.warStats.warsPlayed)
                             )
                         }
                     }
@@ -191,9 +193,9 @@ fun OpponentDetailScreen(
 
 @Composable
 private fun streakLabel(streak: Int): String = when {
-    streak > 0 -> "$streak ${stringResource(R.string.v)}"
-    streak < 0 -> "${-streak} ${stringResource(R.string.d)}"
-    else -> stringResource(R.string.no_streak)
+    streak > 0 -> "$streak ${stringResource(R.string.win_short)}"
+    streak < 0 -> "${-streak} ${stringResource(R.string.loss_short)}"
+    else -> stringResource(R.string.none)
 }
 
 private fun streakColor(streak: Int) = when {
@@ -216,7 +218,7 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
         true -> {
             scoreValue = state.playerAverageScore?.toCompactString() ?: "-"
             scoreColor = Colors.white
-            scoreLabel = stringResource(R.string.opponent_detail_player_score)
+            scoreLabel = stringResource(R.string.average_score_short)
         }
         else -> {
             scoreValue = state.averageScoreDiff.toSignedString()
@@ -239,8 +241,8 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
         Spacer(Modifier.height(Spacing.s8))
         // L2
         StreakRow {
-            StreakCell(stringResource(R.string.opponent_detail_record_wins), "${stats.bestWinStreak} ${stringResource(R.string.v)}", Colors.green)
-            StreakCell(stringResource(R.string.opponent_detail_record_losses), "${stats.worstLossStreak} ${stringResource(R.string.d)}", Colors.red)
+            StreakCell(stringResource(R.string.opponent_detail_record_wins), "${stats.bestWinStreak} ${stringResource(R.string.win_short)}", Colors.green)
+            StreakCell(stringResource(R.string.opponent_detail_record_losses), "${stats.worstLossStreak} ${stringResource(R.string.loss_short)}", Colors.red)
         }
         Spacer(Modifier.height(Spacing.s8))
         // L3 — cellules avec illustration shock à gauche.
@@ -290,8 +292,8 @@ private fun RowScope.ShockCell(label: String, value: String) {
 internal fun TracksSortSelector(sort: SortType, isIndiv: Boolean, onDark: Boolean, onSelect: (Int) -> Unit) {
     MKSegmentedSelector(
         items = listOf(
-            stringResource(R.string.rankings_sort_occurrences),
-            stringResource(R.string.rankings_sort_winrate),
+            stringResource(R.string.occurrences),
+            stringResource(R.string.winrate),
             stringResource(if (isIndiv) R.string.stats_sort_position else R.string.rankings_sort_score)
         ),
         page = sort.ordinal,

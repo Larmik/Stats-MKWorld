@@ -19,9 +19,9 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 @Composable
 fun OutcomeChip(outcome: Int) {
     val (label, color) = when {
-        outcome > 0 -> stringResource(R.string.v) to Colors.green
-        outcome < 0 -> stringResource(R.string.d) to Colors.red
-        else -> stringResource(R.string.n) to Colors.white
+        outcome > 0 -> stringResource(R.string.win_short) to Colors.green
+        outcome < 0 -> stringResource(R.string.loss_short) to Colors.red
+        else -> stringResource(R.string.tie_short) to Colors.white
     }
     Box(
         modifier = Modifier.size(30.dp).clip(MKShapes.chip).background(color),

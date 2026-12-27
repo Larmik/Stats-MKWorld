@@ -52,6 +52,7 @@ fun CurrentWarBanner(
                 MKShapes.card
             )
             .border(1.dp, Colors.green, MKShapes.card)
+            .clip(MKShapes.card)
             .clickable(onClick = onClick)
             .padding(Spacing.s12)
     ) {
@@ -61,7 +62,6 @@ fun CurrentWarBanner(
         }
         Spacer(Modifier.height(Spacing.s6))
         CurrentWarCell(
-            onClick = onClick,
             war = war,
             viewModel = hiltViewModel(
                 key = war.id.toString(),

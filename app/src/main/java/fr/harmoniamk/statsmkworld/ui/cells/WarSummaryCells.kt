@@ -1,5 +1,8 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -152,7 +155,7 @@ fun WarScoreCard(
                     modifier = Modifier.size(18.dp)
                 )
                 MKText(
-                    text = stringResource(R.string.currentwar_total_shocks, it),
+                    text = pluralStringResource(R.plurals.currentwar_total_shocks, it, it),
                     style = TextStyles.bold13White,
                     modifier = Modifier.padding(start = Spacing.s4)
                 )
@@ -274,11 +277,12 @@ fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: 
         Spacer(Modifier.height(Spacing.s11))
         ranked.chunked(2).forEachIndexed { rowIndex, pair ->
             if (rowIndex > 0) Spacer(Modifier.height(Spacing.s9))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                 pair.forEach { score ->
                     Column(
                         Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .background(Colors.white30, MKShapes.card)
                             .padding(Spacing.s11)
                     ) {
@@ -297,7 +301,7 @@ fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: 
                                     contentDescription = null,
                                     modifier = Modifier.size(13.dp)
                                 )
-                                if (it > 1) MKText(text = "x$it", style = TextStyles.reg10White66)
+                                if (it > 1) MKText(text = stringResource(R.string.shock_count_format, it), style = TextStyles.reg10White66)
                             }
                         }
                         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = Spacing.s5)) {
@@ -307,7 +311,7 @@ fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: 
                                 textAlign = TextAlign.Start
                             )
                             MKText(
-                                text = stringResource(R.string.wardetails_points_suffix),
+                                text = stringResource(R.string.points_short),
                                 style = TextStyles.reg10White66,
                                 modifier = Modifier.padding(start = Spacing.s4, bottom = Spacing.s2)
                             )

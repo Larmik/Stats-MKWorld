@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.ui.MKShapes
+import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.clickable
@@ -33,7 +35,7 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
  * - **24p** : podium des 3 logos + score de l'hôte.
  */
 @Composable
-fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewModel, war: War, onClick: () -> Unit) {
+fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewModel, war: War, onClick: (() -> Unit)? = null) {
     LaunchedEffect(war) { viewModel.onWarChanged(war) }
     val state = viewModel.state.collectAsStateWithLifecycle()
     when (war.is24p) {
@@ -44,12 +46,13 @@ fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewM
 
 /** Rendu 12p : ligne de résultat stylée (cf. [WarCell12p]) + courses restantes. */
 @Composable
-private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: () -> Unit) {
+private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: (() -> Unit)?) {
     val opponent = state.header.teamOpponent?.firstOrNull()
     Row(
         modifier
             .mkCard()
-            .clickable(onClick = onClick)
+            .clip(MKShapes.card)
+            .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
             .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
@@ -64,7 +67,7 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
             )
             state.remaining?.let {
                 MKText(
-                    text = stringResource(R.string.remaining_courses, it.toString()),
+                    text = stringResource(R.string.races_left, it.toString()),
                     style = TextStyles.reg11White55,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.padding(top = Spacing.s2)
@@ -82,11 +85,12 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
 
 /** Rendu 24p : podium des 3 logos + score de l'hôte, carte alignée sur le style résultat. */
 @Composable
-private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: () -> Unit) {
+private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: (() -> Unit)?) {
     Column(
         modifier
             .mkCard()
-            .clickable(onClick = onClick)
+            .clip(MKShapes.card)
+            .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
             .padding(Spacing.s12),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -110,7 +114,7 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
         }
         state.remaining?.let {
             Spacer(Modifier.height(Spacing.s4))
-            MKText(text = stringResource(R.string.remaining_courses, it.toString()), style = TextStyles.reg11White55)
+            MKText(text = stringResource(R.string.races_left, it.toString()), style = TextStyles.reg11White55)
         }
     }
 }

@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +28,20 @@ fun PositionCell(
     fontSize: Int = if (is24p) 50 else 70,
     onClick: (Int) -> Unit
 ) {
-    Column(modifier.background(if (isVisible) Colors.blackAlphaed else Colors.transparent, MKShapes.cell).border(1.dp, if (isVisible) Colors.white else Colors.transparent, MKShapes.cell).clickable { if (isVisible) onClick(position) }.alpha(if (isVisible) 1f else 0f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    // Place prise : invisible, sans clic et absente de l'arbre d'accessibilité.
+    val appearance = if (isVisible) Modifier
+        .background(Colors.blackAlphaed, MKShapes.cell)
+        .border(1.dp, Colors.white, MKShapes.cell)
+        .clip(MKShapes.cell)
+        .clickable { onClick(position) }
+    else Modifier
+        .alpha(0f)
+        .clearAndSetSemantics {}
+    Column(
+        modifier.then(appearance),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
         MKText(text = position.toString(), textColor = position.positionColor(is24p), fontSize = fontSize, font = Fonts.MKPosition)
     }
 }

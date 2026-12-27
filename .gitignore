@@ -6,6 +6,8 @@
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
 .DS_Store
 /build
 /captures
@@ -27,6 +29,15 @@ app/release/
 # Keystores
 *.jks
 *.keystore
+*.p12
+*.p8
+*.pem
+*.key
+
+# Autres fichiers de secrets
+.env
+.env.*
+secrets.properties
 
 # Claude Code (settings personnels et mémoire)
 .claude/settings.local.json
@@ -45,4 +56,3 @@ docs/recette/sessions/
 docs/recette/test-data/*.json
 service-account*.json
 docs/recette/test-data/ATTENDUS.md
-docs/recette/test-data/__pycache__/

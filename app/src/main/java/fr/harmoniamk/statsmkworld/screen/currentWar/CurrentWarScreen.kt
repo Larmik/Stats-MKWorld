@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
+import androidx.compose.ui.res.pluralStringResource
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -93,8 +94,9 @@ fun CurrentWarScreen(
                             teamOpponent = state.value.teamOpponent,
                             details = details,
                             is24p = is24p,
-                            subtitle = stringResource(
-                                R.string.currentwar_tracks_remaining,
+                            subtitle = pluralStringResource(
+                                R.plurals.currentwar_tracks_remaining,
+                                ScoringConstants.TRACKS_PER_WAR - details.warTracks.size,
                                 ScoringConstants.TRACKS_PER_WAR - details.warTracks.size
                             ),
                             onTournamentClick = onTournament
@@ -155,7 +157,7 @@ fun CurrentWarScreen(
 @Composable
 private fun PlayersCard(players: List<PlayerScore>, trackCount: Int) {
     StatCard {
-        Eyebrow(stringResource(R.string.joueurs))
+        Eyebrow(stringResource(R.string.players))
         Spacer(Modifier.height(Spacing.s11))
         players.chunked(2).forEachIndexed { rowIndex, pair ->
             if (rowIndex > 0) Spacer(Modifier.height(Spacing.s6))
@@ -199,13 +201,13 @@ private fun PlayerRow(score: PlayerScore, trackCount: Int, modifier: Modifier = 
                     contentDescription = null,
                     modifier = Modifier.size(15.dp)
                 )
-                if (it > 1) MKText(text = "x$it", style = TextStyles.reg11White66)
+                if (it > 1) MKText(text = stringResource(R.string.shock_count_format, it), style = TextStyles.reg11White66)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             MKText(text = score.score.toString(), font = Fonts.Urbanist, textColor = Colors.white, fontSize = 16)
             MKText(
-                text = stringResource(R.string.currentwar_points_short),
+                text = stringResource(R.string.points_short),
                 style = TextStyles.reg11White55,
                 modifier = Modifier.padding(start = Spacing.s4)
             )
@@ -231,12 +233,12 @@ private fun ActionsBlock(
         when {
             !isOver -> MKButton(
                 modifier = Modifier.weight(1f),
-                text = stringResource(R.string.course_suivante),
+                text = stringResource(R.string.next_race),
                 onClick = onAddTrack
             )
             !is24p -> MKButton(
                 modifier = Modifier.weight(1f),
-                text = stringResource(R.string.valider_la_war),
+                text = stringResource(R.string.save_war),
                 onClick = onValidateWar
             )
         }
