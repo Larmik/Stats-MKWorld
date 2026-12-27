@@ -82,6 +82,7 @@
     <string name="tuto_7_message">Une erreur est survenue durant la recherche de ton profil MKCentral. Il y\'a trois raisons principales :\n \n -Ton compte Discord n\'est pas lié à MKCentral. \n -Le serveur MKCentral ne répond pas \n -Une mauvaise connexion réseau</string>
     <string name="retry">Recommencer</string>
     <string name="tuto_7_second_text">Note: Tu dois être inscrit sur MKCentral afin de pouvoir utiliser l\'application.</string>
+    <string name="no_app_available">Aucune application ne permet d\'ouvrir cette page.</string>
     <string name="team_profile">Profil équipe</string>
     <string name="accueil">Accueil</string>
     <string name="wars">Wars</string>

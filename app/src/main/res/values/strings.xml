@@ -82,6 +82,7 @@
     <string name="tuto_7_message">An error occurred while retrieving your MKCentral profile. There are three main reasons:\n\n- Your Discord account isn\'t linked to MKCentral.\n- The MKCentral server isn\'t responding.\n- Poor network connection.</string>
     <string name="retry">Retry</string>
     <string name="tuto_7_second_text">Note: You must be registered on MKCentral to use the app.</string>
+    <string name="no_app_available">No app on this device can open this page.</string>
     <string name="team_profile">Team profile</string>
     <string name="accueil">Home</string>
     <string name="wars">Wars</string>

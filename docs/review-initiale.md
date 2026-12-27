@@ -8,18 +8,18 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 
 | Zone | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 6 | 12 |
+| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 4 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 2 | 9 |
 | A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 3 | 16 | 9 |
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 15 | 12 |
-| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 4 | 11 | 8 |
+| A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 3 | 9 | 8 |
 | A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 1 | 17 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 6 | 14 |
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 3 | 12 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 15 | 91 | 107 |
-| **Total dédoublonné** | **13** | **89** | **101** |
+| Total relevé par zone | 14 | 87 | 107 |
+| **Total dédoublonné** | **12** | **85** | **101** |
 
 Fusions : adversaires sans roster (A01, A05), secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
@@ -44,7 +44,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | R8 | Transferts (Debug, RTDB de production) : `getUser == null` signifie « absent » ou « lecture en échec » ; dans le second cas `writeUser` remet le membre à `role = 0`. À la sortie d'un membre, `deleteUser` s'exécute même si `writeAlly` a échoué | `data-repositories.md`, `data-firebase-users.md` | `repository/DiagnosticRepository.kt:452,460` | A03 | — |
 | R9 | Chargement infini si l'on choisit de nouveau la saison déjà sélectionnée : `loading = true` est posé, puis `select()` remet la même valeur dans un `StateFlow`, qui n'émet pas. `resetKindFilter` se protège déjà de ce piège. L'Accueil n'est pas touché : son `copy` identique n'émet rien (O55). | `viewmodel-actions.md` | `screen/stats/full/StatsFullViewModel.kt:159-162`, `screen/stats/ranking/StatsRankingViewModel.kt:260-263` | A05 | — |
 | R10 | Fiche Adversaire en mode « Joueur » : « Classement entier » ouvre les circuits de l'**équipe**. La route reprend le `userId` d'ouverture (`null` depuis Classements) et un nouveau VM est créé, tri remis à Occurrences. | `viewmodel-filtres.md` | `screen/RootScreen.kt:178,185-186`, `screen/stats/opponent/OpponentTracksRankingScreen.kt:18-19` | A05 | — |
-| R11 | Synchro initiale en échec traitée comme un succès : le retour `null` de `login()` est ignoré, « Tout est prêt ! » puis Accueil vide. De plus `setMKCPlayer` précède la synchro : quitter pendant la recherche laisse une session connectée sans données (constat KO de CT-3.1). `null` couvre aussi le joueur sans roster, à distinguer. | `viewmodel-actions.md` | `screen/signup/SignupViewModel.kt:88-92`, `usecase/LoginUseCase.kt` (`login`) | A05 | KO de CT-3.1 (cahier) |
 | R16 | Tout compte anonyme peut lire, modifier ou effacer les données de toutes les équipes, rôles compris : `auth != null` est la seule condition, sans `.validate`, et l'app crée elle-même ces comptes. Les droits Leader / Admin / créateur ne tiennent que dans l'app. 🔴 ici selon l'échelle « sécurité, perte de données ». | aucune | `database.rules.json:3-4` | A10 | AUDIT A2, #129 (coté 🟠 dans l'audit) |
 
 ## 🟠 Importants
@@ -53,8 +52,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O1 | Blocage de version contournable : avec un lien `?code=…`, l'état porte à la fois `needUpdate` et `startDestination` ; les deux `if` s'exécutent et `RootScreen` remplace le dialogue. | `kotlin-style.md` (when et états), `viewmodel-actions.md` | `activity/MainActivity.kt:71-99`, `activity/MainViewModel.kt:47,60` | A01 | — |
-| O2 | OAuth sans paramètre `state` : l'app accepte tout `code` reçu par lien, donc un code émis pour un autre compte (CSRF de connexion). | — | `api/DiscordApi.kt:19-24`, `activity/MainViewModel.kt:59` | A01 | — |
 | O4 | Tout échec réseau part en `recordException`, y compris les appels annulés (recherche à la saisie, timeout de synchro) et l'absence de réseau : Crashlytics est pollué. | — | `api/NetworkResponseCallAdapterFactory.kt:49-51,79-81` | A01 | — |
 | O5 | « Équipe inconnue » en dur : affiché en français dans l'app en anglais. | `ui-strings.md` | `database/entities/TeamEntity.kt:46` | A01 | — |
 | O6 | Entre la clôture (23:59:00) et l'ouverture (00:01:00) de saison, une war n'appartient à aucune saison ; elle n'apparaît que dans « Tout l'historique ». | `stats-calculs.md` | `extension/ListExtension.kt:292-297` (bornes : `repository/SeasonRepository.kt:74-75`) | A01 | — |
@@ -116,8 +113,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | O47 | Annuaire : le contenu dépend de `pagerState.currentPage`, pas de la page rendue ; pendant un glissement, les deux pages montrent le même onglet. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:60-70` | A05 | — |
 | O48 | Annuaire : clé `it.id` sur deux pages concaténées sans dédoublonnage ; un joueur renvoyé deux fois ferait planter la grille. | `ui-compose.md` | `screen/registry/RegistryScreen.kt:91`, `datasource/network/MKCentralDataSource.kt:73-83` | A05 | — |
 | O49 | Annuaire : après plus de 5 s sur un profil, la recherche joueurs est relancée au retour ; liste vidée, erreur si hors ligne, contre « listes retrouvées » (F§10). | — | `screen/registry/RegistryViewModel.kt:58,70` | A05 | — |
-| O50 | Retour de Discord : le nouveau VM démarre page 0 et y reste pendant l'échange du code ; « Suivant » reste cliquable. | `viewmodel-actions.md` | `screen/signup/SignupViewModel.kt:47,64-75` | A05 | — |
-| O51 | `startActivity` sans garde vers le navigateur et les réglages de liens : plantage si aucune app ne répond. | — | `screen/signup/SignupScreen.kt:98,104` | A05 | — |
 
 ### A06 — Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs
 
@@ -457,18 +452,13 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 **Non vérifiés** : pôle 24 (parcours de bout en bout) lu par aucune zone ; annexes 28-32 consultées seulement pour quelques résultats ; pôle 0 lu pour l'inventaire seul ; `ATTENDUS.md` non lu, donc valeurs chiffrées non contrôlées. Lecture partielle (étapes et attendus) : pôles 18 et 26. Le cahier annonce 411 cas, 414 titres `### CT-` sont présents.
 
-### Couverture manquante (61)
-
-Pôle 2
-
-- Mise à jour requise + ouverture du lien `?code=…` : le blocage doit tenir — `activity/MainActivity.kt:71-99` (A01)
+### Couverture manquante (59)
 
 Pôle 3
 
 - Lien `?code=…` ouvert en étant déjà connecté : rester sur l'Accueil (CT-3.18 ne couvre que l'état déconnecté) — `activity/MainViewModel.kt:58-62` (A01)
 - Recréation de l'activité (thème, langue) après un retour OAuth : pas de retour à l'inscription — `activity/MainActivity.kt:66` (A01)
 - Déconnexion ou entrée en matrice moins de 5 s après avoir affiché des wars : pas de crash — `extension/MKCTeamExtension.kt:14` (A01)
-- Inscription avec synchro en échec après identification du joueur — `SignupViewModel.kt:88` (A05)
 
 Pôle 4
 

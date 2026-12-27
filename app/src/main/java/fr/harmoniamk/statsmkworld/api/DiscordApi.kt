@@ -16,11 +16,13 @@ interface DiscordApi {
         const val baseUrl: String = "https://discord.com/"
         const val REDIRECT_URI = "https://statsmkworld.com"
         // Seul le scope identify est utilisé (id Discord)
-        val authorizeUrl: String = Uri.parse("${baseUrl}oauth2/authorize").buildUpon()
+        // `state` : valeur à usage unique, renvoyée par Discord au retour (anti-CSRF)
+        fun authorizeUrl(state: String): String = Uri.parse("${baseUrl}oauth2/authorize").buildUpon()
             .appendQueryParameter("client_id", BuildConfig.DISCORD_API_CLIENT)
             .appendQueryParameter("response_type", "code")
             .appendQueryParameter("redirect_uri", REDIRECT_URI)
             .appendQueryParameter("scope", "identify")
+            .appendQueryParameter("state", state)
             .build().toString()
     }
 

@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.harmoniamk.statsmkworld.api.DiscordApi
 import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.emit
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -47,12 +49,15 @@ class SignupViewModel @AssistedInject constructor(
         val currentPage: Int = 0
     )
 
-    private val _state = MutableStateFlow(State())
+    // Retour de Discord : directement sur la recherche, pas sur la première page pendant l'échange
+    private val _state = MutableStateFlow(State(currentPage = if (code.isEmpty()) 0 else TutorialItem.FIND_PLAYER.ordinal))
     private val _showNotif = MutableSharedFlow<Boolean>()
     private val _onNext = MutableSharedFlow<Unit>()
+    private val _onAuth = MutableSharedFlow<String>()
 
     val showNotif = _showNotif.asSharedFlow()
     val onNext = _onNext.asSharedFlow()
+    val onAuth = _onAuth.asSharedFlow()
 
     val state = _state.asStateFlow()
 
@@ -69,13 +74,12 @@ class SignupViewModel @AssistedInject constructor(
                     return
                 }
                 discordRepository.getToken(code).successResponse?.accessToken?.takeIf { it.isNotEmpty() }
-                    ?.also {
-                        _state.value = _state.value.copy(currentPage = TutorialItem.FIND_PLAYER.ordinal)
-                        dataStoreRepository.setAccessToken(it)
-                    }
+                    ?.also { dataStoreRepository.setAccessToken(it) }
             }
             //Récupération du token en local (user déjà connecté)
-            else -> dataStoreRepository.accessToken.filterNot { it.isEmpty() }.firstOrNull() ?: return
+            else -> dataStoreRepository.accessToken.filterNot { it.isEmpty() }.firstOrNull()
+                ?.also { _state.value = _state.value.copy(currentPage = TutorialItem.FIND_PLAYER.ordinal) }
+                ?: return
         }
         val discordId = token?.let { discordRepository.getUser(it).successResponse?.id }
         //On recherche dans le registre avec l'ID Discord, puis on récupère le fullPlayer avec l'ID du résultat
@@ -85,11 +89,23 @@ class SignupViewModel @AssistedInject constructor(
             _state.value = _state.value.copy(currentPage = TutorialItem.ERROR.ordinal)
             return
         }
-        loginUseCase.login(player, player.discord?.discordID.orEmpty())
+        if (loginUseCase.login(player, player.discord?.discordID.orEmpty()) == null) {
+            _state.value = _state.value.copy(currentPage = TutorialItem.ERROR.ordinal)
+            return
+        }
 
         _state.value = _state.value.copy(currentPage = TutorialItem.WELCOME.ordinal)
         delay(2000.milliseconds)
         _onNext.emit(Unit)
+    }
+
+    fun requestAuth() {
+        viewModelScope.launch {
+            // Persisté avant d'ouvrir le navigateur : le process peut mourir entre-temps
+            val oauthState = UUID.randomUUID().toString()
+            dataStoreRepository.setOAuthState(oauthState)
+            _onAuth.emit(DiscordApi.authorizeUrl(oauthState))
+        }
     }
 
     fun requestNotifications() {

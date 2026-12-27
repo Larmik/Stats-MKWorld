@@ -6,17 +6,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.BuildConfig
-import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
 import fr.harmoniamk.statsmkworld.worker.InitStatsWorker
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 
@@ -34,7 +35,8 @@ class MainViewModel @Inject constructor(
         val needUpdate: Boolean = false
     )
 
-    private val _state = MutableStateFlow(State())
+    // Code OAuth validé (null s'il ne répond pas à une demande de cet appareil)
+    private var oauthCode: Deferred<String?>? = null
 
     val state = flowOf(Unit)
         .map {
@@ -42,22 +44,31 @@ class MainViewModel @Inject constructor(
             // toléré (ne conditionne pas le startDestination).
             if (!firebaseRepository.isUserConnected())
                 firebaseRepository.signInAnonymously()
-            val player = dataStoreRepository.mkcPlayer.firstOrNull()
+            if (remoteConfigRepository.minimumVersion() > BuildConfig.VERSION_CODE)
+                return@map State(needUpdate = true)
+            val code = oauthCode?.await()
+            // Session ouverte seulement après une synchro réussie (le joueur est écrit avant elle)
+            val connected = dataStoreRepository.mkcPlayer.firstOrNull()?.id != 0L
+                    && dataStoreRepository.lastUpdate.firstOrNull() != 0L
             when {
-                remoteConfigRepository.minimumVersion() > BuildConfig.VERSION_CODE -> _state.value.copy(needUpdate = true)
-                player?.id != 0L  -> _state.value.copy(startDestination = Routes.HOME)
-                else -> _state.value.copy(startDestination = Routes.SIGNUP)
+                code != null -> State(code = code, startDestination = Routes.SIGNUP)
+                connected -> State(startDestination = Routes.HOME)
+                else -> State(startDestination = Routes.SIGNUP)
             }
         }
-        .mergedStateIn(viewModelScope, _state, SharingStarted.Lazily)
+        .stateIn(viewModelScope, SharingStarted.Lazily, State())
 
     /**
-     * Retour OAuth Discord : lit le paramètre `code` du deep link (Discord ajoute d'autres
-     * paramètres, ex. `iss`) et force `Signup` seulement s'il est présent.
+     * Retour OAuth Discord : lit les paramètres `code` et `state` du deep link (Discord en ajoute
+     * d'autres, ex. `iss`). À appeler avant la collecte de [state].
      */
     fun processIntent(intent: Intent) {
-        intent.data?.getQueryParameter("code")?.takeIf { it.isNotEmpty() }?.let { code ->
-            _state.value = _state.value.copy(code = code, startDestination = Routes.SIGNUP)
+        // Une seule validation : le state est à usage unique et l'activité peut être recréée
+        if (oauthCode != null) return
+        val code = intent.data?.getQueryParameter("code").orEmpty()
+        val oauthState = intent.data?.getQueryParameter("state").orEmpty()
+        oauthCode = viewModelScope.async {
+            code.takeIf { it.isNotEmpty() && dataStoreRepository.consumeOAuthState(oauthState) }
         }
     }
 

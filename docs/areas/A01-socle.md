@@ -12,10 +12,10 @@ Aucun écran propre, hormis le dialogue « mise à jour requise ».
 
 ## Fonctionnalités
 
-- Démarrage : re-connexion anonyme Firebase, blocage « mise à jour requise » (Remote Config `minimumVersion`), aiguillage Accueil / Inscription (`activity/MainViewModel.kt:39-52`).
-- Retour OAuth Discord par App Link `https://statsmkworld.com/?code=…` (`MainViewModel.kt:58-62`).
+- Démarrage : re-connexion anonyme Firebase, blocage « mise à jour requise » (Remote Config `minimumVersion`), aiguillage Accueil / Inscription (`activity/MainViewModel.kt:41-59`).
+- Retour OAuth Discord par App Link `https://statsmkworld.com/?code=…&state=…`, ignoré si le `state` n'est pas celui attendu (`MainViewModel.kt:65-73`).
 - Demande de permission de notification : dialogue système ou réglages (`MainActivity.kt:49-57`).
-- Lancement des tâches de fond au démarrage (`MainViewModel.kt:64-67`). App verrouillée en portrait.
+- Lancement des tâches de fond au démarrage (`MainViewModel.kt:75-78`). App verrouillée en portrait.
 - Barèmes 12 et 24 joueurs, écarts signés, couleurs de position et d'équipe (`extension/IntegerExtension.kt`).
 - Stats : bilan, score par war, agrégats par circuit, un item par roster adverse, pilotes, baggeurs, Top / Flop disjoints (`extension/ListExtension.kt`).
 - Pourcentages au centième (`percentOf`, `percentShares`) et format localisé (`toPercentString`).
