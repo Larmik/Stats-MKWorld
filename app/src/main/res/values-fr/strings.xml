@@ -446,7 +446,7 @@
     <string name="info_avg_loss_margin">L\'écart de score moyen quand on perd (ex. « -30 »). Une marge basse = défaites serrées. Séparée de la marge de victoire : perdre lourdement raconte une autre histoire qu\'un simple winrate.</string>
     <string name="info_penalty_points_lost">Total des points retirés à ton équipe par les pénalités sur tout l\'historique. Un repère du coût cumulé des pénalités ; ne compte que les pénalités de ton équipe.</string>
     <string name="info_points_per_war">Points bruts que tu marques en moyenne par war (vue joueur), sur la fenêtre choisie. Plus haut = mieux.</string>
-    <string name="info_participation_rate">Part des wars de l\'équipe que tu as réellement jouées sur la fenêtre choisie. 100 % = tu es présent sur toutes les wars ; plus haut = mieux.</string>
+    <string name="info_participation_rate">Part des wars de l\'équipe où tu as joué au moins une course sur la fenêtre choisie. 100 % = tu es présent sur toutes les wars ; plus haut = mieux.</string>
     <string name="rci1">Île Choco 1</string>
     <string name="rci2">Île Choco 2</string>
     <string name="rgv1">Vallée Fantôme 1</string>

@@ -21,10 +21,10 @@ data class MKCPlayer (
         name = proto.name,
         countryCode = proto.countryCode,
         joinDate = proto.joinDate,
-        discord = proto.discord.takeIf { it.discordId.isNotEmpty() }?.let { MKCDiscordInfo(it) },
+        discord = proto.discord.takeIf { proto.hasDiscord() }?.let { MKCDiscordInfo(it) },
         friendCodes = proto.friendCodesList.map { MKCFriendCode(it) },
         rosters = proto.rostersList.map { MKCPlayerRoster(it) },
-        userSettings = MKCUserSettings(proto.userSettings)
+        userSettings = proto.userSettings.takeIf { proto.hasUserSettings() }?.let { MKCUserSettings(it) }
     )
 
     val proto: MKCPlayerProto

@@ -277,7 +277,7 @@ private fun LazyListScope.individualSections(
                 StatCard(title = stringResource(R.string.stats_contribution_title)) {
                     IconLine(
                         // Champignon = part de POINTS. tinted = false → Image (couleurs
-                        // d'origine). iconSize 34dp compense le padding transparent du PNG (< 44dp médaillon).
+                        // d'origine). iconSize 34dp compense le padding transparent de l'image (< 44dp médaillon).
                         icon = R.drawable.ic_mushroom,
                         accent = Colors.yellow,
                         tinted = false,

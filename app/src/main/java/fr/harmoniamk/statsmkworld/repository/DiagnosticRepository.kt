@@ -1,9 +1,12 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
@@ -86,7 +89,8 @@ class DiagnosticRepository @Inject constructor(
     private val mkCentralDataSource: MKCentralDataSourceInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val allyRepository: AllyRepositoryInterface
+    private val allyRepository: AllyRepositoryInterface,
+    @ApplicationContext private val context: Context
 ) : DiagnosticRepositoryInterface {
 
     // Override manuel `rawId (War.teamOpponent) → teamId mkworld cible`, établi à la main
@@ -263,7 +267,7 @@ class DiagnosticRepository @Inject constructor(
             val player = mkCentralDataSource.getPlayer(playerId).successResponse
             MissingPlayer(
                 playerId = playerId,
-                name = player?.name ?: "Joueur inconnu",
+                name = player?.name ?: context.getString(R.string.unknown_player),
                 country = player?.countryCode.orEmpty(),
                 warCount = warCountByPlayerId[playerId] ?: 0
             )

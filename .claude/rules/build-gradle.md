@@ -8,6 +8,7 @@ paths:
   - "settings.gradle.kts"
   - "gradle.properties"
   - ".gitignore"
+  - ".claude/settings.json"
   - "app/src/**/*.kt"
 ---
 
@@ -21,6 +22,9 @@ paths:
 - Dépôt tiers (JitPack…) filtré par `content {}` sur les groupes qu'il sert.
 - Flag d'opt-out AGP (`gradle.properties`) commenté avec sa raison.
 - Artefacts d'outils ignorés par `.gitignore` (`.kotlin/`, logs, caches IDE), jamais suivis.
+- Tout motif de secret figure à la fois dans `.gitignore` et dans le deny de `.claude/settings.json`.
+- Une dépendance sans usage (ni import, ni effet à l'exécution ou à la génération) est retirée du
+  module et du catalogue.
 - Icônes Compose via `painterResource(id = R.drawable.…)` ; jamais `Icons.Default.*` tant que
   l'artefact material-icons n'est pas une dépendance déclarée (compile, mais crashe à l'exécution
   quand il n'est visible que transitivement).

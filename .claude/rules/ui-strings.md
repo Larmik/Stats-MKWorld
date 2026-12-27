@@ -1,6 +1,6 @@
 ---
 name: ui-strings
-description: Chaînes : toute chaîne affichée via R.string, clé ajoutée dans values/ (anglais) et values-fr/ (français), aucun libellé en dur hors écran debug.
+description: "Chaînes : toute chaîne affichée via R.string, clé ajoutée dans values/ (anglais) et values-fr/ (français), aucun libellé en dur, plurals, tutoiement."
 paths:
   - "app/src/main/res/values/strings.xml"
   - "app/src/main/res/values-fr/strings.xml"
@@ -26,6 +26,4 @@ paths:
 - Un modèle expose un id ou un enum, jamais un libellé affiché (ni comparé).
 - Jargon conservé en anglais dans `values-fr/` : War, Shocks, Winrate, Roster, Momentum, Top / Flop,
   Intermission. « Allié » se traduit.
-- **Exception** : l'écran debug (`screen/debug/DebugScreen.kt`, `DebugViewModel.kt`) et
-  `DiagnosticRepository` (consommateur unique : Debug) peuvent garder leurs libellés et toasts en
-  dur ; l'exemption ne vaut que pour les libellés, pas pour les autres rules.
+- Libellé compté : `<plurals>`. L'app tutoie.

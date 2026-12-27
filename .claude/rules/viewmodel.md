@@ -1,6 +1,6 @@
 ---
 name: viewmodel
-description: ViewModels : Factory assistée à key déterministe, ordre _state → state → init, recherche debounce, pas de texte en dur, agrégation dans withContext(Default).
+description: "ViewModels : Factory assistée à key déterministe, ordre _state → state → init, recherche debounce, pas de texte en dur, agrégation dans withContext(Default)."
 paths:
   - "app/src/main/java/**/*ViewModel.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/RootScreen.kt"
@@ -18,6 +18,9 @@ paths:
   `hiltViewModel(key = …, creationCallback = { factory: XxxViewModel.Factory -> factory.create(…) })`.
   La `key` inclut tous les arguments de route et est déterministe (jamais `currentTimeMillis` /
   `UUID`) ; VM de cellule : la clé inclut toutes les entrées qui changent le rendu.
+  Exception : un VM partagé entre écrans garde la même clé si tous ses créateurs passent les
+  mêmes arguments.
+- VM de cellule : l'état initial reprend les données déjà reçues par la Factory.
 
 ## Ordre d'initialisation
 
@@ -33,14 +36,12 @@ dès la souscription.
 
 - Pas de `viewModelScope.launch` par frappe. Terme dans un `MutableStateFlow` +
   `debounce(300)` + `distinctUntilChanged()` + `flatMapLatest { … }`, ou `Job` annulé avant
-  relance. Cf. audit B30.
+  relance.
 
 ## Ressources et libellés
 
-- Pas de `Context` statique ni de texte UI en dur dans un VM :
-  exposer un id `R.string` (+ arguments) résolu par l'écran, ou injecter `@ApplicationContext`
-  si la résolution côté VM est indispensable (filtre sur un libellé). Cf. audit C10.
-- Exception : `DebugViewModel` (cf. `ui-strings.md`).
+- Pas de texte UI en dur dans un VM : exposer un id `R.string` (+ arguments) résolu par l'écran, ou
+  injecter `@ApplicationContext` si la résolution côté VM est indispensable (filtre sur un libellé).
 
 ## Agrégation de wars : hors thread UI, annulable
 

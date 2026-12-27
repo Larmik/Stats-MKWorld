@@ -1,12 +1,12 @@
 ---
 name: build-release-securite
-description: Release : modèles réflexifs couverts par -keep .** dans proguard, validation sur assembleRelease, aucun secret serveur dans l'APK, stockage sensible exclu du backup, FileProvider restreint.
+description: "Release : modèles réflexifs couverts par -keep .** dans proguard, validation sur assembleRelease, aucun secret serveur dans l'APK, allowBackup=false, FileProvider restreint, règles RTDB par nœud, state OAuth."
 paths:
   - "app/build.gradle.kts"
   - "app/proguard-rules.pro"
+  - "database.rules.json"
+  - "firebase.json"
   - "app/src/main/AndroidManifest.xml"
-  - "app/src/main/res/xml/backup_rules.xml"
-  - "app/src/main/res/xml/data_extraction_rules.xml"
   - "app/src/main/res/xml/provider_paths.xml"
   - "app/src/main/res/xml/remote_config_defaults.xml"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/network/**"
@@ -26,8 +26,8 @@ Le release minifie (`isMinifyEnabled = true`), pas le debug : un modèle mal pro
 debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
 
 - Périmètre : tout modèle (dé)sérialisé par réflexion. Ça couvre `model.network` (Moshi/Retrofit),
-  `model.firebase` (`getValue` RTDB), `model.local` (miroirs `Datastore*` et modèles convertis
-  par Moshi) et les messages Protobuf.
+  `model.firebase` (`getValue` RTDB), `model.local` (modèles convertis par Moshi,
+  ex. `RosterInfo`) et les messages Protobuf.
 - Dans `proguard-rules.pro` :
   - utiliser `.**`, jamais `.*` (`model.network.*` ne couvre pas `model.network.mkcentral`) ;
   - `-keep class <package>.** { *; }` (classe + membres), pas seulement `-keepclassmembers` ;
@@ -52,8 +52,13 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
 - Aucun secret serveur dans l'APK : un `buildConfigField` ou une ressource se lit par
   décompilation. Seuls des identifiants publics (client id) sont embarqués ; un client secret relève
   d'un backend. Cf. audit A4.
-- Tout nouveau stockage de token / identité est exclu de `backup_rules.xml` et
-  `data_extraction_rules.xml` (ou `allowBackup=false`). Cf. audit A5.
+- `allowBackup="false"` reste posé dans le manifeste : token et identité ne sont jamais sauvegardés.
+- OAuth : paramètre `state` émis et vérifié au retour.
 - FileProvider (`provider_paths.xml`) : exposer uniquement les sous-répertoires partagés, jamais
   `path="."`, `"/"` ni `filesDir`.
 - Ne jamais lire ni afficher `local.properties`, `google-services.json` ni un keystore.
+
+## Règles RTDB (`database.rules.json`)
+
+- Tout nouveau nœud RTDB a sa règle ; aucun accès accordé à la racine (il annule les règles des
+  nœuds) ; un droit affiché dans l'app est aussi appliqué par les règles. Cf. #129.

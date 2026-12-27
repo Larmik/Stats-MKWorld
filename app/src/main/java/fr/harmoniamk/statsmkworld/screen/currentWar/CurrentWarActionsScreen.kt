@@ -223,6 +223,7 @@ private fun PlayerSelectRow(selector: PlayerSelector, enabled: Boolean = true, o
         // Photo de profil MKCentral si dispo, sinon initiales.
         avatarUrl = selector.player.avatar,
         onClick = onClick.takeIf { enabled },
+        selected = selector.isSelected,
         trailing = { MKListRowCheck(selected = selector.isSelected) }
     )
 }

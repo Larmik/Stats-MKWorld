@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,6 +54,7 @@ fun MKListRow(
     subtitle: String? = null,
     avatarSize: Dp = 34.dp,
     onClick: (() -> Unit)? = null,
+    selected: Boolean? = null,
     leading: (@Composable () -> Unit)? = null,
     titleTrailing: (@Composable RowScope.() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
@@ -60,7 +63,13 @@ fun MKListRow(
         modifier
             .clip(MKShapes.card)
             .mkCard()
-            .let { base -> onClick?.let { base.clickable(onClick = it) } ?: base }
+            .let { base ->
+                when {
+                    onClick == null -> base
+                    selected == null -> base.clickable(role = Role.Button, onClick = onClick)
+                    else -> base.selectable(selected = selected, role = Role.Button, onClick = onClick)
+                }
+            }
             .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s11)

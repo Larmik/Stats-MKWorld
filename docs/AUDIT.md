@@ -29,7 +29,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ## 1. Bloquant & sécurité
 
-- [~] 🟠 **A2 — Règles de sécurité Firebase RTDB.** Volet applicatif fait (Firebase Anonymous Auth : `FirebaseRepository.signInAnonymously()`, re-tentée par `MainViewModel`) et règles `auth != null` versionnées ([database.rules.json](../database.rules.json), [firebase.json](../firebase.json)). **Reste hors-repo (console Firebase)** : activer *Anonymous*, publier les règles, relever `minimumVersion` (Remote Config) pour couper les anciennes versions sans auth, puis scoper les règles par équipe, ce qui impose de retirer l'accès accordé à la racine. Sur la base de test, règles et auth anonyme sont constatées OK ; l'état de la base de production reste à vérifier en console. *Prévention : —.* **Suivi : #129.**
+- [~] 🟠 **A2 — Règles de sécurité Firebase RTDB.** Volet applicatif fait (Firebase Anonymous Auth : `FirebaseRepository.signInAnonymously()`, re-tentée par `MainViewModel`) et règles `auth != null` versionnées, `.read` à la racine et `.write` par nœud ([database.rules.json](../database.rules.json), [firebase.json](../firebase.json)). **Reste hors-repo (console Firebase)** : activer *Anonymous*, publier les règles, relever `minimumVersion` (Remote Config) pour couper les anciennes versions sans auth, puis scoper les règles par équipe : impossible tant que l'auth anonyme n'est liée à aucune équipe, et la lecture à la racine reste nécessaire aux builds 4.1.0 / 4.1.1. Le mail Firebase « règles non sécurisées » est donc susceptible de continuer. Sur la base de test, règles et auth anonyme sont constatées OK ; l'état de la base de production reste à vérifier en console ; les règles par nœud restent à comparer à celles de la console, à déployer puis à tester (simulateur, build courant et 4.1.1). *Prévention : —.* **Suivi : #129, #267.**
 - [ ] 🟠 **A4 — Secret OAuth Discord embarqué dans l'APK.** `BuildConfig.DISCORD_API_SECRET` sert au `Credentials.basic(...)` de l'échange de code et de la révocation ([DiscordDataSource.kt:36,52](../app/src/main/java/fr/harmoniamk/statsmkworld/datasource/network/DiscordDataSource.kt)). Sorti du dépôt (`local.properties`), mais un `BuildConfig` se lit par décompilation : le secret est extractable de tout APK publié. → Déplacer l'échange `code → token` côté serveur (Cloud Function), puis faire tourner le secret. *Prévention : `build-release-securite.md`.* **Suivi : #126.**
 
 ---
@@ -112,7 +112,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 
 | Catégorie (entrées) | Cause générative | Prévention |
 |---|---|---|
-| Règles d'accès RTDB non scopées (A2) | Droits accordés à la racine à tout compte authentifié | — |
+| Règles d'accès RTDB non scopées (A2) | Lecture à la racine et écriture par nœud ouvertes à tout compte authentifié | — |
 | Secrets / données sensibles côté client (A4) | Secret placé dans `BuildConfig`, sauvegarde par défaut | `build-release-securite.md` § secrets ; `settings.json` (deny lecture des secrets) |
 | Écriture destructive mal placée | `clear*()` dans une méthode appelée par élément | `data-repositories.md` § écriture destructive ; `data-room.md` |
 | Dépendance UI dans la couche données | Repository qui manipule une `Activity` | `architecture.md` § couche données sans UI |

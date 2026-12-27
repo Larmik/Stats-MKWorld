@@ -38,6 +38,8 @@ data class War(
     /** War jouée en entier par le joueur ; `false` si aucune course. */
     fun playedWholeWar(playerId: String?): Boolean =
         tracks.isNotEmpty() && tracks.all { it.hasPlayer(playerId) }
+    /** Au moins une course courue par le joueur (taux de participation). */
+    fun playedAnyTrack(playerId: String?): Boolean = tracks.any { it.hasPlayer(playerId) }
     fun hasTeam(teamId: String?): Boolean {
         return teamHost == teamId || teamOpponent.contains(teamId)
     }

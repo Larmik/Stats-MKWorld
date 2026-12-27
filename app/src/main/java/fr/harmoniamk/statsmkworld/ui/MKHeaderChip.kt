@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +29,7 @@ fun MKHeaderChip(
         modifier = modifier
             .clip(shape)
             .mkPill(shape)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.s10, vertical = Spacing.s7),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s5)

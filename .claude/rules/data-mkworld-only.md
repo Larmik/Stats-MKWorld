@@ -1,6 +1,6 @@
 ---
 name: data-mkworld-only
-description: Domaine mkworld uniquement : aucun endpoint ni cache d'un autre jeu, mkWorldRosters(), endpoint liste sans joueurs.
+description: "Domaine mkworld uniquement : aucun endpoint ni cache d'un autre jeu, mkWorldRosters(), endpoint liste sans joueurs."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/api/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/datasource/network/**"
@@ -8,6 +8,7 @@ paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/TournamentRepository.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/MKCTeamExtension.kt"
+  - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt"
 ---
 
 # Domaine mkworld uniquement
@@ -17,9 +18,10 @@ paths:
 - L'unique endpoint liste `MKCentralApi.getTeams` (synchro et diagnostic) fige dans l'URL
   `game=mkworld&mode=150cc&is_historical=false&is_active=true&min_player_count=6`.
 - Côté modèle, filtrer les rosters avec `MKCTeam.mkWorldRosters()` (`extension/MKCTeamExtension.kt`),
-  pas un nouveau `filter { it.game == "mkworld" }` (audit D28).
+  pas un nouveau `filter { it.game == "mkworld" }`.
 - Cache local (Room `TeamEntity`, DataStore) : uniquement des équipes mkworld ; garder le filtre
   `TeamEntity.rosters.isNotEmpty()` et l'équipe spéciale « 6v6 Squad ».
+- Tout calcul par roster traite aussi « 6v6 Squad », sans roster.
 - Tournois officiels (#152) : les tournois mkworld d'une série d'origine mk8dx (Frontier
   `series_id=12`, EuroLeague `series_id=27`) sont permis, saison `game=mkworld` seule
   (`tournaments/list?game=mkworld&series_id=…` puis `tournaments/{id}`). Ne jamais lire

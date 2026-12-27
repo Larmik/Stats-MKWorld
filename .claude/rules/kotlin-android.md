@@ -1,6 +1,6 @@
 ---
 name: kotlin-android
-description: Android — I/O bloquante hors thread principal (withContext(IO) / flowOn), pas de CoroutineScope sans coroutine, Context en receveur et non en paramètre, @Inject constructor partout.
+description: Android — I/O bloquante hors thread principal (withContext(IO) / flowOn), pas de CoroutineScope sans coroutine, Context en receveur et non en paramètre, @Inject constructor partout, annulation relancée, startActivity gardé, Crashlytics sans bruit.
 paths:
   - "app/src/**/*.kt"
 ---
@@ -18,6 +18,14 @@ paths:
 - Calcul CPU d'agrégation dans un VM : `Dispatchers.Default`, cf. `viewmodel.md`.
 - Ne pas implémenter `CoroutineScope` dans un singleton, un UseCase ou un worker sans y lancer de
   coroutine : le dispatcher déclaré ne s'applique pas aux `suspend fun`.
+- `runCatching` autour d'un appel `suspend` relance `CancellationException`.
+
+## Système
+
+- `startActivity` vers une app externe est gardé (`startActivitySafely`) ; une permission dangereuse
+  déclarée est demandée à l'exécution sur les versions visées.
+- Crashlytics : pas de `recordException` pour une annulation ou une absence de réseau (un `log()` de
+  trace est toléré).
 
 ## `Context` en receveur, jamais en paramètre
 

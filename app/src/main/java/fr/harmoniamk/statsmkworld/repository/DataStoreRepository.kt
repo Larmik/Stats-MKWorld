@@ -52,6 +52,8 @@ interface DataStoreRepositoryInterface {
     suspend fun deleteCurrentWar()
     /** Déconnexion : efface toutes les préférences (token compris) et les protos joueur, équipe et war en cours. */
     suspend fun clearAll()
+    /** Efface le seul proto joueur MKCentral. */
+    suspend fun clearPlayer()
     /** Efface le seul proto équipe MKCentral. */
     suspend fun clearTeam()
     /** Debug : arme (ou désarme) le vidage de l'équipe au prochain démarrage de war. */
@@ -61,7 +63,8 @@ interface DataStoreRepositoryInterface {
 
     val accessToken: Flow<String>
     val matrixMode: Flow<Boolean>
-    val mkcPlayer: Flow<MKCPlayer>
+    /** `null` si aucun joueur n'est enregistré. */
+    val mkcPlayer: Flow<MKCPlayer?>
     /** `null` si aucune équipe n'est enregistrée. */
     val mkcTeam: Flow<MKCTeam?>
     /** Id de l'équipe hôte d'une war ; sans équipe en cache, tiré du roster du compte. */
@@ -150,7 +153,7 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
         deleteCurrentWar()
     }
 
-    private suspend fun clearPlayer() {
+    override suspend fun clearPlayer() {
         context.mkcPlayerDataStore.updateData {
             MKCPlayerProto.newBuilder().build()
         }
@@ -213,9 +216,9 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
         }
 
 
-    override val mkcPlayer: Flow<MKCPlayer>
+    override val mkcPlayer: Flow<MKCPlayer?>
         get() = context.mkcPlayerDataStore.data
-            .map { MKCPlayer(it) }
+            .map { MKCPlayer(it).takeIf { player -> player.id != 0L } }
 
     override val mkcTeam: Flow<MKCTeam?>
         get() = context.mkcTeamDataStore.data

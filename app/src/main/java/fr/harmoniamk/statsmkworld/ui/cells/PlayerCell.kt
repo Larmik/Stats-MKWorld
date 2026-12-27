@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -37,7 +38,7 @@ fun PlayerCell(
             .background(Colors.blackAlphaed, MKShapes.cell)
             .border(1.dp, Colors.white, MKShapes.cell)
             .clip(MKShapes.cell)
-            .clickable {
+            .clickable(role = SemanticsRole.Button) {
                 keyboardController?.hide()
                 player?.let(onClick)
             }, horizontalAlignment = Alignment.CenterHorizontally

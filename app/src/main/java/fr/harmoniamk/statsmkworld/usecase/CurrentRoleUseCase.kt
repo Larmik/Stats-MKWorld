@@ -7,14 +7,13 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Lecture unique du rôle Firebase de l'utilisateur courant dans son équipe. */
 interface CurrentRoleUseCaseInterface {
-    /** Rôle courant ; [Role.MEMBER] si équipe absente. */
+    /** Rôle courant ; [Role.MEMBER] si équipe ou joueur absent. */
     suspend fun currentRole(): Role
 
     /** Comme [currentRole], mais `null` si le rôle est illisible (lecture RTDB en échec). */
@@ -38,7 +37,7 @@ class CurrentRoleUseCase @Inject constructor(
 
     override suspend fun currentRoleOrNull(): Role? {
         val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id ?: return Role.MEMBER
-        val playerId = dataStoreRepository.mkcPlayer.first().id
+        val playerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: return Role.MEMBER
         return firebaseRepository.getRole(teamId.toString(), playerId.toString())?.let { Role.fromFirebase(it) }
     }
 }

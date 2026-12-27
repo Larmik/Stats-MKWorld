@@ -39,6 +39,7 @@ import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
@@ -64,8 +65,8 @@ sealed interface RankingItem {
     val sampleSize: Int
 
     /**
-     * [participationRate] : % de wars de l'équipe où le joueur est présent
-     * (`warsPlayed.percentOf(total wars équipe)`). Calculé dans le VM, absent de [Stats].
+     * [participationRate] : % de wars de l'équipe où le joueur a couru
+     * au moins une course. Calculé dans le VM, absent de [Stats].
      */
     class PlayerRanking(
         val player: PlayerEntity,
@@ -157,6 +158,7 @@ class StatsRankingViewModel @Inject constructor(
     )
 
     private val _kindFilter = MutableStateFlow(WarKindFilter())
+    val kindFilter = _kindFilter.asStateFlow()
 
     private val _state = MutableStateFlow(State())
 
@@ -236,7 +238,8 @@ class StatsRankingViewModel @Inject constructor(
                         .withFullStats(userId = user.id, is24p = is24p)
                         .takeIf { it.warStats.warsPlayed > 0 }
                         ?.let { stats ->
-                            RankingItem.PlayerRanking(user, stats, stats.warStats.warsPlayed.percentOf(teamWarsCount))
+                            val joined = warDetailsList.count { it.war.playedAnyTrack(user.id) }
+                            RankingItem.PlayerRanking(user, stats, joined.percentOf(teamWarsCount))
                         }
                 }
                 .groupBy { ranking ->
@@ -272,11 +275,6 @@ class StatsRankingViewModel @Inject constructor(
         if (filter == _kindFilter.value) return
         _state.value = _state.value.copy(loading = true, kindFilter = filter).recompute()
         _kindFilter.value = filter
-    }
-
-    /** Sortie de l'écran : filtre Amicaux / Officiels remis à sa valeur par défaut. */
-    fun resetKindFilter() {
-        onKindFilterChange(WarKindFilter())
     }
 
     // Interactions légères (onglet/tri/recherche/curseur) : re-filtrage instantané, sans toucher

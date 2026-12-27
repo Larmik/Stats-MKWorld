@@ -1,9 +1,10 @@
 ---
 name: ui-components
-description: Composants UI : style établi de WelcomeScreen, chercher l'existant (rg) avant de créer, mutualiser dès le 2e écran, MKButton / MKSegmentedSelector / MKStepper uniques.
+description: "Composants UI : style établi de WelcomeScreen, chercher l'existant (rg) avant de créer, mutualiser dès le 2e écran, MKButton / MKSegmentedSelector / MKStepper uniques, accessibilité des commandes maison."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/**"
+  - "app/src/main/res/drawable*/**"
 ---
 
 # Composants UI : style établi, composant partagé unique
@@ -17,6 +18,7 @@ paths:
 - Asset ou police manquant : prendre l'équivalent projet le plus proche et documenter l'écart.
 - Image déjà embarquée en drawable : l'afficher directement, sans charger l'équivalent d'une API
   (ni mapping DTO, ni cache, ni `AsyncImage`). Cf. #152 (`Tournament.logo`).
+- Photo ou logo matriciel : `drawable-nodpi/`, en WebP ; une image inutilisée est retirée.
 - Ne jamais coder en dur de valeur de démo (noms, scores, %).
 
 ## Chercher l'existant avant de créer
@@ -24,7 +26,7 @@ paths:
 - Avant d'écrire un composable (même `private`) ou un helper d'affichage :
   `rg "fun <Nom>\(" app/src/main` et un nom voisin (`Chip`, `Crest`, `Logo`, `Eyebrow`, `Card`,
   `Tile`, `initialsOf`…), dans `ui/**` et dans les autres écrans.
-- Public → le réutiliser. Privé dans un autre écran → l'extraire (règle suivante). Cf. audit D35.
+- Public → le réutiliser. Privé dans un autre écran → l'extraire (règle suivante).
 
 ## Mutualiser dès le 2ᵉ écran consommateur
 
@@ -51,3 +53,8 @@ Ne jamais recréer d'équivalent local ; un besoin non couvert = un paramètre o
 - **`MKSegmentedSelector`** (`ui/MKSegmentedSelector.kt`) : seul segmented, stateless (`page` +
   `onClick`) ; `onDark = true` sur carte sombre, `false` sur le dégradé de `BaseScreen`.
 - **`MKStepper`** (`ui/MKStepper.kt`) : seul stepper de wizard, stateless.
+
+## Accessibilité
+
+- Commande maison : cible tactile ≥ 48 dp, `role` (`clickable(role = …)`, `selectable`,
+  `toggleable`) et état `selected` quand elle en porte un.

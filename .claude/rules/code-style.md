@@ -23,8 +23,8 @@ paths:
   ne dit pas (unité, format, sens d'un `null`). Pas de KDoc sur un trivial ; pas de reprise en masse.
 
 ```kotlin
-/** Utilisateurs de l'équipe (nœud Firebase `users/{teamId}`) ; liste vide si absent. */
-suspend fun getUsers(teamId: String): List<User>
+/** Membres de l'équipe ; `null` si la lecture échoue, liste vide si le nœud est absent. */
+suspend fun getMembers(teamId: String): List<User>?
 ```
 
 ## Pas de code mort ni de log
@@ -48,18 +48,13 @@ Vaut pour une constante, un helper privé, une extension, une méthode de UseCas
 - Déclinaisons : composables → `ui-components.md` ; littéraux métier → `constantes-metier.md` ;
   UseCase / repository → `architecture.md`.
 
-```kotlin
-if (selected.size == 6) { … } // composition complète d'une war 6v6 (pas de const MAX_PLAYERS)
-```
-
 ## Fichiers d'extensions
 
 - Une extension va dans le fichier de son récepteur (`List<…>` → `extension/ListExtension.kt`,
   `String` → `StringExtension.kt`, `War` → `WarExtension.kt`, `Int` → `IntegerExtension.kt`,
   `Double` → `DoubleExtension.kt`, `Flow` → `FlowExtension.kt`, `MKCTeam` → `MKCTeamExtension.kt`) ;
   nouveau `XxxExtension.kt` seulement pour un récepteur non couvert. Jamais de `Utils.kt` fourre-tout.
-- Interdit : une extension top-level dans un écran, un modèle ou le fichier d'un autre récepteur
-  (ex. les `toPodiumEntry()` des écrans, audit D36).
+- Interdit : une extension top-level dans un écran, un modèle ou le fichier d'un autre récepteur.
 - Une extension est un calcul pur sur son récepteur ; toute lecture de source (repository,
   DataStore, Firebase) va dans un repository ou un UseCase.
 - Usage unique → pas d'extension : inline, ou fonction membre / top-level privée (pas de fonction
@@ -74,7 +69,7 @@ if (selected.size == 6) { … } // composition complète d'une war 6v6 (pas de c
 | Module Hilt | `<Nom>Module` | `DataStoreRepositoryModule` |
 | Suffixes de couche | `…Repository`, `…UseCase`, `…DataSource`, `…ViewModel`, `…Screen`, `…Cell` | `FetchUseCase` |
 | Primitive transverse de `ui/` (bouton, texte, champ, dialog, sélecteur) | préfixe `MK` | `MKButton`, `MKText` |
-| Cellule / carte métier de `ui/cells/`, `ui/stats/` | suffixe `Cell` / `Card`, sans préfixe | `WarCell`, `StatCard` |
+| Cellule / carte métier de `ui/cells/`, `ui/stats/` | suffixe `Cell` / `Card` ; exempte du préfixe `MK` (existant non renommé) | `WarCell`, `StatCard` |
 | Fichier d'extensions | `<Type>Extension.kt` | `WarExtension.kt` |
 
 - Squelettes et utilitaires d'UI (`BaseScreen`, `OnLifecycleEvent`) : exemptés de préfixe / suffixe.

@@ -32,6 +32,7 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -85,9 +86,10 @@ class WarListViewModel @AssistedInject constructor(
     )
 
     private val currentRosterId = dataStoreRepository.mkcPlayer
-        .mapNotNull { it.mkWorldRoster()?.rosterID?.toString() }
+        .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
 
     private val _kindFilter = MutableStateFlow(initialKindFilter)
+    val kindFilter = _kindFilter.asStateFlow()
 
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
     private data class Sources(

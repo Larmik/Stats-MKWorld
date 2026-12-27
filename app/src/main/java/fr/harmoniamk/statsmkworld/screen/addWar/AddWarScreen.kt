@@ -309,6 +309,7 @@ private fun ColumnScope.PlayersStep(
                     avatarUrl = state.playerAvatars[selector.player.id],
                     name = selector.player.name.displayName,
                     onClick = if (engaged) null else ({ onPlayerSelected(selector.player) }),
+                    selected = selector.isSelected,
                     trailing = { MKListRowCheck(selected = selector.isSelected) }
                 )
             }
@@ -354,6 +355,7 @@ private fun ColumnScope.RecapStep(
                 // Amical = pas de badge ; slot vide pour aligner les libellés sur les logos.
                 leading = { Spacer(Modifier.width(TournamentLogoWidth)) },
                 onClick = { onTournamentSelected(null) },
+                selected = state.tournament == null,
                 trailing = { MKListRowCheck(selected = state.tournament == null) }
             )
         }
@@ -367,6 +369,7 @@ private fun ColumnScope.RecapStep(
                     }
                 },
                 onClick = { onTournamentSelected(tournament) },
+                selected = state.tournament == tournament,
                 trailing = { MKListRowCheck(selected = state.tournament == tournament) }
             )
         }

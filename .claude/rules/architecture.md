@@ -22,14 +22,16 @@ Détail : `docs/TECHNICAL.md` (§ 3 architecture, § 4 Hilt, § 6 modèles).
 - Un VM n'injecte jamais `MKCentralDataSource` / `DiscordDataSource` : il passe par
   `MKCentralRepository` / `DiscordRepository`.
 - `RetrofitUtils.createRetrofit` seulement dans `datasource/network/`.
-- Le rendu View/Bitmap du tab (`PDFRepository`) est un renderer : il vit dans `repository/render/`
-  et n'expose que des URI.
+- Le rendu View/Bitmap du tab vit dans `repository/render/TabRenderer` ; `PDFRepository` écrit
+  le fichier.
 - Enfiler un worker (périodique ou one-shot) passe par `WorkerRepository`, jamais depuis un
   composable (cf. `worker.md`).
 
 Exception : le VM d'un composant partagé (`BaseViewModel` pour `BaseScreen`, `WarCellViewModel`
 pour la cellule war) vit dans `ui/` ou `ui/cells/`, dans son propre fichier `<Nom>ViewModel.kt`
 à côté du composable, jamais déclaré dans le fichier du composable.
+
+Exception : les extensions d'UI de `extension/` (`mkCard`, `toPodiumEntry`) peuvent dépendre de `ui/`.
 
 Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.kt` ;
 `RootScreen.kt` porte le graphe de navigation.
@@ -39,12 +41,12 @@ Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.
 - Chaque repository / data source / UseCase = une **interface** + une impl `@Inject constructor` +
   un `@Module @InstallIn(SingletonComponent::class)` qui `@Binds` l'impl en `@Singleton`. Suivre
   ce patron pour toute nouvelle dépendance (cf. `FirebaseRepository`).
-- VM paramétré : Factory assistée (cf. `viewmodel.md`) ; worker : `@HiltWorker` + `@AssistedInject`.
+- VM paramétré : Factory assistée (`viewmodel.md`) ; worker : `@HiltWorker` + `@AssistedInject`.
 
 ## Couche données sans UI
 
 - Pas d'`Activity`, de launcher de permission ni de `currentActivity` dans un repository :
-  l'interaction système se fait dans l'UI, le repository n'expose que l'état. Cf. audit B28.
+  l'interaction système se fait dans l'UI, le repository n'expose que l'état.
 
 ## UseCase ou repository
 
@@ -60,14 +62,14 @@ Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.
 ## Modèles : trois couches, jamais confondues
 
 - `model/firebase/*` : source de vérité réseau / RTDB (`War`, `WarTrack`, `WarPosition`…).
-- `model/local/Datastore*` : miroirs Protobuf (schémas `app/src/main/proto/`).
+- Protobuf (schémas `app/src/main/proto/`) : `serializers/WarProtoMapper` pour la war,
+  `constructor(proto)` + `val proto` des `MKC*` (`model/network/mkcentral/`) pour joueur et équipe.
 - `model/local/WarDetails`, `Stats`… : présentation et calcul.
 - Conversion par constructeurs dédiés ; stats calculées à la demande en mémoire, sans cache.
 
 ## Async, configuration, secrets
 
-- Coroutines, aucun appel bloquant : `suspend` pour un one-shot, `Flow` pour une source qui émet
-  (cf. `data-repositories.md`).
+- Coroutines, aucun appel bloquant : `suspend` (one-shot), `Flow` (cf. `data-repositories.md`).
 - Configuration et secrets via `BuildConfig` / `local.properties` / Remote Config, jamais en dur
   (cf. `build-release-securite.md`).
 

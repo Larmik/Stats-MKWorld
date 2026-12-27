@@ -1,6 +1,6 @@
 ---
 name: data-room
-description: Room : changement d'entité → version + schéma exporté, migration seulement sur demande (sinon destructive), champ seulement pour une donnée absente, convertisseurs couverts par R8.
+description: "Room : changement d'entité → version + schéma exporté, migration seulement sur demande (sinon destructive), champ seulement pour une donnée absente, convertisseurs couverts par R8."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/database/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/datasource/local/**"

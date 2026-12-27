@@ -17,6 +17,7 @@ local.properties
 
 # Secrets Firebase (ne jamais versionner)
 google-services.json
+GoogleService-Info*.plist
 
 # Builds de release
 app/release/

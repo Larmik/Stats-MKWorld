@@ -474,6 +474,7 @@ private fun OfficialWarCell(
         modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s3),
         onClick = onToggle,
         leading = { TournamentBadge(candidate.tournament, height = 24.dp) },
+        selected = checked,
         trailing = { MKListRowCheck(selected = checked) }
     )
 }

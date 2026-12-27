@@ -1,6 +1,6 @@
 ---
 name: ui-bottom-nav
-description: Bottom navigation : retour d'un pôle vers la racine (sortie seulement depuis la racine), BottomBarInset sous tout contenu scrollable de pôle.
+description: "Bottom navigation : retour d'un pôle vers la racine (sortie seulement depuis la racine), BottomBarInset sous tout contenu scrollable de pôle."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/home/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/welcome/**"

@@ -34,7 +34,7 @@ class InitStatsWorker @AssistedInject constructor(
     override suspend fun task() {
         // Hydratation eager des saisons : synchro RTDB → Room à chaque onCreate, sans
         // attendre le worker périodique. Idempotent, rattachée à l'équipe (pas au roster).
-        dataStoreRepository.mkcTeam.firstOrNull()?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
+        val seasonsRead = dataStoreRepository.mkcTeam.firstOrNull()?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
         // Le worker périodique ne passe qu'à 4 h : sans cela, badges et fiches resteraient vides
         // jusqu'à la nuit suivante. Indépendant du joueur (données publiques).
         // Cache complet : seule la traduction est rattrapée (langue changée, modèle absent la veille).
@@ -42,5 +42,7 @@ class InitStatsWorker @AssistedInject constructor(
             true -> tournamentRepository.fetchTournaments()
             else -> tournamentRepository.translateTournaments()
         }
+        // Après les tournois, qui ne dépendent pas de cette lecture : l'échec déclenche une nouvelle tentative.
+        check(seasonsRead != false) { "Lecture des saisons en échec" }
     }
 }

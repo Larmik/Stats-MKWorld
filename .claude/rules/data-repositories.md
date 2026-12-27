@@ -1,6 +1,6 @@
 ---
 name: data-repositories
-description: Repositories : one-shot en suspend, Flow pour les émissions multiples, écouteur Firebase sur le nœud lu, pont Task par suspendCancellableCoroutine, clear*() jamais en boucle.
+description: "Repositories : one-shot en suspend, Flow pour les émissions multiples, écouteur Firebase sur le nœud lu, pont Task par suspendCancellableCoroutine, clear*() jamais en boucle."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/datasource/**"
@@ -18,7 +18,7 @@ paths:
   `Flow`.
 - Écouteur ou lecture Firebase posé sur le nœud lu (`child("currentWars").child(id)`), jamais sur
   la racine : la racine transfère toute la base à chaque écriture. Id nul ou vide → pas d'appel
-  (`child("")` vise le parent). Cf. audit P9, B40.
+  (`child("")` vise le parent).
 - Accès synchrone (`Firebase.auth.currentUser != null`) → ni `suspend` ni `Flow`.
 - Pont `Task` Firebase : `kotlinx-coroutines-play-services` n'est pas déclaré → utiliser
   `suspendCancellableCoroutine` + `addOnSuccessListener` / `addOnFailureListener` (cf.
@@ -29,12 +29,15 @@ paths:
 - Parsing d'un `Map` RTDB : `toString().toLongOrNull()`, `as? Number`, cast de liste vérifié ; un
   enfant invalide est ignoré (`runCatching` par enfant), jamais d'exception qui fait échouer toute
   la liste.
+- Le type de retour d'une lecture distingue échec et absence (`null` en échec, liste vide si absent).
 
 ## Écriture
 
 - Écriture RTDB dont le succès conditionne une écriture Room ou un message à l'UI : attendre la
   `Task` (pont `suspendCancellableCoroutine`). Fire-and-forget toléré seulement pour l'état live
   (`currentWars`).
+- Ligne Room existante : `UPDATE` ciblé ou `copy()` de l'entité lue, jamais une entité reconstruite
+  avec des valeurs par défaut.
 - Jamais d'écriture conditionnée à une lecture vide sans distinguer échec et absence :
   `awaitSnapshot` renvoie `null` en échec → aucune écriture ; nœud absent =
   `DataSnapshot.exists() == false`.
@@ -43,8 +46,11 @@ paths:
 
 - `clear*()` vide toute la table : jamais dans une méthode qui traite un élément et qu'on appelle
   en boucle. Un seul clear avant la boucle, ou purge + réécriture en une passe (cf. `fetchTeams`).
-- `tags/` (RTDB, `setValue` intégral via `FetchUseCase.fetchTags`) n'est réécrit que par l'action
-  manuelle Debug, jamais depuis une synchro (`fetchData`, `fetchTeams`, workers). Cf. #164.
+- Purger une table seulement quand toutes les données qu'elle porte sont lues ; purge et réécriture
+  sous `NonCancellable`.
+- Une seule synchro à la fois : `fetchData` reste sérialisé (`Mutex`).
+- `tags/` (RTDB, `setValue` intégral via `DiagnosticRepository.fetchTags`) n'est réécrit que par
+  l'action manuelle Debug, jamais depuis une synchro (`fetchData`, `fetchTeams`, workers). Cf. #164.
 
 ## Pas de doublon
 

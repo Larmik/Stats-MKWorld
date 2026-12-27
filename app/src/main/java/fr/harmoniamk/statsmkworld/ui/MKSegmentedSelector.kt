@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,7 +39,7 @@ fun MKSegmentedSelector(
             .fillMaxWidth()
             .background(containerColor, MKShapes.button)
             .border(1.dp, Colors.whiteBorderSoft, MKShapes.button)
-            .padding(Spacing.s3)
+            .padding(horizontal = Spacing.s3)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s3)
     ) {
@@ -48,9 +49,12 @@ fun MKSegmentedSelector(
                 Modifier
                     .weight(1f)
                     .clip(MKShapes.chip)
-                    .background(if (active) Colors.white else Colors.transparent)
+                    // Cible tactile de 48 dp : la marge verticale du conteneur en fait partie.
                     .selectable(selected = active, role = Role.Tab) { onClick(index) }
-                    .padding(vertical = Spacing.s9),
+                    .padding(vertical = Spacing.s3)
+                    .clip(MKShapes.chip)
+                    .background(if (active) Colors.white else Colors.transparent)
+                    .heightIn(min = 48.dp - Spacing.s3 * 2),
                 contentAlignment = Alignment.Center
             ) {
                 MKText(

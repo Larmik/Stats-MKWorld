@@ -1,6 +1,6 @@
 ---
 name: constantes-metier
-description: Littéraux métier : réutiliser l'ancre (ScoringConstants, mkcentralUrl, mkWorldRosters, BottomBarInset, TeamEntity.unknown…), ne créer une ancre qu'au 2e site (jamais pour un usage unique).
+description: "Littéraux métier : réutiliser l'ancre (ScoringConstants, mkcentralUrl, mkWorldRosters, BottomBarInset, TeamEntity.unknown…), ne créer une ancre qu'au 2e site (jamais pour un usage unique)."
 paths:
   - "app/src/**/*.kt"
 ---
@@ -15,6 +15,7 @@ qu'à partir de 2 usages : un littéral à site unique reste inline (cf. `code-s
 | Barème, scores de référence | `ScoringConstants` (`model/ScoringConstants.kt`) |
 | Seuil de manche gagnée (> 41) | `ScoringConstants.MID_TRACK_SCORE` |
 | Courses par war (12) | `ScoringConstants.TRACKS_PER_WAR` |
+| Taille de line-up (6) | `ScoringConstants.LINEUP_SIZE` |
 | Préfixe d'URL MKCentral | `String.mkcentralUrl` (`extension/StringExtension.kt`) |
 | Filtre `game == "mkworld"` | `MKCTeam.mkWorldRosters()` (`extension/MKCTeamExtension.kt`) |
 | Marge bottombar `90.dp` | `BottomBarInset` (`ui/Resources.kt`) |

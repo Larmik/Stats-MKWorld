@@ -1,6 +1,6 @@
 ---
 name: kotlin-style
-description: Kotlin : ?.let plutôt que gardes, pas de !!, pas de var capturée mutée, toIntOrNull pour la saisie, getQueryParameter, pas de fonction locale, when exhaustif.
+description: "Kotlin : ?.let plutôt que gardes, pas de !!, pas de var capturée mutée, toIntOrNull pour la saisie, getQueryParameter, pas de fonction locale, when exhaustif."
 paths:
   - "app/src/**/*.kt"
 ---
@@ -24,11 +24,10 @@ war?.let { doSomething(it) }   // au lieu de : if (war == null) return ; doSomet
 ## État mutable et saisie
 
 - Ne pas réassigner une `var` extérieure dans un `map` / `flatMap` / `forEach` pour la relire
-  dans un opérateur suivant : porter la valeur dans l'élément (`Pair`, data class). Cf. audit B31.
+  dans un opérateur suivant : porter la valeur dans l'élément (`Pair`, data class).
 - Paramètre d'une URI (deep link, redirection OAuth) → `uri.getQueryParameter("nom")`, jamais un
   `split("?")` / `split("=")` : l'ordre et le nombre de paramètres ne sont pas garantis.
-- Texte saisi → `toIntOrNull()` / `toLongOrNull()` avec repli explicite, jamais `toInt()`. Cf.
-  audit B32.
+- Texte saisi → `toIntOrNull()` / `toLongOrNull()` avec repli explicite, jamais `toInt()`.
 
 ## Pas de fonction locale
 

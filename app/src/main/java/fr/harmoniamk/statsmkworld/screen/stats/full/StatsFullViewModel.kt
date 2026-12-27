@@ -39,6 +39,7 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
@@ -142,6 +143,7 @@ class StatsFullViewModel @AssistedInject constructor(
     private val windowSizes = listOf(0 to null, 1 to 5, 2 to 10)
 
     private val _kindFilter = MutableStateFlow(initialKindFilter)
+    val kindFilter = _kindFilter.asStateFlow()
 
     private val _state = MutableStateFlow(State(kindFilter = initialKindFilter))
 
@@ -231,13 +233,13 @@ class StatsFullViewModel @AssistedInject constructor(
             val teamMapStatsByWindow = mutableMapOf<Int, MapStats>()
             val teamOpponentsByWindow = mutableMapOf<Int, OpponentPodiums>()
             val playerOpponentsByWindow = mutableMapOf<Int, OpponentPodiums>()
-            // Participation par fenêtre : wars du joueur / wars de l'équipe (0 % si aucune,
+            // Participation par fenêtre : wars avec au moins une course du joueur / wars de l'équipe (0 % si aucune,
             // garde de `percentOf`). Calcul dans le VM (mono-consommateur).
             val participationRateByWindow = mutableMapOf<Int, Double>()
             windowSizes.forEach { (index, lastN) ->
                 val windowWars = lastN?.let { chronologicalWars.takeLast(it) } ?: chronologicalWars
                 participationRateByWindow[index] = windowWars
-                    .count { it.war.playedWholeWar(targetUserId) }
+                    .count { it.war.playedAnyTrack(targetUserId) }
                     .percentOf(windowWars.size)
                 playerStatsByWindow[index] = windowWars.withFullStats(userId = targetUserId, is24p = is24p)
                 teamStatsByWindow[index] = windowWars.withFullStats(is24p = is24p)
