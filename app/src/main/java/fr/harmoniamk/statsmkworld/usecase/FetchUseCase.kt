@@ -39,14 +39,23 @@ import javax.inject.Singleton
 
 /** Point d'entrée unique pour la chaîne de synchro complète (4 copies divergentes fusionnées). */
 interface FetchUseCaseInterface {
+    /**
+     * Id de l'équipe synchronisée, `null` si une lecture a échoué. Avec [allowPartial] (connexion, sortie de matrice), l'échec
+     * des alliés, équipes, wars ou saisons est toléré. Tout échec partiel laisse la date de synchro inchangée.
+     */
     suspend fun fetchData(
         playerId: String,
-        callback: SyncProgressCallback? = null
+        callback: SyncProgressCallback? = null,
+        allowPartial: Boolean = false
     ): String?
     suspend fun fetchTeam(teamId: String): MKCTeam?
-    suspend fun fetchAllies(teamId: String)
-    suspend fun fetchTeams(): String
-    suspend fun fetchWars(rosterIds: List<String>)
+    /**
+     * `false` si une lecture échoue (données locales non purgées), de même pour les deux suivantes,
+     * ou si le délai expire avant la lecture d'un allié absent de Room.
+     */
+    suspend fun fetchAllies(teamId: String): Boolean
+    suspend fun fetchTeams(): Boolean
+    suspend fun fetchWars(rosterIds: List<String>): Boolean
 
     /**
      * Rétablit en Room l'engagement (`currentWar`) des joueurs de la [war] en cours d'après RTDB et
@@ -76,7 +85,8 @@ class FetchUseCase @Inject constructor(
 
     override suspend fun fetchData(
         playerId: String,
-        callback: SyncProgressCallback?
+        callback: SyncProgressCallback?,
+        allowPartial: Boolean
     ): String? {
         // Émis avant le verrou : le chargement s'affiche même si une autre synchro est en cours.
         callback?.onStep(SyncStep.FETCH_PLAYER)
@@ -84,7 +94,7 @@ class FetchUseCase @Inject constructor(
             var current = SyncStep.FETCH_PLAYER
             // Le délai ne court qu'une fois le verrou obtenu.
             try {
-                withTimeout(25_000L) { syncAll(playerId, callback) { current = it } }
+                withTimeout(25_000L) { syncAll(playerId, callback, allowPartial) { current = it } }
             } catch (e: TimeoutCancellationException) {
                 // Données locales conservées : chaque purge + réécriture Room est non annulable, faite après lecture complète.
                 callback?.onError(current)
@@ -96,6 +106,7 @@ class FetchUseCase @Inject constructor(
     private suspend fun syncAll(
         playerId: String,
         callback: SyncProgressCallback?,
+        allowPartial: Boolean,
         onCurrent: (SyncStep) -> Unit
     ): String? {
         fun step(s: SyncStep) { onCurrent(s); callback?.onStep(s) }
@@ -120,21 +131,24 @@ class FetchUseCase @Inject constructor(
             return null
         }
 
+        // Une étape en échec n'arrête pas les suivantes ; la première est remontée à la fin, sauf échec toléré.
+        var failed: SyncStep? = null
+
         // 3. Alliés (purge des alliés seulement si la lecture a réussi)
         step(SyncStep.FETCH_ALLIES)
-        fetchAllies(team.id.toString())
+        if (!fetchAllies(team.id.toString())) failed = SyncStep.FETCH_ALLIES
 
         // 4. Équipes adverses (liste complète MKCentral)
         step(SyncStep.FETCH_TEAMS)
-        fetchTeams()
+        if (!fetchTeams()) failed = failed ?: SyncStep.FETCH_TEAMS
 
         // 5. Wars de tous les rosters mkworld de l'équipe
         step(SyncStep.FETCH_WARS)
-        fetchWars(team.mkWorldRosters().map { it.id.toString() })
+        if (!fetchWars(team.mkWorldRosters().map { it.id.toString() })) failed = failed ?: SyncStep.FETCH_WARS
 
         // 6. Saisons (RTDB seasons/{teamId} → Room, attaché à l'ÉQUIPE)
         step(SyncStep.FETCH_SEASONS)
-        seasonRepository.fetchSeasons(team.id.toString())
+        if (!seasonRepository.fetchSeasons(team.id.toString())) failed = failed ?: SyncStep.FETCH_SEASONS
 
         // 6 bis. Joueurs des wars en cours, une par roster (reconnexion)
         team.mkWorldRosters()
@@ -142,7 +156,11 @@ class FetchUseCase @Inject constructor(
             .forEach { restoreCurrentWarPlayers(it) }
 
         // 7. Fin
-        dataStoreRepository.setLastUpdate(Date().time)
+        failed?.takeUnless { allowPartial }?.let {
+            callback?.onError(it)
+            return null
+        }
+        if (failed == null) dataStoreRepository.setLastUpdate(Date().time)
         step(SyncStep.DONE)
         return team.id.toString()
     }
@@ -229,11 +247,11 @@ class FetchUseCase @Inject constructor(
             }
     }
 
-    override suspend fun fetchAllies(teamId: String) {
+    override suspend fun fetchAllies(teamId: String): Boolean {
         // Room lu avant RTDB : un allié ajouté entre les deux lectures n'est pas purgé.
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
         // Lecture en échec : le cache local reste intact.
-        val allies = firebaseRepository.getAllies(teamId) ?: return
+        val allies = firebaseRepository.getAllies(teamId) ?: return false
         val memberIds = players.filter { !it.isAlly }.map { it.id }.toSet()
 
         // Purge locale des alliés obsolètes (plus présents dans Firebase)
@@ -243,25 +261,35 @@ class FetchUseCase @Inject constructor(
             }
         }
 
-        allies.forEach { ally ->
-            if (ally.id in memberIds) {
-                // Déjà en base comme joueur principal → migrer vers roster
-                databaseRepository.getPlayer(ally.id).firstOrNull()?.let { player ->
-                    firebaseRepository.deleteAlly(teamId, ally.id)
-                    databaseRepository.updateUserRoster(ally.id, player.rosterId)
-                }
-            } else {
-                // Allié nouveau ou à rafraîchir ; fiche MKCentral indisponible : ligne existante conservée.
+        val (migrated, external) = allies.partition { it.id in memberIds }
+        // Déjà en base comme joueur principal → migrer vers roster
+        migrated.forEach { ally ->
+            databaseRepository.getPlayer(ally.id).firstOrNull()?.let { player ->
+                firebaseRepository.deleteAlly(teamId, ally.id)
+                databaseRepository.updateUserRoster(ally.id, player.rosterId)
+            }
+        }
+
+        // Délai global borné pour ne pas épuiser celui de la synchro ; fiche MKCentral indisponible
+        // ou non lue : ligne existante conservée.
+        val localIds = players.map { it.id }.toSet()
+        val unread = external.map { it.id }.filterNot { it in localIds }.toMutableSet()
+        withTimeoutOrNull(5_000L) {
+            // Absents de Room d'abord : un délai atteint ne les écarte pas à chaque synchro.
+            external.sortedBy { it.id in localIds }.forEach { ally ->
                 runCatching { mkCentralDataSource.getPlayer(ally.id).successResponse }
                     .onFailure { if (it is CancellationException) throw it }
                     .getOrNull()?.let {
                         databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true).copy(currentWar = ally.currentWar.orEmpty()))
                     }
+                // Fiche en erreur comprise : une fiche supprimée ne bloque pas la synchro.
+                unread -= ally.id
             }
         }
+        return unread.isEmpty()
     }
 
-    override suspend fun fetchTeams(): String {
+    override suspend fun fetchTeams(): Boolean {
         // Domaine exclusivement mkworld : on ne récupère/stocke QUE des équipes mkworld.
         val teams = mutableListOf<TeamEntity>()
         val firstResponse = getTeams(1)
@@ -298,17 +326,18 @@ class FetchUseCase @Inject constructor(
                 ))
             }
         }
-        return dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString().orEmpty()
+        return firstResponse.second != null && complete
     }
 
-    override suspend fun fetchWars(rosterIds: List<String>) {
-        if (rosterIds.isEmpty()) return
+    override suspend fun fetchWars(rosterIds: List<String>): Boolean {
+        if (rosterIds.isEmpty()) return true
         // Tous les rosters sont lus avant la purge : un échec laisse le cache intact.
-        val wars = rosterIds.flatMap { firebaseRepository.getWars(it) ?: return }
+        val wars = rosterIds.flatMap { firebaseRepository.getWars(it) ?: return false }
         withContext(NonCancellable) {
             databaseRepository.clearWars()
             databaseRepository.writeWars(wars.map { WarEntity(it) })
         }
+        return true
     }
 
     private suspend fun getTeams(page: Int): Pair<Int?, MKCTeamList?> {

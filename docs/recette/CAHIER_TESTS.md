@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 509 cas, 127 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #467, #468, #469) plus les lots #248 et #249.
+- **Périmètre actuel** : 512 cas, 128 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #467, #468, #469, #472) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -494,9 +494,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.29 — Inscription avec synchro en échec  📱🎯  `#439`
-- **Étapes** : 1. **Humain** : lancer une connexion Discord ; couper la RTDB ou MKCentral après l'identification du joueur. 2. Attendre la fin ; dump. 3. `am force-stop`, relancer ; dump.
-- **Attendu** : un message d'échec est affiché (pas « Tout est prêt ! » suivi d'un Accueil vide) et la relance repasse par l'inscription (avec le token enregistré, reprise sur « Recherche du profil »), jamais par l'Accueil.
+### CT-3.29 — Inscription avec synchro en échec  📱🎯  `#439` `#472`
+- **Étapes** : 1. **Humain** : lancer une connexion Discord ; couper la RTDB ou MKCentral après l'identification du joueur, avant la lecture de l'équipe ou de `users/` (ou prolonger la coupure au-delà de 25 s). 2. Attendre la fin ; dump. 3. `am force-stop`, relancer ; dump.
+- **Attendu** : un message d'échec est affiché (pas « Tout est prêt ! » suivi d'un Accueil vide) et la relance repasse par l'inscription (avec le token enregistré, reprise sur « Recherche du profil »), jamais par l'Accueil. Une coupure plus tardive (alliés, équipes, wars, saisons) ouvre l'Accueil : cas non concluant.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : OAuth interactif et coupure chronométrée
 - [ ] OK [ ] KO
 
@@ -596,10 +596,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.12 — Échec de synchro en mode matrice  📱 `#230` `#298` `#343` `#440`
+### CT-4.12 — Échec de synchro en mode matrice  📱 `#230` `#298` `#343` `#440` `#472`
 - **Prérequis** : accès Debug (Profil › « Debug / Matrice »).
 - **Étapes** : 1. Session `S-Matrice` (18595 Larii), Profil › « Debug / Matrice ». 2. Taper « 99999999 » (id MKCentral inexistant) dans le champ d'id joueur. 3. Appuyer sur « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s (toast éphémère). 4. Attendre 15 s ; dump. 5. Variante réseau : `adb shell cmd connectivity airplane-mode enable` ; taper « 28695 » ; « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s ; attendre 20 s ; dump ; `airplane-mode disable`. 6. Profil › « Joueur ». 7. Retour à Debug / Matrice : taper « 28695 », « Entrer dans la matrice », puis couper le réseau dès que « … de l'équipe… » s'affiche ; attendre 30 s ; `airplane-mode disable` ; Profil › « Joueur ».
-- **Attendu** : après 3 et 5 : une capture montre un toast « Échec de la synchro (étape … » (« … (récupération du joueur) » quand le joueur est introuvable ou le réseau coupé ; jamais « Joueur introuvable ») et aucune ne montre « Matrice activée » ; après 4 et 5 : le dump contient le bouton « Entrer dans la matrice » et le champ d'id (mode matrice **non** activé), pas « Sortir de la matrice » ; après 6 et 7 : le joueur affiché est celui d'origine (18595 Larii), identité rétablie. Si « Matrice activée » est apparu avant la coupure, l'étape 7 est non concluante.
+- **Attendu** : après 3 et 5 : une capture montre un toast « Échec de la synchro (étape … » (« … (récupération du joueur) » quand le joueur est introuvable ou le réseau coupé ; jamais « Joueur introuvable ») et aucune ne montre « Matrice activée » ; après 4 et 5 : le dump contient le bouton « Entrer dans la matrice » et le champ d'id (mode matrice **non** activé), pas « Sortir de la matrice » ; après 6 et 7 : le joueur affiché est celui d'origine (18595 Larii), identité rétablie. Si « Matrice activée » apparaît (avant la coupure, ou coupure prenant effet après la lecture de l'équipe : échec partiel toléré), l'étape 7 est non concluante.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture
 - [ ] OK [ ] KO
 
@@ -715,9 +715,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : retard de requêtes précises
 - [ ] OK [ ] KO
 
-### CT-4.31 — Page d'équipes en échec : annuaire conservé  📱🎯 `#445`
+### CT-4.31 — Page d'équipes en échec : annuaire conservé  📱🎯 `#445` `#472`
 - **Étapes** : 1. Synchro normale ; relever dans l'annuaire une équipe absente de la première page MKCentral. 2. Bloquer la page 2 de la liste des équipes (`P-Proxy`). 3. « Rafraîchir les données » ; ouvrir l'annuaire et une war contre cette équipe.
-- **Attendu** : l'équipe reste dans l'annuaire et son nom s'affiche sur la war (pas « Équipe inconnue »).
+- **Attendu** : après 3 : le message « Échec de la synchronisation, réessaie plus tard » s'affiche ; l'équipe reste dans l'annuaire et son nom s'affiche sur la war (pas « Équipe inconnue »).
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : blocage d'une page précise
 - [ ] OK [ ] KO
 
@@ -731,6 +731,25 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Ajouter une saison à l'équipe par REST. 2. Mode avion ; fermer puis relancer l'app. 3. Rétablir le réseau sans relancer l'app ; attendre 30 s ; ouvrir le sélecteur de saison.
 - **Attendu** : la nouvelle saison est proposée.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU`
+- [ ] OK [ ] KO
+
+### CT-4.34 — Lecture partielle en échec : message et reprise  📱🔥🎯 `#472`
+- **Étapes** : 1. Synchro normale ; noter la date de dernière synchronisation (bas du Profil) et le sélecteur de saison. 2. Refuser la seule lecture RTDB `seasons/{teamId}`. 3. « Rafraîchir les données » ; attendre 30 s. 4. Notifications activées : Debug › « Lancer la synchro (worker) » ; lire `dumpsys notification`. 5. Se déconnecter puis se reconnecter ; bas du Profil. 6. Rétablir les règles ; « Rafraîchir les données » ; bas du Profil.
+- **Attendu** : après 3 : message « Échec de la synchronisation, réessaie plus tard », saisons conservées, date inchangée ; après 4 : aucune notification « Données mises à jour » ; après 5 : la connexion réussit, sans date de dernière synchronisation ; après 6 : la date apparaît.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règles RTDB à modifier sur la base de test
+- [ ] OK [ ] KO
+
+### CT-4.35 — Fiches des alliés lentes : délai borné  📱🔥🎯 `#472`
+- **Étapes** : 1. Synchro normale avec au moins deux alliés. 2. Retarder de 10 s les réponses `registry/players/{id}` des alliés (`P-Proxy`). 3. « Rafraîchir les données » ; attendre 30 s ; relire la liste des alliés. 4. Ajouter par REST un allié absent de l'appareil, réponse retardée aussi ; rafraîchir. 5. Retard maintenu : se déconnecter puis se reconnecter.
+- **Attendu** : après 3 : aucun message d'échec, alliés conservés ; après 4 : message « Échec de la synchronisation, réessaie plus tard », wars et saisons à jour ; après 5 : la connexion réussit, sans message d'erreur.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `P-Proxy`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : retard de requêtes précises
+- [ ] OK [ ] KO
+
+### CT-4.36 — Sortie de matrice avec lecture partielle en échec  📱🔥🎯 `#472`
+- **Prérequis** : accès Debug ; `debug_player_id` (Remote Config) renseigné.
+- **Étapes** : 1. Session `S-Matrice`, Profil › « Debug / Matrice » : entrer dans la matrice avec « 28695 ». 2. Refuser la seule lecture RTDB `seasons/{teamId}` de l'équipe du joueur `debug_player_id`. 3. « Sortir de la matrice » ; captures à 1 s, 2 s, 4 s ; attendre 30 s ; dump. 4. Rétablir les règles.
+- **Attendu** : après 3 : aucun toast d'échec, le bouton affiche « Entrer dans la matrice » (mode matrice quitté).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règles RTDB à modifier sur la base de test
 - [ ] OK [ ] KO
 
 ---
@@ -4363,8 +4382,9 @@ Recette du 2026-12-25.
 | #467 | Fiche adversaire : écart moyen tronqué par une division entière | CT-15.8, CT-15.10 |
 | #468 | Stats Équipe : delta en points bruts sous un écart doublé | CT-14.30 |
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
+| #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 
-**Total : 127 tickets référencés.**
+**Total : 128 tickets référencés.**
 
 ---
 

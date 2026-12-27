@@ -26,12 +26,14 @@ import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
+import fr.harmoniamk.statsmkworld.usecase.NEVER_FULLY_SYNCED
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -133,9 +135,9 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 else -> roleValue.labelRes
             }
 
-            val lastUpdate =
-                dataStoreRepository.lastUpdate.map { Date(it).displayedString("dd/MM/yyyy - HH:mm") }
-                    .firstOrNull().takeIf { id == Routes.ME_ID && it?.startsWith("01/01/1970") != true }
+            val lastUpdate = dataStoreRepository.lastUpdate.firstOrNull()
+                ?.takeIf { time -> id == Routes.ME_ID && time > NEVER_FULLY_SYNCED }
+                ?.let { time -> Date(time).displayedString("dd/MM/yyyy - HH:mm") }
             val matrixMode = dataStoreRepository.matrixMode.firstOrNull()
             val notificationsActivated = dataStoreRepository.notifEnabled.firstOrNull() == true
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
@@ -224,6 +226,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             _state.value = _state.value.copy(debugPlayerId = remoteConfigRepository.debugPlayerId())
         }
         dataStoreRepository.lastUpdate
+            .filter { it > NEVER_FULLY_SYNCED }
             .onEach {
                 _state.value =
                     _state.value.copy(lastUpdate = Date(it).displayedString("dd/MM/yyyy - HH:mm"))

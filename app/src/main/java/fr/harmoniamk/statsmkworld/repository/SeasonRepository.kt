@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 /**
  * Repository dédié aux saisons : agrège RTDB (source de vérité `seasons/{teamId}`)
  * et Room (cache).
- * - [fetchSeasons] : synchro RTDB → Room (ne fait rien en cas d'échec lecture) ;
+ * - [fetchSeasons] : synchro RTDB → Room (`false` et cache intact en cas d'échec lecture) ;
  * - [startNewSeason] : clôt la saison courante et en ouvre une nouvelle (RTDB + Room) ;
  * - [startFirstSeasonIfNone] : saison 1 déclenchée par la première war de l'équipe ;
  * - [seasonFilter] / [select] : saison sélectionnée, globale à l'app (lue par tous les écrans filtrés).
@@ -30,7 +30,7 @@ interface SeasonRepositoryInterface {
     val seasonFilter: StateFlow<SeasonFilter>
     fun select(filter: SeasonFilter)
 
-    suspend fun fetchSeasons(teamId: String)
+    suspend fun fetchSeasons(teamId: String): Boolean
     suspend fun startNewSeason(teamId: String): Boolean
 
     /** Sans saison, crée la saison 1 débutant à [warStart] ; `false` si la lecture ou l'écriture échoue. */
@@ -57,11 +57,12 @@ class SeasonRepository @Inject constructor(
     }
 
 
-    override suspend fun fetchSeasons(teamId: String) {
+    override suspend fun fetchSeasons(teamId: String): Boolean {
         // échec lecture Firebase → ne touche ni RTDB ni Room
-        val remoteSeasons = firebaseRepository.getSeasons(teamId) ?: return
+        val remoteSeasons = firebaseRepository.getSeasons(teamId) ?: return false
         // Nœud absent (liste vide) : on vide le cache Room, sans écriture RTDB (pas de seed automatique).
         replaceCache(teamId, remoteSeasons)
+        return true
     }
 
     override suspend fun startNewSeason(teamId: String): Boolean {
