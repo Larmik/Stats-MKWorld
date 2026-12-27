@@ -4,6 +4,7 @@ package fr.harmoniamk.statsmkworld.screen.warList
 
 import fr.harmoniamk.statsmkworld.screen.Routes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -34,8 +35,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import java.util.Calendar
@@ -88,7 +91,8 @@ class WarListViewModel @AssistedInject constructor(
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
     private data class Sources(
         val wars: List<WarEntity>,
-        val currentWar: War?,
+        // `false` tant que le listener n'a rien émis (hors ligne à froid : jamais).
+        val currentWar: Pair<Boolean, War?>,
         val seasonFilter: SeasonFilter,
         val seasons: List<SeasonEntity>,
         val kindFilter: WarKindFilter
@@ -97,14 +101,18 @@ class WarListViewModel @AssistedInject constructor(
     val state = currentRosterId
         // `listenToCurrentWar` alimente `State.currentWar` (gating du bouton), pas le filtrage.
         .flatMapLatest { rosterId ->
-            combine(
+            val history = combine(
                 databaseRepository.getWars(),
-                firebaseRepository.listenToCurrentWar(rosterId),
+                // Amorce : l'historique Room s'affiche sans attendre le réseau.
+                firebaseRepository.listenToCurrentWar(rosterId)
+                    .map { true to it }
+                    .onStart { emit(false to null) },
                 seasonRepository.seasonFilter,
                 databaseRepository.getSeasons(),
                 _kindFilter,
                 ::Sources
-            ).mapLatest { (wars, currentWar, seasonFilter, seasons, kindFilter) ->
+            ).mapLatest { (wars, currentWarState, seasonFilter, seasons, kindFilter) ->
+                val (currentWarKnown, currentWar) = currentWarState
                 val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
                 // Routes.ME_ID/null = joueur courant ; sinon le joueur passé (filtre de participation).
                 val currentPlayerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id?.toString()
@@ -150,9 +158,24 @@ class WarListViewModel @AssistedInject constructor(
                     seasons = seasons,
                     selectedSeasonNumber = activeSeason?.number,
                     kindFilter = kindFilter,
-                    canCreateWar = currentRoleUseCase.currentRole() >= Role.ADMIN
+                    // Pas de « + » tant que la war en cours est inconnue.
+                    canCreateWar = currentWarKnown
                 )
             }
+            // Rôle lu à part (RTDB, jusqu'à 10 s) : il ne retarde que le « + ».
+            // Relu à chaque émission du listener ; lecture en échec (`null`) retentée, la RTDB
+            // ne réémettant pas une valeur inchangée au retour du réseau.
+            val isAdmin = firebaseRepository.listenToCurrentWar(rosterId)
+                .mapLatest {
+                    var role = currentRoleUseCase.currentRoleOrNull()
+                    while (role == null) {
+                        delay(5_000)
+                        role = currentRoleUseCase.currentRoleOrNull()
+                    }
+                    role >= Role.ADMIN
+                }
+                .onStart { emit(false) }
+            combine(history, isAdmin) { state, admin -> state.copy(canCreateWar = state.canCreateWar && admin) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State(kindFilter = initialKindFilter))
 

@@ -33,7 +33,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - **`_state` et `state` divergents, `StateFlow` qui n'émet pas une valeur égale** : R9, O45, O55.
 - **Échec de lecture RTDB pris pour une absence** : R8, O13, O34.
 - **Synchro destructive** (purge avant lecture, pas de verrou, ligne Room reconstruite) : R13, R14, R15, O79, O80, O19.
-- **Affichage suspendu au réseau ou loader sans issue** : R12, O52, O53, O54, O30, O3.
 - **Double appui non gardé** : O33, O63.
 
 ## 🔴 Bloquants
@@ -46,7 +45,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | R9 | Chargement infini si l'on choisit de nouveau la saison déjà sélectionnée : `loading = true` est posé, puis `select()` remet la même valeur dans un `StateFlow`, qui n'émet pas. `resetKindFilter` se protège déjà de ce piège. L'Accueil n'est pas touché : son `copy` identique n'émet rien (O55). | `viewmodel-actions.md` | `screen/stats/full/StatsFullViewModel.kt:159-162`, `screen/stats/ranking/StatsRankingViewModel.kt:260-263` | A05 | — |
 | R10 | Fiche Adversaire en mode « Joueur » : « Classement entier » ouvre les circuits de l'**équipe**. La route reprend le `userId` d'ouverture (`null` depuis Classements) et un nouveau VM est créé, tri remis à Occurrences. | `viewmodel-filtres.md` | `screen/RootScreen.kt:178,185-186`, `screen/stats/opponent/OpponentTracksRankingScreen.kt:18-19` | A05 | — |
 | R11 | Synchro initiale en échec traitée comme un succès : le retour `null` de `login()` est ignoré, « Tout est prêt ! » puis Accueil vide. De plus `setMKCPlayer` précède la synchro : quitter pendant la recherche laisse une session connectée sans données (constat KO de CT-3.1). `null` couvre aussi le joueur sans roster, à distinguer. | `viewmodel-actions.md` | `screen/signup/SignupViewModel.kt:88-92`, `usecase/LoginUseCase.kt` (`login`) | A05 | KO de CT-3.1 (cahier) |
-| R12 | **Pôle Wars vide hors ligne.** Le `combine` attend une première émission de `listenToCurrentWar`, qui peut ne jamais venir après un démarrage à froid sans réseau (pas de persistance RTDB). L'écran affiche « 0 wars » et « Aucune war sur cette saison » alors que Room est rempli. L'Accueil a déjà le correctif (`onStart { emit(null) }`, `WelcomeViewModel.kt:102`). En le reprenant, garder le « + » masqué tant que la war en cours est inconnue. | `viewmodel-actions.md` (état bloquant) | `screen/warList/WarListViewModel.kt:102` | A06 | — |
 | R13 | À la connexion, `writePlayer` remplace la ligne Room que la synchro vient d'écrire : `currentWar`, `discordId`, avatar et rôle Admin du joueur sont perdus. Reconnecté en pleine war, il disparaît de la composition (filtre `currentWar == war.id`) et n'a plus de position à saisir. C'est le KO de CT-3.10 (l. 3488). L'appel semble superflu, `fetchTeam` ayant déjà écrit la ligne. Déduit du code ; un rejeu partiel a été noté OK (l. 3085). | `data-firebase-users.md` | `usecase/LoginUseCase.kt:63-66`, `screen/addTrack/AddTrackViewModel.kt:111` | A08 | KO de CT-3.10 (cahier) |
 | R14 | La synchro vide toute la table des joueurs, alliés compris, avant de lire `newAllies/`. Lecture en échec, délai de 25 s atteint ou fiche MKCentral d'un allié indisponible : alliés absents de Room jusqu'à une synchro réussie. Les commentaires (l. 80, 209) et la doc affirment l'inverse. | `data-repositories.md` (écriture destructive) | `usecase/FetchUseCase.kt:180-183,209-210,229-232` | A08 | — |
 | R15 | `fetchAllies` traite tout joueur présent en Room comme membre, sans exclure les alliés, et supprime alors son nœud `newAllies/`. Une seule synchro ne le montre pas (table vidée juste avant), mais deux synchros croisées (worker et rafraîchissement) ou un allié ajouté pendant l'une effacent des alliés en RTDB pour toute l'équipe. Aucun verrou. Correctif : filtrer `!isAlly`. Course déduite du code, non reproduite. | `data-firebase-users.md`, `data-repositories.md` | `usecase/FetchUseCase.kt:211-226` | A08 | — |
@@ -60,7 +58,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 |---|---|---|---|---|---|
 | O1 | Blocage de version contournable : avec un lien `?code=…`, l'état porte à la fois `needUpdate` et `startDestination` ; les deux `if` s'exécutent et `RootScreen` remplace le dialogue. | `kotlin-style.md` (when et états), `viewmodel-actions.md` | `activity/MainActivity.kt:71-99`, `activity/MainViewModel.kt:47,60` | A01 | — |
 | O2 | OAuth sans paramètre `state` : l'app accepte tout `code` reçu par lien, donc un code émis pour un autre compte (CSRF de connexion). | — | `api/DiscordApi.kt:19-24`, `activity/MainViewModel.kt:59` | A01 | — |
-| O3 | Connexion anonyme Firebase attendue sans délai maximal avant le choix de destination : sur un réseau connecté mais muet, le splash dure autant que la tentative. | `kotlin-android.md` | `activity/MainViewModel.kt:43-44` | A01 | — |
 | O4 | Tout échec réseau part en `recordException`, y compris les appels annulés (recherche à la saisie, timeout de synchro) et l'absence de réseau : Crashlytics est pollué. | — | `api/NetworkResponseCallAdapterFactory.kt:49-51,79-81` | A01 | — |
 | O5 | « Équipe inconnue » en dur : affiché en français dans l'app en anglais. | `ui-strings.md` | `database/entities/TeamEntity.kt:46` | A01 | — |
 | O6 | Entre la clôture (23:59:00) et l'ouverture (00:01:00) de saison, une war n'appartient à aucune saison ; elle n'apparaît que dans « Tout l'historique ». | `stats-calculs.md` | `extension/ListExtension.kt:292-297` (bornes : `repository/SeasonRepository.kt:74-75`) | A01 | — |
@@ -98,7 +95,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | O27 | Bascule de rôle par `writeUser` (`setValue`) : tout le nœud RTDB est réécrit depuis Room, `currentWar`, `name` et `discordId` compris. Le retour est ignoré, donc Room et l'écran changent même si l'écriture échoue. `updateUserRole` existe et ne touche que `role`. | data-firebase-users | `screen/playerProfile/PlayerProfileViewModel.kt:185-199` | A04 | — |
 | O28 | `debugPlayerId` n'est posé que dans `_state` par l'`init` ; la chaîne source émet un `State` sans ce champ. Si elle émet après (Remote Config rapide, retour après 5 s d'arrière-plan), l'entrée Debug disparaît. | viewmodel-actions | `screen/playerProfile/PlayerProfileViewModel.kt:137-162,206` | A04 | — |
 | O29 | `onRefresh` copie `_state.value` au lieu de `state.value`. Si `_state` n'a jamais reçu `player`, le profil devient un loader, et le reste après un échec de synchro. À confirmer sur appareil. | viewmodel-actions | `screen/playerProfile/PlayerProfileViewModel.kt:222,240` | A04 | — |
-| O30 | Fiche d'un autre joueur : si MKCentral échoue, `mapNotNull` n'émet rien et le loader tourne sans fin, sans message. | viewmodel-actions | `screen/playerProfile/PlayerProfileViewModel.kt:96` | A04 | — |
 | O31 | Pôle Profil : « Ajouter un ally » s'ouvre sans vider la recherche ni les résultats, contrairement à `TeamProfileScreen.kt:119-123` et à la doc. | ui-components | `screen/profile/ProfileScreen.kt:114` | A04 | — |
 | O32 | Score adverse du Tab non filtré : « -5 » est accepté dans la somme et « abc » compte pour 0. `CurrentWarScreen.kt:310` filtre, lui, les chiffres. | kotlin-style | `screen/editTab/EditTabScreen.kt:128`, `screen/editTab/EditTabViewModel.kt:154` | A04 | — |
 | O33 | Annulation : sans loader ni garde anti double appui. | viewmodel-actions | `screen/currentWar/CurrentWarActionsViewModel.kt:171-185` | A04 | — |
@@ -130,9 +126,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O52 | **Liste des wars suspendue à une lecture du rôle.** `currentRole()` lit la RTDB (10 s au plus) avant chaque émission : chaque changement de saison ou de filtre attend le réseau, uniquement pour l'affichage du « + ». Lire le rôle à part. | `viewmodel.md` | `screen/warList/WarListViewModel.kt:153` | A06 | — |
-| O53 | **Onglet Équipe suspendu au réseau.** Rôle, `users` puis un appel MKCentral par membre s'enchaînent avant le premier affichage (27 membres pour l'équipe 2601) ; hors ligne, spinner jusqu'à 20 s, puis rôles de repli MKCentral (un Admin apparaît « Membre »). Room porte déjà `role` et `avatar`. | `data-network.md` | `screen/teamProfile/TeamProfileViewModel.kt:129-132`, `:153-156` | A06 | — |
-| O54 | **Fiche équipe publique : spinner sans fin en cas d'échec.** Si `getTeam` échoue, `mapNotNull` n'émet rien et l'écran n'a ni message ni nouvel essai. | `viewmodel-actions.md` (loader) | `screen/teamProfile/TeamProfileViewModel.kt:118-123`, `TeamProfileScreen.kt:168` | A06 | — |
 | O55 | **Pas de chargement visible au changement de saison sur l'Accueil.** `_state` vaut déjà `loading = true` ; `copy(loading = true)` redonne la même valeur et `MutableStateFlow` n'émet rien. `onKindFilterChange` part, lui, de `state.value`. | `viewmodel-actions.md` | `screen/welcome/WelcomeViewModel.kt:161` | A06 | — |
 | O56 | **État périmé réémis au retour.** Après 5 s sans collecteur, `mergedStateIn` relance le flux et réémet `_state`, soit l'état initial : l'Accueil repasse en spinner plein écran, la fiche équipe recharge tout, la période se vide un instant ; le défilement est perdu. Déduit du code, à confirmer sur appareil. | `viewmodel-actions.md` (fusion) | `extension/FlowExtension.kt` (`mergedStateIn`) ; `WelcomeViewModel.kt:156`, `TeamProfileViewModel.kt:140`, `PeriodViewModel.kt:161` | A06 | — |
 | O57 | **Message de bienvenue à tort.** « Ton équipe n'a pas encore enregistré de résultats » s'affiche dès que la saison ou le filtre ne contient aucune war, donc le jour d'une nouvelle saison. Il renvoie aussi à un « bouton ci-dessous » absent. | — | `screen/welcome/WelcomeScreen.kt:178` ; `res/values-fr/strings.xml:93` | A06 | — |
@@ -438,7 +431,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §12 Wars jouées — supprimer — l'« écart connu, audit B47 » : `MapStats` ne compte que les courses courues — `model/local/Stats.kt:349` ; B47 n'est plus décrit dans l'audit (A02)
 - §12 (éclairs) — modifier — le pôle Stats n'affiche aucune évolution des éclairs — `StatsFullScreen.kt:442` (A05)
 - Renvoi mort — supprimer : « audit B47 » (l. 419) (docs)
-- §15 Fonctionnement sans connexion — modifier — le pôle Wars et l'onglet Équipe ne s'affichent pas depuis les données locales (R12 et O53) — `screen/warList/WarListViewModel.kt:102`, `screen/teamProfile/TeamProfileViewModel.kt:129-132` (A06)
 - FAQ — ajouter : l'adversaire inconnu et « 6v6 Squad » sont absents de Classements › Adversaires (si le comportement est confirmé) — `extension/ListExtension.kt:158` (A01)
 
 ### AUDIT.md (16)
@@ -509,7 +501,6 @@ Pôle 6
 Pôle 7
 
 - Changement d'équipe puis synchro interrompue avant les wars : liste des wars sans crash — `extension/MKCTeamExtension.kt:14` (A01)
-- Pôle Wars après un démarrage à froid hors ligne : CT-2.4 ne vérifie que l'Accueil, CT-12.5 garde l'app ouverte — `screen/warList/WarListViewModel.kt:102` (A06)
 - « Voir par période » le jour même d'une nouvelle saison — `PeriodViewModel.kt:93-97` (A06)
 - Joueur remplacé dans « Voir par période » : score moyen et participation attendus (CT-7.24 renvoie la question en commentaire) — `PeriodViewModel.kt:129` (A06)
 - Équipe sans logo ou hors ligne : fond de l'écusson de la carte de score (CT-20.7 ne parcourt pas le détail de war) — `ui/cells/TeamCrest.kt:23` (A07)
@@ -563,10 +554,8 @@ Pôle 17
 
 - Profil › Joueur d'un joueur sans compte Discord relu du DataStore : pas de ligne Discord vide — `model/network/mkcentral/MKCPlayer.kt:24` (A02)
 - Debug : transferts avec lecture RTDB en échec ; migration des wars officielles quand un roster est illisible ; war de test alors qu'une war est en cours — `repository/DiagnosticRepository.kt:439,333,363` (A03)
-- Fiche d'un autre joueur ouverte hors ligne — `screen/playerProfile/PlayerProfileViewModel.kt:96` (A04)
 - « Debug / Matrice » toujours visible après passage en arrière-plan ; à ajouter à CT-17.23 — `screen/playerProfile/PlayerProfileViewModel.kt:137-162,206` (A04)
 - Bascule de rôle hors ligne — `screen/playerProfile/PlayerProfileViewModel.kt:188-190` (A04)
-- Onglet Équipe hors ligne, et fiche équipe publique quand MKCentral ne répond pas — `screen/teamProfile/TeamProfileViewModel.kt:118-133` (A06)
 
 Pôle 18
 

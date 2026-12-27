@@ -47,6 +47,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKBottomSheet
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKDialog
+import fr.harmoniamk.statsmkworld.ui.MKLoadError
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
@@ -165,8 +166,9 @@ fun ColumnScope.TeamProfileContent(
     }
 
     when (val team = state.value.team) {
-        null -> when (state.value.noTeam) {
-            true -> MKText(text = stringResource(R.string.team_profile_no_team))
+        null -> when {
+            state.value.noTeam -> MKText(text = stringResource(R.string.team_profile_no_team))
+            state.value.loadError -> MKLoadError(onRetry = viewModel::onRetry)
             else -> CircularProgressIndicator()
         }
         else -> {

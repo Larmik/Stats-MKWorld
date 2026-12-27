@@ -28,6 +28,7 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -35,9 +36,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = TeamProfileViewModel.Factory::class)
@@ -76,6 +75,8 @@ class TeamProfileViewModel @AssistedInject constructor(
         val team: MKCTeam? = null,
         // Mon équipe absente du cache : message à la place du loader.
         val noTeam: Boolean = false,
+        // Fiche publique illisible : message et nouvel essai à la place du loader.
+        val loadError: Boolean = false,
         val members: List<MemberInfo> = listOf(),
         val allyList: List<PlayerEntity> = listOf(),
         val playerList: List<MKCPlayer> = listOf(),
@@ -89,6 +90,7 @@ class TeamProfileViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(State())
     private val _onDismiss = MutableSharedFlow<Unit>()
     private val _sharedToast = MutableSharedFlow<Int>()
+    private val _retry = MutableStateFlow(0)
 
     val onDismiss = _onDismiss.asSharedFlow()
     val sharedToast = _sharedToast.asSharedFlow()
@@ -116,50 +118,73 @@ class TeamProfileViewModel @AssistedInject constructor(
         }
     }
 
-    val state =  flowOf(Unit)
-        .map {
-            when (id) {
+    val state = _retry
+        .transformLatest {
+            val team = when (id) {
                 Routes.ME_ID -> dataStoreRepository.mkcTeam.firstOrNull()
                 else -> mkCentralRepository.getTeam(id).successResponse
             }
-        }
-        .mapNotNull { team ->
-            if (team == null) return@mapNotNull State(noTeam = true).takeIf { id == Routes.ME_ID }
-            val allyList = when (id) {
-                Routes.ME_ID -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
-                else -> listOf()
+            when {
+                team != null && id == Routes.ME_ID -> emitMyTeam(team)
+                team != null -> {
+                    // Initiales d'abord : les avatars (un appel par membre) peuvent être longs.
+                    emit(State(team = team, members = buildMembers(team, emptyMap(), emptyMap())))
+                    val avatars = mkCentralRepository.getAvatars(team.memberIds())
+                    emit(State(team = team, members = buildMembers(team, emptyMap(), avatars)))
+                }
+                id == Routes.ME_ID -> emit(State(noTeam = true))
+                else -> _state.value = _state.value.copy(loadError = true)
             }
-            val role = currentRoleUseCase.currentRole()
-            State(
-                team = team,
-                members = resolveMembers(team),
-                addAllyVisible = role >= Role.ADMIN,
-                // Action saison réservée au leader STRICT (role == 2) de MON équipe.
-                // Garde « war en cours » dans onConfirmNewSeason (lecture RTDB hors du chemin d'affichage).
-                newSeasonVisible = role == Role.LEADER && id == Routes.ME_ID,
-                allyList = allyList
-            )
         }
         .mergedStateIn(viewModelScope, _state)
+
+    fun onRetry() {
+        _state.value = _state.value.copy(loadError = false)
+        _retry.value++
+    }
 
     init {
         observePlayerSearch()
     }
 
-    /**
-     * Membres des rosters mkworld : rôle réel (nœud Firebase `users` pour mon équipe, sinon
-     * indicateurs MKCentral leader/manager) + avatar MKCentral (résolu en séquence par le repository).
-     */
-    private suspend fun resolveMembers(team: MKCTeam): List<MemberInfo> {
-        val rosters = team.mkWorldRosters()
-        val firebaseRoles = when (id) {
-            Routes.ME_ID -> firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
-            else -> emptyMap()
-        }
-        val avatars = mkCentralRepository.getAvatars(rosters.flatMap { roster -> roster.players.map { it.playerId } })
-        return rosters.flatMap { roster -> roster.players.map { roster to it } }
+    /** Mon équipe : données locales d'abord, puis rôles RTDB, puis avatars absents de Room. */
+    private suspend fun FlowCollector<State>.emitMyTeam(team: MKCTeam) {
+        val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
+        val localRoles = players.associate { it.id to it.role }
+        val localAvatars = players.associate { it.id to it.avatar }
+        val local = State(
+            team = team,
+            members = buildMembers(team, localRoles, localAvatars),
+            allyList = players.filter { it.isAlly }
+        )
+        emit(local)
+        // Lecture RTDB vide (hors ligne) : les rôles de Room restent.
+        val roles = localRoles + firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
+        val role = currentRoleUseCase.currentRole()
+        emit(
+            local.copy(
+                members = buildMembers(team, roles, localAvatars),
+                addAllyVisible = role >= Role.ADMIN,
+                // Action saison réservée au leader STRICT (role == 2) de MON équipe.
+                // Garde « war en cours » dans onConfirmNewSeason (lecture RTDB hors du chemin d'affichage).
+                newSeasonVisible = role == Role.LEADER
+            )
+        )
+        val missing = team.memberIds().filter { localAvatars[it] == null }
+        if (missing.isEmpty()) return
+        val avatars = localAvatars + mkCentralRepository.getAvatars(missing)
+        // Repart de l'état courant : un dialogue ouvert ou un allié ajouté entre-temps est conservé.
+        emit(state.value.copy(members = buildMembers(team, roles, avatars)))
+    }
+
+    private fun MKCTeam.memberIds(): List<String> = mkWorldRosters().flatMap { roster -> roster.players.map { it.playerId } }
+
+    /** Membres des rosters mkworld : rôle de [roles], à défaut indicateurs MKCentral leader/manager. */
+    private fun buildMembers(team: MKCTeam, roles: Map<String, Int>, avatars: Map<String, String?>): List<MemberInfo> =
+        team.mkWorldRosters()
+            .flatMap { roster -> roster.players.map { roster to it } }
             .map { (roster, player) ->
-                val role = firebaseRoles[player.playerId]
+                val role = roles[player.playerId]
                     ?: when {
                         player.leader || player.manager -> Role.LEADER.firebaseValue
                         else -> Role.MEMBER.firebaseValue
@@ -175,7 +200,6 @@ class TeamProfileViewModel @AssistedInject constructor(
                     avatarUrl = avatars[player.playerId]?.mkcentralUrl
                 )
             }
-    }
 
     fun addAlly(player: MKCPlayer) {
         viewModelScope.launch {

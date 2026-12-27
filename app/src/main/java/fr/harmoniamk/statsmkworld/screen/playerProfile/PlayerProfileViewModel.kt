@@ -31,6 +31,7 @@ import fr.harmoniamk.statsmkworld.usecase.SyncStep
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -75,10 +76,13 @@ class PlayerProfileViewModel @AssistedInject constructor(
         val debugPlayerId: String = "",
         val notificationsEnabled: Boolean? = null,
         val hasMultiRoster: Boolean = false,
-        val multiRosterEnabled: Boolean = false
+        val multiRosterEnabled: Boolean = false,
+        // Fiche MKCentral illisible : message et nouvel essai à la place du loader.
+        val loadError: Boolean = false
     )
 
     private val _state = MutableStateFlow(State())
+    private val _retry = MutableStateFlow(0)
     private val _backToLogin = MutableSharedFlow<Unit>()
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
@@ -89,11 +93,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
     val restartRequired = _restartRequired.asSharedFlow()
 
 
-    val state = dataStoreRepository.mkcPlayer.mapNotNull {
+    val state = combine(dataStoreRepository.mkcPlayer, _retry) { player, _ -> player }.mapNotNull {
         _state.value = _state.value.copy(currentPlayer = it)
         when (id) {
             Routes.ME_ID -> it
             else -> mkCentralRepository.getPlayer(id).successResponse
+                .also { player -> if (player == null) _state.value = _state.value.copy(loadError = true) }
         }
     }
         .map {
@@ -162,6 +167,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
             )
         }
         .mergedStateIn(viewModelScope, _state)
+
+    fun onRetry() {
+        _state.value = _state.value.copy(loadError = false)
+        _retry.value++
+    }
 
     fun onAddAlly() {
         viewModelScope.launch {
