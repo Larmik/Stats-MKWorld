@@ -36,9 +36,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import java.util.Date
 
@@ -85,6 +85,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow(State())
     private val _retry = MutableStateFlow(0)
+    private var roleSwitches = 0
     private val _backToLogin = MutableSharedFlow<Unit>()
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
@@ -103,15 +104,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 .also { player -> if (player == null) _state.value = _state.value.copy(loadError = true) }
         }
     }
-        .map {
+        .transform {
             val team = dataStoreRepository.mkcTeam.firstOrNull()
-            val fbRole = team?.let { t ->
-                firebaseRepository.getRole(t.id.toString(), it.id.toString())
-                    // Lecture en échec : le rôle de Room reste.
-                    ?: databaseRepository.getPlayers().firstOrNull()?.singleOrNull { p -> p.id == it.id.toString() }?.role
-            }
-            val currentRole = currentRoleUseCase.currentRole()
-            val isLeader = currentRole == Role.LEADER
 
             val mkWorldRosters = team?.mkWorldRosters().orEmpty()
 
@@ -124,6 +118,41 @@ class PlayerProfileViewModel @AssistedInject constructor(
             val isAlly = databaseRepository.getPlayers().firstOrNull()
                 ?.singleOrNull { it.id == id }
                 ?.isAlly == true
+
+            val lastUpdate = dataStoreRepository.lastUpdate.firstOrNull()
+                ?.takeIf { time -> id == Routes.ME_ID && time > NEVER_FULLY_SYNCED }
+                ?.let { time -> Date(time).displayedString("dd/MM/yyyy - HH:mm") }
+            val matrixMode = dataStoreRepository.matrixMode.firstOrNull()
+            val notificationsActivated = dataStoreRepository.notifEnabled.firstOrNull() == true
+            val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
+            // La fiche s'affiche sur les données locales, sans attendre le rôle (réseau lent ou muet).
+            // Copie : dialogues et identifiant Debug survivent aux réémissions.
+            emit(
+                _state.value.copy(
+                    loadError = false,
+                    player = it,
+                    isAlly = isAlly,
+                    buttonVisible = _state.value.buttonVisible && !isAlly,
+                    showMenu = id == Routes.ME_ID,
+                    lastUpdate = lastUpdate,
+                    teamId = team?.id?.toString(),
+                    isMatrixMode = matrixMode == true,
+                    hasMultiRoster = hasMultiRoster,
+                    multiRosterEnabled = multiRosterEnabled,
+                    notificationsEnabled = notificationRepository.notificationsEnabled && notificationsActivated
+                )
+            )
+
+            val switchesBeforeRead = roleSwitches
+            val fbRole = team?.let { t ->
+                firebaseRepository.getRole(t.id.toString(), it.id.toString())
+                    // Lecture en échec : le rôle de Room reste.
+                    ?: databaseRepository.getPlayers().firstOrNull()?.singleOrNull { p -> p.id == it.id.toString() }?.role
+            }
+            // Sa propre fiche n'a aucun bouton réservé à un rôle : pas de seconde lecture.
+            val isMe = id == Routes.ME_ID || id == _state.value.currentPlayer?.id?.toString()
+            val currentRole = if (isMe) Role.MEMBER else currentRoleUseCase.currentRole()
+            val isLeader = currentRole == Role.LEADER
 
             val rolePlayer = players
                 .singleOrNull { player -> player.playerId == it.id.toString() }
@@ -139,26 +168,14 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 else -> roleValue.labelRes
             }
 
-            val lastUpdate = dataStoreRepository.lastUpdate.firstOrNull()
-                ?.takeIf { time -> id == Routes.ME_ID && time > NEVER_FULLY_SYNCED }
-                ?.let { time -> Date(time).displayedString("dd/MM/yyyy - HH:mm") }
-            val matrixMode = dataStoreRepository.matrixMode.firstOrNull()
-            val notificationsActivated = dataStoreRepository.notifEnabled.firstOrNull() == true
-            val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-            // Copie : dialogues et identifiant Debug survivent aux réémissions.
-            _state.value.copy(
-                loadError = false,
-                player = it,
-                buttonVisible = canAlly && !isAlly && currentRole >= Role.ADMIN,
-                isAlly = isAlly,
+            // Seuls les champs du rôle : un réglage changé pendant la lecture est conservé.
+            val computed = _state.value.copy(
+                buttonVisible = canAlly && !_state.value.isAlly && currentRole >= Role.ADMIN,
                 role = role.takeIf { _ -> it.rosters?.any { it.teamID.toString() == team?.id?.toString() } == true },
-                showMenu = id == Routes.ME_ID,
-                lastUpdate = lastUpdate,
                 adminButtonLabel = role.takeIf { role ->
                     role != R.string.leader && role != R.string.manager
                             && isLeader == true
-                            && id != Routes.ME_ID
-                            && id != _state.value.currentPlayer?.id?.toString()
+                            && !isMe
                             && it.mkWorldRosters()
                         .any { it.teamID.toString() == team?.id?.toString() }
                 }?.let {
@@ -166,12 +183,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
                         R.string.admin -> R.string.switch_to_member
                         else -> R.string.switch_to_admin
                     }
-                },
-                teamId = team?.id?.toString(),
-                isMatrixMode = matrixMode == true,
-                hasMultiRoster = hasMultiRoster,
-                multiRosterEnabled = multiRosterEnabled,
-                notificationsEnabled = notificationRepository.notificationsEnabled && notificationsActivated
+                }
+            )
+            // Rôle basculé pendant la lecture : la valeur lue est périmée, l'écran garde la nouvelle.
+            emit(
+                if (roleSwitches == switchesBeforeRead) computed
+                else computed.copy(role = _state.value.role, adminButtonLabel = _state.value.adminButtonLabel)
             )
         }
         .mergedStateIn(viewModelScope, _state)
@@ -211,6 +228,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
                     return@launch
                 }
                 databaseRepository.writePlayer(it.copy(role = newRole))
+                roleSwitches++
                 _state.value = _state.value.copy(
                     adminButtonLabel = when (newRole) {
                         Role.MEMBER.firebaseValue -> R.string.switch_to_admin

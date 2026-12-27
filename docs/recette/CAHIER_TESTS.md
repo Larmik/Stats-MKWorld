@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 520 cas, 133 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #467, #468, #469, #472) plus les lots #248 et #249.
+- **Périmètre actuel** : 522 cas, 134 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -2802,10 +2802,22 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-17.32 — Fiche joueur hors ligne : rôle en cache  📱🎯 `#453`
-- **Étapes** : 1. Console : noter `users/<teamId>/<id>/role` du compte `C-Membre`, le passer à `1` (Admin). 2. Session `C-Membre` ; Profil › « Joueur » › « Rafraîchir les données » ; dump → `en-ligne`. 3. Mode avion on ; `am force-stop` puis relancer ; Profil › « Joueur » ; attendre 15 s ; dump → `hors-ligne`. 4. Mode avion off ; restaurer le rôle noté.
+### CT-17.32 — Fiche joueur hors ligne : rôle en cache  📱🎯 `#453` `#460`
+- **Étapes** : 1. Console : noter `users/<teamId>/<id>/role` du compte `C-Membre`, le passer à `1` (Admin). 2. Session `C-Membre` ; Profil › « Joueur » › « Rafraîchir les données » ; dump → `en-ligne`. 3. Mode avion on ; `am force-stop` puis relancer ; Profil › « Joueur » ; attendre 30 s (le rôle suit la fiche, jusqu'à 20 s) ; dump → `hors-ligne`. 4. Mode avion off ; restaurer le rôle noté.
 - **Attendu** : `en-ligne` et `hors-ligne` affichent la pastille « Admin » (jamais « Membre » hors ligne).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `Console`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
+- [ ] OK [ ] KO
+
+### CT-17.33 — Fiche joueur affichée avant le rôle  📱🎯 `#460`
+- **Étapes** : 1. Session `C-Membre`, synchro faite. 2. Mode avion on ; `am force-stop` puis relancer ; Profil › « Joueur » ; dump dans les 5 s → `t0`. 3. Attendre 30 s ; dump → `t1`. 4. Mode avion off.
+- **Attendu** : `t0` contient déjà le pseudo, « Équipe » et « Rafraîchir les données » (pas d'écran de chargement), même si la pastille de rôle manque encore ; `t1` contient la pastille de rôle et la ligne « Rôle ».
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
+- [ ] OK [ ] KO
+
+### CT-17.34 — Rôle basculé pendant une relecture lente  📱🔥🎯 `#460`
+- **Étapes** : 1. Session `C-Leader` Hope (16304), synchro faite ; Profil › « Équipe » › un membre ; attendre le bouton de bascule de rôle. 2. Brider le réseau sans le couper ; mettre l'app en arrière-plan 10 s, revenir (le rôle est relu) et toucher aussitôt le bouton. 3. Rétablir le réseau ; attendre 30 s ; comparer l'écran et `users/`. 4. Rebasculer le rôle.
+- **Attendu** : après la bascule, la pastille de rôle et le libellé du bouton correspondent au rôle écrit dans `users/` et ne reviennent pas à l'ancien à la fin de la relecture.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `N-Avion` · **Grappe** : `G-DESTRUCTIF` · **Raison** : débit bridé ; la bascule doit tomber pendant la relecture, instant non maîtrisable
 - [ ] OK [ ] KO
 
 ---
@@ -4429,12 +4441,13 @@ Recette du 2026-12-25.
 | #450 | Code mort, commentaires faux et nommage | CT-2.6 |
 | #452 | Interface, textes et build | CT-2.3, CT-3.9, CT-3.16, CT-3.19, CT-3.21, CT-3.22, CT-3.23, CT-4.18, CT-9.7, CT-10.13, CT-11.7, CT-11.8, CT-11.10, CT-11.16, CT-12.8, CT-15.10, CT-15.11, CT-15.40, CT-16.1, CT-16.5, CT-16.7, CT-16.8, CT-16.9, CT-16.11, CT-16.12, CT-16.13, CT-17.6, CT-17.7, CT-17.8, CT-17.9, CT-17.10, CT-17.11, CT-17.13, CT-17.17, CT-17.31, CT-20.1, CT-24.10 |
 | #453 | Passer en revue les propositions de rules de la revue initiale | CT-7.24, CT-17.32, CT-19.10, CT-23.2, CT-25.25 |
+| #460 | PlayerProfileViewModel : afficher la fiche avant les lectures RTDB du rôle | CT-17.32, CT-17.33, CT-17.34 |
 | #467 | Fiche adversaire : écart moyen tronqué par une division entière | CT-15.8, CT-15.10 |
 | #468 | Stats Équipe : delta en points bruts sous un écart doublé | CT-14.30 |
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 
-**Total : 132 tickets référencés.**
+**Total : 133 tickets référencés.**
 
 ---
 
