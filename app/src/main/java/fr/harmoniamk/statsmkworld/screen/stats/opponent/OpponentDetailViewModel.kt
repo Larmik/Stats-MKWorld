@@ -84,7 +84,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
         // Différence de score moyenne (pour − contre) par war, pénalités incluses (mode Équipe).
         val averageScoreDiff: Int = 0,
         // Score moyen du JOUEUR courant contre cet adversaire (points) — mode Individuel.
-        val playerAverageScore: Int = 0,
+        val playerAverageScore: Double = 0.0,
         // Nombre de shocks obtenus (par le joueur en indiv, par l'équipe sinon).
         val shockCount: Int = 0,
         // Ratio shocks obtenus / war (affiché entre parenthèses).

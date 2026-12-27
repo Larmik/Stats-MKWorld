@@ -1,8 +1,10 @@
 package fr.harmoniamk.statsmkworld.extension
 
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * Nombre au format compact de la locale : au plus [maxFractionDigits] décimales, zéros finaux
@@ -24,3 +26,33 @@ fun Double.toCompactString(maxFractionDigits: Int = 1): String =
  */
 fun Double.toPercentString(signed: Boolean = false): String =
     "${if (signed && this >= 0) "+" else ""}${toCompactString(maxFractionDigits = 2)} %"
+
+/**
+ * Formate l'écart d'une war par rapport au score d'équilibre (492) sous forme
+ * signée « +N » / « -N » / « 0 ». L'écart total est le double de la distance au milieu (les
+ * points gagnés par l'un sont perdus par l'autre). Barème distinct 24 j / 12 j.
+ *
+ * @param is24p `true` pour le score d'équilibre 24 joueurs, `false` (défaut) pour 12 joueurs.
+ */
+fun Double.warScoreToDiff(is24p: Boolean = false): String =
+    scoreToDiff(if (is24p) 864 /* 1728 / 2 */ else 492 /* 6 × 82 */)
+
+/**
+ * Formate l'écart d'une COURSE par rapport au score d'équilibre de course (41)
+ * en « +N » / « -N » / « 0 » (double de la distance au milieu). Barème distinct 24 j / 12 j.
+ *
+ * @param is24p `true` pour le score d'équilibre de course 24 joueurs, `false` (défaut) pour 12 joueurs.
+ */
+fun Double.trackScoreToDiff(is24p: Boolean = false): String =
+    scoreToDiff(if (is24p) 72 /* 144 / 2 */ else ScoringConstants.MID_TRACK_SCORE)
+
+/** Double de la distance au [midpoint], signé « +N » / « -N » à une décimale, « 0 » à l'égalité. */
+private fun Double.scoreToDiff(midpoint: Int): String {
+    val diff = (this - midpoint) * 2
+    // Écart qui s'arrondit à 0 : pas de signe.
+    return when {
+        abs(diff) < 0.05 -> "0"
+        diff > 0 -> "+${diff.toCompactString()}"
+        else -> diff.toCompactString()
+    }
+}

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.background
@@ -57,7 +58,7 @@ import java.util.Date
 
 /**
  * Écran « Voir par période » — aide à la composition des line-ups. Plage `[dateA, dateB]`
- * (semée sur la saison en cours) + deux onglets : historique (`WarCell`) et classement des
+ * (semée sur la dernière saison commencée) + deux onglets : historique (`WarCell`) et classement des
  * joueurs de la période (`PodiumRow`). 12p uniquement.
  */
 @Composable
@@ -179,7 +180,7 @@ private fun podiumEntryOf(stats: PeriodViewModel.PlayerPeriodStats): PodiumEntry
     stats = listOf(
         R.string.period_players_wars_short to stats.warsPlayed.toString(),
         R.string.participation_rate_short to stats.participationRate.toPercentString(),
-        R.string.period_players_average_short to stats.averageScore.toString(),
+        R.string.period_players_average_short to stats.averageScore.toCompactString(),
         R.string.period_players_shocks_short to stats.shockCount.toString()
     )
 )

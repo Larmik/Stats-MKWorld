@@ -417,7 +417,7 @@ private fun IndicatorsCard(
             when (isPlayer) {
                 true -> {
                     // Vue joueur : points/war (brut) + position moyenne.
-                    add(MetricTile(stringResource(R.string.stats_points_per_war), window?.averageScore?.toString() ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_points_per_war)))
+                    add(MetricTile(stringResource(R.string.stats_points_per_war), window?.averageScore?.toCompactString() ?: "-", if (showDelta) window?.scoreDelta else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_points_per_war)))
                     add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toCompactString(2) ?: "-", if (showDelta) window?.positionDelta else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
                     // Participation : % de wars de l'équipe jouées par le joueur sur la fenêtre.
                     participationByWindow?.let { byWindow ->
@@ -428,9 +428,9 @@ private fun IndicatorsCard(
                 }
                 else -> {
                     // Vue équipe : « Écart moyen » = écart de points (warScoreToDiff), pas le total.
-                    add(MetricTile(stringResource(R.string.form_score_team), window?.averageScore?.warScoreToDiff(false) ?: "-", if (showDelta) window?.scoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_form_score_team)))
+                    add(MetricTile(stringResource(R.string.form_score_team), window?.averageScore?.warScoreToDiff(false) ?: "-", if (showDelta) window?.scoreDelta else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_form_score_team)))
                     // Score/map = écart de points par manche (trackScoreToDiff), pas le total.
-                    add(MetricTile(stringResource(R.string.average_map_score_short), window?.averageMapScore?.trackScoreToDiff(false) ?: "-", if (showDelta) window?.mapScoreDelta?.toDouble() else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_average_map_score)))
+                    add(MetricTile(stringResource(R.string.average_map_score_short), window?.averageMapScore?.trackScoreToDiff(false) ?: "-", if (showDelta) window?.mapScoreDelta else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_average_map_score)))
                 }
             }
             add(MetricTile(stringResource(R.string.maps_gagn_es), window?.mapsWonPercent?.toPercentString() ?: "-", if (showDelta) window?.mapsWonDelta else null, true, DeltaPolarity.HIGHER, stringResource(R.string.info_maps_won)))
@@ -493,16 +493,14 @@ private fun RowScope.MetricTileCell(tile: MetricTile) {
                 modifier = if (tile.info != null) Modifier.padding(end = Spacing.s24) else Modifier
             )
             // Ligne de progression à hauteur réservée (même vide) → hauteur de tuile figée.
-            // Seul le delta de position (LOWER) est décimal ; masqué s'il arrondit à 0,0.
-            val isPositionDelta = tile.polarity == DeltaPolarity.LOWER
+            // Delta hors pourcentage : une décimale, masqué s'il arrondit à 0.
             Box(Modifier.height(3.dp + with(LocalDensity.current) { (TileSmallFontSize * 1.364f + 1f).sp.toDp() }).padding(top = Spacing.s3)) {
-                tile.delta?.takeIf { it != 0.0 && (!isPositionDelta || round(it * 10) != 0.0) && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
+                tile.delta?.takeIf { it != 0.0 && (tile.isPercentDelta || round(it * 10) != 0.0) && tile.polarity != DeltaPolarity.NONE }?.let { delta ->
                     val improved = if (tile.polarity == DeltaPolarity.LOWER) delta < 0 else delta > 0
                     val arrow = if (delta > 0) "↗" else "↘"
                     val deltaText = when {
                         tile.isPercentDelta -> delta.toPercentString(signed = true)
-                        isPositionDelta -> "${if (delta > 0) "+" else ""}${delta.toCompactString()}"
-                        else -> "${if (delta > 0) "+" else ""}${delta.toInt()}"
+                        else -> "${if (delta > 0) "+" else ""}${delta.toCompactString()}"
                     }
                     MKText(
                         text = "$deltaText $arrow",
@@ -538,7 +536,7 @@ private fun RecordsTilesCard(stats: Stats, selectors: SectionSelectors, isTeam: 
     val window = windowForm(stats, selectors.windowIndex)
     // Vue équipe : min/max en écart de points (warScoreToDiff) ; vue joueur : score perso brut.
     val formatScore: (Int?) -> String = { value ->
-        value?.let { if (isTeam) it.warScoreToDiff(false) else it.toString() } ?: "-"
+        value?.let { if (isTeam) it.toDouble().warScoreToDiff(false) else it.toString() } ?: "-"
     }
     StatCard(title = stringResource(R.string.records_series)) {
         val tiles = buildList {
@@ -633,7 +631,7 @@ private fun OpponentsPodiumCard(
     val toEntry: (RankingItem.OpponentRanking) -> PodiumEntry = { opponent ->
         val scoreValue = when (userId) {
             null -> opponent.stats.averagePointsLabel      // écart d'équipe
-            else -> opponent.stats.averagePoints.toString() // score du joueur
+            else -> opponent.stats.averagePoints.toCompactString() // score du joueur
         }
         PodiumEntry(
             name = opponent.team.name,

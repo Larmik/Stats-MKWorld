@@ -19,8 +19,8 @@ data class Stats(
     // pas casser les sites d'appel équipe/adversaire ni la preview.
     val userId: String? = null,
 ) {
-    val averagePoints: Int =
-        warScores.sumOf { it.score } / warScores.sizeOrOne()
+    val averagePoints: Double =
+        warScores.sumOf { it.score }.toDouble() / warScores.sizeOrOne()
     val averagePointsLabel: String = averagePoints.warScoreToDiff(warStats.is24p)
     // Vraie moyenne des positions du joueur sur ses manches ; null hors vue joueur ou sans manche.
     val averagePlayerPosition: Double? = warScores
@@ -30,7 +30,7 @@ data class Stats(
         ?.average()
 
     val mapsWon = averageForMaps.takeIf { it.isNotEmpty() }?.let {
-        it.count { (it.teamScore ?: 0) > ScoringConstants.MID_TRACK_SCORE }.percentOf(it.size).toPercentString()
+        it.count { (it.teamScore ?: 0.0) > ScoringConstants.MID_TRACK_SCORE }.percentOf(it.size).toPercentString()
     }
 
     // Wars triées chronologiquement (war.id = timestamp). Source UNIQUE de tri pour toutes
@@ -156,7 +156,7 @@ data class Stats(
         // Score moyen par manche (équipe).
         val avgMapScore = tracks
             .takeIf { it.isNotEmpty() && userId == null }
-            ?.let { list -> list.sumOf { it.teamScore } / list.size }
+            ?.let { list -> list.sumOf { it.teamScore }.toDouble() / list.size }
         // % de manches gagnées — teamScore de manche > 41 (moitié haute), cf. mapsWon.
         val mapsWonPct = tracks
             .takeIf { it.isNotEmpty() }
@@ -221,27 +221,25 @@ data class Stats(
             bot6Count = windowBot6,
             penaltyPointsLost = windowPenalty,
             // Deltas vs all-time : null pour l'all-time (base == null) et si un terme manque.
-            winrateDelta = percentDelta(winrate, base?.winrate),
+            winrateDelta = delta(winrate, base?.winrate),
             scoreDelta = delta(avgScore, base?.averageScore),
-            positionDelta = percentDelta(avgPosition, base?.averagePosition),
+            positionDelta = delta(avgPosition, base?.averagePosition),
             mapScoreDelta = delta(avgMapScore, base?.averageMapScore),
-            mapsWonDelta = percentDelta(mapsWonPct, base?.mapsWonPercent)
+            mapsWonDelta = delta(mapsWonPct, base?.mapsWonPercent)
         )
     }
 
-    private fun delta(value: Int?, base: Int?): Int? =
-        if (value != null && base != null) value - base else null
-
-    private fun percentDelta(value: Double?, base: Double?): Double? =
+    private fun delta(value: Double?, base: Double?): Double? =
         if (value != null && base != null) value - base else null
 
     private fun winrateOf(wars: List<WarDetails>): Double? = wars
         .takeIf { it.isNotEmpty() }
         ?.let { list -> list.count { it.outcome() > 0 }.percentOf(list.size) }
 
-    private fun averageScoreOf(scores: List<RankedWarScore>): Int? = scores
+    private fun averageScoreOf(scores: List<RankedWarScore>): Double? = scores
         .takeIf { it.isNotEmpty() }
-        ?.let { list -> list.sumOf { it.score } / list.size }
+        ?.map { it.score }
+        ?.average()
 
     /**
      * Distribution des positions du joueur sur une FENÊTRE : [lastN] = null (all-time),
@@ -281,9 +279,9 @@ data class Stats(
 data class FormStats(
     val sampleSize: Int,
     val winrate: Double?,
-    val averageScore: Int?,
+    val averageScore: Double?,
     val averagePosition: Double?,
-    val averageMapScore: Int?,
+    val averageMapScore: Double?,
     val mapsWonPercent: Double?,
     val shocksPerWar: Float?,
     // Régularité/amplitude/marges + records de série et Top6/Bot6
@@ -300,9 +298,9 @@ data class FormStats(
     val bot6Count: Int = 0,
     val penaltyPointsLost: Int = 0,
     val winrateDelta: Double?,
-    val scoreDelta: Int?,
+    val scoreDelta: Double?,
     val positionDelta: Double?,
-    val mapScoreDelta: Int?,
+    val mapScoreDelta: Double?,
     val mapsWonDelta: Double?
 )
 
@@ -315,7 +313,7 @@ data class TrackStats(
     val stats: Stats? = null,
     val map: List<Maps>? = null,
     val trackIndex: List<Int>? = null,
-    val teamScore: Int? = null,
+    val teamScore: Double? = null,
     val playerScore: Int? = null,
     // Vraie moyenne des positions du joueur sur ses manches courues ; null en vue équipe.
     val averagePosition: Double? = null,
@@ -351,7 +349,7 @@ class MapStats(
     val trackWon = ranList.count { it.warTrack.trackOutcome() > 0 }
     val trackTie = ranList.count { it.warTrack.trackOutcome() == 0 }
     val trackLoss = ranList.count { it.warTrack.trackOutcome() < 0 }
-    val teamScore = list.map { it.warTrack.teamScore }.sum() / list.sizeOrOne()
+    val teamScore: Double = list.sumOf { it.warTrack.teamScore }.toDouble() / list.sizeOrOne()
     // Vraie moyenne des positions du joueur sur ses manches courues ; null sans manche.
     val playerPosition: Double? = ranList
         .mapNotNull { detail -> detail.warTrack.track.positions.singleOrNull { it.playerId == userId }?.position }

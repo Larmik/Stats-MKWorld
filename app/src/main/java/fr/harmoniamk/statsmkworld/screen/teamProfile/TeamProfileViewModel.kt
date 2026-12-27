@@ -248,6 +248,9 @@ class TeamProfileViewModel @AssistedInject constructor(
             when {
                 // Lecture échouée (null) traitée comme war en cours : refus.
                 team != null && isWarInProgress(team) != false -> _sharedToast.emit(R.string.team_new_season_war_in_progress)
+                databaseRepository.getSeasons().firstOrNull().orEmpty()
+                    .any { it.end == null && it.start > System.currentTimeMillis() } ->
+                    _sharedToast.emit(R.string.team_new_season_already_started)
                 team == null || !seasonRepository.startNewSeason(team.id.toString()) ->
                     _sharedToast.emit(R.string.team_new_season_error)
                 // Les pôles repartent sur la nouvelle saison en cours.

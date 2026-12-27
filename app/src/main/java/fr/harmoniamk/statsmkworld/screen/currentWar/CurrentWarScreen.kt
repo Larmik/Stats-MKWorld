@@ -180,9 +180,10 @@ private fun PlayersCard(players: List<PlayerScore>, trackCount: Int) {
 /** Ligne joueur compacte : nom (+ nb de courses jouées + shocks) à gauche, « N pts » à droite. */
 @Composable
 private fun PlayerRow(score: PlayerScore, trackCount: Int, modifier: Modifier = Modifier) {
+    val playerName = score.player?.name?.displayName ?: stringResource(R.string.unknown_player)
     val name = when (score.trackPlayed in 1 until trackCount) {
-        true -> "${score.player?.name.orEmpty().displayName} (${score.trackPlayed})"
-        else -> score.player?.name.orEmpty().displayName
+        true -> "$playerName (${score.trackPlayed})"
+        else -> playerName
     }
     Row(
         modifier

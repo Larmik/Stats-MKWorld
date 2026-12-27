@@ -72,7 +72,7 @@ class MapDetailViewModel @AssistedInject constructor(
         val maps: List<Maps> = listOf(),
         val mapStats: MapStats? = null,
         // « Scores moyens » indépendants du mode : score équipe + position du joueur (« - » sans course).
-        val teamScore: Int = 0,
+        val teamScore: Double = 0.0,
         val playerPositionLabel: String = "-",
         // Shocks obtenus — suit le mode Indiv/Équipe.
         val shockCount: Int = 0,
@@ -198,7 +198,7 @@ class MapDetailViewModel @AssistedInject constructor(
         return tracksByOpponent
             .mapNotNull { (opponentId, tracks) ->
                 if (tracks.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
-                val averageTeamScore = tracks.sumOf { it.teamScore } / tracks.size
+                val averageTeamScore = tracks.sumOf { it.teamScore }.toDouble() / tracks.size
                 val wonCount = tracks.count { it.trackOutcome() > 0 }
                 val winrate = wonCount.percentOf(tracks.size)
                 // Nom/tag du roster, logo de l'équipe parente ; non résolu → dégradé.

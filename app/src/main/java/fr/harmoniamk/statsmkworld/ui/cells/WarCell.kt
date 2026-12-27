@@ -91,13 +91,16 @@ private fun WarCell12p(modifier: Modifier, state: WarCellViewModel.State, onClic
 
 /**
  * Rendu 24p (3 équipes) : podium des scores, repris de l'implémentation historique.
- * Bordure verte/rouge selon que l'hôte est dans le top 2 des scores.
+ * Bordure verte/rouge selon l'issue de la war, neutre sans score saisi.
  */
 @Composable
 private fun WarCell24p(modifier: Modifier, state: WarCellViewModel.State, onClick: () -> Unit) {
     val scores = state.header.details?.scores?.sortedByDescending { it.score }.orEmpty()
-    val hostInTop2 = scores.take(2).map { it.teamId }.contains(state.header.rosterId)
-    val borderColor = if (hostInTop2) Colors.green else Colors.red
+    val borderColor = when {
+        state.outcome > 0 -> Colors.green
+        state.outcome < 0 -> Colors.red
+        else -> Colors.white30
+    }
     Column(
         modifier
             .background(Colors.whiteAlphaed, MKShapes.cell)

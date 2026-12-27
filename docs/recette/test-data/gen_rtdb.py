@@ -824,7 +824,7 @@ def main():
            'Calculées **indépendamment de l\'app** par `gen_rtdb.py` à partir des JSON générés. Elles servent à vérifier les stats affichées. '
            'Fichier régénéré à chaque exécution : ne pas éditer à la main.\n',
            'Définitions : score brut = points de nos 6 joueurs (somme du barème 15/12/10/9/8/7/6/5/4/3/2/1) ; **net** = pénalités déduites ; écart net = `2 × brut − 984 − pénalités nous + pénalités eux` ; résultat = signe de l\'écart net ; '
-           '« Score moyen » = moyenne entière (division entière, comme l\'app) ; régularité = écart-type de population des scores bruts de war, arrondi ; marges = moyenne entière des écarts nets des victoires / des défaites ; '
+           '« Score moyen » = partie entière de la moyenne (l\'app affiche une décimale au plus et calcule l\'écart sur la moyenne non tronquée) ; régularité = écart-type de population des scores bruts de war, arrondi ; marges = moyenne entière des écarts nets des victoires / des défaites ; '
            'Top 6 / Bot 6 = manche à 61 / 21 points exactement ; « manche gagnée » = score de manche > 41 ; position moyenne = moyenne réelle sur les manches courues ; une war « entière » pour un joueur = il figure dans les 12 manches ; '
            'contribution = points (ou éclairs) du joueur dans ses wars entières / points (ou éclairs) de l\'équipe dans ces mêmes wars ; série en cours : un nul en tête est ignoré, un nul dans la série la coupe ; '
            '« invaincu depuis » = wars consécutives sans défaite jusqu\'à la plus récente. Heure en Europe/Paris.\n',

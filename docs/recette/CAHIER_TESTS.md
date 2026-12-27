@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 490 cas, 117 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442) plus les lots #248 et #249.
+- **Périmètre actuel** : 492 cas, 118 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -833,11 +833,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : couleurs et forme de la courbe jugées sur capture ; nombre de pastilles assertable
 - [ ] OK [ ] KO
 
-### CT-6.10 — Momentum : moins de wars que la fenêtre  📱🎯 `#300`
+### CT-6.10 — Momentum : moins de wars que la fenêtre  📱🎯 `#300` `#443`
 - **Prérequis** : équipe 3266, saison 3 (3 défaites).
 - **Étapes** : 1. Session `S-Matrice` : 62790 iKamZ (équipe 3266) ; Accueil, « Équipe », saison 3. 2. Appuyer sur « 10 dernières » ; dump + capture.
-- **Attendu** : le dump contient **3** pastilles (toutes défaites), aucun crash, l'app reste au premier plan ; pas de libellé d'évolution inventé. **Verdict humain sur capture** : courbe à 3 points lisible, sans flèche trompeuse.
-- **Note** : KO attendu tant que O67 reste ouvert (`review-initiale.md`) : avec 3 wars, l'app affiche « ↗ +0 % » en vert.
+- **Attendu** : le dump contient **3** pastilles (toutes défaites), aucun crash, l'app reste au premier plan ; l'évolution affiche « → 0 % » en blanc (écart nul), jamais « ↗ +0 % » en vert. **Verdict humain sur capture** : courbe à 3 points lisible et blanche.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : lisibilité de la courbe dégénérée jugée sur capture ; nombre de pastilles assertable
 - [ ] OK [ ] KO
 
@@ -908,9 +907,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-6.22 — Accueil le jour d'une nouvelle saison  📱🎯
+### CT-6.22 — Accueil le jour d'une nouvelle saison  📱🎯 `#443`
 - **Étapes** : 1. Démarrer une nouvelle saison (équipe dédiée). 2. Accueil ; dump.
-- **Attendu** : pas de message de bienvenue : l'équipe a un historique, un état vide adapté est affiché.
+- **Attendu** : pas de message de bienvenue (l'équipe a un historique) : « Aucune war sur cette saison » à la place des derniers résultats.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `T-Dédiée`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : verdict en partie visuel ou dépendant d'une manipulation humaine
 - [ ] OK [ ] KO
 
@@ -925,6 +924,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Accueil, « Équipe » ; démarrer un enregistrement d'écran. 2. Menu de saison › « Tout l'historique » ; arrêter l'enregistrement. 3. Menu de saison › « Tout l'historique » de nouveau ; attendre 5 s ; dump.
 - **Attendu** : au 2, un chargement s'affiche sous l'en-tête puis les données de tout l'historique ; au 3, les données restent affichées, sans chargement qui persiste.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : chargement transitoire jugé sur l'enregistrement
+- [ ] OK [ ] KO
+
+### CT-6.25 — Score moyen sans war entière  📱🎯 `#443`
+- **Prérequis** : joueur sans aucune war jouée en entier sur la saison choisie.
+- **Étapes** : 1. Accueil, « Moi », saison choisie ; dump.
+- **Attendu** : « Score moyen » affiche « - », comme les autres chiffres clés, jamais « 0 ».
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ---
@@ -1076,9 +1082,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-7.24 — Période : taux de participation  📱 `#301` `#350`
+### CT-7.24 — Période : taux de participation  📱 `#301` `#350` `#443`
 - **Étapes** : 1. Wars › « Voir par période » ; « Du » = 11/05/2026, « Au » = 18/10/2026 (saison 3 entière, bornes de `seasons.json` : 11/05 → 18/10/2026) › « Appliquer » ; dump onglet « Wars » → `N`. 2. Onglet « Joueurs » ; dump. 3. Pour 3 joueurs (Larii, Avend, Symen), relever k (colonne « Wars ») et le taux.
-- **Attendu** : `N` = **115** (saison 3, `ATTENDUS.md`) ; pour chaque joueur, taux = k / 115 arrondi, k ≤ 115 ; la liste est triée de façon cohérente avec la colonne triée. Le traitement d'un joueur remplacé en cours de war est noté en commentaire ; l'exactitude fine est vérifiée au pôle 25.
+- **Attendu** : `N` = **115** (saison 3, `ATTENDUS.md`) ; pour chaque joueur, taux = k / 115 arrondi, k ≤ 115 ; la liste est triée de façon cohérente avec la colonne triée. k ne compte que les wars jouées en entier ; l'exactitude fine est vérifiée au pôle 25.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1121,16 +1127,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion` · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
 
-### CT-7.31 — « Voir par période » le jour d'une nouvelle saison  📱🎯
-- **Note** : KO attendu tant que O58 reste ouvert (`review-initiale.md`).
+### CT-7.31 — « Voir par période » le jour d'une nouvelle saison  📱🎯 `#443`
 - **Étapes** : 1. Démarrer une nouvelle saison. 2. Wars › « Voir par période » ; dump.
-- **Attendu** : la plage proposée est valide (« Du » ≤ « Au ») et n'est pas vide à tort.
+- **Attendu** : « Du » = début de la saison précédente (celle qui vient d'être close), « Au » = jour courant ; les wars de cette période sont listées.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `T-Dédiée`, `C-Leader` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-7.32 — Période : joueur remplacé  📱🎯
-- **Étapes** : 1. « Voir par période » sur le seul jour de la war n° 89 ; onglet « Joueurs ».
-- **Attendu** : le joueur remplacé compte une war jouée (participation 100 %) et son score moyen vaut ses points de cette war.
+### CT-7.32 — Période : joueur remplacé  📱🎯 `#443`
+- **Étapes** : 1. « Voir par période » sur le seul jour de la war n° 89 ; onglet « Joueurs ». 2. Sur une saison entière, relever le score moyen de Larii et le comparer à ses « Points / war » dans Stats (même saison).
+- **Attendu** : 1 : Larii (sortant, 4 courses) et Symen (entrant, 8 courses) ne sont pas listés s'ils n'ont pas d'autre war entière ce jour-là ; les autres joueurs ont leurs seules wars entières comptées. 2 : les deux valeurs sont identiques, à une décimale au plus.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1960,6 +1965,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-SYSTEME` · **Raison** : image à juger
 - [ ] OK [ ] KO
 
+### CT-13.23 — Joueurs non reconnus  📱🔥🎯 `#443`
+- **Prérequis** : war de l'équipe dédiée dont deux joueurs hôtes portent des identifiants inconnus de l'app (modification par REST).
+- **Étapes** : 1. Ouvrir le détail de la war ; dump. 2. « Générer le Tab (PDF) » › « Générer le tab (classique) » ; capture.
+- **Attendu** : deux lignes « Joueur inconnu » distinctes, chacune avec ses points, ses courses et ses éclairs ; aucune ligne sans nom.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : tab jugé sur image
+- [ ] OK [ ] KO
+
 ---
 
 ## 14. Stats (Mes stats / Équipe)
@@ -2129,10 +2141,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs jugées sur capture ; présence des flèches assertable
 - [ ] OK [ ] KO
 
-### CT-14.28 — Score moyen proche de l'équilibre  📱🎯
-- **Note** : KO attendu tant que O7 reste ouvert (`review-initiale.md`).
+### CT-14.28 — Score moyen proche de l'équilibre  📱🎯 `#443`
 - **Étapes** : 1. Choisir une sélection dont le score moyen par manche est entre 41 et 42 ; Stats › Équipe ; comparer l'écart par manche et l'écart moyen par war.
-- **Attendu** : l'écart affiché par manche n'est pas « 0 » quand l'écart moyen par war est non nul.
+- **Attendu** : les écarts par manche et par war sont affichés à une décimale au plus, sans troncature : l'écart par manche n'est pas « 0 » quand la moyenne diffère de 41.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : sélection à repérer
 - [ ] OK [ ] KO
 
@@ -2734,17 +2745,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-18.15 — War créée entre 23:59 et 00:01 au changement de saison  📱🎯
-- **Note** : KO attendu tant que O6 reste ouvert (`review-initiale.md`).
+### CT-18.15 — War créée entre 23:59 et 00:01 au changement de saison  📱🎯 `#443`
 - **Étapes** : 1. Démarrer une nouvelle saison. 2. Heure à 23:59:30 ; créer et valider une war. 3. Filtrer par saison.
-- **Attendu** : la war est rattachée à une saison.
+- **Attendu** : la war est rattachée à la saison close (23:59) ; aucune war n'est hors saison.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `X-Horloge` · **Grappe** : `G-DESTRUCTIF` · **Raison** : horloge et war à préparer
 - [ ] OK [ ] KO
 
-### CT-18.16 — Deux « Démarrer la saison » le même jour  📱🔥🎯
-- **Note** : KO attendu tant que O18 reste ouvert (`review-initiale.md`).
+### CT-18.16 — Deux « Démarrer la saison » le même jour  📱🔥🎯 `#443`
 - **Étapes** : 1. Démarrer une saison. 2. Recommencer le même jour. 3. `GET seasons/3240.json`.
-- **Attendu** : le second est refusé ; aucune saison dont la fin précède le début.
+- **Attendu** : le second est refusé avec « Une nouvelle saison est déjà lancée : elle commence demain » ; aucune saison dont la fin précède le début.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
@@ -3158,7 +3167,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ## 25. Exactitude des statistiques (jeu de données) — itération suivante
 
-> **Périmètre** : jeu de données étoffé (#279 : 400 à 500 wars 12p par équipe, wars scénario tracées) ; valeurs recalées sur `test-data/ATTENDUS.md` (régénéré par `gen_rtdb.py`). Les cas « position moyenne / moyenne décimale / joueur remplacé » (anciennement § 12) y sont rattachés ; ils nécessitent un jeu de données adapté. Attendus détaillés : `docs/recette/test-data/ATTENDUS.md`.
+> **Périmètre** : jeu de données étoffé (#279 : 400 à 500 wars 12p par équipe, wars scénario tracées) ; valeurs recalées sur `test-data/ATTENDUS.md` (régénéré par `gen_rtdb.py`). Les cas « position moyenne / moyenne décimale / joueur remplacé » (anciennement § 12) y sont rattachés ; ils nécessitent un jeu de données adapté. Attendus détaillés : `docs/recette/test-data/ATTENDUS.md`. Les moyennes de points y sont données en partie entière : l'app les affiche à une décimale au plus, et calcule l'écart (2 × (moyenne − milieu)) sur la moyenne non tronquée.
 
 ### CT-25.1 — Joueur remplacé : stats war vs circuit  📱 `#181`
 - **Prérequis** : joueur remplacé **après 4 courses**.
@@ -3250,10 +3259,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.15 — Manches gagnées et score moyen par manche (équipe)  📱 `#279`
+### CT-25.15 — Manches gagnées et score moyen par manche (équipe)  📱 `#279` `#443`
 - **Étapes** : Stats › Équipe, S2 puis « Tout l'historique ».
-- **Attendu** : S2 : 55,9 % de manches gagnées (> 41), score moyen par manche 42 → écart (2 × (42 − 41) = 2). Historique : 52,67 %, score moyen par manche 42.
-- **Note** : les scores moyens 42 / 41 figent la moyenne tronquée (O7) : à recalculer à sa correction.
+- **Attendu** : S2 : 55,9 % de manches gagnées (> 41) ; historique : 52,67 %. Écart de score moyen par manche = 2 × (moyenne − 41), à une décimale au plus (moyennes entre 42 et 43 : écart entre +2 et +4).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3300,10 +3308,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.23 — Fiche circuit rCI1 (vue équipe)  📱 `#279`
+### CT-25.23 — Fiche circuit rCI1 (vue équipe)  📱 `#279` `#443`
 - **Étapes** : Classements › Circuits › rCI1.
-- **Attendu** : rCI1 joué 382 fois ; manches gagnées 51,05 % ; score moyen de manche 41 ; éclairs 82. Somme des positions du circuit = somme des courses de la liste.
-- **Note** : les scores moyens 42 / 41 figent la moyenne tronquée (O7) : à recalculer à sa correction.
+- **Attendu** : rCI1 joué 382 fois ; manches gagnées 51,05 % ; écart de score moyen de manche calculé sur la moyenne non tronquée (entre 41 et 42 : de « 0 » à moins de +2), à une décimale au plus ; éclairs 82. Somme des positions du circuit = somme des courses de la liste.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3522,9 +3529,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
-### CT-26.13 — 24p : égalité à la 2ᵉ place  📱🎯
-- **Étapes** : 1. Saisir des scores faisant égaliser notre équipe avec la 2ᵉ / 3ᵉ.
-- **Attendu** : règle de départage cohérente avec « top 2 net = victoire » ; noter le résultat observé, ainsi que la couleur de bordure de la cellule de war à l'égalité.
+### CT-26.13 — 24p : égalité à la 2ᵉ place  📱🎯 `#443`
+- **Étapes** : 1. Saisir des scores faisant égaliser notre équipe avec la 2ᵉ / 3ᵉ. 2. Wars › « Victoires » puis « Défaites ». 3. Observer une war 24p sans score saisi.
+- **Attendu** : égalité à la 2ᵉ place = défaite : bordure rouge, war listée sous « Défaites » ; une war finie 2ᵉ sans égalité est verte et sous « Victoires » ; sans score saisi, bordure neutre.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
 - **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
@@ -4251,6 +4258,7 @@ Recette du 2026-12-25.
 | #440 | Outils Debug : rôles perdus et écritures non vérifiées en production | CT-4.12, CT-4.13, CT-4.18, CT-4.22, CT-4.29, CT-17.25 |
 | #441 | Chargement infini et état réinitialisé au retour sur un écran | CT-4.20, CT-6.24, CT-11.33, CT-14.29, CT-15.27, CT-16.14, CT-17.23, CT-19.13 |
 | #442 | Classements et fiches : adversaires absents et mauvais périmètre | CT-15.7, CT-15.10, CT-15.25, CT-15.26, CT-15.28, CT-15.29, CT-15.32, CT-25.20, CT-25.21 |
+| #443 | Stats, périodes et saisons : valeurs fausses | CT-6.10, CT-6.22, CT-6.25, CT-7.24, CT-7.31, CT-7.32, CT-13.23, CT-14.28, CT-18.15, CT-18.16, CT-25.15, CT-25.23, CT-26.13 |
 
 **Total : 101 tickets référencés.**
 
@@ -4264,14 +4272,14 @@ Recette du 2026-12-25.
 | 3 Connexion Discord et inscription | 32 | | | | |
 | 4 Synchronisation et cohérence des données | 28 | | | | |
 | 5 Notifications | 8 | | | | |
-| 6 Accueil | 23 | | | | |
+| 6 Accueil | 24 | | | | |
 | 7 Wars : historique, détails, tournoi et période | 33 | | | | |
 | 8 Création d'une war | 24 | | | | |
 | 9 War en cours : suivi, annulation et reprise | 10 | | | | |
 | 10 Pénalités et remplacements | 15 | | | | |
 | 11 Saisie et édition d'une course | 34 | | | | |
 | 12 Validation d'une war et scores (12p) | 9 | | | | |
-| 13 Tab (PDF) | 21 | | | | |
+| 13 Tab (PDF) | 22 | | | | |
 | 14 Stats (Mes stats / Équipe) | 29 | | | | |
 | 15 Classements et fiches détaillées | 30 | | | | |
 | 16 Annuaire | 14 | | | | |
@@ -4286,7 +4294,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **457** | | | | |
+| **Total (hors N/A)** | **459** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

@@ -63,6 +63,8 @@ class WelcomeViewModel @Inject constructor(
         val teamStats: Stats? = null,
         // 3 dernières wars 12p, vues Équipe et Moi (participation du joueur).
         val teamRecentResults: List<WarDetails> = listOf(),
+        // Au moins une war, toutes saisons et tous filtres confondus.
+        val teamHasWars: Boolean = false,
         val playerRecentResults: List<WarDetails> = listOf(),
         // Filtre par saison : liste + sélection (null = tout, défaut = saison en cours).
         val seasons: List<SeasonEntity> = listOf(),
@@ -142,6 +144,7 @@ class WelcomeViewModel @Inject constructor(
 
                 computed.copy(
                     loading = false,
+                    teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
                     teamName = team?.name,
                     teamLogo = team?.logo?.takeIf { it.isNotEmpty() }?.mkcentralUrl,
                     teamColor = team?.color?.takeIf { it != 0L },

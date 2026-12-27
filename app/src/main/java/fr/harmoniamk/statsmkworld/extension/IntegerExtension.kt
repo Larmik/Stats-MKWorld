@@ -2,7 +2,6 @@ package fr.harmoniamk.statsmkworld.extension
 
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.toColorInt
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import kotlin.math.roundToLong
 
 /**
@@ -108,32 +107,6 @@ fun Int?.positionToPoints(is24p: Boolean): Int =
 
 
 
-
-/**
- * Formate l'écart d'une war par rapport au score d'équilibre (492) sous forme
- * signée « +N » / « -N » / « 0 ». L'écart total est le double de la distance au milieu (les
- * points gagnés par l'un sont perdus par l'autre). Barème distinct 24 j / 12 j.
- *
- * @param is24p `true` pour le score d'équilibre 24 joueurs, `false` (défaut) pour 12 joueurs.
- */
-fun Int.warScoreToDiff(is24p: Boolean = false): String =
-    scoreToDiff(if (is24p) 864 /* 1728 / 2 */ else 492 /* 6 × 82 */)
-
-/**
- * Formate l'écart d'une COURSE par rapport au score d'équilibre de course (41)
- * en « +N » / « -N » / « 0 » (double de la distance au milieu). Barème distinct 24 j / 12 j.
- *
- * @param is24p `true` pour le score d'équilibre de course 24 joueurs, `false` (défaut) pour 12 joueurs.
- */
-fun Int.trackScoreToDiff(is24p: Boolean = false): String =
-    scoreToDiff(if (is24p) 72 /* 144 / 2 */ else ScoringConstants.MID_TRACK_SCORE)
-
-/** Double de la distance au [midpoint], signé « +N » / « -N », « 0 » à l'égalité. */
-private fun Int.scoreToDiff(midpoint: Int): String = when {
-    this > midpoint -> "+${(this - midpoint) * 2}"
-    this < midpoint -> "-${(midpoint - this) * 2}"
-    else -> "0"
-}
 
 /**
  * Opération inverse de [positionToPoints] : à partir d'un nombre de points, retourne la ou

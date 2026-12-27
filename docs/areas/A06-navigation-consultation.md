@@ -14,7 +14,7 @@ Porte aussi l'ajout d'un allié et le démarrage d'une saison, seules écritures
 
 - **Accueil** : vues Moi / Équipe calculées d'emblée, bannière « En direct », Momentum 5/10, trois chiffres clés, série en cours, 3 derniers résultats ; 12p seulement.
 - **Wars** : historique 12p et 24p groupé par mois, filtres résultat / saison / Amicaux-Officiels, compteur filtré, « + » si aucune war en cours et rôle ≥ Admin. Variante filtrée sur un joueur (wars jouées en entier).
-- **Voir par période** : plage de jours locaux entiers, saison en cours par défaut ; onglet Wars, onglet Joueurs (wars, participation, score moyen, éclairs) ; 12p seulement.
+- **Voir par période** : plage de jours locaux entiers, dernière saison commencée par défaut ; onglet Wars, onglet Joueurs (wars, participation, score moyen, éclairs) ; 12p seulement.
 - **Détail de war** : score net, pénalités, éclairs, tournoi cliquable, classement des joueurs, Tab (12p), fiche adversaire, courses.
 - **Détail de course** : circuit, score, positions, éclairs ; « Éditer » si une war locale est en cours et si l'on vient de la war en cours.
 - **Fiche tournoi** : cache Room seul ; traduction automatique avec bascule vers l'original ; règlement masqué s'il est identique à la description.
@@ -42,7 +42,7 @@ Porte aussi l'ajout d'un allié et le démarrage d'une saison, seules écritures
 - **Utilisé par** : `MainActivity` (`RootScreen`) ; `HomeScreen` (Accueil et Wars) ; `ProfileScreen` (`TeamProfileContent`) ; `DataStoreRepository` (sérialiseurs et mapper).
 - **Accueil et Wars** : joueur DataStore → roster → `combine` (wars Room, saisons, filtre saison global, filtre genre, war en direct RTDB) → `mapLatest` avec calcul sur `Default` → état.
 - **Détails** : `WarDetails` / `WarTrackDetails` déposés dans le `savedStateHandle` de l'écran d'origine, relus par l'écran suivant. Ces écrans n'observent pas Room.
-- **Saison** : `onConfirmNewSeason` → rôle → `hasCurrentWar` par roster → `startNewSeason` → sélection `Default`.
+- **Saison** : `onConfirmNewSeason` → rôle → `hasCurrentWar` par roster → refus si la saison ouverte n'a pas commencé → `startNewSeason` → sélection `Default`.
 
 ## Données et intégrations
 

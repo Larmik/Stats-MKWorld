@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.ranking
 
+import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -206,7 +207,7 @@ private fun podiumEntryOf(ranking: RankingItem.OpponentRanking): Pair<PodiumEntr
 private fun podiumEntryOf(ranking: RankingItem.TrackRanking, is24p: Boolean): Pair<PodiumEntry, RankingItem.TrackRanking> {
     val map = ranking.stats.map.orEmpty().displayedMap()
     val scoreValue = when (is24p) {
-        true -> ranking.stats.teamScore?.toString() ?: "-"
+        true -> ranking.stats.teamScore?.toCompactString() ?: "-"
         else -> ranking.stats.teamScore?.trackScoreToDiff(false) ?: "-"
     }
     return PodiumEntry(
