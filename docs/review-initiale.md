@@ -10,26 +10,24 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 |---|---|---|---|
 | A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 1 | 2 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 1 | 9 |
-| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 7 | 9 |
+| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 6 | 9 |
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 1 | 12 |
 | A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 0 | 3 | 8 |
 | A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 7 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 5 | 14 |
-| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 9 | 12 |
+| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 1 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 3 | 41 | 107 |
-| **Total dédoublonné** | **2** | **39** | **101** |
+| Total relevé par zone | 3 | 32 | 107 |
+| **Total dédoublonné** | **2** | **31** | **101** |
 
-Fusions : secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
+Fusions : secret Discord (A01, A09), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
 Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
 
 
 ### Causes communes
 
-- **Échec de lecture RTDB pris pour une absence** : O13.
-- **Synchro destructive** (purge avant lecture ou non protégée) : O79, O80.
 - **Double appui non gardé** : O63.
 
 ## 🔴 Bloquants
@@ -58,7 +56,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O13 | `getUsers` renvoie une liste vide sur échec de lecture. `FetchUseCase.fetchTeam` réécrit alors Room avec rôle Membre, `currentWar` vide et sans id Discord pour tous les non-dirigeants (Admins compris), jusqu'à la synchro suivante. | `data-repositories.md` | `repository/FirebaseRepository.kt:160`, `usecase/FetchUseCase.kt:154,164-176` | A03, A08 | — |
 | O15 | Recherche sensible aux accents pour les adversaires (AddWar), les circuits (AddTrack) et les Classements, alors que `String.normalized()` sert déjà à l'Annuaire. AddWar n'a en plus aucun état vide « Aucun résultat ». | `code-style.md` | `screen/addWar/AddWarViewModel.kt:229`, `screen/addTrack/AddTrackViewModel.kt:131`, `screen/stats/ranking/StatsRankingViewModel.kt:309,361` | A03, A05 | — |
 | [~] O16 | Une war lancée sur un autre appareil pendant la saisie ne grise ses joueurs qu'après une synchro ou une réouverture de l'assistant (`users/` n'est pas écouté). | — (correctness) | `screen/addWar/AddWarViewModel.kt:148`, `extension/PlayerEntityExtension.kt` | A03 | — |
 | O23 | `onCancelled` vide : un refus des règles RTDB rend le flux muet, sans trace ni fermeture ; AddWar l'affiche comme « hors ligne » | `data-repositories.md` | `repository/FirebaseRepository.kt:200` | A03 | — |
@@ -105,13 +102,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O77 | Résultat de `fetchData` ignoré : la notification « Données mises à jour » part même après un échec, et aucune reprise n'est tentée. Déconnecté, l'id vaut 0 et non `null` : appel inutile et notification (active par défaut). | — | `worker/UpdateDataWorker.kt:27-32` | A08 | — |
-| O78 | Avatars lus un par un, 5 s au plus chacun, sous un plafond global de 25 s : cinq réponses lentes suffisent à faire échouer toute la synchro, avant les wars. | `data-network.md` | `usecase/FetchUseCase.kt:78,162-168` | A08 | — |
-| O79 | Une page d'équipes en échec (2 à N) n'empêche pas la purge : ses équipes deviennent « Équipe inconnue » et disparaissent de l'annuaire jusqu'à la synchro suivante. Choix commenté, à confirmer. | `data-repositories.md` | `usecase/FetchUseCase.kt:243-257` | A08 | — |
-| O80 | Purge et réécriture des saisons hors `NonCancellable` : si le plafond de 25 s tombe entre les deux, plus aucune saison en Room. | `data-repositories.md` | `usecase/FetchUseCase.kt:80,128`, `repository/SeasonRepository.kt:58-64` | A08 | — |
-| O81 | Deux rosters en war en même temps : seule la première war trouvée est restaurée ; les alliés engagés dans l'autre perdent leur engagement en Room. | — | `usecase/FetchUseCase.kt:131-133` | A08 | — |
-| O83 | Dérive de l'heure : la politique `UPDATE` garde l'heure d'enfilage d'origine, mais prend le nouveau délai. Installée à 10 h puis rouverte à 23 h, l'app synchronise aussitôt, puis chaque jour vers 23 h. Lu dans les sources de WorkManager 2.11.2, non reproduit. | `worker.md` (délai vers 4 h) | `worker/MKCoroutineWorker.kt:40-58` | A08 | — |
-| O84 | `InitStatsWorker` n'étend pas `MKCoroutineWorker` : ni reprise ni journal en cas d'exception. Sans contrainte réseau, un démarrage hors ligne ne rattrape rien avant le suivant. | `worker.md` | `worker/InitStatsWorker.kt:35,40` | A08 | — |
 | O85 | Commandes maison sans rôle ni état pour TalkBack (case, onglet, étape, pastille). Accessibilité hors v1 selon le pôle 27. | — | `ui/MKCheckbox.kt:33`, `ui/MKSegmentedSelector.kt:49`, `ui/MKStepper.kt:41`, `ui/MKChip.kt:37` | A08 | — |
 
 ### A09 — Ressources, manifeste et module app
@@ -262,7 +252,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 Écarts doc ↔ code, dédoublonnés : le code fait foi. Rien n'a été corrigé dans les documents cités.
 
-### TECHNICAL.md (91)
+### TECHNICAL.md (88)
 
 - §2 (l. 68) — modifier : `kotlinx-serialization-json` est déclarée mais jamais importée — `app/build.gradle.kts:153` (A09)
 - §3 (l. 114) — modifier : `CurrentWarScreen` n'a plus de `ScoreCard` ni de `TracksGrid` privés ; il utilise `WarScoreCard` et `WarTracksSection` — `screen/currentWar/CurrentWarScreen.kt:98,148` (A04)
@@ -330,9 +320,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 - §13 — supprimer « implémente `CoroutineScope` (audit C12) » : ce n'est plus le cas — `usecase/FetchUseCase.kt:64-70` (A08)
 - §13 — supprimer « la chaîne de synchro est recopiée dans … (audit D26) » : tous les appelants passent par `fetchData` — `screen/playerProfile/PlayerProfileViewModel.kt:220`, `usecase/LoginUseCase.kt:50` (A08)
 - §13 — supprimer « `manageTransferts()` reste un `Flow` (audit C9) » : contredit par le même §, la fonction est `suspend` — `repository/DiagnosticRepository.kt:439` (A08, A03)
-- §13 « Garantie sur le cache local » — modifier : fausse pour les saisons — `repository/SeasonRepository.kt:58-64` (A08)
-- §13 (`fetchTeams`) — ajouter : une page 2 à N en échec retire ses équipes du cache jusqu'à la synchro suivante — `usecase/FetchUseCase.kt:247-257` (A08)
-- §14 — modifier « vise ~4 h » : l'heure peut dériver (O83) — `worker/MKCoroutineWorker.kt:40-58` (A08)
 - §15 (l. 1088) — modifier — `write` est `suspend` et renvoie `Uri?`, pas `Flow<Uri?>` ; `PlayerScoreForTab` a aussi `trackPlayed` et `totalTracks` — `repository/PDFRepository.kt:62` (A03, A09)
 - §15 (l. 1094) — modifier : le rang en texte est « Nth » dans les deux langues, et il s'applique aussi aux rangs 1 à 3 à partir de la 4ᵉ ligne d'une équipe — `repository/render/TabRenderer.kt:108-118`, `res/values-fr/strings.xml:573` (A09)
 - (l. 1132-1136) — modifier : numéros de ligne périmés ; `ProfileScreen.kt:69`, `DebugScreen.kt:63` et `:77`, `PlayerProfileScreen.kt:100-101`. Retirer les numéros éviterait la dérive (A04)
@@ -399,7 +386,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 **Non vérifiés** : pôle 24 (parcours de bout en bout) lu par aucune zone ; annexes 28-32 consultées seulement pour quelques résultats ; pôle 0 lu pour l'inventaire seul ; `ATTENDUS.md` non lu, donc valeurs chiffrées non contrôlées. Lecture partielle (étapes et attendus) : pôles 18 et 26. Le cahier annonce 411 cas, 414 titres `### CT-` sont présents.
 
-### Couverture manquante (56)
+### Couverture manquante (52)
 
 Pôle 3
 
@@ -410,10 +397,6 @@ Pôle 3
 Pôle 4
 
 - Profil encore affiché après un rafraîchissement en échec ; CT-4.14 ne vérifie que la fermeture du dialogue — `screen/playerProfile/PlayerProfileViewModel.kt:240` (A04)
-- MKCentral joignable mais RTDB refusée ou muette pendant la synchro : rôle Admin et engagements conservés. En mode avion (CT-4.8, 4.14, 4.17), la synchro s'arrête en général au joueur, avant toute purge — `usecase/FetchUseCase.kt:96-99,154` (A08)
-- Worker en échec ou utilisateur déconnecté : pas de notification « Données mises à jour » — `worker/UpdateDataWorker.kt:27-32` (A08)
-- App rouverte plusieurs fois avant la première synchro automatique : elle reste vers 4 h — `worker/MKCoroutineWorker.kt:40-58` (A08)
-- Deux rosters avec chacun une war en cours, puis synchro : alliés engagés rétablis dans les deux — `usecase/FetchUseCase.kt:131-133` (A08)
 
 Pôle 6
 
@@ -504,11 +487,10 @@ Pôle 23
 - compte anonyme sans équipe qui lit puis écrit `wars/{autre équipe}`, `users/{équipe}/{id}/role` et `seasons/{équipe}`. Aujourd'hui **autorisé** ; à écrire avec le durcissement, attendu 401, sur la base de test — `database.rules.json:3-24` (A10)
 - nœud inconnu en écriture authentifiée, accepté par la règle racine — `database.rules.json:4` (A10)
 
-### Cas à modifier (76)
+### Cas à modifier (75)
 
 - CT-2.6 : attend une migration Room « sans perte », alors qu'elle est destructive (AUDIT C1) ; attendre plutôt une resynchronisation complète (A09)
 - CT-4.9 : l'étape 7 (mode avion) ne prouve pas « échec de lecture : listes intactes », la synchro s'arrêtant avant — `usecase/FetchUseCase.kt:96-99` (A08)
-- CT-4.19 : ajouter la réouverture de l'app entre l'enfilage et l'exécution — `worker/MKCoroutineWorker.kt:57` (A08)
 - CT-6.2 : A1 ne peut pas recevoir la war en 15 s sans action. Room n'est alimentée que par la synchro (`usecase/FetchUseCase.kt:274`) ou par l'appareil qui valide ; ajouter « Rafraîchir les données » (A06)
 - CT-6.5 : l'Accueil n'affiche pas de position dans la forme, seulement l'écart de winrate — `WelcomeScreen.kt:326` (A06)
 - CT-6.8, 6.11, 6.18, 6.19, 6.20 : le bilan V-N-D n'est pas affiché sur l'Accueil ; vérifier le winrate, ou lire le bilan dans Stats — `WelcomeScreen.kt:391-409` (A06)

@@ -18,8 +18,8 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - Reconnexion en pleine war : engagement des joueurs rétabli, joueurs absents ajoutés comme alliés (`FetchUseCase.kt:200-218`).
 - Équipe synthétique « 6v6 Squad » réinjectée à chaque synchro (`FetchUseCase.kt:259-268`).
 - Classement des joueurs d'une war : points, courses jouées, éclairs (`usecase/WarPlayersUseCase.kt:39-83`).
-- Synchro automatique toutes les 24 h, visée vers 4 h, puis notification (`worker/UpdateDataWorker.kt:26-34`).
-- Saisons, tournois et traductions rattrapés à chaque démarrage (`worker/InitStatsWorker.kt:43-55`).
+- Synchro automatique toutes les 24 h, vers 4 h, reprise en cas d'échec, notification si elle réussit (`worker/UpdateDataWorker.kt:29-49`).
+- Saisons, tournois et traductions rattrapés à chaque démarrage (`worker/InitStatsWorker.kt:42-53`).
 - Fond dégradé : normal, inversé en build debug, gris en mode matrice (`ui/BaseViewModel.kt:15-56`).
 - Rendu Markdown des textes de tournois, liens cliquables (`ui/MKMarkdownText.kt`).
 - Images MKCentral avec repli : tag sur la couleur d'équipe, ou logo par défaut (`ui/MKAsyncImage.kt`).
@@ -31,7 +31,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - `CurrentRoleUseCase` : lecture unique du rôle RTDB ; Membre par défaut.
 - `WarPlayersUseCase` : `PlayerScore` par joueur ; un joueur non résolu garde sa propre ligne (`player` null).
 - `SyncProgressCallback`, `SyncStep` : progression et étape en échec, sans libellé.
-- `MKCoroutineWorker` : base (3 reprises au plus) ; `MKWorkerBuilder` : enfilage périodique ou immédiat.
+- `MKCoroutineWorker` : base des deux workers (3 reprises au plus) ; `MKWorkerBuilder` : enfilage périodique ou immédiat.
 - `UpdateDataWorker` (24 h), `InitStatsWorker` (chaque démarrage).
 - `BaseScreen`, `BaseViewModel` : fond, appbar, retour, action droite, emplacement du sélecteur de saison.
 - `Resources.kt` : `Colors`, `Fonts`, `MKShapes`, `TextStyles`, `Spacing`, `BottomBarInset`.
@@ -61,6 +61,6 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - RTDB lue : `users`, `newAllies`, `wars`, `seasons`, `currentWars`. Écrite : `users` (rôle, connexion), `newAllies` (suppression d'un allié devenu membre).
 - Room réécrit : joueurs, équipes, wars, saisons ; tournois par le worker.
 - DataStore : `mkc_player.pb`, `mkc_team.pb`, `war.pb`, date de dernière synchro.
-- MKCentral : un appel par membre pour l'avatar, en séquence (5 s au plus chacun).
+- MKCentral : un appel par membre pour l'avatar, en séquence (5 s au plus chacun, 8 s au total).
 - Firebase Auth anonyme et Crashlytics (`LoginUseCase`) ; WorkManager 2.11.2 ; Coil 3 ; Lottie.
 - Aucun secret dans la zone.

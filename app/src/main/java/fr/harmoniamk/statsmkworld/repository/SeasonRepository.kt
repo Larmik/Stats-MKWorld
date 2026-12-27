@@ -15,6 +15,8 @@ import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Repository dédié aux saisons : agrège RTDB (source de vérité `seasons/{teamId}`)
@@ -59,8 +61,7 @@ class SeasonRepository @Inject constructor(
         // échec lecture Firebase → ne touche ni RTDB ni Room
         val remoteSeasons = firebaseRepository.getSeasons(teamId) ?: return
         // Nœud absent (liste vide) : on vide le cache Room, sans écriture RTDB (pas de seed automatique).
-        databaseRepository.clearSeasons()
-        databaseRepository.writeSeasons(remoteSeasons.map { SeasonEntity(teamId, it) })
+        replaceCache(teamId, remoteSeasons)
     }
 
     override suspend fun startNewSeason(teamId: String): Boolean {
@@ -101,8 +102,13 @@ class SeasonRepository @Inject constructor(
     // Room n'est réécrit qu'après confirmation de l'écriture Firebase.
     private suspend fun saveSeasons(teamId: String, seasons: List<Season>): Boolean {
         if (!firebaseRepository.writeSeasons(teamId, seasons)) return false
+        replaceCache(teamId, seasons)
+        return true
+    }
+
+    // Non annulable : un délai dépassé entre purge et réécriture laisserait Room sans saison.
+    private suspend fun replaceCache(teamId: String, seasons: List<Season>) = withContext(NonCancellable) {
         databaseRepository.clearSeasons()
         databaseRepository.writeSeasons(seasons.map { SeasonEntity(teamId, it) })
-        return true
     }
 }

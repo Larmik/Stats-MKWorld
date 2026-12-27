@@ -2,7 +2,6 @@ package fr.harmoniamk.statsmkworld.worker
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
-import androidx.work.CoroutineWorker
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
@@ -32,7 +31,7 @@ class InitStatsWorker @AssistedInject constructor(
     private val seasonRepository: SeasonRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val tournamentRepository: TournamentRepositoryInterface
-) : CoroutineWorker(appContext = context, params = workerParams) {
+) : MKCoroutineWorker(context = context, workerParams = workerParams) {
 
     companion object {
         /** Requête one-shot du worker (enfilée par les points de démarrage/connexion). */
@@ -40,7 +39,7 @@ class InitStatsWorker @AssistedInject constructor(
             get() = OneTimeWorkRequestBuilder<InitStatsWorker>().build()
     }
 
-    override suspend fun doWork(): Result {
+    override suspend fun task() {
         // Hydratation eager des saisons : synchro RTDB → Room à chaque onCreate, sans
         // attendre le worker périodique. Idempotent, rattachée à l'équipe (pas au roster).
         dataStoreRepository.mkcTeam.firstOrNull()?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
@@ -51,6 +50,5 @@ class InitStatsWorker @AssistedInject constructor(
             true -> tournamentRepository.fetchTournaments()
             else -> tournamentRepository.translateTournaments()
         }
-        return Result.success()
     }
 }
