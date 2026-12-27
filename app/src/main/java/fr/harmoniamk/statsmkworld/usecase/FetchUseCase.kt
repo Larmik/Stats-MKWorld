@@ -42,7 +42,6 @@ interface FetchUseCaseInterface {
         playerId: String,
         callback: SyncProgressCallback? = null
     ): String?
-    suspend fun fetchPlayer(playerId: String): MKCPlayer?
     suspend fun fetchTeam(teamId: String): MKCTeam?
     suspend fun fetchAllies(teamId: String)
     suspend fun fetchTeams(): String
@@ -147,7 +146,7 @@ class FetchUseCase @Inject constructor(
         return team.id.toString()
     }
 
-    override suspend fun fetchPlayer(playerId: String): MKCPlayer? {
+    private suspend fun fetchPlayer(playerId: String): MKCPlayer? {
         val player = mkCentralDataSource.getPlayer(playerId).successResponse
         player?.let {
             dataStoreRepository.setMKCPlayer(it)

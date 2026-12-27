@@ -26,7 +26,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - `DatabaseRepository` : façade Room ; `getTeam` (teamId, sinon rosterId) ; `opponentTeam(s)` avec repli « Équipe inconnue ».
 - `DataStoreRepository` : préférences + protos joueur, équipe, war en cours ; `clearAll` à la déconnexion.
 - `SeasonRepository` : saisons RTDB → Room, saison sélectionnée globale (`seasonFilter`).
-- `DiagnosticRepository` (472 lignes) : outils Debug, table `opponentOverrides`, calendrier officiel en dur.
+- `DiagnosticRepository` (487 lignes) : outils Debug, table `opponentOverrides`, calendrier officiel en dur.
 - `AllyRepository` : ajout d'allié partagé.
 - `TournamentRepository` / `TranslationRepository` : données officielles et traduction ML Kit.
 - `LorenziRepository` : requête du tab, échappement du texte, calcul de voile WCAG.

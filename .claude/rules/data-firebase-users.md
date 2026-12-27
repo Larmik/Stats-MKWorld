@@ -47,11 +47,12 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
 - Fixer / effacer le `currentWar` d'un joueur (membre ou allié) passe par une seule méthode de
   repository, jamais par un bloc membre/allié recopié dans chaque VM.
 
-## Transferts (`FetchUseCase.manageTransferts`, lancé depuis l'écran Debug)
+## Transferts (`DiagnosticRepository.manageTransferts`, lancé depuis l'écran Debug)
 
-- Un membre qui quitte l'équipe MKCentral **devient allié** : il n'est jamais supprimé (ses wars
-  et stats en dépendent).
-- Un allié devenu membre rejoint le roster avec `role = 0`.
-- Ce comportement est voulu. Problème connu : la condition « membre » matche tous les joueurs
-  déjà dans le roster, donc relancer la fonction remet à 0 le rôle d'un leader / admin existant
-  (audit B39, basse priorité).
+- Un membre qui quitte l'équipe MKCentral **devient allié** (`role = 0`) : ses wars et stats en
+  dépendent. S'il a rejoint une autre équipe, il y est aussi écrit à 0, sans écraser un membre
+  existant. Il n'est retiré de `users/{teamId}` qu'après confirmation de ces écritures.
+- Un allié devenu membre rejoint le roster avec `role = 0` ; un membre déjà dans `users/` n'est
+  jamais réécrit (rôle conservé).
+- Lecture en échec ≠ absent : lire les membres par `getMembers` (`null` = échec, aucune écriture)
+  et vérifier le `Boolean` de chaque écriture avant de supprimer ou d'annoncer un succès.

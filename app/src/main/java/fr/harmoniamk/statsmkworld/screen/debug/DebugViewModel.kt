@@ -23,7 +23,6 @@ import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -31,10 +30,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.util.Date
 import javax.inject.Inject
@@ -74,8 +71,8 @@ class DebugViewModel @Inject constructor(
 
     fun onUpdateTags() {
         viewModelScope.launch {
-            diagnosticRepository.fetchTags()
-            _sharedToast.emit(DebugMessage(R.string.debug_toast_tags_updated))
+            val updated = diagnosticRepository.fetchTags()
+            _sharedToast.emit(outcome(updated, R.string.debug_toast_tags_updated))
         }
     }
 
@@ -87,7 +84,7 @@ class DebugViewModel @Inject constructor(
             }
 
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_fetch_player))
-            val player = fetchUseCase.fetchPlayer(playerId)
+            val player = mkCentralRepository.getPlayer(playerId).successResponse
             if (player == null) {
                 _sharedLoading.emit(null)
                 _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_player))
@@ -99,7 +96,7 @@ class DebugViewModel @Inject constructor(
                 return@launch
             }
 
-            val syncedTeamId = loginUseCase.login(player, player.discord?.discordID.orEmpty(), object : SyncProgressCallback {
+            val syncedTeamId = loginUseCase.loginOrRestore(player, player.discord?.discordID.orEmpty(), object : SyncProgressCallback {
                 override fun onStep(step: SyncStep) {
                     viewModelScope.launch {
                         _sharedLoading.emit(when (step) {
@@ -132,28 +129,33 @@ class DebugViewModel @Inject constructor(
     fun onMatrixEnd() {
         viewModelScope.launch {
             val debugPlayerId = remoteConfigRepository.debugPlayerId()
-            if (debugPlayerId.isEmpty()) return@launch
+            if (debugPlayerId.isEmpty()) {
+                _sharedToast.emit(DebugMessage(R.string.debug_toast_no_debug_player))
+                return@launch
+            }
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_matrix_exit))
-            val syncedTeamId = fetchUseCase.fetchData(debugPlayerId, object : SyncProgressCallback {
-                override fun onStep(step: SyncStep) {
-                    viewModelScope.launch {
-                        _sharedLoading.emit(when (step) {
-                            SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
-                            SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
-                            SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
-                            SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
-                            SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
-                            SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
-                            SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
-                        })
+            val syncedTeamId = loginUseCase.restoreOnFailure {
+                fetchUseCase.fetchData(debugPlayerId, object : SyncProgressCallback {
+                    override fun onStep(step: SyncStep) {
+                        viewModelScope.launch {
+                            _sharedLoading.emit(when (step) {
+                                SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
+                                SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
+                                SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
+                                SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
+                                SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
+                                SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
+                                SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
+                            })
+                        }
                     }
-                }
-                override fun onError(step: SyncStep) {
-                    viewModelScope.launch {
-                        _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
+                    override fun onError(step: SyncStep) {
+                        viewModelScope.launch {
+                            _sharedToast.emit(DebugMessage(R.string.debug_toast_sync_fail_step, step.toString()))
+                        }
                     }
-                }
-            })
+                })
+            }
             // Synchro en échec : on reste en mode matrice (le toast d'erreur vient du callback).
             if (syncedTeamId != null) dataStoreRepository.setMatrixMode(false)
             _sharedLoading.emit(null)
@@ -210,8 +212,9 @@ class DebugViewModel @Inject constructor(
     fun onManageTransferts() {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_transfers))
-            diagnosticRepository.manageTransferts()
+            val success = diagnosticRepository.manageTransferts()
             _sharedLoading.emit(null)
+            _sharedToast.emit(outcome(success, R.string.debug_toast_transfers_done))
         }
     }
 
@@ -227,20 +230,20 @@ class DebugViewModel @Inject constructor(
     fun onReattributeOpponent(hostRosterId: String, warId: Long, rawId: String, newId: String) {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_reattribute))
-            diagnosticRepository.reattributeOpponent(hostRosterId, warId, rawId, newId)
+            val done = diagnosticRepository.reattributeOpponent(hostRosterId, warId, rawId, newId)
             _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
             _sharedLoading.emit(null)
-            _sharedToast.emit(DebugMessage(R.string.debug_toast_reattributed))
+            _sharedToast.emit(outcome(done, R.string.debug_toast_reattributed))
         }
     }
 
     fun onDeleteWar(hostRosterId: String, warId: Long) {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_delete_war))
-            diagnosticRepository.deleteWar(hostRosterId, warId)
+            val deleted = diagnosticRepository.deleteWar(hostRosterId, warId)
             _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
             _sharedLoading.emit(null)
-            _sharedToast.emit(DebugMessage(R.string.debug_toast_war_deleted))
+            _sharedToast.emit(outcome(deleted, R.string.debug_toast_war_deleted))
         }
     }
 
@@ -256,10 +259,10 @@ class DebugViewModel @Inject constructor(
     fun onAddMissingPlayerAsAlly(playerId: String) {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_add_ally))
-            diagnosticRepository.addMissingPlayerAsAlly(playerId)
+            val added = diagnosticRepository.addMissingPlayerAsAlly(playerId)
             _missingPlayers.value = diagnosticRepository.diagnoseMissingPlayers()
             _sharedLoading.emit(null)
-            _sharedToast.emit(DebugMessage(R.string.debug_toast_ally_added))
+            _sharedToast.emit(outcome(added, R.string.debug_toast_ally_added))
         }
     }
 
@@ -308,20 +311,23 @@ class DebugViewModel @Inject constructor(
     }
 
     fun onUpdateBotData() {
-        dataStoreRepository.mkcTeam
-            .filterNotNull()
-            .onEach {
-                firebaseRepository.getUsers(it.id.toString()).forEach { user ->
-                    mkCentralRepository.getPlayer(user.id).successResponse?.let { player ->
-                        val newUser = user.copy(
-                            discordId = player.discord?.discordID.orEmpty(),
-                            name = player.name
-                        )
-                        firebaseRepository.writeUser(it.id.toString(), newUser)
-                    }
-                }
-            }.launchIn(viewModelScope)
+        viewModelScope.launch {
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_bot_data))
+            val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString()
+            val users = teamId?.let { firebaseRepository.getMembers(it) }
+            var success = users != null
+            users?.forEach { user ->
+                val player = mkCentralRepository.getPlayer(user.id).successResponse
+                if (player == null || !firebaseRepository.updateUserIdentity(teamId, user.id, player.name, player.discord?.discordID.orEmpty()))
+                    success = false
+            }
+            _sharedLoading.emit(null)
+            _sharedToast.emit(outcome(success, R.string.debug_toast_bot_data_updated))
+        }
     }
+
+    private fun outcome(success: Boolean, @StringRes successRes: Int) =
+        DebugMessage(if (success) successRes else R.string.debug_toast_operation_failed)
 
     // Libellé résolu par l'écran : id de ressource + arguments de format.
     class DebugMessage(@StringRes val res: Int, vararg val args: Any)

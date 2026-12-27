@@ -8,18 +8,18 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 
 | Zone | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 4 | 12 |
+| A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 3 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 2 | 9 |
-| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 3 | 16 | 9 |
-| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 15 | 12 |
+| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 0 | 8 | 9 |
+| A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 12 | 12 |
 | A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 3 | 9 | 8 |
-| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 1 | 17 | 10 |
+| A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 14 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 6 | 14 |
-| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 3 | 12 | 12 |
+| A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 10 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 14 | 87 | 107 |
-| **Total dédoublonné** | **12** | **85** | **101** |
+| Total relevé par zone | 7 | 70 | 107 |
+| **Total dédoublonné** | **5** | **68** | **101** |
 
 Fusions : adversaires sans roster (A01, A05), secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
@@ -31,8 +31,8 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 - **Relance de la chaîne après 5 s sans collecteur** (`mergedStateIn` / `WhileSubscribed(5000)`) : O28, O29, O37, O49, O56. Un état saisi doit survivre à une réémission de la source.
 - **`_state` et `state` divergents, `StateFlow` qui n'émet pas une valeur égale** : R9, O45, O55.
-- **Échec de lecture RTDB pris pour une absence** : R8, O13, O34.
-- **Synchro destructive** (purge avant lecture ou non protégée) : O79, O80, O19.
+- **Échec de lecture RTDB pris pour une absence** : O13, O34.
+- **Synchro destructive** (purge avant lecture ou non protégée) : O79, O80.
 - **Double appui non gardé** : O33, O63.
 
 ## 🔴 Bloquants
@@ -41,7 +41,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 |---|---|---|---|---|---|
 | R1 | « 6v6 Squad » et tout adversaire sans roster en cache (id inconnu, ancien id d'équipe comme Hades 3176) absents des classements et des podiums. Depuis #412 (commit `ed42a29`), seuls les rosters du cache sont parcourus ; or « 6v6 Squad » est créée sans roster à la synchro. Leurs wars comptent au bilan sans avoir de ligne. À trancher : l'omission des anciens ids d'équipe est-elle voulue (CT-15.7 se contredit, B11 et CT-25.21 les attendent) ? | `data-mkworld-only.md`, `ui-roster-player.md` | `extension/ListExtension.kt:156-161`, `usecase/FetchUseCase.kt:259-268`, `screen/stats/ranking/StatsRankingViewModel.kt:242-248`, `screen/stats/full/StatsFullViewModel.kt:230-232` | A01, A05 | — |
 | R3 | Secret client OAuth Discord compilé dans l'APK (`BuildConfig`), extractible par décompilation. | `build-release-securite.md` | `app/build.gradle.kts:32`, `datasource/network/DiscordDataSource.kt:36,52` | A01, A09 | AUDIT A4, #126 (coté 🟠 dans l'audit) |
-| R8 | Transferts (Debug, RTDB de production) : `getUser == null` signifie « absent » ou « lecture en échec » ; dans le second cas `writeUser` remet le membre à `role = 0`. À la sortie d'un membre, `deleteUser` s'exécute même si `writeAlly` a échoué | `data-repositories.md`, `data-firebase-users.md` | `repository/DiagnosticRepository.kt:452,460` | A03 | — |
 | R9 | Chargement infini si l'on choisit de nouveau la saison déjà sélectionnée : `loading = true` est posé, puis `select()` remet la même valeur dans un `StateFlow`, qui n'émet pas. `resetKindFilter` se protège déjà de ce piège. L'Accueil n'est pas touché : son `copy` identique n'émet rien (O55). | `viewmodel-actions.md` | `screen/stats/full/StatsFullViewModel.kt:159-162`, `screen/stats/ranking/StatsRankingViewModel.kt:260-263` | A05 | — |
 | R10 | Fiche Adversaire en mode « Joueur » : « Classement entier » ouvre les circuits de l'**équipe**. La route reprend le `userId` d'ouverture (`null` depuis Classements) et un nouveau VM est créé, tri remis à Occurrences. | `viewmodel-filtres.md` | `screen/RootScreen.kt:178,185-186`, `screen/stats/opponent/OpponentTracksRankingScreen.kt:18-19` | A05 | — |
 | R16 | Tout compte anonyme peut lire, modifier ou effacer les données de toutes les équipes, rôles compris : `auth != null` est la seule condition, sans `.validate`, et l'app crée elle-même ces comptes. Les droits Leader / Admin / créateur ne tiennent que dans l'app. 🔴 ici selon l'échelle « sécurité, perte de données ». | aucune | `database.rules.json:3-4` | A10 | AUDIT A2, #129 (coté 🟠 dans l'audit) |
@@ -67,16 +66,11 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O9 | Transferts : le partant est écrit dans `newAllies` avec son ancien rôle (un allié doit être à 0), et ce même rôle est posé par `setValue` dans `users/{nouvelle équipe}`, ce qui peut y donner des droits Leader ou écraser un membre existant | `data-firebase-users.md` | `repository/DiagnosticRepository.kt:450` | A03 | — |
 | [~] O12 | « Remplacer » ne fait rien et n'affiche aucun message si `hostTeamId` rend `null` (sans équipe en cache et war hors du roster du compte). | — (correctness) | `screen/currentWar/CurrentWarActionsViewModel.kt:143` | A04 | — |
 | O13 | `getUsers` renvoie une liste vide sur échec de lecture. `FetchUseCase.fetchTeam` réécrit alors Room avec rôle Membre, `currentWar` vide et sans id Discord pour tous les non-dirigeants (Admins compris), jusqu'à la synchro suivante. | `data-repositories.md` | `repository/FirebaseRepository.kt:160`, `usecase/FetchUseCase.kt:154,164-176` | A03, A08 | — |
 | O15 | Recherche sensible aux accents pour les adversaires (AddWar), les circuits (AddTrack) et les Classements, alors que `String.normalized()` sert déjà à l'Annuaire. AddWar n'a en plus aucun état vide « Aucun résultat ». | `code-style.md` | `screen/addWar/AddWarViewModel.kt:229`, `screen/addTrack/AddTrackViewModel.kt:131`, `screen/stats/ranking/StatsRankingViewModel.kt:309,361` | A03, A05 | — |
 | [~] O16 | Une war lancée sur un autre appareil pendant la saisie ne grise ses joueurs qu'après une synchro ou une réouverture de l'assistant (`users/` n'est pas écouté). | — (correctness) | `screen/addWar/AddWarViewModel.kt:148`, `extension/PlayerEntityExtension.kt` | A03 | — |
 | O18 | Deuxième « nouvelle saison » le même jour : la saison ouverte (début demain 00:01) est close aujourd'hui 23:59, donc fin avant début ; aucune garde dans le VM appelant. Irréversible côté app | `stats-calculs.md` | `repository/SeasonRepository.kt:83` | A03 | — |
-| O19 | Migration officielle : un roster dont la lecture échoue est ignoré, puis `clearWars()` vide toute la table ; ses wars disparaissent de Room jusqu'à la synchro. Le commentaire l. 332 affirme le contraire | `data-repositories.md` | `repository/DiagnosticRepository.kt:349` | A03 | — |
-| O20 | War de test : aucune vérification d'une war en cours, `currentWars/{rosterId}` et le proto sont écrasés | `data-repositories.md` | `repository/DiagnosticRepository.kt:418` | A03 | — |
-| O21 | Résultat d'écriture perdu : `reattributeOpponent` et `deleteWar` ignorent le `Boolean`, `writeTags` n'attend pas la `Task` ; Debug affiche un succès même en échec | `data-repositories.md` | `repository/DiagnosticRepository.kt:226,233`, `FirebaseRepository.kt:290` | A03 | — |
-| O22 | `getTeam` recharge toute la table des équipes à chaque id, et les diagnostics l'appellent une fois par war et par adversaire. Lire les équipes une seule fois | `viewmodel.md` (pas de lecture répétée par war) | `repository/DatabaseRepository.kt:103`, `DiagnosticRepository.kt:112,317` | A03 | — |
 | O23 | `onCancelled` vide : un refus des règles RTDB rend le flux muet, sans trace ni fermeture ; AddWar l'affiche comme « hors ligne » | `data-repositories.md` | `repository/FirebaseRepository.kt:200` | A03 | — |
 | O24 | `runCatching` autour d'appels `suspend` sans relancer `CancellationException` : l'annulation du worker est avalée et la boucle continue | `kotlin-android.md` | `repository/TournamentRepository.kt:45,74` | A03 | — |
 | O25 | Écriture d'image en échec après l'insertion MediaStore : l'entrée vide reste dans la galerie | — (correctness) | `repository/PDFRepository.kt:91` | A03 | — |
@@ -97,9 +91,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | O36 | Validation : la libération RTDB des joueurs suit `_backToHome`, qui dépile l'écran et annule `viewModelScope`. Elle peut ne pas s'exécuter ; lire l'équipe et libérer avant l'émission. À confirmer sur appareil. | viewmodel-actions | `screen/currentWar/CurrentWarViewModel.kt:174-177` | A04 | — |
 | O37 | Saisie perdue après 5 s d'arrière-plan : la chaîne source se relance et réémet l'état initial par-dessus les modifications. Même effet sur les sélections de pénalité et de remplacement. | viewmodel-actions | `screen/editTrack/EditTrackViewModel.kt:69-89`, `screen/currentWar/CurrentWarActionsViewModel.kt:58-86` | A04 | — |
 | O38 | Joueurs entrants : tous les joueurs Room, donc tous les rosters, même option Multi-roster éteinte. `AddWarViewModel.kt:135` se limite au roster hôte et aux alliés. Intention à trancher. | — | `screen/currentWar/CurrentWarActionsViewModel.kt:83` | A04 | — |
-| O39 | Matrice et session Debug : `FetchUseCase.fetchPlayer` écrit le joueur dans le DataStore avant le contrôle du roster et la synchro. En cas de refus ou d'échec, l'identité locale a déjà changé, sans mode matrice ; le menu Debug peut disparaître. | viewmodel-actions | `screen/debug/DebugViewModel.kt:89-99`, `screen/debug/DebugSessionViewModel.kt:34-38` | A04 | — |
-| O40 | Sortie de matrice : retour muet si `debug_player_id` est vide ; l'utilisateur reste bloqué sans message. | viewmodel-actions | `screen/debug/DebugViewModel.kt:134` | A04 | — |
-| O41 | `onUpdateBotData` écrit dans un `onEach…launchIn` : chaque émission de `mkcTeam` (synchro, matrice) relance la réécriture, et chaque appui ajoute un collecteur. `writeUser` y réécrit aussi le rôle lu en début de boucle. | viewmodel-actions, data-firebase-users | `screen/debug/DebugViewModel.kt:309-322` | A04 | — |
 
 ### A05 — Annuaire, inscription, statistiques
 
@@ -306,7 +297,7 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 Écarts doc ↔ code, dédoublonnés : le code fait foi. Rien n'a été corrigé dans les documents cités.
 
-### TECHNICAL.md (94)
+### TECHNICAL.md (91)
 
 - §2 (l. 68) — modifier : `kotlinx-serialization-json` est déclarée mais jamais importée — `app/build.gradle.kts:153` (A09)
 - §3 (l. 114) — modifier : `CurrentWarScreen` n'a plus de `ScoreCard` ni de `TracksGrid` privés ; il utilise `WarScoreCard` et `WarTracksSection` — `screen/currentWar/CurrentWarScreen.kt:98,148` (A04)
@@ -327,7 +318,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §6 Chaînes de conversion — modifier — les modèles firebase n'ont pas de « constructor de parsing » : lecture typée par `getValue`, `var` + défauts ; `Shock` et `WarScore` sont seulement `Serializable`, `WarPosition` seulement `Parcelable` — `model/firebase/War.kt:10`, `Shock.kt:5`, `WarScore.kt:5`, `WarPosition.kt:11` (A02)
 - §6 tableau des couches — modifier — « parsing Map manuel (Moshi helpers) » et `Map.toSeason` : même motif — `model/firebase/Season.kt:11` (A02)
 - §6 Création de war (l. 305) — modifier — `onTeamSelected` n'appelle pas `mkCentralDataSource.getTeam` : rosters lus dans `TeamEntity.rosters` — `screen/addWar/AddWarViewModel.kt:247` (A03)
-- §6 Diagnostic (l. 315) — modifier — `opponents` vient de `DatabaseRepository.opponentTeams(war)`, pas de `War.opponentTeams` — `repository/DiagnosticRepository.kt:317` (A03, A01)
 - §7 Structure — modifier — modèles décrits en `val` « immuables » ; tous les champs sont des `var` — `model/firebase/War.kt:11-25`, `WarTrack.kt:11-14` (A02)
 - §7, §9.0 — supprimer — `DatastoreWar` et `War(DatastoreWar)` n'existent plus — conversion par `WarProtoMapper`, constructeur restant `model/firebase/War.kt:28` (A02)
 - §7 Tournois officiels — supprimer — `DatastoreWar.tournamentId` : le champ passe par `serializers/WarProtoMapper.kt:27,40` (A06)
@@ -367,7 +357,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §9.12 — ajouter — les fiches n'appliquent pas `forRoster` (si O42 n'est pas corrigé) — `MapDetailViewModel.kt:105-107` (A05)
 - §9 (l. 823) — modifier — `PlayerMapsRankingScreen` et `PlayerOpponentsRankingScreen` n'utilisent que `RankingFrame`, comme `StatsRankingScreen` ; `RankingListScreen` sert aux 6 écrans `Map*` / `Opponent*` — `ui/stats/RankingListScreen.kt:25,40` (A07)
 - §11 FirebaseRepository — ajouter — `updateUserRole` manque au tableau et à la liste des écritures attendues — `repository/FirebaseRepository.kt:210` (A03)
-- §11 FirebaseRepository — ajouter — `getUsers` renvoie une liste vide sur échec, contrairement à `getWars`, `getAllies`, `getSeasons` — `repository/FirebaseRepository.kt:160` (A03)
 - §11 SeasonRepository et `AllyRepository` — modifier — « `false` sans équipe courante » ne se produit pas : `mkcTeam` émet toujours une équipe (id 0 si le proto est vide) — `repository/AllyRepository.kt:35`, `DataStoreRepository.kt:198` (A03)
 - §11 SeasonRepository — modifier — l'hydratation à la connexion passe par `fetchData`, pas par `SignupViewModel` ; seuls appelants : `usecase/FetchUseCase.kt:128`, `worker/InitStatsWorker.kt:46` (A03, A08)
 - §11 WorkerRepository — ajouter — `launchUpdateDataNow()` (décrit seulement au § 14) — `repository/WorkerRepository.kt:64` (A03)
@@ -378,7 +367,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 - §11 (l. 931) — supprimer — `log(message, type)` vers `debug/…` n'existe plus dans `FirebaseRepository` ; T§19 (l. 1190) : préciser que le nœud `debug` n'est plus utilisé par l'app — `database.rules.json:29-32` (A10, A03)
 - §12 (HLorenzi) — supprimer « pas de data source dédiée » : elle existe — `datasource/network/LorenziDataSource.kt:27` (A01, A02, A03)
 - §12 NetworkResponse — supprimer — `errorResponse` n'existe pas — `model/network/NetworkResponse.kt:8` (A02)
-- §13 manageTransferts (l. 1062) — modifier — préciser qu'un partant garde son rôle dans `newAllies` et qu'il est aussi écrit dans `users/{nouvelle équipe}` — `repository/DiagnosticRepository.kt:447-454` (A03)
 - §13 — supprimer « implémente `CoroutineScope` (audit C12) » : ce n'est plus le cas — `usecase/FetchUseCase.kt:64-70` (A08)
 - §13 — supprimer « la chaîne de synchro est recopiée dans … (audit D26) » : tous les appelants passent par `fetchData` — `screen/playerProfile/PlayerProfileViewModel.kt:220`, `usecase/LoginUseCase.kt:50` (A08)
 - §13 — supprimer « `manageTransferts()` reste un `Flow` (audit C9) » : contredit par le même §, la fonction est `suspend` — `repository/DiagnosticRepository.kt:439` (A08, A03)
@@ -452,7 +440,7 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 **Non vérifiés** : pôle 24 (parcours de bout en bout) lu par aucune zone ; annexes 28-32 consultées seulement pour quelques résultats ; pôle 0 lu pour l'inventaire seul ; `ATTENDUS.md` non lu, donc valeurs chiffrées non contrôlées. Lecture partielle (étapes et attendus) : pôles 18 et 26. Le cahier annonce 411 cas, 414 titres `### CT-` sont présents.
 
-### Couverture manquante (59)
+### Couverture manquante (56)
 
 Pôle 3
 
@@ -463,8 +451,6 @@ Pôle 3
 Pôle 4
 
 - Profil encore affiché après un rafraîchissement en échec ; CT-4.14 ne vérifie que la fermeture du dialogue — `screen/playerProfile/PlayerProfileViewModel.kt:240` (A04)
-- Matrice avec un joueur sans roster mkworld : identité d'origine conservée ; CT-4.12 ne teste qu'un id inexistant — `screen/debug/DebugViewModel.kt:89-99` (A04)
-- Sortie de matrice avec `debug_player_id` vide — `screen/debug/DebugViewModel.kt:134` (A04)
 - MKCentral joignable mais RTDB refusée ou muette pendant la synchro : rôle Admin et engagements conservés. En mode avion (CT-4.8, 4.14, 4.17), la synchro s'arrête en général au joueur, avant toute purge — `usecase/FetchUseCase.kt:96-99,154` (A08)
 - Worker en échec ou utilisateur déconnecté : pas de notification « Données mises à jour » — `worker/UpdateDataWorker.kt:27-32` (A08)
 - App rouverte plusieurs fois avant la première synchro automatique : elle reste vers 4 h — `worker/MKCoroutineWorker.kt:40-58` (A08)
@@ -531,7 +517,6 @@ Pôle 16
 Pôle 17
 
 - Profil › Joueur d'un joueur sans compte Discord relu du DataStore : pas de ligne Discord vide — `model/network/mkcentral/MKCPlayer.kt:24` (A02)
-- Debug : transferts avec lecture RTDB en échec ; migration des wars officielles quand un roster est illisible ; war de test alors qu'une war est en cours — `repository/DiagnosticRepository.kt:439,333,363` (A03)
 - « Debug / Matrice » toujours visible après passage en arrière-plan ; à ajouter à CT-17.23 — `screen/playerProfile/PlayerProfileViewModel.kt:137-162,206` (A04)
 - Bascule de rôle hors ligne — `screen/playerProfile/PlayerProfileViewModel.kt:188-190` (A04)
 
@@ -560,11 +545,10 @@ Pôle 23
 - compte anonyme sans équipe qui lit puis écrit `wars/{autre équipe}`, `users/{équipe}/{id}/role` et `seasons/{équipe}`. Aujourd'hui **autorisé** ; à écrire avec le durcissement, attendu 401, sur la base de test — `database.rules.json:3-24` (A10)
 - nœud inconnu en écriture authentifiée, accepté par la règle racine — `database.rules.json:4` (A10)
 
-### Cas à modifier (77)
+### Cas à modifier (76)
 
 - CT-2.6 : attend une migration Room « sans perte », alors qu'elle est destructive (AUDIT C1) ; attendre plutôt une resynchronisation complète (A09)
 - CT-4.9 : l'étape 7 (mode avion) ne prouve pas « échec de lecture : listes intactes », la synchro s'arrêtant avant — `usecase/FetchUseCase.kt:96-99` (A08)
-- CT-4.13 : ajouter le prérequis `debug_player_id` renseigné, sans quoi « Sortir de la matrice » est sans effet — `screen/debug/DebugViewModel.kt:134` (A04)
 - CT-4.19 : ajouter la réouverture de l'app entre l'enfilage et l'exécution — `worker/MKCoroutineWorker.kt:57` (A08)
 - CT-6.2 : A1 ne peut pas recevoir la war en 15 s sans action. Room n'est alimentée que par la synchro (`usecase/FetchUseCase.kt:274`) ou par l'appareil qui valide ; ajouter « Rafraîchir les données » (A06)
 - CT-6.5 : l'Accueil n'affiche pas de position dans la forme, seulement l'écart de winrate — `WelcomeScreen.kt:326` (A06)

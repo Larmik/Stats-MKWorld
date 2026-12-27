@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 487 cas, 114 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439) plus les lots #248 et #249.
+- **Périmètre actuel** : 488 cas, 115 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -596,17 +596,17 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-4.12 — Échec de synchro en mode matrice  📱 `#230` `#298` `#343`
+### CT-4.12 — Échec de synchro en mode matrice  📱 `#230` `#298` `#343` `#440`
 - **Prérequis** : accès Debug (Profil › « Debug / Matrice »).
-- **Étapes** : 1. Session `S-Matrice` (18595 Larii), Profil › « Debug / Matrice ». 2. Taper « 99999999 » (id MKCentral inexistant) dans le champ d'id joueur. 3. Appuyer sur « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s (toast éphémère). 4. Attendre 15 s ; dump. 5. Variante réseau : `adb shell cmd connectivity airplane-mode enable` ; taper « 28695 » ; « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s ; attendre 20 s ; dump ; `airplane-mode disable`.
-- **Attendu** : après 3 et 5 : une capture montre un toast « Échec de la synchro (étape … » (« … (récupération du joueur) » quand le joueur est introuvable ou le réseau coupé ; jamais « Joueur introuvable ») et aucune ne montre « Matrice activée » ; après 4 et 5 : le dump contient le bouton « Entrer dans la matrice » et le champ d'id (mode matrice **non** activé), pas « Sortir de la matrice ».
+- **Étapes** : 1. Session `S-Matrice` (18595 Larii), Profil › « Debug / Matrice ». 2. Taper « 99999999 » (id MKCentral inexistant) dans le champ d'id joueur. 3. Appuyer sur « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s (toast éphémère). 4. Attendre 15 s ; dump. 5. Variante réseau : `adb shell cmd connectivity airplane-mode enable` ; taper « 28695 » ; « Entrer dans la matrice » ; captures à 0,5 s, 1 s, 2 s ; attendre 20 s ; dump ; `airplane-mode disable`. 6. Profil › « Joueur ». 7. Retour à Debug / Matrice : taper « 28695 », « Entrer dans la matrice », puis couper le réseau dès que « … de l'équipe… » s'affiche ; attendre 30 s ; `airplane-mode disable` ; Profil › « Joueur ».
+- **Attendu** : après 3 et 5 : une capture montre un toast « Échec de la synchro (étape … » (« … (récupération du joueur) » quand le joueur est introuvable ou le réseau coupé ; jamais « Joueur introuvable ») et aucune ne montre « Matrice activée » ; après 4 et 5 : le dump contient le bouton « Entrer dans la matrice » et le champ d'id (mode matrice **non** activé), pas « Sortir de la matrice » ; après 6 et 7 : le joueur affiché est celui d'origine (18595 Larii), identité rétablie. Si « Matrice activée » est apparu avant la coupure, l'étape 7 est non concluante.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture
 - [ ] OK [ ] KO
 
-### CT-4.13 — Mode matrice nominal  📱 `#230` `#144` `#294`
+### CT-4.13 — Mode matrice nominal  📱 `#230` `#144` `#294` `#440`
 - **Étapes** : 1. Session `S-Matrice` quelconque, Profil › « Debug / Matrice ». 2. Taper « 28695 » dans le champ d'id joueur. 3. Appuyer sur « Entrer dans la matrice » ; capture immédiate (toast éphémère). 4. Attendre la fin de la synchro (dump : plus de texte « Récupération… »). 5. Dump UI de la page Debug. 6. Appuyer sur « Sortir de la matrice ». 7. Attendre la fin de la synchro, dump UI.
 - **Attendu** : après 3 : la capture montre le toast « Matrice activée » ; après 5 : le bouton affiche « Sortir de la matrice » et le champ d'id a disparu ; pendant 3-4 la séquence « Récupération du joueur… » → « … des wars… » → « Terminé » n'apparaît qu'**une fois** ; après 7 : le bouton affiche « Entrer dans la matrice » et le champ d'id est revenu.
-- **Prérequis** : `debug_player_id` (Remote Config) doit être renseigné, sans quoi « Sortir de la matrice » est sans effet.
+- **Prérequis** : `debug_player_id` (Remote Config) doit être renseigné, sans quoi « Sortir de la matrice » affiche un toast d'impossibilité et le mode matrice reste actif.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture
 - [ ] OK [ ] KO
 
@@ -634,9 +634,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère absent du dump UI : à juger sur capture ; la fermeture du dialogue est assertée par l'agent
 - [ ] OK [ ] KO
 
-### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163` `#298`
-- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240, roster 4031). 2. REST : `GET <RTDB_URL>/users/3240/16304/role.json` (Leader). 3. REST : `PUT <RTDB_URL>/users/3240/54894/role.json` avec `1` (mattias08 passé Admin ; membre du roster mkworld). 4. Profil › « Rafraîchir les données » ; attendre la fin (dump : plus de « Récupération… »). 5. REST : `GET` des rôles `users/3240/16304/role.json` et `users/3240/54894/role.json`. 6. Remise à zéro : réimporter `/users/3240` (`T-Dédiée`).
-- **Attendu** : après 2 : `2` ; après 5 : `2` pour 16304 et `1` pour 54894 (rôles **inchangés**, aucune remise à `0`).
+### CT-4.18 — Transferts : rôles des membres conservés  📱🔥 `#163` `#298` `#440`
+- **Prérequis** : build debug ; `debug_player_id` (Remote Config) renseigné.
+- **Étapes** : 1. Session `S-Matrice` / `T-Dédiée`, Profil › « Debug / Matrice » : entrer dans la matrice avec « 16304 » (Hope, équipe 3240, roster 4031). 2. REST : `GET <RTDB_URL>/users/3240/16304/role.json` (Leader). 3. REST : `PUT <RTDB_URL>/users/3240/54894/role.json` avec `1` (mattias08 passé Admin ; membre du roster mkworld). 4. Debug : « Supprimer un joueur de Room » › « 54894 » ; « Diagnostiquer les joueurs manquants » ; « Ajouter en ally » sur 54894 (allié promu déjà présent dans `users/`). 5. « Mettre à jour les transferts » ; capture immédiate après la fin (toast). 6. REST : `GET` des rôles `users/3240/16304/role.json` et `users/3240/54894/role.json`, puis `newAllies/3240/54894.json`. 7. Remise à zéro : réimporter `/users/3240` (`T-Dédiée`).
+- **Attendu** : après 2 : `2` ; après 5 : toast « Transferts effectués » ; après 6 : `2` pour 16304 et `1` pour 54894 (rôles **inchangés**, aucune remise à `0`), `newAllies/3240/54894` vaut `null`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
@@ -659,9 +660,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `C-SansRoster`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : toast éphémère
 - [ ] OK [ ] KO
 
-### CT-4.22 — Sortie de matrice sans `debug_player_id`  📱🔥🎯
+### CT-4.22 — Sortie de matrice sans `debug_player_id`  📱🔥🎯 `#440`
 - **Étapes** : 1. Entrer en mode matrice. 2. Vider la clé Remote Config `debug_player_id` ; relancer. 3. « Sortir de la matrice » ; attendre ; Profil.
-- **Attendu** : la sortie aboutit ou un message explique l'impossibilité ; jamais d'action sans effet.
+- **Attendu** : toast « Sortie de matrice impossible : aucun ID de joueur debug (vérifier la connexion puis réessayer) » ; le mode matrice reste actif.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : clé Remote Config modifiée par l'humain
 - [ ] OK [ ] KO
 
@@ -700,6 +701,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Équipe 2601 : créer une war en cours sur chacun de deux rosters, avec un allié engagé dans chacune. 2. « Rafraîchir les données ». 3. Ouvrir chaque war et AddWar.
 - **Attendu** : les alliés engagés sont rétablis dans les deux rosters.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-WAR` · **Raison** : deux sessions et préparation RTDB
+- [ ] OK [ ] KO
+
+### CT-4.29 — Échec de sortie de matrice  📱🎯 `#440`
+- **Prérequis** : accès Debug ; `debug_player_id` (Remote Config) renseigné.
+- **Étapes** : 1. Session `S-Matrice`, Profil › « Debug / Matrice » : entrer dans la matrice avec « 28695 ». 2. `adb shell cmd connectivity airplane-mode enable`. 3. « Sortir de la matrice » ; captures à 1 s, 2 s, 4 s (toast éphémère) ; attendre 30 s ; dump. 4. `airplane-mode disable` ; Profil › « Joueur ».
+- **Attendu** : après 3 : toast « Échec de la synchro (étape … », dialogue fermé, bouton « Sortir de la matrice » toujours présent ; après 4 : le joueur affiché reste celui de la matrice (28695).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `N-Avion` · **Grappe** : `G-RESEAU` · **Raison** : toast éphémère
 - [ ] OK [ ] KO
 
 ---
@@ -2587,10 +2595,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.25 — Outils Debug en cas d'échec de lecture ou de war en cours  📱🔥🎯
-- **Note** : KO attendu tant que R8 / O20 reste ouvert (`review-initiale.md`).
+### CT-17.25 — Outils Debug en cas d'échec de lecture ou de war en cours  📱🔥🎯 `#440`
 - **Étapes** : 1. Lancer les transferts avec la lecture RTDB en échec. 2. Migrer les wars officielles quand un roster est illisible. 3. Créer une war de test alors qu'une war est en cours.
-- **Attendu** : 1 : aucun rôle remis à 0 ; 2 : abandon signalé, cache intact ; 3 : refus, war en cours intacte.
+- **Attendu** : 1 : toast « Échec : une lecture ou une écriture n'a pas abouti », aucun rôle remis à 0 ; 2 : le roster illisible est ignoré et ses wars restent affichées (cache non purgé) ; 3 : toast « Création impossible (war en cours ou illisible, …) », war en cours intacte.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : échecs RTDB à provoquer
 - [ ] OK [ ] KO
 
@@ -4239,6 +4246,7 @@ Recette du 2026-12-25.
 | #437 | Écrans vides ou bloqués en attente du réseau | CT-2.9, CT-7.30, CT-7.34, CT-8.18, CT-17.26, CT-17.28 |
 | #438 | Connexion et synchro des alliés : données effacées | CT-3.10, CT-3.30, CT-4.9, CT-4.23, CT-4.24, CT-4.25 |
 | #439 | Démarrage et inscription : synchro en échec traitée comme un succès | CT-2.8, CT-3.1, CT-3.4, CT-3.12, CT-3.13, CT-3.18, CT-3.26, CT-3.29, CT-3.32, CT-3.33 |
+| #440 | Outils Debug : rôles perdus et écritures non vérifiées en production | CT-4.12, CT-4.13, CT-4.18, CT-4.22, CT-4.29, CT-17.25 |
 
 **Total : 100 tickets référencés.**
 

@@ -13,7 +13,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 ## Fonctionnalités
 
 - Synchro en 6 étapes affichables (joueur, équipe, alliés, adversaires, wars, saisons), une à la fois, plafonnée à 25 s (`usecase/FetchUseCase.kt:74-148`).
-- Ouverture de session commune au login Discord, au mode matrice et à la session Debug (`usecase/LoginUseCase.kt:39-61`).
+- Ouverture de session commune au login Discord, au mode matrice et à la session Debug (`usecase/LoginUseCase.kt`) ; en Debug, une synchro en échec rétablit l'identité précédente.
 - Rôles : leader ou manager MKCentral = Leader ; leader déchu = Membre ; sinon rôle RTDB (`FetchUseCase.kt:179-184`).
 - Reconnexion en pleine war : engagement des joueurs rétabli, joueurs absents ajoutés comme alliés (`FetchUseCase.kt:200-218`).
 - Équipe synthétique « 6v6 Squad » réinjectée à chaque synchro (`FetchUseCase.kt:259-268`).
@@ -27,7 +27,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 ## Éléments clés
 
 - `FetchUseCase` : point d'entrée unique de la synchro ; sérialisée par un `Mutex` ; purge puis réécriture de Room sous `NonCancellable`, alliés gérés à part.
-- `LoginUseCase` : auth anonyme, joueur en DataStore, synchro, nœud `users/`.
+- `LoginUseCase` : auth anonyme, joueur en DataStore, synchro, nœud `users/` ; `loginOrRestore` / `restoreOnFailure` pour Debug (`WorkerRepository`).
 - `CurrentRoleUseCase` : lecture unique du rôle RTDB ; Membre par défaut.
 - `WarPlayersUseCase` : `PlayerScore` par joueur ; joueurs non résolus regroupés sous une clé `null`.
 - `SyncProgressCallback`, `SyncStep` : progression et étape en échec, sans libellé.

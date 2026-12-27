@@ -9,6 +9,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,6 +24,12 @@ interface LoginUseCaseInterface {
      * vide si le joueur n'a pas de roster mkworld (rien à synchroniser, session ouverte).
      */
     suspend fun login(player: MKCPlayer, discordId: String, callback: SyncProgressCallback? = null): String?
+
+    /** Debug : [login] d'un autre joueur sous [restoreOnFailure]. */
+    suspend fun loginOrRestore(player: MKCPlayer, discordId: String, callback: SyncProgressCallback? = null): String?
+
+    /** Debug : si [sync] renvoie `null`, rétablit joueur et équipe précédents puis relance leur synchro. */
+    suspend fun restoreOnFailure(sync: suspend () -> String?): String?
 }
 
 @Module
@@ -36,8 +43,25 @@ interface LoginUseCaseModule {
 class LoginUseCase @Inject constructor(
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
-    private val fetchUseCase: FetchUseCaseInterface
+    private val fetchUseCase: FetchUseCaseInterface,
+    private val workerRepository: WorkerRepositoryInterface
 ) : LoginUseCaseInterface {
+
+    override suspend fun loginOrRestore(player: MKCPlayer, discordId: String, callback: SyncProgressCallback?): String? =
+        restoreOnFailure { login(player, discordId, callback) }
+
+    override suspend fun restoreOnFailure(sync: suspend () -> String?): String? {
+        val previousPlayer = dataStoreRepository.mkcPlayer.firstOrNull()
+        val previousTeam = dataStoreRepository.mkcTeam.firstOrNull()
+        val teamId = sync()
+        if (teamId == null) {
+            previousPlayer?.let { dataStoreRepository.setMKCPlayer(it) }
+            previousTeam?.let { dataStoreRepository.setMKCTeam(it) } ?: dataStoreRepository.clearTeam()
+            // Room peut déjà contenir les données de l'autre identité.
+            workerRepository.launchUpdateDataNow()
+        }
+        return teamId
+    }
 
     override suspend fun login(player: MKCPlayer, discordId: String, callback: SyncProgressCallback?): String? {
         // Connexion anonyme Firebase (accès RTDB) à chaque login (UID non stable après

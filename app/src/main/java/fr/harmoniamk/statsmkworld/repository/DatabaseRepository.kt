@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import fr.harmoniamk.statsmkworld.extension.findTeam
+import fr.harmoniamk.statsmkworld.extension.opponentTeam
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -98,11 +100,8 @@ class DatabaseRepository @Inject constructor(
 
     override fun getTeams(): Flow<List<TeamEntity>> = teamLocalDataSource.getAll().flowOn(Dispatchers.IO)
 
-    // Résout un id adverse par teamId (clé primaire), à défaut par rosterId (équipe dont
-    // l'un des rosters porte cet id) → remonte à l'équipe parente.
     override suspend fun getTeam(id: String): TeamEntity? = withContext(Dispatchers.IO) {
-        val teams = teamLocalDataSource.getAll().firstOrNull().orEmpty()
-        teams.firstOrNull { it.id == id } ?: teams.firstOrNull { team -> team.rosters.any { it.id == id } }
+        teamLocalDataSource.getAll().firstOrNull().orEmpty().findTeam(id)
     }
     override suspend fun writeTeams(list: List<TeamEntity>) = withContext(Dispatchers.IO) { teamLocalDataSource.bulkInsert(list) }
     override suspend fun clearTeams() = withContext(Dispatchers.IO) { teamLocalDataSource.clear() }
@@ -121,14 +120,10 @@ class DatabaseRepository @Inject constructor(
     override suspend fun writeTournament(tournament: TournamentEntity) = withContext(Dispatchers.IO) { tournamentLocalDataSource.upsert(tournament) }
 
     override suspend fun opponentTeam(rosterId: String): TeamEntity =
-        getTeam(rosterId)?.let { team ->
-            val roster = team.rosters.firstOrNull { it.id == rosterId }
-            team.copy(
-                id = rosterId,
-                name = roster?.name ?: team.name,
-                tag = roster?.tag ?: team.tag
-            )
-        } ?: TeamEntity.unknown(rosterId)
+        getTeams().firstOrNull().orEmpty().opponentTeam(rosterId)
 
-    override suspend fun opponentTeams(war: War): List<TeamEntity> = war.teamOpponent.map { opponentTeam(it) }
+    override suspend fun opponentTeams(war: War): List<TeamEntity> {
+        val teams = getTeams().firstOrNull().orEmpty()
+        return war.teamOpponent.map { teams.opponentTeam(it) }
+    }
 }

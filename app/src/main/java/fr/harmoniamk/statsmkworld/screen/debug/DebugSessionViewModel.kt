@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DebugSessionViewModel @Inject constructor(
-    private val fetchUseCase: FetchUseCaseInterface,
+    private val mkCentralRepository: MKCentralRepositoryInterface,
     private val loginUseCase: LoginUseCaseInterface
 ) : ViewModel() {
 
@@ -31,14 +31,14 @@ class DebugSessionViewModel @Inject constructor(
     // unlinkedDiscord : discordId vide (C-DiscordNonLié).
     fun onSession(playerId: String, unlinkedDiscord: Boolean) {
         viewModelScope.launch {
-            val player = playerId.takeIf { it.isNotEmpty() }?.let { fetchUseCase.fetchPlayer(it) }
+            val player = playerId.takeIf { it.isNotEmpty() }?.let { mkCentralRepository.getPlayer(it).successResponse }
             if (player?.mkWorldRoster() == null) {
                 _sharedToast.emit("Joueur introuvable ou sans roster mkworld")
                 return@launch
             }
             _sharedLoading.emit("Connexion...")
             val discordId = if (unlinkedDiscord) "" else player.discord?.discordID.orEmpty()
-            val teamId = loginUseCase.login(player, discordId)
+            val teamId = loginUseCase.loginOrRestore(player, discordId)
             _sharedLoading.emit(null)
             if (teamId == null) _sharedToast.emit("Échec de la synchro") else _sessionStarted.emit(Unit)
         }
