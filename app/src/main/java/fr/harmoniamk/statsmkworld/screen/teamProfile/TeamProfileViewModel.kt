@@ -114,7 +114,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                         mkCentralRepository.searchAllPlayers(term).orEmpty().filterNot { knownIds.contains(it.id.toString()) }
                     } else listOf()
                 }
-                .collect { _state.value = state.value.copy(playerList = it) }
+                .collect { _state.value = _state.value.copy(playerList = it) }
         }
     }
 
@@ -128,12 +128,15 @@ class TeamProfileViewModel @AssistedInject constructor(
                 team != null && id == Routes.ME_ID -> emitMyTeam(team)
                 team != null -> {
                     // Initiales d'abord : les avatars (un appel par membre) peuvent être longs.
-                    emit(State(team = team, members = buildMembers(team, emptyMap(), emptyMap())))
-                    val avatars = mkCentralRepository.getAvatars(team.memberIds())
-                    emit(State(team = team, members = buildMembers(team, emptyMap(), avatars)))
+                    // Déjà affichés (reprise de collecte) : conservés en attendant les avatars.
+                    emit(_state.value.copy(team = team, loadError = false, members = _state.value.members.ifEmpty { buildMembers(team, emptyMap(), emptyMap()) }))
+                    // Un appel en échec (null) ne remplace pas une photo affichée.
+                    val avatars = shownAvatars() + mkCentralRepository.getAvatars(team.memberIds()).filterValues { it != null }
+                    emit(_state.value.copy(team = team, members = buildMembers(team, emptyMap(), avatars)))
                 }
                 id == Routes.ME_ID -> emit(State(noTeam = true))
-                else -> _state.value = _state.value.copy(loadError = true)
+                // Fiche déjà chargée : un échec à la reprise la laisse affichée.
+                else -> if (_state.value.team == null) _state.value = _state.value.copy(loadError = true)
             }
         }
         .mergedStateIn(viewModelScope, _state)
@@ -151,18 +154,22 @@ class TeamProfileViewModel @AssistedInject constructor(
     private suspend fun FlowCollector<State>.emitMyTeam(team: MKCTeam) {
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
         val localRoles = players.associate { it.id to it.role }
-        val localAvatars = players.associate { it.id to it.avatar }
-        val local = State(
-            team = team,
-            members = buildMembers(team, localRoles, localAvatars),
-            allyList = players.filter { it.isAlly }
+        // Photos déjà affichées reprises : pas de retour aux initiales à la reprise, même hors ligne.
+        val localAvatars = shownAvatars() + players.mapNotNull { player -> player.avatar?.let { player.id to it } }
+        emit(
+            _state.value.copy(
+                team = team,
+                noTeam = false,
+                // Membres déjà affichés (reprise de collecte) conservés jusqu'aux rôles RTDB.
+                members = _state.value.members.ifEmpty { buildMembers(team, localRoles, localAvatars) },
+                allyList = players.filter { it.isAlly }
+            )
         )
-        emit(local)
         // Lecture RTDB vide (hors ligne) : les rôles de Room restent.
         val roles = localRoles + firebaseRepository.getUsers(team.id.toString()).associate { it.id to it.role }
         val role = currentRoleUseCase.currentRole()
         emit(
-            local.copy(
+            _state.value.copy(
                 members = buildMembers(team, roles, localAvatars),
                 addAllyVisible = role >= Role.ADMIN,
                 // Action saison réservée au leader STRICT (role == 2) de MON équipe.
@@ -174,8 +181,11 @@ class TeamProfileViewModel @AssistedInject constructor(
         if (missing.isEmpty()) return
         val avatars = localAvatars + mkCentralRepository.getAvatars(missing)
         // Repart de l'état courant : un dialogue ouvert ou un allié ajouté entre-temps est conservé.
-        emit(state.value.copy(members = buildMembers(team, roles, avatars)))
+        emit(_state.value.copy(members = buildMembers(team, roles, avatars)))
     }
+
+    private fun shownAvatars(): Map<String, String> =
+        _state.value.members.mapNotNull { member -> member.avatarUrl?.let { member.playerId to it } }.toMap()
 
     private fun MKCTeam.memberIds(): List<String> = mkWorldRosters().flatMap { roster -> roster.players.map { it.playerId } }
 
@@ -209,7 +219,7 @@ class TeamProfileViewModel @AssistedInject constructor(
                     Routes.ME_ID -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                     else -> listOf()
                 }
-                _state.value = state.value.copy(allyList = allyList)
+                _state.value = _state.value.copy(allyList = allyList)
                 _onDismiss.emit(Unit)
             } else {
                 // Échec : toast + bottomsheet fermé.
@@ -220,11 +230,11 @@ class TeamProfileViewModel @AssistedInject constructor(
     }
 
     fun onNewSeasonClick() {
-        viewModelScope.launch { _state.value = state.value.copy(newSeasonDialog = true) }
+        viewModelScope.launch { _state.value = _state.value.copy(newSeasonDialog = true) }
     }
 
     fun dismissNewSeason() {
-        viewModelScope.launch { _state.value = state.value.copy(newSeasonDialog = false) }
+        viewModelScope.launch { _state.value = _state.value.copy(newSeasonDialog = false) }
     }
 
     // Clôt la saison en cours et en démarre une nouvelle (RTDB + Room). Leader strict.
@@ -232,7 +242,7 @@ class TeamProfileViewModel @AssistedInject constructor(
         if (!state.value.newSeasonVisible) return
         viewModelScope.launch {
             // Dialogue fermé d'emblée : les lectures/écritures RTDB (jusqu'à 10 s hors ligne) ne le laissent plus ouvert.
-            _state.value = state.value.copy(newSeasonDialog = false)
+            _state.value = _state.value.copy(newSeasonDialog = false)
             if (currentRoleUseCase.currentRole() != Role.LEADER) return@launch
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             when {

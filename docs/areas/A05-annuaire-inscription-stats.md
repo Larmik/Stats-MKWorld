@@ -28,7 +28,7 @@ Les calculs unitaires vivent dans `extension/ListExtension.kt` et `model/local/S
 - `SignupViewModel` : `login()` séquentiel (code ou token → Discord → MKCentral → `LoginUseCase`), page pilotée par `State.currentPage`.
 - `SignupScreen`, `TutorialPage`, `TutorialItem` : pager non balayable, intentions Discord et réglages.
 - `StatsType` : portée émise par les Classements (`PlayerStats`, `OpponentStats`, `MapStats`), traduite en route par `RootScreen`.
-- `StatsFullViewModel` : agrégats sur 3 fenêtres, `OpponentPodiums`, `Contributor`, `lastComputedState` pour le chargement.
+- `StatsFullViewModel` : agrégats sur 3 fenêtres, `OpponentPodiums`, `Contributor`.
 - `StatsFullScreen` : sections en cartes, tuiles `MetricTile` à hauteur figée, podiums, `BalanceCard` privée.
 - `PlayerMapsRankingScreen`, `PlayerOpponentsRankingScreen` : classements entiers sur le même VM, tri local, seuil appliqué.
 - `StatsRankingViewModel` : `RankingItem`, `SortType`, `RankingTab`, instantané `Rankings` re-filtré par `recompute()`.

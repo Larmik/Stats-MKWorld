@@ -14,6 +14,7 @@ paths:
   jamais `flow.onEach { écriture }.launchIn`.
 - Après une écriture, le VM émet un événement one-shot (`MutableSharedFlow`) et l'écran navigue à
   sa réception ; jamais `popBackStack` juste après avoir lancé l'écriture.
-- `_state` ne porte que les champs UI locaux ; fusion avec la source par `combine`, ou `mergeWith`
-  dont aucune émission n'écrase un champ calculé ni un état bloquant (mise à jour forcée).
+- Source et saisie fusionnées par `mergedStateIn` : `_state` est la seule source de vérité. Les
+  actions repartent de `_state.value` ; une source qui relance aussi, sans écraser la saisie ni un
+  état bloquant (mise à jour forcée).
 - Un loader / dialog d'attente est retiré sur tous les chemins (succès, échec, `null`).

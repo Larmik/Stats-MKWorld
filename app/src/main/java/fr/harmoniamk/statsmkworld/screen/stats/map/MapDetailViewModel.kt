@@ -119,7 +119,7 @@ class MapDetailViewModel @AssistedInject constructor(
                 else -> allTrackDetails.filter { it.warTrack.track.positions.any { pos -> pos.playerId == scopeUserId } }
             }
             if (allTrackDetails.isEmpty()) {
-                _state.value.copy(loading = false, isIndiv = indiv)
+                State(loading = false, isIndiv = indiv)
             } else {
                 // Sections détaillées (distribution/Top-Bot) + shocks : scopées au mode.
                 val mapStats = MapStats(list = scopedDetails, userId = scopeUserId, is24p = false)

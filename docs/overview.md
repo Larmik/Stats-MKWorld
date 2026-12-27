@@ -151,6 +151,6 @@ Issus d'une lecture statique, non reproduits sur appareil ; détail et référen
 [review-initiale.md](review-initiale.md).
 
 - **Sécurité** : secret Discord dans l'APK (R3, #126) ; toute la RTDB ouverte à un compte anonyme (R16, #129).
-- **Stats** : adversaires sans roster absents des classements (R1), chargement infini (R9).
+- **Stats** : adversaires sans roster absents des classements (R1).
 - **Contrat externe** : tout changement de `currentWars/`, de `tags/` ou du barème touche WarOverlay.
 - **Pas de tests automatisés ni de CI** ; recette manuelle par le cahier de tests.

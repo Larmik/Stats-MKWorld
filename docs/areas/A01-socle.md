@@ -39,7 +39,7 @@ Aucun écran propre, hormis le dialogue « mise à jour requise ».
 - `WarExtension` : `is24p`, `withTracks` (score hôte brut), `isCreator`.
 - `MKCTeamExtension` / `MKCPlayerExtension` : filtre `mkworld`, roster hôte.
 - `NavControllerExtension` : `NavPayload<T>` typé via `savedStateHandle`.
-- `FlowExtension` : `mergeWith`, `mergedStateIn`.
+- `FlowExtension` : `mergedStateIn`.
 
 ## Dépendances et flux
 

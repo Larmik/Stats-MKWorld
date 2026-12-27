@@ -67,7 +67,8 @@ class RegistryViewModel @Inject constructor(private val mkCentralRepository: MKC
                 }
             },
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
+    // Lazily : au retour d'un profil, la recherche n'est pas relancée.
+    }.stateIn(viewModelScope, SharingStarted.Lazily, State())
 
     fun onSearchPlayers(term: String) {
         _playerTerm.value = term
