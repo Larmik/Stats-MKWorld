@@ -53,7 +53,7 @@ class EditTabViewModel @AssistedInject constructor(
         val rows: Int = 6,
         val preset: LorenziStylePreset = LorenziStylePreset.DARK,
         val isGenerating: Boolean = false,
-        /** PNG HLorenzi affiché en aperçu, partagé (et écrit dans Pictures) seulement à la demande. */
+        /** PNG HLorenzi affiché en aperçu, écrit pour le partage seulement à la demande. */
         val lorenziTab: ByteArray? = null,
     )
 

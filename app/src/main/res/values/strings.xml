@@ -579,7 +579,8 @@
     <string name="signed_minus">-%1$s</string>
     <string name="signed_plus_minus">±%1$s</string>
     <string name="pdf_penalty">Penalty</string>
-    <string name="pdf_rank">%1$dth</string>
+    <string name="pdf_rank">{0,selectordinal,one{#st}two{#nd}few{#rd}other{#th}}</string>
+    <string name="pdf_rank_locale">en</string>
     <string name="team_role_error">Role change failed, check your connection</string>
     <string name="sub_error">Substitution failed, check your connection</string>
     <string name="sub_loading">Substituting…</string>

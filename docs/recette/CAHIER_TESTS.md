@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 503 cas, 120 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445) plus les lots #248 et #249.
+- **Périmètre actuel** : 503 cas, 121 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1994,34 +1994,34 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : en-tête dans une image : jugé sur capture
 - [ ] OK [ ] KO
 
-### CT-13.18 — Tab : rang des joueurs à égalité de score  📱🎯 `#409`
+### CT-13.18 — Tab : rang des joueurs à égalité de score  📱🎯 `#409` `#446`
 - **Prérequis** : jeu importé conforme à `test-data/ATTENDUS.md` ; la war n° 129 doit exister.
 - **Étapes** : 1. Wars › war n° 129 ; « Générer le Tab (PDF) ». 2. Saisir 6 lignes adverses dont **deux joueurs au même score**, supérieur à celui des suivants (ex. 90, 90, 80, 70, 60, 43) ; « Générer le tab (classique) » ; capture.
 - **Attendu** : **verdict humain sur capture** : les deux joueurs à score égal portent le **même rang** (badge identique) et le joueur suivant le rang **suivant l'écart** (ex. 1, 2, 2, 4), jamais deux rangs différents pour un même score.
-- **Note** : le texte exact du rang (« 4 », « 4ᵉ » ou « 4th ») n'est pas fixé ; l'app affiche « Nth » dans les deux langues.
+- **Note** : rang au-delà des médailles en ordinal de la langue (« 4e » en français, « 4th » en anglais).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : badges de rang dans une image : jugés sur capture
 - [ ] OK [ ] KO
 
-### CT-13.19 — Tab classique sur Android 9  📱🎯
-- **Note** : KO attendu tant que O86 reste ouvert (`review-initiale.md`).
-- **Étapes** : 1. Sur un appareil Android 9 : générer le tab classique d'une war. 2. Partager ; vérifier la galerie.
-- **Attendu** : l'image est enregistrée et partagée, sans crash (permission demandée si nécessaire).
+### CT-13.19 — Tab classique sur Android 9  📱🎯 `#446`
+- **Note** : avant Android 10, l'image est écrite dans le cache de l'app et partagée par FileProvider : elle n'apparaît pas en galerie.
+- **Étapes** : 1. Sur un appareil Android 9 : générer le tab classique d'une war. 2. Partager vers une autre application.
+- **Attendu** : la feuille de partage s'ouvre, l'application cible reçoit l'image, sans demande de permission ni crash.
 - **Exécution** : `manuel` · **Prérequis réf.** : appareil Android 9 · **Grappe** : `G-LECTURE` · **Raison** : appareil dédié
 - [ ] OK [ ] KO
 
-### CT-13.20 — Tab classique : ordinal du rang  📱🎯
+### CT-13.20 — Tab classique : ordinal du rang  📱🎯 `#446`
 - **Étapes** : 1. En français puis en anglais, générer le tab classique avec 4 joueurs ex æquo dans une même équipe ; capture.
-- **Attendu** : rangs identiques pour un même score, ordinal dans la langue de l'app.
+- **Attendu** : rangs identiques pour un même score ; à partir de la 4ᵉ ligne, ordinal dans la langue de l'app (« 1er / 2e / 4e » en français, « 1st / 2nd / 3rd / 4th » en anglais).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `X-Locale` · **Grappe** : `G-SYSTEME` · **Raison** : rangs dans une image
 - [ ] OK [ ] KO
 
-### CT-13.21 — Tab classique d'une war à égalité  📱🎯
+### CT-13.21 — Tab classique d'une war à égalité  📱🎯 `#446`
 - **Étapes** : 1. Générer le tab classique d'une war nulle (n° 55) ; capture.
-- **Attendu** : aucune couronne de victoire, ou les deux équipes traitées de la même façon.
+- **Attendu** : ni couronne ni médaille d'argent en tête des deux équipes ; les médailles par joueur restent affichées.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : image à juger
 - [ ] OK [ ] KO
 
-### CT-13.22 — Tab classique avec grande police système  📱🎯
+### CT-13.22 — Tab classique avec grande police système  📱🎯 `#446`
 - **Étapes** : 1. `settings put system font_scale 1.3`. 2. Générer le tab classique ; capture. 3. Restaurer.
 - **Attendu** : la mise en page du tab est identique, rien n'est rogné.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-SYSTEME` · **Raison** : image à juger
@@ -2988,10 +2988,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-20.10 — Icônes de l'application et de notification  📱
-- **Note** : KO attendu tant que O88 reste ouvert (`review-initiale.md`).
+### CT-20.10 — Icônes de l'application et de notification  📱 `#446`
+- **Note** : l'application n'a pas de calque monochrome (l'icône reste en couleur quand les icônes à thème sont activées) ; la notification utilise une cloche.
 - **Étapes** : 1. Lanceur : icône, puis icônes à thème (Android 13+). 2. Émettre la notification de test ; capture de la barre d'état.
-- **Attendu** : icône lisible dans les trois cas (pas de carré ni de disque uni).
+- **Attendu** : icône lisible dans les trois cas (pas de carré ni de disque uni) ; cloche dans la barre d'état.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1` · **Grappe** : `G-LECTURE` · **Raison** : rendu visuel
 - [ ] OK [ ] KO
 
@@ -4328,6 +4328,7 @@ Recette du 2026-12-25.
 | #443 | Stats, périodes et saisons : valeurs fausses | CT-6.10, CT-6.22, CT-6.25, CT-7.24, CT-7.31, CT-7.32, CT-13.23, CT-14.28, CT-18.15, CT-18.16, CT-25.15, CT-25.23, CT-26.13 |
 | #444 | War en cours : écritures partielles à l'annulation, au remplacement et à la validation | CT-8.29, CT-8.30, CT-9.10, CT-9.12, CT-10.15, CT-10.16, CT-10.17, CT-12.10, CT-13.5, CT-17.27, CT-17.30 |
 | #445 | Synchro : lectures en échec, délais et workers | CT-4.19, CT-4.23, CT-4.26 à CT-4.28, CT-4.30 à CT-4.33 |
+| #446 | Tab et ressources : partage impossible sur Android 9, rendu et icônes | CT-13.18 à CT-13.22, CT-20.10 |
 
 **Total : 102 tickets référencés.**
 

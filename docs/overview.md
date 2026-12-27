@@ -110,7 +110,7 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
   migration destructive assumée.
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
 - **Preferences DataStore** : token Discord, dernière synchro, réglages.
-- **Fichiers** : Tab enregistré dans Pictures. Sauvegarde Android désactivée.
+- **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée.
 
 ## Environnements et build
 

@@ -16,14 +16,14 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 | A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 0 | 7 | 10 |
 | A07 — [Cellules et cartes de stats partagées](areas/A07-cellules-cartes-stats.md) | 0 | 5 | 14 |
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 0 | 1 | 12 |
-| A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
+| A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 0 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 3 | 32 | 107 |
-| **Total dédoublonné** | **2** | **31** | **101** |
+| Total relevé par zone | 3 | 26 | 107 |
+| **Total dédoublonné** | **2** | **25** | **101** |
 
 Fusions : secret Discord (A01, A09), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
-Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
+Déjà suivis : R3 (A4, #126), R16 (A2, #129) ; en 🔵 : `BalanceCard` (D38), `shockShare` (D37), `WarScoreView` (D34). Relus dans l'audit, toujours ouverts et non recomptés : B35 (24p), C1, C2, C5. Entrées d'audit devenues fausses : voir [Documentation](#documentation).
 
 
 ### Causes communes
@@ -108,12 +108,6 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O86 | Android 9 (API 28, `minSdk`) : `WRITE_EXTERNAL_STORAGE` est déclarée mais jamais demandée. L'écriture dans Pictures échoue, donc aucun Tab ne peut être partagé (message « Impossible d'enregistrer l'image »). Déduit du code. Demander la permission, ou écrire dans le cache et partager par FileProvider. | — | `app/src/main/AndroidManifest.xml:6`, `repository/PDFRepository.kt:95-99` | A09 | — |
-| O87 | Rang du Tab classique : `%1$dth` dans les deux langues. En français on lit « 4th » ; dès la 4ᵉ ligne d'une équipe, un ex æquo peut donner « 1th », « 2th » ou « 3th ». | `ui-strings.md` | `res/values-fr/strings.xml:573`, `res/values/strings.xml:573` | A09 | — |
-| O88 | `appicon_foreground` est opaque (WebP sans alpha) et sert de calque `monochrome` : une icône à thème serait un carré uni. L'icône de notification utilise `appicon_round`, même image, donc pastille unie probable. À confirmer sur appareil ; `ic_bell` existe déjà. | — | `res/mipmap-anydpi/appicon.xml:5`, `extension/ContextExtension.kt:40` | A09 | — |
-| O89 | Images de circuits rangées dans `drawable/` (densité mdpi) : Android les agrandit au décodage. Sur un écran ×3, une vignette de 422×236 occupe environ 3,6 Mo pour un affichage de 56×36 dp, et un fond de Tab de 700×394 environ 10 Mo. Calculé, non mesuré (cf. AUDIT P7). `drawable-nodpi/` l'évite, comme pour les tournois. | — | `res/drawable/*.png`, `ui/cells/MKTrackCell.kt:102` | A09 | AUDIT P7, #146 (mesures à faire) |
-| O90 | Textes du Tab en `sp` dans une page de largeur fixe : l'image partagée dépend de la taille de police du téléphone et peut déborder en grande police. Utiliser `dp`. | — | `res/layout/tab_pdf.xml:81`, `repository/render/TabRenderer.kt:144-145` | A09 | — |
-| O91 | War à égalité : couronne et médaille d'argent sont figées dans le gabarit, l'hôte apparaît donc vainqueur. | — | `res/layout/tab_pdf.xml:73,667` | A09 | — |
 
 ## 🔵 Améliorations, par thème
 
@@ -238,7 +232,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 ### Build, dépendances et configuration (10)
 
 - Réduction des ressources absente en release : `isShrinkResources` n'est pas activé, les images inutilisées partent dans l'APK — `app/build.gradle.kts:50-62` (A09)
-- Photos de circuits en PNG, environ 19 Mo ; WebP réduirait nettement l'APK (gain non mesuré) — `res/drawable/` (A09)
+- Photos de circuits en PNG, environ 19 Mo ; WebP réduirait nettement l'APK (gain non mesuré) — `res/drawable-nodpi/` (A09)
 - Dépendances déclarées sans import : `kotlinx-serialization-json`, `logging-interceptor`, `moshi-adapters`, `fragment-compose`, `fragment-ktx`, `material`. À retirer une à une, avec un build — `app/build.gradle.kts:91,104,126,134,138,153` (A09 ; `scope.md` (code mort))
 - Règles R8 de modèle de projet : Fragment, `onClick` XML, support library, lombok, JNDI… — `app/proguard-rules.pro:18-28,64-76,92-99,152-164` (A09)
 - Anciennes couleurs de thème : `statusBarColor` sans effet en edge-to-edge avec `targetSdk` 37 — `res/values/themes.xml:15` (A09)
@@ -252,7 +246,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 Écarts doc ↔ code, dédoublonnés : le code fait foi. Rien n'a été corrigé dans les documents cités.
 
-### TECHNICAL.md (88)
+### TECHNICAL.md (86)
 
 - §2 (l. 68) — modifier : `kotlinx-serialization-json` est déclarée mais jamais importée — `app/build.gradle.kts:153` (A09)
 - §3 (l. 114) — modifier : `CurrentWarScreen` n'a plus de `ScoreCard` ni de `TracksGrid` privés ; il utilise `WarScoreCard` et `WarTracksSection` — `screen/currentWar/CurrentWarScreen.kt:98,148` (A04)
@@ -321,14 +315,12 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 - §13 — supprimer « la chaîne de synchro est recopiée dans … (audit D26) » : tous les appelants passent par `fetchData` — `screen/playerProfile/PlayerProfileViewModel.kt:220`, `usecase/LoginUseCase.kt:50` (A08)
 - §13 — supprimer « `manageTransferts()` reste un `Flow` (audit C9) » : contredit par le même §, la fonction est `suspend` — `repository/DiagnosticRepository.kt:439` (A08, A03)
 - §15 (l. 1088) — modifier — `write` est `suspend` et renvoie `Uri?`, pas `Flow<Uri?>` ; `PlayerScoreForTab` a aussi `trackPlayed` et `totalTracks` — `repository/PDFRepository.kt:62` (A03, A09)
-- §15 (l. 1094) — modifier : le rang en texte est « Nth » dans les deux langues, et il s'applique aussi aux rangs 1 à 3 à partir de la 4ᵉ ligne d'une équipe — `repository/render/TabRenderer.kt:108-118`, `res/values-fr/strings.xml:573` (A09)
 - (l. 1132-1136) — modifier : numéros de ligne périmés ; `ProfileScreen.kt:69`, `DebugScreen.kt:63` et `:77`, `PlayerProfileScreen.kt:100-101`. Retirer les numéros éviterait la dérive (A04)
 - Gestion des States — modifier — `playerSearch` est ligne 82, pas 78 — `TeamProfileScreen.kt:82` (A06)
 - §17 (l. 1147) — ajouter les outils réservés au build debug : vider l'équipe, armer le vidage au démarrage de war, supprimer un joueur de Room, invalider le token — `screen/debug/DebugScreen.kt:371-468`, `screen/debug/DebugViewModel.kt:163-194` (A04)
 - §18 (l. 1157) — modifier : « sans règles de templates » est faux, il en reste — `app/proguard-rules.pro:18-28,64-76,92-99,152-164` (A09)
 - §18 (l. 1162) — supprimer « Room » des éléments conservés : aucune règle Room dans le fichier — `app/proguard-rules.pro` (A09)
 - §18 (l. 1160) — modifier : `IS_DEBUG` n'est lu nulle part, le code utilise `BuildConfig.DEBUG` — `app/build.gradle.kts:55,68` (A09)
-- §18 (l. 1163) — ajouter : `WRITE_EXTERNAL_STORAGE` est déclarée mais jamais demandée à l'exécution — `app/src/main/AndroidManifest.xml:6` (A09)
 - §18 « Prérequis de build » (l. 1167) — modifier — « build impossible sinon » est faux pour le script : fichier absent toléré, identifiants Discord vides par défaut. Seul `sdk.dir` peut bloquer, sauf SDK fourni par `ANDROID_HOME` ; sans identifiants, le build passe mais la connexion Discord ne peut pas marcher — `app/build.gradle.kts:15-18,32-33`. Déduit du script, non essayé (A10, A09)
 - §18 « Protobuf » (l. 1164) — modifier — le choix de `protoc` est dans `app/build.gradle.kts`, pas dans le `build.gradle.kts` racine — `app/build.gradle.kts:160-168` (A10)
 - §19 (l. 1192) — modifier — `client_id`, `redirect_uri` et scopes ne sont plus en dur dans `SignupScreen` — `SignupScreen.kt:96` (A05, A01, A09)
@@ -371,7 +363,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 - C12 — supprimer : plus aucune classe n'implémente `CoroutineScope` — `usecase/FetchUseCase.kt:64` (A08, A05)
 - Entrées D24 et G1 — supprimer : marquées `[x]`, alors que la convention supprime une entrée traitée ; G1 figure encore au lot 4 (docs)
 - §8 et §9 — supprimer les renvois à des entrées absentes : B46-B49, P5, puis les entrées retirées ci-dessus (docs)
-- Ajouter — aucune entrée ouverte ne couvre R1 à R16 hors R3 et R16, ni les 🟠 (P7 ne couvre qu'en partie O89) ; décision et issues à la main de l'utilisateur
+- Ajouter — aucune entrée ouverte ne couvre R1 à R16 hors R3 et R16, ni les 🟠 ; décision et issues à la main de l'utilisateur
 
 ### CLAUDE.md (2)
 
@@ -386,7 +378,7 @@ Déjà suivis : R3 (A4, #126), R16 (A2, #129), O89 (P7, #146, en partie) ; en �
 
 **Non vérifiés** : pôle 24 (parcours de bout en bout) lu par aucune zone ; annexes 28-32 consultées seulement pour quelques résultats ; pôle 0 lu pour l'inventaire seul ; `ATTENDUS.md` non lu, donc valeurs chiffrées non contrôlées. Lecture partielle (étapes et attendus) : pôles 18 et 26. Le cahier annonce 411 cas, 414 titres `### CT-` sont présents.
 
-### Couverture manquante (52)
+### Couverture manquante (47)
 
 Pôle 3
 
@@ -430,13 +422,6 @@ Pôle 11
 - Édition de course ou sélection de pénalité conservée après plus de 5 s en arrière-plan ; CT-13.11 ne couvre que le Tab — `screen/editTrack/EditTrackViewModel.kt:69-89` (A04)
 - Butées du résumé : bouton « − » grisé à 0 éclair — `ui/cells/PlayerShockCell.kt:82` (A07)
 
-Pôle 13
-
-- Tab classique sur Android 9 : enregistrement et partage. CT-2.7 prévoit cet appareil, mais le test de fumée ne contient que la génération HLorenzi (CT-13.6), qui n'écrit rien — `repository/PDFRepository.kt:95-99` (A09)
-- Tab classique en français et en anglais : ordinal du rang, et 4 ex æquo dans une même équipe — `repository/render/TabRenderer.kt:118` (A09)
-- Tab classique d'une war à égalité : couronne affichée d'un seul côté — `res/layout/tab_pdf.xml:73` (A09)
-- Tab classique avec une grande police système — `res/layout/tab_pdf.xml:81` (A09)
-
 Pôle 14
 
 - Score moyen par manche proche de l'équilibre (41,x) : l'écart affiché « 0 » contredit l'écart moyen par war — `model/local/Stats.kt:159`, `:354` (A02)
@@ -475,7 +460,6 @@ Pôle 19
 
 Pôle 20
 
-- Icône de l'app (dont icônes à thème, Android 13+) et icône de notification dans la barre d'état — `res/mipmap-anydpi/appicon.xml:5` (A09)
 - Singulier dans les libellés comptés : 1 war, 1 course restante, série de 1 — `res/values-fr/strings.xml:187` (A09)
 
 Pôle 22

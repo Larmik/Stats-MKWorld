@@ -46,5 +46,5 @@ Outillage Debug : mode matrice, diagnostics, migrations, outils de recette, sess
 - **RTDB** : `currentWars`, `wars`, `users`, `newAllies`, `tags`. **Room** : wars, joueurs, équipes, saisons. **DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`, préférences.
 - **Réseau** : MKCentral (joueur), Discord (révocation du token), HLorenzi (image du Tab).
 - **Remote Config** : `debug_player_id` (accès au menu Debug).
-- **Système** : dossier Pictures et partage Android, permission de notification, WorkManager via `WorkerRepository`.
+- **Système** : dossier Pictures (cache avant Android 10) et partage Android, permission de notification, WorkManager via `WorkerRepository`.
 - Aucun secret dans la zone ; le token Discord est lu depuis les préférences DataStore.
