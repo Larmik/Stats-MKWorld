@@ -225,7 +225,7 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
     val scoreLabel: String
     when (state.isIndiv) {
         true -> {
-            scoreValue = state.playerAverageScore.toCompactString()
+            scoreValue = state.playerAverageScore?.toCompactString() ?: "-"
             scoreColor = Colors.white
             scoreLabel = stringResource(R.string.opponent_detail_player_score)
         }
@@ -239,7 +239,7 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
             scoreLabel = stringResource(R.string.opponent_detail_avg_diff)
         }
     }
-    val ratioValue = String.format(Locale.getDefault(), "%.1f", state.shocksPerWar)
+    val ratioValue = state.shocksPerWar?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "-"
 
     StatCard(title = stringResource(R.string.opponent_detail_streaks_scores)) {
         // L1

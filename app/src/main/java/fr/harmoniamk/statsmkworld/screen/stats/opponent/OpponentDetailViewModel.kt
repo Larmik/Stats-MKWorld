@@ -83,12 +83,13 @@ class OpponentDetailViewModel @AssistedInject constructor(
         val recentOutcomes: List<Int> = listOf(),
         // Différence de score moyenne (pour − contre) par war, pénalités incluses (mode Équipe).
         val averageScoreDiff: Double = 0.0,
-        // Score moyen du JOUEUR courant contre cet adversaire (points) — mode Individuel.
-        val playerAverageScore: Double = 0.0,
+        // Score moyen du JOUEUR courant contre cet adversaire (points) — mode Individuel,
+        // null sans war jouée en entier.
+        val playerAverageScore: Double? = null,
         // Nombre de shocks obtenus (par le joueur en indiv, par l'équipe sinon).
         val shockCount: Int = 0,
-        // Ratio shocks obtenus / war (affiché entre parenthèses).
-        val shocksPerWar: Float = 0f,
+        // Ratio shocks obtenus / war (affiché entre parenthèses), null sans war comptée.
+        val shocksPerWar: Float? = null,
         // Tri courant des circuits (Occurrences / Winrate / Score moy. — comme Classements).
         val tracksSort: SortType = SortType.COUNT,
         // Top3 / Flop3 des circuits joués contre eux (selon [tracksSort]), disjoints ; seuil
@@ -169,8 +170,8 @@ class OpponentDetailViewModel @AssistedInject constructor(
 
                 // Shocks obtenus (scopés au mode par MapStats) ; ratio sur les seules wars entières.
                 val shockCount = mapStats?.shockCount ?: 0
-                val warsPlayed = chronological.size.takeIf { it > 0 } ?: 1
-                val shocksPerWar = chronological.totalShocks(userId).toFloat() / warsPlayed
+                val shocksPerWar = chronological.takeIf { it.isNotEmpty() }
+                    ?.let { it.totalShocks(userId).toFloat() / it.size }
 
                 // Pilotes (membres) face à cet adversaire, mode Équipe côté UI.
                 val pilots = computePilots(chronological, players)
@@ -186,7 +187,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
                     recentOutcomes = recentOutcomes,
                     averageScoreDiff = averageDiff,
                     // En indiv, stats.averagePoints = score moyen du JOUEUR (withFullStats userId).
-                    playerAverageScore = stats.averagePoints,
+                    playerAverageScore = stats.averagePoints.takeIf { stats.warScores.isNotEmpty() },
                     shockCount = shockCount,
                     shocksPerWar = shocksPerWar,
                     mapStats = mapStats,
