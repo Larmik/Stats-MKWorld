@@ -7,11 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -44,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPercentString
@@ -58,7 +54,6 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
-import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
 import fr.harmoniamk.statsmkworld.ui.Spacing
@@ -80,7 +75,7 @@ fun WelcomeScreen(
     onWarDetailsClick: (WarDetails) -> Unit,
     // `isPlayer` = vue Moi : historique filtré sur le joueur courant, qui hérite du
     // filtre Amicaux/Officiels courant.
-    onWarListClick: (isPlayer: Boolean, seasonNumber: Int?, kindFilter: WarKindFilter) -> Unit,
+    onWarListClick: (isPlayer: Boolean, kindFilter: WarKindFilter) -> Unit,
     onSearch: () -> Unit
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
@@ -198,7 +193,7 @@ fun WelcomeScreen(
                                                 font = Fonts.NunitoBD,
                                                 textColor = Colors.yellow,
                                                 fontSize = 13,
-                                                modifier = Modifier.clickable { onWarListClick(profileIndex == 0, state.value.selectedSeasonNumber, state.value.kindFilter) }
+                                                modifier = Modifier.clickable { onWarListClick(profileIndex == 0, state.value.kindFilter) }
                                             )
                                         }
                                     }
@@ -232,7 +227,7 @@ fun WelcomeScreen(
 }
 
 /**
- * Carte de salutation cliquable (→ profil) : pastille couleur/avatar joueur,
+ * Carte de salutation : pastille couleur/avatar joueur,
  * « Salut, <prénom> » (Bungee), sous-titre équipe, puis segmenté Moi/Équipe.
  */
 @Composable

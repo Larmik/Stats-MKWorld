@@ -44,7 +44,6 @@ import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
-import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -261,7 +260,7 @@ private fun ColumnScope.CancelPanel(
     }
 }
 
-/** Pied d'onglet : CTA principal (dégradé) + bouton Annuler secondaire. */
+/** Pied d'onglet : CTA principal + bouton Annuler secondaire. */
 @Composable
 private fun ActionButtons(
     primaryLabel: String,

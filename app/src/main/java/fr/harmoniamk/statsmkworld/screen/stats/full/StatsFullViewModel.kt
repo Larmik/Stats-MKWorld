@@ -259,7 +259,7 @@ class StatsFullViewModel @AssistedInject constructor(
             val baggersByWindow = contributorsByWindow.mapValues { (_, contributors) ->
                 contributors.sortedByDescending { it.shockShare }
             }
-            // : la section indiv « Ta contribution » LIT la ligne `isMe` de `contributorsByWindow`
+            // La section indiv « Ta contribution » LIT la ligne `isMe` de `contributorsByWindow`
             // (source unique) → % identique au classement équipe (recalculer sur le sous-ensemble
             // du joueur donnerait un dénominateur différent).
 
@@ -348,7 +348,7 @@ class StatsFullViewModel @AssistedInject constructor(
                 ?.let { player to it }
         }
         // Contribution = part du joueur dans SES wars entières : points et éclairs ÷ total équipe
-        // sur ces mêmes wars (les parts de points ne somment donc plus à 100 % entre joueurs).
+        // sur ces mêmes wars (les parts de points ne somment donc pas à 100 % entre joueurs).
         val shares = perPlayer.map { (player, stats) ->
             val wholeWars = windowWars.filter { it.war.playedWholeWar(player.id) }
             val points = stats.warScores.sumOf { it.score }

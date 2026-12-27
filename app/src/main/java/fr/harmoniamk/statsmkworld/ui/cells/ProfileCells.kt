@@ -46,11 +46,11 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 @Composable
 fun RolePill(role: Role, text: String? = null) {
     val (bg, fg, border) = when (role) {
-        // .role.lead : gold translucide + bordure gold.
+        // Leader : gold translucide + bordure gold.
         Role.LEADER -> Triple(Colors.gold.copy(alpha = 0.25f), Colors.gold, Colors.gold.copy(alpha = 0.55f))
-        // .role.adm : blue translucide + bordure blue.
+        // Admin : blue translucide + bordure blue.
         Role.ADMIN -> Triple(Colors.blue.copy(alpha = 0.22f), Colors.blue, Colors.blue.copy(alpha = 0.5f))
-        // .role.mem / ally : blanc translucide, texte blanc atténué, sans bordure.
+        // Membre / allié : blanc translucide, texte blanc atténué, sans bordure.
         else -> Triple(Colors.white30, Colors.white85, Colors.transparent)
     }
     Box(
@@ -93,7 +93,7 @@ fun MkcBadge(labelRes: Int) {
 /**
  * Carte profil centrée : avatar, nom, ligne meta, bio, badge MKCentral.
  *
- * @param avatarUrl URL MKCentral préfixée → image ; `null` → pastille [avatarFallback].
+ * @param avatarUrl chemin MKCentral relatif (préfixé à l'affichage) → image ; `null` → pastille [avatarFallback].
  * @param metaContent ligne meta (pays + rôle joueur, ou tag + saison équipe).
  */
 @Composable

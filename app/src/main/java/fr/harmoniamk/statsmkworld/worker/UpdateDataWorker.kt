@@ -8,14 +8,13 @@ import androidx.work.await
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.enqueueUniquePeriodicWork
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
+import fr.harmoniamk.statsmkworld.extension.sendNotification
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.TournamentRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.onEach
 
 @HiltWorker
 class UpdateDataWorker @AssistedInject constructor(
@@ -39,12 +38,12 @@ class UpdateDataWorker @AssistedInject constructor(
             return
         }
         if (dataStoreRepository.notifEnabled.firstOrNull() == true)
-            context.sendDebugNotification(context.getString(R.string.worker_data_updated))
+            context.sendNotification(context.getString(R.string.worker_data_updated))
     }
 
     // Sans recalage, WorkManager compte 24 h depuis la fin du passage et l'heure dérive.
     override suspend fun onRunEnd() {
         if (MKWorkerBuilder.ONE_TIME_TAG in tags) return
-        MKWorkerBuilder.enqueueUniquePeriodicWork<UpdateDataWorker>(context, ExistingPeriodicWorkPolicy.UPDATE).await()
+        context.enqueueUniquePeriodicWork<UpdateDataWorker>(ExistingPeriodicWorkPolicy.UPDATE).await()
     }
 }

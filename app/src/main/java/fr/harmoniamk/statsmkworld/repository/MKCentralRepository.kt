@@ -40,7 +40,7 @@ class MKCentralRepository @Inject constructor(
     override suspend fun getTeam(teamId: String) = mkCentralDataSource.getTeam(teamId)
     override suspend fun searchAllPlayers(term: String) = mkCentralDataSource.searchAllPlayers(term)
 
-    // Séquentiel : une rafale parallèle se fait throttler par MKCentral (cf. data-network).
+    // Séquentiel : une rafale parallèle se fait throttler par MKCentral.
     override suspend fun getAvatars(playerIds: List<String>): Map<String, String?> =
         playerIds.distinct().associateWith { id ->
             mkCentralDataSource.getPlayer(id).successResponse?.userSettings?.avatar

@@ -19,7 +19,6 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.countryFlag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.ui.Colors
-import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.ui.Spacing
@@ -58,7 +57,7 @@ fun PlayerCell(
 
 @Preview
 @Composable
-fun PlayerCellPreview() {
+private fun PlayerCellPreview() {
     PlayerCell(
         player = PlayerEntity(
             id = "1",

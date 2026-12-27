@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.extension.sendDebugNotification
+import fr.harmoniamk.statsmkworld.extension.sendNotification
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.OpponentResolution
@@ -42,7 +42,6 @@ import fr.harmoniamk.statsmkworld.model.local.TestWarParams
 import fr.harmoniamk.statsmkworld.model.local.UnknownOpponentDiagnostic
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
-import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKBottomSheet
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKDialog
@@ -100,7 +99,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
 
     LaunchedEffect(Unit) {
         viewModel.sendNotif.collect {
-            context.sendDebugNotification(context.getString(R.string.debug_notification_text))
+            context.sendNotification(context.getString(R.string.debug_notification_text))
         }
     }
 

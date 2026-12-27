@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.RowScope
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
@@ -43,26 +44,26 @@ fun ColumnScope.TopBottomColumns(
  * Lignes affichées d'une table Top/Bot équipe/adversaire : sans la ligne N=6 ni les lignes
  * à 0. Source unique du rendu ET du masquage de section (`hasDisplayableTopBottom`).
  */
-fun List<Pair<Int, Int>>.displayableTopBottomRows(): List<Pair<Int, Int>> = this
+private fun displayableRows(rows: List<Pair<Int, Int>>): List<Pair<Int, Int>> = rows
     .filterNot { (n, _) -> n == 6 }
     .filter { (_, count) -> count > 0 }
 
 /** Vrai s'il reste au moins une ligne affichable (N=5→2, > 0) → aligne le masquage de section sur le rendu. */
 fun hasDisplayableTopBottom(tops: List<Pair<Int, Int>>, bottoms: List<Pair<Int, Int>>): Boolean =
-    tops.displayableTopBottomRows().isNotEmpty() || bottoms.displayableTopBottomRows().isNotEmpty()
+    displayableRows(tops).isNotEmpty() || displayableRows(bottoms).isNotEmpty()
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.TopBottomColumn(
+private fun RowScope.TopBottomColumn(
     title: String,
     isTop: Boolean,
     entries: List<Pair<Int, Int>>,
-    accent: androidx.compose.ui.graphics.Color,
+    accent: Color,
     usePositionFont: Boolean
 ) {
     // Individuelles : toutes les lignes ; équipe/adversaire : lignes affichables (N=6 + zéros masqués).
     val displayed = when (usePositionFont) {
         true -> entries
-        else -> entries.displayableTopBottomRows()
+        else -> displayableRows(entries)
     }
     Column(Modifier.weight(1f)) {
         MKText(

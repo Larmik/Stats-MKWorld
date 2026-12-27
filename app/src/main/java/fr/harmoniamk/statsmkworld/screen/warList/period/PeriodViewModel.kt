@@ -13,7 +13,6 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.is24p
-import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.model.firebase.War
@@ -24,10 +23,12 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
@@ -79,7 +80,6 @@ class PeriodViewModel @AssistedInject constructor(
     // Sélection de plage : null tant que la saison n'est pas résolue (sème dateA/dateB une fois).
     private val _range = MutableStateFlow<Pair<Long, Long>?>(null)
     private val _kindFilter = MutableStateFlow(initialKindFilter)
-    private val _state = MutableStateFlow(State(kindFilter = initialKindFilter))
 
     val state = combine(databaseRepository.getWars(), _range, _kindFilter, ::Triple).mapLatest { (warEntities, range, kindFilter) ->
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
@@ -151,7 +151,7 @@ class PeriodViewModel @AssistedInject constructor(
             }.sortedByDescending { it.warsPlayed }
         }
 
-        _state.value.copy(
+        State(
             dateA = dateA,
             dateB = dateB,
             wars = warDetails,
@@ -159,7 +159,7 @@ class PeriodViewModel @AssistedInject constructor(
             kindFilter = kindFilter
         )
     }
-        .mergedStateIn(viewModelScope, _state)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State(kindFilter = initialKindFilter))
 
     /** Sélection utilisateur d'une plage (dateA ≤ dateB garanti par l'appelant / borné ici). */
     fun onRangeSelected(dateA: Long, dateB: Long) {

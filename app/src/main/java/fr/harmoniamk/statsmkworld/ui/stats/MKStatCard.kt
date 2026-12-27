@@ -95,7 +95,7 @@ fun SectionLabel(text: String, color: Color = Colors.white, fontSize: Int = 13) 
 }
 
 /**
- * En-tête de fiche : pastille + nom (Bungee) + sous-titre. [logo] = URL MKCentral déjà préfixée
+ * En-tête de fiche : pastille + nom (Bungee) + sous-titre. [logo] = chemin MKCentral relatif, préfixé ici
  * (sinon pastille [color]) ; [pictureRes] (circuit) prioritaire sur [logo] ; [fallbackText] =
  * texte de la pastille sans logo/picture (initiales joueur / tag). [tag] (circuit) affiché
  * en italique sous le nom.
@@ -246,7 +246,7 @@ class StatTile(
  * Couleur d'un pourcentage de winrate selon le seuil (mutualisé, fiches Adversaire &
  * Circuit) : **rouge** si < 50 %, **blanc** si = 50 %, **vert** si > 50 %.
  */
-fun winrateColor(winrate: Double): Color = when {
+private fun winrateColor(winrate: Double): Color = when {
     winrate > 50 -> Colors.green
     winrate < 50 -> Colors.red
     else -> Colors.white

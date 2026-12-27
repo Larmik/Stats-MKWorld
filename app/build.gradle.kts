@@ -52,7 +52,6 @@ android {
             isDebuggable = false
             enableUnitTestCoverage = false
             manifestPlaceholders["appLabel"] = "Stats MKWorld"
-            buildConfigField("boolean", "IS_DEBUG", "false")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -65,7 +64,6 @@ android {
             isDebuggable = true
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Stats MKWorld (Dev)"
-            buildConfigField("boolean", "IS_DEBUG", "true")
         }
     }
     buildFeatures {

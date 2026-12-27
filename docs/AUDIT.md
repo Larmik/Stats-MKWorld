@@ -36,7 +36,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ## 2. Bugs & correctness
 
-- [ ] 🟡 **B35 — Stats circuits 24p : moyennes non corrigées par #102.** Dans `trackStatsOf` ([ListExtension.kt:177-205](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)), (a) le `teamScore` d'une course avec intermission (2 index, 24p) est une **somme** et non une moyenne par manche (onglet Circuits des Classements en 24p, tri par score faussé) ; (b) en vue joueur 24p, toutes les manches des wars du joueur sont agrégées, y compris celles qu'il n'a pas courues (`totalPlayed`, winrate, `playerScore` dilués). Le 12p est corrigé (#102) ; le 24p est volontairement laissé en l'état (« 12p first, 24p deferred »). → Appliquer le filtre `hasPlayer` et la moyenne au 24p. *Prévention : `stats-calculs.md` § classements et positions moyennes.* **Suivi : #31.**
+- [ ] 🟡 **B35 — Stats circuits 24p : moyennes non corrigées par #102.** Dans `trackStatsOf` ([ListExtension.kt:166-189](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)), (a) le `teamScore` d'une course avec intermission (2 index, 24p) est une **somme** et non une moyenne par manche (onglet Circuits des Classements en 24p, tri par score faussé) ; (b) en vue joueur 24p, toutes les manches des wars du joueur sont agrégées, y compris celles qu'il n'a pas courues (`totalPlayed`, winrate, `playerScore` dilués). Le 12p est corrigé (#102) ; le 24p est volontairement laissé en l'état (« 12p first, 24p deferred »). → Appliquer le filtre `hasPlayer` et la moyenne au 24p. *Prévention : `stats-calculs.md` § classements et positions moyennes.* **Suivi : #31.**
 - [~] 🟢 **B11 — Adversaires multi-rosters historiques restés en `teamId`.** Création de war en `rosterId`, affichage/classements par roster et faits. **Limite assumée** : les wars historiques contre une équipe multi-rosters restent en `teamId` (roster joué inconnu) et forment, dans les classements d'adversaires, une ligne distincte de celles des rosters. Pas d'action prévue sans source de vérité. *Prévention : `ui-roster-player.md`.*
 
 ---
@@ -56,12 +56,11 @@ Aucune entrée ouverte.
 
 ### 4.2 Moteur de statistiques (`extension/` + `model/local/`)
 
-- [ ] 🟢 **D37 — `List<WarDetails>.shockShare` orphelin.** [ListExtension.kt:116](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt) n'a aucun appelant : `StatsFullViewModel.computeContributors` ([StatsFullViewModel.kt:362](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/full/StatsFullViewModel.kt)), `OpponentDetailViewModel.computeBaggers` ([OpponentDetailViewModel.kt:318](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/opponent/OpponentDetailViewModel.kt)) et `MapDetailViewModel.computeBaggers` ([MapDetailViewModel.kt:244](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/map/MapDetailViewModel.kt)) calculent leurs parts en une passe via `percentShares` (somme exacte, #99), ce que l'extension (`percentOf` par joueur) ne garantit pas. → Supprimer l'extension. *Prévention : `scope.md` (pas de code mort), `code-style.md`.*
+Aucune entrée ouverte.
 
 ### 4.3 Couche UI (`ui/`, `ui/cells/`, `ui/stats/`)
 
-- [~] 🟠 **D34 — Code mort UI conservé.** `ui/WarScoreView.kt` (366 lignes, 0 appelant) volontairement gardé pour le rendu 24p (« 12p first, 24p deferred ») → à trancher au ticket de réactivation 24p. *Prévention : `scope.md` (pas de code mort).*
-- [ ] 🟡 **D38 — `BalanceCard` en double.** Une version privée dans [StatsFullScreen.kt:709](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/full/StatsFullScreen.kt) (winrate vert fixe + lien « Résultats ») fait doublon avec la version publique de [MKStatCard.kt:166](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/stats/MKStatCard.kt) (titre, `winrateColor`, sous-titre). → Généraliser la version partagée par paramètres optionnels (lien, couleur) et supprimer la copie privée. *Prévention : `ui-components.md`.*
+- [ ] 🟡 **D38 — `BalanceCard` en double.** Une version privée dans [StatsFullScreen.kt:708](../app/src/main/java/fr/harmoniamk/statsmkworld/screen/stats/full/StatsFullScreen.kt) (winrate vert fixe + lien « Résultats ») fait doublon avec la version publique de [MKStatCard.kt:166](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/stats/MKStatCard.kt) (titre, `winrateColor`, sous-titre). → Généraliser la version partagée par paramètres optionnels (lien, couleur) et supprimer la copie privée. *Prévention : `ui-components.md`.*
 
 ### 4.4 Écrans & ViewModels (`screen/`)
 
@@ -71,7 +70,7 @@ Aucune entrée ouverte.
 
 ## 5. Best practices Android/Kotlin
 
-- [ ] 🟡 **C1 — `fallbackToDestructiveMigration()`** : perte des données locales à chaque montée de schéma (acceptée car re-synchronisables, cf. [TECHNICAL.md § 10](TECHNICAL.md#10-persistance)). *Prévention : `data-room.md`.*
+- [ ] 🟡 **C1 — `fallbackToDestructiveMigration()`** : perte des données locales à chaque montée de schéma sans migration déclarée (acceptée car re-synchronisables, cf. [TECHNICAL.md § 10](TECHNICAL.md#10-persistance)). *Prévention : `data-room.md`.*
 - [~] 🟡 **C2 — Désérialisation Firebase : écart résiduel** ([FirebaseRepository.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt) `toWar`). La lecture est typée (`getValue(Class)`) ; reste qu'un champ numérique absent vaut 0 au lieu de rejeter l'élément (`WarPosition.position`, `WarScore.score`, `WarPenalty.amount`, `Shock.count`), et qu'un type incompatible rejette tout le nœud (tolérance réduite). *Prévention : —.* **Suivi : #125.**
 - [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:9](../app/proguard-rules.pro)) désactive l'optimisation R8, conservé faute de test du build release sur appareil. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
 
@@ -99,14 +98,11 @@ Aucune entrée ouverte.
 ### Lot 2 — Fluidité (≈ 1 j)
 2. **P7** (#90, mesures device).
 
-### Lot 3 — Hygiène à faible coût (≈ 1 j)
-3. **D34** (volet `WarScoreView`, 24p).
+### Lot 3 — Refactoring structurel (itératif)
+3. Reste : **C2** (#125), **C5** (#127).
 
-### Lot 4 — Refactoring structurel (itératif)
-4. Reste : **C2** (#125), **C5** (#127), **D37**.
-
-### Lot 5 — Filet de sécurité (selon décision utilisateur)
-5. **T1** (#110 — tests JVM du moteur), **T2** (#110 — CI), **T3** (#110 — bump automatisé).
+### Lot 4 — Filet de sécurité (selon décision utilisateur)
+4. **T1** (#110 — tests JVM du moteur), **T2** (#110 — CI), **T3** (#110 — bump automatisé).
 
 ---
 
@@ -137,11 +133,11 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Composants UI dupliqués (D38) | Composable privé recréé sans chercher l'existant | `ui-components.md` § chercher l'existant |
 | Marge bottombar absente / superflue | Écran de pôle ajouté sans `BottomBarInset` | `ui-bottom-nav.md` § marge basse |
 | Collecte d'état Compose | `collectAsState()` hors cycle de vie | `ui-compose.md` § collecte |
-| Logique dupliquée (D37) | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
+| Logique dupliquée | Copier-coller d'une branche ou d'un VM voisin | `code-style.md` (principe ≥ 2 sites) ; `ui-components.md` ; `architecture.md` |
 | Extensions mal placées | Extension posée dans le fichier qui l'utilise | `code-style.md` § fichiers d'extensions |
 | One-shots en `Flow`, paramètres morts | Signature calquée sur un ancien patron | `data-repositories.md` § `suspend` / `Flow` |
 | Fonctions locales | Helper déclaré dans la fonction appelante | `kotlin-style.md` § pas de fonction locale |
-| Code mort / commenté (D34) | Remplacement sans suppression de l'ancien | `code-style.md` § pas de code mort ; `scope.md` |
+| Code mort / commenté | Remplacement sans suppression de l'ancien | `code-style.md` § pas de code mort ; `scope.md` |
 | Constantes magiques | Littéral métier recopié à chaque site | `constantes-metier.md` |
 | Documentation obsolète | Rule ou comportement modifié sans grep des références ; doc ou commentaire décrivant du code supprimé | `.claude/conventions/documentation.md` § références croisées ; `code-style.md` |
 | Tests / CI / version (T1-T3) | Décision utilisateur en attente | hors config — `CLAUDE.md` (pas de tests spontanés) |

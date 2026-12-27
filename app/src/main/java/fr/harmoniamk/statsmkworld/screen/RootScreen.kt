@@ -141,7 +141,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 onStats = { type ->
                     // userId (nullable) sème le mode initial Indiv/Équipe ; « null » = Équipe.
                     when (type) {
-                        is StatsType.PlayerStats -> navController.navigate("Statsfull/${type.userId}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
+                        is StatsType.PlayerStats -> navController.navigate("Statsfull/${type.userId}/${type.kindFilter.routeSegment}")
                         // Saison propagée en segment de route : « all » = tout l'historique.
                         is StatsType.OpponentStats -> navController.navigate("Opponent/${type.teamId}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
                         is StatsType.MapStats -> navController.navigate("Map/${type.trackIndex?.joinToString(",").orEmpty()}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
@@ -149,11 +149,11 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 },
                 onSearch = { navController.navigate("Home/Registry") },
                 // « Résultats → » du pôle Stats : historique filtré sur « me », graphe racine.
-                onResults = { season, kindFilter -> navController.navigate("Home/WarList/me/${season ?: "all"}/${kindFilter.routeSegment}") },
+                onResults = { kindFilter -> navController.navigate("Home/WarList/me/${kindFilter.routeSegment}") },
                 // « Classement entier » Circuits/Adversaires du pôle Stats : scopé « me »
                 // (joueur courant), isTeam = portée Équipe, graphe racine.
-                onMapsRanking = { isTeam, season, kindFilter -> navController.navigate("Statsfull/me/${season ?: "all"}/${kindFilter.routeSegment}/Maps/$isTeam") },
-                onOpponentsRanking = { isTeam, season, kindFilter -> navController.navigate("Statsfull/me/${season ?: "all"}/${kindFilter.routeSegment}/Opponents/$isTeam") },
+                onMapsRanking = { isTeam, kindFilter -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Maps/$isTeam") },
+                onOpponentsRanking = { isTeam, kindFilter -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Opponents/$isTeam") },
                 onDisconnect = onDisconnect,
                 onDebug = { navController.navigate("Player/Profile/Debug") }
             )
@@ -221,10 +221,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
         // Stats détaillées d'un joueur donné (variante « pour un joueur » des Individuelles).
         composable(
-            route = "Statsfull/{userId}/{season}/{kind}",
+            route = "Statsfull/{userId}/{kind}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
-                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType }
             )
         ) {
@@ -239,21 +238,20 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 ),
                 onBack = { navController.popBackStackFrom(it) },
                 // « Résultats → » : historique filtré sur CE joueur.
-                onResults = { seasonNumber, kindFilter -> navController.navigate("Home/WarList/$userId/${seasonNumber ?: "all"}/${kindFilter.routeSegment}") },
+                onResults = { kindFilter -> navController.navigate("Home/WarList/$userId/${kindFilter.routeSegment}") },
                 // « Classement entier » Circuits/Adversaires scopé à CE joueur.
                 // showTabs=false ⇒ toujours Individuelles ⇒ isTeam = false.
-                onMapsSeeAll = { isTeam, seasonNumber, kindFilter -> navController.navigate("Statsfull/$userId/${seasonNumber ?: "all"}/${kindFilter.routeSegment}/Maps/$isTeam") },
-                onOpponentsSeeAll = { isTeam, seasonNumber, kindFilter -> navController.navigate("Statsfull/$userId/${seasonNumber ?: "all"}/${kindFilter.routeSegment}/Opponents/$isTeam") }
+                onMapsSeeAll = { isTeam, kindFilter -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Maps/$isTeam") },
+                onOpponentsSeeAll = { isTeam, kindFilter -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Opponents/$isTeam") }
             )
         }
 
         // Classement complet des CIRCUITS scopé à un joueur/équipe.
         // userId « me » ⇒ joueur courant.
         composable(
-            route = "Statsfull/{userId}/{season}/{kind}/Maps/{isTeam}",
+            route = "Statsfull/{userId}/{kind}/Maps/{isTeam}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
-                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType },
                 navArgument("isTeam") { type = NavType.BoolType }
             )
@@ -277,10 +275,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
         // Classement complet des ADVERSAIRES scopé à un joueur/équipe.
         composable(
-            route = "Statsfull/{userId}/{season}/{kind}/Opponents/{isTeam}",
+            route = "Statsfull/{userId}/{kind}/Opponents/{isTeam}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
-                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType },
                 navArgument("isTeam") { type = NavType.BoolType }
             )
@@ -305,19 +302,17 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
         // Historique des wars filtré sur un joueur, graphe racine (back → StatsFull).
         // `userId` = id du joueur, ou « me » = joueur courant (résolu par le VM).
         composable(
-            route = "Home/WarList/{userId}/{season}/{kind}",
+            route = "Home/WarList/{userId}/{kind}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
-                navArgument("season") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType }
             )
         ) {
             val userId = it.arguments?.getString("userId")
-            val season = it.arguments?.getString("season")
             val kind = it.arguments?.getString("kind")
             WarListScreen(
                 viewModel = hiltViewModel(
-                    key = "warlist-$userId-$season-$kind",
+                    key = "warlist-$userId-$kind",
                     creationCallback = { factory: WarListViewModel.Factory ->
                         factory.create(userId = userId, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
                     }
@@ -626,6 +621,6 @@ private fun rememberStatsFullOwner(navController: NavHostController, current: Na
     remember(userId) {
         // Repli sur l'entrée courante si l'entrée parente n'est plus dans la pile.
         runCatching {
-            navController.getBackStackEntry(if (userId == null) Routes.HOME else "Statsfull/{userId}/{season}/{kind}")
+            navController.getBackStackEntry(if (userId == null) Routes.HOME else "Statsfull/{userId}/{kind}")
         }.getOrDefault(current)
     }

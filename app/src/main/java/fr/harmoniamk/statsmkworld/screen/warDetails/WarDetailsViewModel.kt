@@ -8,17 +8,13 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
-import fr.harmoniamk.statsmkworld.extension.hostRoster
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.zip
@@ -40,27 +36,19 @@ class WarDetailsViewModel @AssistedInject constructor(
         val details: WarDetails? = null,
         val teamHost: TeamEntity? = null,
         val teamOpponent: List<TeamEntity>? = null,
-        val players: List<PlayerScore> = listOf(),
-        val roster: MKCTeamRoster? = null
+        val players: List<PlayerScore> = listOf()
     )
-
-    private val _state = MutableStateFlow(State())
 
     val state = flowOf(warDetails)
         .filterNotNull()
         .zip(dataStoreRepository.mkcTeam) { details, teamHost ->
             val teamOpponents = databaseRepository.opponentTeams(details.war)
-            val roster = teamHost.hostRoster(details.war.teamHost)
             State(
                 details = details,
                 players = warPlayersUseCase.withPlayersList(details.war),
                 teamHost = teamHost.hostDisplayTeam(details.war.teamHost, databaseRepository.unknownTeamName),
-                teamOpponent = teamOpponents,
-                roster = roster
+                teamOpponent = teamOpponents
             )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _state.value)
-
-
-
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State())
 }

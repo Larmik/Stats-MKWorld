@@ -13,7 +13,7 @@ import retrofit2.http.Query
 
 interface MKCentralApi {
     companion object {
-        const val baseUrl: String = "https://mkcentral.com/api/"
+        const val BASE_URL: String = "https://mkcentral.com/api/"
     }
 
     @GET("registry/players")

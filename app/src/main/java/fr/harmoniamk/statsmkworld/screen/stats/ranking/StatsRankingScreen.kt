@@ -144,7 +144,7 @@ fun StatsRankingScreen(
                     RankingTab.PLAYERS -> state.playerSections.forEach { section ->
                         item(key = "section-${section.titleRes}") { SectionLabel(stringResource(section.titleRes)) }
                         podiumRows(section.players.map { podiumEntryOf(it) }, contentColor = Colors.white) { player ->
-                            onStats(StatsType.PlayerStats(player.player.id, is24p = is24p, seasonNumber = state.selectedSeasonNumber, kindFilter = state.kindFilter))
+                            onStats(StatsType.PlayerStats(player.player.id, kindFilter = state.kindFilter))
                         }
                     }
 
@@ -153,7 +153,6 @@ fun StatsRankingScreen(
                         onStats(
                             StatsType.OpponentStats(
                                 teamId = opponent.team.id,
-                                is24p = is24p,
                                 seasonNumber = state.selectedSeasonNumber,
                                 kindFilter = state.kindFilter
                             )
@@ -164,7 +163,6 @@ fun StatsRankingScreen(
                         onStats(
                             StatsType.MapStats(
                                 trackIndex = track.stats.map?.map { it.ordinal },
-                                is24p = is24p,
                                 // Propage la saison active et le filtre Amicaux/Officiels.
                                 seasonNumber = state.selectedSeasonNumber,
                                 kindFilter = state.kindFilter

@@ -37,7 +37,7 @@ dès la souscription.
 
 ## Ressources et libellés
 
-- Pas de `MainApplication.instance?.applicationContext` ni de texte UI en dur dans un VM :
+- Pas de `Context` statique ni de texte UI en dur dans un VM :
   exposer un id `R.string` (+ arguments) résolu par l'écran, ou injecter `@ApplicationContext`
   si la résolution côté VM est indispensable (filtre sur un libellé). Cf. audit C10.
 - Exception : `DebugViewModel` (cf. `ui-strings.md`).

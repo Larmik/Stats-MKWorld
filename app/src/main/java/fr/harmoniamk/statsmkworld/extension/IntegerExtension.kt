@@ -66,7 +66,7 @@ private val POSITION_COLORS_24P = (
         List(2) { "#DC6601" } + List(2) { "#D24E01" }
     ).map { Color(it.toColorInt()) }
 
-/** Points de chaque position (index = position - 1) ; `pointsToPosition` en est dérivée. */
+/** Points de chaque position (index = position - 1). */
 private val POINTS_12P = listOf(15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1)
 
 private val POINTS_24P = listOf(15, 12, 10) + List(2) { 9 } + List(2) { 8 } + List(2) { 7 } +
@@ -104,21 +104,6 @@ fun Int.diffColor(): Color = Color(
  */
 fun Int?.positionToPoints(is24p: Boolean): Int =
     (if (is24p) POINTS_24P else POINTS_12P).getOrElse((this ?: 0) - 1) { 0 }
-
-
-
-
-/**
- * Opération inverse de [positionToPoints] : à partir d'un nombre de points, retourne la ou
- * les positions correspondantes (plusieurs positions partagent le même total dans le barème
- * 24 j). Points inconnus → `listOf(0)`.
- *
- * @param is24p `true` pour le barème 24 joueurs, `false` pour 12 joueurs.
- */
-fun Int?.pointsToPosition(is24p: Boolean): List<Int> {
-    val points = if (is24p) POINTS_24P else POINTS_12P
-    return points.indices.filter { points[it] == this }.map { it + 1 }.ifEmpty { listOf(0) }
-}
 
 /**
  * Part de [total] représentée par ce nombre, en %, arrondie à 2 décimales : la valeur

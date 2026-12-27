@@ -30,7 +30,7 @@ Aucun écran propre, hormis le dialogue « mise à jour requise ».
 - `NetworkResponseCallAdapterFactory` : conversion unique en `Success` / `Error`, journal Crashlytics.
 - `DiscordApi`, `MKCentralApi`, `LorenziApi` : contrats Retrofit `suspend`.
 - `DiscordDataSource`, `MKCentralDataSource`, `LorenziDataSource` : timeouts 60 s, 5 s ou 60 s, 30 s.
-- `MKDatabase` (v10) et `DatabaseModule` : base `mk_db`, 5 DAO, migration destructive.
+- `MKDatabase` (v11) et `DatabaseModule` : base `mk_db`, 5 DAO, AutoMigration 10→11, destructif sinon.
 - `*LocalDataSource` (joueur, équipe, war, saison, tournoi) : enveloppes fines des DAO.
 - `MoshiListConverter<T>` : base des convertisseurs JSON ; `WarTrackConverter` tolère les types numériques.
 - `PlayerEntity`, `TeamEntity`, `WarEntity`, `SeasonEntity`, `TournamentEntity` ; `TeamEntity.unknown(id, name)` pour l'adversaire non résolu.
@@ -52,7 +52,7 @@ Aucun écran propre, hormis le dialogue « mise à jour requise ».
 
 ## Données et intégrations
 
-- Room `mk_db` v10, schémas `app/schemas/…/4.json` à `10.json`, `fallbackToDestructiveMigration(true)`.
+- Room `mk_db` v11, schémas `app/schemas/…/4.json` à `11.json`, AutoMigration 10→11, `fallbackToDestructiveMigration(true)` sinon.
 - Tables : joueurs, équipes (avec rosters JSON), wars (courses, pénalités, scores JSON), saisons (clé `teamId + number`), tournois.
 - MKCentral `https://mkcentral.com/api/` : joueurs, équipes, tournois, sans authentification.
 - Discord `https://discord.com/` : `oauth2/authorize`, `token`, `token/revoke`, `users/@me`, scope `identify`.

@@ -1,19 +1,16 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import androidx.compose.foundation.lazy.LazyListScope
 import fr.harmoniamk.statsmkworld.ui.MKSearchStatus
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.screen.Routes
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -27,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,7 +57,6 @@ import fr.harmoniamk.statsmkworld.ui.cells.ProfilePersonCard
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.ui.cells.RolePill
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
-import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -279,7 +274,7 @@ fun ColumnScope.TeamProfileContent(
  * Lignes de membres. Si ≥ 2 rosters, une section par roster titrée par son nom (`Eyebrow`) ;
  * sinon liste plate précédée de [singleRosterHeader] si fourni.
  */
-private fun androidx.compose.foundation.lazy.LazyListScope.memberRows(
+private fun LazyListScope.memberRows(
     members: List<TeamProfileViewModel.MemberInfo>,
     singleRosterHeader: String?,
     onPlayerClick: (String) -> Unit
@@ -300,7 +295,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.memberRows(
 }
 
 /** Émet une `ProfileMemberRow` par membre (sans en-tête). */
-private fun androidx.compose.foundation.lazy.LazyListScope.memberItems(
+private fun LazyListScope.memberItems(
     members: List<TeamProfileViewModel.MemberInfo>,
     onPlayerClick: (String) -> Unit
 ) {

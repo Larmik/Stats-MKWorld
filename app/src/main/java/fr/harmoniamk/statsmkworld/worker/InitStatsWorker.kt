@@ -2,8 +2,6 @@ package fr.harmoniamk.statsmkworld.worker
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
-import androidx.work.OneTimeWorkRequest
-import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -15,10 +13,10 @@ import fr.harmoniamk.statsmkworld.repository.TournamentRepositoryInterface
 import kotlinx.coroutines.flow.firstOrNull
 
 /**
- * Worker one-shot enfilé à chaque démarrage (`MainViewModel`) et lors de la connexion
- * (`DataStoreRepository`). Rôle : **hydratation eager des saisons** — synchro RTDB → Room
- * sans attendre le worker périodique — et des tournois officiels tant que leur cache est incomplet
- * ou non traduit dans la langue du téléphone.
+ * Worker one-shot enfilé à chaque démarrage (`MainViewModel`).
+ * Rôle : **hydratation eager des saisons** — synchro RTDB → Room sans attendre le worker
+ * périodique — et des tournois officiels tant que leur cache est incomplet ou non traduit
+ * dans la langue du téléphone.
  *
  * Les stats ne sont pas mises en cache : les VM les recalculent à la demande. Le nom
  * `InitStatsWorker` est référencé par WorkManager : ne pas le renommer.
@@ -32,12 +30,6 @@ class InitStatsWorker @AssistedInject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
     private val tournamentRepository: TournamentRepositoryInterface
 ) : MKCoroutineWorker(context = context, workerParams = workerParams) {
-
-    companion object {
-        /** Requête one-shot du worker (enfilée par les points de démarrage/connexion). */
-        val work: OneTimeWorkRequest
-            get() = OneTimeWorkRequestBuilder<InitStatsWorker>().build()
-    }
 
     override suspend fun task() {
         // Hydratation eager des saisons : synchro RTDB → Room à chaque onCreate, sans

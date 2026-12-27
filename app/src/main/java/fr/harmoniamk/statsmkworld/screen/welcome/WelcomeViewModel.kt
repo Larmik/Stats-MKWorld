@@ -17,7 +17,6 @@ import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.safeSubList
 import fr.harmoniamk.statsmkworld.extension.withFullStats
 import fr.harmoniamk.statsmkworld.model.firebase.War
@@ -56,7 +55,6 @@ class WelcomeViewModel @Inject constructor(
         // pendant le compute off-main ; le compute émet ensuite `loading = false`.
         val loading: Boolean = true,
         val teamName: String? = null,
-        val teamLogo: String? = null,
         val teamColor: Long? = null,
         val playerName: String? = null,
         val playerLogo: String? = null,
@@ -122,52 +120,49 @@ class WelcomeViewModel @Inject constructor(
         .mapLatest { (player, seasonFilter, seasons, kindFilter, allWars, team, currentWar) ->
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             val rosterId = player.mkWorldRoster()?.rosterID?.toString()
-            run {
-                // Saisons observées en Flow réactif ; résolution de la saison effective
-                // (défaut = saison en cours ; null = tout l'historique).
-                val activeSeason = seasonFilter.resolve(seasons)
-                // Toute la partie CPU-lourde (construction de `wars`, `withFullStats`,
-                // résultats récents) déportée sur `Dispatchers.Default` via `withContext` (pas
-                // `flowOn`) ; métadonnées et `seasons` restent sur le collecteur.
-                // Le bloc renvoie un `State` partiel (stats + résultats récents) complété ensuite.
-                val computed = withContext(Dispatchers.Default) {
-                    // Dashboard 12p uniquement, filtres saison et Amicaux/Officiels en premier.
-                    val wars = allWars
-                        .filterBySeason(activeSeason)
-                        .filterByKind(kindFilter)
-                        .forRoster(rosterId, multiRosterEnabled)
-                        .map { War(it) }
-                        .map { WarDetails(it) }
-                        .filter { !it.war.is24p }
-                        .sortedByDescending { it.war.id }
-                    // Vues équipe (userId = null) et joueur calculées d'emblée sur les wars de la saison.
-                    State(
-                        teamStats = wars.takeIf { it.isNotEmpty() }
-                            ?.withFullStats(is24p = false),
-                        playerStats = wars.takeIf { it.isNotEmpty() }
-                            ?.withFullStats(userId = player.id.toString(), is24p = false),
-                        teamRecentResults = wars.safeSubList(0, 3),
-                        // Vue Moi : même critère de participation que `playerStats` (`playedWholeWar`).
-                        playerRecentResults = wars
-                            .filter { it.war.playedWholeWar(player.id.toString()) }
-                            .safeSubList(0, 3)
-                    )
-                }
-
-                computed.copy(
-                    loading = false,
-                    teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
-                    teamName = team?.name,
-                    teamLogo = team?.logo?.mkcentralUrl,
-                    teamColor = team?.color?.takeIf { it != 0L },
-                    playerName = player.name,
-                    playerLogo = player.userSettings?.avatar,
-                    currentWar = currentWar,
-                    seasons = seasons,
-                    selectedSeasonNumber = activeSeason?.number,
-                    kindFilter = kindFilter
+            // Saisons observées en Flow réactif ; résolution de la saison effective
+            // (défaut = saison en cours ; null = tout l'historique).
+            val activeSeason = seasonFilter.resolve(seasons)
+            // Toute la partie CPU-lourde (construction de `wars`, `withFullStats`,
+            // résultats récents) déportée sur `Dispatchers.Default` via `withContext` (pas
+            // `flowOn`) ; métadonnées et `seasons` restent sur le collecteur.
+            // Le bloc renvoie un `State` partiel (stats + résultats récents) complété ensuite.
+            val computed = withContext(Dispatchers.Default) {
+                // Dashboard 12p uniquement, filtres saison et Amicaux/Officiels en premier.
+                val wars = allWars
+                    .filterBySeason(activeSeason)
+                    .filterByKind(kindFilter)
+                    .forRoster(rosterId, multiRosterEnabled)
+                    .map { War(it) }
+                    .map { WarDetails(it) }
+                    .filter { !it.war.is24p }
+                    .sortedByDescending { it.war.id }
+                // Vues équipe (userId = null) et joueur calculées d'emblée sur les wars de la saison.
+                State(
+                    teamStats = wars.takeIf { it.isNotEmpty() }
+                        ?.withFullStats(is24p = false),
+                    playerStats = wars.takeIf { it.isNotEmpty() }
+                        ?.withFullStats(userId = player.id.toString(), is24p = false),
+                    teamRecentResults = wars.safeSubList(0, 3),
+                    // Vue Moi : même critère de participation que `playerStats` (`playedWholeWar`).
+                    playerRecentResults = wars
+                        .filter { it.war.playedWholeWar(player.id.toString()) }
+                        .safeSubList(0, 3)
                 )
             }
+
+            computed.copy(
+                loading = false,
+                teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
+                teamName = team?.name,
+                teamColor = team?.color?.takeIf { it != 0L },
+                playerName = player.name,
+                playerLogo = player.userSettings?.avatar,
+                currentWar = currentWar,
+                seasons = seasons,
+                selectedSeasonNumber = activeSeason?.number,
+                kindFilter = kindFilter
+            )
         }
         .mergedStateIn(viewModelScope, _state)
 

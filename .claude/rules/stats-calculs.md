@@ -62,7 +62,7 @@ paths:
 ## Classements et positions moyennes (#102)
 
 - Position moyenne = vraie moyenne des positions (`Double`, `Double.toCompactString()`), jamais
-  `pointsToPosition` d'une moyenne de points. En vue joueur, ne moyenner que les manches courues
+  déduite d'une moyenne de points. En vue joueur, ne moyenner que les manches courues
   (`WarTrack.hasPlayer`).
 - Top/Flop de performance : seuil `Stats.MIN_RANKING_SAMPLE` partout ; tri sur la valeur affichée
   (vue joueur → `sortedByTrackScore`). Une liste complète triée par winrate / score applique

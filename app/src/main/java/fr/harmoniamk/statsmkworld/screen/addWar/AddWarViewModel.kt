@@ -18,12 +18,10 @@ import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.RosterInfo
 import fr.harmoniamk.statsmkworld.model.local.Tournament
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
@@ -91,7 +89,6 @@ class AddWarViewModel @AssistedInject constructor(
         val opponentPreviews: List<OpponentPreview> = listOf(),
         val buttonEnabled: Boolean = false,
         val nextButtonEnabled: Boolean = false,
-        val warName: String? = null,
         // id de l'équipe dont le sélecteur de roster multi-rosters est déplié inline (null = aucun).
         val expandedRosterTeamId: String? = null,
         val expandedRosters: List<RosterInfo> = listOf(),
@@ -123,8 +120,6 @@ class AddWarViewModel @AssistedInject constructor(
     // Terme de recherche conservé : la liste reste filtrée au retour sur l'étape Adversaire.
     private var searchQuery = ""
     private var players = listOf<PlayerEntity>()
-    private var currentTeam: MKCTeam? = null
-    private var rosterId: String? = null
 
     private val _goToCurrent = MutableSharedFlow<Unit>()
     val goToCurrent = _goToCurrent.asSharedFlow()
@@ -151,7 +146,6 @@ class AddWarViewModel @AssistedInject constructor(
             val teams = teams.filterNot { hostIsMono && it.id == hostTeamId }
             this.teams = teams
             this.players = visiblePlayers
-            this.currentTeam = team
             // La saisie survit aux réémissions (synchro, reprise de collecte) : on ne rafraîchit que les listes.
             _state.updateAndGet { current ->
                 val selectedIds = current.selectedPlayerIds - visiblePlayers.filter { it.isEngaged }.map { it.id }.toSet()
@@ -216,7 +210,6 @@ class AddWarViewModel @AssistedInject constructor(
             rostersSelected = listOf(),
             opponentPreviews = listOf(),
             nextButtonEnabled = false,
-            warName = null,
             expandedRosterTeamId = null,
             expandedRosters = listOf(),
             // Repart d'une line-up vierge (retour à la première étape = restart complet).
@@ -291,18 +284,6 @@ class AddWarViewModel @AssistedInject constructor(
         commitTeam(team, roster)
     }
 
-    /** Tag du roster hôte mkworld (à défaut, tag de l'équipe) pour le nom de war. */
-    private fun hostTag(): String? =
-        currentTeam?.mkWorldRosters()?.firstOrNull()?.tag ?: currentTeam?.tag
-
-    // Nom de war : tags des rosters (adversaires) — cf. principe « afficher le roster ».
-    private fun warName(rosters: List<RosterInfo?>, fallbackTeams: List<TeamEntity>): String {
-        val opponents = rosters.mapIndexed { index, roster ->
-            roster?.tag ?: fallbackTeams.getOrNull(index)?.tag.orEmpty()
-        }
-        return "${hostTag()} - ${opponents.joinToString(" - ")}"
-    }
-
     private fun commitTeam(team: TeamEntity, roster: RosterInfo?) {
         val current = _state.value
         // Garde d'unicité : pas d'ajout en double (double-clic). État courant =
@@ -331,7 +312,6 @@ class AddWarViewModel @AssistedInject constructor(
             rostersSelected = selectedRosterMetas,
             opponentPreviews = previews,
             nextButtonEnabled = allOpponentsPicked,
-            warName = warName(selectedRosterMetas, selectedTeams),
             expandedRosterTeamId = null,
             expandedRosters = listOf()
         )
@@ -358,8 +338,7 @@ class AddWarViewModel @AssistedInject constructor(
             teamSelected = selectedTeams,
             rostersSelected = selectedRosterMetas,
             opponentPreviews = previews,
-            nextButtonEnabled = selectedTeams.size == _state.value.opponentCount,
-            warName = warName(selectedRosterMetas, selectedTeams)
+            nextButtonEnabled = selectedTeams.size == _state.value.opponentCount
         )
     }
 
@@ -417,7 +396,6 @@ class AddWarViewModel @AssistedInject constructor(
             _toast.emit(R.string.addwar_error_no_roster)
             return false
         }
-        rosterId = roster
         // Refus si une war existe déjà (locale ou RTDB) ; lecture RTDB sans réponse = hors-ligne.
         if (dataStoreRepository.war.firstOrNull() != null) {
             _toast.emit(R.string.addwar_error_war_exists)
@@ -456,7 +434,7 @@ class AddWarViewModel @AssistedInject constructor(
             scores = teams.map { WarScore(teamId = it, score = 0) },
             tournamentId = form.tournament?.name
         )
-        // Debug : vidage différé armé depuis le menu Debug (CT-8.3).
+        // Debug : vidage différé armé depuis le menu Debug.
         if (dataStoreRepository.consumeClearTeamOnWarStart()) dataStoreRepository.clearTeam()
         val team = dataStoreRepository.mkcTeam.firstOrNull()
         if (team == null) {

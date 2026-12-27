@@ -1,19 +1,21 @@
 ---
 name: data-room
-description: Room : changement d'entité → version + schéma exporté, pas de migration (destructive), champ seulement pour une donnée absente, convertisseurs couverts par R8.
+description: Room : changement d'entité → version + schéma exporté, migration seulement sur demande (sinon destructive), champ seulement pour une donnée absente, convertisseurs couverts par R8.
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/database/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/datasource/local/**"
   - "app/schemas/**"
 ---
 
-# Room : version, schémas, effacement
+# Room : version, schémas, migrations
 
-- Tout changement d'entité (`database/entities/`) incrémente `version` de `MKDatabase` (10
+- Tout changement d'entité (`database/entities/`) incrémente `version` de `MKDatabase` (11
   actuellement) ; le schéma est exporté dans `app/schemas/`.
-- Pas de migration : la base est en `fallbackToDestructiveMigration()`, une montée de version
-  efface les données locales, ré-hydratées depuis Firebase / MKCentral. Ne pas écrire de
+- La base est en `fallbackToDestructiveMigration()` : une montée de version sans migration
+  déclarée efface les données locales, ré-hydratées depuis Firebase / MKCentral. Ne pas écrire de
   migration sans demande.
+- Les migrations existantes sont déclarées dans `autoMigrations` de `MKDatabase` ; elles
+  s'appuient sur les schémas exportés, à ne pas modifier après coup.
 - Ajouter un champ seulement pour une donnée absente de l'app (pas pour un asset embarqué).
 - Les `clear*()` des DAO font `DELETE FROM …` sans filtre : cf. `data-repositories.md`
   (§ écriture destructive).
