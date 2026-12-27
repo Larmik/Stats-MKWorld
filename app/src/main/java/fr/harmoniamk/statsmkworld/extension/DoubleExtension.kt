@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.extension
 
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
+import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
@@ -35,7 +36,7 @@ fun Double.toPercentString(signed: Boolean = false): String =
  * @param is24p `true` pour le score d'équilibre 24 joueurs, `false` (défaut) pour 12 joueurs.
  */
 fun Double.warScoreToDiff(is24p: Boolean = false): String =
-    scoreToDiff(if (is24p) 864 /* 1728 / 2 */ else 492 /* 6 × 82 */)
+    scoreToDiff(if (is24p) 864 /* 1728 / 2 */ else ScoringConstants.MID_WAR_SCORE)
 
 /**
  * Formate l'écart d'une COURSE par rapport au score d'équilibre de course (41)
@@ -45,6 +46,14 @@ fun Double.warScoreToDiff(is24p: Boolean = false): String =
  */
 fun Double.trackScoreToDiff(is24p: Boolean = false): String =
     scoreToDiff(if (is24p) 72 /* 144 / 2 */ else ScoringConstants.MID_TRACK_SCORE)
+
+/** Variation de l'écart au [midpoint] depuis [base], entre valeurs telles qu'affichées. */
+fun Double.scoreDiffDelta(base: Double, midpoint: Int): Double =
+    roundedDiff(midpoint) - base.roundedDiff(midpoint)
+
+// Même arrondi que l'affichage (une décimale) : arrondir après soustraction peut décaler de 0,1.
+private fun Double.roundedDiff(midpoint: Int): Double =
+    BigDecimal.valueOf((this - midpoint) * 2).setScale(1, RoundingMode.HALF_UP).toDouble()
 
 /** Double de la distance au [midpoint], signé. */
 private fun Double.scoreToDiff(midpoint: Int): String = ((this - midpoint) * 2).toSignedString()

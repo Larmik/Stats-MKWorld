@@ -224,7 +224,6 @@ data class Stats(
             winrateDelta = delta(winrate, base?.winrate),
             scoreDelta = delta(avgScore, base?.averageScore),
             positionDelta = delta(avgPosition, base?.averagePosition),
-            mapScoreDelta = delta(avgMapScore, base?.averageMapScore),
             mapsWonDelta = delta(mapsWonPct, base?.mapsWonPercent)
         )
     }
@@ -300,7 +299,6 @@ data class FormStats(
     val winrateDelta: Double?,
     val scoreDelta: Double?,
     val positionDelta: Double?,
-    val mapScoreDelta: Double?,
     val mapsWonDelta: Double?
 )
 
