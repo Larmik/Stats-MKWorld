@@ -10,7 +10,7 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 |---|---|---|---|
 | A01 — [Socle : activité, API, base locale, data sources, extensions](areas/A01-socle.md) | 2 | 6 | 12 |
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 2 | 9 |
-| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 4 | 18 | 9 |
+| A03 — [Repositories, création de war, saisie de course](areas/A03-repositories-saisie-war.md) | 3 | 16 | 9 |
 | A04 — [War en cours, Tab, coquille Accueil, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | 0 | 15 | 12 |
 | A05 — [Annuaire, inscription, statistiques](areas/A05-annuaire-inscription-stats.md) | 4 | 11 | 8 |
 | A06 — [Navigation racine, Accueil, Wars, détails, fiche équipe, tournoi, sérialiseurs](areas/A06-navigation-consultation.md) | 1 | 17 | 10 |
@@ -18,8 +18,8 @@ Colonne Suivi : entrée d'[AUDIT.md](AUDIT.md) ou issue déjà ouverte ; « — 
 | A08 — [Composants transverses, use cases, workers, schémas proto](areas/A08-ui-usecases-workers.md) | 3 | 12 | 12 |
 | A09 — [Ressources, manifeste et module app](areas/A09-ressources-module-app.md) | 1 | 6 | 16 |
 | A10 — [Racine du dépôt : build Gradle, règles RTDB, CLAUDE.md](areas/A10-racine.md) | 1 | 0 | 5 |
-| Total relevé par zone | 16 | 93 | 107 |
-| **Total dédoublonné** | **14** | **91** | **101** |
+| Total relevé par zone | 15 | 91 | 107 |
+| **Total dédoublonné** | **13** | **89** | **101** |
 
 Fusions : adversaires sans roster (A01, A05), secret Discord (A01, A09), `getUsers` (A03, A08), recherche sans accents (A03, A05), `BalanceCard` (A05, A07), compteur d'éclairs (A06, A07), pluriels (A06, A09), imports inutilisés (A03 à A06). Les constats touchant `HomeScreen` sont dans O62 (filtre « Voir tout ») et O61 (Accueil recréé).
 
@@ -29,12 +29,12 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 ### Causes communes
 
-- **Relance de la chaîne après 5 s sans collecteur** (`mergedStateIn` / `WhileSubscribed(5000)`) : R5, R6, O28, O29, O37, O49, O56. Un état saisi doit survivre à une réémission de la source.
+- **Relance de la chaîne après 5 s sans collecteur** (`mergedStateIn` / `WhileSubscribed(5000)`) : R6, O28, O29, O37, O49, O56. Un état saisi doit survivre à une réémission de la source.
 - **`_state` et `state` divergents, `StateFlow` qui n'émet pas une valeur égale** : R9, O45, O55.
 - **Échec de lecture RTDB pris pour une absence** : R7, R8, O13, O34.
 - **Synchro destructive** (purge avant lecture, pas de verrou, ligne Room reconstruite) : R13, R14, R15, O79, O80, O19.
 - **Affichage suspendu au réseau ou loader sans issue** : R12, O52, O53, O54, O30, O3.
-- **Double appui non gardé** : O10, O11, O33, O63.
+- **Double appui non gardé** : O33, O63.
 
 ## 🔴 Bloquants
 
@@ -42,7 +42,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 |---|---|---|---|---|---|
 | R1 | « 6v6 Squad » et tout adversaire sans roster en cache (id inconnu, ancien id d'équipe comme Hades 3176) absents des classements et des podiums. Depuis #412 (commit `ed42a29`), seuls les rosters du cache sont parcourus ; or « 6v6 Squad » est créée sans roster à la synchro. Leurs wars comptent au bilan sans avoir de ligne. À trancher : l'omission des anciens ids d'équipe est-elle voulue (CT-15.7 se contredit, B11 et CT-25.21 les attendent) ? | `data-mkworld-only.md`, `ui-roster-player.md` | `extension/ListExtension.kt:156-161`, `usecase/FetchUseCase.kt:259-268`, `screen/stats/ranking/StatsRankingViewModel.kt:242-248`, `screen/stats/full/StatsFullViewModel.kt:230-232` | A01, A05 | — |
 | R3 | Secret client OAuth Discord compilé dans l'APK (`BuildConfig`), extractible par décompilation. | `build-release-securite.md` | `app/build.gradle.kts:32`, `datasource/network/DiscordDataSource.kt:36,52` | A01, A09 | AUDIT A4, #126 (coté 🟠 dans l'audit) |
-| R5 | AddTrack : à chaque réémission de la source, `currentPlayer` revient au premier joueur alors que les positions saisies sont conservées. `mergedStateIn` coupe la collecte après 5 s en arrière-plan : au retour en pleine saisie, la place suivante va au joueur 1 une seconde fois et un autre joueur n'en reçoit aucune. La course est enregistrée fausse. Recalculer `currentPlayer` depuis `positions.size` | `viewmodel-actions.md` | `screen/addTrack/AddTrackViewModel.kt:118` | A03 | — |
 | R6 | AddWar : la chaîne construit un `State` neuf à chaque émission Room ou reprise de collecte. Une synchro, ou plus de 5 s en arrière-plan, ramène à l'étape 1 et efface adversaire, joueurs et tournoi. Pendant `createWar` (jusqu'à 5 s d'attente RTDB), la même émission vide `state.value` avant sa lecture l. 391 : war possible sans adversaire | `viewmodel-actions.md` | `screen/addWar/AddWarViewModel.kt:142` | A03 | — |
 | R7 | Hors ligne, « Démarrer la war » échoue sans message : `currentRole()` lit RTDB, l'échec devient `MEMBER`, retour silencieux avant le contrôle réseau. Le toast documenté n'est pas atteint. Distinguer rôle illisible et rôle insuffisant | `data-repositories.md` | `screen/addWar/AddWarViewModel.kt:364` | A03 | — |
 | R8 | Transferts (Debug, RTDB de production) : `getUser == null` signifie « absent » ou « lecture en échec » ; dans le second cas `writeUser` remet le membre à `role = 0`. À la sortie d'un membre, `deleteUser` s'exécute même si `writeAlly` a échoué | `data-repositories.md`, `data-firebase-users.md` | `repository/DiagnosticRepository.kt:452,460` | A03 | — |
@@ -80,8 +79,6 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | O9 | Transferts : le partant est écrit dans `newAllies` avec son ancien rôle (un allié doit être à 0), et ce même rôle est posé par `setValue` dans `users/{nouvelle équipe}`, ce qui peut y donner des droits Leader ou écraser un membre existant | `data-firebase-users.md` | `repository/DiagnosticRepository.kt:450` | A03 | — |
-| O10 | « Confirmer » sans garde anti double appui : un second appui après l'écriture DataStore ajoute la course une deuxième fois, et `backToWar` émis deux fois peut dépiler aussi la war en cours. AddWar a une garde `isCreating` | `viewmodel-actions.md` | `screen/addTrack/AddTrackViewModel.kt:306` | A03 | — |
-| O11 | `onPositionClick` ne vérifie ni que la place est libre, ni que la line-up est incomplète : deux appuis avant recomposition donnent la même place à deux joueurs, ou une 7ᵉ position sans joueur | — (correctness) | `screen/addTrack/AddTrackViewModel.kt:235` | A03 | — |
 | O12 | Gardes « équipe absente » jamais vraies : `mkcTeam` est non nul même après `clearTeam` (id 0). AddWar crée alors la war et des nœuds `users/0/…` ; `AllyRepository` écrirait sous `newAllies/0`. Exposer `MKCTeam?` ou tester l'id, comme pour `war` | — (correctness) | `repository/DataStoreRepository.kt:198`, `screen/addWar/AddWarViewModel.kt:409`, `repository/AllyRepository.kt:35` | A03 | — |
 | O13 | `getUsers` renvoie une liste vide sur échec de lecture. `FetchUseCase.fetchTeam` réécrit alors Room avec rôle Membre, `currentWar` vide et sans id Discord pour tous les non-dirigeants (Admins compris), jusqu'à la synchro suivante. | `data-repositories.md` | `repository/FirebaseRepository.kt:160`, `usecase/FetchUseCase.kt:154,164-176` | A03, A08 | — |
 | O14 | Retour à l'étape Adversaire : le champ garde le texte, la liste redevient complète (le VM vide `searchQuery`, l'écran non) | `ui-compose.md` | `screen/addWar/AddWarViewModel.kt:185`, `AddWarScreen.kt:83` | A03 | — |
@@ -481,7 +478,7 @@ Contradiction entre zones tranchée dans le code : A05 étendait R9 à l'Accueil
 
 **Non vérifiés** : pôle 24 (parcours de bout en bout) lu par aucune zone ; annexes 28-32 consultées seulement pour quelques résultats ; pôle 0 lu pour l'inventaire seul ; `ATTENDUS.md` non lu, donc valeurs chiffrées non contrôlées. Lecture partielle (étapes et attendus) : pôles 18 et 26. Le cahier annonce 411 cas, 414 titres `### CT-` sont présents.
 
-### Couverture manquante (63)
+### Couverture manquante (61)
 
 Pôle 2
 
@@ -537,8 +534,6 @@ Pôle 10
 
 Pôle 11
 
-- AddTrack : mise en arrière-plan de plus de 5 s après 3 positions sur 6, puis fin de saisie — `screen/addTrack/AddTrackViewModel.kt:118`. CT-11.11 ne couvre que le process tué (A03)
-- AddTrack : double appui rapide sur une même place, et sur la dernière place — `screen/addTrack/AddTrackViewModel.kt:235` (A03)
 - AddTrack : recherche sans accent (« ile choco ») — `screen/addTrack/AddTrackViewModel.kt:131` (A03)
 - Édition de course ou sélection de pénalité conservée après plus de 5 s en arrière-plan ; CT-13.11 ne couvre que le Tab — `screen/editTrack/EditTrackViewModel.kt:69-89` (A04)
 - Butées du résumé : bouton « − » grisé à 0 éclair — `ui/cells/PlayerShockCell.kt:82` (A07)
