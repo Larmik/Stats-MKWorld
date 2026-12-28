@@ -117,6 +117,7 @@
     <string name="fetch_seasons">Récupération des saisons…</string>
     <string name="fetch_done">Synchronisation terminée</string>
     <string name="logout_confirm">Es-tu sûr(e) de vouloir te déconnecter ?</string>
+    <string name="logout_pending_war">Il reste une war à envoyer. Si tu te déconnectes maintenant, elle risque d\'être perdue. Te déconnecter quand même ?</string>
     <string name="maps_won">Maps gagnées : %1$s/12</string>
     <string name="switch_to_member">Basculer en tant que membre</string>
     <string name="switch_to_admin">Basculer en tant qu\'admin</string>

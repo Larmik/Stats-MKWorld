@@ -65,6 +65,7 @@ interface DatabaseRepositoryInterface {
     suspend fun writeWars(list: List<WarEntity>)
     suspend fun writeWar(war: WarEntity)
     suspend fun clearWars()
+    suspend fun deleteWars(ids: List<String>)
 
     fun getSeasons(): Flow<List<SeasonEntity>>
     suspend fun writeSeasons(list: List<SeasonEntity>)
@@ -119,6 +120,8 @@ class DatabaseRepository @Inject constructor(
     override suspend fun writeWars(list: List<WarEntity>) = withContext(Dispatchers.IO) { warLocalDataSource.insert(list) }
     override suspend fun writeWar(war: WarEntity) = withContext(Dispatchers.IO) { warLocalDataSource.insert(war) }
     override suspend fun clearWars() = withContext(Dispatchers.IO) { warLocalDataSource.clear() }
+    // Par lots : nombre de variables limité par requête SQLite.
+    override suspend fun deleteWars(ids: List<String>) = withContext(Dispatchers.IO) { ids.chunked(500).forEach { warLocalDataSource.delete(it) } }
 
     override fun getSeasons(): Flow<List<SeasonEntity>> = seasonLocalDataSource.getAll().flowOn(Dispatchers.IO)
     override suspend fun writeSeasons(list: List<SeasonEntity>) = withContext(Dispatchers.IO) { seasonLocalDataSource.insert(list) }

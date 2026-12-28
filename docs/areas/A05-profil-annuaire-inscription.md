@@ -34,7 +34,7 @@ L'onglet Équipe (`screen/teamProfile/`) et l'écran Debug sont dans d'autres zo
 - **Utilisé par** : `RootScreen` (`Signup`, `Player/Profile/{id}`, `Home/Registry`) et `HomeScreen` (pôle Profil).
 - **Connexion** : `requestAuth` → navigateur → lien `statsmkworld.com` → `MainViewModel` valide le `state` → `SignupViewModel(code)` → token → id Discord → `findPlayer` → `getPlayer` → `LoginUseCase.login` → Accueil après 2 s.
 - **Fiche** : `mkcPlayer` (DataStore) ou `getPlayer(id)` → équipe en cache, rôle RTDB (repli Room), droits → `mergedStateIn`.
-- **Déconnexion** : purge Room (4 tables) → révocation Discord → `clearAll` → `backToLogin` → pile vidée.
+- **Déconnexion** : confirmation (avertissement si `pendingWars` non vide) → purge Room (4 tables) → révocation Discord → `clearAll` → `backToLogin` → pile vidée.
 
 ## Données et intégrations
 

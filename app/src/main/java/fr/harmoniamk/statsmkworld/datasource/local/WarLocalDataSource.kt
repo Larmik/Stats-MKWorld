@@ -15,6 +15,7 @@ interface WarLocalDataSourceInterface {
     suspend fun insert(wars: List<WarEntity>)
     suspend fun insert(war: WarEntity)
     suspend fun clear()
+    suspend fun delete(ids: List<String>)
 }
 
 @Module
@@ -34,5 +35,7 @@ class WarLocalDataSource @Inject constructor(private val dao: WarDao) : WarLocal
     override suspend fun insert(war: WarEntity) = dao.insert(war)
 
     override suspend fun clear() = dao.clear()
+
+    override suspend fun delete(ids: List<String>) = dao.delete(ids)
 
 }

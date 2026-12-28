@@ -116,6 +116,7 @@
     <string name="fetch_seasons">Fetching seasons…</string>
     <string name="fetch_done">Sync complete</string>
     <string name="logout_confirm">Are you sure you want to log out?</string>
+    <string name="logout_pending_war">A war hasn\'t been sent yet. If you log out now, it may be lost. Log out anyway?</string>
     <string name="maps_won">Maps won: %1$s/12</string>
     <string name="validate">Confirm</string>
     <string name="switch_to_member">Switch as member</string>

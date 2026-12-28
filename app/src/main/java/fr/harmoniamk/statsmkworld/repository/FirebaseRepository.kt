@@ -23,7 +23,9 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -277,7 +279,12 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         database.child("users").child(teamId).child(id).removeValue().awaitWrite()
 
     override suspend fun writeWar(war: War) {
-        currentRosterId()?.let { database.child("wars").child(it).child(war.id.toString()).setValue(war) }
+        val warId = war.id.toString()
+        currentRosterId()?.let {
+            database.child("wars").child(it).child(warId).setValue(war)
+                // Reçue par le serveur, comme la fin de war émise avant (file ordonnée) : rien à rejouer.
+                .addOnSuccessListener { CoroutineScope(Dispatchers.IO).launch { dataStoreRepository.removePendingWars(setOf(warId)) } }
+        }
     }
 
     // Écrit une war historique sous un nœud hôte explicite (wars/{teamId}/{warId}), pas le
