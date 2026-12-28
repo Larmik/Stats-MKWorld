@@ -57,7 +57,7 @@ interface FirebaseRepositoryInterface {
     suspend fun writeUser(teamId: String, user: User): Boolean
     /** Crée le membre ou met à jour son identité ; `false` si lecture ou écriture en échec. */
     suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean): Boolean
-    /** Écrit `currentWar` du [player] sous `newAllies` (allié) ou `users` (membre) ; `""` = libéré. `false` si lecture ou écriture en échec, ou délai dépassé. */
+    /** Écrit `currentWar` du [player] sous `newAllies` (allié) ou `users` (membre) ; `""` = libéré. `false` si lecture ou écriture en échec, ou délai dépassé ; un engagement émis mais non confirmé est alors annulé, l'appelant n'a pas à libérer ce joueur. */
     suspend fun updatePlayerCurrentWar(teamId: String, player: PlayerEntity, currentWar: String): Boolean
 
     /**
@@ -269,9 +269,8 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         val ref = database.child(if (player.isAlly) "newAllies" else "users").child(teamId).child(player.id)
         val user = User(id = player.id, currentWar = currentWar, role = player.role, discordId = player.discordId, name = player.name)
         // Lecture en échec (hors ligne) : aucune écriture différée.
-        val snapshot = ref.read()
+        val snapshot = ref.read() ?: return@withContext false
         when {
-            snapshot == null -> false
             snapshot.value == null -> ref.setValue(user).awaitWrite()
             snapshot.toUser() != null -> ref.updateChildren(mapOf("currentWar" to user.currentWar)).awaitWrite()
             // Nœud sans `id` (libéré sans avoir existé), illisible : complété ; `discordId` vide non écrit.
@@ -284,6 +283,9 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
                     ("discordId" to user.discordId).takeIf { user.discordId.isNotEmpty() }
                 ).toMap()
             ).awaitWrite()
+        }.also { written ->
+            // Engagement émis mais non confirmé, peut-être en file RTDB : annulé à sa suite.
+            if (!written && currentWar.isNotEmpty()) releaseCurrentWar(teamId, player.id, player.isAlly)
         }
     }
 

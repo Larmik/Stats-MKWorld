@@ -486,12 +486,12 @@ class DiagnosticRepository @Inject constructor(
                 // Seuls les joueurs de la war sont écrits : les autres peuvent être engagés ailleurs.
                 active.forEachIndexed { index, p ->
                     if (!firebaseRepository.updatePlayerCurrentWar(teamId, p, warId.toString())) {
-                        // Libère les joueurs écrits, l'échoué compris (écriture peut-être en file).
-                        active.take(index + 1).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
+                        // Libère les joueurs déjà écrits.
+                        active.take(index).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
                         return@withContext false
                     }
                 }
-                active.forEach { databaseRepository.updateUser(it.id, warId.toString()) }
+                databaseRepository.writeLineUp(active.associate { it.id to warId.toString() })
                 dataStoreRepository.setCurrentWar(finalWar)
                 firebaseRepository.writeCurrentWar(finalWar)
                 true
@@ -524,32 +524,35 @@ class DiagnosticRepository @Inject constructor(
         if (memberIds.isEmpty()) return false
         // Lecture en échec : aucune écriture (un membre illisible serait pris pour absent).
         val users = firebaseRepository.getMembers(teamId)?.associateBy { it.id } ?: return false
-        var success = true
-        players.forEach { player ->
-            if (player.id !in memberIds) {
-                users[player.id]?.let { fbUser ->
-                    val mkcPlayer = mkCentralDataSource.getPlayer(player.id).successResponse
-                    // Suppression seulement après confirmation de toutes les écritures.
-                    if (mkcPlayer != null && writeDeparture(teamId, mkcPlayer, fbUser.copy(role = Role.MEMBER.firebaseValue))) {
-                        databaseRepository.updateUser(fbUser.id, role = Role.MEMBER.firebaseValue)
-                        databaseRepository.updateUserRoster(fbUser.id, rosterId = ALLY_ROSTER_ID)
-                        if (!firebaseRepository.deleteUser(teamId, fbUser.id)) success = false
+        // Écritures RTDB puis Room à mener au bout, même si l'écran est quitté.
+        return withContext(NonCancellable) {
+            var success = true
+            players.forEach { player ->
+                if (player.id !in memberIds) {
+                    users[player.id]?.let { fbUser ->
+                        val mkcPlayer = mkCentralDataSource.getPlayer(player.id).successResponse
+                        // Suppression seulement après confirmation de toutes les écritures.
+                        if (mkcPlayer != null && writeDeparture(teamId, mkcPlayer, fbUser.copy(role = Role.MEMBER.firebaseValue))) {
+                            databaseRepository.updateUser(fbUser.id, role = Role.MEMBER.firebaseValue)
+                            databaseRepository.updateUserRoster(fbUser.id, rosterId = ALLY_ROSTER_ID)
+                            if (!firebaseRepository.deleteUser(teamId, fbUser.id)) success = false
+                        } else success = false
+                    }
+                } else {
+                    // Rôle conservé : un membre présent dans users/ (même allié promu) n'est jamais réécrit,
+                    // et sa fiche MKCentral n'est pas chargée (throttle).
+                    val written = (player.id in users || mkCentralDataSource.getPlayer(player.id).successResponse
+                        ?.let { firebaseRepository.writeUser(teamId, User(it, currentWar = player.currentWar)) } == true) &&
+                        (!(player.isAlly || player.id !in users) || firebaseRepository.deleteAlly(teamId, player.id))
+                    if (written) {
+                        team.mkWorldRosters().firstOrNull { roster -> roster.players.any { it.playerId == player.id } }?.id?.toString()?.let { rosterId ->
+                            databaseRepository.updateUserRoster(player.id, rosterId = rosterId)
+                        }
                     } else success = false
                 }
-            } else {
-                // Rôle conservé : un membre présent dans users/ (même allié promu) n'est jamais réécrit,
-                // et sa fiche MKCentral n'est pas chargée (throttle).
-                val written = (player.id in users || mkCentralDataSource.getPlayer(player.id).successResponse
-                    ?.let { firebaseRepository.writeUser(teamId, User(it, currentWar = player.currentWar)) } == true) &&
-                    (!(player.isAlly || player.id !in users) || firebaseRepository.deleteAlly(teamId, player.id))
-                if (written) {
-                    team.mkWorldRosters().firstOrNull { roster -> roster.players.any { it.playerId == player.id } }?.id?.toString()?.let { rosterId ->
-                        databaseRepository.updateUserRoster(player.id, rosterId = rosterId)
-                    }
-                } else success = false
             }
+            success
         }
-        return success
     }
 
     override suspend fun updateBotData(): Boolean {

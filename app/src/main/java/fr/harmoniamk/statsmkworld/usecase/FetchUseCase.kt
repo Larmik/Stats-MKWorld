@@ -55,7 +55,8 @@ interface FetchUseCaseInterface {
     /**
      * Rétablit en Room l'engagement (`currentWar`) des joueurs de la [war] en cours d'après RTDB et
      * ajoute (comme alliés) les joueurs engagés ou référencés par ses courses mais absents de Room.
-     * Renvoie les ids engagés ; `null` si une lecture RTDB échoue.
+     * Lecture complète : les sortants (engagés en Room, plus en RTDB) sont aussi libérés en Room.
+     * Renvoie les ids engagés ; `null` si une lecture RTDB échoue ou reste périmée après 3 essais.
      */
     suspend fun restoreCurrentWarPlayers(war: War): Set<String>?
 
@@ -201,6 +202,7 @@ class FetchUseCase @Inject constructor(
             dataStoreRepository.setMKCTeam(it)
             // Une seule lecture RTDB (délai borné) plutôt qu'une par joueur : rôle et currentWar.
             // Lecture en échec : Room intact (rôles, currentWar, id Discord) et synchro en échec.
+            val lineUpVersion = databaseRepository.lineUpVersion
             val users = firebaseRepository.getMembers(teamId)?.associateBy { user -> user.id } ?: return null
             // Avatar des membres : seul registry/players/{id} le porte (pas les endpoints
             // équipe) → résolu PAR membre, SÉQUENTIELLEMENT (une rafale parallèle se
@@ -241,7 +243,7 @@ class FetchUseCase @Inject constructor(
                 databaseRepository.getPlayers().firstOrNull().orEmpty()
                     .filter { player -> !player.isAlly && player.id !in memberIds }
                     .forEach { player -> databaseRepository.deletePlayer(player.id) }
-                entities.forEach { entity -> databaseRepository.writePlayer(entity) }
+                databaseRepository.syncPlayers(lineUpVersion, entities)
             }
         }
         return team
@@ -250,32 +252,45 @@ class FetchUseCase @Inject constructor(
     override suspend fun restoreCurrentWarPlayers(war: War): Set<String>? {
         val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return null
         val warId = war.id.toString()
-        val members = firebaseRepository.getMembers(teamId)
-        val allies = firebaseRepository.getAllies(teamId)
-        val engaged = (members.orEmpty() + allies.orEmpty())
-            .filter { it.currentWar == warId }
-            .map { it.id }
-        val localIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
-        engaged.filter { it in localIds }.forEach { databaseRepository.updateUser(it, warId) }
-        // Joueur d'une course ou engagé, absent de Room : repli MKCentral.
-        (war.tracks.flatMap { track -> track.positions.map { it.playerId } } + engaged).distinct()
-            .filter { it !in localIds }
-            .forEach { id ->
-                // Hors ligne, l'appel renvoie une erreur sans lever : joueur ignoré.
-                runCatching { mkCentralRepository.getPlayer(id).successResponse }
-                    .onFailure { error -> if (error is CancellationException) throw error }
-                    .getOrNull()?.let {
-                        // Une seule écriture : une annulation ne laisse pas l'allié sans son engagement.
-                        databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true).copy(currentWar = if (id in engaged) warId else ""))
-                    }
-            }
-        return engaged.toSet().takeIf { members != null && allies != null }
+        // Action de ce téléphone pendant la restauration : lecture périmée, on relit (essais bornés).
+        repeat(3) {
+            val lineUpVersion = databaseRepository.lineUpVersion
+            val members = firebaseRepository.getMembers(teamId)
+            val allies = firebaseRepository.getAllies(teamId)
+            val complete = members != null && allies != null
+            val engaged = (members.orEmpty() + allies.orEmpty())
+                .filter { it.currentWar == warId }
+                .map { it.id }
+            val localPlayers = databaseRepository.getPlayers().firstOrNull().orEmpty()
+            val localIds = localPlayers.map { it.id }.toSet()
+            // Lecture complète : un sortant remplacé ailleurs est aussi libéré, Room reste juste hors ligne.
+            val released = localPlayers.filter { complete && it.currentWar == warId && it.id !in engaged }.map { it.id }
+            databaseRepository.syncLineUp(
+                lineUpVersion,
+                released.associateWith { "" } + engaged.filter { it in localIds }.associateWith { warId }
+            )
+            // Joueur d'une course ou engagé, absent de Room : repli MKCentral.
+            (war.tracks.flatMap { track -> track.positions.map { it.playerId } } + engaged).distinct()
+                .filter { it !in localIds }
+                .forEach { id ->
+                    // Hors ligne, l'appel renvoie une erreur sans lever : joueur ignoré.
+                    runCatching { mkCentralRepository.getPlayer(id).successResponse }
+                        .onFailure { error -> if (error is CancellationException) throw error }
+                        .getOrNull()?.let {
+                            // Une seule écriture : une annulation ne laisse pas l'allié sans son engagement.
+                            databaseRepository.syncPlayers(lineUpVersion, listOf(PlayerEntity(player = it, isAlly = true).copy(currentWar = if (id in engaged) warId else "")))
+                        }
+                }
+            if (lineUpVersion == databaseRepository.lineUpVersion) return engaged.toSet().takeIf { complete }
+        }
+        return null
     }
 
     /** `false` si une lecture échoue (données locales non purgées) ou si le délai expire avant la lecture d'un allié absent de Room. */
     private suspend fun fetchAllies(teamId: String): Boolean {
         // Room lu avant RTDB : un allié ajouté entre les deux lectures n'est pas purgé.
         val players = databaseRepository.getPlayers().firstOrNull().orEmpty()
+        val lineUpVersion = databaseRepository.lineUpVersion
         // Lecture en échec : le cache local reste intact.
         val allies = firebaseRepository.getAllies(teamId) ?: return false
         val memberIds = players.filter { !it.isAlly }.map { it.id }.toSet()
@@ -293,9 +308,12 @@ class FetchUseCase @Inject constructor(
             // Son engagement est reporté avant la suppression du nœud allié (conservé si l'écriture échoue).
             val warId = ally.currentWar.orEmpty()
             val member = players.first { it.id == ally.id }
-            if (warId.isNotEmpty() && member.currentWar.isNullOrEmpty()) {
+            // Room déjà sur cette war : `users/` peut ne pas l'avoir, réécriture sans effet sinon.
+            if (warId.isNotEmpty() && (member.currentWar.isNullOrEmpty() || member.currentWar == warId)) {
+                // Line-up modifiée depuis la lecture : rien n'est reporté, repris à la prochaine synchro.
+                if (lineUpVersion != databaseRepository.lineUpVersion) return@forEach
                 if (!firebaseRepository.updatePlayerCurrentWar(teamId, member, warId)) return@forEach
-                databaseRepository.updateUser(member.id, warId)
+                databaseRepository.syncLineUp(lineUpVersion, mapOf(member.id to warId))
             }
             firebaseRepository.deleteAlly(teamId, ally.id)
         }
@@ -310,7 +328,7 @@ class FetchUseCase @Inject constructor(
                 runCatching { mkCentralRepository.getPlayer(ally.id).successResponse }
                     .onFailure { if (it is CancellationException) throw it }
                     .getOrNull()?.let {
-                        databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true).copy(currentWar = ally.currentWar.orEmpty()))
+                        databaseRepository.syncPlayers(lineUpVersion, listOf(PlayerEntity(player = it, isAlly = true).copy(currentWar = ally.currentWar.orEmpty())))
                     }
                 // Fiche en erreur comprise : une fiche supprimée ne bloque pas la synchro.
                 unread -= ally.id
@@ -399,10 +417,8 @@ class FetchUseCase @Inject constructor(
         // Seuls les joueurs encore engagés dans cette war : une war plus récente n'est pas touchée.
         val engaged = (members.map { it to false } + allies.map { it to true })
             .filter { it.first.currentWar == warId }
-        engaged.forEach { (user, isAlly) ->
-            firebaseRepository.releaseCurrentWar(teamId, user.id, isAlly)
-            databaseRepository.updateUser(user.id, "")
-        }
+        engaged.forEach { (user, isAlly) -> firebaseRepository.releaseCurrentWar(teamId, user.id, isAlly) }
+        databaseRepository.releaseLineUp(warId)
         var isCurrentWar = false
         val hasCurrentWar = firebaseRepository.hasCurrentWar(war.teamHost) ?: return
         if (hasCurrentWar) {

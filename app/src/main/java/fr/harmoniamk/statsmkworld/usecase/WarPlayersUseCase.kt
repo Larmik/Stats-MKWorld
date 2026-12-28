@@ -99,12 +99,15 @@ class WarPlayersUseCase @Inject constructor(
 
     override suspend fun refreshCurrentWars() {
         val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return
-        // Alliés en dernier : leur nœud prime sur un reliquat sous `users`.
-        val members = firebaseRepository.getMembers(teamId) ?: return
-        val allies = firebaseRepository.getAllies(teamId) ?: return
-        (members + allies)
-            .associate { it.id to it.currentWar.orEmpty() }
-            .forEach { (id, currentWar) -> databaseRepository.updateUser(id, currentWar) }
+        // Recopie ignorée si une action de ce téléphone écrit pendant la lecture : on relit (essais bornés).
+        repeat(3) {
+            val lineUpVersion = databaseRepository.lineUpVersion
+            // Alliés en dernier : leur nœud prime sur un reliquat sous `users`.
+            val members = firebaseRepository.getMembers(teamId) ?: return
+            val allies = firebaseRepository.getAllies(teamId) ?: return
+            databaseRepository.syncLineUp(lineUpVersion, (members + allies).associate { it.id to it.currentWar.orEmpty() })
+            if (lineUpVersion == databaseRepository.lineUpVersion) return
+        }
     }
 
     override fun activeWarIds(): Flow<Set<String>> = flow {

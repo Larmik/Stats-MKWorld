@@ -396,7 +396,7 @@ class AddWarViewModel @AssistedInject constructor(
         }
     }
 
-    /** Retourne true si la war est créée ; false sur tout refus ou échec (droits insuffisants silencieux, toast sur échec). */
+    /** Retourne true si la war est créée ; false sur tout refus ou échec (toast dans les deux cas). */
     private suspend fun createWarInternal(form: State): Boolean {
         if (dataStoreRepository.mkcTeam.firstOrNull() == null) {
             _toast.emit(R.string.addwar_error_no_team)
@@ -408,7 +408,10 @@ class AddWarViewModel @AssistedInject constructor(
             _toast.emit(R.string.addwar_error_offline)
             return false
         }
-        if (role < Role.ADMIN) return false
+        if (role < Role.ADMIN) {
+            _toast.emit(R.string.team_role_insufficient)
+            return false
+        }
         val roster = dataStoreRepository.mkcPlayer.firstOrNull()
             ?.mkWorldRoster()?.rosterID?.toString()
         if (roster == null) {
@@ -473,13 +476,13 @@ class AddWarViewModel @AssistedInject constructor(
             val lineUp = form.selectedPlayers
             lineUp.forEachIndexed { index, player ->
                 if (!firebaseRepository.updatePlayerCurrentWar(teamId, player, war.id.toString())) {
-                    // Pas de war : libère les joueurs écrits, l'échoué compris (écriture peut-être en file).
-                    lineUp.take(index + 1).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
+                    // Pas de war : libère les joueurs déjà écrits.
+                    lineUp.take(index).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
                     _toast.emit(R.string.addwar_error_offline)
                     return@withContext false
                 }
             }
-            lineUp.forEach { databaseRepository.updateUser(it.id, war.id.toString()) }
+            databaseRepository.writeLineUp(lineUp.associate { it.id to war.id.toString() })
             dataStoreRepository.setCurrentWar(war)
             firebaseRepository.writeCurrentWar(war)
             _goToCurrent.send(Unit)

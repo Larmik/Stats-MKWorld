@@ -25,14 +25,14 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -87,10 +87,11 @@ class AddTrackViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(State())
 
-    private val _backToWar = MutableSharedFlow<Unit>()
+    // Conflaté : le retour n'est pas perdu si l'activité est recréée.
+    private val _backToWar = Channel<Unit>(Channel.CONFLATED)
 
     private val positions = mutableListOf<PlayerPosition>()
-    val backToWar = _backToWar.asSharedFlow()
+    val backToWar = _backToWar.receiveAsFlow()
     private var details: WarDetails? = null
     private var isValidating = false
 
@@ -297,7 +298,7 @@ class AddTrackViewModel @Inject constructor(
                     dataStoreRepository.setCurrentWar(newWar)
                     firebaseRepository.writeCurrentWar(newWar)
                 }
-                _backToWar.emit(Unit)
+                _backToWar.send(Unit)
             }
 
         }

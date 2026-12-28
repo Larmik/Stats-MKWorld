@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,11 +37,19 @@ import javax.inject.Singleton
 interface DatabaseRepositoryInterface {
     fun getPlayers(): Flow<List<PlayerEntity>>
     fun getPlayer(playerId: String): Flow<PlayerEntity?>
-    suspend fun writePlayer(player: PlayerEntity)
+    /** À relever avant une lecture RTDB de `currentWar` recopiée ensuite en Room. */
+    val lineUpVersion: Int
+    /** `currentWar` écrits par une action de ce téléphone (`""` = libéré) : périme les lectures en vol. */
+    suspend fun writeLineUp(currentWars: Map<String, String>)
+    /** Libère les joueurs engagés dans [warId] ; périme les lectures en vol. */
+    suspend fun releaseLineUp(warId: String)
+    /** Recopie des `currentWar` lus à [version] ; ignorée si une action a écrit depuis. */
+    suspend fun syncLineUp(version: Int, currentWars: Map<String, String>)
+    /** Écrit des fiches lues à [version] ; si une action a écrit depuis, le `currentWar` de Room est gardé. */
+    suspend fun syncPlayers(version: Int, players: List<PlayerEntity>)
     suspend fun clearPlayers()
     suspend fun deletePlayer(id: String)
 
-    suspend fun updateUser(id: String, currentWar: String)
     suspend fun updateUser(id: String, role: Int)
     suspend fun updateUserRoster(id: String, rosterId: String)
 
@@ -99,15 +109,50 @@ class DatabaseRepository @Inject constructor(
     private val tournamentLocalDataSource: TournamentLocalDataSourceInterface,
 ) : DatabaseRepositoryInterface {
 
+    // Vérification de version et écriture Room indivisibles ; aucune attente réseau sous le verrou.
+    private val lineUpMutex = Mutex()
+
+    @Volatile
+    override var lineUpVersion = 0
+        private set
+
     override val unknownTeamName: String
         get() = context.getString(R.string.unknown_team)
 
     override fun getPlayers(): Flow<List<PlayerEntity>> = playerLocalDataSource.getAll().flowOn(Dispatchers.IO)
     override fun getPlayer(playerId: String): Flow<PlayerEntity?> = playerLocalDataSource.getById(playerId)
-    override suspend fun writePlayer(player: PlayerEntity) = withContext(Dispatchers.IO) { playerLocalDataSource.insert(player) }
+
+    override suspend fun writeLineUp(currentWars: Map<String, String>) = withContext(Dispatchers.IO) {
+        lineUpMutex.withLock {
+            lineUpVersion++
+            currentWars.forEach { (id, currentWar) -> playerLocalDataSource.setCurrentWar(id, currentWar) }
+        }
+    }
+
+    override suspend fun releaseLineUp(warId: String) = withContext(Dispatchers.IO) {
+        lineUpMutex.withLock {
+            lineUpVersion++
+            playerLocalDataSource.releaseCurrentWar(warId)
+        }
+    }
+
+    override suspend fun syncLineUp(version: Int, currentWars: Map<String, String>) = withContext(Dispatchers.IO) {
+        lineUpMutex.withLock {
+            if (version == lineUpVersion) currentWars.forEach { (id, currentWar) -> playerLocalDataSource.setCurrentWar(id, currentWar) }
+        }
+    }
+
+    override suspend fun syncPlayers(version: Int, players: List<PlayerEntity>) = withContext(Dispatchers.IO) {
+        lineUpMutex.withLock {
+            players.forEach { player ->
+                val kept = if (version == lineUpVersion) null else playerLocalDataSource.getById(player.id).firstOrNull()?.currentWar
+                playerLocalDataSource.upsert(kept?.let { player.copy(currentWar = it) } ?: player)
+            }
+        }
+    }
+
     override suspend fun clearPlayers() = withContext(Dispatchers.IO) { playerLocalDataSource.clear() }
 
-    override suspend fun updateUser(id: String, currentWar: String) = withContext(Dispatchers.IO) { playerLocalDataSource.setCurrentWar(id, currentWar) }
     override suspend fun updateUser(id: String, role: Int) = withContext(Dispatchers.IO) { playerLocalDataSource.setRole(id, role) }
     override suspend fun updateUserRoster(id: String, rosterId: String) = withContext(Dispatchers.IO) { playerLocalDataSource.setRosterId(id, rosterId) }
 

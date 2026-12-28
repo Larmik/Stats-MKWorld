@@ -197,13 +197,12 @@ class CurrentWarActionsViewModel @Inject constructor(
                 // La relecture d'ouverture ne doit pas écraser les currentWar écrits ci-dessous.
                 currentWarRefresh.cancelAndJoin()
                 val teamId = dataStoreRepository.hostTeamId(war.teamHost)
-                // Entrant d'abord : si sa lecture préalable échoue (hors ligne), ni RTDB ni Room ne changent.
+                // Entrant d'abord : s'il n'est pas écrit (hors ligne), ni le sortant ni Room ne changent.
                 val written = teamId != null &&
                         firebaseRepository.updatePlayerCurrentWar(teamId, newPlayer, war.id.toString())
                 if (teamId != null && written) {
                     firebaseRepository.releaseCurrentWar(teamId, oldPlayer.id, oldPlayer.isAlly)
-                    databaseRepository.updateUser(oldPlayer.id, "")
-                    databaseRepository.updateUser(newPlayer.id, war.id.toString())
+                    databaseRepository.writeLineUp(mapOf(oldPlayer.id to "", newPlayer.id to war.id.toString()))
                 }
                 _state.value = _state.value.copy(isSubstituting = false)
                 if (written) _onBack.send(Unit)
@@ -211,6 +210,8 @@ class CurrentWarActionsViewModel @Inject constructor(
                     actionInProgress = false
                     _toast.emit(R.string.sub_error)
                 }
+                // La relecture d'ouverture, coupée, est refaite : remplacements faits sur un autre téléphone.
+                warPlayersUseCase.refreshCurrentWars()
             }
         }
     }
@@ -231,11 +232,11 @@ class CurrentWarActionsViewModel @Inject constructor(
                 // War annulée : ne jamais la renvoyer, même validée auparavant sans réseau.
                 dataStoreRepository.removePendingWars(setOf(war.id.toString()))
                 val teamId = dataStoreRepository.hostTeamId(war.teamHost)
-                _state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
-                    databaseRepository.updateUser(it.id, "")
-                    // Sans lecture : mise en file par le SDK hors ligne, comme la suppression de la war.
-                    if (teamId != null) firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)
-                }
+                val engaged = _state.value.players.orEmpty().filter { it.currentWar == war.id.toString() }
+                // Sans lecture : mise en file par le SDK hors ligne, comme la suppression de la war.
+                if (teamId != null) engaged.forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
+                // Room après la mise en file RTDB : une lecture qui suit voit la libération.
+                databaseRepository.writeLineUp(engaged.associate { it.id to "" })
                 // Local d'abord : app tuée entre les deux, aucune war fantôme ne reste.
                 dataStoreRepository.deleteCurrentWar()
                 firebaseRepository.deleteCurrentWar(war.teamHost)

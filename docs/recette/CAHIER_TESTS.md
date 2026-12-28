@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 655 cas, 148 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #503, #515, #520, #521, #525, #534) plus les lots #248 et #249.
+- **Périmètre actuel** : 659 cas, 148 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #503, #515, #520, #521, #525, #534) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -634,6 +634,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. `adb shell am start -a android.intent.action.VIEW -d "mailto:x" -n fr.harmoniamk.statsmkworld/.activity.MainActivity`, app fermée puis ouverte. 2. `pidof` ; dump.
 - **Attendu** : aucun crash ; l'app démarre ou reste sur son écran normal.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1` · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-3.48 — Inscription et déconnexion avec recréation de l'activité  📱🎯 `#534`
+- **Étapes** : 1. `pm clear` ; se connecter ; pendant la synchro, `adb shell settings put system font_scale 1.15` (recrée l'activité). 2. Profil › « Se déconnecter » › « Déconnexion » ; pendant le loader, `font_scale 1.0`.
+- **Attendu** : après 1 : arrivée sur l'Accueil ; après 2 : retour à l'écran de connexion. Aucun écran bloqué.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `F-Discord`, `I-Neuf` · **Grappe** : `G-DESTRUCTIF` · **Raison** : OAuth Discord et recréation à placer pendant l'attente
 - [ ] OK [ ] KO
 
 ---
@@ -1727,6 +1733,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : base locale sans saison à préparer
 - [ ] OK [ ] KO
 
+### CT-8.37 — Création refusée : rôle abaissé assistant ouvert  📱🔥🎯 `#534`
+- **Étapes** : 1. Session `C-Admin` sur l'équipe dédiée ; Wars › « + » › adversaire › 6 joueurs, rester au récap. 2. REST : passer le `role` de ce joueur à 0. 3. « Démarrer la war » ; `GET currentWars`. 4. Réimporter l'équipe.
+- **Attendu** : toast « Ton rôle ne permet pas cette action » ; l'écran reste sur le récap ; aucune war créée, aucun joueur engagé.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : rôle à préparer en base
+- [ ] OK [ ] KO
+
 ---
 
 ## 9. War en cours : suivi, annulation et reprise
@@ -1838,7 +1850,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-9.16 — Line-up vue par un coéquipier après un remplacement  📱🔥🎯 `#534`
 - **Étapes** : 1. A1 (créateur) et A2 (même équipe), war en cours. 2. A1 : remplacer un joueur avant la course suivante. 3. A2 : revenir à l'Accueil, rouvrir la war en cours ; dump. 4. Variante : engager un allié à la création et ouvrir la war sur A2.
-- **Attendu** : A2 liste le remplaçant (et l'allié engagé), même sans course courue ; le sortant sans course n'est plus listé.
+- **Attendu** : A2 liste le remplaçant (et l'allié engagé), même sans course courue ; le sortant sans course n'est plus listé. 5. Sur A2, après cet affichage, mode avion puis rouvrir : le sortant n'est pas réapparu (libéré aussi en base locale). Sans relecture en ligne préalable, il reste affiché hors ligne (limite connue).
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `A2`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : second appareil requis
 - [ ] OK [ ] KO
 
@@ -1858,6 +1870,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Appareil ≥ 600 dp (Android 16+), war en cours, réseau bridé. 2. Valider une pénalité puis pivoter aussitôt. 3. Recommencer avec un remplacement, une annulation et une édition de course.
 - **Attendu** : l'écran se ferme comme sans rotation ; il ne reste pas ouvert avec des boutons inertes.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : rotation à placer pendant l'écriture
+- [ ] OK [ ] KO
+
+### CT-9.20 — Validation d'une course avec recréation de l'activité  📱🎯 `#534`
+- **Étapes** : 1. War en cours ; saisir une course jusqu'au résumé ; réseau bridé. 2. Valider puis aussitôt `adb shell settings put system font_scale 1.15`. 3. Remettre `1.0`.
+- **Attendu** : retour à la war en cours, course enregistrée une seule fois ; l'écran de saisie ne reste pas ouvert.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : recréation à placer pendant l'écriture
 - [ ] OK [ ] KO
 
 ---
@@ -1960,10 +1978,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-10.15 — Annulation puis remplacement hors ligne  📱🔥🎯 `#436` `#444`
-- **Note** : les libérations de joueurs (annulation) partent en file sans lecture ; le remplacement exige la lecture puis l'écriture du joueur entrant. Si le réseau tombe entre les deux, l'écriture reste en file RTDB et peut aboutir plus tard.
-- **Étapes** : 1. War en cours ; mode avion. 2. « Remplacement » ; relever le délai de retour et l'écran. 3. « Annuler la war » ; idem. 4. Rétablir ; comparer Room (écran) et RTDB.
-- **Attendu** : après 2 : loader « Remplacement en cours… » puis, en ~10 s au plus, toast « Échec du remplacement, vérifie ta connexion » ; l'écran reste sur les actions, Room (composition affichée) est inchangé. Après 3 : la war est annulée sans attente. Après 4 : Room et RTDB sont cohérents.
+### CT-10.15 — Annulation puis remplacement hors ligne  📱🔥🎯 `#436` `#444` `#534`
+- **Note** : les libérations de joueurs (annulation) partent en file sans lecture ; le remplacement exige la lecture puis l'écriture du joueur entrant. Si le réseau tombe entre les deux, l'engagement non confirmé de l'entrant est suivi d'une libération mise en file.
+- **Étapes** : 1. War en cours ; mode avion. 2. « Remplacement » ; relever le délai de retour et l'écran. 3. « Annuler la war » ; idem. 4. Rétablir ; comparer Room (écran) et RTDB. 5. Variante : nouvelle war, « Remplacer » et couper le réseau aussitôt ; rétablir sans fermer l'app ; `GET users`.
+- **Attendu** : après 2 : loader « Remplacement en cours… » puis, en ~10 s au plus, toast « Échec du remplacement, vérifie ta connexion » ; l'écran reste sur les actions, Room (composition affichée) est inchangé. Après 3 : la war est annulée sans attente. Après 4 : Room et RTDB sont cohérents. Après 5 : si l'échec a été annoncé, l'entrant a un `currentWar` vide et le sortant reste engagé.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `W-EnCours`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : délais et cohérence à juger
 - [ ] OK [ ] KO
 
@@ -2003,6 +2021,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. War en cours avec une pénalité, créée par un autre membre du roster. 2. Ouvrir la bannière ; dump.
 - **Attendu** : la pénalité est déduite du score ; ni « Plus d'actions » ni « Retirer » ne sont proposés.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : deux comptes du même roster
+- [ ] OK [ ] KO
+
+### CT-10.22 — Remplacement pendant la restauration de la composition  📱🔥🎯 `#534`
+- **Étapes** : 1. War en cours ; réseau lent. 2. Ouvrir la war en cours puis, sans attendre la fin du chargement, « Plus d'actions » › « Remplacement » › valider. 3. Attendre 30 s ; revenir à la war en cours ; dump ; `GET users`. 4. Mode avion ; rouvrir la war en cours ; dump.
+- **Attendu** : la composition affichée et `users/` portent l'entrant ; le sortant n'est pas réengagé, y compris hors ligne.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `N-Avion` · **Grappe** : `G-WAR` · **Raison** : action à placer pendant la lecture réseau
 - [ ] OK [ ] KO
 
 ---
@@ -3444,8 +3468,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-17.50 — Rôle abaissé alors que le bouton est encore affiché  📱🔥🎯  `#534`
-- **Étapes** : 1. Session `C-Admin` sur l'équipe dédiée, Profil › « Équipe » (bouton « Ajouter un allié » affiché). 2. REST : passer le `role` de ce joueur à 0. 3. Tenter d'ajouter un allié ; `GET newAllies`. 4. Même scénario avec un Leader non MKCentral et « Démarrer une nouvelle saison » ; `GET seasons/3240`. 5. Réimporter l'équipe.
-- **Attendu** : toast « Ton rôle ne permet pas cette action » dans les deux cas ; aucune écriture dans `newAllies` ni `seasons` ; aucun crash.
+- **Étapes** : 1. Session `C-Admin` sur l'équipe dédiée, Profil › « Équipe » (bouton « Ajouter un allié » affiché). 2. REST : passer le `role` de ce joueur à 0. 3. Tenter d'ajouter un allié ; `GET newAllies`. 4. Même scénario avec un Leader non MKCentral et « Démarrer une nouvelle saison » ; `GET seasons/3240`. 5. Avec `C-Admin` : ouvrir le profil d'un joueur hors équipe (bouton « Ajouter en tant qu'allié » affiché), passer le `role` à 0, appuyer. 6. Réimporter l'équipe.
+- **Attendu** : toast « Ton rôle ne permet pas cette action » dans les trois cas ; aucune écriture dans `newAllies` ni `seasons` ; aucun crash.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : rôles à préparer en base
 - [ ] OK [ ] KO
 
@@ -5258,7 +5282,7 @@ Recette du 2026-12-25.
 | #520 | Bugs des revues : connexion, war en cours, navigation, profil, affichage, plateforme | CT-2.10, CT-2.11, CT-2.12, CT-3.11, CT-3.26, CT-3.29, CT-3.34, CT-3.35, CT-3.36, CT-3.37, CT-3.38, CT-3.39, CT-3.40, CT-4.40, CT-4.41, CT-5.9, CT-5.10, CT-5.11, CT-6.4, CT-6.26, CT-7.36, CT-7.37, CT-7.38, CT-7.41, CT-7.42, CT-7.43, CT-7.44, CT-7.45, CT-8.31, CT-8.32, CT-11.38, CT-11.39, CT-11.40, CT-11.41, CT-13.24, CT-13.25, CT-14.1, CT-14.4, CT-14.10, CT-15.41, CT-15.44, CT-17.7, CT-17.11, CT-17.36, CT-17.37, CT-17.38, CT-18.9, CT-18.11, CT-19.18, CT-19.19, CT-20.4, CT-20.13, CT-21.8, CT-25.11, CT-25.24, CT-25.36, CT-25.37, CT-25.38, CT-25.39 |
 | #521 | Suggestions des revues : interface, textes et robustesse | CT-3.22, CT-7.15, CT-9.14, CT-11.1, CT-13.6, CT-15.3, CT-16.7, CT-17.6, CT-25.15, CT-25.19, CT-25.23 |
 | #525 | Restes de la review : pluriels, mise en forme, drapeaux Gradle, pénalités | CT-17.43 |
-| #534 | Super ticket : constats de l\'analyse du 28/12 | CT-3.4, CT-3.43, CT-3.44, CT-3.46, CT-3.47, CT-4.9, CT-4.43, CT-4.44, CT-7.47, CT-8.34, CT-8.35, CT-8.36, CT-9.2, CT-9.14, CT-9.16, CT-9.17, CT-9.18, CT-9.19, CT-10.11, CT-11.43, CT-11.44, CT-11.45, CT-14.33, CT-14.35, CT-15.45, CT-17.21, CT-17.41, CT-17.44, CT-17.45, CT-17.48, CT-17.49, CT-17.50, CT-17.51, CT-17.52, CT-17.53, CT-18.17, CT-20.14, CT-20.15, CT-20.16, CT-22.6, CT-23.2, CT-23.12, CT-23.13, CT-23.14, CT-23.15, CT-26.20 |
+| #534 | Super ticket : constats de l\'analyse du 28/12 | CT-3.4, CT-3.43, CT-3.44, CT-3.46, CT-3.47, CT-3.48, CT-4.9, CT-4.43, CT-4.44, CT-7.47, CT-8.34, CT-8.35, CT-8.36, CT-8.37, CT-9.2, CT-9.14, CT-9.16, CT-9.17, CT-9.18, CT-9.19, CT-9.20, CT-10.11, CT-10.15, CT-10.22, CT-11.43, CT-11.44, CT-11.45, CT-14.33, CT-14.35, CT-15.45, CT-17.21, CT-17.41, CT-17.44, CT-17.45, CT-17.48, CT-17.49, CT-17.50, CT-17.51, CT-17.52, CT-17.53, CT-18.17, CT-20.14, CT-20.15, CT-20.16, CT-22.6, CT-23.2, CT-23.12, CT-23.13, CT-23.14, CT-23.15, CT-26.20 |
 
 **Total : 144 tickets référencés.**
 

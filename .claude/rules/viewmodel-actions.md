@@ -28,7 +28,8 @@ paths:
 - Écriture suivie d'une navigation : garde anti double appui dans le VM, événement émis après la
   dernière écriture (la navigation annule `viewModelScope`).
 - Écriture d'une war, en cours comprise (saisie, pénalité, édition) : DataStore / Room d'abord, RTDB
-  ensuite, sans lecture réseau bloquante avant.
+  ensuite, sans lecture réseau bloquante avant. Exception, libération des joueurs à l'annulation
+  et à la validation : cf. `data-repositories.md` § Écriture.
 - Suite d'écritures qui doit aller au bout (création, validation, annulation, remplacement) : sous
   `withContext(NonCancellable)`.
 - Action gardée par le rôle : `currentRoleOrNull()`, `null` → message d'erreur, jamais de sortie

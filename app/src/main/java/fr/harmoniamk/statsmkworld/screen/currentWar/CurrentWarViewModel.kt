@@ -197,20 +197,21 @@ class CurrentWarViewModel @Inject constructor(
         viewModelScope.launch {
             // La suppression de la war en cours fait quitter l'écran : la validation va à son terme.
             withContext(NonCancellable) {
-                // Local d'abord : historique Room, joueurs libérés, war en cours purgée ; l'écriture RTDB
+                // Local d'abord : historique Room, war en cours purgée ; l'écriture RTDB
                 // (clé = id de la war, donc sans doublon) est mise en file par le SDK hors ligne.
                 // Marquée avant l'écriture Room : la synchro la conserve et la renvoie tant que RTDB ne l'a pas reçue.
                 dataStoreRepository.addPendingWar(war.id.toString())
                 databaseRepository.writeWar(WarEntity(war))
                 val players = databaseRepository.getPlayers().firstOrNull()
                     ?.filter { it.currentWar == war.id.toString() }.orEmpty()
-                players.forEach { databaseRepository.updateUser(it.id, "") }
                 dataStoreRepository.deleteCurrentWar()
                 // Libération des joueurs côté RTDB sans lecture (file SDK si hors ligne), avant la
                 // suppression de la war en cours qui déclenche le retour.
                 dataStoreRepository.hostTeamId(war.teamHost)?.let { teamId ->
                     players.forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
                 }
+                // Room après la mise en file RTDB : une lecture qui suit voit la libération.
+                databaseRepository.writeLineUp(players.associate { it.id to "" })
                 firebaseRepository.deleteCurrentWar(war.teamHost)
                 // En dernier : son accusé retire la marque, la fin de war est alors déjà reçue (file ordonnée).
                 firebaseRepository.writeWar(war)
