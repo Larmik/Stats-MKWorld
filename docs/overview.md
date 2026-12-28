@@ -158,7 +158,6 @@ Suivis : `database.rules.json` et `firebase.json` (règles RTDB), `app/src/main/
 Issus d'une lecture statique, non reproduits sur appareil ; détail et références dans
 [review-initiale.md](review-initiale.md).
 
-- **Stats individuelles** sur 5 / 10 wars : bilan et indicateurs ne portent pas sur les mêmes wars (R4).
 - **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay ; les règles RTDB du dépôt
   exigent une authentification que l'overlay n'aurait pas (R5, à confirmer avant déploiement).
 - **Sécurité** : toute la RTDB ouverte à un compte anonyme (R6, déjà suivi : #267) ; secret Discord dans l'APK (O14, déjà suivi : #126).

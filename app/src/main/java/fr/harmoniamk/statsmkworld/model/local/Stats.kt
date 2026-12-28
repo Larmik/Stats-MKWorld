@@ -9,12 +9,15 @@ import fr.harmoniamk.statsmkworld.extension.sizeOrOne
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toPercentString
 import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
+import fr.harmoniamk.statsmkworld.extension.windowStartId
 
 data class Stats(
     val warStats: WarStats,
     val warScores: List<RankedWarScore>,
     val maps: List<TrackStats>,
-    val averageForMaps: List<TrackStats>,
+    // Wars dont les courses alimentent les indicateurs de course : en vue joueur 12p, wars
+    // partielles comprises.
+    val trackWars: List<WarDetails>,
     // userId non-null ⇒ vue joueur : active les stats individuelles avancées
     // (contribution à l'équipe, distribution des positions). Défaut null pour ne
     // pas casser les sites d'appel équipe/adversaire ni la preview.
@@ -23,17 +26,6 @@ data class Stats(
     val averagePoints: Double =
         warScores.sumOf { it.score }.toDouble() / warScores.sizeOrOne()
     val averagePointsLabel: String = averagePoints.warScoreToDiff(warStats.is24p)
-    // Vraie moyenne des positions du joueur sur ses manches ; null hors vue joueur ou sans manche.
-    val averagePlayerPosition: Double? = warScores
-        .flatMap { it.war.warTracks }
-        .mapNotNull { track -> track.track.positions.firstOrNull { it.playerId == userId }?.position }
-        .takeIf { userId != null && it.isNotEmpty() }
-        ?.average()
-
-    val mapsWon = averageForMaps.takeIf { it.isNotEmpty() }?.let {
-        it.count { (it.teamScore ?: 0.0) > ScoringConstants.MID_TRACK_SCORE }.percentOf(it.size).toPercentString()
-    }
-
     // Tri chronologique (war.id = timestamp), couple (WarDetails, score). Source UNIQUE de tri pour
     // toutes les stats temporelles (séries, forme récente) — ne pas réintroduire de tri parallèle.
     private val chronologicalScores: List<RankedWarScore> =
@@ -45,6 +37,25 @@ data class Stats(
     // Mode 12p/24p (propagé depuis WarStats) : base des marges/outcomes et étendue de la
     // distribution des positions (P1→P12 ou P1→P24).
     private val is24p: Boolean = warStats.is24p
+
+    // Vraie moyenne des positions du joueur sur ses manches ; null hors vue joueur ou sans manche.
+    val averagePlayerPosition: Double? = tracksSince(null)
+        .mapNotNull { track -> track.track.positions.firstOrNull { it.playerId == userId }?.position }
+        .takeIf { userId != null && it.isNotEmpty() }
+        ?.average()
+
+    val mapsWon = tracksSince(null).takeIf { it.isNotEmpty() }?.let { list ->
+        list.count { it.teamScore > ScoringConstants.MID_TRACK_SCORE }.percentOf(list.size).toPercentString()
+    }
+
+    /**
+     * Courses depuis la war [fromWarId] (null = toutes) ; en vue joueur, toutes celles qu'il a
+     * courues et seulement elles.
+     */
+    private fun tracksSince(fromWarId: Long?): List<WarTrackDetails> = trackWars
+        .filter { fromWarId == null || it.war.id >= fromWarId }
+        .flatMap { it.warTracks }
+        .filter { userId == null || it.track.hasPlayer(userId) }
 
     /** Série en cours (la plus récente), signée : >0 victoires, <0 défaites, 0 aucune. */
     val currentStreak: Int = currentStreakOf(chronologicalWars)
@@ -113,28 +124,31 @@ data class Stats(
     // - score moyen par war (playerScore en vue joueur, total équipe sinon) ;
     // - position moyenne du joueur (vue joueur) / score moyen par manche (équipe) ;
     // - % de manches gagnées (teamScore de manche > 41) ;
-    // - shocks par war (total shocks filtrés joueur / nb de wars, cf. section détails).
+    // - shocks par war (vue joueur : toutes les wars où il a couru, partielles comprises).
     // Les deltas des 5/10 dernières sont mesurés vs l'all-time ; leur SENS dépend de
     // l'indicateur (position : plus bas = mieux) et est géré à l'affichage.
 
     /** Forme all-time (toutes les wars) : base des deltas des fenêtres récentes. */
-    val allTimeForm: FormStats? = formStats(chronologicalScores)
+    val allTimeForm: FormStats? = formStats(null)
 
-    /** Forme sur les 5 dernières wars ; null si aucune war. */
-    val recentForm5: FormStats? = formStats(chronologicalScores.takeLast(5))
+    /** Forme sur les 5 dernières wars ; null sans war ni course. */
+    val recentForm5: FormStats? = formStats(5)
 
-    /** Forme sur les 10 dernières wars ; null si aucune war. */
-    val recentForm10: FormStats? = formStats(chronologicalScores.takeLast(10))
+    /** Forme sur les 10 dernières wars ; null sans war ni course. */
+    val recentForm10: FormStats? = formStats(10)
 
     /**
-     * Construit une [FormStats] sur une fenêtre de wars (déjà triée chrono).
+     * Construit une [FormStats] sur les [lastN] dernières wars (null = toutes) ; les indicateurs
+     * de course couvrent toutes les courses depuis la première war de la fenêtre.
      * Les deltas sont mesurés vs [allTimeForm] (null pour l'all-time lui-même, ou si
      * l'un des termes manque).
      */
-    private fun formStats(scores: List<RankedWarScore>): FormStats? {
-        if (scores.isEmpty()) return null
+    private fun formStats(lastN: Int?): FormStats? {
+        val scores = lastN?.let { chronologicalScores.takeLast(it) } ?: chronologicalScores
+        val startId = chronologicalWars.windowStartId(lastN)
+        val tracks = tracksSince(startId)
+        if (scores.isEmpty() && tracks.isEmpty()) return null
         val wars = scores.map { it.war }
-        val tracks = wars.flatMap { it.warTracks }
 
         val winrate = winrateOf(wars)
         val avgScore = averageScoreOf(scores)
@@ -154,8 +168,11 @@ data class Stats(
         val mapsWonPct = tracks
             .takeIf { it.isNotEmpty() }
             ?.let { list -> list.count { it.teamScore > ScoringConstants.MID_TRACK_SCORE }.percentOf(list.size) }
-        // Shocks par war — shocks filtrés selon la vue / nb de wars.
-        val shocksPerWar = wars
+        // Vue joueur : un éclair est lié à un circuit, les wars partielles comptent.
+        val shockWars = userId
+            ?.let { id -> trackWars.filter { (startId == null || it.war.id >= startId) && it.war.playedAnyTrack(id) } }
+            ?: wars
+        val shocksPerWar = shockWars
             .takeIf { it.isNotEmpty() }
             ?.let { it.totalShocks(userId).toFloat() / it.size }
 
@@ -233,10 +250,8 @@ data class Stats(
     fun positionDistributionFor(lastN: Int?): List<Pair<Int, Int>> = when (userId) {
         null -> listOf()
         else -> {
-            val windowWars = lastN?.let { chronologicalWars.takeLast(it) } ?: chronologicalWars
-            val positions = windowWars
-                .flatMap { it.war.tracks }
-                .mapNotNull { track -> track.positions.firstOrNull { it.playerId == userId }?.position }
+            val positions = tracksSince(chronologicalWars.windowStartId(lastN))
+                .mapNotNull { track -> track.track.positions.firstOrNull { it.playerId == userId }?.position }
             val range = if (is24p) 1..24 else 1..12
             range.map { pos -> pos to positions.count { it == pos } }
         }

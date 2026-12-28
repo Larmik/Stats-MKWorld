@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 575 cas, 137 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491) plus les lots #248 et #249.
+- **Périmètre actuel** : 576 cas, 138 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -919,9 +919,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-6.4 — Position moyenne : jamais « 0 »  📱 `#160` `#300` `#347`
+### CT-6.4 — Position moyenne : jamais « 0 »  📱 `#160` `#300` `#347` `#492`
 - **Étapes** : 1. Accueil, « Moi », « Tout l'historique » ; dump. 2. Ouvrir le menu de saison, choisir « Saison 1 » ; dump. 3. Choisir « Saison 4 » ; dump.
-- **Attendu** : la tuile de position moyenne vaut **6,2** après 1, 2 et 3 (une décimale sur l'Accueil ; valeurs 6,20, 6,18 et 6,16) (`ATTENDUS.md` § Larii par saison) ; elle n'est jamais « 0 » ni une plage (`4 - 5`). Le cas « positions 1 puis 2 → 1,5 » est couvert par CT-25.3.
+- **Attendu** : la tuile de position moyenne vaut **6,2** après 1 et 2, **6,1** après 3 (une décimale sur l'Accueil ; valeurs 6,20, 6,16 et 6,15, sur toutes les courses courues, wars partielles comprises) ; elle n'est jamais « 0 » ni une plage (`4 - 5`). Le cas « positions 1 puis 2 → 1,5 » est couvert par CT-25.3.
 - **Note** : l'Accueil affiche une décimale, Stats deux ; arbitrage en attente (`review-initiale.md` O6).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
@@ -1049,10 +1049,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : chargement transitoire jugé sur l'enregistrement
 - [ ] OK [ ] KO
 
-### CT-6.25 — Score moyen sans war entière  📱🎯 `#443`
+### CT-6.25 — Score moyen sans war entière  📱🎯 `#443` `#492`
 - **Prérequis** : joueur sans aucune war jouée en entier sur la saison choisie.
 - **Étapes** : 1. Accueil, « Moi », saison choisie ; dump.
-- **Attendu** : « Score moyen » affiche « - », comme les autres chiffres clés, jamais « 0 ».
+- **Attendu** : « Score moyen » affiche « - », jamais « 0 » ; la position moyenne reste renseignée si le joueur a couru au moins une course.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2295,9 +2295,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.4 — Deux ouvertures successives  📱 `#193` `#308`
+### CT-14.4 — Deux ouvertures successives  📱 `#193` `#308` `#492`
 - **Étapes** : 1. Classements › « Joueurs », saison 3 ; ouvrir « Larii » ; dump → `s3` ; retour. 2. Menu de saison › « Saison 1 » ; rouvrir « Larii » ; dump → `s1`.
-- **Attendu** : `s3` : winrate **42,42 %** ; `s1` : winrate **44,57 %**, position **6,18** (pas de valeur résiduelle de la saison 3).
+- **Attendu** : `s3` : winrate **42,42 %** ; `s1` : winrate **44,57 %**, position **6,16** (pas de valeur résiduelle de la saison 3).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2319,10 +2319,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.8 — Tuiles d'indicateurs et bouton ⓘ  📱 `#308`
+### CT-14.8 — Tuiles d'indicateurs et bouton ⓘ  📱 `#308` `#492`
 - **Étapes** : 1. Stats › « Individuelles », saison 4 ; dump. 2. Pour chaque bouton ⓘ du dump (nœuds `content-desc` « info »), l'appuyer ; dump + capture ; fermer. 3. Répéter en « Équipe ». 4. Répéter avec la langue en (`cmd locale set-app-locales … --locales en`) pour deux ⓘ.
 - **Attendu** : chaque appui ouvre une explication d'une phrase présente dans le dump (ex. « Points bruts que tu marques en moyenne par war… » pour Points / war) et se ferme (le dump suivant ne la contient plus) ; aucun libellé vide ; chaque explication correspond à la période et à la vue affichées. **Verdict humain sur capture** : aucun texte tronqué, FR et EN.
-- **Note** : KO attendu : des explications annoncent « sur tout l'historique » ou « tes scores » quelles que soient la période et la vue (`review-initiale.md` O12).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` · **Grappe** : `G-LECTURE` · **Raison** : troncature du texte jugée sur capture ; présence et fermeture assertables
 - [ ] OK [ ] KO
 
@@ -2332,9 +2331,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : couleurs jugées sur capture ; présence des flèches assertable
 - [ ] OK [ ] KO
 
-### CT-14.10 — Position moyenne : décimale  📱 `#308` `#347`
+### CT-14.10 — Position moyenne : décimale  📱 `#308` `#347` `#492`
 - **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; dump. 2. Menu de saison › « Saison 1 » ; dump. 3. « Saison 4 » ; dump.
-- **Attendu** : position moyenne **6,2**, **6,18**, **6,16** (jusqu'à deux décimales, virgule, zéros finaux retirés : 6,20 s'affiche 6,2), jamais « 0 » ni un entier tronqué (cf. CT-6.4 ; cas positions 1 et 2 → 1,5 : CT-25.3).
+- **Attendu** : position moyenne **6,2**, **6,16**, **6,15** (toutes les courses courues, wars partielles comprises ; jusqu'à deux décimales, virgule, zéros finaux retirés : 6,20 s'affiche 6,2), jamais « 0 » ni un entier tronqué (cf. CT-6.4 ; cas positions 1 et 2 → 1,5 : CT-25.3).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2368,21 +2367,21 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.16 — Contribution (Individuelles)  📱 `#308` `#348`
+### CT-14.16 — Contribution (Individuelles)  📱 `#308` `#348` `#492`
 - **Étapes** : 1. Stats › « Individuelles », « Saison 4 » ; dump. 2. « Tout l'historique » ; dump. 3. Session `C-Membre` AFtt11 (71991, aucune war) ; Stats › « Individuelles » ; dump.
-- **Attendu** : saison 4 : « 17,22 % des points de l'équipe » et « 20,61 % des shocks de l'équipe » ; tout l'historique : **17,14 %** (33845 / 197492 points) et **21,53 %** (183 / 850 shocks), parts calculées sur les wars entières de Larii ; AFtt11 : état vide, ni « NaN » ni « Infinity », `pidof` non vide.
+- **Attendu** : saison 4 : « 17,22 % des points de l'équipe » et « 20,61 % des shocks de l'équipe » ; tout l'historique : **17,14 %** (33845 / 197492 points) et **21,39 %** (185 / 865 shocks) ; points sur les wars entières de Larii, éclairs sur toutes les wars où il a couru ; AFtt11 : état vide, ni « NaN » ni « Infinity », `pidof` non vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.17 — Contributeurs et baggeurs (Équipe)  📱 `#308` `#348`
+### CT-14.17 — Contributeurs et baggeurs (Équipe)  📱 `#308` `#348` `#492`
 - **Étapes** : 1. Stats › « Équipe », « Tout l'historique » ; défiler jusqu'à « Contributeurs » ; dump. 2. Défiler jusqu'à « Meilleurs baggeurs » ; dump.
-- **Attendu** : dans chaque classement, les parts (« x % des points », « x % des shocks ») sont **décroissantes** de haut en bas ; ni les parts de points ni les parts de shocks ne somment à 100 % (chaque part a pour dénominateur les wars entières du joueur) ; « Symen » (joueur remplaçant, war n° 89) est présent avec une part > 0.
+- **Attendu** : dans chaque classement, les parts (« x % des points », « x % des shocks ») sont **décroissantes** de haut en bas ; ni les parts de points ni les parts de shocks ne somment à 100 % (dénominateur des points : les wars entières du joueur ; des éclairs : les wars où il a couru au moins une course) ; parts d'éclairs : « Symen » **12,12 %** (24 / 198), « Nosta » **27,70 %** (123 / 444), « Arthug » **21,69 %** (41 / 189), « Larii » **21,39 %** ; « Symen » (joueur remplaçant, war n° 89) est présent avec une part > 0.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.18 — Histogramme des positions (vue Individuelles)  📱 `#308` `#350`
+### CT-14.18 — Histogramme des positions (vue Individuelles)  📱 `#308` `#350` `#492`
 - **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; défiler jusqu'à « Distribution des positions » ; dump. 2. « Équipe » ; dump.
-- **Attendu** : 1 : **12** barres (positions 1 à 12) dont la somme des valeurs = **4716** (393 wars entières × 12 courses ; `ATTENDUS.md` § Joueur de référence Larii, par saison : les 4761 courses jouées incluent les wars partielles, non comptées) ; 2 : le dump ne contient pas l'histogramme (pas d'histogramme en Équipe, comportement attendu).
+- **Attendu** : 1 : **12** barres (positions 1 à 12) dont la somme des valeurs = **4761** (toutes les courses courues, wars partielles comprises ; `ATTENDUS.md` § Joueur de référence Larii, par saison, colonne « Courses jouées ») ; 2 : le dump ne contient pas l'histogramme (pas d'histogramme en Équipe, comportement attendu).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2422,9 +2421,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.25 — Stats sans war  📱🎯 `#308` `#346`
+### CT-14.25 — Stats sans war  📱🎯 `#308` `#346` `#492`
 - **Étapes** : 1. Session `S-Matrice` 62790 iKamZ ; Stats › « Équipe » ; menu de saison › « Saison 1 » (aucune war) ; dump + capture. 2. « Individuelles » ; dump + capture.
-- **Attendu** : dumps sans « NaN », « Infinity » ni winrate « 0 % » présenté comme résultat ; message « Aucune war sur cette saison » à la place des cartes (Équipe comme Individuelles) ; `pidof` non vide. Le message dépend de la sélection entière (saison, filtre) : une période vide d'une saison non vide ne l'affiche pas. **Verdict humain sur capture** : écran lisible, aucune section cassée.
+- **Attendu** : dumps sans « NaN », « Infinity » ni winrate « 0 % » présenté comme résultat ; message « Aucune war sur cette saison » à la place des cartes (Équipe comme Individuelles) ; `pidof` non vide. Le message suppose, en « Individuelles », aucune war entière **et** aucune course courue (cf. CT-14.32), et dépend de la sélection entière (saison, filtre) : une période vide d'une saison non vide ne l'affiche pas. **Verdict humain sur capture** : écran lisible, aucune section cassée.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : lisibilité de l'état vide jugée sur capture ; absence de NaN assertable
 - [ ] OK [ ] KO
 
@@ -2458,11 +2457,17 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-14.31 — Joueur absent d'une partie des dernières wars  📱🎯
+### CT-14.31 — Joueur absent d'une partie des dernières wars  📱🎯 `#492`
 - **Étapes** : 1. Stats › « Individuelles », « 5 dern. » puis « 10 dern. », avec un joueur absent d'une partie des dernières wars d'équipe.
-- **Attendu** : bilan, indicateurs et delta portent sur les mêmes wars.
-- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` R4).
+- **Attendu** : bilan, indicateurs, records, delta, podiums d'adversaires, contribution et participation partent de la 5ᵉ / 10ᵉ dernière war jouée en entier par le joueur ; s'il en a joué moins, ils portent sur toute la période filtrée. Position moyenne, répartition des positions, courses gagnées et Top 6 / Bot 6 comptent toutes les courses courues depuis cette war, wars partielles comprises. Les éclairs (éclairs / war et part de la contribution) comptent aussi ceux des wars partielles de la fenêtre ; Larii : **0,4** et **16,67 %** en « 5 dern. », **0,4** et **18,18 %** en « 10 dern. ». La vue « Équipe » garde les 5 / 10 dernières wars de l'équipe.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-14.32 — Joueur n'ayant que des wars partielles  📱🎯 `#492`
+- **Prérequis** : joueur ayant couru au moins une course mais aucune war entière sur la saison choisie (aucun dans le jeu importé : valider une war de test avec remplacement, sinon `non-execute`).
+- **Étapes** : 1. Stats › « Individuelles », saison choisie ; dump. 2. Accueil, « Moi » ; dump. 3. Stats › « Équipe », même saison ; dump de « Contributeurs » et « Meilleurs baggeurs ».
+- **Attendu** : 1 : pas de message « Aucune war sur cette saison » ; la carte Bilan affiche « - » ; position moyenne, répartition des positions, courses gagnées et Top 6 / Bot 6 portent sur ses courses courues ; éclairs / war est renseigné ; « Contribution » se limite à la ligne des éclairs (absente à 0 éclair). 2 : position moyenne renseignée, « Score moyen » à « - ». 3 : le joueur figure dans « Meilleurs baggeurs » avec un winrate « - » et est absent de « Contributeurs ».
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée` · **Grappe** : `G-LECTURE` · **Raison** : situation de données à créer
 - [ ] OK [ ] KO
 
 ---
@@ -2642,9 +2647,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.29 — Fiche adversaire « Joueur » avec war partielle  📱🎯 `#442`
+### CT-15.29 — Fiche adversaire « Joueur » avec war partielle  📱🎯 `#442` `#492`
 - **Étapes** : 1. Fiche Butiteam en « Joueur » (Larii, remplacé sur la war n° 89) ; relever éclairs / war.
-- **Attendu** : le ratio divise les éclairs par les wars dont ils proviennent.
+- **Attendu** : le ratio divise tous les éclairs de Larii contre eux par toutes les wars où il a couru, partielles comprises : **44 / 95** = 0,46, affiché **0,5**.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : valeur attendue à calculer
 - [ ] OK [ ] KO
 
@@ -2666,10 +2671,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : circuit à repérer dans le jeu de données
 - [ ] OK [ ] KO
 
-### CT-15.33 — Fiche adversaire « Joueur » sans war entière  📱🎯 `#469`
+### CT-15.33 — Fiche adversaire « Joueur » sans war entière  📱🎯 `#469` `#492`
 - **Prérequis** : adversaire contre lequel le joueur courant n'a aucune war jouée en entier (à repérer dans le jeu de données ; sinon `non-execute`).
 - **Étapes** : 1. Ouvrir la fiche de cet adversaire en « Joueur » ; dump des cartes « Bilan face à eux » et « Séries & scores ».
-- **Attendu** : score moyen, winrate (en blanc) et éclairs / war affichent « - », jamais « 0 », « 0,0 » ni « 0 % ».
+- **Attendu** : score moyen et winrate (en blanc) affichent « - », jamais « 0 » ni « 0 % » ; éclairs / war est renseigné si le joueur a couru au moins une course contre eux, « - » sinon.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : adversaire à repérer dans le jeu de données
 - [ ] OK [ ] KO
 
@@ -2697,15 +2702,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.38 — Fiche adversaire : classement complet des pilotes  📱 `#431`
+### CT-15.38 — Fiche adversaire : classement complet des pilotes  📱 `#431` `#492`
 - **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Adversaires » › « Butiteam » ; « Équipe » ; dump de l'en-tête. 2. Carte « Pilotes contre eux » › « Classement entier → » ; dump avec défilement → `t`. 3. Retour ; remonter en haut ; dump → `r`. 4. Retour aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Butiteam » ; dump avec défilement (en-tête, podium de « Pilotes contre eux ») → `p`. 5. « Classement entier → » ; dump avec défilement → `f`. 6. Retour ; remonter en haut ; dump → `r2`.
-- **Attendu** : `t` : titre « Pilotes contre eux » ; chaque cellule porte « Joué » (wars contre eux, ≤ **106**, `ATTENDUS.md`), « Winrate » et « Position moy. », positions croissantes ; « Larii » : Joué **95**, position **6,1** (6,083, recalculé sur `test-data/wars.json`) ; ni « Hope » (allié) ni « AFtt11 », « Louloutre », « Zρh » (sans war). `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au nombre de confrontations de l'en-tête de `p` ; le « Joué » de « Larii » est inférieur à celui de `t`. `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
+- **Attendu** : `t` : titre « Pilotes contre eux » ; chaque cellule porte « Joué » (wars contre eux avec au moins une course courue, ≤ **106**, `ATTENDUS.md`), « Winrate » et « Position moy. », positions croissantes ; « Larii » : Joué **95**, position **6,1** (6,083, toutes courses, recalculée sur `test-data/wars.json`) ; ni « Hope » (allié) ni « AFtt11 », « Louloutre », « Zρh » (sans war). `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au nombre de confrontations de l'en-tête de `p` ; le « Joué » de « Larii » est inférieur à celui de `t`. `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.39 — Fiche adversaire : classement complet des baggeurs  📱 `#431`
+### CT-15.39 — Fiche adversaire : classement complet des baggeurs  📱 `#431` `#492`
 - **Étapes** : 1. Classements (« Tout l'historique », « Amicaux » et « Officiels » cochés) › « Adversaires » › « Butiteam » ; « Équipe » ; dump de l'en-tête. 2. Carte « Baggeurs contre eux » › « Classement entier → » ; dump avec défilement → `t`. 3. Retour ; remonter en haut ; dump → `r`. 4. Retour aux Classements ; menu de saison « Saison 3 » ; décocher « Officiels » ; rouvrir « Butiteam » ; dump avec défilement (en-tête, podium de « Baggeurs contre eux ») → `p`. 5. « Classement entier → » ; dump avec défilement → `f`. 6. Retour ; remonter en haut ; dump → `r2`.
-- **Attendu** : `t` : titre « Baggeurs contre eux » ; chaque cellule porte « Joué » (wars contre eux), « Shocks » (≥ 1) et « Part », parts décroissantes ; somme des « Shocks » ≤ valeur « Shocks obtenus » de la fiche, somme des « Part » ≤ 100 % ; « Hope » absent. `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au nombre de confrontations de l'en-tête de `p` ; somme des « Shocks » ≤ « Shocks obtenus » de la fiche `p`. `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
+- **Attendu** : `t` : titre « Baggeurs contre eux » ; chaque cellule porte « Joué » (wars contre eux avec au moins une course courue), « Shocks » (≥ 1, toutes courses, wars partielles comprises) et « Part » (rapportée à tous les éclairs de l'équipe contre eux), parts décroissantes ; « Larii » : Joué **95**, Shocks **44**, Part **16,79 %** (44 / 262) ; « Nosta » : **47** / **42** / **16,03 %** ; « Guyal » : **66** / **27** / **10,31 %** (parts à 0,01 près ; recalculé sur `test-data/wars.json`) ; somme des « Shocks » ≤ valeur « Shocks obtenus » de la fiche, somme des « Part » ≤ 100 % ; « Hope » absent. `f` porte sur « Saison 3 » + « Amicaux » : ses 3 premières cellules = « Top 3 » de `p`, ses 3 dernières en ordre inverse = « Flop 3 » de `p`, aucune cellule n'a un « Joué » supérieur au nombre de confrontations de l'en-tête de `p` ; somme des « Shocks » ≤ « Shocks obtenus » de la fiche `p` ; dans `f`, « Larii » : Joué **19**, Shocks **11**, Part **21,15 %** (11 / 52). `r` et `r2` : retour sur la fiche (« Équipe », même en-tête qu'avant « Classement entier »), pas sur les Classements ni sur un écran vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2722,10 +2727,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
-### CT-15.42 — Tri et période transmis au classement entier  📱
+### CT-15.42 — Tri et période transmis au classement entier  📱 `#492`
 - **Étapes** : 1. Stats : choisir un tri et une période. 2. « Classement entier → ».
-- **Attendu** : le tri choisi est repris ; la période du classement entier est « tout ».
-- **Note** : KO attendu sur le tri (`review-initiale.md` O44).
+- **Attendu** : le classement entier reprend le tri et la période choisis.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
@@ -3694,10 +3698,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 > **Périmètre** : jeu de données étoffé (#279 : 400 à 500 wars 12p par équipe, wars scénario tracées) ; valeurs recalées sur `test-data/ATTENDUS.md` (régénéré par `gen_rtdb.py`). Les cas « position moyenne / moyenne décimale / joueur remplacé » (anciennement § 12) y sont rattachés ; ils nécessitent un jeu de données adapté. Attendus détaillés : `docs/recette/test-data/ATTENDUS.md`. Les moyennes de points y sont données en partie entière : l'app les affiche à une décimale au plus, et calcule l'écart (2 × (moyenne − milieu)) sur la moyenne non tronquée.
 
-### CT-25.1 — Joueur remplacé : stats war vs circuit  📱 `#181`
+### CT-25.1 — Joueur remplacé : stats war vs circuit  📱 `#181` `#492`
 - **Prérequis** : joueur remplacé **après 4 courses**.
 - **Étapes** : 1. Stats du joueur remplacé : bilan / winrate / points par war. 2. Stats **circuit** : Stats joueur, fiche Circuit, fiche Adversaire.
-- **Attendu** : la war **n'entre pas** dans son bilan/winrate/points par war ; ses **4 courses comptent** dans les stats circuit.
+- **Attendu** : la war **n'entre pas** dans son bilan/winrate/points par war ; ses **4 courses comptent** dans les stats circuit, et leurs éclairs dans le bagging (éclairs / war, parts et classements de baggeurs).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3759,15 +3763,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.11 — Larii : position moyenne, points par war, éclairs par war  📱 `#279`
+### CT-25.11 — Larii : position moyenne, points par war, éclairs par war  📱 `#279` `#492`
 - **Étapes** : Stats › Individuelles : S4 puis « Tout l'historique ».
-- **Attendu** : Points et éclairs par war à une décimale. S4 : position moyenne 6,16, points/war 86, éclairs/war 0,5. Historique : position moyenne 6,2, points/war 86, éclairs/war 0,5, régularité ± 17, min–max 42 – 132. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
+- **Attendu** : Points et éclairs par war à une décimale. S4 : position moyenne 6,15, points/war 86, éclairs/war 0,5. Historique : position moyenne 6,2, points/war 86, éclairs/war 0,5, régularité ± 17, min–max 42 – 132. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.12 — Contribution de Larii  📱🎯 `#279` `#348`
+### CT-25.12 — Contribution de Larii  📱🎯 `#279` `#348` `#492`
 - **Étapes** : Stats › Individuelles › « Contribution », « Tout l'historique ».
-- **Attendu** : Part des points d'équipe ≈ 17,14 % (points de Larii 33845 / équipe 197492, wars entières) ; part des éclairs ≈ 21,53 % (183 / 850, mêmes wars entières). Tolérance : ± 0,1 point (arrondis).
+- **Attendu** : Part des points d'équipe ≈ 17,14 % (points de Larii 33845 / équipe 197492, wars entières) ; part des éclairs ≈ 21,39 % (185 / 865, toutes les wars où il a couru). Tolérance : ± 0,1 point (arrondis).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3914,17 +3918,17 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.36 — Joueur matrice 28695 (Sheidow / Useless) : stats individuelles  📱 `#279`
+### CT-25.36 — Joueur matrice 28695 (Sheidow / Useless) : stats individuelles  📱 `#279` `#492`
 - **Prérequis** : Matrice 28695.
 - **Étapes** : Stats › Individuelles, « Tout l'historique ».
-- **Attendu** : 213 wars entières, 109-1-103 (51,17 %), position moyenne 5,82, points/war 91, éclairs/war 0,5 (points et éclairs à une décimale).
+- **Attendu** : 213 wars entières, 109-1-103 (51,17 %), position moyenne 5,83, points/war 91, éclairs/war 0,4 (98 / 219 wars courues ; points et éclairs à une décimale).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-25.37 — Joueur matrice 20230 (Fraude) : stats individuelles  📱 `#279`
+### CT-25.37 — Joueur matrice 20230 (Fraude) : stats individuelles  📱 `#279` `#492`
 - **Prérequis** : Matrice 20230.
 - **Étapes** : Stats › Individuelles, « Tout l'historique ».
-- **Attendu** : 197 wars entières, 93-1-103 (47,21 %), position moyenne 6,1, points/war 87, éclairs/war 0,6 (points et éclairs à une décimale).
+- **Attendu** : 197 wars entières, 93-1-103 (47,21 %), position moyenne 6,09, points/war 87, éclairs/war 0,6 (points et éclairs à une décimale).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3935,10 +3939,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-Leader`, `C-SansAvatar`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
-### CT-25.39 — Matrice 54894 (mattias08) : joueur sans avatar, roster 4031  📱🎯 `#279`
+### CT-25.39 — Matrice 54894 (mattias08) : joueur sans avatar, roster 4031  📱🎯 `#279` `#492`
 - **Prérequis** : Debug › Matrix avec 54894 (mattias08 : Discord sans avatar).
 - **Étapes** : Accueil, Profil › Joueur, Profil › Équipe › Membres, Classements › Joueurs, détail d'une war, Stats › Individuelles (« Tout l'historique »).
-- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 348 wars entières, 178-2-168 (51,15 %), position moyenne 7,06, points/war 74, éclairs/war 0,5 (points et éclairs à une décimale). Rôle : Membre (0).
+- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 348 wars entières, 178-2-168 (51,15 %), position moyenne 7,07, points/war 74, éclairs/war 0,5 (points et éclairs à une décimale). Rôle : Membre (0).
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-SansAvatar`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
@@ -4813,8 +4817,9 @@ Recette du 2026-12-25.
 | #489 | Synchro : war validée hors ligne perdue et purges destructrices | CT-3.22, CT-4.4, CT-4.37, CT-12.11, CT-12.12 |
 | #490 | Debug : réattribution d'adversaire et diagnostics faux en base de production | CT-17.25, CT-17.39 |
 | #491 | Accueil : chargement sans fin pour un joueur sans roster mkworld | CT-3.12, CT-3.13, CT-17.42 |
+| #492 | Stats individuelles : fenêtres 5 / 10 wars et explications | CT-6.4, CT-6.25, CT-14.4, CT-14.8, CT-14.10, CT-14.16, CT-14.17, CT-14.18, CT-14.25, CT-14.31, CT-14.32, CT-15.29, CT-15.33, CT-15.38, CT-15.39, CT-15.42, CT-25.1, CT-25.11, CT-25.12, CT-25.36, CT-25.37, CT-25.39 |
 
-**Total : 136 tickets référencés.**
+**Total : 137 tickets référencés.**
 
 ---
 

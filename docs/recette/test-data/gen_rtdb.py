@@ -524,31 +524,31 @@ def groups(wars):
 
 
 def player_stats(ws, pid):
-    """Stats individuelles : wars entières (12 manches), toutes courses courues, contribution."""
+    """Stats individuelles : wars entières (12 manches), toutes courses courues, éclairs de toutes les wars courues, contribution."""
     pp = str(pid)
-    whole, part, courses, poss, pts_w, sh_w, shocks_all = [], 0, 0, [], [], 0, 0
+    whole, part, courses, poss, pts_w, shocks_all, team_sh = [], 0, 0, [], [], 0, 0
     for w in ws:
         tr_in = [t for t in w['tracks'] if any(p['playerId'] == pp for p in t['positions'])]
         if not tr_in: continue
         part += 1
         courses += len(tr_in)
+        # Position moyenne : toutes les courses disputées, wars partielles comprises.
+        poss += [p['position'] for t in tr_in for p in t['positions'] if p['playerId'] == pp]
         shocks_all += sum(x['count'] for t in tr_in for x in t.get('shocks', []) if x['playerId'] == pp)
+        team_sh += sum(x['count'] for t in w['tracks'] for x in t.get('shocks', []))
         if len(tr_in) == 12:
             whole.append(w)
     for w in whole:
         ps = [p['position'] for t in w['tracks'] for p in t['positions'] if p['playerId'] == pp]
-        poss += ps
         pts_w.append(sum(PTS[p] for p in ps))
-        sh_w += sum(x['count'] for t in w['tracks'] for x in t.get('shocks', []) if x['playerId'] == pp)
     res = [out_of(w) for w in whole]
     team_pts = sum(war_info(w)[0] for w in whole)
-    team_sh = sum(x['count'] for w in whole for t in w['tracks'] for x in t.get('shocks', []))
     mean = sum(pts_w) / len(pts_w) if pts_w else 0
     return dict(whole=len(whole), part=part, courses=courses, res=res, V=res.count('V'), N=res.count('N'), D=res.count('D'),
                 pos=sum(poss) / len(poss) if poss else None, ppw=sum(pts_w) // len(pts_w) if pts_w else None,
-                spw=sh_w / len(whole) if whole else 0, pts=sum(pts_w), team_pts=team_pts, sh=sh_w, team_sh=team_sh,
+                spw=shocks_all / part if part else 0, pts=sum(pts_w), team_pts=team_pts, sh=shocks_all, team_sh=team_sh,
                 std=round(math.sqrt(sum((x - mean) ** 2 for x in pts_w) / len(pts_w))) if len(pts_w) >= 2 else None,
-                mn=min(pts_w) if pts_w else None, mx=max(pts_w) if pts_w else None, shocks_all=shocks_all)
+                mn=min(pts_w) if pts_w else None, mx=max(pts_w) if pts_w else None)
 
 
 def circuit_stats(ws):
@@ -672,7 +672,7 @@ def team_block(label, rid, wars, meta, names, opp_names, refs, own):
     for pid in ids_all:
         s = player_stats(wars, pid)
         poss = [p['position'] for w in wars for t in w['tracks'] for p in t['positions'] if p['playerId'] == str(pid)]
-        L.append(f'| {names.get(pid, pid)} (`{pid}`) | {s["whole"]} | {s["part"]} | {s["courses"]} | {sum(poss)/len(poss):.2f} | {s["pts"]} | {(s["pts"]/s["whole"] if s["whole"] else 0):.1f} | {s["shocks_all"]} |')
+        L.append(f'| {names.get(pid, pid)} (`{pid}`) | {s["whole"]} | {s["part"]} | {s["courses"]} | {sum(poss)/len(poss):.2f} | {s["pts"]} | {(s["pts"]/s["whole"] if s["whole"] else 0):.1f} | {s["sh"]} |')
     zero = [x[1] for x in own if x[0] not in ids_all]
     L.append(f'\nJoueurs sans aucune war : {", ".join(zero) or "aucun"}.\n')
     for me in refs:
@@ -826,7 +826,7 @@ def main():
            'Définitions : score brut = points de nos 6 joueurs (somme du barème 15/12/10/9/8/7/6/5/4/3/2/1) ; **net** = pénalités déduites ; écart net = `2 × brut − 984 − pénalités nous + pénalités eux` ; résultat = signe de l\'écart net ; '
            '« Score moyen » = partie entière de la moyenne (l\'app affiche une décimale au plus et calcule l\'écart sur la moyenne non tronquée) ; régularité = écart-type de population des scores bruts de war, arrondi ; marges = moyenne entière des écarts nets des victoires / des défaites ; '
            'Top 6 / Bot 6 = manche à 61 / 21 points exactement ; « manche gagnée » = score de manche > 41 ; position moyenne = moyenne réelle sur les manches courues ; une war « entière » pour un joueur = il figure dans les 12 manches ; '
-           'contribution = points (ou éclairs) du joueur dans ses wars entières / points (ou éclairs) de l\'équipe dans ces mêmes wars ; série en cours : un nul en tête est ignoré, un nul dans la série la coupe ; '
+           'contribution = points du joueur dans ses wars entières / points de l\'équipe dans ces mêmes wars ; éclairs : toutes les courses disputées, wars partielles comprises (éclairs / war = ses éclairs / wars avec ≥ 1 course ; part = ses éclairs / éclairs de l\'équipe sur ces wars) ; série en cours : un nul en tête est ignoré, un nul dans la série la coupe ; '
            '« invaincu depuis » = wars consécutives sans défaite jusqu\'à la plus récente. Heure en Europe/Paris.\n',
            '## Situations de données et cas du cahier\n',
            'Chaque situation exigée par un cas du cahier est portée par une war « scénario » (tag) ou une propriété du jeu, retrouvable ci-dessous (sections « Wars scénario » de chaque roster).\n',

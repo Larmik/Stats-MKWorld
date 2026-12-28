@@ -26,6 +26,10 @@ fun List<Maps>.displayedTag(): String? = singleOrNull()?.name
 /** Taille de la liste, ou 1 si elle est vide — évite une division par zéro dans les moyennes. */
 fun List<*>.sizeOrOne(): Int = size.takeIf { it > 0 } ?: 1
 
+/** Id de la première des [lastN] dernières wars (liste triée chrono) ; null = tout l'historique. */
+fun List<WarDetails>.windowStartId(lastN: Int?): Long? =
+    lastN?.let { dropLast(it - 1).lastOrNull()?.war?.id }
+
 /**
  * Stats (joueur [userId] / face à [teamId] / équipe) des wars. Calcul pur en mémoire, sans
  * lecture Room : à appeler sous `withContext(Dispatchers.Default)`.
@@ -33,7 +37,6 @@ fun List<*>.sizeOrOne(): Int = size.takeIf { it > 0 } ?: 1
 fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = null, is24p: Boolean = false): Stats {
 
     val warScores = mutableListOf<RankedWarScore>()
-    val averageForMaps = mutableListOf<TrackStats>()
 
     val teamWars = this.filter { (teamId != null && it.war.hasTeam(teamId)) || teamId == null }
     // Stats war : wars jouées en entier par le joueur.
@@ -53,19 +56,12 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
                     true -> playerScoreForTrack
                     else -> teamScoreForTrack
                 }
-                averageForMaps.add(
-                    TrackStats(
-                        trackIndex = track.index.map { it.toInt() },
-                        teamScore = teamScoreForTrack.toDouble(),
-                        playerScore = playerScoreForTrack
-                    )
-                )
             }
             warScores.add(RankedWarScore(it.first, currentPoints))
         }
 
-    // Circuits sans repasser par `WarEntity` (la conversion formatait la date de chaque war à
-    // chaque appel). Vue joueur 12p : toutes les wars, `trackStatsOf` filtre chaque course ; 24p
+    // Circuits et indicateurs de course, sans repasser par `WarEntity` (la conversion formatait la
+    // date de chaque war à chaque appel). Vue joueur 12p : toutes les wars, filtrées par course ; 24p
     // inchangé (wars jouées en entier). Chaque manche porte le mode de sa propre war.
     val circuitWars = if (is24p) warList else teamWars
     val maps = trackStatsOf(
@@ -80,7 +76,7 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
         warStats = WarStats(warList, is24p = is24p),
         warScores = warScores,
         maps = maps,
-        averageForMaps = averageForMaps,
+        trackWars = circuitWars,
         userId = userId
     )
 }

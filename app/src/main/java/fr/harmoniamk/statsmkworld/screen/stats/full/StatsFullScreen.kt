@@ -125,8 +125,8 @@ fun StatsFullScreen(
     onResults: ((kindFilter: WarKindFilter) -> Unit)? = null,
     // « Classement entier » Circuits / Adversaires : `isTeam` remonte la portée courante
     // (false = joueur, true = équipe) pour naviguer vers le bon classement. Masqués si null.
-    onMapsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter) -> Unit)? = null,
-    onOpponentsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter) -> Unit)? = null
+    onMapsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter, window: Int, sort: Int) -> Unit)? = null,
+    onOpponentsSeeAll: ((isTeam: Boolean, kindFilter: WarKindFilter, window: Int, sort: Int) -> Unit)? = null
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
     // 0 = Individuelles, 1 = Équipe. Sur statsfull (pas d'onglets) → toujours 0.
@@ -203,9 +203,9 @@ fun StatsFullScreen(
             state.value.loading -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            // Aucune war sur la saison : message à la place des cartes à 0 %.
+            // Ni war entière ni course sur la saison : message à la place des cartes à 0 %.
             ((if (scopeIndex == 1) state.value.teamStatsByWindow else state.value.playerStatsByWindow)[0])
-                ?.let { it.warStats.warsPlayed == 0 } == true -> MKEmptyState(R.string.empty_wars)
+                ?.let { it.warStats.warsPlayed == 0 && it.maps.isEmpty() } == true -> MKEmptyState(R.string.empty_wars)
             else -> LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s11)
@@ -213,13 +213,13 @@ fun StatsFullScreen(
                 when (scopeIndex) {
                     1 -> teamSections(
                         state.value, selectors,
-                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(true, kindFilter) } },
-                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(true, kindFilter) } }
+                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(true, kindFilter, windowIndex, trackSortIndex) } },
+                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(true, kindFilter, windowIndex, opponentSortIndex) } }
                     )
                     else -> individualSections(
                         state.value, viewModel.showTabs, onResults?.let { cb -> { cb(kindFilter) } }, selectors,
-                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(false, kindFilter) } },
-                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(false, kindFilter) } }
+                        onMapsSeeAll = onMapsSeeAll?.let { cb -> { cb(false, kindFilter, windowIndex, trackSortIndex) } },
+                        onOpponentsSeeAll = onOpponentsSeeAll?.let { cb -> { cb(false, kindFilter, windowIndex, opponentSortIndex) } }
                     )
                 }
             }
@@ -264,32 +264,35 @@ private fun LazyListScope.individualSections(
         )
     }
     // 4. Contribution : part de POINTS + part de SHOCKS, lues depuis le classement
-    //    Contributeurs/Baggeurs de la même fenêtre (source unique → % identique au classement
-    //    équipe). Ratios total/total. Rang = position de la ligne `isMe`.
+    //    Contributeurs/Baggeurs sur les wars de la fenêtre du joueur. Ratios total/total. Rang = position de la ligne `isMe`.
     run {
-        val contributors = state.contributorsByWindow[selectors.windowIndex].orEmpty()
-        val baggers = state.baggersByWindow[selectors.windowIndex].orEmpty()
+        val contributors = state.playerContributorsByWindow[selectors.windowIndex].orEmpty()
+        val baggers = state.playerBaggersByWindow[selectors.windowIndex].orEmpty()
         val meContributorRank = contributors.indexOfFirst { it.isMe }.takeIf { it >= 0 }
         val meBaggerRank = baggers.indexOfFirst { it.isMe }.takeIf { it >= 0 }
-        val me = contributors.firstOrNull { it.isMe }
-        me?.let { contributor ->
+        // Sans war entière, pas de part de points mais une part de shocks.
+        val me = baggers.firstOrNull { it.isMe }
+        val pointsShare = me?.pointsShare
+        me?.takeIf { pointsShare != null || it.shockShare > 0 }?.let { contributor ->
             item {
                 StatCard(title = stringResource(R.string.stats_contribution_title)) {
-                    IconLine(
-                        // Champignon = part de POINTS. tinted = false → Image (couleurs
-                        // d'origine). iconSize 34dp compense le padding transparent de l'image (< 44dp médaillon).
-                        icon = R.drawable.ic_mushroom,
-                        accent = Colors.yellow,
-                        tinted = false,
-                        iconSize = 34.dp,
-                        title = stringResource(R.string.stats_contribution_value, contributor.pointsShare.toPercentString()),
-                        subtitle = meContributorRank
-                            ?.let { pluralStringResource(R.plurals.stats_contribution_rank, it + 1, it + 1) }
-                            ?: ""
-                    )
+                    pointsShare?.let { share ->
+                        IconLine(
+                            // Champignon = part de POINTS. tinted = false → Image (couleurs
+                            // d'origine). iconSize 34dp compense le padding transparent de l'image (< 44dp médaillon).
+                            icon = R.drawable.ic_mushroom,
+                            accent = Colors.yellow,
+                            tinted = false,
+                            iconSize = 34.dp,
+                            title = stringResource(R.string.stats_contribution_value, share.toPercentString()),
+                            subtitle = meContributorRank
+                                ?.let { pluralStringResource(R.plurals.stats_contribution_rank, it + 1, it + 1) }
+                                ?: ""
+                        )
+                    }
                     // Part de shocks (comme « Baggeurs »), masquée si aucun shock sur la fenêtre.
                     if (contributor.shockShare > 0) {
-                        Spacer(Modifier.height(Spacing.s11))
+                        if (pointsShare != null) Spacer(Modifier.height(Spacing.s11))
                         IconLine(
                             icon = R.drawable.shock,
                             accent = Colors.yellow,
@@ -435,7 +438,7 @@ private fun IndicatorsCard(
                 }
             }
             add(MetricTile(stringResource(R.string.maps_won_title), window?.mapsWonPercent?.toPercentString() ?: "-", if (showDelta) window?.mapsWonDelta else null, true, DeltaPolarity.HIGHER, stringResource(R.string.info_maps_won)))
-            add(MetricTile(stringResource(R.string.stats_regularity), window?.scoreStdDev?.let { stringResource(R.string.signed_plus_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_score_std_dev)))
+            add(MetricTile(stringResource(R.string.stats_regularity), window?.scoreStdDev?.let { stringResource(R.string.signed_plus_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(if (isPlayer) R.string.info_score_std_dev else R.string.info_score_std_dev_team)))
             add(MetricTile(stringResource(R.string.avg_win_margin), window?.winMargin?.let { stringResource(R.string.signed_plus, it.roundToInt()) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_win_margin)))
             add(MetricTile(stringResource(R.string.avg_loss_margin), window?.lossMargin?.let { stringResource(R.string.signed_minus, it.roundToInt()) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_loss_margin)))
             // Pénalités (points perdus par l'équipe hôte) sur la FENÊTRE choisie.
@@ -542,8 +545,8 @@ private fun RecordsTilesCard(stats: Stats, selectors: SectionSelectors, isTeam: 
     StatCard(title = stringResource(R.string.records_series)) {
         val tiles = buildList {
             // Ligne 1 — Amplitude scindée en min | max (par fenêtre).
-            add(MetricTile(stringResource(R.string.stats_amplitude_min), formatScore(window?.scoreMin), null, false, DeltaPolarity.NONE, stringResource(R.string.info_score_amplitude)))
-            add(MetricTile(stringResource(R.string.stats_amplitude_max), formatScore(window?.scoreMax), null, false, DeltaPolarity.NONE, stringResource(R.string.info_score_amplitude)))
+            add(MetricTile(stringResource(R.string.stats_amplitude_min), formatScore(window?.scoreMin), null, false, DeltaPolarity.NONE, stringResource(if (isTeam) R.string.info_score_amplitude_team else R.string.info_score_amplitude)))
+            add(MetricTile(stringResource(R.string.stats_amplitude_max), formatScore(window?.scoreMax), null, false, DeltaPolarity.NONE, stringResource(if (isTeam) R.string.info_score_amplitude_team else R.string.info_score_amplitude)))
             // Ligne 2 — records de série (par fenêtre).
             add(MetricTile(stringResource(R.string.best_win_streak), (window?.bestWinStreak ?: 0).toString(), null, false, DeltaPolarity.NONE, stringResource(R.string.info_best_win_streak)))
             add(MetricTile(stringResource(R.string.worst_loss_streak), (window?.worstLossStreak ?: 0).toString(), null, false, DeltaPolarity.NONE, stringResource(R.string.info_worst_loss_streak)))
@@ -715,8 +718,6 @@ private fun StatsBalanceCard(stats: Stats, onResults: (() -> Unit)?, winrateDelt
         loss = stats.warStats.warsLoss,
         delta = winrateDelta,
         winrateTint = Colors.green,
-        // Fenêtre sans war : le pourcentage reste affiché.
-        dashWhenEmpty = false,
         titleTrailing = onResults?.let {
             {
                 MKText(
@@ -859,13 +860,13 @@ private fun ContributorRow(rank: Int, contributor: StatsFullViewModel.Contributo
                 }
             }
             val shareText = when (axis) {
-                ContributionAxis.POINTS -> stringResource(R.string.stats_points_share, contributor.pointsShare.toPercentString())
+                ContributionAxis.POINTS -> stringResource(R.string.stats_points_share, contributor.pointsShare?.toPercentString() ?: "-")
                 ContributionAxis.SHOCKS -> stringResource(R.string.stats_shocks_share, contributor.shockShare.toPercentString())
             }
             MKText(text = shareText, style = TextStyles.reg11White66, textAlign = TextAlign.Start)
         }
         Column(horizontalAlignment = Alignment.End) {
-            MKText(text = contributor.winrate.toPercentString(), style = TextStyles.urbanist14White)
+            MKText(text = contributor.winrate?.toPercentString() ?: "-", style = TextStyles.urbanist14White)
             MKText(text = stringResource(R.string.winrate).lowercase(), textColor = Colors.white55, fontSize = 9)
         }
     }

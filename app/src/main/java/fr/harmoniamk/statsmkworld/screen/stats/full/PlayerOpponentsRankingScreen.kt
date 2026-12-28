@@ -36,14 +36,17 @@ import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 fun PlayerOpponentsRankingScreen(
     viewModel: StatsFullViewModel,
     isTeam: Boolean,
+    // Période et tri choisis dans Stats.
+    window: Int,
+    initialSort: Int,
     onBack: () -> Unit
 ) {
     BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var sortIndex by rememberSaveable { mutableIntStateOf(0) }
+    var sortIndex by rememberSaveable { mutableIntStateOf(initialSort) }
 
-    // All-time (index 0) : destination autonome sans sélecteur de période.
-    val podiums = (if (isTeam) state.teamOpponentsByWindow[0] else state.playerOpponentsByWindow[0])
+    // Fenêtre héritée de Stats : pas de sélecteur de période ici.
+    val podiums = (if (isTeam) state.teamOpponentsByWindow[window] else state.playerOpponentsByWindow[window])
         ?: StatsFullViewModel.OpponentPodiums()
     // Tri + conversion mémoïsés ; winrate / score exclus sous le seuil d'échantillon (comme les Top / Flop).
     val rows = remember(sortIndex, podiums, isTeam) {

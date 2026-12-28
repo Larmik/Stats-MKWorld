@@ -235,7 +235,7 @@ En haut de l'écran, tu disposes de deux outils qui s'appliquent à **tout** l'�
 - **Le sélecteur de période** : « Saison » / « 5 dern. » / « 10 dern. ». Il définit sur quelles wars les stats sont calculées. Le premier onglet prend toutes les wars de la saison choisie ; il s'appelle « Historique » quand le menu de saison est sur « Tout l'historique ».
 - **Le menu de saison** : pour restreindre le calcul à une saison précise.
 
-Ces deux réglages sont complémentaires : la saison choisit **quelles** wars comptent, la période prend les **N dernières** parmi elles. L'écran se met à jour immédiatement.
+Ces deux réglages sont complémentaires : la saison choisit **quelles** wars comptent, la période prend les **dernières** parmi elles : en « Équipe », les 5 ou 10 dernières wars de l'équipe ; en « Individuelles », tout ce qui suit ta 5ᵉ ou 10ᵉ dernière war jouée **en entier** (celle-ci comprise), pour tout l'écran. Si tu en as joué moins, toute la sélection est prise. L'écran se met à jour immédiatement.
 
 Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuelles » ou en « Équipe ») :
 
@@ -246,7 +246,7 @@ Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuell
 - **La répartition des positions** (vue Individuelles seulement) : un histogramme montrant à quelles places tu finis le plus souvent.
 - **Les podiums Circuits et Adversaires** : le Top 3 et le Flop 3 de tes circuits et adversaires, avec un choix de tri (par nombre de fois joué, par winrate ou par score).
   - Par **nombre de fois joué**, les deux lignes s'appellent **« Plus joués / Moins joués »** (circuits) ou **« Plus affrontés / Moins affrontés »** (adversaires) : c'est un classement de fréquence, pas de performance.
-  - Par **winrate** ou **score**, seuls les circuits et adversaires joués **au moins 3 fois** sont classés, pour qu'un résultat isolé ne fausse pas le podium. Les **classements entiers** (« voir tout » des circuits et des adversaires) appliquent la même règle : triés par winrate ou score, ils masquent les éléments joués moins de 3 fois (message « pas de données » si aucun ne reste) ; triés par nombre de fois joué, ils les montrent tous.
+  - Par **winrate** ou **score**, seuls les circuits et adversaires joués **au moins 3 fois** sont classés, pour qu'un résultat isolé ne fausse pas le podium. Les **classements entiers** (« voir tout » des circuits et des adversaires) appliquent la même règle : triés par winrate ou score, ils masquent les éléments joués moins de 3 fois (message « pas de données » si aucun ne reste) ; triés par nombre de fois joué, ils les montrent tous. « Voir tout » reprend la période et le tri choisis.
   - Un même circuit, adversaire ou joueur (fiches circuit et adversaire) n'apparaît **jamais à la fois** dans le Top et dans le Flop. S'il n'y en a pas assez pour remplir une ligne, un message l'indique.
   - En vue **Individuelles**, les stats d'un circuit ne comptent que les courses **que tu as réellement courues**, et la **position moyenne** affichée est la vraie moyenne de tes places (ex. « 4,5 »). Le tri correspondant s'appelle alors **« Position »** et te classe sur cette position moyenne.
 - **Contributeurs** et **Meilleurs baggeurs** (en vue Équipe) : le classement des joueurs de l'équipe selon leur part de points, puis selon leur part d'éclairs.
@@ -255,7 +255,7 @@ Sur beaucoup d'indicateurs, un petit **bouton d'information (ⓘ)** ouvre une ex
 
 Un lien **« Résultats → »** te renvoie vers l'historique des wars filtré sur le joueur concerné.
 
-Quand la sélection entière (saison et filtre Amicaux / Officiels, quelle que soit la période) ne contient aucune war, l'écran affiche « Aucune war sur cette saison » à la place des cartes de bilan à 0 %, en vue Individuelle comme en vue Équipe.
+Quand la sélection entière (saison et filtre Amicaux / Officiels, quelle que soit la période) ne contient aucune war, l'écran affiche « Aucune war sur cette saison » à la place des cartes, en vue Individuelle comme en vue Équipe. En vue Individuelle, le message suppose que tu n'as ni war jouée en entier **ni** course courue : avec des wars partielles seulement, les indicateurs de course s'affichent et la carte Bilan montre « - ».
 
 ---
 
@@ -417,14 +417,14 @@ Une fois validée, la war rejoint ton **historique** (pôle Wars) et l'écran de
 
 Cette section explique, en langage simple, **ce que veut dire chaque statistique**, comment la lire et comment t'en servir. Toutes portent sur les wars 12 joueurs. Rappels : une **war** = un match, une **course** = une course d'une war, le **winrate** = le pourcentage de wars gagnées, **all-time** = sur tout l'historique.
 
-Tous les pourcentages sont **arrondis au centième** et affichés au même format partout, sans zéros inutiles : `50 %`, `33,5 %`, `33,33 %`. Quand des parts couvrent tout un ensemble (Top 6 / Bot 6), leur somme affichée fait **exactement 100 %**. La part d'un contributeur (points et shocks) se calcule sur **ses propres wars entières** : ses points ÷ les points de l'équipe sur ces wars ; les parts de points des contributeurs ne somment donc pas à 100 %.
+Tous les pourcentages sont **arrondis au centième** et affichés au même format partout, sans zéros inutiles : `50 %`, `33,5 %`, `33,33 %`. Quand des parts couvrent tout un ensemble (Top 6 / Bot 6), leur somme affichée fait **exactement 100 %**. La part de points d'un contributeur se calcule sur **ses propres wars entières** (ses points ÷ les points de l'équipe sur ces wars), sa part d'éclairs sur **toutes les wars où il a couru au moins une course** (ses éclairs ÷ les éclairs de l'équipe sur ces wars) ; les parts des contributeurs ne somment donc pas à 100 %.
 
 Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuelles » = **toi**, « Équipe » = **le collectif**). Quand la lecture diffère, c'est précisé.
 
 ### Les stats de bilan
 
-- **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de circuit. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
-- **Taux de participation** — La part des wars de l'équipe où tu as couru **au moins une course**, remplacement compris. Il peut donc dépasser le rapport entre tes wars jouées et les wars de l'équipe.
+- **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war, parts de points, classement des contributeurs), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de course (position moyenne, répartition des positions, courses gagnées, Top 6 / Bot 6, circuits). Tous les **éclairs** de ces courses comptent aussi (un éclair est lié à un circuit, pas à une war) : éclairs / war, parts d'éclairs, classements de baggeurs. En « 5 dern. » / « 10 dern. », ces stats partent de ta 5ᵉ / 10ᵉ dernière war jouée en entier. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
+- **Taux de participation** — La part des wars de l'équipe où tu as couru **au moins une course**, remplacement compris. Il peut donc dépasser le rapport entre tes wars jouées et les wars de l'équipe. En « 5 dern. » / « 10 dern. », il porte sur les wars de l'équipe depuis ta 5ᵉ / 10ᵉ dernière war jouée en entier.
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
 - **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats (affiché « V · N · D » en français, « W · D · L » en anglais ; les libellés « Tops » / « Bottoms », « Top 3 », « Bot 3 » des cartes de stats et du Tab suivent aussi la langue). Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
 - **Points / war** (toi) — Tes points moyens par war. Plus c'est haut, mieux c'est.
@@ -434,13 +434,13 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 - **Position moyenne** (toi) — Ta place moyenne sur une course, affichée en **décimal**, sur 2 décimales au plus dans le pôle Stats et 1 ailleurs (Accueil, podiums, classements, fiches), sans zéro final (ex. « 4,5 » ; « 6,18 » dans Stats s'affiche « 6,2 » ailleurs), et calculée sur les courses que tu as réellement courues. Plus tu es **proche de la 1ʳᵉ place**, mieux c'est. C'est le seul cas où un chiffre **plus bas** est meilleur.
 - **Score moyen par course** (équipe) — Les points moyens marqués par l'équipe sur une course, exprimés en écart. Plus c'est haut, mieux c'est.
-- **Maps gagnées** — La part des **courses** remportées par l'équipe. C'est utile pour repérer une équipe qui gagne les courses mais perd les wars serrées (ou l'inverse).
+- **Maps gagnées** — La part des **courses** remportées par l'équipe (en vue Individuelles : parmi celles que tu as courues). C'est utile pour repérer une équipe qui gagne les courses mais perd les wars serrées (ou l'inverse).
 - **Répartition des positions** — Un histogramme montrant à quelles places tu finis le plus souvent. Concentré près de la 1ʳᵉ place = joueur de tête ; étalé = résultats variables.
 
 ### Les stats de régularité et de marge
 
 - **Régularité** — À quel point tes scores sont constants d'une war à l'autre. Affichée en « ± X » : plus le chiffre est **bas**, plus tu es régulier·e ; plus il est haut, plus tu fais des hauts et des bas.
-- **Amplitude du score (min – max)** — Ton pire et ton meilleur score sur la période. Un grand écart signale des performances variables.
+- **Amplitude du score (min – max)** — Ton pire et ton meilleur score sur la période (en vue Équipe, les écarts de points de l'équipe). Un grand écart signale des performances variables.
 - **Moyennes de points** — Les scores et écarts moyens s'affichent avec au plus une décimale, sans être tronqués.
 - **Marge moyenne de victoire** — De combien de points tu gagnes en moyenne **quand tu gagnes** (ex. « +45 »), arrondie à l'entier.
 - **Marge moyenne de défaite** — De combien tu perds en moyenne **quand tu perds** (ex. « -30 »), arrondie à l'entier. L'idéal : gagner large et perdre serré.
@@ -459,19 +459,19 @@ Toutes les séries sont calculées dans l'**ordre réel des wars** (par date).
 - **Top 6** — Une course où **les 6 joueurs de l'équipe occupent les 6 premières places** (1 à 6). C'est une course parfaite. Le compteur indique combien de fois c'est arrivé.
 - **Bot 6** — L'inverse : les 6 joueurs occupent les 6 dernières places (7 à 12). Une course complètement dominée par l'adversaire.
 
-Ce sont des cas **exacts** : une course répartie entre le haut et le bas du classement n'est ni un Top 6 ni un Bot 6.
+Ce sont des cas **exacts** : une course répartie entre le haut et le bas du classement n'est ni un Top 6 ni un Bot 6. En vue Individuelles, seules comptent les courses que tu as courues.
 
 ### Le bagging et les éclairs
 
-- **Shocks / war** — Le nombre moyen d'**éclairs obtenus** par war. C'est la mesure de ton *bagging* (rester à l'arrière pour farmer des objets puissants). Un éclair obtenu est compté même si tu ne l'utilises pas.
+- **Shocks / war** — Le nombre moyen d'**éclairs obtenus** par war. C'est la mesure de ton *bagging* (rester à l'arrière pour farmer des objets puissants). Un éclair obtenu est compté même si tu ne l'utilises pas. Tous les éclairs de tes courses comptent, wars partielles comprises : en vue Individuelles, la moyenne porte sur toutes les wars où tu as couru au moins une course.
 
   **À lire avec nuance :** un grand nombre d'éclairs veut dire que tu bagges beaucoup, ce qui est **précieux** pour l'équipe — mais ce n'est **pas** relié à ta position finale, et il n'y a **pas** de « baggeur attitré » : les rôles changent en pleine course (un joueur devant peut se mettre à bagger, un baggeur qui tire un bon objet peut remonter). C'est pourquoi l'évolution de cette stat s'affiche **sans couleur** : ni « plus » ni « moins » n'est forcément « mieux ». Et rappel : les éclairs **n'entrent pas** dans le calcul du score. De même, une position moyenne basse ou des Bot 6 ne sont pas un mauvais signe pour un joueur qui bag.
 
 ### La contribution
 
-- **Ta contribution** (toi) — La part des points de l'équipe que tu apportes toi-même. Dans une équipe de 6, une contribution « moyenne » tourne autour de 16-17 % ; nettement au-dessus, tu es un moteur de l'équipe.
+- **Ta contribution** (toi) — La part des points de l'équipe que tu apportes toi-même. Dans une équipe de 6, une contribution « moyenne » tourne autour de 16-17 % ; nettement au-dessus, tu es un moteur de l'équipe. En « 5 dern. » / « 10 dern. », la part de points et la part d'éclairs portent sur ta période : elles peuvent différer de ta ligne du classement « Contributeurs », calculé sur les dernières wars de l'équipe.
 - **Contributeurs** (équipe) — Le classement des joueurs par part de points apportés.
-- **Meilleurs baggeurs** (équipe) — Le même principe, mais classé par part d'éclairs obtenus.
+- **Meilleurs baggeurs** (équipe) — Le même principe, mais classé par part d'éclairs obtenus. Un joueur qui n'a que des wars partielles y figure (winrate « - »), pas dans les Contributeurs.
 
 ### La forme récente et son évolution
 
@@ -493,7 +493,7 @@ Au-delà des chiffres globaux, l'application propose des **fiches dédiées** po
 
 **Comment y accéder :** depuis le pôle **Classements** (onglet Adversaires), ou depuis le détail d'une war (bouton « Voir l'adversaire »).
 
-Tu y trouves tout ce que tu dois savoir avant de les affronter : le **nombre de confrontations** et la date de la dernière, le **bilan face à eux** (winrate coloré : rouge si tu es en dessous de 50 %, vert au-dessus), tes **5 dernières wars** contre eux, tes **séries** face à eux, ton **score / écart moyen** (en vue « Joueur », le score moyen, le winrate et les éclairs par war affichent « - » si tu n'as joué aucune war en entier contre eux), tes **éclairs** contre eux (au total et par war ; la moyenne par war ne compte que les wars du bilan), ainsi que les **circuits qui te réussissent le mieux (ou le moins)** contre cette équipe. En vue Équipe, tu vois aussi quels **pilotes** et quels **baggeurs** de ton équipe performent le mieux face à eux. Tout en bas, l'**historique** de tes wars contre cet adversaire.
+Tu y trouves tout ce que tu dois savoir avant de les affronter : le **nombre de confrontations** et la date de la dernière, le **bilan face à eux** (winrate coloré : rouge si tu es en dessous de 50 %, vert au-dessus), tes **5 dernières wars** contre eux, tes **séries** face à eux, ton **score / écart moyen** (en vue « Joueur », le score moyen et le winrate affichent « - » si tu n'as joué aucune war en entier contre eux), tes **éclairs** contre eux (au total et par war ; en vue « Joueur », la moyenne porte sur toutes les wars contre eux où tu as couru au moins une course), ainsi que les **circuits qui te réussissent le mieux (ou le moins)** contre cette équipe. En vue Équipe, tu vois aussi quels **pilotes** et quels **baggeurs** de ton équipe performent le mieux face à eux : leur « Joué » compte les wars où ils ont couru au moins une course ; la position et le winrate des pilotes, comme les éclairs et la part des baggeurs, portent sur toutes leurs courses (part rapportée à tous les éclairs de l'équipe contre cet adversaire). Tout en bas, l'**historique** de tes wars contre cet adversaire.
 
 Un sélecteur **« Joueur » / « Équipe »** te laisse voir ces stats de ton point de vue personnel ou de celui du collectif.
 

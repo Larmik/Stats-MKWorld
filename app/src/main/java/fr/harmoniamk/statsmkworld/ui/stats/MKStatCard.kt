@@ -160,7 +160,7 @@ fun WinTieLossBar(won: Int, tied: Int, loss: Int) {
 
 /**
  * Carte « bilan » : gros winrate (vert) + résumé V/N/D + barre V/N/D.
- * Sans résultat (V+N+D = 0), « - » en blanc si [dashWhenEmpty]. [subtitle] libre (ex. « de winrate sur N wars/passages ») ;
+ * Sans résultat (V+N+D = 0), « - » en blanc. [subtitle] libre (ex. « de winrate sur N wars/passages ») ;
  * sans lui, le résumé V/N/D prend sa place. [delta] de winrate et [titleTrailing] optionnels.
  * Utilisée par les fiches Adversaire et Circuit et par l'écran Stats.
  */
@@ -174,10 +174,9 @@ fun BalanceCard(
     subtitle: String? = null,
     delta: Double? = null,
     winrateTint: Color = winrateColor(winrate),
-    titleTrailing: (@Composable () -> Unit)? = null,
-    dashWhenEmpty: Boolean = true
+    titleTrailing: (@Composable () -> Unit)? = null
 ) {
-    val empty = dashWhenEmpty && won + tied + loss == 0
+    val empty = won + tied + loss == 0
     val summary = stringResource(R.string.stats_balance_vnd, won, tied, loss)
     StatCard(title = title, titleTrailing = titleTrailing) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {

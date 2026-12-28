@@ -68,8 +68,8 @@ fun HomeScreen(
     onResults: (kindFilter: WarKindFilter) -> Unit,
     // « Classement entier » Circuits/Adversaires du pôle Stats → classement scopé.
     // `isTeam` = portée courante (Équipe vs Individuel).
-    onMapsRanking: (isTeam: Boolean, kindFilter: WarKindFilter) -> Unit,
-    onOpponentsRanking: (isTeam: Boolean, kindFilter: WarKindFilter) -> Unit,
+    onMapsRanking: (isTeam: Boolean, kindFilter: WarKindFilter, window: Int, sort: Int) -> Unit,
+    onOpponentsRanking: (isTeam: Boolean, kindFilter: WarKindFilter, window: Int, sort: Int) -> Unit,
     onDisconnect: () -> Unit,
     onDebug: () -> Unit
 ) {

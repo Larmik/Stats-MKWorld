@@ -433,22 +433,24 @@
     </plurals>
     <string name="period_empty">No war over this period</string>
     <!-- Stat indicator explanations (info button ⓘ, dialog) -->
-    <string name="info_maps_won">Share of races won by the team (its race score exceeds half of the scale). Measures race-by-race consistency, regardless of the final war result. A race exactly at half is not counted as won.</string>
-    <string name="info_shocks_per_war">Average number of lightning items obtained per war. Reflects bagging, which depends on the situation (no fixed role). More or fewer lightnings is not a verdict, and it is unrelated to the final position.</string>
+    <string name="info_maps_won">Share of races won by the team (its race score exceeds half of the scale). Measures race-by-race consistency, regardless of the final war result. A race exactly at half is not counted as won. In the Individual view, every race you ran counts, and only those.</string>
+    <string name="info_shocks_per_war">Average number of lightning items obtained per war. Every lightning from the races played counts, even in wars played partially; in the player view, the average covers every war in which you ran at least one race. Reflects bagging, which depends on the situation (no fixed role). More or fewer lightnings is not a verdict, and it is unrelated to the final position.</string>
     <string name="info_form_score_team">Average team score gap per war (“+X / -X”). Higher = better.</string>
-    <string name="info_average_position">Your average finishing position on a race (player view). Positions run from P1 (front) to P12 (back). A position close to P12 can come from a bagging choice, which depends on the situation.</string>
+    <string name="info_average_position">Your average finishing position on a race (player view). Positions run from P1 (front) to P12 (back). A position close to P12 can come from a bagging choice, which depends on the situation. Every race you ran counts, including in wars you only partly played.</string>
     <string name="info_average_map_score">The team’s average score per race, shown as a gap (“+X / -X”), in the team view. Higher = better.</string>
     <string name="info_best_win_streak">The longest run of consecutive wins. A marker of the best stretch; depends on the selected window.</string>
     <string name="info_worst_loss_streak">The longest run of consecutive losses. A marker of the worst stretch; depends on the selected window.</string>
-    <string name="info_top6_count">Number of races where the team’s 6 players hold positions 1 to 6. Counts perfect races. Exact case: a race split high/low is neither Top6 nor Bot6.</string>
-    <string name="info_bot6_count">Number of races where the team’s 6 players finish from 7th to 12th place. Exact case (all 6 at the back).</string>
+    <string name="info_top6_count">Number of races where the team’s 6 players hold positions 1 to 6. Counts perfect races. Exact case: a race split high/low is neither Top6 nor Bot6. In the Individual view, only the races you ran count.</string>
+    <string name="info_bot6_count">Number of races where the team’s 6 players finish from 7th to 12th place. Exact case (all 6 at the back). In the Individual view, only the races you ran count.</string>
     <string name="info_score_std_dev">Standard deviation of your scores, measuring your consistency. The lower it is, the more regular your scores from one war to the next; the higher it is, the more erratic. Shown as “± X”. Requires at least 2 wars.</string>
-    <string name="info_score_amplitude">Your worst and best score over the history (min – max), to visualise the gap between the two extremes. A single war can set the min or the max.</string>
-    <string name="info_avg_win_margin">The average score gap when you win (e.g. “+45”). A high margin = wide wins. Gap = your score − opponent score (penalties included); ties are not counted.</string>
+    <string name="info_score_std_dev_team">Standard deviation of the team’s scores, measuring its consistency. The lower it is, the more regular the scores from one war to the next; the higher it is, the more erratic. Shown as “± X”. Requires at least 2 wars.</string>
+    <string name="info_score_amplitude">Your worst and best score over the selected period (min – max), to visualise the gap between the two extremes. A single war can set the min or the max.</string>
+    <string name="info_score_amplitude_team">The team’s worst and best point gap over the selected period (min – max), to visualise the distance between the two extremes. A single war can set the min or the max.</string>
+    <string name="info_avg_win_margin">The average score gap when you win (e.g. “+45”). A high margin = wide wins. Gap = your team’s score − opponent score (penalties included); ties are not counted.</string>
     <string name="info_avg_loss_margin">The average score gap when you lose (e.g. “-30”). A low margin = close losses. Separate from the win margin: losing heavily tells a different story than a plain winrate.</string>
-    <string name="info_penalty_points_lost">Total points removed from your team by penalties over the whole history. A marker of the cumulative cost of penalties; only counts your team’s penalties.</string>
+    <string name="info_penalty_points_lost">Total points removed from your team by penalties over the selected period. A marker of the cumulative cost of penalties; only counts your team’s penalties.</string>
     <string name="info_points_per_war">Raw points you score on average per war (player view), over the selected window. Higher is better.</string>
-    <string name="info_participation_rate">Share of the team\'s wars where you played at least one race over the selected window. 100% = you played every war; higher is better.</string>
+    <string name="info_participation_rate">Share of the team\'s wars where you played at least one race over the selected period (5 / 10: since your 5th / 10th latest war played in full). 100% = you played every one of those wars; higher is better.</string>
     <string name="rci1">Choco Island 1</string>
     <string name="rci2">Choco Island 2</string>
     <string name="rgv1">Ghost Valley 1</string>

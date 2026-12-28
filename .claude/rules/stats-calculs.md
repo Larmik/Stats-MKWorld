@@ -1,6 +1,6 @@
 ---
 name: stats-calculs
-description: "Stats : justesse avant rendu, Top6/Bot6 exacts, score stocké brut / affiché net, victoire 24p = top 2, war partielle = stats circuit seules, pourcentages via percentOf / percentShares / toPercentString, intermission via displayedMap, classements à seuil commun."
+description: "Stats : justesse avant rendu, Top6/Bot6 exacts, score stocké brut / affiché net, victoire 24p = top 2, war partielle = hors stats war, ses courses comptées (bagging compris), pourcentages via percentOf / percentShares / toPercentString, intermission via displayedMap, classements à seuil commun."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/local/**"
@@ -35,13 +35,13 @@ paths:
   scores d'équipe, pénalités nettées ; égalité de frontière défavorable à l'hôte. `WarDetails.outcome()` est la seule
   définition V/N/D.
 - Participants d'une course = ses `positions`, jamais le `currentWar` des joueurs.
-- War incomplète pour un joueur (remplacé) : elle n'entre pas dans ses stats war (bilan, winrate,
-  points / war : `War.playedWholeWar`) ; les courses qu'il y a jouées, et seulement elles, entrent dans
-  ses stats circuit (`WarTrack.hasPlayer` sur la course). Jamais `War.playedWholeWar` ni « une course
-  quelconque de la war » pour une vue circuit.
+- War incomplète pour un joueur (remplacé) :
+  - stats war (bilan, winrate, points / war et leurs parts, Contributeurs) : war exclue (`War.playedWholeWar`) ;
+  - stats de course et de circuit (positions, courses gagnées, Top 6 / Bot 6) : ses courses jouées (`WarTrack.hasPlayer`) ;
+  - bagging (éclair lié à un circuit, pas à une war) : tous comptent ; éclairs / war et parts sur les wars avec ≥ 1 course
+    (`War.playedAnyTrack`) des deux côtés, sauf « Baggeurs contre eux » (÷ total d'équipe) ; « joué » adversaire : idem.
 - « A participé » (taux de participation) = au moins une course courue, pas la war entière.
-- « N dernières wars » : celles du joueur en vue individuelle, de l'équipe en vue Équipe ; une seule
-  fenêtre par écran.
+- « N dernières wars » : du joueur en vue individuelle, de l'équipe sinon ; une fenêtre par écran.
 - Série en cours : un nul en tête est ignoré.
 
 ## Pourcentages (#99)
