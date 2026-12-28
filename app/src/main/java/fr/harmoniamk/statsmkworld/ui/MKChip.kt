@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.minimumInteractiveComponentSize
 import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.clickable
@@ -34,6 +35,7 @@ fun MKChip(
             )
             .then(
                 if (onClick != null) Modifier
+                    .clip(MKShapes.pill)
                     .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                     // Pas d'état « non sélectionné » : la pilule sert aussi de simple bouton.
                     .semantics { if (active) selected = true }

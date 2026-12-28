@@ -91,7 +91,8 @@ fun RowScope.PodiumCell(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .background(Colors.white30, MKShapes.card)
+            .clip(MKShapes.card)
+            .background(Colors.white30)
             .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
             .padding(Spacing.s8),
         horizontalAlignment = Alignment.CenterHorizontally

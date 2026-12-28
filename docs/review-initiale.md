@@ -255,7 +255,7 @@ Lecture statique : aucun n'a été reproduit.
 - **M74** Couleur de l'écart obtenue en relisant le texte `displayedDiff`, alors que `diffScore` est un entier disponible — `screen/trackDetails/TrackDetailsScreen.kt:149` (A07)
 - **M75** Contenu du détail de course non défilant : le bouton « Éditer » peut sortir de l'écran en grande police — `screen/trackDetails/TrackDetailsScreen.kt:55` (A07)
 - **M76** `Sparkline` : marges, trait et point en pixels bruts, donc plus fins sur un écran dense — `screen/welcome/WelcomeScreen.kt:370,394,396` (A07)
-- **M77** `PodiumCell` : clic sans `clip`, l'effet d'appui déborde des coins arrondis — `ui/stats/MKPodiumCell.kt:93-94` (A08 ; `ui-compose.md` (`clip` → fond → `clickable`))
+- **M77** **Corrigé dans le code (suite #502), non vérifié sur appareil.** `PodiumCell` : clic sans `clip`, l'effet d'appui déborde des coins arrondis — `ui/stats/MKPodiumCell.kt:93-94` (A08 ; `ui-compose.md` (`clip` → fond → `clickable`))
 - **M78** Repli différent pour un circuit irrésolu : « - » dans la tuile, nom absent dans l'en-tête de course — `ui/cells/TrackHeaderCard.kt:47` ; `ui/cells/MKTrackCell.kt:109` (A08)
 
 ### Textes et traductions (6)
