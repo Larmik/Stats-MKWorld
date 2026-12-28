@@ -162,15 +162,17 @@ class OpponentDetailViewModel @AssistedInject constructor(
                 val mapStats = mapDetails.takeIf { it.isNotEmpty() }
                     ?.let { MapStats(list = it, userId = userId, is24p = false) }
 
-                // Shocks obtenus (scopés au mode par MapStats) ; ratio sur les seules wars entières.
+                // Shocks obtenus (scopés au mode par MapStats) ; ratio sur toutes les wars courues,
+                // partielles comprises.
                 val shockCount = mapStats?.shockCount ?: 0
-                val shocksPerWar = chronological.takeIf { it.isNotEmpty() }
+                val shockWars = userId?.let { id -> wars.filter { it.war.playedAnyTrack(id) } } ?: wars
+                val shocksPerWar = shockWars.takeIf { it.isNotEmpty() }
                     ?.let { it.totalShocks(userId).toFloat() / it.size }
 
                 // Pilotes (membres) face à cet adversaire, mode Équipe côté UI.
-                val pilots = computePilots(chronological, players)
+                val pilots = computePilots(wars, players)
                 // Baggeurs (membres) : part de shocks (total/total), mode Équipe côté UI.
-                val baggers = computeBaggers(chronological, players)
+                val baggers = computeBaggers(wars, players)
 
                 _state.value.copy(
                     loading = false,
@@ -227,7 +229,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
         tracksSort.value = SortType.entries.getOrElse(index) { SortType.COUNT }
     }
 
-    /** Pilotes face à cet adversaire ; « joué » = wars distinctes où le pilote a couru. */
+    /** Pilotes face à cet adversaire, sur toutes leurs courses ; « joué » = wars courues, partielles comprises. */
     private fun computePilots(wars: List<WarDetails>, players: List<PlayerEntity>): List<PilotRanking> {
         val positionsByPlayer = mutableMapOf<String, MutableList<Int>>()
         wars.forEach { war ->
@@ -240,21 +242,17 @@ class OpponentDetailViewModel @AssistedInject constructor(
         return rankPilots(positionsByPlayer, wars.warsByPlayer(), players)
     }
 
-    /** Baggeurs face à cet adversaire ; « joué » = wars vs cet adversaire. */
+    /** Baggeurs face à cet adversaire : éclairs de toutes leurs courses / total équipe. */
     private fun computeBaggers(wars: List<WarDetails>, players: List<PlayerEntity>): List<BaggerRanking> {
         val totalTeamShocks = wars.totalShocks().takeIf { it > 0 } ?: return listOf()
-        val warsByPlayer = wars.warsByPlayer()
-        val shocksByPlayer = warsByPlayer.keys.associateWith { wars.totalShocks(it) }
-        return rankBaggers(shocksByPlayer, totalTeamShocks, warsByPlayer, players)
+        val playedByPlayer = wars.warsByPlayer()
+        val shocksByPlayer = playedByPlayer.keys.associateWith { wars.totalShocks(it) }
+        return rankBaggers(shocksByPlayer, totalTeamShocks, playedByPlayer, players)
     }
 
-    /** Nb de wars distinctes où chaque joueur a couru. */
-    private fun List<WarDetails>.warsByPlayer(): Map<String, Int> {
-        val result = mutableMapOf<String, Int>()
-        forEach { war ->
-            war.war.tracks.flatMap { it.positions }.map { it.playerId }.toSet()
-                .forEach { result[it] = (result[it] ?: 0) + 1 }
-        }
-        return result
-    }
+    /** Nb de wars où chaque joueur a couru au moins une course. */
+    private fun List<WarDetails>.warsByPlayer(): Map<String, Int> =
+        flatMap { war -> war.war.tracks.flatMap { it.positions }.map { it.playerId }.distinct() }
+            .groupingBy { it }
+            .eachCount()
 }

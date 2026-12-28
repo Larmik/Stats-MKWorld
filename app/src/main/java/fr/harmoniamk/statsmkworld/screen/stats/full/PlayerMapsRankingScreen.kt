@@ -35,14 +35,17 @@ import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 fun PlayerMapsRankingScreen(
     viewModel: StatsFullViewModel,
     isTeam: Boolean,
+    // Période et tri choisis dans Stats.
+    window: Int,
+    initialSort: Int,
     onBack: () -> Unit
 ) {
     BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var sortIndex by rememberSaveable { mutableIntStateOf(0) }
+    var sortIndex by rememberSaveable { mutableIntStateOf(initialSort) }
 
-    // All-time (index 0) : destination autonome sans sélecteur de période.
-    val stats = if (isTeam) state.teamStatsByWindow[0] else state.playerStatsByWindow[0]
+    // Fenêtre héritée de Stats : pas de sélecteur de période ici.
+    val stats = if (isTeam) state.teamStatsByWindow[window] else state.playerStatsByWindow[window]
     val userId = if (isTeam) null else state.targetUserId
     val played = remember(stats) { stats?.maps.orEmpty().filter { it.totalPlayed > 0 } }
     // Tri + conversion mémoïsés ; winrate / score exclus sous le seuil d'échantillon (comme les Top / Flop).

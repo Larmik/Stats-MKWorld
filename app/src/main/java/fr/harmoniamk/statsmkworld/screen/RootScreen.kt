@@ -152,8 +152,8 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 onResults = { kindFilter -> navController.navigate("Home/WarList/me/${kindFilter.routeSegment}") },
                 // « Classement entier » Circuits/Adversaires du pôle Stats : scopé « me »
                 // (joueur courant), isTeam = portée Équipe, graphe racine.
-                onMapsRanking = { isTeam, kindFilter -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Maps/$isTeam") },
-                onOpponentsRanking = { isTeam, kindFilter -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Opponents/$isTeam") },
+                onMapsRanking = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Maps/$isTeam/$window/$sort") },
+                onOpponentsRanking = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Opponents/$isTeam/$window/$sort") },
                 onDisconnect = onDisconnect,
                 onDebug = { navController.navigate("Player/Profile/Debug") }
             )
@@ -241,19 +241,21 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 onResults = { kindFilter -> navController.navigate("Home/WarList/$userId/${kindFilter.routeSegment}") },
                 // « Classement entier » Circuits/Adversaires scopé à CE joueur.
                 // showTabs=false ⇒ toujours Individuelles ⇒ isTeam = false.
-                onMapsSeeAll = { isTeam, kindFilter -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Maps/$isTeam") },
-                onOpponentsSeeAll = { isTeam, kindFilter -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Opponents/$isTeam") }
+                onMapsSeeAll = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Maps/$isTeam/$window/$sort") },
+                onOpponentsSeeAll = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Opponents/$isTeam/$window/$sort") }
             )
         }
 
         // Classement complet des CIRCUITS scopé à un joueur/équipe.
         // userId « me » ⇒ joueur courant.
         composable(
-            route = "Statsfull/{userId}/{kind}/Maps/{isTeam}",
+            route = "Statsfull/{userId}/{kind}/Maps/{isTeam}/{window}/{sort}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType },
-                navArgument("isTeam") { type = NavType.BoolType }
+                navArgument("isTeam") { type = NavType.BoolType },
+                navArgument("window") { type = NavType.IntType },
+                navArgument("sort") { type = NavType.IntType }
             )
         ) {
             val userIdArg = it.arguments?.getString("userId")?.takeIf { id -> id != Routes.ME_ID }
@@ -269,17 +271,21 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 isTeam = isTeam,
+                window = it.arguments?.getInt("window") ?: 0,
+                initialSort = it.arguments?.getInt("sort") ?: 0,
                 onBack = { navController.popBackStackFrom(it) }
             )
         }
 
         // Classement complet des ADVERSAIRES scopé à un joueur/équipe.
         composable(
-            route = "Statsfull/{userId}/{kind}/Opponents/{isTeam}",
+            route = "Statsfull/{userId}/{kind}/Opponents/{isTeam}/{window}/{sort}",
             arguments = listOf(
                 navArgument("userId") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType },
-                navArgument("isTeam") { type = NavType.BoolType }
+                navArgument("isTeam") { type = NavType.BoolType },
+                navArgument("window") { type = NavType.IntType },
+                navArgument("sort") { type = NavType.IntType }
             )
         ) {
             val userIdArg = it.arguments?.getString("userId")?.takeIf { id -> id != Routes.ME_ID }
@@ -295,6 +301,8 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 isTeam = isTeam,
+                window = it.arguments?.getInt("window") ?: 0,
+                initialSort = it.arguments?.getInt("sort") ?: 0,
                 onBack = { navController.popBackStackFrom(it) }
             )
         }

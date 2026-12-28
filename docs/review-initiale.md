@@ -14,21 +14,21 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | A03 — [Repositories et saisie d'une course](areas/A03-repositories-saisie-course.md) | 1 | 13 | 15 |
 | A04 — [Création de war, war en cours, édition, Tab, Debug, conteneur des pôles](areas/A04-war-tab-debug.md) | 0 | 11 | 12 |
 | A05 — [Profil joueur, pôle Profil, Annuaire, inscription](areas/A05-profil-annuaire-inscription.md) | 0 | 11 | 10 |
-| A06 — [Stats, classements, fiches circuit et adversaire, profil d'équipe](areas/A06-stats-classements-equipe.md) | 1 | 6 | 10 |
+| A06 — [Stats, classements, fiches circuit et adversaire, profil d'équipe](areas/A06-stats-classements-equipe.md) | 0 | 4 | 10 |
 | A07 — [Graphe racine, Accueil, Wars, détails, fiche tournoi, serializers](areas/A07-navigation-accueil-wars.md) | 0 | 9 | 14 |
 | A08 — [Cellules métier et cartes de stats](areas/A08-cellules-cartes-stats.md) | 0 | 4 | 10 |
 | A09 — [Composants transverses, use cases, workers, schémas proto](areas/A09-ui-usecases-workers.md) | 1 | 5 | 7 |
-| A10 — [Ressources, manifeste et build du module](areas/A10-ressources-module-app.md) | 0 | 5 | 10 |
+| A10 — [Ressources, manifeste et build du module](areas/A10-ressources-module-app.md) | 0 | 4 | 10 |
 | A11 — [Racine du dépôt : build Gradle, règles RTDB, consignes](areas/A11-racine.md) | 2 | 1 | 5 |
-| Total relevé par zone | 5 | 74 | 113 |
-| **Total dédoublonné** | **4** | **56** | **103** |
-| dont nouveaux (hors déjà suivis) | 3 | 55 | 103 |
+| Total relevé par zone | 4 | 71 | 113 |
+| **Total dédoublonné** | **3** | **54** | **103** |
+| dont nouveaux (hors déjà suivis) | 2 | 53 | 103 |
 
 **Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit ; M26 est décrit par #488. Relus et toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110). Connexes : R5 et O59 (A2), O28 et M36 (#488).
 
 **À traiter d'abord** : R2 (scores faussés en production dès qu'on réattribue un adversaire qui a une pénalité), puis R5 **avant** tout déploiement des règles RTDB en production.
 
-**Arbitrages attendus** : décimales de la position moyenne (O6) ; fenêtre « N dernières wars » de l'équipe ou du joueur (R4).
+**Arbitrage attendu** : décimales de la position moyenne (O6).
 
 **24 joueurs** (création masquée, sans effet aujourd'hui) : O31, O32, O33. À vérifier avec un joueur, non compté : dix liaisons d'intermission n'existent que dans un sens (ex. `WS → rKTB`, `DKS → PS`), `model/local/Maps.kt:60-91`.
 
@@ -37,7 +37,6 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | R2 | `reattributeOpponent` ne remplace l'id que dans `teamOpponent`. `penalties[].teamId` et `scores[].teamId` gardent l'ancien : une pénalité adverse n'est plus déduite (`WarDetails.kt:35`), le score net et parfois le résultat changent, en base de prod. En 24p, le score adverse n'est plus apparié. | `stats-calculs.md`, `ui-roster-player.md` | `repository/DiagnosticRepository.kt:235` | A03 | — |
-| R4 | Vue Individuelles, « 5 / 10 dern. » : deux fenêtres sur le même écran. Le bilan porte sur les N dernières wars **de l'équipe** filtrées sur le joueur ; indicateurs, records et delta de winrate sur les N dernières wars **du joueur** (`recentForm5/10`). Joueur absent d'une partie des dernières wars : delta calculé sur d'autres wars que le bilan, voire « 0 % », 0-0-0 à côté d'indicateurs remplis (l'état vide ne teste que la fenêtre 0). Déduit du code, non reproduit. | stats-calculs § Justesse | `screen/stats/full/StatsFullViewModel.kt:240`, `screen/stats/full/StatsFullScreen.kt:105`, `:207`, `:256`, `:309` | A06 | — |
 | R5 | Règles incompatibles avec l'overlay OBS tel que la rule le décrit : il lit `currentWars` et `tags` sans authentification, or toute lecture exige `auth != null`. Déployées en production, elles le coupent sans erreur dans l'app. À confirmer dans le dépôt WarOverlay et sur les règles de production (non consultés). Piste : lecture publique de ces deux nœuds, ou auth anonyme côté overlay. | `data-war-overlay.md` | `database.rules.json:3,25-37` | A11 | — (à joindre à AUDIT A2, #267) |
 | R6 | N'importe quel compte anonyme lit toute la base (ids Discord compris) et peut modifier ou effacer les wars, rôles, saisons et alliés de toutes les équipes. Seule condition : `auth != null` ; aucun `.validate`. Les rôles Admin / Leader ne sont appliqués que par l'app. | `build-release-securite.md` (Règles RTDB) | `database.rules.json:3,7,14,21,27,32,36` | A11 | **déjà suivi** : AUDIT A2, #267 (#129 fermée) |
 
@@ -58,7 +57,6 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | O9 | Nom de joueur affiché brut, sans `displayName` : « A / B / C » en entier à l'étape Positions de la saisie et dans le sous-titre « Wars de … ». | — (TECHNICAL §6, nom de joueur) | `screen/addTrack/AddTrackScreen.kt:280`, `screen/warList/WarListViewModel.kt:128`, `screen/warList/WarListScreen.kt:85` | A03, A07 | — |
 | O10 | `index.map { it.toInt() }` lève une exception sur un index non numérique, que `toWar()` ne rejette pas : une course malformée fait échouer tout le calcul des stats, ou l'écriture de la war locale. Les autres lectures utilisent `toIntOrNull`. Côté stats, la valeur n'est lue nulle part : la supprimer suffit. Latent. | review 3a, `kotlin-style` | `extension/ListExtension.kt:58`, `serializers/WarProtoMapper.kt:45` | A01, A07 | — |
 | O11 | Verrou portrait sans effet sur tablette et pliable ouvert (≥ 600 dp) : Android 16+ ignore `requestedOrientation` pour une app ciblant l'API 36 ou plus, sans dérogation en API 37. L'app y tourne, sans mise en page ni recette prévues. Comportement de plateforme, non vérifié sur appareil. | review 3a | `activity/MainActivity.kt:68`, `app/build.gradle.kts:27` | A01, A10 | — |
-| O12 | Explications ⓘ fausses, en FR et en EN. Points perdus en pénalités, amplitude et score min / max annoncés « sur tout l'historique », alors que les tuiles suivent la période choisie. « Ton pire et ton meilleur score », ou la régularité, en vue Équipe, où la valeur est celle de l'équipe (un écart pour min / max). Déduit du code, non reproduit. | — | `res/values-fr/strings.xml:443-447`, `res/values/strings.xml:443-447`, `screen/stats/full/StatsFullScreen.kt:442,538-546`, `model/local/Stats.kt:183-187` | A06, A10 | — |
 | O13 | Accessibilité des commandes maison : cibles sous 48 dp et `role` ou `selected` absents. Appbar (32 dp), `MKChip`, `MKHeaderChip`, `MKCheckbox`, `MKStepper` (28 à 33 dp), curseur des Classements (24 dp), badge de tournoi (24 / 30 dp), liens « Voir tout », « Classement entier → », « Résultats → », « Voir le classement en entier » ; sans rôle : champs Du / Au, `MKTrackCell` (sélection non exposée), `WarCell`, `CurrentWarBanner`, `TeamCell`, `PodiumCell`, `ProfileSettingRow`, puce « Aucune » (24p), tuile de pénalité, lignes Debug. Seul `MKSegmentedSelector` respecte la rule. Compose élargit en partie la zone de toucher. Accessibilité hors recette v1 (pôle 27), mais CT-20.5 contrôle déjà les cases. | `ui-components` (Accessibilité) | `ui/BaseScreen.kt:38-44`, `ui/MKChip.kt:40`, `ui/MKHeaderChip.kt:33`, `ui/MKCheckbox.kt:32`, `ui/MKStepper.kt:43`, `screen/stats/ranking/StatsRankingScreen.kt:250`, `screen/stats/full/StatsFullScreen.kt:682,722`, `screen/welcome/WelcomeScreen.kt:192`, `screen/warList/period/PeriodScreen.kt:263`, `ui/cells/MKTrackCell.kt:90`, `ui/cells/WarSummaryCells.kt:77`, `ui/cells/WarCell.kt:57,105`, `ui/cells/CurrentWarBanner.kt:56`, `ui/cells/TeamCell.kt:44`, `ui/cells/ProfileCells.kt:226`, `ui/stats/MKPodiumSectionCard.kt:47`, `ui/stats/MKPodiumCell.kt:94`, `screen/addTrack/AddTrackScreen.kt:245`, `screen/currentWar/CurrentWarActionsScreen.kt:179`, `screen/debug/DebugScreen.kt:269` | A06, A07, A08, A09, A03, A04 | — |
 
 ### Déjà suivi
@@ -124,7 +122,6 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | O43 | Équipe lue une seule fois (DataStore, Room, RTDB) alors que `AddAllySheet` collecte en permanence dans `ProfileScreen` : après une synchro, ou un retour en moins de 5 s suivant une bascule de rôle ou un ajout d'allié, membres, rôles et alliés restent périmés. Déduit du code, non reproduit. | `viewmodel` (non couvert, cf. propositions) | `screen/teamProfile/TeamProfileViewModel.kt:127`, `:160`, `screen/teamProfile/TeamProfileScreen.kt:99` | A06 | — |
-| O44 | Tri et période choisis dans Stats non transmis au classement entier (tri remis à 0, fenêtre 0 forcée). Un commentaire dit la période volontaire ; le tri ne l'est pas. Déduit du code, non reproduit. | viewmodel-filtres § Autres filtres | `screen/stats/full/PlayerMapsRankingScreen.kt:42`, `screen/stats/full/PlayerOpponentsRankingScreen.kt:43` | A06 | — |
 
 ### A07 — Graphe racine, Accueil, Wars, détails, fiche tournoi, serializers
 
@@ -349,7 +346,7 @@ Trois relevés sans modification à faire : TECHNICAL §6 « Nom de joueur » et
 - §9.9 (l. 745) — modifier : le défaut 70/50 de `PositionCell` n'a plus d'appelant ; AddTrack est le seul utilisateur et fournit 48/34 — `screen/addTrack/AddTrackScreen.kt:295` (A08)
 - « Bouton info sur chaque indicateur » (l. 756) — modifier : « 22 explications » ; il y a 16 clés `info_*` — `res/values/strings.xml:434-449` (A10)
 - §9.11 (l. 822, 827) — modifier — `AsyncImage` → `MKAsyncImage` — `ui/MKAsyncImage.kt:29`, `ui/stats/MKPodiumCell.kt:104` (A06, A08)
-- §9.11 (l. 806, l. 810) — modifier : `topOpponentsByWinrate`… remplacés par `OpponentPodiums` ; les sections joueur ne lisent pas toutes la même fenêtre (R4) — `screen/stats/full/StatsFullViewModel.kt:240`, `screen/stats/full/StatsFullScreen.kt:105` (A06)
+- §9.11 (l. 806, l. 810) — modifier : `topOpponentsByWinrate`… remplacés par `OpponentPodiums` — `screen/stats/full/StatsFullViewModel.kt:240`, `screen/stats/full/StatsFullScreen.kt:105` (A06)
 - §9.11 (l. 813) — modifier : `windowForm(stats, index)` est une fonction privée de l'écran ; l'amplitude d'équipe est affichée en écart — `screen/stats/full/StatsFullScreen.kt:105`, `:539` (A06)
 - §9.12 (l. 835) — modifier — `StatHeaderCard` attend un chemin **relatif** et le préfixe elle-même, pas un logo déjà préfixé — `ui/stats/MKStatCard.kt:99,123` (A06, A08)
 - §9.12 (l. 839) — modifier — tables Top / Bot affichées de 5 à 2, pas « 2→6 » — `ui/stats/MKTopBottomStatsCard.kt:48` (A06, A08)
@@ -480,14 +477,9 @@ Pôle 13
 - Tab dont le meilleur circuit est une variante « 2 » : fond du circuit d'origine (échoue aujourd'hui pour Stade Wario 2, `model/local/Maps.kt:52`) (A02)
 - Double appui sur « Générer le tab (classique) » : un seul partage — `screen/editTab/EditTabScreen.kt:173` (A04)
 
-Pôle 14
-
-- Vue Individuelles, 5 / 10 dern., joueur absent d'une partie des dernières wars d'équipe : bilan, indicateurs et delta sur les mêmes wars — `screen/stats/full/StatsFullViewModel.kt:240` (A06)
-
 Pôle 15
 
 - Position moyenne d'un même circuit, identique dans le podium et le classement entier — `screen/stats/full/StatsFullScreen.kt:578` (A06)
-- Tri et période de Stats à l'ouverture du classement entier — `screen/stats/full/PlayerMapsRankingScreen.kt:42` (A06)
 - Fiche circuit en mode Joueur : éclairs et bilan du joueur, score et position d'équipe inchangés — `screen/stats/map/MapDetailViewModel.kt` (A06)
 - Classements › Joueurs avec un membre et un allié de même nom affiché, chacun en tête de sa section : pas de crash. CT-22.2 couvre l'homonymie dans Profil et Stats, pas dans cette grille — `ui/stats/PodiumGrid.kt:19` (A08)
 
@@ -549,7 +541,6 @@ Pôle 26
 - CT-11.23, CT-11.24 : « appuyer sur le circuit », « rouvrir la sélection » ; la grille est l'onglet « Circuit », affiché d'emblée — `screen/editTrack/EditTrackScreen.kt:71` (A04)
 - CT-11.25 et CT-25.33 : l'attendu « aucun ×n dans les tuiles » vaut pour ces données seulement. La limite de 3 est **par joueur** ; au-delà de 3 éclairs sur une course (plusieurs joueurs), la tuile affiche une icône et « ×n ». Ajouter une étape à 4 éclairs ou plus — `ui/cells/MKTrackCell.kt:127-135` (A08)
 - CT-11.30 : ajouter l'arrière-plan de plus de 5 s à l'étape Résumé (éclairs et étape conservés), même mécanisme de relance — `screen/addTrack/AddTrackViewModel.kt:114` (A03)
-- CT-14.8 : vérifier que l'explication correspond à la période et à la vue affichées ; le résultat consigné (l. 3960) signale déjà « tes scores » en vue Équipe — `res/values-fr/strings.xml:443-447` (A10)
 - CT-14.10 : renvoie à CT-25.3 pour « 4,5 sur 2 courses », CT-25.3 teste 1,5 (A02)
 - CT-14.11, CT-14.24, CT-25.9 : min / max d'équipe affichés en écart — `screen/stats/full/StatsFullScreen.kt:539` (A06)
 - CT-14.13 et CT-14.14 : renvoient à CT-25.30 pour le calcul des séries ; c'est CT-25.13 (CT-25.30 porte sur deux wars le même jour) (A02)

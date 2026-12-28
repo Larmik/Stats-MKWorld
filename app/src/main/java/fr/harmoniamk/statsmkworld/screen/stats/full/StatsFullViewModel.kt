@@ -25,6 +25,7 @@ import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.withFullStats
+import fr.harmoniamk.statsmkworld.extension.windowStartId
 import fr.harmoniamk.statsmkworld.extension.withFullTeamStats
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.MapDetails
@@ -79,13 +80,14 @@ class StatsFullViewModel @AssistedInject constructor(
     /**
      * Ligne de classement du roster : joueur, part de points, part de shocks et winrate.
      * Même modèle pour « Contributeurs » et « Meilleurs baggeurs » (tri pointsShare vs shockShare).
-     * shockShare = total shocks joueur / total shocks équipe (ratio total/total).
+     * [pointsShare] et [winrate] portent sur les wars jouées en entier (null sans aucune) ;
+     * [shockShare] sur toutes les wars courues : ses shocks / shocks de l'équipe.
      */
     data class Contributor(
         val player: PlayerEntity,
-        val pointsShare: Double,
+        val pointsShare: Double?,
         val shockShare: Double,
-        val winrate: Double,
+        val winrate: Double?,
         val isMe: Boolean
     )
 
@@ -100,7 +102,8 @@ class StatsFullViewModel @AssistedInject constructor(
         // Id du joueur affiché (userId ou joueur courant) — pour les cellules ui/stats/* réutilisées.
         val targetUserId: String? = null,
         // Stats (12p) par fenêtre de période : 0 = all-time, 1 = 5, 2 = 10. Le sélecteur
-        // global choisit l'index ; toutes les sections lisent la même fenêtre.
+        // global choisit l'index. 5 / 10 : dernières wars du joueur (vues `player*`, wars
+        // jouées en entier) ou de l'équipe (vues `team*`).
         val playerStatsByWindow: Map<Int, Stats> = mapOf(),
         val teamStatsByWindow: Map<Int, Stats> = mapOf(),
         // Participation du joueur par fenêtre : % de wars de l'équipe où il est présent.
@@ -108,9 +111,12 @@ class StatsFullViewModel @AssistedInject constructor(
         val participationRateByWindow: Map<Int, Double> = mapOf(),
         // Tables Top/Bot 2→6 par fenêtre (vue équipe, userId null) : équipe ET adversaire.
         val teamMapStatsByWindow: Map<Int, MapStats> = mapOf(),
+        // Contributeurs du roster sur les fenêtres du joueur (« Ta contribution »).
+        val playerContributorsByWindow: Map<Int, List<Contributor>> = mapOf(),
+        val playerBaggersByWindow: Map<Int, List<Contributor>> = mapOf(),
         // Contributeurs du roster par fenêtre.
         val contributorsByWindow: Map<Int, List<Contributor>> = mapOf(),
-        // Mêmes lignes triées par part de SHOCKS (« Meilleurs baggeurs »).
+        // Tous les membres ayant couru, triés par part de SHOCKS (« Meilleurs baggeurs »).
         val baggersByWindow: Map<Int, List<Contributor>> = mapOf(),
         // Classements adversaires top3/flop3 par fenêtre, au périmètre de la vue (équipe / joueur).
         val teamOpponentsByWindow: Map<Int, OpponentPodiums> = mapOf(),
@@ -222,26 +228,35 @@ class StatsFullViewModel @AssistedInject constructor(
                 ?.mkcentralUrl
             val teamLogo = team?.logo?.mkcentralUrl
 
-            // Wars de l'équipe triées chrono (war.id = timestamp) : base commune du fenêtrage
-            // de toutes les sections. Fenêtre N = N dernières wars.
+            // Wars de l'équipe triées chrono (war.id = timestamp) : base des fenêtres équipe et joueur.
             val chronologicalWars = teamWarsMode.sortedBy { it.war.id }
 
-            // Chaque section déclinée sur les 3 fenêtres (0/1/2), keyée par index. Fenêtrage à la
-            // demande via `takeLast(n)` des wars chrono.
+            // Wars comptées au bilan du joueur, base de ses fenêtres 5 / 10.
+            val playerWars = chronologicalWars.filter { it.war.playedWholeWar(targetUserId) }
+
+            // Chaque section déclinée sur les 3 fenêtres (0/1/2), keyée par index.
             val playerStatsByWindow = mutableMapOf<Int, Stats>()
             val teamStatsByWindow = mutableMapOf<Int, Stats>()
             val teamMapStatsByWindow = mutableMapOf<Int, MapStats>()
             val teamOpponentsByWindow = mutableMapOf<Int, OpponentPodiums>()
             val playerOpponentsByWindow = mutableMapOf<Int, OpponentPodiums>()
-            // Participation par fenêtre : wars avec au moins une course du joueur / wars de l'équipe (0 % si aucune,
+            // Participation : wars avec au moins une course du joueur / wars d'équipe de sa fenêtre (0 % si aucune,
             // garde de `percentOf`). Calcul dans le VM (mono-consommateur).
             val participationRateByWindow = mutableMapOf<Int, Double>()
+            val contributorsByWindow = mutableMapOf<Int, List<Contributor>>()
+            val playerContributorsByWindow = mutableMapOf<Int, List<Contributor>>()
             windowSizes.forEach { (index, lastN) ->
+                // Depuis la N-ième dernière war entière du joueur : les wars partielles de
+                // l'intervalle restent comptées dans ses stats de course.
+                val firstPlayerWarId = playerWars.windowStartId(lastN)
+                val playerWindowWars = firstPlayerWarId
+                    ?.let { first -> chronologicalWars.dropWhile { it.war.id < first } }
+                    ?: chronologicalWars
                 val windowWars = lastN?.let { chronologicalWars.takeLast(it) } ?: chronologicalWars
-                participationRateByWindow[index] = windowWars
+                participationRateByWindow[index] = playerWindowWars
                     .count { it.war.playedAnyTrack(targetUserId) }
-                    .percentOf(windowWars.size)
-                playerStatsByWindow[index] = windowWars.withFullStats(userId = targetUserId, is24p = is24p)
+                    .percentOf(playerWindowWars.size)
+                playerStatsByWindow[index] = playerWindowWars.withFullStats(userId = targetUserId, is24p = is24p)
                 teamStatsByWindow[index] = windowWars.withFullStats(is24p = is24p)
                 // MapStats (vue équipe, userId null) : tables Top/Bot 2→6 équipe ET adversaire.
                 teamMapStatsByWindow[index] = MapStats(
@@ -253,18 +268,21 @@ class StatsFullViewModel @AssistedInject constructor(
                 )
                 // Podiums adversaires (occurrences/winrate/score) : équipe ET joueur.
                 teamOpponentsByWindow[index] = computeOpponentRankings(windowWars, opponentTeams, userId = null)
-                playerOpponentsByWindow[index] = computeOpponentRankings(windowWars, opponentTeams, userId = targetUserId)
+                playerOpponentsByWindow[index] = computeOpponentRankings(playerWindowWars, opponentTeams, userId = targetUserId)
+                contributorsByWindow[index] = computeContributors(windowWars, members, targetUserId)
+                playerContributorsByWindow[index] = lastN
+                    ?.let { computeContributors(playerWindowWars, members, targetUserId) }
+                    ?: contributorsByWindow.getValue(index)
             }
 
-            // Contributeurs du roster par fenêtre. `chronologicalWars` déjà trié → pas de re-tri (perf).
-            val contributorsByWindow = computeContributorsByWindow(chronologicalWars, members, targetUserId)
-            // Meilleurs baggeurs : mêmes lignes triées par part de SHOCKS.
+            // Meilleurs baggeurs : toutes les lignes, triées par part de SHOCKS.
             val baggersByWindow = contributorsByWindow.mapValues { (_, contributors) ->
                 contributors.sortedByDescending { it.shockShare }
             }
-            // La section indiv « Ta contribution » LIT la ligne `isMe` de `contributorsByWindow`
-            // (source unique) → % identique au classement équipe (recalculer sur le sous-ensemble
-            // du joueur donnerait un dénominateur différent).
+            // « Ta contribution » lit la ligne `isMe` de ces deux classements, sur les fenêtres du joueur.
+            val playerBaggersByWindow = playerContributorsByWindow.mapValues { (_, contributors) ->
+                contributors.sortedByDescending { it.shockShare }
+            }
 
             State(
                 loading = false,
@@ -277,8 +295,10 @@ class StatsFullViewModel @AssistedInject constructor(
                 teamStatsByWindow = teamStatsByWindow,
                 participationRateByWindow = participationRateByWindow,
                 teamMapStatsByWindow = teamMapStatsByWindow,
-                contributorsByWindow = contributorsByWindow,
+                contributorsByWindow = contributorsByWindow.wholeWarRows(),
+                playerContributorsByWindow = playerContributorsByWindow.wholeWarRows(),
                 baggersByWindow = baggersByWindow,
+                playerBaggersByWindow = playerBaggersByWindow,
                 teamOpponentsByWindow = teamOpponentsByWindow,
                 playerOpponentsByWindow = playerOpponentsByWindow,
                 seasons = seasons,
@@ -319,54 +339,34 @@ class StatsFullViewModel @AssistedInject constructor(
     }
 
     /**
-     * Contributeurs du roster pour les 3 fenêtres (keyées 0/1/2). Chaque membre : part de points
-     * (÷ total membres), part de shocks (÷ total équipe) et winrate. Source unique lue aussi par
-     * la section indiv « Ta contribution » → % identiques indiv ↔ équipe.
+     * Membres ayant couru sur les wars d'une fenêtre : part de points, part de shocks et winrate.
      */
-    private suspend fun computeContributorsByWindow(
-        wars: List<WarDetails>,
+    private suspend fun computeContributors(
+        windowWars: List<WarDetails>,
         members: List<PlayerEntity>,
         meId: String?
-    ): Map<Int, List<Contributor>> {
-        return windowSizes.associate { (index, lastN) ->
-            index to computeContributors(wars, members, meId, lastN)
-        }
-    }
-
-    /** Contributeurs sur une fenêtre : [lastN] null = all-time, sinon N dernières wars de l'équipe.
-     * [wars] déjà trié chrono en amont → pas de re-tri (perf). */
-    private suspend fun computeContributors(
-        wars: List<WarDetails>,
-        members: List<PlayerEntity>,
-        meId: String?,
-        lastN: Int?
     ): List<Contributor> {
-        val windowWars = lastN?.let { wars.takeLast(it) } ?: wars
-        val perPlayer = members.mapNotNull { player ->
-            // `withFullStats` filtre déjà les wars jouées par `player.id`.
-            windowWars.withFullStats(userId = player.id, is24p = is24p)
+        // Parts du joueur dans SES wars : points sur ses wars entières, éclairs sur toutes celles
+        // qu'il a courues, chacun ÷ total équipe sur les mêmes wars (pas de somme à 100 %).
+        return members.mapNotNull { player ->
+            val playerWars = windowWars.filter { it.war.playedAnyTrack(player.id) }
+            if (playerWars.isEmpty()) return@mapNotNull null
+            // `withFullStats` filtre déjà les wars jouées en entier par `player.id`.
+            val stats = playerWars.withFullStats(userId = player.id, is24p = is24p)
                 .takeIf { it.warStats.warsPlayed > 0 }
-                ?.let { player to it }
+            val wholeWars = playerWars.filter { it.war.playedWholeWar(player.id) }
+            Contributor(
+                player = player,
+                pointsShare = stats?.let { s -> s.warScores.sumOf { it.score }.percentOf(wholeWars.sumOf { it.scoreHost }) },
+                shockShare = playerWars.totalShocks(player.id).percentOf(playerWars.totalShocks()),
+                winrate = stats?.allTimeForm?.winrate,
+                isMe = player.id == meId
+            )
         }
-        // Contribution = part du joueur dans SES wars entières : points et éclairs ÷ total équipe
-        // sur ces mêmes wars (les parts de points ne somment donc pas à 100 % entre joueurs).
-        val shares = perPlayer.map { (player, stats) ->
-            val wholeWars = windowWars.filter { it.war.playedWholeWar(player.id) }
-            val points = stats.warScores.sumOf { it.score }
-            val pointsShare = points.percentOf(wholeWars.sumOf { it.scoreHost })
-            val shockShare = wholeWars.totalShocks(player.id).percentOf(wholeWars.totalShocks())
-            pointsShare to shockShare
-        }
-        return perPlayer
-            .mapIndexed { index, (player, stats) ->
-                Contributor(
-                    player = player,
-                    pointsShare = shares[index].first,
-                    shockShare = shares[index].second,
-                    winrate = stats.allTimeForm?.winrate ?: 0.0,
-                    isMe = player.id == meId
-                )
-            }
             .sortedByDescending { it.pointsShare }
     }
+
+    /** « Contributeurs » : seuls les membres ayant une war jouée en entier. */
+    private fun Map<Int, List<Contributor>>.wholeWarRows() =
+        mapValues { (_, rows) -> rows.filter { it.pointsShare != null } }
 }
