@@ -52,7 +52,7 @@ class EditTrackViewModel @AssistedInject constructor(
         val shocks: Map<String, Int> = mapOf(),
         val is24p: Boolean = false
     ) {
-        val maxPosition: Int get() = if (is24p) 24 else 12
+        val maxPosition: Int get() = if (is24p) ScoringConstants.PLAYERS_24P else ScoringConstants.PLAYERS_12P
 
         val positionsAllDistinct: Boolean
             get() = selectedPositions.map { it.position.position }.let { it.size == it.toSet().size }
@@ -99,9 +99,12 @@ class EditTrackViewModel @AssistedInject constructor(
         })
     }
 
-    fun onMapSelected(map: List<Maps>) {
+    fun onMapSelected(map: Maps) {
         edited = true
-        _state.value = _state.value.copy(mapSelected = map, mapList = Maps.entries, buttonEnabled = _state.value.positionsAllDistinct)
+        // L'intermission saisie est conservée si elle mène au nouveau circuit.
+        val intermission = details?.maps?.dropLast(1)?.lastOrNull()
+            ?.takeIf { it in Maps.intermissionsTo(map) }
+        _state.value = _state.value.copy(mapSelected = listOfNotNull(intermission, map), mapList = Maps.entries, buttonEnabled = _state.value.positionsAllDistinct)
     }
 
     /** Édite la position d'un joueur par pas de [delta], bornée à 1..[State.maxPosition].

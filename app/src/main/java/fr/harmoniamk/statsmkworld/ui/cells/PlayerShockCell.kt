@@ -52,7 +52,7 @@ fun PlayerShockCell(
     // Édition de position : quand les deux callbacks sont fournis, boutons ± bornés à 1..[maxPosition].
     onDecreasePosition: (() -> Unit)? = null,
     onIncreasePosition: (() -> Unit)? = null,
-    maxPosition: Int = if (is24p) 24 else 12
+    maxPosition: Int = if (is24p) ScoringConstants.PLAYERS_24P else ScoringConstants.PLAYERS_12P
 ) {
     Column(
         modifier

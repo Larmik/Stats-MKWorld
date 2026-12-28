@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 593 cas, 146 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #515, #520, #521, #525) plus les lots #248 et #249.
+- **Périmètre actuel** : 595 cas, 147 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #503, #515, #520, #521, #525) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -4093,9 +4093,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
-### CT-26.12 — 24p : cohérence des scores  📱🎯
+### CT-26.12 — 24p : cohérence des scores  📱🎯 `#503`
 - **Étapes** : 1. Poser par REST une war 24p en cours dans `currentWars/<rosterId>`, joueurs engagés (la création 24p n'est pas proposée dans l'app), 12 courses. 2. Saisir des scores dont le total avec l'hôte diffère de 1728 ; « Saisir & valider » ; capture. 3. Corriger pour atteindre 1728 ; « Saisir & valider » ; `rtdb.py get wars/<rosterId>`. 4. Rejouer 1 et 2 avec `--locales en`.
-- **Attendu** : après 2 : toast « Scores incorrects : N points manquants » (ou « en trop »), war toujours en cours ; après 3 : war enregistrée ; après 4 : le toast reste en français (message codé en dur).
+- **Attendu** : après 2 : toast « Scores incorrects : N points manquants » (ou « en trop »), war toujours en cours ; après 3 : war enregistrée ; après 4 : le toast est en anglais (« Incorrect scores: N points missing » ou « too many ») ; pour un écart de 1, « point » est au singulier dans les deux langues.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `C-Admin`, `Console`, `W-EnCours`, `X-Locale` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
 - **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
@@ -4118,6 +4118,20 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Poser par REST une war 24p en cours dans `currentWars/<rosterId>`, joueurs engagés (la création 24p n'est pas proposée dans l'app). 2. Ouvrir la war › « Course suivante » ; choisir l'intermission puis le circuit, les 6 positions, « Valider ». 3. `rtdb.py get currentWars/<rosterId>`.
 - **Attendu** : la course ajoutée a deux valeurs dans `index` : intermission puis circuit.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `C-Leader`, `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
+- [ ] OK [ ] KO
+
+### CT-26.16 — 24p : score adverse tapé pendant une mise à jour de la war  📱🎯 `#503`
+- **Étapes** : 1. Poser par REST une war 24p en cours dans `currentWars/<rosterId>`, joueurs engagés (la création 24p n'est pas proposée dans l'app), 12 courses. 2. Ouvrir la war en cours ; taper un score adverse et, pendant la frappe, ajouter par REST une pénalité à la war. 3. Dump.
+- **Attendu** : après 3 : la pénalité est prise en compte et les champs adverses contiennent tout ce qui a été tapé.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `C-Admin`, `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
+- [ ] OK [ ] KO
+
+### CT-26.17 — 24p : intermission après édition du circuit  📱🔥 `#503`
+- **Étapes** : 1. Poser par REST une war 24p en cours dans `currentWars/<rosterId>`, joueurs engagés (la création 24p n'est pas proposée dans l'app), avec une course à intermission (`index` à deux circuits). 2. Ouvrir la course › « Éditer la course » ; choisir un autre circuit que l'intermission dessert ; « Confirmer » ; `rtdb.py get currentWars/<rosterId>`. 3. Recommencer avec un circuit qu'elle ne dessert pas.
+- **Attendu** : après 2 : `index` contient la même intermission puis le nouveau circuit ; après 3 : `index` ne contient que le nouveau circuit.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `C-Admin`, `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
 - **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
@@ -4869,12 +4883,13 @@ Recette du 2026-12-25.
 | #492 | Stats individuelles : fenêtres 5 / 10 wars et explications | CT-6.4, CT-6.25, CT-14.4, CT-14.8, CT-14.10, CT-14.16, CT-14.17, CT-14.18, CT-14.25, CT-14.31, CT-14.32, CT-15.29, CT-15.33, CT-15.38, CT-15.39, CT-15.42, CT-25.1, CT-25.11, CT-25.12, CT-25.36, CT-25.37, CT-25.39 |
 | #493 | Règles RTDB : overlay OBS menacé et nœud debug ouvert | CT-23.2, CT-23.7 |
 | #502 | Accessibilité : cibles tactiles et rôles des composants maison | CT-20.5 |
+| #503 | 24p latent : message en français, saisie écrasée et intermission perdue | CT-26.12, CT-26.16, CT-26.17 |
 | #515 | Debug : bouton de migration des wars réattribuées (ids orphelins) | CT-17.43 |
 | #520 | Bugs des revues : connexion, war en cours, navigation, profil, affichage, plateforme | CT-2.10, CT-2.11, CT-2.12, CT-3.11, CT-3.26, CT-3.29, CT-3.34, CT-3.35, CT-3.36, CT-3.37, CT-3.38, CT-3.39, CT-3.40, CT-4.40, CT-4.41, CT-5.9, CT-5.10, CT-5.11, CT-6.4, CT-6.26, CT-7.36, CT-7.37, CT-7.38, CT-7.41, CT-7.42, CT-7.43, CT-7.44, CT-7.45, CT-8.31, CT-8.32, CT-11.38, CT-11.39, CT-11.40, CT-11.41, CT-13.24, CT-13.25, CT-14.1, CT-14.4, CT-14.10, CT-15.41, CT-15.44, CT-17.7, CT-17.11, CT-17.36, CT-17.37, CT-17.38, CT-18.9, CT-18.11, CT-19.18, CT-19.19, CT-20.4, CT-20.13, CT-21.8, CT-25.11, CT-25.24, CT-25.36, CT-25.37, CT-25.38, CT-25.39 |
 | #521 | Suggestions des revues : interface, textes et robustesse | CT-3.22, CT-7.15, CT-9.14, CT-11.1, CT-13.6, CT-15.3, CT-16.7, CT-17.6, CT-25.15, CT-25.19, CT-25.23 |
 | #525 | Restes de la review : pluriels, mise en forme, drapeaux Gradle, pénalités | CT-17.43 |
 
-**Total : 143 tickets référencés.**
+**Total : 144 tickets référencés.**
 
 ---
 
@@ -4906,7 +4921,7 @@ Recette du 2026-12-25.
 | 23 Sécurité Firebase (console) | 8 | | | | |
 | 24 Parcours de bout en bout | 14 | | | | |
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
-| 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (15 N/A) | | | | |
+| 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (17 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
 | **Total (hors N/A)** | **566** | | | | |
 

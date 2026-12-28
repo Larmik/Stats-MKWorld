@@ -5,6 +5,7 @@ package fr.harmoniamk.statsmkworld.screen.currentWar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
@@ -67,7 +68,8 @@ class CurrentWarViewModel @Inject constructor(
     // Gardé jusqu'au retour sur l'écran si la war prend fin pendant qu'un écran enfant est affiché.
     private val _backToHome = Channel<Unit>(Channel.CONFLATED)
 
-    private val _onToast = MutableSharedFlow<String>()
+    // Message : id de pluriel et écart en points.
+    private val _onToast = MutableSharedFlow<Pair<Int, Int>>()
 
     val backToHome = _backToHome.receiveAsFlow()
 
@@ -104,11 +106,13 @@ class CurrentWarViewModel @Inject constructor(
                 val teamOpponents = databaseRepository.opponentTeams(war)
                 val isCreator = war.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
                 val buttonsVisible = isCreator && dataStoreRepository.war.firstOrNull() != null
+                // Avant la copie de l'état : un score adverse saisi pendant l'attente serait écrasé.
+                val players = warPlayersUseCase.withPlayersList(war)
 
                 _state.value = _state.value.copy(
                     details = WarDetails(war),
                     readError = false,
-                    players = warPlayersUseCase.withPlayersList(war),
+                    players = players,
                     // Avatar de l'équipe, nom/tag du roster hôte.
                     teamHost = team.hostDisplayTeam(war.teamHost, databaseRepository.unknownTeamName),
                     teamOpponent = teamOpponents,
@@ -147,11 +151,11 @@ class CurrentWarViewModel @Inject constructor(
                 val totalTracksPlayed = _state.value.details?.war?.tracks.orEmpty().size
                 val totalPoints = totalTracksPlayed * ScoringConstants.MAX_POINTS_PER_TRACK_24P
                 if (total != totalPoints) {
-                    val diff = when (total < totalPoints) {
-                        true -> "${totalPoints - total} points manquants"
-                        else -> "${total - totalPoints} points en trop"
+                    val message = when (total < totalPoints) {
+                        true -> R.plurals.currentwar_scores_missing to totalPoints - total
+                        else -> R.plurals.currentwar_scores_too_many to total - totalPoints
                     }
-                    _onToast.emit("Scores incorrects : $diff")
+                    _onToast.emit(message)
                 } else {
                     val hostScore = it
                     _state.value.details?.war?.let { war ->

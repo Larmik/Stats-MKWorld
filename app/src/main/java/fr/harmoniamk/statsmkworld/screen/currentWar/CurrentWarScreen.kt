@@ -54,7 +54,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 fun CurrentWarScreen(
     viewModel: CurrentWarViewModel = hiltViewModel(),
     onBack: () -> Unit,
-    onAddTrack: (Boolean) -> Unit,
+    onAddTrack: () -> Unit,
     onActions: () -> Unit,
     onTrackDetails: (WarTrackDetails, Int) -> Unit,
     onWarValidated: () -> Unit,
@@ -67,7 +67,10 @@ fun CurrentWarScreen(
         viewModel.backToHome.collect { onWarValidated() }
     }
     LaunchedEffect(viewModel) {
-        viewModel.onToast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+        viewModel.onToast.collect { (plural, points) ->
+            val message = context.resources.getQuantityString(plural, points, points)
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     BackHandler { onBack() }
@@ -123,7 +126,7 @@ fun CurrentWarScreen(
                             ActionsBlock(
                                 isOver = state.value.isOver,
                                 is24p = is24p,
-                                onAddTrack = { onAddTrack(is24p) },
+                                onAddTrack = onAddTrack,
                                 onActions = onActions,
                                 onValidateWar = viewModel::onValidateWar
                             )
