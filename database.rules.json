@@ -16,14 +16,14 @@
       }
     },
     "wars": {
-      "$teamId": {
+      "$rosterId": {
         "$warId": {
           ".write": "auth != null"
         }
       }
     },
     "currentWars": {
-      "$teamId": {
+      "$rosterId": {
         ".write": "auth != null"
       }
     },
@@ -34,11 +34,6 @@
     },
     "tags": {
       ".write": "auth != null"
-    },
-    "debug": {
-      "$date": {
-        ".write": "auth != null"
-      }
     }
   }
 }

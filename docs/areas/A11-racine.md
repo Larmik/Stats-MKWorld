@@ -21,7 +21,7 @@ Consignes du projet pour Claude Code et liste des fichiers jamais versionnés.
 - `build.gradle.kts` : plugins par `alias(libs.plugins.…) apply false`, pas de `buildscript`.
 - `settings.gradle.kts` : dépôts des plugins (Google filtré par groupe) et des dépendances ; aucun dépôt tiers.
 - `gradle.properties` : JVM 2 Go, AndroidX, 12 drapeaux AGP 9 / R8 qui gardent le comportement d'AGP 8 (l. 24-37).
-- `database.rules.json` : `.read` à la racine ; `.write` sur `users/{teamId}/{playerId}`, `newAllies/{teamId}/{playerId}`, `wars/{id}/{warId}`, `currentWars/{id}`, `seasons/{teamId}`, `tags`, `debug/{date}`.
+- `database.rules.json` : `.read` à la racine ; `.write` sur `users/{teamId}/{playerId}`, `newAllies/{teamId}/{playerId}`, `wars/{rosterId}/{warId}`, `currentWars/{rosterId}`, `seasons/{teamId}`, `tags`.
 - `firebase.json` : pointe vers `database.rules.json`, aucune autre cible.
 - `gradlew`, `gradlew.bat` : wrapper standard ; Gradle 9.4.1, somme SHA-256 déclarée dans `gradle/wrapper/gradle-wrapper.properties:3`.
 - `CLAUDE.md` : 40 lignes, au plafond de `.claude/rules/_rule-authoring.md`.
@@ -30,7 +30,7 @@ Consignes du projet pour Claude Code et liste des fichiers jamais versionnés.
 
 - `build.gradle.kts` → `gradle/libs.versions.toml` → `app/build.gradle.kts`.
 - `database.rules.json` → déploiement manuel `firebase deploy --only database --project <id>` → base de test ou de production. Pas de `.firebaserc`, pas de CI.
-- Clients soumis aux règles : l'app (`repository/FirebaseRepository.kt`, après `signInAnonymously`), l'overlay OBS WarOverlay, LariisBot. Un compte de service les contourne (`.claude/scripts/rtdb.py`).
+- Clients soumis aux règles : l'app (`repository/FirebaseRepository.kt`, après `signInAnonymously`), l'overlay OBS WarOverlay (authentification anonyme), LariisBot. Un compte de service les contourne (`.claude/scripts/rtdb.py`).
 - Compatibilité vérifiée : toutes les écritures du code actuel et du tag `4.1.1` tombent sur un chemin autorisé. L'écouteur racine de 4.1.1 exige le `.read` racine (tag `4.1.1`, `repository/FirebaseRepository.kt:159`).
 - `CLAUDE.md` → `.claude/rules/`, `.claude/conventions/`, `.claude/project.json`, `docs/`.
 

@@ -13,9 +13,10 @@ paths:
 # Contrat RTDB avec l'overlay OBS WarOverlay
 
 WarOverlay (dépôt `Larmik/WarOverlay`, Firebase Hosting `stats-mkworld-overlay`) est une page
-statique ajoutée comme source navigateur dans OBS. Elle lit la RTDB `stats-mkworld` en lecture
-seule, sans authentification, sans build ni tests : un changement de format côté app la casse
-sans aucune erreur visible dans l'app.
+statique ajoutée comme source navigateur dans OBS (`https://stats-mkworld-overlay.web.app/{rosterId}`).
+Elle lit la RTDB `stats-mkworld` en lecture seule, après une authentification anonyme Firebase
+(*Anonymous* doit rester actif), sans build ni tests : un changement de format ou d'accès côté
+app la casse sans aucune erreur visible dans l'app.
 
 ## Ce que l'overlay lit
 
@@ -24,8 +25,8 @@ sans aucune erreur visible dans l'app.
 - Champs lus : `teamHost`, `teamOpponent` (tableau de `rosterId`), `tracks[].positions[].position`,
   `penalties[].teamId`, `penalties[].amount`.
 - La suppression du nœud (`deleteCurrentWar`) est reçue par l'overlay (fin de war).
-- `tags/`, lu une fois au chargement : liste `[{tag, teamId}]` (`Tag`, écrite par `writeTags`
-  depuis `DiagnosticRepository`). L'overlay y cherche le tag de l'hôte et des adversaires.
+- `tags/`, écouté en temps réel (`onValue`) : liste `[{tag, teamId}]` (`Tag`, écrite par `writeTags`
+  depuis `DiagnosticRepository`). L'overlay y cherche le tag de l'hôte et du premier adversaire.
 - `tags/` n'est pas une donnée interne : l'app ne le lit jamais, l'overlay est son seul
   consommateur. Son format est un contrat public.
 - Barème 12 joueurs réimplémenté en JS : `positionToPoints(is24p = false)`,

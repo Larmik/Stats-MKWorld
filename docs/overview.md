@@ -111,7 +111,7 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 
 - **RTDB** : `wars`, `currentWars` (par roster) ; `users`, `newAllies`, `seasons` (par équipe) ; `tags`. Écritures
   hors ligne mises en file en mémoire seulement ; une war validée non confirmée est marquée en préférences
-  (`pendingWars`) et renvoyée à la synchro. Le nœud `debug` ne sert plus qu'aux versions 4.1.x publiées.
+  (`pendingWars`) et renvoyée à la synchro. L'app n'écrit pas dans l'ancien nœud `debug`, absent des règles.
 - **Room** `mk_db` v11 : joueurs, équipes, wars, saisons, tournois. Cache reconstruit par la synchro ;
   AutoMigration 10→11 ; sans migration déclarée, migration destructive assumée.
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
@@ -157,7 +157,7 @@ Suivis : `database.rules.json` et `firebase.json` (règles RTDB), `app/src/main/
 Issus d'une lecture statique, non reproduits sur appareil ; détail et références dans
 [review-initiale.md](review-initiale.md).
 
-- **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay ; les règles RTDB du dépôt
-  exigent une authentification que l'overlay n'aurait pas (R5, à confirmer avant déploiement).
+- **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay, après authentification
+  anonyme (exigée par les règles RTDB du dépôt) ; un changement de format ou d'accès le casse sans erreur dans l'app.
 - **Sécurité** : toute la RTDB ouverte à un compte anonyme (R6, déjà suivi : #267) ; secret Discord dans l'APK (O14, déjà suivi : #126).
 - **Pas de tests automatisés ni de CI** (#110) ; recette manuelle par le cahier de tests.

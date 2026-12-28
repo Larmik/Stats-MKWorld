@@ -238,13 +238,13 @@ def ct23(which):
             if not url_ok(url):
                 sys.exit(f'Refus : {url} n\'est pas la base de test.')
             base = url  # affecté après la garde : le finally ne touche pas une base refusée
-            wars, dbg = f'{base}/wars/3931.json?shallow=true', f'{base}/debug/ct232.json'  # seule écriture : debug/ct232
+            wars, probe = f'{base}/wars/3931.json?shallow=true', f'{base}/currentWars/ct232.json'  # seule écriture : currentWars/ct232
             check('anonyme GET = 401', rest('GET', wars)[0] == 401)
-            check('anonyme PUT = 401', rest('PUT', dbg, data=1)[0] == 401)
+            check('anonyme PUT = 401', rest('PUT', probe, data=1)[0] == 401)
             c, d = rest('GET', wars, tok)
             check('authentifié GET shallow = 200 avec clés', c == 200 and d, f'(HTTP {c})')
-            check('authentifié PUT = 200', rest('PUT', dbg, tok, 1)[0] == 200)
-            check('authentifié GET debug/ct232 = 1', rest('GET', dbg, tok)[1] == 1)
+            check('authentifié PUT = 200', rest('PUT', probe, tok, 1)[0] == 200)
+            check('authentifié GET currentWars/ct232 = 1', rest('GET', probe, tok)[1] == 1)
             rules = loads_lenient(raw(Rtdb(), 'GET', f'{base}/.settings/rules.json')[0])['rules']
             check('règles racine : .read = auth != null, sans .write',
                   rules.get('.read') == 'auth != null' and '.write' not in rules)
@@ -254,13 +254,13 @@ def ct23(which):
     finally:  # nettoyage même en échec, chaque étape isolée des autres
         if base:
             try:
-                rest('DELETE', f'{base}/debug/ct232.json', tok)
+                rest('DELETE', f'{base}/currentWars/ct232.json', tok)
             except Exception as e:
-                check('suppression debug/ct232', False, type(e).__name__)
+                check('suppression currentWars/ct232', False, type(e).__name__)
             try:
-                check('debug/ct232 absent', rest('GET', f'{base}/debug/ct232.json', tok)[1] is None)
+                check('currentWars/ct232 absent', rest('GET', f'{base}/currentWars/ct232.json', tok)[1] is None)
             except Exception as e:
-                check('debug/ct232 absent', False, type(e).__name__)
+                check('currentWars/ct232 absent', False, type(e).__name__)
         try:
             auth_call('delete', json.dumps({'idToken': tok}))
             print('OK compte supprimé')
