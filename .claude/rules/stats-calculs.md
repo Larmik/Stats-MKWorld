@@ -17,9 +17,7 @@ paths:
 # Calcul et affichage des statistiques
 
 ## Justesse avant tout
-
 - Valeurs correctes et vérifiables, jamais sacrifiées au rendu ; données réelles, aucune démo.
-
 ## Périmètre des stats
 
 - Top 6 / Bot 6 (12p) : manche avec `teamScore == 61` / `teamScore == 21`, égalité exacte, pas un
@@ -33,7 +31,8 @@ paths:
   Exception : score moyen, min et max des agrégats (`Stats`) restent bruts (CT-25.9).
 - Victoire 24p (définition unique) : l'équipe hôte est dans le top 2 des équipes au classement des
   scores d'équipe, pénalités nettées ; égalité de frontière défavorable à l'hôte. `WarDetails.outcome()` est la seule
-  définition V/N/D.
+  définition V/N/D, jamais le signe de `scoreMargin()` (en 24p, une 2ᵉ place gagne avec un écart
+  négatif).
 - Participants d'une course = ses `positions`, jamais le `currentWar` des joueurs.
 - War incomplète pour un joueur (remplacé) :
   - stats war (bilan, winrate, points / war et leurs parts, Contributeurs) : war exclue (`War.playedWholeWar`) ;
@@ -67,9 +66,10 @@ paths:
 ## Classements et positions moyennes (#102)
 
 - Position moyenne = vraie moyenne des positions (`Double`), affichée à 1 décimale
-  arrondie partout (`Double.toCompactString()`), jamais
+  arrondie partout, jamais
   déduite d'une moyenne de points. En vue joueur, ne moyenner que les manches courues
   (`WarTrack.hasPlayer`).
+- Toute moyenne hors pourcentage s'affiche par `Double.toCompactString()`, jamais `"%.1f"`.
 - Top/Flop de performance : seuil `Stats.MIN_RANKING_SAMPLE` partout ; tri sur la valeur affichée
   (vue joueur → `sortedByTrackScore`). Une liste complète triée par winrate / score applique
   aussi `MIN_RANKING_SAMPLE`.

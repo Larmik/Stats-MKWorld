@@ -1,47 +1,50 @@
-# A10 — Ressources, manifeste et build du module
+# A10 — Ressources, manifeste et build du module `app`
 
-Dossiers : `app/src/main/res/`, `app/src/main/`, `app/`.
-Chemins depuis la racine du dépôt ; `res/` = `app/src/main/res/` ; fichiers Kotlin relatifs à `app/src/main/java/fr/harmoniamk/statsmkworld/`.
+Dossiers : `app/src/main/res/`, `app/src/main/(fichiers directs)`, `app/(fichiers directs)`.
+`res/` = `app/src/main/res/` ; code Kotlin relatif à `app/src/main/java/fr/harmoniamk/statsmkworld/`.
 Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Tout ce que l'app embarque hors Kotlin : textes FR / EN, images des circuits, icônes, polices, animations, gabarit du tab classique, thème de démarrage.
-Le manifeste déclare l'activité unique, le retour OAuth, le partage de fichiers et la permission de notification.
-`app/build.gradle.kts` et `app/proguard-rules.pro` fixent versions, variantes, signature, dépendances et règles R8.
+Porte tout ce que l'app embarque hors code Kotlin : textes FR / EN, images de circuits et de tournois, icônes, polices, animations, gabarit du tab classique.
+Déclare l'app au système (manifeste, liens, partage de fichiers, exclusion de sauvegarde) et ses défauts Remote Config.
+Définit le build du module : variantes debug / release, signature, R8, dépendances, génération Protobuf.
 
 ## Fonctionnalités
 
-- App bilingue : anglais par défaut, français ; 602 lignes par fichier, mêmes clés (seul écart : `app_name`, `translatable="false"`), mêmes arguments de format.
-- Libellés accordés par `<plurals>` (wars, courses, séries, rangs) ; rang ordinal du tab par motif ICU (`pdf_rank`, `pdf_rank_locale`).
-- 16 explications d'indicateurs (`info_*`) derrière les boutons ⓘ.
-- Visuels des circuits (vignette et fond de tab), logos des 4 tournois, médailles, icônes vectorielles.
-- Tab classique : gabarit `res/layout/tab_pdf.xml`, 9 lignes par équipe et une ligne de pénalité.
-- Splash, icône adaptative, app debug installable à côté de la release (`.debug`, « Stats MKWorld (Dev) »).
-- Retour OAuth par App Link `https://statsmkworld.com` ; partage du tab par `FileProvider`.
+- **Bilingue** : anglais par défaut, français dans `values-fr/` ; 540 clés communes (plus `app_name`, non traduisible), mêmes arguments des deux côtés.
+- **Pluriels** : `<plurals>` pour les libellés comptés, écran Debug compris ; ordinal du tab par motif ICU (`pdf_rank`, `pdf_rank_locale`).
+- **Aide des indicateurs** : textes `info_*`, avec variantes joueur / équipe pour la régularité et l'amplitude.
+- **Circuits** : 48 noms et 48 vignettes ; un fond de tab par circuit, celui d'origine servant aux variantes « 2 ».
+- **Tab classique** : gabarit de 9 lignes par équipe, pénalités, médailles, rangs.
+- **Inscription** : 6 animations Lottie. **Splash** : fond violet et icône de l'app, y compris sur Android 9 à 11.
+- **Lien de retour Discord** `https://statsmkworld.com` ouvert par l'app ; partage d'image par FileProvider sur Android 9.
+- **Debug installable à côté de la release** (suffixe `.debug`, libellé « Stats MKWorld (Dev) »).
 
 ## Éléments clés
 
-- `app/build.gradle.kts` — compile / target 37, min 28, `versionCode` 27, `versionName` 4.1.1, variantes, signature, dépendances, `protoc` selon l'OS.
-- `app/proguard-rules.pro` — keep des modèles `firebase` / `local` / `network` (`.**`), adapters Moshi, Protobuf, Retrofit ; `-dontoptimize`.
-- `app/src/main/AndroidManifest.xml` — `MainActivity`, App Link vérifié, `FileProvider`, retrait de `WorkManagerInitializer`.
-- `res/values/strings.xml`, `res/values-fr/strings.xml` — tous les textes, outils Debug compris.
-- `res/values/themes.xml`, `res/values/colors.xml` — `SplashScreen` puis `AppTheme` (AppCompat DayNight), couleurs du tab.
-- `res/layout/tab_pdf.xml` — seule vue XML, 1 275 lignes.
-- `res/xml/remote_config_defaults.xml` — `minimumVersion` 16, `debug_player_id` vide.
-- `res/xml/provider_paths.xml` — `cache/tabs/` seulement.
-- `res/drawable-nodpi/` (WebP), `res/drawable/` (vecteurs), `res/raw/` (6 Lottie), `res/font/` (7 polices, 713 Ko), `res/mipmap-*`.
+- `res/values/strings.xml`, `res/values-fr/strings.xml` — tous les textes.
+- `res/values/themes.xml` — `SplashScreen` (thème de l'application), puis `AppTheme` (AppCompat DayNight, `forceDark` coupé) ; `colors.xml` — 6 couleurs, dont 3 du tab.
+- `res/layout/tab_pdf.xml` — seul gabarit XML, lu par `repository/render/TabRenderer` ; tous ses identifiants sont utilisés.
+- `res/drawable/` — 16 icônes vectorielles et l'encart de l'icône adaptative ; `res/drawable-nodpi/` — 91 WebP (circuits, fonds, médailles, tournois).
+- `res/font/` — Bungee, Nunito (4 graisses), Urbanist, MKWorld ; `res/raw/` — animations Lottie ; `res/mipmap-*` — icône adaptative, sans calque monochrome.
+- `res/xml/remote_config_defaults.xml` — `minimumVersion` = 16, `debug_player_id` vide.
+- `res/xml/provider_paths.xml` — `cacheDir/tabs/` seul ; `res/xml/data_extraction_rules.xml` — transfert d'appareil exclu en entier.
+- `AndroidManifest.xml` — `MainActivity` (`singleTask`, App Link vérifié), FileProvider, initialiseur WorkManager retiré.
+- `app/build.gradle.kts` — SDK 28 / 37 / 37, version 4.1.1 (27), signature lue dans `local.properties`, `protoc` selon l'OS.
+- `app/proguard-rules.pro` — `-dontoptimize`, conservation des modèles `network` / `firebase` / `local`, Moshi, Protobuf, Retrofit.
 
 ## Dépendances et flux
 
-- Utilisé par : tous les écrans (`R.string`, `R.drawable`), `Maps` et `Tournament` (visuels), `TabRenderer` (`tab_pdf`, `pdf_rank`), `RemoteConfigRepository` (défauts), `MainActivity` (splash, retour OAuth).
-- Versions des bibliothèques : `gradle/libs.versions.toml`, Compose et Firebase par BOM.
-- `local.properties` → `BuildConfig` (Discord) et signature ; `applicationId` → autorité du `FileProvider`.
-- Remote Config `minimumVersion` comparé à `BuildConfig.VERSION_CODE` : le défaut embarqué (16) ne bloque pas la version 27.
+- **Utilisé par** : tous les écrans et `ui/` (`R.string`, `R.drawable`), `ui/Resources.kt` (polices), `model/local/Maps` et `Tournament` (noms et images), `TutorialItem` (Lottie), `TabRenderer`, `PDFRepository` (FileProvider), `RemoteConfigRepository` (défauts), `extension/ContextExtension` (notification).
+- **Utilise** : `gradle/libs.versions.toml` (versions), `local.properties` (identifiant Discord, signature), `google-services.json` par variante.
+- **Langue** : ressource choisie par le système ; dates et nombres formatés avec `Locale.getDefault()`, donc dans la langue du téléphone même si les textes retombent en anglais.
+- **Tab** : `WarDetails` → `TabRenderer` gonfle `tab_pdf` (`fontScale` = 1) → PDF → JPEG → MediaStore ou `cacheDir/tabs/`.
+- **Build** : KSP (Hilt, Room, Moshi), `protoc` (Java lite), Crashlytics ; schémas Room exportés dans `app/schemas/`.
 
 ## Données et intégrations
 
-- Emplacements de configuration et de secrets (jamais les valeurs) : `local.properties` (`DISCORD_API_CLIENT`, `KEYSTORE_*`, `KEY_*`), `app/google-services.json` et `app/src/debug/google-services.json`, keystore au chemin configuré.
-- SDK : Firebase (RTDB, Auth, Functions, Remote Config, Crashlytics, Analytics), ML Kit Translate, Retrofit / OkHttp / Moshi, Room, DataStore, Protobuf Lite, WorkManager, Lottie, Coil.
-- `allowBackup="false"` ; `res/xml/data_extraction_rules.xml` exclut tout du transfert d'appareil à appareil.
-- Permission déclarée : `POST_NOTIFICATIONS` ; l'accès réseau vient des manifestes des bibliothèques.
+- **Emplacements de secrets** (jamais les valeurs) : `local.properties` (`DISCORD_API_CLIENT`, `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`), `app/google-services.json` et `app/src/debug/google-services.json`, tous ignorés par git. Seul l'identifiant public Discord entre dans l'APK par `buildConfigField`.
+- **SDK** : Firebase (Database, Auth, Remote Config, Crashlytics, Analytics, Functions), ML Kit Translate, Retrofit / OkHttp / Moshi, Room, DataStore, WorkManager, Coil, Lottie.
+- **Permissions** : `POST_NOTIFICATIONS` déclarée ; les SDK en ajoutent à la fusion (`INTERNET`, `AD_ID`, `ACCESS_ADSERVICES_*`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`…).
+- **Sauvegarde** : `allowBackup="false"` et transfert d'appareil exclu.

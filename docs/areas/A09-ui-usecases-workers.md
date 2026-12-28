@@ -1,60 +1,55 @@
-# A09 — Composants transverses, use cases, workers, schémas proto
+# A09 — Composants UI transverses, use cases, workers, schémas Proto
 
-Dossiers : `ui/` (racine), `usecase/`, `worker/`, `app/src/main/proto/`.
+Dossiers : `ui/` (fichiers directs), `usecase/`, `worker/`, `app/src/main/proto/`.
 Chemins relatifs à `app/src/main/java/fr/harmoniamk/statsmkworld/`, sauf mention contraire.
 Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-- `usecase/` : synchro complète MKCentral + RTDB → Room / DataStore, ouverture de session, joueurs d'une war, rôle courant.
-- `worker/` : synchro quotidienne vers 4 h et rattrapage des saisons / tournois à chaque démarrage.
-- `ui/` : composants transverses `MK*`, fond et appbar (`BaseScreen`), jetons de design ; `proto/` : schémas du joueur, de l'équipe et de la war en cours.
+Socle partagé par tous les écrans : fond et appbar communs, composants `MK*`, couleurs, polices, formes, espacements.
+Porte aussi la synchro complète (MKCentral et RTDB vers Room / DataStore), l'ouverture de session, le rôle courant et les joueurs d'une war.
+Les deux workers et les trois schémas Proto DataStore complètent la zone.
 
 ## Fonctionnalités
 
-- Synchro en une passe : joueur, équipe et membres (rôles, avatars), alliés, équipes adverses, wars de tous les rosters mkworld, saisons, engagements des wars en cours. Progression par étape, une seule à la fois, 25 s au plus une fois démarrée.
-- Échec partiel : ce qui est lu est mis à jour, le reste est conservé. Il est toléré à la connexion et en matrice, signalé au rafraîchissement et par le worker.
-- Connexion : session ouverte même sans roster mkworld ; en Debug, l'identité précédente est rétablie si la synchro échoue.
-- Notification « Données mises à jour » après une synchro de fond réussie, si l'option est active.
-- Classement des joueurs d'une war (points, courses, éclairs), joueurs non résolus compris ; engagement des joueurs et wars actives pour la création et le remplacement.
-- Interface commune : appbar (retour, loupe ou action, menu de saison), filtre Amicaux / Officiels, dialogues, chargements, états vides, images avec repli, Markdown des tournois.
+- **Synchro** : joueur, équipe, alliés, équipes adverses, wars de tous les rosters, saisons, puis joueurs des wars en cours. Une seule à la fois, 25 s au plus ; en échec partiel, le cache concerné est conservé.
+- **Wars validées hors ligne** : renvoi vers RTDB et rejeu de leur fin (joueurs libérés, `currentWars` supprimé) à la synchro suivante.
+- **Connexion** : session ouverte même en échec partiel ou sans roster mkworld ; rétablissement de l'identité précédente en cas d'échec (Debug).
+- **Rôle courant** : distingue « Membre » de « illisible ».
+- **Joueurs d'une war** : points, courses jouées, éclairs, joueurs non résolus conservés ; engagement des joueurs rafraîchi depuis RTDB.
+- **Tâches de fond** : saisons et tournois à chaque démarrage ; synchro quotidienne vers 4 h avec notification « Données mises à jour ».
+- **UI commune** : bouton, segmenté, stepper, chips, cases, dialogues, bottom sheet, champ de saisie, menu de saison, filtre Amicaux / Officiels, états vide / erreur / recherche, images avec repli, texte Markdown des tournois.
+- **Mode matrice** : dégradé de fond gris au lieu des couleurs (`ui/BaseViewModel.kt:20`).
 
 ## Éléments clés
 
-| Élément | Rôle |
-|---|---|
-| `FetchUseCase` | `fetchData` sous `Mutex` + `withTimeout(25 s)` ; `restoreCurrentWarPlayers` |
-| `LoginUseCase` | `login`, `loginOrRestore`, `restoreOnFailure` ; `NEVER_FULLY_SYNCED` = session sans synchro complète |
-| `WarPlayersUseCase` | `withPlayersList`, `refreshCurrentWars`, `activeWarIds` |
-| `CurrentRoleUseCase` | Rôle RTDB ; `currentRoleOrNull` distingue la lecture en échec |
-| `SyncProgressCallback` / `SyncStep` | Étapes de synchro, sans libellé |
-| `MKCoroutineWorker` | Base : 3 nouvelles tentatives, puis Crashlytics ; `onRunEnd` en fin de passage |
-| `UpdateDataWorker` | Synchro, tournois, notification, recalage à 4 h |
-| `InitStatsWorker` | Saisons, puis tournois ou traduction |
-| `BaseScreen` + `BaseViewModel` | Dégradé (gris en matrice, inversé en debug), appbar, inset haut |
-| `ui/Resources.kt` | `Colors`, `Fonts`, `MKShapes`, `TextStyles`, `Spacing`, `BottomBarInset` |
-| `MKButton`, `MKSegmentedSelector`, `MKStepper`, `MKChip`, `MKHeaderChip`, `MKCheckbox` | Commandes maison sans état |
-| `MKText`, `MKTextField` | Texte qui rétrécit au lieu de tronquer ; champ de saisie |
-| `MKDialog`, `MKLoaderDialog`, `MKBottomSheet` | Superpositions ; `MKDialogContainer` commun |
-| `MKAsyncImage`, `MKTeamLogo`, `MKTeamCrestPlaceholder`, `TournamentBadge` | Images MKCentral avec repli ; logo de tournoi embarqué |
-| `MKMarkdownText` | Rendu Markdown minimal |
-| `MKEmptyState`, `MKLoadError`, `MKSearchStatus`, `MKSeasonDropdown`, `MKWarKindFilterRow` | États et filtres partagés |
-| `OnLifecycleEvent`, `LottieAnimComposable` | Un consommateur chacun : `PlayerProfileScreen`, `TutorialPage` |
-| `app/src/main/proto/mkc_player.proto`, `app/src/main/proto/mkc_team.proto`, `app/src/main/proto/war.proto` | Schémas proto3 du DataStore |
+- `FetchUseCase` — `fetchData` (verrou, délai global), étapes privées, `replayWarEnd`, `restoreCurrentWarPlayers`.
+- `LoginUseCase` — `login`, `loginOrRestore`, `restoreOnFailure` ; `NEVER_FULLY_SYNCED`.
+- `CurrentRoleUseCase` — `currentRole` (repli Membre), `currentRoleOrNull` (`null` = illisible).
+- `WarPlayersUseCase` — `withPlayersList`, `refreshCurrentWars`, `activeWarIds`.
+- `SyncProgressCallback` / `SyncStep` — étapes de synchro ; les libellés sont choisis par chaque VM.
+- `MKCoroutineWorker` — `task()`, nouvelles tentatives tant que `runAttemptCount < 3`, `onRunEnd()` ; `NetworkReadException` tracée sans `recordException`.
+- `InitStatsWorker` / `UpdateDataWorker` — hydratation au démarrage / synchro quotidienne.
+- `BaseScreen` + `BaseViewModel` — dégradé, appbar, retour, action droite, insets.
+- `MKButton`, `MKSegmentedSelector`, `MKStepper`, `MKChip`, `MKHeaderChip`, `MKCheckbox` — commandes, avec rôle et cible de 48 dp.
+- `MKDialog` / `MKLoaderDialog` — conteneur commun `MKDialogContainer` (700 dp au plus).
+- `MKAsyncImage`, `MKTeamLogo`, `MKTeamCrestPlaceholder`, `TournamentBadge` — images et replis.
+- `MKText` — texte qui rétrécit au lieu d'être tronqué ; `MKMarkdownText` — rendu Markdown maison.
+- `Resources.kt` — `Colors`, `Fonts`, `MKShapes`, `TextStyles`, `Spacing`, `BottomBarInset`.
+- `mkc_player.proto`, `mkc_team.proto`, `war.proto` — joueur, équipe, war en cours.
 
 ## Dépendances et flux
 
-- **Entrées** : `LoginUseCase` ← Signup, Debug, DebugSession. `fetchData` ← `LoginUseCase`, `PlayerProfileViewModel`, `DebugViewModel`, `UpdateDataWorker`. `restoreCurrentWarPlayers` ← synchro et `CurrentWarViewModel`.
-- `WarPlayersUseCase` ← WarDetails, CurrentWar, CurrentWarActions, EditTab, AddWar, Period. `CurrentRoleUseCase` ← TeamProfile, PlayerProfile, AddWar, WarList.
-- **Sorties** : `MKCentralRepository`, `FirebaseRepository`, `DataStoreRepository`, `DatabaseRepository`, `SeasonRepository`, `TournamentRepository`, `WorkerRepository`.
-- **Ordre de synchro** : joueur → équipe → `users` → avatars (8 s au total) → alliés (fiches : 5 s au total) → équipes (page 1, puis lots de 3) → wars → saisons → wars en cours → date de synchro.
-- **Workers** : enfilés par `WorkerRepository` ; `enqueueUniquePeriodicWork` et `enqueueOneTime` sont dans `extension/ContextExtension.kt`.
-- `ui/` est utilisé par tous les écrans, `ui/cells/` et `ui/stats/`. En retour, `MKCheckbox` dépend de `MKListRowCheck` (`ui/cells/`).
+- **Use cases utilisent** : `FirebaseRepository`, `MKCentralRepository`, `DataStoreRepository`, `DatabaseRepository`, `SeasonRepository`, `WorkerRepository`.
+- **Utilisés par** : Signup, Profil, Debug et `UpdateDataWorker` (synchro, connexion) ; AddWar, CurrentWar, Actions, WarDetails, Période, EditTab (joueurs) ; WarList, AddWar, Profils (rôle).
+- **Workers** : enfilés par `WorkerRepository` ; `UpdateDataWorker` recale lui-même son passage suivant par une extension de `Context`.
+- **UI** : `ui/` est utilisé par tous les écrans ; `BaseViewModel` ne lit que `matrixMode`.
+- **Flux de synchro** : joueur → DataStore ; équipe → DataStore, puis `users/` et avatars → Room ; alliés ; équipes paginées ; wars ; saisons ; war en cours de chaque roster → engagement en Room ; date de synchro si aucun échec.
 
 ## Données et intégrations
 
-- **RTDB** : lit `users`, `newAllies`, `wars`, `currentWars`, `seasons` ; écrit le rôle (`updateUserRole`), l'utilisateur connecté (`upsertUser`) et retire le nœud d'un allié devenu membre (`deleteAlly`).
-- **Room** : purge et réécriture des équipes, wars, saisons ; membres remplacés, alliés mis à jour un par un. Purges sous `NonCancellable`.
-- **Proto DataStore** : joueur et équipe écrits par la synchro. **Preferences** : `lastUpdate`, `notifEnabled`, `matrixMode`.
-- **MKCentral** : `getPlayer`, `getTeam`, `getTeams(page)`. **Firebase** : Auth anonyme, Crashlytics. **WorkManager**, **Lottie**, **Coil 3**.
-- Aucun secret ni emplacement de configuration dans cette zone.
+- **MKCentral** (par `MKCentralRepository`) : fiches joueur et équipe, liste d'équipes. Fiches en séquence, bornées à 8 s (avatars) et 5 s (alliés) ; pages d'équipes par lots de 3.
+- **RTDB** : lit `users`, `newAllies`, `wars`, `seasons`, `currentWars` ; écrit le rôle, `currentWar`, les wars en attente ; supprime le nœud `newAllies` d'un allié devenu membre.
+- **Room** : joueurs, équipes, wars, saisons, tournois. **DataStore** : joueur, équipe, war en cours, date de synchro, marques d'envoi.
+- **SDK** : WorkManager, Hilt Work, Crashlytics, Coil 3, Lottie, Material3 (Material2 pour le bottom sheet).
+- **Configuration** : `BuildConfig.DEBUG` (ordre du dégradé). Aucun secret dans la zone.

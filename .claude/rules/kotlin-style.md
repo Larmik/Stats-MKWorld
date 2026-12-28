@@ -10,7 +10,7 @@ paths:
 ## Nullables
 
 - Préférer `obj?.let { … }` à `if (obj == null) return` ; fusionner les gardes suivantes dans un
-  seul `if` du bloc (cf. `FirebaseRepository.restoreCurrentWarIfHost`).
+  seul `if` du bloc (cf. `FirebaseRepository.syncLocalWar`).
 - Toléré : `val x = obj ?: return@launch` pour sortir tôt d'un long bloc de coroutine ; early-return
   sur une condition non nullable (`if (list.isEmpty()) return`).
 - Pas plus de deux `?.let` imbriqués : `?:` avec valeur par défaut ou décomposer.

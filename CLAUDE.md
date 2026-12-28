@@ -1,5 +1,4 @@
 # CLAUDE.md
-
 Chargé à chaque tour : court. Détails : `.claude/rules/` (par chemin), `.claude/conventions/`
 (à la demande), valeurs du projet : `.claude/project.json`.
 
@@ -15,7 +14,7 @@ Doc de référence, lue à la demande : `docs/TECHNICAL.md`, `docs/FUNCTIONAL.md
 `app/src/main/java/fr/harmoniamk/statsmkworld/` : `screen/<feature>/` (Screen + ViewModel),
 `ui/` (composants `MK*`), `repository/`, `datasource/`, `usecase/`, `database/` (Room),
 `model/{firebase,local,network}`, `extension/` (`WarExtension.kt` = cœur des stats), `worker/` ;
-hors package : `app/src/main/proto/`, `app/schemas/`.
+hors package : `app/src/main/proto/`, `app/schemas/`, `functions/`, `database.rules.json`.
 
 ## Build
 

@@ -39,7 +39,8 @@ Les wars sont rattachées au rosterId (hôte et adversaire). Dès que la distinc
 
 ## Médaillon joueur
 
-- Joueur absent de Room : ligne ou tuile conservée avec un repli, une par joueur.
+- Joueur absent de Room : ligne ou tuile conservée avec un repli, une par joueur. Exception : les classements de
+  membres, où il est écarté.
 - Composant unique `PlayerMedallion` (`ui/cells/PlayerMedallion.kt`) : pas de pastille d'initiales
   locale.
 - Photo MKCentral si disponible (`PlayerEntity.avatar`, préfixe via `String.mkcentralUrl`),

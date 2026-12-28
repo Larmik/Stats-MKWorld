@@ -26,6 +26,9 @@ paths:
 - Un modèle expose un id ou un enum, jamais un libellé affiché (ni comparé).
 - Jargon conservé en anglais dans `values-fr/` : War, Shocks, Winrate, Roster, Momentum, Top / Flop,
   Intermission. « Allié » se traduit.
-- Libellé compté : `<plurals>`, sauf textes de l'écran Debug (« (s) » toléré). L'app tutoie.
+- Libellé compté : `<plurals>`, écran Debug compris. L'app tutoie.
+- En anglais : *race* pour une course, *track* pour un circuit, *shocks* pour les éclairs ; ni
+  *map* ni *lightning*.
+- Date affichée : `dd/MM/yyyy` dans les deux langues.
 - L'explication `info_*` décrit la période et la vue affichées ; la relire quand le calcul change.
 - Attente et champ de recherche : « … », pas « ... ».

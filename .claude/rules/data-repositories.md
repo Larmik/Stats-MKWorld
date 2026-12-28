@@ -1,6 +1,6 @@
 ---
 name: data-repositories
-description: "Repositories : one-shot en suspend, Flow pour les émissions multiples, écouteur Firebase sur le nœud lu, pont Task par suspendCancellableCoroutine, clear*() jamais en boucle."
+description: "Repositories : one-shot en suspend, Flow pour les émissions multiples, écouteur Firebase sur le nœud lu, pont Task par awaitResult(), clear*() jamais en boucle."
 paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/datasource/**"
@@ -20,9 +20,8 @@ paths:
   la racine : la racine transfère toute la base à chaque écriture. Id nul ou vide → pas d'appel
   (`child("")` vise le parent).
 - Accès synchrone (`Firebase.auth.currentUser != null`) → ni `suspend` ni `Flow`.
-- Pont `Task` Firebase : `kotlinx-coroutines-play-services` n'est pas déclaré → utiliser
-  `suspendCancellableCoroutine` + `addOnSuccessListener` / `addOnFailureListener` (cf.
-  `Task<DataSnapshot>.awaitSnapshot()`).
+- Pont `Task` Firebase / ML Kit : `Task<T>.awaitResult()` (`extension/TaskExtension.kt`), point
+  unique ; ne pas réécrire de `suspendCancellableCoroutine`.
 
 ## Lecture et parsing RTDB
 
@@ -34,11 +33,18 @@ paths:
 ## Écriture
 
 - Écriture RTDB dont le succès conditionne une écriture Room ou un message à l'UI : attendre la
-  `Task` (pont `suspendCancellableCoroutine`). Fire-and-forget toléré pour l'état live
+  `Task` (`awaitResult()`). Fire-and-forget toléré pour l'état live
   (`currentWars`) et pour une écriture qui doit partir hors ligne (`writeWar`, `releaseCurrentWar`),
   **après** l'écriture locale : la file RTDB est en mémoire, perdue si l'app est tuée.
 - Clé d'un nœud `wars/` ou `currentWars/` = `war.teamHost`, jamais le roster courant du compte.
-- Tout appel Firebase attendu est borné (10 s RTDB et auth, 3 s Remote Config).
+- Tout appel **réseau** Firebase attendu est borné (10 s RTDB et auth, 3 s Remote Config, 60 s
+  Cloud Functions).
+- Un accès RTDB attend `signInAnonymously()` : lecture par `read()` ; une écriture sans lecture
+  préalable l'attend aussi.
+- Une liste ou une war lue avec rejet des éléments invalides ne sert jamais à un `setValue`
+  intégral : écrire le seul enfant modifié, ou abandonner si un élément a été rejeté.
+- Suite d'écritures d'un repository (outils Debug, migration) : sous `NonCancellable`, comme dans
+  un VM.
 - Ligne Room existante : `UPDATE` ciblé ou `copy()` de l'entité lue, jamais une entité reconstruite
   avec des valeurs par défaut.
 - Jamais d'écriture conditionnée à une lecture vide sans distinguer échec et absence :

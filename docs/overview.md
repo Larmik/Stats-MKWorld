@@ -48,7 +48,7 @@ que dans l'app : les règles RTDB ne demandent qu'une authentification.
 - **Accueil** : vues Moi / Équipe, bannière « En direct », Momentum, chiffres clés, série, derniers résultats.
 - **Wars** : historique par mois, filtres V/N/D, vue par période, détail de war et de course, fiche tournoi traduite sur l'appareil.
 - **War en cours** : création en trois étapes, saisie des courses, éclairs, pénalités, remplacement,
-  annulation, correction d'une course, validation à 12 courses, possible hors ligne.
+  annulation, correction d'une course, validation à 12 courses, possible hors ligne. Une pénalité saisie par erreur se retire.
 - **Tab** : image HLorenzi en trois styles (Dark, Light, Atlas League), rendu local en alternative et en repli, partage.
 - **Stats** : individuelles ou équipe, sur la saison ou les 5 / 10 dernières wars.
 - **Classements** : joueurs, adversaires, circuits, et leurs fiches détaillées.
@@ -71,12 +71,14 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 | [A03 Repositories et saisie](areas/A03-repositories-saisie-course.md) | Accès aux données, saisons, alliés, diagnostics, tab, saisie d'une course |
 | [A04 War, Tab, Debug](areas/A04-war-tab-debug.md) | Création, war en cours, édition, Tab, outils Debug, conteneur des cinq pôles |
 | [A05 Profil, Annuaire, inscription](areas/A05-profil-annuaire-inscription.md) | Inscription, connexion Discord, fiche joueur, réglages, recherche MKCentral |
-| [A06 Stats, Classements, Équipe](areas/A06-stats-classements-equipe.md) | Pôles Stats et Classements, fiches circuit et adversaire, profil d'équipe |
-| [A07 Navigation, Accueil, Wars](areas/A07-navigation-accueil-wars.md) | Graphe racine, Accueil, historique, période, détails, fiche tournoi, serializers |
+| [A06 Stats, Classements, Équipe, Tournoi](areas/A06-stats-classements-equipe.md) | Pôles Stats et Classements, fiches circuit et adversaire, fiche équipe, fiche tournoi |
+| [A07 Navigation, Accueil, Wars](areas/A07-navigation-accueil-wars.md) | Graphe racine, Accueil, historique, période, détails de war et de course, serializers |
 | [A08 Cellules et cartes](areas/A08-cellules-cartes-stats.md) | Composants métier partagés entre écrans |
 | [A09 UI, use cases, workers](areas/A09-ui-usecases-workers.md) | Design-system, synchro, session, tâches de fond, schémas proto |
 | [A10 Ressources et module app](areas/A10-ressources-module-app.md) | Textes, images, manifeste, build du module, R8 |
-| [A11 Racine](areas/A11-racine.md) | Build Gradle, règles RTDB, consignes Claude |
+| [A11 Cloud Functions](areas/A11-cloud-functions.md) | Échange et révocation du token Discord, avec le client secret |
+| [A12 Catalogue Gradle](areas/A12-catalogue-gradle.md) | Versions des dépendances et des plugins, wrapper |
+| [A13 Racine](areas/A13-racine.md) | Build commun, règles RTDB, config Firebase, consignes Claude |
 
 ### Flux principaux
 
@@ -88,7 +90,8 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
   `newAllies/` → équipes → `wars/` → `seasons/` → `currentWars/`. Une table Room n'est purgée
   qu'une fois sa liste lue ; un échec partiel garde l'ancien contenu. Manuelle, à la connexion, ou par `UpdateDataWorker` vers 4 h.
 - **War en cours** : créateur → `currentWars/{rosterId}` (RTDB) → écoute temps réel des autres
-  appareils. À la validation : Room, puis DataStore, `wars/`, libération des joueurs, suppression de `currentWars/`.
+  appareils. À la validation : marque d'envoi, Room, joueurs libérés, DataStore vidé, puis RTDB
+  (libérations, suppression de `currentWars/`, `wars/`). Saisie, édition et pénalités partent de la copie DataStore du créateur.
 - **Stats** : `WarEntity` (Room) → filtres → `War` → `WarDetails` → `Stats` / `MapStats`, calculés à
   la demande dans les ViewModels, sans cache.
 - **Navigation** : `NavHost` racine dans `RootScreen`, second `NavHost` à cinq pôles dans `HomeScreen` ;
@@ -116,7 +119,7 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 - **Room** `mk_db` v11 : joueurs, équipes, wars, saisons, tournois. Cache reconstruit par la synchro ;
   AutoMigration 10→11 ; sans migration déclarée, migration destructive assumée.
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
-- **Preferences DataStore** : token Discord et `state` OAuth, dernière synchro, matrice, notifications, multi-roster.
+- **Preferences DataStore** : token Discord et `state` OAuth, dernière synchro, matrice, notifications, multi-roster, marques des wars à envoyer.
 - **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée (`allowBackup="false"`) et transfert d'appareil à appareil exclu (`data_extraction_rules.xml`).
 
 ## Environnements et build
@@ -132,13 +135,14 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 Emplacements seulement, rien de tout cela n'est suivi par git :
 
 - `local.properties` : identifiant client Discord, keystore, SDK.
+- `functions/.env.<projet>` : identifiant client Discord des Cloud Functions.
 - Secret Manager du projet Firebase : client secret Discord (`DISCORD_API_SECRET`).
 - `app/google-services.json` et `app/src/debug/google-services.json` : projets Firebase.
 - Keystore, au chemin configuré dans `local.properties`.
 - Compte de service de la base de test, désigné par `RTDB_SA_JSON` (outil `.claude/scripts/rtdb.py`).
 
 Suivis : `database.rules.json` et `firebase.json` (règles RTDB, source des fonctions), `functions/`, `app/src/main/res/xml/remote_config_defaults.xml`
-(valeurs par défaut), `BuildConfig.DISCORD_API_*` (champ alimenté par `local.properties`).
+(valeurs par défaut), `BuildConfig.DISCORD_API_CLIENT` (champ alimenté par `local.properties`).
 
 ## Glossaire
 
@@ -161,5 +165,11 @@ Issus d'une lecture statique, non reproduits sur appareil ; détail et référen
 
 - **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay, après authentification
   anonyme (exigée par les règles RTDB du dépôt) ; un changement de format ou d'accès le casse sans erreur dans l'app.
-- **Sécurité** : toute la RTDB ouverte à un compte anonyme (R6, déjà suivi : #267) ; secret Discord des APK publiés à faire tourner (#126).
+- **Sécurité** : les règles RTDB n'appliquent ni rôle ni équipe, tout compte anonyme peut écrire (audit A2, #267) ;
+  secret Discord des APK publiés à faire tourner (audit A4, #126) ; Cloud Functions ouvertes à tout compte anonyme (O39).
+- **War en cours, écriture hors ligne puis app fermée** : la copie locale, jamais confirmée par la RTDB, est gardée
+  jusqu'à la prochaine écriture ; des courses saisies ailleurs peuvent alors être écrasées.
+- **Synchro et war** : un allié engagé qui devient membre perd son engagement (O32) ; une déconnexion pendant une synchro
+  peut laisser la session se rouvrir (O21).
+- **24 joueurs** : création masquée, code partiel, stats en 12p seulement (#31, #37).
 - **Pas de tests automatisés ni de CI** (#110) ; recette manuelle par le cahier de tests.

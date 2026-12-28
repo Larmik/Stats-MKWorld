@@ -30,3 +30,5 @@ paths:
   l'attente réseau ne garde pas de session ouverte).
 - Une nouvelle clé de préférence ou un nouveau proto rejoint ce nettoyage.
 - L'état en mémoire des repositories `@Singleton` (`SeasonRepository.seasonFilter`) est remis à zéro.
+- La déconnexion exclut toute synchro en cours, workers compris (même verrou ou annulation),
+  avant d'effacer.

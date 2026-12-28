@@ -159,7 +159,7 @@ class WelcomeViewModel @Inject constructor(
             val currentWar = (rosterId?.let { firebaseRepository.listenToCurrentWar(it) } ?: flowOf(null))
                 // Lecture refusée : la dernière valeur reste.
                 .catch {}
-                .onEach(::restoreCurrentWar)
+                .onEach { war -> rosterId?.let { syncLocalWar(it, war) } }
                 // Hors ligne le listener peut ne jamais émettre : sans amorce, l'Accueil reste en loader.
                 // Amorce = war déjà affichée, pour que la bannière ne clignote pas à la reprise.
                 .onStart { emit(_state.value.currentWar?.takeIf { it.teamHost == rosterId }) }
@@ -168,9 +168,9 @@ class WelcomeViewModel @Inject constructor(
         .mergedStateIn(viewModelScope, _state)
 
     /** Écriture hors de la chaîne `state` ; un échec est tracé. */
-    private fun restoreCurrentWar(war: War?) {
+    private fun syncLocalWar(teamId: String, war: War?) {
         viewModelScope.launch {
-            runCatching { firebaseRepository.restoreCurrentWarIfHost(war) }
+            runCatching { firebaseRepository.syncLocalWar(teamId, war) }
                 .onFailure {
                     if (it is CancellationException) throw it
                     FirebaseCrashlytics.getInstance().recordException(it)

@@ -25,9 +25,10 @@ paths:
 - Peupler tous les éléments d'un listing ou aucun (cf. `ui-roster-player.md`).
 
 - Boucle réseau par élément sous `withTimeoutOrNull` : éléments absents du cache d'abord, valeur en
-  cache gardée sinon.
+  cache gardée sinon. La somme des sous-délais tient dans le délai global de la synchro (25 s).
 - Une API Retrofit renvoie `NetworkResponse<T>`, lu par `successResponse` ; le call adapter convertit
-  et trace l'erreur : ni `try/catch` ni trace dans la data source.
+  et trace l'erreur : ni `try/catch` ni trace dans la data source, sauf appel de Cloud Function, hors Retrofit,
+  qui trace lui-même.
 
 ## DTO
 

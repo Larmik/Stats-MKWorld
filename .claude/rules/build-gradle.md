@@ -7,6 +7,7 @@ paths:
   - "app/build.gradle.kts"
   - "settings.gradle.kts"
   - "gradle.properties"
+  - "gradle/wrapper/gradle-wrapper.properties"
   - ".gitignore"
   - ".claude/settings.json"
   - "app/src/**/*.kt"
@@ -16,7 +17,7 @@ paths:
 
 - Toute version de dépendance / plugin dans `[versions]` de `gradle/libs.versions.toml`,
   référencée par `version.ref` ; plugins par `alias(libs.plugins.…)`.
-- Artefacts Compose sans version : la BOM la fixe.
+- Artefacts Compose et Firebase sans version : leur BOM la fixe.
 - Un alias par famille de versions (pas de doublon type `agp` / `gradle`, `kotlin` /
   `kotlinGradlePlugin`).
 - Dépôt tiers (JitPack…) filtré par `content {}` sur les groupes qu'il sert.
@@ -28,3 +29,7 @@ paths:
 - Icônes Compose via `painterResource(id = R.drawable.…)` ; jamais `Icons.Default.*` tant que
   l'artefact material-icons n'est pas une dépendance déclarée (compile, mais crashe à l'exécution
   quand il n'est visible que transitivement).
+- Wrapper : `distributionSha256Sum` mis à jour avec `distributionUrl` ; montée par
+  `./gradlew wrapper`.
+- Clé de `[versions]` = nom de la famille, pas d'un de ses artefacts ; alias en kebab-case.
+- `localeFilters` limité aux langues de `res/` (`en`, `fr`).

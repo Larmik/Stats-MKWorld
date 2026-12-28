@@ -21,5 +21,5 @@ paths:
   quels ; importer l'existant plutôt qu'inventer un nouveau contrat.
 - **« Comme sur <autre écran> »** ne justifie jamais de copier un design sans vérifier qu'il colle
   aux concepts de ce code.
-- **Stats : 12p d'abord.** Nouvelle stat = **12p uniquement** (`teamOpponent.size == 1`) ; le
+- **Stats : 12p d'abord.** Nouvelle stat = **12p uniquement** (`!is24p`) ; le
   support 24p existant reste intact, toute extension 24p relève d'un ticket dédié.

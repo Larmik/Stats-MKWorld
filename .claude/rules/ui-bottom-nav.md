@@ -27,7 +27,7 @@ du `NavHost` imbriqué de `HomeScreen`.
 - Naviguer vers la racine par `popBackStack(WELCOME.route, inclusive = false, saveState = true)`
   (la racine est toujours dans la pile) ; les autres pôles gardent le bloc `popUpTo(findStartDestination())
   { saveState = true }` + `launchSingleTop = true` + `restoreState = true`.
-- Un écran de pôle qui a son propre `BackHandler` (ex. `ProfileScreen`) reçoit en `onBack` la
+- Un écran de pôle qui a son propre `BackHandler` (ex. `AddAllySheet`, par `MKBottomSheet`) reçoit en `onBack` la
   navigation « retour à la racine » (`backToWelcome`), jamais le `onBack()` qui quitte.
 
 ```kotlin

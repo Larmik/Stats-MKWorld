@@ -1,6 +1,6 @@
 ---
 name: build-release-securite
-description: "Release : modèles réflexifs couverts par -keep .** dans proguard, validation sur assembleRelease, aucun secret serveur dans l'APK, allowBackup=false, FileProvider restreint, règles RTDB par nœud, state OAuth."
+description: "Release : modèles réflexifs couverts par -keep .** dans proguard, validation sur assembleRelease, aucun secret serveur dans l'APK, allowBackup=false, FileProvider restreint, règles RTDB par nœud, state et PKCE OAuth."
 paths:
   - "app/build.gradle.kts"
   - "app/proguard-rules.pro"
@@ -55,7 +55,10 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
   d'un backend. Cf. audit A4.
 - `allowBackup="false"` **et** `dataExtractionRules` excluant tout en `device-transfer` : le premier
   ne couvre pas le transfert d'appareil à appareil depuis Android 12.
-- OAuth : paramètre `state` émis et vérifié au retour.
+- OAuth : `state` émis et vérifié au retour, `code_challenge` (PKCE) à l'autorisation et à
+  l'échange.
+- Ajout ou montée d'un SDK : relire les permissions du manifeste release fusionné ; retirer par
+  `tools:node="remove"` celles qui ne servent pas.
 - FileProvider (`provider_paths.xml`) : exposer uniquement les sous-répertoires partagés, jamais
   `path="."`, `"/"` ni `filesDir`.
 - Ne jamais lire ni afficher `local.properties`, `google-services.json` ni un keystore.
@@ -64,6 +67,9 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
 
 - Tout nouveau nœud RTDB a sa règle ; aucun accès accordé à la racine (il annule les règles des
   nœuds), seule exception `.read` racine tant que `minimumVersion` admet 4.1.x (écouteur racine), à
-  retirer ensuite ; un droit affiché dans l'app est aussi appliqué par les règles. Cf. #129.
+  retirer ensuite ; un droit affiché dans l'app est aussi
+  appliqué par les règles, dette en cours : audit A2, #267 (auth anonyme sans lien d'équipe).
+- `.write` posé au niveau le plus fin que l'app écrit.
+- Tout nœud écrit porte un `.validate` de sa forme minimale, confronté aux builds encore admis.
 - Toute modification est confrontée à l'app, aux versions encore admises par `minimumVersion`, à
   WarOverlay et à LariisBot.

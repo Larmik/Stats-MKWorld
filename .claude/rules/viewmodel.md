@@ -37,7 +37,7 @@ dès la souscription.
 
 - Pas de `viewModelScope.launch` par frappe. Terme dans un `MutableStateFlow` +
   `debounce(300)` + `distinctUntilChanged()` + `flatMapLatest { … }`, ou `Job` annulé avant
-  relance.
+  relance. Un filtre sur une liste en mémoire est dispensé du `debounce`.
 
 ## Ressources et libellés
 
@@ -46,8 +46,7 @@ dès la souscription.
 
 ## Agrégation de wars : hors thread UI, annulable
 
-Par défaut (`viewModelScope` = `Main.immediate`), toute la chaîne d'un `StateFlow` de VM
-s'exécute sur le thread UI, `suspend fun` comprises : tout calcul CPU d'agrégation doit en sortir
+Par défaut (`Main.immediate`), toute la chaîne d'un `StateFlow` de VM s'exécute sur le thread UI, `suspend fun` comprises : tout calcul CPU d'agrégation doit en sortir
 via `withContext(Dispatchers.Default)` (#73).
 
 - Concerné : tout VM qui **agrège** des wars (stats, classements, dashboard, période). Un VM qui

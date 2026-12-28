@@ -70,8 +70,8 @@ class CurrentWarActionsViewModel @Inject constructor(
     // Null tant que les wars en cours sont inconnues (hors ligne) : Room fait foi.
     private val activeWarIds = MutableStateFlow<Set<String>?>(null)
 
-    val state = combine(databaseRepository.getPlayers(), activeWarIds) { players, activeIds ->
-            val war = dataStoreRepository.war.firstOrNull()
+    // War observée : elle peut avancer sur un autre appareil pendant que l'écran est ouvert.
+    val state = combine(databaseRepository.getPlayers(), activeWarIds, dataStoreRepository.war) { players, activeIds, war ->
             val warId = war?.id?.toString()
             val mkcTeam = dataStoreRepository.mkcTeam.firstOrNull()
             val teamHost = war?.let { mkcTeam.hostDisplayTeam(it.teamHost, databaseRepository.unknownTeamName) }

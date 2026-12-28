@@ -43,4 +43,4 @@ Ne touche ni `currentWars`, ni `tags`, ni `debug`. Pour ne remplacer qu'une équ
 - Les adversaires sont des `rosterId` du registre mkworld actif : ils se résolvent après une synchro (`fetchTeams`). Trois exceptions voulues dans `wars/3931` (saison 1) : un id d'équipe historique (`3176`), un id irrésoluble (`99999`) et « 6v6 Squad » (`123456789`).
 - Les alliés viennent de MKCentral (`registry/players`) : l'app les relit un par un à la synchro.
 - Pas de war 24p ni de war en cours dans ce jeu (à ajouter à la demande).
-- Relancer une synchro purge puis réécrit le cache local depuis ces nœuds (cf. CT-3.x).
+- Relancer une synchro purge puis réécrit le cache local depuis ces nœuds (cf. CT-4.x).
