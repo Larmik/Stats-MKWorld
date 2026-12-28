@@ -74,7 +74,15 @@ class DebugViewModel @Inject constructor(
     fun onUpdateTags() {
         viewModelScope.launch {
             val updated = diagnosticRepository.fetchTags()
-            _sharedToast.emit(outcome(updated, R.string.debug_toast_tags_updated))
+            val uid = firebaseRepository.currentUid()
+            _sharedToast.emit(
+                when {
+                    updated == true -> DebugMessage(R.string.debug_toast_tags_updated)
+                    // Écriture réservée aux UID listés en base : le refus donne celui à y ajouter.
+                    updated == false && uid.isNotEmpty() -> DebugMessage(R.string.debug_toast_tags_failed, uid)
+                    else -> DebugMessage(R.string.debug_toast_tags_error)
+                }
+            )
         }
     }
 
@@ -324,14 +332,7 @@ class DebugViewModel @Inject constructor(
     fun onUpdateBotData() {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_bot_data))
-            val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString()
-            val users = teamId?.let { firebaseRepository.getMembers(it) }
-            var success = users != null
-            users?.forEach { user ->
-                val player = mkCentralRepository.getPlayer(user.id).successResponse
-                if (player == null || !firebaseRepository.updateUserIdentity(teamId, user.id, player.name, player.discord?.discordID.orEmpty()))
-                    success = false
-            }
+            val success = diagnosticRepository.updateBotData()
             _sharedLoading.emit(null)
             _sharedToast.emit(outcome(success, R.string.debug_toast_bot_data_updated))
         }

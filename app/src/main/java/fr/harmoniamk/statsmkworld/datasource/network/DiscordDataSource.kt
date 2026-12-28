@@ -18,7 +18,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 interface DiscordDataSourceInterface {
-    suspend fun getToken(code: String): NetworkResponse<TokenResponse>
+    suspend fun getToken(code: String, codeVerifier: String): NetworkResponse<TokenResponse>
     suspend fun getUser(token: String): NetworkResponse<DiscordUser>
     suspend fun revokeToken(token: String): NetworkResponse<Unit>
 }
@@ -49,8 +49,10 @@ class DiscordDataSource @Inject constructor() : DiscordDataSourceInterface {
         return NetworkResponse.Error(message)
     }
 
-    override suspend fun getToken(code: String): NetworkResponse<TokenResponse> {
-        val data = mapOf("code" to code, "redirectUri" to DiscordApi.REDIRECT_URI)
+    override suspend fun getToken(code: String, codeVerifier: String): NetworkResponse<TokenResponse> {
+        val data = mapOf("code" to code, "redirectUri" to DiscordApi.REDIRECT_URI) +
+                // Vide : autorisation ouverte sans PKCE.
+                listOfNotNull(("codeVerifier" to codeVerifier).takeIf { codeVerifier.isNotEmpty() })
         val response = callFunction("exchangeDiscordCode", data)
         // Lecture manuelle de la Map : rien de réflexif à protéger de R8
         val token = (response.successResponse as? Map<*, *>)?.get("access_token") as? String

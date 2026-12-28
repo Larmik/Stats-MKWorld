@@ -239,6 +239,10 @@ class TeamProfileViewModel @AssistedInject constructor(
                 _sharedToast.emit(R.string.team_add_ally_error)
                 _onDismiss.emit(Unit)
             }
+            else if (role < Role.ADMIN) {
+                _sharedToast.emit(R.string.team_role_insufficient)
+                _onDismiss.emit(Unit)
+            }
             if (role == null || role < Role.ADMIN) return@launch
             if (allyRepository.addAlly(player)) {
                 val allyList = databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
@@ -268,6 +272,7 @@ class TeamProfileViewModel @AssistedInject constructor(
             _state.value = _state.value.copy(newSeasonDialog = false)
             val role = currentRoleUseCase.currentRoleOrNull()
             if (role == null) _sharedToast.emit(R.string.team_new_season_error)
+            else if (role != Role.LEADER) _sharedToast.emit(R.string.team_role_insufficient)
             if (role != Role.LEADER) return@launch
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             when {

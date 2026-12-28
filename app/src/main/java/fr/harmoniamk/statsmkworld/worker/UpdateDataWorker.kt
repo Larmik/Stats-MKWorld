@@ -30,13 +30,17 @@ class UpdateDataWorker @AssistedInject constructor(
         val playerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id
         val teamId = playerId?.let { fetchUseCase.fetchData(it.toString(), null) }
         // Nouvelle saison d'un tournoi officiel prise en compte sans release.
-        tournamentRepository.fetchTournaments()
-        if (playerId == null) return
+        val tournamentsRead = tournamentRepository.fetchTournaments()
+        if (playerId == null) {
+            if (!tournamentsRead) throw NetworkReadException("Lecture des tournois en échec")
+            return
+        }
         if (teamId == null) {
             // Sans roster mkworld, rien à reprendre ; sinon l'exception déclenche une nouvelle tentative.
             if (dataStoreRepository.mkcPlayer.firstOrNull()?.mkWorldRoster() != null) throw NetworkReadException("Synchro en échec")
             return
         }
+        if (!tournamentsRead) throw NetworkReadException("Lecture des tournois en échec")
         if (dataStoreRepository.notifEnabled.firstOrNull() == true)
             context.sendNotification(context.getString(R.string.worker_data_updated))
     }

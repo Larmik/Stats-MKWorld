@@ -4,11 +4,11 @@ import java.text.Normalizer
 
 // Nom de joueur normalisé pour l'affichage. MKCentral concatène les pseudos multiples
 // d'un joueur dans un unique champ `name`, séparés par des slashs (ex. "A / B / C").
-// On n'affiche que le PREMIER pseudo. Surcharge d'affichage NON destructive : la donnée
+// On n'affiche que le PREMIER pseudo non vide. Surcharge d'affichage NON destructive : la donnée
 // brute reste stockée telle quelle (PlayerEntity.name / User.name). Aucun slash → inchangé.
 val String.displayName: String
     get() = when {
-        contains("/") -> substringBefore("/").trim()
+        contains("/") -> split("/").firstOrNull { it.isNotBlank() }?.trim() ?: this
         else -> this
     }
 

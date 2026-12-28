@@ -89,8 +89,10 @@ class MainViewModel @Inject constructor(
      * d'autres, ex. `iss`) ; `null` s'il ne répond pas à une demande de cet appareil.
      */
     private suspend fun consumeOAuthCode(intent: Intent): String? {
-        val code = intent.data?.getQueryParameter("code").orEmpty()
-        val oauthState = intent.data?.getQueryParameter("state").orEmpty()
+        // Une URI non hiérarchique (`mailto:x`) ferait lever `getQueryParameter`.
+        val uri = intent.data?.takeIf { it.isHierarchical }
+        val code = uri?.getQueryParameter("code").orEmpty()
+        val oauthState = uri?.getQueryParameter("state").orEmpty()
         return code.takeIf { it.isNotEmpty() && dataStoreRepository.consumeOAuthState(oauthState) }
     }
 

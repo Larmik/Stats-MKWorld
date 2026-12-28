@@ -6,10 +6,9 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import fr.harmoniamk.statsmkworld.model.local.Tournament
-import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.TournamentRepositoryInterface
+import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import kotlinx.coroutines.flow.firstOrNull
 
 /**
@@ -25,8 +24,7 @@ import kotlinx.coroutines.flow.firstOrNull
 class InitStatsWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    private val dataStoreRepository: DataStoreRepositoryInterface,
-    private val seasonRepository: SeasonRepositoryInterface,
+    private val fetchUseCase: FetchUseCaseInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val tournamentRepository: TournamentRepositoryInterface
 ) : MKCoroutineWorker(context = context, workerParams = workerParams) {
@@ -34,15 +32,19 @@ class InitStatsWorker @AssistedInject constructor(
     override suspend fun task() {
         // Hydratation eager des saisons : synchro RTDB → Room à chaque onCreate, sans
         // attendre le worker périodique. Idempotent, rattachée à l'équipe (pas au roster).
-        val seasonsRead = dataStoreRepository.mkcTeam.firstOrNull()?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
+        val seasonsRead = fetchUseCase.fetchSeasons()
         // Le worker périodique ne passe qu'à 4 h : sans cela, badges et fiches resteraient vides
         // jusqu'à la nuit suivante. Indépendant du joueur (données publiques).
         // Cache complet : seule la traduction est rattrapée (langue changée, modèle absent la veille).
-        when (databaseRepository.getTournaments().firstOrNull().orEmpty().size < Tournament.entries.size) {
+        val tournamentsRead = when (databaseRepository.getTournaments().firstOrNull().orEmpty().size < Tournament.entries.size) {
             true -> tournamentRepository.fetchTournaments()
-            else -> tournamentRepository.translateTournaments()
+            else -> {
+                tournamentRepository.translateTournaments()
+                true
+            }
         }
         // Après les tournois, qui ne dépendent pas de cette lecture : l'échec déclenche une nouvelle tentative.
         if (seasonsRead == false) throw NetworkReadException("Lecture des saisons en échec")
+        if (!tournamentsRead) throw NetworkReadException("Lecture des tournois en échec")
     }
 }

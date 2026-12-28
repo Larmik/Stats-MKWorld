@@ -138,7 +138,11 @@ fun StatsRankingScreen(
                 RankingTab.PLAYERS -> state.playerSections.isEmpty()
                 RankingTab.OPPONENTS -> state.opponents.isEmpty()
                 RankingTab.TRACKS -> state.tracks.isEmpty()
-            } -> MKEmptyState(if (state.search.isNotBlank() || state.minOccurrences > 1) R.string.search_no_result else R.string.empty_wars)
+            } -> when {
+                state.search.isNotBlank() || state.minOccurrences > 1 -> MKEmptyState(R.string.search_no_result)
+                state.hasEntries -> MKEmptyState(R.string.rankings_below_sample)
+                else -> MKEmptyState(if (state.selectedSeasonNumber == null) R.string.period_empty else R.string.empty_wars)
+            }
             // Liste par onglet — PodiumCell (3/ligne) sur cadre transparent-noir.
             else -> RankingFrame {
                 when (state.tab) {

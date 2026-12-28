@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
@@ -21,6 +22,7 @@ import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.percentOf
+import fr.harmoniamk.statsmkworld.extension.statsName
 import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.windowStartId
 import fr.harmoniamk.statsmkworld.extension.withFullStats
@@ -203,7 +205,7 @@ class StatsFullViewModel @AssistedInject constructor(
         val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
         val rosterId = currentPlayer?.mkWorldRoster()?.rosterID?.toString()
         val playerName = targetUserId
-            ?.let { databaseRepository.getPlayer(it).firstOrNull()?.name }
+            ?.let { databaseRepository.getPlayer(it).firstOrNull()?.name?.displayName }
         // Équipes adverses et membres invariants au fenêtrage : lus une seule fois.
         val opponentTeams = databaseRepository.getTeams().firstOrNull().orEmpty()
         val members = databaseRepository.getPlayers().firstOrNull()
@@ -217,7 +219,7 @@ class StatsFullViewModel @AssistedInject constructor(
                 .filter { !it.is24p }
                 .map { WarDetails(War(it)) }
 
-            val teamName = team?.name
+            val teamName = team.statsName(rosterId, multiRosterEnabled)
             // Avatar du joueur courant (DataStore) : l'en-tête n'est rendu qu'avec les onglets.
             val playerLogo = currentPlayer?.userSettings?.avatar
             val teamLogo = team?.logo

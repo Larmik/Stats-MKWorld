@@ -8,6 +8,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.extension.withTracks
@@ -20,12 +21,14 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -64,8 +67,12 @@ class EditTrackViewModel @AssistedInject constructor(
     // Un seul envoi par écran.
     private var isValidating = false
 
-    private val _backToCurrent = MutableSharedFlow<Unit>()
-    val backToCurrent = _backToCurrent.asSharedFlow()
+    // Conflaté : le retour n'est pas perdu si l'activité est recréée pendant l'écriture.
+    private val _backToCurrent = Channel<Unit>(Channel.CONFLATED)
+    val backToCurrent = _backToCurrent.receiveAsFlow()
+
+    private val _toast = MutableSharedFlow<Int>()
+    val toast = _toast.asSharedFlow()
 
     val state = dataStoreRepository.war
         .filterNotNull()
@@ -100,6 +107,8 @@ class EditTrackViewModel @AssistedInject constructor(
     }
 
     fun onMapSelected(map: Maps) {
+        // Saisie ignorée tant que la source n'a pas rempli les positions.
+        if (_state.value.selectedPositions.isEmpty()) return
         edited = true
         // L'intermission saisie est conservée si elle mène au nouveau circuit.
         val intermission = details?.maps?.dropLast(1)?.lastOrNull()
@@ -150,6 +159,7 @@ class EditTrackViewModel @AssistedInject constructor(
             val index = war?.tracks?.indexOfFirst { it.id == track?.id } ?: -1
             if (war == null || track == null || index == -1) {
                 isValidating = false
+                _toast.emit(R.string.edit_track_missing)
                 return@launch
             }
             val shocks = form.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }
@@ -166,7 +176,7 @@ class EditTrackViewModel @AssistedInject constructor(
                 dataStoreRepository.setCurrentWar(warToUpdate)
                 firebaseRepository.writeCurrentWar(warToUpdate)
             }
-            _backToCurrent.emit(Unit)
+            _backToCurrent.send(Unit)
         }
     }
 }

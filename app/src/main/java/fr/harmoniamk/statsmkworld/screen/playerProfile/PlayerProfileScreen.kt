@@ -276,24 +276,20 @@ fun ColumnScope.PlayerProfileContent(
                                 title = stringResource(R.string.notifications),
                                 leadingIcon = R.drawable.ic_bell,
                                 subtitle = stringResource(R.string.profile_setting_notif_sub),
-                                onClick = viewModel::onNotification
+                                onClick = viewModel::onNotification,
+                                checked = state.value.notificationsEnabled == true
                             ) {
-                                ProfileSwitch(
-                                    checked = state.value.notificationsEnabled == true,
-                                    onChange = { viewModel.onNotification() }
-                                )
+                                ProfileSwitch(checked = state.value.notificationsEnabled == true)
                             }
                             if (state.value.hasMultiRoster)
                                 ProfileSettingRow(
                                     title = stringResource(R.string.multi_roster),
                                     leadingIcon = R.drawable.ic_podium,
                                     subtitle = stringResource(R.string.profile_setting_multiroster_sub),
-                                    onClick = viewModel::onMultiRoster
+                                    onClick = viewModel::onMultiRoster,
+                                    checked = state.value.multiRosterEnabled
                                 ) {
-                                    ProfileSwitch(
-                                        checked = state.value.multiRosterEnabled,
-                                        onChange = { viewModel.onMultiRoster() }
-                                    )
+                                    ProfileSwitch(checked = state.value.multiRosterEnabled)
                                 }
                             if (showDebug)
                                 ProfileSettingRow(
@@ -338,10 +334,10 @@ fun ColumnScope.PlayerProfileContent(
 
 /** Toggle des réglages, teinté à la charte (piste verte quand actif). */
 @Composable
-private fun ProfileSwitch(checked: Boolean, onChange: () -> Unit) {
+private fun ProfileSwitch(checked: Boolean) {
     Switch(
         checked = checked,
-        onCheckedChange = { onChange() },
+        onCheckedChange = null,
         colors = SwitchDefaults.colors(
             checkedTrackColor = Colors.green,
             checkedThumbColor = Colors.white,

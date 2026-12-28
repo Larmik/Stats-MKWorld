@@ -65,8 +65,8 @@ class SeasonRepository @Inject constructor(
     }
 
     override suspend fun startNewSeason(teamId: String): Boolean {
-        // échec lecture Firebase → abandon + toast au VM
-        val seasons = firebaseRepository.getSeasons(teamId) ?: return false
+        // Lecture en échec ou saison illisible → abandon + toast au VM
+        val seasons = firebaseRepository.getSeasons(teamId, strict = true) ?: return false
         // Saison ouverte pas encore commencée : la clore donnerait une fin avant son début.
         if (seasons.any { it.end == null && it.start > System.currentTimeMillis() }) return false
 
@@ -94,7 +94,8 @@ class SeasonRepository @Inject constructor(
     override suspend fun startFirstSeasonIfNone(teamId: String, warStart: Long): Boolean {
         // Room d'abord : évite une lecture RTDB (jusqu'à 10 s hors ligne) à chaque création de war.
         if (databaseRepository.getSeasons().firstOrNull().orEmpty().isNotEmpty()) return true
-        val seasons = firebaseRepository.getSeasons(teamId) ?: return false
+        // Lecture stricte : un historique illisible n'est pas remplacé par la saison 1.
+        val seasons = firebaseRepository.getSeasons(teamId, strict = true) ?: return false
         if (seasons.isNotEmpty()) return true
         return saveSeasons(teamId, listOf(Season(number = 1, start = warStart, end = null)))
     }

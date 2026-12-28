@@ -14,6 +14,7 @@ import fr.harmoniamk.statsmkworld.extension.forRoster
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
+import fr.harmoniamk.statsmkworld.extension.statsName
 import fr.harmoniamk.statsmkworld.extension.withFullStats
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
@@ -147,7 +148,7 @@ class WelcomeViewModel @Inject constructor(
                     loading = false,
                     hasRoster = rosterId != null,
                     teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
-                    teamName = team?.name,
+                    teamName = team.statsName(rosterId, multiRosterEnabled),
                     teamColor = team?.color?.takeIf { it != 0L },
                     playerName = player.name,
                     playerLogo = player.userSettings?.avatar,

@@ -4,36 +4,46 @@
     "users": {
       "$teamId": {
         "$playerId": {
-          ".write": "auth != null"
+          ".write": "auth != null",
+          ".validate": "newData.hasChildren(['id']) || newData.hasChildren(['currentWar'])"
         }
       }
     },
     "newAllies": {
       "$teamId": {
         "$playerId": {
-          ".write": "auth != null"
+          ".write": "auth != null",
+          ".validate": "newData.hasChildren(['id']) || newData.hasChildren(['currentWar'])"
         }
       }
     },
     "wars": {
       "$rosterId": {
         "$warId": {
-          ".write": "auth != null"
+          ".write": "auth != null",
+          ".validate": "newData.hasChildren(['id', 'teamHost', 'teamOpponent'])"
         }
       }
     },
     "currentWars": {
       "$rosterId": {
-        ".write": "auth != null"
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['id', 'teamHost', 'teamOpponent'])"
       }
     },
     "seasons": {
       "$teamId": {
-        ".write": "auth != null"
+        ".write": "auth != null",
+        "$index": {
+          ".validate": "newData.hasChildren(['number', 'start'])"
+        }
       }
     },
     "tags": {
-      ".write": "auth != null"
+      ".write": "auth != null && root.child('tagWriters').child(auth.uid).val() === true",
+      "$index": {
+        ".validate": "newData.hasChildren(['tag', 'teamId'])"
+      }
     }
   }
 }

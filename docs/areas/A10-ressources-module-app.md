@@ -46,5 +46,5 @@ Définit le build du module : variantes debug / release, signature, R8, dépenda
 
 - **Emplacements de secrets** (jamais les valeurs) : `local.properties` (`DISCORD_API_CLIENT`, `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`), `app/google-services.json` et `app/src/debug/google-services.json`, tous ignorés par git. Seul l'identifiant public Discord entre dans l'APK par `buildConfigField`.
 - **SDK** : Firebase (Database, Auth, Remote Config, Crashlytics, Analytics, Functions), ML Kit Translate, Retrofit / OkHttp / Moshi, Room, DataStore, WorkManager, Coil, Lottie.
-- **Permissions** : `POST_NOTIFICATIONS` déclarée ; les SDK en ajoutent à la fusion (`INTERNET`, `AD_ID`, `ACCESS_ADSERVICES_*`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`…).
+- **Permissions** : `POST_NOTIFICATIONS` déclarée ; les SDK en ajoutent à la fusion (`INTERNET`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`…) ; les permissions publicitaires (`AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`) sont retirées.
 - **Sauvegarde** : `allowBackup="false"` et transfert d'appareil exclu.

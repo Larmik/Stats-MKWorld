@@ -161,7 +161,7 @@ De haut en bas, tu y trouves :
 
 5. **La série en cours** — Si tu es sur une série de victoires (ou de défaites), un bandeau avec une **flamme** l'annonce : « Série de 4 victoires », avec le rappel de ton record. La flamme est verte pour une série de victoires, rouge pour une série de défaites.
 
-6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars que tu as jouées en entier (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Si la saison ou le filtre choisi ne contient aucune war, l'écran indique « Aucune war sur cette saison » ; le message de bienvenue est réservé à une équipe qui n'a encore aucune war. Un joueur sans roster mkworld, quand aucune war n'est affichable, voit à la place un message dédié : il ne fait partie d'aucun roster Mario Kart World et est invité à rejoindre une équipe sur MKCentral, puis à utiliser « Rafraîchir les données » depuis son profil. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, celui de toute l'équipe (pôle Wars) en vue Équipe ; le filtre Amicaux / Officiels est repris dans les deux cas.
+6. **Les derniers résultats** — Les **3 dernières wars**, chacune cliquable pour ouvrir son détail ; elles suivent le sélecteur **Moi / Équipe** : en **Moi**, uniquement les wars que tu as jouées en entier (message « Tu n'as participé à aucune war sur cette période » si aucune) ; en **Équipe**, toutes les wars de l'équipe. Si la saison ou le filtre choisi ne contient aucune war, l'écran indique « Aucune war sur cette saison » (« Aucune war sur cette période » avec « Tout l'historique ») ; le message de bienvenue est réservé à une équipe qui n'a encore aucune war. Un joueur sans roster mkworld, quand aucune war n'est affichable, voit à la place un message dédié : il ne fait partie d'aucun roster Mario Kart World et est invité à rejoindre une équipe sur MKCentral, puis à utiliser « Rafraîchir les données » depuis son profil. Un lien **« Voir tout »** ouvre l'historique : filtré sur toi en vue Moi, celui de toute l'équipe (pôle Wars) en vue Équipe ; le filtre Amicaux / Officiels est repris dans les deux cas.
 
 L'Accueil est **réactif** : une war qui se termine, est modifiée ou arrive par la synchro met à jour le tableau de bord et les cartes de war sans rouvrir l'écran.
 
@@ -199,7 +199,7 @@ L'écran propose :
 - **Le filtre « Amicaux » / « Officiels »** (cf. [chapitre 5](#wars-amicales-et-wars-officielles)).
 - **L'historique complet** de tes wars, **regroupé par mois** et trié de la plus récente à la plus ancienne. Les deux formats (12 et 24 joueurs) apparaissent ensemble. Une war de tournoi affiche le **logo du tournoi** à côté de sa date. Appuie sur une war pour ouvrir son **détail**.
 - **Un menu de saison** en haut pour n'afficher que les wars d'une saison donnée. Le compteur de wars s'ajuste à ta sélection, y compris au filtre de résultat (Victoires / Nuls / Défaites).
-- **Un message d'état vide** quand la liste est vide : « Aucun résultat » si le filtre victoire / nul / défaite écarte toutes les wars, « Aucune war sur cette saison » si la saison n'a aucune war ou si le filtre Amicaux / Officiels les écarte toutes.
+- **Un message d'état vide** quand la liste est vide : « Aucun résultat » si le filtre victoire / nul / défaite écarte toutes les wars, « Aucune war sur cette saison » (« Aucune war sur cette période » avec « Tout l'historique ») si la sélection n'a aucune war ou si le filtre Amicaux / Officiels les écarte toutes.
 
 ### Voir par période
 
@@ -208,7 +208,7 @@ En tête de l'historique, un bouton **« Voir par période »** ouvre un écran 
 - l'onglet **Wars** : toutes les wars de la période ;
 - l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war **en entier** sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre de shocks** de chacun (un joueur que l'app ne reconnaît pas y figure en « Joueur inconnu »). Comme dans les Stats, une war jouée en partie (remplacement) ne compte ni dans le nombre de wars, ni dans le score moyen ; elle compte en revanche dans le **taux de participation** (au moins une course courue). Un joueur sans aucune war entière n'est pas listé. Les shocks, eux, sont comptés.
 
-Par défaut, la période couvre la **dernière saison commencée** (le jour où une nouvelle saison est lancée, c'est encore la précédente) (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
+Par défaut, la période couvre la **dernière saison commencée** (le jour où une nouvelle saison est lancée, c'est encore la précédente) (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. Le calendrier parle la même langue que l'app (français, sinon anglais). C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
 
 ### Le détail d'une war
 
@@ -261,7 +261,9 @@ Sur beaucoup d'indicateurs, un petit **bouton d'information (ⓘ)** ouvre une ex
 
 Un lien **« Résultats → »** te renvoie vers l'historique des wars filtré sur le joueur concerné.
 
-Quand la sélection entière (saison et filtre Amicaux / Officiels, quelle que soit la période) ne contient aucune war, l'écran affiche « Aucune war sur cette saison » à la place des cartes, en vue Individuelle comme en vue Équipe. En vue Individuelle, le message suppose que tu n'as ni war jouée en entier **ni** course courue : avec des wars partielles seulement, les indicateurs de course s'affichent et la carte Bilan montre « - ».
+En vue Équipe, comme sur l'Accueil, l'en-tête porte le nom de ton **roster** quand les stats n'en couvrent qu'un (Multi-roster désactivé, ou un seul roster Mario Kart World), sinon le nom de l'équipe. Un pseudo composé (« A / B ») n'affiche que le premier.
+
+Quand la sélection entière (saison et filtre Amicaux / Officiels, quelle que soit la période) ne contient aucune war, l'écran affiche « Aucune war sur cette saison » (« Aucune war sur cette période » avec « Tout l'historique ») à la place des cartes, en vue Individuelle comme en vue Équipe. En vue Individuelle, le message suppose que tu n'as ni war jouée en entier **ni** course courue : avec des wars partielles seulement, les indicateurs de course s'affichent et la carte Bilan montre « - ».
 
 ---
 
@@ -275,7 +277,7 @@ L'écran propose trois onglets :
 2. **Adversaires** — La liste des équipes que tu as affrontées, avec le nombre de confrontations, le winrate face à elles et le score moyen. Appuie sur une équipe pour ouvrir sa **fiche détaillée**.
 3. **Circuits** — La liste des circuits joués, avec le nombre de fois joué, le winrate et le score moyen. Appuie sur un circuit pour ouvrir sa **fiche détaillée**.
 
-Quand un onglet n'a rien à lister, un message le dit : « Aucune war sur cette saison » sans donnée, « Aucun résultat » si la recherche ou le curseur « Minimum » écarte tout.
+Quand un onglet n'a rien à lister, un message le dit : « Aucune war sur cette saison » (« Aucune war sur cette période » avec « Tout l'historique ») sans donnée, « Aucun résultat » si la recherche ou le curseur « Minimum » écarte tout, « Pas encore assez de données pour ce classement » si des entrées existent mais aucune n'atteint le nombre requis par le tri.
 
 Sur chaque onglet, tu disposes de :
 
@@ -296,13 +298,13 @@ Le pôle **Profil** regroupe ton identité, celle de ton équipe et tous les ré
 
 ### Onglet Joueur
 
-- **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin, Manager ou Leader, seulement si tu es dans un roster Mario Kart World de ton équipe) et ta bio. La fiche s'affiche d'abord avec les données enregistrées sur ton téléphone ; la pastille de rôle arrive ensuite (avec un réseau lent ou coupé, après quelques secondes), comme les boutons liés au rôle sur la fiche d'un autre joueur, elle-même chargée depuis MKCentral. Hors ligne, le rôle affiché est le dernier enregistré sur le téléphone. « Rafraîchir les données » met à jour le rôle et le multi-roster sur place.
+- **Ta carte d'identité** : ta photo (ou tes initiales), ton pseudo, ton pays, ta **pastille de rôle** (Membre, Admin, Manager ou Leader, seulement si tu es dans un roster Mario Kart World de ton équipe) et ta bio. La fiche s'affiche d'abord avec les données enregistrées sur ton téléphone ; la pastille de rôle arrive ensuite (avec un réseau lent ou coupé, après quelques secondes), comme les boutons liés au rôle sur la fiche d'un autre joueur, elle-même chargée depuis MKCentral. Hors ligne, le rôle affiché est le dernier enregistré sur le téléphone. Une synchronisation (manuelle ou en tâche de fond), fiche ouverte, met à jour le rôle et le multi-roster sur place.
 - **Tes informations** : ton équipe et son tag, ta date d'arrivée dans l'équipe, ton code ami, ton Discord, ta date d'inscription et ton rôle.
 - **Tes réglages** :
-  - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars, saisons) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées, rôles et joueurs engagés dans une war compris. Un joueur sans roster Mario Kart World n'a pas ce message : la synchronisation s'arrête à l'équipe, la fenêtre de progression se ferme et la date de dernière synchronisation ne change pas. Le même message apparaît si seuls les alliés, les adversaires, les wars ou les saisons n'ont pas pu être lus : le reste est mis à jour, les données concernées restent celles déjà sur ton téléphone et la date de dernière synchronisation ne change pas. Les fiches MKCentral des alliés ont 5 s au total : au-delà, le message apparaît seulement si un allié jamais enregistré sur l'appareil n'a pas pu être lu ; une fiche isolée en erreur ne le déclenche pas (un tel allié apparaît à une synchro suivante). Une seule synchro tourne à la fois : si une autre est en cours, la tienne attend son tour. Sans réseau, la synchro est abandonnée 25 s au plus après son démarrage effectif : la fenêtre de progression se ferme et le message d'échec apparaît. En mode matrice (Debug), un échec affiche « Échec de la synchro (étape) », y compris quand le joueur n'a pas pu être récupéré.
+  - **Rafraîchir les données** — Relance la récupération de tes infos (joueur, équipe, alliés, adversaires, wars, saisons) depuis MKCentral. En cas d'échec, un message « Échec de la synchronisation, réessaie plus tard » s'affiche et tes données locales sont conservées, rôles et joueurs engagés dans une war compris. C'est aussi le cas si MKCentral renvoie ton équipe sans aucun joueur. Un joueur sans roster Mario Kart World n'a pas ce message : la synchronisation s'arrête à l'équipe, la fenêtre de progression se ferme et la date de dernière synchronisation ne change pas. Le même message apparaît si seuls les alliés, les adversaires, les wars ou les saisons n'ont pas pu être lus : le reste est mis à jour, les données concernées restent celles déjà sur ton téléphone et la date de dernière synchronisation ne change pas. Les fiches MKCentral des alliés ont 5 s au total : au-delà, le message apparaît seulement si un allié jamais enregistré sur l'appareil n'a pas pu être lu ; une fiche isolée en erreur ne le déclenche pas (un tel allié apparaît à une synchro suivante). Une seule synchro tourne à la fois : si une autre est en cours, la tienne attend son tour. Sans réseau, la synchro est abandonnée 25 s au plus après son démarrage effectif : la fenêtre de progression se ferme et le message d'échec apparaît. En mode matrice (Debug), un échec affiche « Échec de la synchro (étape) », y compris quand le joueur n'a pas pu être récupéré.
   - **Notifications** — Un interrupteur pour être prévenu·e quand tes données sont à jour. Si l'autorisation a déjà été refusée de façon définitive, ou si les notifications sont coupées dans le système (Android 12 ou moins), l'interrupteur propose d'ouvrir les réglages Android de l'app ; il s'allume dès que le système les autorise.
   - **Multi-roster** — Un interrupteur qui étend le calcul des stats à **tous** les rosters de l'équipe, plutôt qu'au tien seul. À chaque activation ou désactivation, une **popup** prévient qu'un **redémarrage** de l'app est nécessaire.
-  - **Se déconnecter** — Après confirmation, te déconnecte et efface **toutes** tes données locales : profil, équipe, joueurs, wars, saisons, war en cours, réglages et connexion Discord. S'il reste une war à envoyer, la confirmation t'avertit qu'elle risque d'être perdue ; tu peux annuler ou te déconnecter quand même. La saison sélectionnée revient à la saison en cours.
+  - **Se déconnecter** — Après confirmation, te déconnecte et efface **toutes** tes données locales : profil, équipe, joueurs, wars, saisons, war en cours, réglages et connexion Discord. S'il reste une war à envoyer, la confirmation t'avertit qu'elle risque d'être perdue ; tu peux annuler ou te déconnecter quand même. La saison sélectionnée revient à la saison en cours. Si une synchronisation est en cours, la déconnexion attend qu'elle se termine avant d'effacer.
 - **La version de l'application** et la date de la dernière synchronisation, en bas (absente tant qu'aucune synchro complète n'a réussi).
 
 ### Onglet Équipe
@@ -313,7 +315,7 @@ L'onglet s'affiche d'abord avec les données enregistrées sur ton téléphone ;
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Manager, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche (si elle ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent).
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un allié »** (Admins et Leaders) pour en enregistrer un nouveau. Sans allié, la liste affiche « Aucun allié pour le moment ». Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre, depuis l'onglet Équipe de ton Profil (la fiche d'une équipe ouverte depuis l'Annuaire n'a pas de bouton d'ajout). Si ton rôle ne peut pas être lu (hors ligne), le même message s'affiche, depuis les deux points d'entrée. Elle se lance à partir de 3 caractères : un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien, ou un message d'erreur réseau. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un allié »** (Admins et Leaders) pour en enregistrer un nouveau. Sans allié, la liste affiche « Aucun allié pour le moment ». Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre (une recherche en cours est relancée si Android a fermé puis restauré l'app), depuis l'onglet Équipe de ton Profil (la fiche d'une équipe ouverte depuis l'Annuaire n'a pas de bouton d'ajout). Si ton rôle ne peut pas être lu (hors ligne), le même message s'affiche, depuis les deux points d'entrée. Elle se lance à partir de 3 caractères : un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien, ou un message d'erreur réseau. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** et **Manager** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -347,6 +349,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 - Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag… »**. La recherche ignore la casse et les accents et fonctionne aussi sur les noms de rosters ; « Aucun résultat » s'affiche si elle ne trouve rien. Si tu reviens à cette étape, ta recherche est conservée et la liste reste filtrée.
 - **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun des rosters dont tu fais partie n'est sélectionnable.
+- Si aucune équipe n'est disponible sur le téléphone, un message t'invite à rafraîchir tes données depuis ton profil.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
   - Si elle a **plusieurs rosters**, un petit sélecteur s'ouvre juste sous son nom : choisis le bon roster.
@@ -357,6 +360,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 - Un joueur **déjà engagé dans une autre war** encore en cours reste visible mais **grisé** : il n'est pas sélectionnable. La liste est actualisée à l'ouverture de l'assistant (en ligne). Une war terminée libère ses joueurs, même assistant ouvert ; hors ligne, un joueur peut rester grisé.
 - Si ta liste (membres et alliés) compte moins de 6 joueurs disponibles, joueurs engagés non comptés, un message l'indique après le choix de l'adversaire (au bout de 5 s au plus).
 - Ta saisie (adversaire, joueurs, tournoi) est conservée si tu passes l'appli en arrière-plan ou pendant une synchronisation.
+- Si un joueur que tu avais choisi est engagé entre-temps dans une autre war, il est retiré de ta sélection et un message te prévient ; au Récapitulatif, tu reviens à l'étape Joueurs avec les autres joueurs toujours cochés.
 - Dès que les 6 joueurs sont sélectionnés, l'assistant passe **automatiquement** à l'étape suivante. Pour changer la composition, appuie sur « Précédent » : la sélection des joueurs est vidée.
 
 ### Étape 3 — Récapitulatif
@@ -369,7 +373,9 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 ### La war en cours
 
-Une fois la war lancée, tu arrives sur l'écran de suivi (si le serveur refuse la lecture de la war, il indique « Impossible de lire la war en cours » ; une war déjà affichée le reste, sans plus se mettre à jour, avec le message en tête d'écran) :
+Une fois la war lancée, tu arrives sur l'écran de suivi (si le serveur refuse la lecture de la war, il indique « Impossible de lire la war en cours » ; une war déjà affichée le reste, sans plus se mettre à jour, avec le message en tête d'écran ; « Recommencer » relance la lecture) :
+
+L'écran s'affiche d'abord avec les joueurs connus du téléphone, puis se complète avec la composition enregistrée en ligne (remplacement ou allié ajouté depuis un autre appareil).
 
 - **La carte de score** : ton équipe face à l'adversaire, la différence au centre (colorée, surmontée du **logo du tournoi** si la war est officielle, qui ouvre la **fiche du tournoi**), les pénalités éventuelles, le total de shocks et le **nombre de courses restantes**.
 - **Les scores des joueurs** : chaque joueur avec ses points cumulés (et une pastille de shock si applicable).
@@ -398,6 +404,8 @@ Tu t'es trompé·e sur une place ou sur un nombre de shocks ? Tant que la war **
 - les **positions** d'arrivée de chaque joueur (les places doivent rester toutes différentes) ;
 - le **nombre de shocks** de chaque joueur.
 
+Si la course n'existe plus au moment de confirmer, un message « Cette course n'existe plus » s'affiche.
+
 En 24 joueurs, si tu changes le circuit, l'intermission de la course est conservée lorsqu'elle mène au nouveau circuit ; sinon elle est retirée sans message, et cet écran ne permet pas d'en saisir une.
 
 Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la war est recalculé automatiquement. Une fois la war validée, les courses ne sont plus modifiables.
@@ -407,7 +415,7 @@ Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la
 Le bouton **« Plus d'actions »** ouvre trois onglets :
 
 - **Pénalités** — Applique une pénalité (−10, −15 ou −20) à ton équipe ou à l'adversaire. Choisis le montant et l'équipe visée, puis valide : les points sont déduits du score de l'équipe concernée. Sous la grille, **« Pénalités saisies »** liste les pénalités de la war en cours (écusson, équipe, montant) : le créateur peut en retirer une avec **« Retirer »**, sans confirmation, et les scores sont recalculés ; l'écran reste ouvert. Deux pénalités identiques se retirent une par une. Si le roster de la war n'est plus dans l'équipe enregistrée sur le téléphone, ton équipe apparaît comme « Équipe inconnue », ici comme sur le tab.
-- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Indisponible une fois les 12 courses jouées (bouton grisé). Les entrants proposés viennent de tous les rosters si l'option **Multi-roster** est activée ; sinon du roster de la war et des alliés, comme à la création. Un entrant **déjà engagé dans une autre war** encore en cours reste visible mais **grisé** : il n'est pas sélectionnable (liste actualisée à l'ouverture, en ligne). Pendant l'envoi, « Remplacement en cours… » s'affiche ; en cas d'échec (hors ligne par exemple), un message « Échec du remplacement, vérifie ta connexion » apparaît et la composition affichée ne change pas. Si la connexion tombe en plein envoi, le remplacement peut malgré tout être appliqué au retour du réseau.
+- **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Sans titulaire ou sans remplaçant à proposer, un message le dit. Indisponible une fois les 12 courses jouées (bouton grisé). Les entrants proposés viennent de tous les rosters si l'option **Multi-roster** est activée ; sinon du roster de la war et des alliés, comme à la création. Un entrant **déjà engagé dans une autre war** encore en cours reste visible mais **grisé** : il n'est pas sélectionnable (liste actualisée à l'ouverture, en ligne). Pendant l'envoi, « Remplacement en cours… » s'affiche ; en cas d'échec (hors ligne par exemple), un message « Échec du remplacement, vérifie ta connexion » apparaît et la composition affichée ne change pas. Si la connexion tombe en plein envoi, le remplacement peut malgré tout être appliqué au retour du réseau.
 - **Annuler la war** — Supprime définitivement la war en cours et toutes ses courses (avec une confirmation). À utiliser si la war n'a finalement pas eu lieu.
 
 ### Valider la war
@@ -415,7 +423,7 @@ Le bouton **« Plus d'actions »** ouvre trois onglets :
 Quand les **12 courses** sont jouées :
 
 - **En 12 joueurs**, le bouton principal devient **« Valider la war »** : appuie dessus pour l'enregistrer dans ton historique.
-- **En 24 joueurs**, une carte apparaît pour **saisir le score final de chaque équipe adverse** ; le bouton devient **« Saisir & valider »**. L'app vérifie que le total des scores est cohérent avant d'enregistrer.
+- **En 24 joueurs**, une carte apparaît pour **saisir le score final de chaque équipe adverse** ; le bouton devient **« Saisir & valider »**. L'app vérifie que le total des scores est cohérent avant d'enregistrer, et qu'aucun score adverse n'est resté vide.
 
 Une fois validée, la war rejoint ton **historique** (pôle Wars) et l'écran de war en cours se libère : tu peux en créer une nouvelle. La validation fonctionne aussi **sans connexion** : la war est enregistrée sur ton téléphone et envoyée à l'équipe dès que tu es de nouveau connecté·e. Si l'application a été fermée entre-temps, l'envoi se fait à la synchronisation suivante (par exemple « Rafraîchir les données »), et la war reste dans ton historique. Se déconnecter avant cet envoi la perd : l'application t'en avertit avant de te déconnecter.
 
@@ -570,8 +578,9 @@ Concrètement :
 
 - Le bouton **« Créer une war »** est réservé aux **Admins et Leaders**, et n'apparaît que si aucune war n'est en cours ; il reste masqué tant que la war en cours ou ton rôle n'a pas pu être lu.
 - L'ajout d'un allié est réservé aux **Admins et Leaders**, partout : bouton **« Ajouter en tant qu'allié »** sur le profil d'un joueur qui n'est pas déjà dans ton équipe, bouton **« Ajouter un allié »** de l'onglet Équipe.
-- Le bouton **« Basculer en tant qu'admin »** / **« Basculer en tant que membre »** est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader (ni manager MKCentral). En cas d'échec, le message « Échec du changement de rôle, vérifie ta connexion » s'affiche et le rôle affiché ne change pas.
+- Le bouton **« Basculer en tant qu'admin »** / **« Basculer en tant que membre »** est réservé aux Leaders, sur le profil d'un autre membre qui n'est pas Leader (ni manager MKCentral). En cas d'échec, le message « Échec du changement de rôle, vérifie ta connexion » s'affiche et le rôle affiché ne change pas. Pendant l'envoi, « Changement de rôle… » s'affiche et un second appui est sans effet.
 - **« Démarrer une nouvelle saison »** est réservé aux **Leaders** (pas aux Admins).
+- Si ton rôle a baissé alors que le bouton est encore affiché, l'ajout d'un allié depuis l'onglet Équipe et la nouvelle saison répondent « Ton rôle ne permet pas cette action ».
 
 ### Les saisons
 

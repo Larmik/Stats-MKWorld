@@ -136,7 +136,8 @@ fun WarListScreen(
             }
 
             if (state.value.isLoaded && filteredWars.isEmpty()) item {
-                MKEmptyState(if (state.value.wars.isEmpty()) R.string.empty_wars else R.string.search_no_result)
+                val emptyWars = if (state.value.selectedSeasonNumber == null) R.string.period_empty else R.string.empty_wars
+                MKEmptyState(if (state.value.wars.isEmpty()) emptyWars else R.string.search_no_result)
             }
 
             // 2. Historique groupé par mois (sticky headers), filtré par résultat.

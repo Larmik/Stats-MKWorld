@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -220,11 +221,17 @@ fun ProfileSettingRow(
     danger: Boolean = false,
     divider: Boolean = true,
     onClick: () -> Unit,
+    // Ligne interrupteur : la ligne entière est la commande, le `Switch` de [trailing] reste passif.
+    checked: Boolean? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     Column {
+        val action = when (checked) {
+            null -> Modifier.clickable(role = SemanticsRole.Button, onClick = onClick)
+            else -> Modifier.toggleable(value = checked, role = SemanticsRole.Switch, onValueChange = { onClick() })
+        }
         Row(
-            Modifier.fillMaxWidth().clickable(role = SemanticsRole.Button, onClick = onClick).padding(vertical = Spacing.s11),
+            Modifier.fillMaxWidth().then(action).padding(vertical = Spacing.s11),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
         ) {

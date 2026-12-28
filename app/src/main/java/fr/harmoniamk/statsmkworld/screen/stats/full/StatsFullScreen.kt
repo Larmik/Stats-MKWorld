@@ -207,7 +207,8 @@ fun StatsFullScreen(
             }
             // Ni war entière ni course sur la saison : message à la place des cartes à 0 %.
             ((if (scopeIndex == 1) state.value.teamStatsByWindow else state.value.playerStatsByWindow)[0])
-                ?.let { it.warStats.warsPlayed == 0 && it.maps.isEmpty() } == true -> MKEmptyState(R.string.empty_wars)
+                ?.let { it.warStats.warsPlayed == 0 && it.maps.isEmpty() } == true ->
+                MKEmptyState(if (state.value.selectedSeasonNumber == null) R.string.period_empty else R.string.empty_wars)
             else -> LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s11)

@@ -71,7 +71,7 @@ class SignupViewModel @AssistedInject constructor(
                     _state.value = _state.value.copy(currentPage = TutorialItem.ERROR.ordinal)
                     return
                 }
-                discordRepository.getToken(code).successResponse?.accessToken?.takeIf { it.isNotEmpty() }
+                discordRepository.getToken(code, dataStoreRepository.oauthVerifier.first()).successResponse?.accessToken?.takeIf { it.isNotEmpty() }
                     ?.also { dataStoreRepository.setAccessToken(it) }
             }
             //Récupération du token en local (user déjà connecté)
@@ -100,8 +100,10 @@ class SignupViewModel @AssistedInject constructor(
         viewModelScope.launch {
             // Persisté avant d'ouvrir le navigateur : le process peut mourir entre-temps
             val oauthState = UUID.randomUUID().toString()
-            dataStoreRepository.setOAuthState(oauthState)
-            _onAuth.emit(discordRepository.authorizeUrl(oauthState))
+            // Deux UUID : 72 caractères permis par PKCE (43 à 128).
+            val codeVerifier = "${UUID.randomUUID()}${UUID.randomUUID()}"
+            dataStoreRepository.setOAuthState(oauthState, codeVerifier)
+            _onAuth.emit(discordRepository.authorizeUrl(oauthState, codeVerifier))
         }
     }
 

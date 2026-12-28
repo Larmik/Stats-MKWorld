@@ -49,11 +49,18 @@ interface FetchUseCaseInterface {
         allowPartial: Boolean = false
     ): String?
 
+    /** Saisons de l'équipe en cache, hors de toute synchro ou déconnexion ; `null` sans équipe. */
+    suspend fun fetchSeasons(): Boolean?
+
     /**
      * Rétablit en Room l'engagement (`currentWar`) des joueurs de la [war] en cours d'après RTDB et
-     * ajoute (comme alliés) les joueurs référencés par ses courses mais absents de Room.
+     * ajoute (comme alliés) les joueurs engagés ou référencés par ses courses mais absents de Room.
+     * Renvoie les ids engagés ; `null` si une lecture RTDB échoue.
      */
-    suspend fun restoreCurrentWarPlayers(war: War)
+    suspend fun restoreCurrentWarPlayers(war: War): Set<String>?
+
+    /** Exécute [erase] (déconnexion) hors de toute synchro : celle en cours se termine, celles en attente sont abandonnées. */
+    suspend fun closeSession(erase: suspend () -> Unit)
 }
 
 @Module
@@ -74,6 +81,21 @@ class FetchUseCase @Inject constructor(
 
     // Une seule synchro à la fois (worker, login, rafraîchissement).
     private val syncMutex = Mutex()
+    // Une synchro demandée avant la déconnexion ne doit rien réécrire après elle.
+    @Volatile
+    private var session = 0
+
+    override suspend fun closeSession(erase: suspend () -> Unit) {
+        syncMutex.withLock {
+            erase()
+            // Après l'effacement : une synchro demandée pendant celui-ci est aussi abandonnée.
+            session++
+        }
+    }
+
+    override suspend fun fetchSeasons(): Boolean? = syncMutex.withLock {
+        dataStoreRepository.mkcTeam.firstOrNull()?.id?.let { seasonRepository.fetchSeasons(it.toString()) }
+    }
 
     override suspend fun fetchData(
         playerId: String,
@@ -82,7 +104,10 @@ class FetchUseCase @Inject constructor(
     ): String? {
         // Émis avant le verrou : le chargement s'affiche même si une autre synchro est en cours.
         callback?.onStep(SyncStep.FETCH_PLAYER)
+        val requestedSession = session
         return syncMutex.withLock {
+            // Sans joueur en DataStore, la session est fermée : tous les appelants l'écrivent avant.
+            if (requestedSession != session || dataStoreRepository.mkcPlayer.firstOrNull() == null) return@withLock null
             var current = SyncStep.FETCH_PLAYER
             // Le délai ne court qu'une fois le verrou obtenu.
             try {
@@ -169,7 +194,9 @@ class FetchUseCase @Inject constructor(
     }
 
     private suspend fun fetchTeam(teamId: String): MKCTeam? {
+        // Équipe sans aucun joueur mkworld : lecture tenue pour un échec, rien n'est écrit ni purgé.
         val team = mkCentralRepository.getTeam(teamId).successResponse
+            ?.takeIf { it.mkWorldRosters().any { roster -> roster.players.isNotEmpty() } }
         team?.let {
             dataStoreRepository.setMKCTeam(it)
             // Une seule lecture RTDB (délai borné) plutôt qu'une par joueur : rôle et currentWar.
@@ -220,10 +247,12 @@ class FetchUseCase @Inject constructor(
         return team
     }
 
-    override suspend fun restoreCurrentWarPlayers(war: War) {
-        val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return
+    override suspend fun restoreCurrentWarPlayers(war: War): Set<String>? {
+        val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return null
         val warId = war.id.toString()
-        val engaged = (firebaseRepository.getMembers(teamId).orEmpty() + firebaseRepository.getAllies(teamId).orEmpty())
+        val members = firebaseRepository.getMembers(teamId)
+        val allies = firebaseRepository.getAllies(teamId)
+        val engaged = (members.orEmpty() + allies.orEmpty())
             .filter { it.currentWar == warId }
             .map { it.id }
         val localIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
@@ -236,10 +265,11 @@ class FetchUseCase @Inject constructor(
                 runCatching { mkCentralRepository.getPlayer(id).successResponse }
                     .onFailure { error -> if (error is CancellationException) throw error }
                     .getOrNull()?.let {
-                        databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true))
-                        if (id in engaged) databaseRepository.updateUser(id, warId)
+                        // Une seule écriture : une annulation ne laisse pas l'allié sans son engagement.
+                        databaseRepository.addAlly(PlayerEntity(player = it, isAlly = true).copy(currentWar = if (id in engaged) warId else ""))
                     }
             }
+        return engaged.toSet().takeIf { members != null && allies != null }
     }
 
     /** `false` si une lecture échoue (données locales non purgées) ou si le délai expire avant la lecture d'un allié absent de Room. */
@@ -259,7 +289,16 @@ class FetchUseCase @Inject constructor(
 
         val (migrated, external) = allies.partition { it.id in memberIds }
         // Déjà en base comme joueur principal → migrer vers roster
-        migrated.forEach { ally -> firebaseRepository.deleteAlly(teamId, ally.id) }
+        migrated.forEach { ally ->
+            // Son engagement est reporté avant la suppression du nœud allié (conservé si l'écriture échoue).
+            val warId = ally.currentWar.orEmpty()
+            val member = players.first { it.id == ally.id }
+            if (warId.isNotEmpty() && member.currentWar.isNullOrEmpty()) {
+                if (!firebaseRepository.updatePlayerCurrentWar(teamId, member, warId)) return@forEach
+                databaseRepository.updateUser(member.id, warId)
+            }
+            firebaseRepository.deleteAlly(teamId, ally.id)
+        }
 
         // Délai global borné pour ne pas épuiser celui de la synchro ; fiche MKCentral indisponible
         // ou non lue : ligne existante conservée.

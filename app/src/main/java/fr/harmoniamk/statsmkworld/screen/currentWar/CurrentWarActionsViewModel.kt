@@ -24,11 +24,13 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -41,12 +43,13 @@ class CurrentWarActionsViewModel @Inject constructor(
     private val warPlayersUseCase: WarPlayersUseCaseInterface
 ) : ViewModel() {
 
-    private val _backToWelcome = MutableSharedFlow<Unit>()
-    private val _onBack = MutableSharedFlow<Unit>()
+    // Conflatés : le retour n'est pas perdu si l'activité est recréée pendant l'écriture.
+    private val _backToWelcome = Channel<Unit>(Channel.CONFLATED)
+    private val _onBack = Channel<Unit>(Channel.CONFLATED)
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
-    val backToWelcome = _backToWelcome.asSharedFlow()
-    val onBack = _onBack.asSharedFlow()
+    val backToWelcome = _backToWelcome.receiveAsFlow()
+    val onBack = _onBack.receiveAsFlow()
 
     data class State(
         val war: War? = null,
@@ -145,7 +148,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                     writeWar(war)
                     clearPenalties()
                     _state.value = _state.value.copy(war = war)
-                    _onBack.emit(Unit)
+                    _onBack.send(Unit)
                     penaltyInProgress = false
                 }
             }
@@ -203,7 +206,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                     databaseRepository.updateUser(newPlayer.id, war.id.toString())
                 }
                 _state.value = _state.value.copy(isSubstituting = false)
-                if (written) _onBack.emit(Unit)
+                if (written) _onBack.send(Unit)
                 else {
                     actionInProgress = false
                     _toast.emit(R.string.sub_error)
@@ -233,9 +236,10 @@ class CurrentWarActionsViewModel @Inject constructor(
                     // Sans lecture : mise en file par le SDK hors ligne, comme la suppression de la war.
                     if (teamId != null) firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)
                 }
-                firebaseRepository.deleteCurrentWar(war.teamHost)
+                // Local d'abord : app tuée entre les deux, aucune war fantôme ne reste.
                 dataStoreRepository.deleteCurrentWar()
-                _backToWelcome.emit(Unit)
+                firebaseRepository.deleteCurrentWar(war.teamHost)
+                _backToWelcome.send(Unit)
             }
         }
     }

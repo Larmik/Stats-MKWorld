@@ -39,6 +39,7 @@ import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
+import fr.harmoniamk.statsmkworld.ui.MKLoadError
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
@@ -81,7 +82,7 @@ fun CurrentWarScreen(
     ) {
         when (val details = state.value.details) {
             null -> when (state.value.readError) {
-                true -> MKText(text = stringResource(R.string.addwar_error_read), style = TextStyles.mutedBody)
+                true -> MKLoadError(onRetry = viewModel::onRetry)
                 else -> CircularProgressIndicator()
             }
             else -> {
@@ -91,9 +92,7 @@ fun CurrentWarScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.s11)
                 ) {
                     // Écoute refusée : la war affichée n'est plus à jour.
-                    if (state.value.readError) item {
-                        MKText(text = stringResource(R.string.addwar_error_read), style = TextStyles.mutedBody)
-                    }
+                    if (state.value.readError) item { MKLoadError(onRetry = viewModel::onRetry) }
 
                     // 1. Carte score : hôte VS adversaire(s), diff + courses restantes.
                     item {

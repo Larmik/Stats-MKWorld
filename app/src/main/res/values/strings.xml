@@ -306,6 +306,10 @@
         <item quantity="one">Incorrect scores: %1$d point missing</item>
         <item quantity="other">Incorrect scores: %1$d points missing</item>
     </plurals>
+    <plurals name="currentwar_scores_empty">
+        <item quantity="one">%d opponent score is empty</item>
+        <item quantity="other">%d opponent scores are empty</item>
+    </plurals>
     <plurals name="currentwar_scores_too_many">
         <item quantity="one">Incorrect scores: %1$d point too many</item>
         <item quantity="other">Incorrect scores: %1$d points too many</item>
@@ -641,4 +645,16 @@
     <string name="sub_loading">Substituting…</string>
     <string name="unknown_team">Unknown team</string>
     <string name="addwar_error_read">Can\'t read the current war</string>
+    <string name="debug_toast_tags_failed">Tags not written. UID to allow under tagWriters/: %1$s</string>
+    <string name="debug_toast_tags_error">Tags not written</string>
+    <string name="edit_track_missing">This race no longer exists</string>
+    <string name="sub_no_outgoing">No player in the line-up</string>
+    <string name="sub_no_incoming">No substitute available</string>
+    <string name="addwar_error_player_engaged">A selected player is now in another war</string>
+    <string name="addwar_no_team_available">No team available, refresh your data from your profile</string>
+    <string name="role_loading">Updating role…</string>
+    <string name="rankings_below_sample">Not enough data for this ranking yet</string>
+    <string name="team_role_insufficient">Your role does not allow this action</string>
+    <!-- Langue réellement chargée, pour accorder les dates des composants Material. -->
+    <string name="app_language">en</string>
 </resources>
