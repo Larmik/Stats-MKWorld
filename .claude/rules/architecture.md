@@ -7,8 +7,6 @@ paths:
 
 # Architecture
 
-Détail : `docs/TECHNICAL.md` (§ 3 architecture, § 4 Hilt, § 6 modèles).
-
 ## Couches
 
 | Couche | Contient | Dépend de | Jamais |
@@ -66,6 +64,8 @@ Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.
   `constructor(proto)` + `val proto` des `MKC*` (`model/network/mkcentral/`) pour joueur et équipe.
 - `model/local/WarDetails`, `Stats`… : présentation et calcul.
 - Conversion par constructeurs dédiés ; stats calculées à la demande en mémoire, sans cache.
+- Modèle lu par `getValue` : `var` avec défaut sur chaque champ (sauf modèle seulement écrit, `Tag`).
+- Enum persisté : par `name` ou valeur explicite ; `Maps` (ordinal) ne s'étend qu'en fin.
 
 ## Async, configuration, secrets
 

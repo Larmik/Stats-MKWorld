@@ -42,6 +42,7 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
 
 ## Version
 
+- Montée de `targetSdk` : relire d'abord les changements de comportement de la plateforme.
 - `versionCode` / `versionName` (`app/build.gradle.kts`) se bumpent à la main à la release ; un
   `minimumVersion` Remote Config supérieur au `versionCode` bloque l'app (écran « mise à jour
   requise ») : garder les deux cohérents.
@@ -52,7 +53,8 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
 - Aucun secret serveur dans l'APK : un `buildConfigField` ou une ressource se lit par
   décompilation. Seuls des identifiants publics (client id) sont embarqués ; un client secret relève
   d'un backend. Cf. audit A4.
-- `allowBackup="false"` reste posé dans le manifeste : token et identité ne sont jamais sauvegardés.
+- `allowBackup="false"` **et** `dataExtractionRules` excluant tout en `device-transfer` : le premier
+  ne couvre pas le transfert d'appareil à appareil depuis Android 12.
 - OAuth : paramètre `state` émis et vérifié au retour.
 - FileProvider (`provider_paths.xml`) : exposer uniquement les sous-répertoires partagés, jamais
   `path="."`, `"/"` ni `filesDir`.
@@ -61,4 +63,7 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
 ## Règles RTDB (`database.rules.json`)
 
 - Tout nouveau nœud RTDB a sa règle ; aucun accès accordé à la racine (il annule les règles des
-  nœuds) ; un droit affiché dans l'app est aussi appliqué par les règles. Cf. #129.
+  nœuds), seule exception `.read` racine tant que `minimumVersion` admet 4.1.x (écouteur racine), à
+  retirer ensuite ; un droit affiché dans l'app est aussi appliqué par les règles. Cf. #129.
+- Toute modification est confrontée à l'app, aux versions encore admises par `minimumVersion`, à
+  WarOverlay et à LariisBot.

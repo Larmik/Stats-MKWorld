@@ -18,9 +18,7 @@ paths:
 
 ## Justesse avant tout
 
-- Les valeurs produites (`extension/`, `model/local/Stats.kt`, workers) restent correctes et
-  vérifiables ; ne jamais sacrifier un calcul au rendu.
-- Données réelles uniquement, aucune valeur de démo.
+- Valeurs correctes et vérifiables, jamais sacrifiées au rendu ; données réelles, aucune démo.
 
 ## Périmètre des stats
 
@@ -42,6 +40,8 @@ paths:
   ses stats circuit (`WarTrack.hasPlayer` sur la course). Jamais `War.playedWholeWar` ni « une course
   quelconque de la war » pour une vue circuit.
 - « A participé » (taux de participation) = au moins une course courue, pas la war entière.
+- « N dernières wars » : celles du joueur en vue individuelle, de l'équipe en vue Équipe ; une seule
+  fenêtre par écran.
 - Série en cours : un nul en tête est ignoré.
 
 ## Pourcentages (#99)
@@ -66,7 +66,8 @@ paths:
 
 ## Classements et positions moyennes (#102)
 
-- Position moyenne = vraie moyenne des positions (`Double`, `Double.toCompactString()`), jamais
+- Position moyenne = vraie moyenne des positions (`Double`), affichée à 1 décimale
+  arrondie partout (`Double.toCompactString()`), jamais
   déduite d'une moyenne de points. En vue joueur, ne moyenner que les manches courues
   (`WarTrack.hasPlayer`).
 - Top/Flop de performance : seuil `Stats.MIN_RANKING_SAMPLE` partout ; tri sur la valeur affichée

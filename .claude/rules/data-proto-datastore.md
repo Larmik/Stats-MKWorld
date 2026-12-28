@@ -20,7 +20,7 @@ paths:
 - Ids MKCentral de `mkc_*.proto` en `int64` ; dans `war.proto`, même type qu'en RTDB (war, course et
   position en `int64` ; équipe, joueur et tournoi en `string`).
 - Un proto vide s'expose en `null`, pas en objet d'id 0 ; sous-message : `hasXxx()` avant conversion.
-- Serializer DataStore déclaré avec un `ReplaceFileCorruptionHandler` : un fichier corrompu est
+- Serializer DataStore **et DataStore de préférences** déclarés avec un `ReplaceFileCorruptionHandler` : un fichier corrompu est
   remplacé par la valeur par défaut, l'app ne plante pas.
 
 ## Déconnexion
@@ -28,3 +28,4 @@ paths:
 - La déconnexion efface tout l'état local : tables Room, protos (joueur, équipe, war en cours) et
   toutes les préférences, token Discord compris (révoqué puis effacé).
 - Une nouvelle clé de préférence ou un nouveau proto rejoint ce nettoyage.
+- L'état en mémoire des repositories `@Singleton` (`SeasonRepository.seasonFilter`) est remis à zéro.

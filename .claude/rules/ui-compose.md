@@ -17,6 +17,7 @@ paths:
 - Modèle sans id stable (`WarPenalty`, lignes de formulaire) ou `items(count)` à plage fixe
   (positions 1..12) : pas de clé exigée (une clé sur une plage fixe est tolérée).
 - Jamais de clé recalculée à chaque frame (`UUID.randomUUID()`).
+- Un helper `LazyListScope` à clés reçoit un préfixe ou un id de l'appelant.
 
 ## Type de State
 
@@ -33,10 +34,7 @@ paths:
   déjà `state.value` : utiliser un `val` ou extraire un sous-composable.
 - Tri/conversion dérivé d'un `State` (ex. `sortedByDescending` + `toPodiumEntry`) : dans
   `remember(sortIndex, source)`.
-
-## Collecte d'un `StateFlow`
-
-- Utiliser `collectAsStateWithLifecycle()`, pas `collectAsState()`.
+- Collecte d'un `StateFlow` : utiliser `collectAsStateWithLifecycle()`, pas `collectAsState()`.
 
 ## Switch, segmented, onglet interne
 
@@ -51,6 +49,10 @@ paths:
 - Revenir à une destination déjà empilée : `popBackStack(route, false)` ou `popUpTo(route)` +
   `launchSingleTop`. Déconnexion : `popUpTo(0) { inclusive = true }`.
 - Payload de navigation mémorisé par entrée ; retour gardé contre le double appui.
+- Objet passé entre écrans : `@Parcelize` seul (sans `Serializable`), par `pushPayload` /
+  `entryPayload` (`NavPayload`) ; dépiler par `popBackStackFrom(entry)`.
+- `navigate` sur appui : ignoré si l'entrée d'origine n'est plus l'écran courant.
+- Pas de `BackHandler` qui ne fait que dépiler : le `NavHost` le fait.
 - Un filtre `kind` du parent est transmis en segment de route à tout enfant qui l'affiche ; la
   saison est globale (`SeasonRepository`, cf. `viewmodel-filtres.md`).
 
@@ -71,5 +73,7 @@ paths:
 
 ## Modificateurs et recherche
 
-- Ordre : `clip` → fond → `clickable`.
+- `clip` avant `clickable` ; le fond peut précéder `clip` s'il reçoit la même forme.
+- Saisie tenue par `rememberSaveable` et par le VM : une seule source, ou réémission au VM à la
+  restauration.
 - Recherche locale : `String.normalized()` des deux côtés, et état vide.

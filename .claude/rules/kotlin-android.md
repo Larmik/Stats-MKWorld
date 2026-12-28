@@ -22,7 +22,7 @@ paths:
 
 ## Système
 
-- `startActivity` vers une app externe est gardé (`startActivitySafely`) ; une permission dangereuse
+- `startActivity` et `LocalUriHandler.openUri` vers une app externe sont gardés (`startActivitySafely`) ; une permission dangereuse
   déclarée est demandée à l'exécution sur les versions visées.
 - Crashlytics : pas de `recordException` pour une annulation ou une absence de réseau (un `log()` de
   trace est toléré).
