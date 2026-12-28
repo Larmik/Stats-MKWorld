@@ -56,6 +56,6 @@ clients Retrofit, base Room, data sources injectées par interface.
 
 - Room `mk_db` v11, 5 tables, schémas dans `app/schemas/` ; toute montée sans migration déclarée vide la base.
 - MKCentral (`mkcentral.com/api/`) sans auth ; délais 5 s (joueur) et 60 s ; domaine `game=mkworld`.
-- Discord (`discord.com`) : OAuth2, scope `identify` ; identifiants dans `BuildConfig`, alimentés par `local.properties`.
+- Discord (`discord.com`) : OAuth2, scope `identify` ; identifiant client dans `BuildConfig` (`local.properties`) ; échange et révocation du token par les Cloud Functions, seules détentrices du client secret.
 - HLorenzi (`gb2.hlorenzi.com`) : PNG de tab, délai 30 s.
 - Firebase : Crashlytics (réseau, convertisseurs), désérialisation RTDB ; WorkManager ; canal de notification `CHANNEL_ID`.

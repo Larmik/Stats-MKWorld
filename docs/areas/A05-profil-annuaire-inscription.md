@@ -41,5 +41,5 @@ L'onglet Équipe (`screen/teamProfile/`) et l'écran Debug sont dans d'autres zo
 - **DataStore** : `access_token`, `oauth_state`, `lastUpdate`, `matrixMode`, `notificationsEnabled`, `multiRosterEnabled`, `firstTimeAskingNotifications` ; protos joueur, équipe, war.
 - **Room** : `Player`, `Team`, `War`, `Season` (lecture, purge à la déconnexion).
 - **RTDB** : `users/{teamId}/{id}` (rôle), `newAllies/{teamId}/{id}`.
-- **Réseau** : MKCentral (`findPlayer`, `getPlayer`, recherche), Discord OAuth2 (échange, identité, révocation), Remote Config (`debug_player_id`).
-- **Secrets** : identifiants Discord lus par `BuildConfig` depuis `local.properties`, consommés hors zone (`api/DiscordApi.kt`, `datasource/network/DiscordDataSource.kt`) ; aucune valeur en dur dans la zone.
+- **Réseau** : MKCentral (`findPlayer`, `getPlayer`, recherche), Discord OAuth2 (identité ; échange et révocation par les Cloud Functions), Remote Config (`debug_player_id`).
+- **Secrets** : aucun client secret dans l'app ; identifiant client Discord lu par `BuildConfig` depuis `local.properties`, consommé hors zone (`api/DiscordApi.kt`) ; aucune valeur en dur dans la zone.

@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 588 cas, 144 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #493, #502, #515, #520, #521, #525) plus les lots #248 et #249.
+- **Périmètre actuel** : 590 cas, 145 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #493, #502, #515, #520, #521, #525) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -33,6 +33,7 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **A2** | Second appareil, **même équipe** (temps réel, synchro) | 2ᵉ émulateur `emulator-5556`, même APK, session Debug d'un autre joueur de l'équipe ; actions croisées par `adb -s` | 🔧 T-2EMU (script de lancement des 2 AVD) |
 | **D-Import** | Jeu de test importé dans la RTDB de test | `gen_rtdb.py` puis import REST des nœuds `/wars`, `/seasons`, `/users`, `/newAllies` (cf. `test-data/IMPORT.md`) ; valeurs de référence : `ATTENDUS.md` | ✅ T-IMPORT (`rtdb.py import`, § 0.6) |
 | **D-Fixtures** | 5 wars pré-injectées dans `/wars/3931` (saison 4, 18/12/2026) en plus de `D-Import` ; **injectées en dernier** (grappe `G-FIXTURES`, § 0.3), `/wars/3931` réimporté ensuite | `rtdb.py fixtures --allow-team 874` (cf. `test-data/IMPORT.md`) ; détail en fin de `ATTENDUS.md` : saison 4 = 110 wars, 58-1-51, score moyen 503 ; historique = 445 wars | ✅ T-IMPORT |
+| **F-Discord** | Cloud Functions `exchangeDiscordCode` / `revokeDiscordToken` déployées sur le projet Firebase de la variante testée | déploiement manuel (`TECHNICAL.md` § 12), vérifié par `firebase functions:list --project <id>` | — |
 | **C-Membre** | Session joueur Membre (rôle 0) | écran de connexion › bouton « Debug » (build debug) › id joueur MKCentral › « Se connecter » (ex. 54894 mattias08, équipe 3240 ; ou 71991 AFtt11, équipe 874 : rôle Membre) | ✅ T-SESSION (session Debug par joueur et rôle, #337) |
 | **C-Admin** | Session Admin (rôle 1) | idem (ex. 5052 Guyal ou 26648 Nosta, équipe 874) | ✅ T-SESSION |
 | **C-Leader** | Session Leader MKCentral (rôle 2) | idem (ex. 18595 Larii ou 13963 Marss, équipe 874 ; 28695 Sheidow, 8787 Kuru, équipe 2601 ; 16304 Hope, équipe 3240) | ✅ T-SESSION |
@@ -318,13 +319,14 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ## 3. Connexion Discord et inscription
 
 > **Périmètre** : Parcours OAuth, échange de token, inscription MKCentral, rôles à la connexion, déconnexion et appareils partagés.
+> **Prérequis commun** : tout cas avec une connexion Discord réelle ou une révocation exige les Cloud Functions déployées (`F-Discord`, § 0.1) ; sans elles, la connexion finit sur « Oups ! ».
 
-### CT-3.1 — Un seul échange de token par code  📱🧰 `#189` `#297` `#439`
+### CT-3.1 — Un seul échange de token par code  📱🧰 `#189` `#297` `#439` `#126`
 - **Prérequis** : compte Discord lié à un joueur MKCentral, non connecté (`adb shell pm clear fr.harmoniamk.statsmkworld`).
 - **Étapes** : 1. `adb logcat -c`. 2. Lancer l'app (`monkey`), parcourir l'onboarding jusqu'à « Connexion via Discord », appuyer sur « Connexion ». 3. **Humain** : autoriser l'app sur Discord. 4. Dès le retour dans l'app (dump contenant « Recherche du profil »), `adb shell input keyevent KEYCODE_BACK`. 5. Rouvrir l'app (`monkey`) ; attendre 15 s ; dump ; capture. 6. Répéter 3 à 5 en remplaçant l'appui sur retour par `adb shell input keyevent KEYCODE_HOME`.
 - **Attendu** : après 5 et 6 : le dump contient soit « Tout est prêt ! » puis « Momentum » (inscription reprise sur « Recherche du profil »), soit l'onboarding (session non ouverte) ; il ne contient **pas** « Momentum » avec des listes vides (verdict sur la capture : Accueil sans war ni joueur = KO) ; aucun « Oups ! » dû à un code déjà consommé (un second échange du même code échouerait et afficherait « Oups ! »).
 - **Constat recette 20/12** : KO. Après un retour pendant la recherche du joueur, l'app revient connectée mais la base locale est vide. La rotation de l'écran n'est plus testée (app verrouillée en portrait).
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels) ; l'agent exécute 1 à 2 et 4 à 6, l'humain fait 3 et tranche sur la capture
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `F-Discord`, `I-Neuf`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels) ; l'agent exécute 1 à 2 et 4 à 6, l'humain fait 3 et tranche sur la capture
 - [ ] OK [ ] KO
 
 ### CT-3.2 — Compte Discord non lié à MKCentral  📱 `#189` `#297`
@@ -334,17 +336,18 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `C-DiscordNonLié`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; l'humain fait 3, l'agent assert 4 et 5
 - [ ] OK [ ] KO
 
-### CT-3.3 — Échec réseau à l'échange du token  📱 `#189` `#297`
+### CT-3.3 — Échec réseau à l'échange du token  📱 `#189` `#297` `#126`
 - **Prérequis** : compte Discord lié à MKCentral.
-- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app (`monkey`), parcourir l'onboarding, appuyer sur « Connexion ». 3. **Humain** : valider l'autorisation Discord ; **dès** le retour de la page Discord, l'humain annonce « go ». 4. Sur « go » : `adb shell cmd connectivity airplane-mode enable`. 5. Attendre 20 s ; dump ; capture. 6. `adb shell cmd connectivity airplane-mode disable` ; attendre 5 s. 7. Appuyer sur « Recommencer » ; dump.
+- **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app (`monkey`), parcourir l'onboarding, appuyer sur « Connexion ». 3. **Humain** : valider l'autorisation Discord ; **dès** le retour de la page Discord, l'humain annonce « go ». 4. Sur « go » : `adb shell cmd connectivity airplane-mode enable`. 5. Attendre 60 s au plus ; dump ; capture. 6. `adb shell cmd connectivity airplane-mode disable` ; attendre 5 s. 7. Appuyer sur « Recommencer » ; dump.
 - **Attendu** : après 5 : le dump contient « Oups ! » et « Recommencer » (aucun écran figé sur « Recherche du profil », `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid) ; après 7 : le dump contient « Connexion via Discord » ; une nouvelle connexion aboutit ensuite (« Tout est prêt ! »).
+- **Note** : la coupure porte sur l'appel à la Cloud Function `exchangeDiscordCode` ; l'échec peut prendre jusqu'à 60 s (délai de l'appel).
 - **Constat recette 20/12** : KO. On reste bloqué sur « recherche du profil » : aucun écran d'erreur ni bouton de relance.
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels) et coupure au bon moment, synchronisée avec l'humain ; verdict confirmé sur la capture
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `F-Discord`, `I-Neuf`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif (identifiants réels) et coupure au bon moment, synchronisée avec l'humain ; verdict confirmé sur la capture
 - [ ] OK [ ] KO
 
-### CT-3.4 — Configuration et scopes OAuth  🧰 `#189` `#297` `#439`
+### CT-3.4 — Configuration et scopes OAuth  🧰 `#189` `#297` `#439` `#126`
 - **Étapes** : 1. `grep -rn "client_id\|redirect_uri" app/src/main/java`. 2. `grep -n "scope\|state" app/src/main/java/fr/harmoniamk/statsmkworld/api/DiscordApi.kt`. 3. Onboarding, appuyer sur « Connexion » ; capture de l'écran d'autorisation Discord (**humain** : lire les permissions affichées).
-- **Attendu** : après 1 : seules des occurrences de paramètres (`appendQueryParameter`, `@Field`) alimentées par une constante, `BuildConfig` ou le paramètre `state`, aucune valeur littérale de `client_id` ; après 2 : le seul scope est `identify` et l'URL d'autorisation porte un `state` (généré à chaque demande) ; après 3 : l'écran Discord ne liste que l'accès à l'identité (ni `guilds`, ni `email`).
+- **Attendu** : après 1 : seules des occurrences de paramètres (`appendQueryParameter`) alimentées par une constante, `BuildConfig` ou le paramètre `state`, aucune valeur littérale de `client_id` ; après 2 : le seul scope est `identify` et l'URL d'autorisation porte un `state` (généré à chaque demande) ; après 3 : l'écran Discord ne liste que l'accès à l'identité (ni `guilds`, ni `email`). La liste blanche `REDIRECT_URIS` de `functions/index.js` contient `DiscordApi.REDIRECT_URI`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : l'écran d'autorisation Discord (3) se lit à la capture ; 1 et 2 sont automatisables
 - [ ] OK [ ] KO
 
@@ -435,11 +438,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.17 — Déconnexion avec un token Discord invalide  📱🎯 `#297`
+### CT-3.17 — Déconnexion avec un token Discord invalide  📱🎯 `#297` `#126`
 - **Prérequis** : Debug / Matrice › « Invalider le token Discord » (`T-RevokeDiscord`, § 0.6).
 - **Étapes** : 1. Session `C-Leader`. 2. Debug › « Invalider le token Discord ». 3. Profil › « Se déconnecter » › « Déconnexion » ; attendre 15 s ; dump ; capture. 4. `adb shell pidof fr.harmoniamk.statsmkworld`.
-- **Attendu** : après 3 : l'écran de connexion (la révocation en échec ne bloque pas la déconnexion) ; après 4 : un pid (aucun crash).
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `T-RevokeDiscord`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
+- **Attendu** : après 3 : l'écran de connexion (une révocation en échec, via `revokeDiscordToken`, ne bloque pas la déconnexion) ; après 4 : un pid (aucun crash).
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `F-Discord`, `D-Import`, `C-Leader`, `T-RevokeDiscord`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ### CT-3.18 — Lien de retour Discord non attendu, ouvert deux fois  📱🎯 `#297` `#439`
@@ -576,6 +579,19 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Règle refusant l'écriture de `users/`. 2. Connexion.
 - **Attendu** : écran d'erreur, aucun Accueil ; la règle restaurée, « Recommencer » aboutit.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règle RTDB à modifier
+- [ ] OK [ ] KO
+
+### CT-3.41 — Déconnexion : token Discord révoqué côté serveur  📱🔥 `#126`
+- **Prérequis** : connexion Discord réelle (pas de session Debug, qui n'a pas de token).
+- **Étapes** : 1. Profil › « Se déconnecter » › « Déconnexion ». 2. Attendre 60 s au plus ; dump. 3. `firebase functions:log --only revokeDiscordToken --project <id>`.
+- **Attendu** : après 2 : l'écran de connexion ; après 3 : un appel à l'heure de la déconnexion, sans « Discord a répondu » ni « Discord injoignable », et aucun token dans les journaux.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `F-Discord`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : connexion OAuth réelle et journaux du projet Firebase
+- [ ] OK [ ] KO
+
+### CT-3.42 — Client secret absent de l'app, fonctions fermées aux appels sans session Firebase  🧰🎯 `#126`
+- **Étapes** : 1. `grep -rn "DISCORD_API_SECRET" app/src app/build.gradle.kts`. 2. `curl -s -X POST https://europe-west1-<id>.cloudfunctions.net/exchangeDiscordCode -H "Content-Type: application/json" -d '{"data":{"code":"x","redirectUri":"https://statsmkworld.com"}}'`.
+- **Attendu** : après 1 : aucune occurrence ; après 2 : erreur `UNAUTHENTICATED`, aucun token.
+- **Exécution** : `semi` · **Prérequis réf.** : `F-Discord` · **Grappe** : `G-LECTURE` · **Raison** : identifiant du projet Firebase à fournir
 - [ ] OK [ ] KO
 
 ---
@@ -4703,6 +4719,7 @@ Recette du 2026-12-25.
 | #120 | Mode 12/24 par manche | CT-26.7, CT-26.8 |
 | #122 | Tab classique : adversaire non résolu | CT-13.17 |
 | #124 | Synchro alliés avec id `"null"` | CT-3.14 |
+| #126 | Échange OAuth Discord côté serveur et rotation du client secret | CT-3.1, CT-3.3, CT-3.4, CT-3.17, CT-3.41, CT-3.42 |
 | #129 | Règles Firebase + auth anonyme | CT-23.1, CT-23.2, CT-23.3 |
 | #144 | Unification chaîne de synchro | CT-4.1, CT-4.4, CT-4.6, CT-4.7, CT-4.13 |
 | #160 | Position moyenne joueur (« 0 ») | CT-6.4, CT-25.3, CT-25.4 |
@@ -4848,7 +4865,7 @@ Recette du 2026-12-25.
 | Pôle | Cas | OK | KO | Bloqué | Non exécuté |
 |---|---|---|---|---|---|
 | 2 Démarrage, mise à jour et compatibilité | 12 | | | | |
-| 3 Connexion Discord et inscription | 37 | | | | |
+| 3 Connexion Discord et inscription | 39 | | | | |
 | 4 Synchronisation et cohérence des données | 40 | | | | |
 | 5 Notifications | 11 | | | | |
 | 6 Accueil | 26 | | | | |
@@ -4873,7 +4890,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (15 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **564** | | | | |
+| **Total (hors N/A)** | **566** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

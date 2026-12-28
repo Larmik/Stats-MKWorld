@@ -41,7 +41,7 @@ Le manifeste déclare l'activité unique, le retour OAuth, le partage de fichier
 
 ## Données et intégrations
 
-- Emplacements de configuration et de secrets (jamais les valeurs) : `local.properties` (`DISCORD_API_CLIENT`, `DISCORD_API_SECRET`, `KEYSTORE_*`, `KEY_*`), `app/google-services.json` et `app/src/debug/google-services.json`, keystore au chemin configuré.
-- SDK : Firebase (RTDB, Auth, Remote Config, Crashlytics, Analytics), ML Kit Translate, Retrofit / OkHttp / Moshi, Room, DataStore, Protobuf Lite, WorkManager, Lottie, Coil.
+- Emplacements de configuration et de secrets (jamais les valeurs) : `local.properties` (`DISCORD_API_CLIENT`, `KEYSTORE_*`, `KEY_*`), `app/google-services.json` et `app/src/debug/google-services.json`, keystore au chemin configuré.
+- SDK : Firebase (RTDB, Auth, Functions, Remote Config, Crashlytics, Analytics), ML Kit Translate, Retrofit / OkHttp / Moshi, Room, DataStore, Protobuf Lite, WorkManager, Lottie, Coil.
 - `allowBackup="false"` ; `res/xml/data_extraction_rules.xml` exclut tout du transfert d'appareil à appareil.
 - Permission déclarée : `POST_NOTIFICATIONS` ; l'accès réseau vient des manifestes des bibliothèques.

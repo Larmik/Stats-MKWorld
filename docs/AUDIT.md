@@ -30,7 +30,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 ## 1. Bloquant & sécurité
 
 - [~] 🟠 **A2 — Règles de sécurité Firebase RTDB.** Volet applicatif fait (Firebase Anonymous Auth : `FirebaseRepository.signInAnonymously()`, relancée au démarrage par `MainViewModel` et attendue avant les lectures et l'écouteur de war) et règles `auth != null` versionnées, `.read` à la racine et `.write` par nœud ([database.rules.json](../database.rules.json), [firebase.json](../firebase.json)). **Reste hors-repo (console Firebase)** : activer *Anonymous*, publier les règles, relever `minimumVersion` (Remote Config) pour couper les anciennes versions sans auth, puis scoper les règles par équipe : impossible tant que l'auth anonyme n'est liée à aucune équipe, et la lecture à la racine reste nécessaire aux builds 4.1.0 / 4.1.1. Le mail Firebase « règles non sécurisées » est donc susceptible de continuer. Sur la base de test, règles et auth anonyme sont constatées OK ; l'état de la base de production reste à vérifier en console ; les règles par nœud restent à comparer à celles de la console, à déployer puis à tester (simulateur, build courant et 4.1.1). WarOverlay (`stats-mkworld-overlay.web.app`) lit `currentWars` et `tags` après authentification anonyme : avant publication, *Anonymous* doit être actif en production. L'ancien site `stats-mk-overlay.web.app`, encore en ligne, lit la production sans authentification et est refusé par ces règles : les sources OBS doivent passer à la nouvelle adresse avant la publication ([database.rules.json:3](../database.rules.json), `data-war-overlay.md`). *Prévention : —.* **Suivi : #129, #267.**
-- [ ] 🟠 **A4 — Secret OAuth Discord embarqué dans l'APK.** `BuildConfig.DISCORD_API_SECRET` sert au `Credentials.basic(...)` de l'échange de code et de la révocation ([DiscordDataSource.kt:39,47](../app/src/main/java/fr/harmoniamk/statsmkworld/datasource/network/DiscordDataSource.kt)). Sorti du dépôt (`local.properties`), mais un `BuildConfig` se lit par décompilation : le secret est extractable de tout APK publié. → Déplacer l'échange `code → token` côté serveur (Cloud Function), puis faire tourner le secret. *Prévention : `build-release-securite.md`.* **Suivi : #126.**
+- [~] 🟠 **A4 — Secret OAuth Discord publié dans les APK.** L'échange de code et la révocation passent par les Cloud Functions ([functions/index.js](../functions/index.js), [DiscordDataSource.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/datasource/network/DiscordDataSource.kt)) : le code ne met plus le secret dans l'APK. **Reste, hors dépôt** : le secret présent dans les APK publiés est extractable par décompilation et reste compromis jusqu'à sa rotation. Déployer les fonctions sur les projets Firebase de test et de production, vérifier un parcours de connexion et de déconnexion réel, publier la version, puis régénérer le secret chez Discord et mettre à jour Secret Manager (redéploiement des fonctions). La rotation coupe la connexion Discord des versions antérieures : relever `minimumVersion` (Remote Config). *Prévention : `build-release-securite.md`.* **Suivi : #126.**
 
 ---
 
@@ -91,7 +91,7 @@ Aucune entrée ouverte.
 ## 8. Feuille de route priorisée
 
 ### Lot 1 — Correctness & sécurité (≈ 1-2 j)
-1. **A4** (#126 — backend d'échange OAuth + rotation du secret), **A2** (#129 — règles RTDB, console).
+1. **A4** (#126 — déploiement des Cloud Functions, puis rotation du secret), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
 2. **P7** (#90, mesures device).
@@ -111,7 +111,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Catégorie (entrées) | Cause générative | Prévention |
 |---|---|---|
 | Règles d'accès RTDB non scopées (A2) | Lecture à la racine et écriture par nœud ouvertes à tout compte authentifié | — |
-| Secrets / données sensibles côté client (A4) | Secret placé dans `BuildConfig`, sauvegarde par défaut | `build-release-securite.md` § secrets ; `settings.json` (deny lecture des secrets) |
+| Secrets / données sensibles côté client (A4) | Secret placé dans un APK publié, sauvegarde par défaut | `build-release-securite.md` § secrets ; `settings.json` (deny lecture des secrets) |
 | Écriture destructive mal placée | `clear*()` dans une méthode appelée par élément | `data-repositories.md` § écriture destructive ; `data-room.md` |
 | Dépendance UI dans la couche données | Repository qui manipule une `Activity` | `architecture.md` § couche données sans UI |
 | Branches d'état incomplètes | Seule la branche nominale traitée | `kotlin-style.md` § `when` et états |

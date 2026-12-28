@@ -34,11 +34,12 @@
 
 Stats MKWorld permet à des équipes compétitives de Mario Kart World d'enregistrer leurs *wars* course par course et d'en dériver des statistiques riches. L'app est *offline-first* (cache Room + DataStore) mais synchronise les wars en temps réel via Firebase.
 
-Trois systèmes externes alimentent l'app :
+Quatre services externes alimentent l'app :
 
 - **MKCentral** (`mkcentral.com`) — registre communautaire : identité du joueur, équipes, rosters. Aucune authentification.
 - **Discord OAuth2** — authentification de l'utilisateur (le `discord_id` sert à retrouver le joueur sur MKCentral).
 - **Firebase Realtime Database** — source de vérité des wars (live + historique), des utilisateurs d'équipe et des alliés.
+- **Cloud Functions for Firebase** (`functions/`) — échange et révocation du token Discord, seules à détenir le client secret (§ 12).
 
 | Paramètre | Valeur |
 |---|---|
@@ -265,7 +266,7 @@ Un même domaine est représenté **dans plusieurs couches** ; les conversions s
 | **DataStore** | `serializers/WarProtoMapper.kt` | `War` ↔ `WarProto` (war « en cours » sur disque) | Protobuf (`*.pb`) |
 | **Présentation** | `model/local/` (`WarDetails`, `Stats`, `TrackStats`…) | Calculs & affichage | — (dérivé) |
 | **Room** | `database/entities/` | Cache local des historiques | colonnes + TypeConverters Moshi |
-| **Réseau** | `model/network/` | DTO MKCentral & Discord | Moshi (`@Json`) |
+| **Réseau** | `model/network/` | DTO MKCentral & Discord | Moshi (`@Json`), sauf `TokenResponse` (lu à la main) |
 
 ### Carte simplifiée des modèles
 
@@ -1001,7 +1002,7 @@ Ajout d'un allié, partagé par `TeamProfileViewModel` et `PlayerProfileViewMode
 `DatabaseRepository` est la façade des data sources Room (flux de lecture, mutations `suspend`, `opponentTeam`/`opponentTeams`, `unknownTeamName`, § 6 ; `observedTeams`, table des équipes en direct partagée entre les cellules de war (`shareIn`, abonnement maintenu 5 s, cache non rejoué ensuite) ; les cinq data sources sont injectées par leur interface). `TournamentRepository` et `TranslationRepository` : § 7 ; `DiagnosticRepository` : § 6 et § 13.
 
 ### PDFRepository, LorenziRepository, MKCentralRepository, DiscordRepository
-PDF/Lorenzi détaillés en §15 (tab local et tab HLorenzi). `MKCentralRepository` / `DiscordRepository` (interface + module `@Binds @Singleton`) sont l'unique accès des VMs aux data sources MKCentral / Discord (délégation directe, hormis la pagination de `searchAllPlayers`, § 12). `MKCentralRepository.getAvatars(playerIds)` renvoie le chemin d'avatar par joueur, appels `getPlayer` **en séquence** (throttle MKCentral) : `TeamProfileViewModel` ne demande, pour mon équipe, que les avatars absents de Room.
+PDF/Lorenzi détaillés en §15 (tab local et tab HLorenzi). `MKCentralRepository` / `DiscordRepository` (interface + module `@Binds @Singleton`) sont l'unique accès des VMs aux data sources MKCentral / Discord (délégation directe, hormis la pagination de `searchAllPlayers`, § 12, et `DiscordRepository.getToken` / `revokeToken`, qui attendent `FirebaseRepository.signInAnonymously()` avant l'appel : les Cloud Functions exigent une session Firebase). `MKCentralRepository.getAvatars(playerIds)` renvoie le chemin d'avatar par joueur, appels `getPlayer` **en séquence** (throttle MKCentral) : `TeamProfileViewModel` ne demande, pour mon équipe, que les avatars absents de Room.
 `WorkerRepository.enqueuePeriodicSync()` enfile la synchro périodique `UpdateDataWorker` (appelée par `MainViewModel`), en politique `KEEP` (§ 14).
 
 ---
@@ -1044,11 +1045,23 @@ DTO (`model/network/mkcentral/`, Moshi `@JsonClass(generateAdapter=true)`, mappi
 
 | Fonction | Annotation | Détails |
 |---|---|---|
-| `getToken` | `@FormUrlEncoded @POST api/oauth2/token` | header `Authorization` (Basic), `redirect_uri=DiscordApi.REDIRECT_URI` (`https://statsmkworld.com`), `grant_type=authorization_code`, `code` |
-| `revokeToken` | `@FormUrlEncoded @POST api/oauth2/token/revoke` | `token`, `token_type_hint=access_token` |
 | `getCurrentUser` | `@GET api/users/@me` | header `Authorization: Bearer …` |
 
-`DiscordDataSource` : Basic = `Credentials.basic(BuildConfig.DISCORD_API_CLIENT, BuildConfig.DISCORD_API_SECRET)`, timeout 60 s. Les trois méthodes sont des `suspend fun … : NetworkResponse<…>` (`getToken`/`revokeToken` → `TokenResponse`, `getUser` → `DiscordUser`) ; mêmes garde-fous Crashlytics via l'adapter. DTO : `TokenResponse(access_token)`, `DiscordUser(id)` (les autres champs du profil Discord, `avatar` à `null` compris, sont ignorés au parsing).
+`DiscordDataSource` : `getUser` passe par Retrofit (timeout 60 s, garde-fous Crashlytics de l'adapter). `getToken` et `revokeToken` appellent les Cloud Functions callable `exchangeDiscordCode` et `revokeDiscordToken` (`Firebase.functions("europe-west1")`, délai 60 s démarrage à froid compris) ; un échec ou un dépassement donne `NetworkResponse.Error` et une ligne Crashlytics (nom de la fonction et message). Retours : `getToken` → `TokenResponse` (`access_token` lu à la main dans la `Map`, sans Moshi), `getUser` → `DiscordUser`, `revokeToken` → `Unit`. `DiscordUser(id)` ignore au parsing les autres champs du profil Discord (`avatar` à `null` compris).
+
+### Cloud Functions — `functions/index.js`
+
+Node 22, `firebase-functions` 7, région `europe-west1` (identique à celle de `DiscordDataSource`), `maxInstances: 10`. Les deux fonctions sont callable et refusent un appel sans authentification Firebase (`unauthenticated`), l'authentification anonyme suffisant. Chaque paramètre doit être une chaîne non vide d'au plus 512 caractères (`invalid-argument`).
+
+| Fonction | Entrée | Appel Discord (header `Authorization` Basic) | Retour |
+|---|---|---|---|
+| `exchangeDiscordCode` | `code`, `redirectUri` (liste blanche : `https://statsmkworld.com`, identique à `DiscordApi.REDIRECT_URI`) | `POST api/oauth2/token`, `grant_type=authorization_code` | `{access_token}` seul (pas de refresh token) |
+| `revokeDiscordToken` | `token` | `POST api/oauth2/token/revoke`, `token_type_hint=access_token` | `{}` |
+
+Appel Discord borné à 30 s ; Discord injoignable → `unavailable`, réponse en erreur → `failed-precondition`. Les journaux ne portent ni code, ni token, ni corps de réponse.
+
+- **Configuration** : `DISCORD_API_CLIENT` (paramètre `defineString`) et `DISCORD_API_SECRET` (secret `defineSecret`, dans Secret Manager). Aucune valeur dans le dépôt.
+- **Déploiement** (manuel, sans CI), sur le projet Firebase de chaque variante (test et production), plan Blaze requis : `npm install` dans `functions/`, `firebase functions:secrets:set DISCORD_API_SECRET --project <id>`, puis `firebase deploy --only functions --project <id>` (la CLI demande `DISCORD_API_CLIENT` s'il n'est pas renseigné). Sans fonctions déployées, la connexion Discord échoue.
 
 ### HLorenzi — `LorenziApi` (base `https://gb2.hlorenzi.com/`, service tiers)
 
@@ -1215,7 +1228,7 @@ En build debug seulement : vider l'équipe courante, armer ce vidage au prochain
 | `release` | oui, avec `isShrinkResources` (`proguard-android-optimize` + `proguard-rules.pro` : règles Retrofit / Moshi / Protobuf / DataStore / `model.*` / enums / Parcelable) | non | — | Stats MKWorld |
 | `debug` | non | oui | `.debug` | Stats MKWorld (Dev) |
 
-- **`buildConfigField`** : `DISCORD_API_CLIENT`, `DISCORD_API_SECRET` (depuis `local.properties`).
+- **`buildConfigField`** : `DISCORD_API_CLIENT` (depuis `local.properties`).
 - **Signature release** : `signingConfigs.release` lit le chemin du keystore, ses mots de passe et l'alias dans `local.properties` (`KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`, alias par défaut si absent).
 - **ProGuard** (`app/proguard-rules.pro`) : conserve `model.firebase.**` / `model.network.**` / `model.local.**`, signatures génériques Retrofit, adaptateurs Moshi, sous-classes `GeneratedMessageLite` (Protobuf), `-dontoptimize` conservé (l'optimisation R8 n'est pas validée sur appareil). Les règles keep et la réduction des ressources suivent les défauts d'AGP 9.
 - **Manifest** : permission `POST_NOTIFICATIONS` (icône de notification : `ic_bell`) ; App Links `https://statsmkworld.com` (`autoVerify`, schéma https seul) ; `FileProvider` (`provider_paths.xml` : `cache-path` `tabs/` uniquement) ; WorkManager initialisé par Hilt (pas de `WorkManagerInitializer`).
@@ -1223,7 +1236,7 @@ En build debug seulement : vider l'équipe courante, armer ce vidage au prochain
 - **Protobuf** : `protoc` sélectionné selon l'OS (osx x86_64/aarch_64) dans `app/build.gradle.kts`.
 
 ### Prérequis de build
-1. `local.properties` (racine) : `sdk.dir`, `DISCORD_API_SECRET`, `DISCORD_API_CLIENT` (+ clés keystore pour la release) — lu dès la configuration Gradle ; fichier absent toléré (identifiants Discord vides : le build passe mais la connexion Discord ne peut pas marcher). Seul l'emplacement du SDK est bloquant s'il n'est pas fourni par `ANDROID_HOME`.
+1. `local.properties` (racine) : `sdk.dir`, `DISCORD_API_CLIENT` (+ clés keystore pour la release) — lu dès la configuration Gradle ; fichier absent toléré (identifiant client Discord vide : le build passe mais la connexion Discord ne peut pas marcher). Seul l'emplacement du SDK est bloquant s'il n'est pas fourni par `ANDROID_HOME`.
 2. `app/google-services.json` (+ `app/src/debug/google-services.json`).
 3. Keystore au chemin indiqué par `KEYSTORE_PATH` pour `assembleRelease`.
 
@@ -1243,11 +1256,12 @@ En build debug seulement : vider l'équipe courante, armer ce vidage au prochain
 
 Emplacements de secrets — **ne jamais exposer**, idéalement externaliser :
 
-- `BuildConfig.DISCORD_API_SECRET` / `DISCORD_API_CLIENT` ← `local.properties` ; le secret est donc embarqué dans l'APK (audit A4).
+- Client secret Discord (`DISCORD_API_SECRET`) ← Secret Manager du projet Firebase, lu par les seules Cloud Functions (§ 12) ; il n'est pas dans l'APK. Un secret embarqué dans un APK déjà publié reste compromis tant qu'il n'est pas régénéré (audit A4).
+- `BuildConfig.DISCORD_API_CLIENT` (identifiant public) ← `local.properties`.
 - Chemin, mots de passe et alias du keystore ← `local.properties`.
 - Clés Firebase ← `app/google-services.json`.
 - Règles RTDB versionnées dans `database.rules.json` (racine, référencé par `firebase.json`, déploiement `firebase deploy --only database --project <id>` : aucun `.firebaserc` suivi, base de test et production distinctes). `.read` = `auth != null` à la racine seule (les builds 4.1.0 / 4.1.1 posent leur écouteur sur la racine) ; aucun `.write` à la racine, mais un `.write` = `auth != null` par nœud : `users/{teamId}/{playerId}`, `newAllies/{teamId}/{playerId}`, `wars/{rosterId}/{warId}`, `currentWars/{rosterId}`, `seasons/{teamId}`, `tags`. Une écriture hors de ces chemins est refusée, dont l'ancien nœud `debug` (l'app n'y écrit plus). La lecture exige une authentification : WarOverlay (`data-war-overlay.md`, site `stats-mkworld-overlay.web.app`) lit `tags` et `currentWars/{rosterId}` en écoute continue après une authentification anonyme ; l'ancien site `stats-mk-overlay.web.app`, sans authentification, est refusé par ces règles : les sources OBS doivent passer à la nouvelle adresse avant leur déploiement (aucune redirection). Tout accès RTDB exige l'auth anonyme (cf. § 11, `signInAnonymously()`), à activer dans la console Firebase ; l'auth anonyme n'étant liée à aucune équipe, les règles ne sont pas scopées par équipe (audit A2).
-- Token d'accès Discord ← Preferences DataStore (sur l'appareil, exclu de la sauvegarde Android : `allowBackup="false"`, et du transfert d'appareil à appareil : `res/xml/data_extraction_rules.xml` exclut tout de `device-transfer`). La déconnexion est confirmée par un dialogue (`PlayerProfileViewModel`), qui avertit qu'une war reste à envoyer (`logout_pending_war` au lieu de `logout_confirm`) si `pendingWars` n'est pas vide ; l'utilisateur peut annuler ou continuer. `onLogout` affiche un loader, lit le token, vide Room, appelle `DataStoreRepository.clearAll()` (préférences, protos et war en cours), remet la saison sélectionnée à `SeasonFilter.Default`, puis révoque le token : une app tuée pendant l'attente réseau laisse une session déjà fermée.
+- Token d'accès Discord ← Preferences DataStore (sur l'appareil, exclu de la sauvegarde Android : `allowBackup="false"`, et du transfert d'appareil à appareil : `res/xml/data_extraction_rules.xml` exclut tout de `device-transfer`). La déconnexion est confirmée par un dialogue (`PlayerProfileViewModel`), qui avertit qu'une war reste à envoyer (`logout_pending_war` au lieu de `logout_confirm`) si `pendingWars` n'est pas vide ; l'utilisateur peut annuler ou continuer. `onLogout` affiche un loader, lit le token, vide Room, appelle `DataStoreRepository.clearAll()` (préférences, protos et war en cours), remet la saison sélectionnée à `SeasonFilter.Default`, puis révoque le token (Cloud Function `revokeDiscordToken`) : une app tuée pendant l'attente réseau laisse une session déjà fermée.
 - L'URL d'autorisation Discord est construite dans `api/DiscordApi.kt` (`client_id` issu de `BuildConfig`, `redirect_uri` et scope constants).
 
 Le `.claude/settings.json` du dépôt verrouille en lecture `local.properties`, les `google-services.json`, les keystores et clés, les `.env`, `secrets.properties`, les comptes de service et `docs/recette/sessions/`.

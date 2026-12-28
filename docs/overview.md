@@ -100,9 +100,10 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 |---|---|
 | Firebase RTDB | Wars, membres, alliés, saisons, tags ; source de vérité partagée |
 | Firebase Auth anonyme | Accès à la RTDB |
+| Cloud Functions (`europe-west1`) | Échange et révocation du token Discord, avec le client secret |
 | Remote Config, Crashlytics, Analytics | Version minimale et id Debug, erreurs, usage |
 | MKCentral `mkcentral.com/api/` | Joueurs, équipes, tournois ; sans authentification |
-| Discord `discord.com` | OAuth2, scope `identify`, retour par App Link `statsmkworld.com` |
+| Discord `discord.com` | OAuth2, scope `identify`, retour par App Link `statsmkworld.com` ; échange et révocation faits par les Cloud Functions |
 | HLorenzi `gb2.hlorenzi.com` | Image du Tab ; reçoit pseudos, tags, scores et date |
 | ML Kit Translate | Traduction des fiches tournoi sur l'appareil |
 | WarOverlay (OBS), LariisBot (Discord) | Consommateurs externes de la RTDB : son format est un contrat |
@@ -122,21 +123,22 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 
 - Un seul module `:app`, Gradle 9.4.1, AGP 9, Java 17, SDK 28 / 37 / 37.
 - **Debug** : suffixe `.debug`, « Stats MKWorld (Dev) », non minifié. **Release** : signée, R8 avec `-dontoptimize`.
-- Base de test et base de production distinctes ; règles RTDB déployées à la main, sans CI.
+- Base de test et base de production distinctes ; règles RTDB et Cloud Functions déployées à la main, sans CI.
 - Build : `python3 .claude/scripts/pipeline.py build --dir <dir>` (`./gradlew -q assembleDebug`).
 - `versionCode` incrémenté à la main à la release, cohérent avec `minimumVersion`.
 
 ## Emplacements de config et de secrets
 
-Emplacements seulement, aucun de ces fichiers n'est suivi par git :
+Emplacements seulement, rien de tout cela n'est suivi par git :
 
-- `local.properties` : identifiants Discord, keystore, SDK.
+- `local.properties` : identifiant client Discord, keystore, SDK.
+- Secret Manager du projet Firebase : client secret Discord (`DISCORD_API_SECRET`).
 - `app/google-services.json` et `app/src/debug/google-services.json` : projets Firebase.
 - Keystore, au chemin configuré dans `local.properties`.
 - Compte de service de la base de test, désigné par `RTDB_SA_JSON` (outil `.claude/scripts/rtdb.py`).
 
-Suivis : `database.rules.json` et `firebase.json` (règles RTDB), `app/src/main/res/xml/remote_config_defaults.xml`
-(valeurs par défaut), `BuildConfig.DISCORD_API_*` (champs alimentés par `local.properties`).
+Suivis : `database.rules.json` et `firebase.json` (règles RTDB, source des fonctions), `functions/`, `app/src/main/res/xml/remote_config_defaults.xml`
+(valeurs par défaut), `BuildConfig.DISCORD_API_*` (champ alimenté par `local.properties`).
 
 ## Glossaire
 
@@ -159,5 +161,5 @@ Issus d'une lecture statique, non reproduits sur appareil ; détail et référen
 
 - **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay, après authentification
   anonyme (exigée par les règles RTDB du dépôt) ; un changement de format ou d'accès le casse sans erreur dans l'app.
-- **Sécurité** : toute la RTDB ouverte à un compte anonyme (R6, déjà suivi : #267) ; secret Discord dans l'APK (O14, déjà suivi : #126).
+- **Sécurité** : toute la RTDB ouverte à un compte anonyme (R6, déjà suivi : #267) ; secret Discord des APK publiés à faire tourner (#126).
 - **Pas de tests automatisés ni de CI** (#110) ; recette manuelle par le cahier de tests.
