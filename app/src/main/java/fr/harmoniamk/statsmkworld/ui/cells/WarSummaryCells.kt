@@ -78,7 +78,7 @@ fun WarScoreCard(
             WarTeamSide(
                 team = teamHost,
                 score = details.scoreHostWithPenalties.takeUnless { is24p },
-                // Pénalités hôte : clé = war.teamHost (rosterId), PAS teamHost.id (id d'équipe).
+                // Pénalités hôte : clé = war.teamHost (rosterId), même si l'équipe est absente.
                 penalty = details.penaltyOf(details.war.teamHost),
                 modifier = Modifier.weight(1f)
             )

@@ -101,7 +101,11 @@ data class WarDetails(val war: War): Parcelable {
         }
     }
 
-    /** Somme des pénalités d'une équipe : seule source, les scores étant stockés bruts. */
+    /**
+     * Somme des pénalités d'une équipe : seule source, les scores étant stockés bruts.
+     *
+     * @param teamId `rosterId` de l'équipe (pas l'id de l'équipe MKCentral, qui donnerait 0).
+     */
     fun penaltyOf(teamId: String?): Int = war.penalties.filter { it.teamId == teamId }.sumOf { it.amount }
 
     /** Score d'une équipe (24p) net de ses pénalités. */

@@ -97,6 +97,8 @@
     <string name="cancel">Cancel</string>
     <string name="penalties">Penalties</string>
     <string name="penalties_hint">Apply a point penalty to a team.</string>
+    <string name="penalties_entered">Entered penalties</string>
+    <string name="remove">Remove</string>
     <string name="substitution">Sub</string>
     <string name="cancel_war">Cancel war</string>
     <string name="cancel_war_hint">This permanently deletes the current war and all its races. Are you sure?</string>

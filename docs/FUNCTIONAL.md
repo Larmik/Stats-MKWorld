@@ -400,7 +400,7 @@ Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la
 
 Le bouton **« Plus d'actions »** ouvre trois onglets :
 
-- **Pénalités** — Applique une pénalité (−10, −15 ou −20) à ton équipe ou à l'adversaire. Choisis le montant et l'équipe visée, puis valide : les points sont déduits du score de l'équipe concernée.
+- **Pénalités** — Applique une pénalité (−10, −15 ou −20) à ton équipe ou à l'adversaire. Choisis le montant et l'équipe visée, puis valide : les points sont déduits du score de l'équipe concernée. Sous la grille, **« Pénalités saisies »** liste les pénalités de la war en cours (écusson, équipe, montant) : le créateur peut en retirer une avec **« Retirer »**, sans confirmation, et les scores sont recalculés ; l'écran reste ouvert. Deux pénalités identiques se retirent une par une. Si le roster de la war n'est plus dans l'équipe enregistrée sur le téléphone, ton équipe apparaît comme « Équipe inconnue », ici comme sur le tab.
 - **Remplacement** — Fais entrer un joueur du banc à la place d'un titulaire, en cours de war. Sélectionne le sortant et l'entrant, puis valide. Indisponible une fois les 12 courses jouées (bouton grisé). Les entrants proposés viennent de tous les rosters si l'option **Multi-roster** est activée ; sinon du roster de la war et des alliés, comme à la création. Un entrant **déjà engagé dans une autre war** encore en cours reste visible mais **grisé** : il n'est pas sélectionnable (liste actualisée à l'ouverture, en ligne). Pendant l'envoi, « Remplacement en cours… » s'affiche ; en cas d'échec (hors ligne par exemple), un message « Échec du remplacement, vérifie ta connexion » apparaît et la composition affichée ne change pas. Si la connexion tombe en plein envoi, le remplacement peut malgré tout être appliqué au retour du réseau.
 - **Annuler la war** — Supprime définitivement la war en cours et toutes ses courses (avec une confirmation). À utiliser si la war n'a finalement pas eu lieu.
 
@@ -413,7 +413,7 @@ Quand les **12 courses** sont jouées :
 
 Une fois validée, la war rejoint ton **historique** (pôle Wars) et l'écran de war en cours se libère : tu peux en créer une nouvelle. La validation fonctionne aussi **sans connexion** : la war est enregistrée sur ton téléphone et envoyée à l'équipe dès que tu es de nouveau connecté·e. Si l'application a été fermée entre-temps, l'envoi se fait à la synchronisation suivante (par exemple « Rafraîchir les données »), et la war reste dans ton historique. Se déconnecter avant cet envoi la perd : l'application t'en avertit avant de te déconnecter.
 
-**Qui peut modifier la war en cours ?** Seul le **créateur** de la war peut ajouter ou éditer des courses, appliquer une pénalité, remplacer un joueur et valider ou annuler. Les autres membres la suivent en lecture seule, sans ces boutons. (Une war créée avant cette règle, sans créateur enregistré, reste modifiable par tous.)
+**Qui peut modifier la war en cours ?** Seul le **créateur** de la war peut ajouter ou éditer des courses, appliquer ou retirer une pénalité, remplacer un joueur et valider ou annuler. Les autres membres la suivent en lecture seule, sans ces boutons. (Une war créée avant cette règle, sans créateur enregistré, reste modifiable par tous.)
 
 ---
 

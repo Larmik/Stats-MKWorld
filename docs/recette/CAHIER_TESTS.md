@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 590 cas, 145 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #493, #502, #515, #520, #521, #525) plus les lots #248 et #249.
+- **Périmètre actuel** : 593 cas, 146 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #515, #520, #521, #525) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1711,7 +1711,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ## 10. Pénalités et remplacements
 
-> **Périmètre** : Saisie, annulation et cumul des pénalités ; remplacement de joueurs en cours de war. Sauf mention, session `C-Leader` Larii (18595, équipe 874, roster 3931), war de test (Profil › Debug › « Créer une war de test », cf. § 0.6) ou war créée par l'assistant (CT-8.5). Menu « Plus d'actions » › « Pénalités » (choisir la cible « pour <équipe> » et le montant −10 / −15 / −20, bouton « Valider » ou « Annuler ») ; « Remplacement » (« Joueur sortant », « Joueur entrant », bouton « Remplacer »). **Saisie type `SC(p1,…,p6)`** (réutilisée au pôle 11) : appuyer sur « Course suivante » ; appuyer sur le circuit « Circuit Mario 1 » ; appuyer sur « Suivant · Positions » (intermission « Aucune ») ; pour chacun des 6 joueurs (« Joueur n / 6 »), appuyer sur la place `pn` ; au résumé, appuyer sur « Confirmer ». Barème : 15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 ; `SC(1,3,5,8,10,12)` = 42 pts pour nous, 40 pour l'adversaire (82 − 42). Lecture RTDB : `GET <URL RTDB stats-mkworld-debug>/currentWars/3931.json`. Chaque lecture = un `uiautomator dump`.
+> **Périmètre** : Saisie, annulation, retrait et cumul des pénalités ; remplacement de joueurs en cours de war. Sauf mention, session `C-Leader` Larii (18595, équipe 874, roster 3931), war de test (Profil › Debug › « Créer une war de test », cf. § 0.6) ou war créée par l'assistant (CT-8.5). Menu « Plus d'actions » › « Pénalités » (choisir la cible « pour <équipe> » et le montant −10 / −15 / −20, bouton « Valider » ou « Annuler ») ; « Remplacement » (« Joueur sortant », « Joueur entrant », bouton « Remplacer »). **Saisie type `SC(p1,…,p6)`** (réutilisée au pôle 11) : appuyer sur « Course suivante » ; appuyer sur le circuit « Circuit Mario 1 » ; appuyer sur « Suivant · Positions » (intermission « Aucune ») ; pour chacun des 6 joueurs (« Joueur n / 6 »), appuyer sur la place `pn` ; au résumé, appuyer sur « Confirmer ». Barème : 15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 ; `SC(1,3,5,8,10,12)` = 42 pts pour nous, 40 pour l'adversaire (82 − 42). Lecture RTDB : `GET <URL RTDB stats-mkworld-debug>/currentWars/3931.json`. Chaque lecture = un `uiautomator dump`.
 
 ### CT-10.1 — Pénalité validée toujours écrite  📱🔥 `#185` `#304`
 - **Étapes** : 1. Debug › « Créer une war de test » (non terminée, N courses, aucune pénalité) ; ouvrir la bannière. 2. « Plus d'actions » › « Pénalités » › colonne titrée du nom de notre équipe › −15 › « Valider ». 3. Dump → `p1`. 4. Répéter 2 neuf fois de suite **sans attendre** (alterner −10 / −15 / −20 et les deux colonnes, noter chaque couple). 5. Dump → `p10` ; `GET currentWars/3931.json`.
@@ -1828,11 +1828,28 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-10.18 — Pénalité sur notre équipe absente de la base locale  📱🎯
-- **Étapes** : 1. War en cours, équipe absente du cache. 2. « Plus d'actions » › « Pénalités ».
-- **Attendu** : la colonne de notre équipe reste proposée.
-- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O28).
+### CT-10.18 — Pénalité sur notre équipe absente de la base locale  📱🎯 `#488`
+- **Étapes** : 1. War en cours, équipe absente du cache. 2. « Plus d'actions » › « Pénalités ». 3. Colonne « Équipe inconnue » › −10 › « Valider » ; rouvrir « Pénalités ».
+- **Attendu** : la colonne de notre équipe reste proposée, titrée « Équipe inconnue » ; la pénalité est déduite de notre score et listée sous « Pénalités saisies » au nom « Équipe inconnue ».
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : cache d'équipe à vider
+- [ ] OK [ ] KO
+
+### CT-10.19 — Retrait d'une pénalité par le créateur  📱🔥 `#488`
+- **Étapes** : 1. War créée par l'assistant (« Dash Team »), `SC(1,3,5,8,10,12)`. 2. « Plus d'actions » › « Pénalités » › −15 dans notre colonne › « Valider » ; idem −10 dans la colonne « Dash Team ». 3. Rouvrir « Pénalités » ; dump → `avant`. 4. « Retirer » sur la ligne « -15 » ; dump → `apres` ; `GET currentWars/3931.json`. 5. Retour à la war en cours ; dump.
+- **Attendu** : `avant` : « Pénalités saisies » avec deux lignes (écusson, équipe, -15 / -10) ; `apres` : écran Actions toujours ouvert, sans confirmation, seule la ligne -10 reste ; RTDB : une seule pénalité (10) ; war en cours : score nous **42**, adversaire **30**, écart **+12**.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-10.20 — Pénalités identiques retirées une à une  📱🔥🎯 `#488`
+- **Étapes** : 1. War créée par l'assistant, 0 course. 2. Deux fois : « Pénalités » › −10 dans notre colonne › « Valider ». 3. Rouvrir « Pénalités » ; « Retirer » sur la première ligne ; dump ; `GET currentWars/3931.json`. 4. « Retirer » sur la ligne restante ; dump ; `GET`.
+- **Attendu** : après 3 : une ligne « -10 » reste, une pénalité en RTDB, score nous **-10** ; après 4 : la section « Pénalités saisies » disparaît, aucune pénalité en RTDB, score nous **0**.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-10.21 — Pas de retrait pour un non-créateur  📱🎯 `#488`
+- **Étapes** : 1. War en cours avec une pénalité, créée par un autre membre du roster. 2. Ouvrir la bannière ; dump.
+- **Attendu** : la pénalité est déduite du score ; ni « Plus d'actions » ni « Retirer » ne sont proposés.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : deux comptes du même roster
 - [ ] OK [ ] KO
 
 ---
@@ -4845,6 +4862,7 @@ Recette du 2026-12-25.
 | #468 | Stats Équipe : delta en points bruts sous un écart doublé | CT-14.30 |
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
+| #488 | Pénalités : retirer une saisie erronée et fiabiliser l'identifiant d'équipe | CT-10.18 à CT-10.21 |
 | #489 | Synchro : war validée hors ligne perdue et purges destructrices | CT-3.22, CT-4.4, CT-4.37, CT-12.11, CT-12.12 |
 | #490 | Debug : réattribution d'adversaire et diagnostics faux en base de production | CT-17.25, CT-17.39 |
 | #491 | Accueil : chargement sans fin pour un joueur sans roster mkworld | CT-3.12, CT-3.13, CT-17.42 |
@@ -4856,7 +4874,7 @@ Recette du 2026-12-25.
 | #521 | Suggestions des revues : interface, textes et robustesse | CT-3.22, CT-7.15, CT-9.14, CT-11.1, CT-13.6, CT-15.3, CT-16.7, CT-17.6, CT-25.15, CT-25.19, CT-25.23 |
 | #525 | Restes de la review : pluriels, mise en forme, drapeaux Gradle, pénalités | CT-17.43 |
 
-**Total : 142 tickets référencés.**
+**Total : 143 tickets référencés.**
 
 ---
 
