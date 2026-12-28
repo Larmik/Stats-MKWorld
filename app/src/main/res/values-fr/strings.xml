@@ -3,7 +3,7 @@
     <string name="login">Connexion</string>
     <string name="welcome">Bienvenue !</string>
     <string name="search_team">Rechercher une équipe…</string>
-    <string name="search_player_hint">Rechercher un joueur</string>
+    <string name="search_player_hint">Rechercher un joueur…</string>
     <string name="mbc">Circuit Mario Bros.</string>
     <string name="cc1">Trophéopolis</string>
     <string name="ws">Mont Tchou Tchou</string>
@@ -61,15 +61,15 @@
     <string name="players">Joueurs</string>
     <string name="teams">Équipes</string>
     <string name="tuto_1_title">Bienvenue sur Stats MKWorld !</string>
-    <string name="tuto_1_text">Tu t\'apprêtes à entrer dans le monde merveilleux des statistiques compétitives sur le nouveau jeu Mario Kart World. \n \n Cette application est un outil afin de connaître la progression d\'un joueur ainsi que son équipe à travers des stats récoltées grâce à la saisie des matchs. Ces stats seront détaillées entre différents aspects (joueurs, adversaires, circuits, scores…) et donneront accès à des moyennes, des records ainsi que des indicateurs de progression.</string>
+    <string name="tuto_1_text">Tu t\'apprêtes à entrer dans le monde merveilleux des statistiques compétitives sur le nouveau jeu Mario Kart World.\n\nCette application est un outil afin de connaître la progression d\'un joueur ainsi que son équipe à travers des stats récoltées grâce à la saisie des matchs. Ces stats seront détaillées entre différents aspects (joueurs, adversaires, circuits, scores…) et donneront accès à des moyennes, des records ainsi que des indicateurs de progression.</string>
     <string name="next">Suivant</string>
-    <string name="tuto_1_second_text">Avant de commencer, il existe des prérequis quant à son utilisation : \n \n - Le projet est lié à la plateforme MKCentral, il est obligatoire d\'être inscrit en tant que joueur sur le site. \n \n - Il est aussi obligatoire d\'avoir un compte Discord lié à son profil MKCentral. \n \n  Si l\'une de ces conditions n\'est pas remplie, il te sera impossible de t\'inscrire sur l\'application.</string>
+    <string name="tuto_1_second_text">Avant de commencer, il existe des prérequis quant à son utilisation :\n\n- Le projet est lié à la plateforme MKCentral, il est obligatoire d\'être inscrit en tant que joueur sur le site.\n\n- Il est aussi obligatoire d\'avoir un compte Discord lié à son profil MKCentral.\n\nSi l\'une de ces conditions n\'est pas remplie, il te sera impossible de t\'inscrire sur l\'application.</string>
     <string name="tuto_2_title">Autoriser l\'ouverture des liens</string>
-    <string name="tuto_2_text">Avant toute chose, l\'application a besoin d\'avoir accès à quelques autorisations, à commencer par l\'ouverture des liens dédiés. Cela est nécessaire afin de t\'authentifier avec Discord. \n \n Cette autorisation est demandée sur les appareils à partir de Android 12.</string>
+    <string name="tuto_2_text">Avant toute chose, l\'application a besoin d\'avoir accès à quelques autorisations, à commencer par l\'ouverture des liens dédiés. Cela est nécessaire afin de t\'authentifier avec Discord.\n\nCette autorisation est demandée sur les appareils à partir de Android 12.</string>
     <string name="tuto_2_button">Réglage des liens</string>
     <string name="tuto_2_second_text">Une fois dans les paramètres, il te suffit de sélectionner \"Ajouter un lien\" et d\'ajouter le lien \"statsmkworld.com\" proposé afin d\'autoriser son ouverture dans l\'application.</string>
     <string name="tuto_3_title">Autoriser les notifications</string>
-    <string name="tuto_3_text">L\'application a également besoin de t\'envoyer des notifications pour te tenir informé de l\'avancée de certains processus. \n  \n Cette autorisation est demandée sur les appareils à partir de Android 13.</string>
+    <string name="tuto_3_text">L\'application a également besoin de t\'envoyer des notifications pour te tenir informé de l\'avancée de certains processus.\n\nCette autorisation est demandée sur les appareils à partir de Android 13.</string>
     <string name="enable">Activer</string>
     <string name="tuto_3_second_text">Ne t\'inquiète pas, l\'application ne te spammera sous aucun prétexte.</string>
     <string name="tuto_4_title">Connexion via Discord</string>
@@ -79,7 +79,7 @@
     <string name="tuto_6_title">Tout est prêt !</string>
     <string name="tuto_6_text">Il ne te reste plus qu\'à profiter de toutes les fonctionnalités qu\'offre l\'application. Bonne chance sur les circuits de MKWorld !</string>
     <string name="tuto_7_title">Oups !</string>
-    <string name="tuto_7_message">Une erreur est survenue durant la recherche de ton profil MKCentral. Il y a trois raisons principales :\n \n -Ton compte Discord n\'est pas lié à MKCentral. \n -Le serveur MKCentral ne répond pas \n -Une mauvaise connexion réseau</string>
+    <string name="tuto_7_message">Une erreur est survenue durant la recherche de ton profil MKCentral. Il y a trois raisons principales :\n\n- Ton compte Discord n\'est pas lié à MKCentral.\n- Le serveur MKCentral ne répond pas\n- Une mauvaise connexion réseau</string>
     <string name="retry">Recommencer</string>
     <string name="tuto_7_second_text">Note: Tu dois être inscrit sur MKCentral afin de pouvoir utiliser l\'application.</string>
     <string name="no_app_available">Aucune application ne permet d\'ouvrir cette page.</string>
@@ -117,12 +117,13 @@
     <string name="fetch_wars">Récupération des wars…</string>
     <string name="fetch_seasons">Récupération des saisons…</string>
     <string name="fetch_done">Synchronisation terminée</string>
+    <string name="notification_channel_description">Synchronisation des données</string>
     <string name="logout_confirm">Es-tu sûr(e) de vouloir te déconnecter ?</string>
     <string name="logout_pending_war">Il reste une war à envoyer. Si tu te déconnectes maintenant, elle risque d\'être perdue. Te déconnecter quand même ?</string>
-    <string name="maps_won">Maps gagnées : %1$s/12</string>
+    <string name="maps_won">Courses gagnées : %1$s/12</string>
     <string name="switch_to_member">Basculer en tant que membre</string>
     <string name="switch_to_admin">Basculer en tant qu\'admin</string>
-    <string name="maps_won_title">Maps gagnées</string>
+    <string name="maps_won_title">Courses gagnées</string>
     <string name="statistics">Statistiques</string>
     <string name="win_short">V</string>
     <string name="tie_short">N</string>
@@ -143,9 +144,9 @@
     <string name="rankings_sort_score">Score moy.</string>
     <string name="occurrences">Occurrences</string>
     <string name="rankings_sort_frequency">Fréquence</string>
-    <string name="rankings_search_player">Rechercher un joueur</string>
-    <string name="rankings_search_opponent">Rechercher une équipe</string>
-    <string name="rankings_search_track">Rechercher un circuit</string>
+    <string name="rankings_search_player">Rechercher un joueur…</string>
+    <string name="rankings_search_opponent">Rechercher une équipe…</string>
+    <string name="rankings_search_track">Rechercher un circuit…</string>
     <string name="members">Membres</string>
     <string name="rankings_min_occurrences">Minimum : %1$d</string>
     <!-- Stats supplémentaires (bis) : forme récente, contribution, régularité… -->
@@ -158,7 +159,7 @@
     <string name="form_score">Score moyen</string>
     <string name="form_score_team">Écart moyen</string>
     <string name="average_position_short">Position moy.</string>
-    <string name="average_map_score_short">Score moy./map</string>
+    <string name="average_map_score_short">Score moy./course</string>
     <string name="shocks_per_war_short">Shocks/war</string>
     <string name="avg_win_margin">Marge moyenne de victoire</string>
     <string name="avg_loss_margin">Marge moyenne de défaite</string>
@@ -214,7 +215,7 @@
     <string name="addwar_step_recap">3 · Récap</string>
     <string name="opponent">Adversaire</string>
     <string name="addwar_recap_players">Ta line-up</string>
-    <string name="addwar_search_team">Rechercher une équipe / un tag</string>
+    <string name="addwar_search_team">Rechercher une équipe / un tag…</string>
     <string name="addwar_select_opponent">Sélectionner l\'adversaire</string>
     <string name="addwar_roster_hint">Logo = équipe, nom + tag = roster : dès qu\'une équipe a plusieurs rosters mkworld, on choisit le roster.</string>
     <string name="addwar_pick_roster">Choisir le roster</string>
@@ -256,7 +257,7 @@
     <string name="addtrack_step_summary">Résumé</string>
     <string name="addtrack_next_positions">Suivant · Positions</string>
     <string name="addtrack_progress">Joueur %1$d / %2$d</string>
-    <string name="addtrack_summary_score">Score de la manche</string>
+    <string name="addtrack_summary_score">Score de la course</string>
     <!-- Écran détails de course -->
     <string name="trackdetails_title">COURSE</string>
     <string name="trackdetails_course_prefix">Course %1$d</string>
@@ -409,6 +410,7 @@
     <string name="new_season_confirm">Démarrer la saison</string>
     <string name="profile_ally_role">Allié</string>
     <string name="profile_ally_external">roster externe</string>
+    <string name="profile_no_ally">Aucun allié pour le moment</string>
     <!-- Écran War en cours -->
     <string name="currentwar_title">WAR EN COURS</string>
     <plurals name="currentwar_tracks_remaining">
@@ -436,10 +438,10 @@
     <string name="period_empty">Aucune war sur cette période</string>
     <!-- Explications des indicateurs de stats (bouton info ⓘ, dialog) -->
     <string name="info_maps_won">Part des courses remportées par l\'équipe (son score de course dépasse la moitié du barème). Mesure la régularité course par course, indépendamment du résultat final de la war. Une course pile à la moitié n\'est pas comptée gagnée. En vue Individuelles, toutes les courses que tu as disputées comptent, et seulement elles.</string>
-    <string name="info_shocks_per_war">Nombre moyen d\'éclairs obtenus par war. Tous les éclairs des courses disputées comptent, même dans les wars jouées en partie ; en vue joueur, la moyenne porte sur toutes les wars où tu as couru au moins une course. Reflet du bagging, qui dépend de la situation (sans rôle fixe). Plus ou moins d\'éclairs n\'est pas un verdict, et cela n\'a pas de lien avec la position finale.</string>
+    <string name="info_shocks_per_war">Nombre moyen de shocks obtenus par war. Tous les shocks des courses disputées comptent, même dans les wars jouées en partie ; en vue joueur, la moyenne porte sur toutes les wars où tu as couru au moins une course. Reflet du bagging, qui dépend de la situation (sans rôle fixe). Plus ou moins de shocks n\'est pas un verdict, et cela n\'a pas de lien avec la position finale.</string>
     <string name="info_form_score_team">Écart de score moyen par war (« +X / -X »). Plus haut = mieux.</string>
-    <string name="info_average_position">Ta place moyenne sur une manche (vue joueur). Les positions vont de P1 (devant) à P12 (derrière). Une position proche de P12 peut venir d\'un choix de bagging, qui dépend de la situation. Toutes les courses que tu as disputées comptent, même dans les wars jouées en partie.</string>
-    <string name="info_average_map_score">Score moyen de l\'équipe par manche, affiché en écart (« +X / -X »), en vue équipe. Plus haut = mieux.</string>
+    <string name="info_average_position">Ta place moyenne sur une course (vue joueur). Les positions vont de P1 (devant) à P12 (derrière). Une position proche de P12 peut venir d\'un choix de bagging, qui dépend de la situation. Toutes les courses que tu as disputées comptent, même dans les wars jouées en partie.</string>
+    <string name="info_average_map_score">Score moyen de l\'équipe par course, affiché en écart (« +X / -X »), en vue équipe. Plus haut = mieux.</string>
     <string name="info_best_win_streak">La plus longue série de victoires consécutives. Repère du meilleur passage ; dépend de la fenêtre sélectionnée.</string>
     <string name="info_worst_loss_streak">La plus longue série de défaites consécutives. Repère du pire passage ; dépend de la fenêtre sélectionnée.</string>
     <string name="info_top6_count">Nombre de courses où les 6 joueurs de l\'équipe occupent les positions 1 à 6. Compte les courses parfaites. Cas exact : une course à cheval haut/bas n\'est ni Top6 ni Bot6. En vue Individuelles, seules comptent les courses que tu as disputées.</string>
@@ -523,7 +525,7 @@
     <string name="debug_sheet_result">Résultat</string>
     <string name="debug_sheet_win">Victoire</string>
     <string name="debug_sheet_loss">Défaite</string>
-    <string name="debug_sheet_shocks">Éclairs</string>
+    <string name="debug_sheet_shocks">Shocks</string>
     <string name="penalty">Pénalité</string>
     <string name="debug_sheet_our_team">Notre équipe</string>
     <string name="debug_sheet_sub">Remplacement</string>
@@ -537,31 +539,25 @@
     <string name="debug_notification_text">Test notification</string>
     <string name="debug_toast_tags_updated">Tags mis à jour</string>
     <string name="debug_toast_player_id_required">Il faut un ID de joueur pour cela</string>
-    <string name="debug_loading_fetch_player">Récupération du joueur...</string>
     <string name="debug_toast_sync_fail_player">Échec de la synchro (récupération du joueur)</string>
     <string name="debug_toast_no_mkworld_roster">Pas de roster mkworld</string>
-    <string name="debug_loading_fetch_team">Récupération de l\'équipe...</string>
-    <string name="debug_loading_fetch_allies">Récupération des alliés...</string>
-    <string name="debug_loading_fetch_teams">Récupération des adversaires...</string>
-    <string name="debug_loading_fetch_wars">Récupération des wars...</string>
-    <string name="debug_loading_fetch_seasons">Récupération des saisons...</string>
     <string name="debug_loading_done">Terminé</string>
     <string name="debug_toast_matrix_on">Matrice activée</string>
-    <string name="debug_loading_matrix_exit">Sortie de la matrice...</string>
+    <string name="debug_loading_matrix_exit">Sortie de la matrice…</string>
     <string name="debug_toast_team_cleared">Équipe vidée</string>
     <string name="debug_toast_team_clear_armed">Équipe vidée au prochain démarrage de war</string>
     <string name="debug_toast_token_invalidated">Token Discord invalidé</string>
     <string name="debug_toast_worker_requested">Synchro (worker) demandée</string>
-    <string name="debug_loading_transfers">Transferts en cours...</string>
-    <string name="debug_loading_diag_opponents">Diagnostic des adversaires inconnus...</string>
-    <string name="debug_loading_reattribute">Réattribution en cours...</string>
+    <string name="debug_loading_transfers">Transferts en cours…</string>
+    <string name="debug_loading_diag_opponents">Diagnostic des adversaires inconnus…</string>
+    <string name="debug_loading_reattribute">Réattribution en cours…</string>
     <string name="debug_toast_reattributed">Réattribution effectuée</string>
-    <string name="debug_loading_delete_war">Suppression de la war...</string>
+    <string name="debug_loading_delete_war">Suppression de la war…</string>
     <string name="debug_toast_war_deleted">War supprimée</string>
-    <string name="debug_loading_diag_players">Diagnostic des joueurs manquants...</string>
-    <string name="debug_loading_add_ally">Ajout de l\'allié...</string>
+    <string name="debug_loading_diag_players">Diagnostic des joueurs manquants…</string>
+    <string name="debug_loading_add_ally">Ajout de l\'allié…</string>
     <string name="debug_toast_ally_added">Allié ajouté</string>
-    <string name="debug_loading_create_test_war">Création de la war de test...</string>
+    <string name="debug_loading_create_test_war">Création de la war de test…</string>
     <string name="debug_toast_test_war_created">War de test créée</string>
     <string name="debug_toast_test_war_failed">Création impossible (war en cours ou illisible, moins de 6 joueurs disponibles, aucun adversaire, score inatteignable ou écriture d\'un joueur échouée)</string>
     <string name="debug_toast_sync_fail_step">Échec de la synchro (étape %1$s)</string>
@@ -572,7 +568,7 @@
     <string name="debug_toast_no_debug_player">Sortie de matrice impossible : aucun ID de joueur debug (vérifier la connexion puis réessayer)</string>
     <string name="debug_toast_operation_failed">Échec : une lecture ou une écriture n\'a pas abouti</string>
     <string name="debug_toast_transfers_done">Transferts effectués</string>
-    <string name="debug_loading_bot_data">Mise à jour des données du bot...</string>
+    <string name="debug_loading_bot_data">Mise à jour des données du bot…</string>
     <string name="debug_toast_bot_data_updated">Données du bot mises à jour</string>
     <string name="debug_update_tags">Mettre à jour les tags</string>
     <string name="tab_pdf_title">Tab (PDF)</string>

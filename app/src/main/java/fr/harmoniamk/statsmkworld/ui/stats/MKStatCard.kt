@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -147,10 +146,10 @@ fun StatHeaderCard(
 
 /** Barre horizontale V/N/D proportionnelle (vert / blanc / rouge) — arrondie, hauteur 13. */
 @Composable
-fun WinTieLossBar(won: Int, tied: Int, loss: Int) {
+private fun WinTieLossBar(won: Int, tied: Int, loss: Int) {
     val total = (won + tied + loss).takeIf { it > 0 } ?: 1
     Row(
-        Modifier.fillMaxWidth().height(13.dp).clip(MKShapes.pill).background(Color(0x38000000))
+        Modifier.fillMaxWidth().height(13.dp).clip(MKShapes.pill).background(Colors.black22)
     ) {
         if (won > 0) Box(Modifier.weight(won.toFloat() / total).fillMaxHeight().background(Colors.green))
         if (tied > 0) Box(Modifier.weight(tied.toFloat() / total).fillMaxHeight().background(Colors.white))
@@ -207,35 +206,7 @@ fun BalanceCard(
 }
 
 /**
- * Grille régulière de « tuiles » valeur + libellé (fond translucide), [columns] colonnes à
- * poids égal, toutes de même largeur. Utilisée par les fiches (« Séries & scores »,
- * « Scores moyens », « Top 6 / Bot 6 »). [accent] optionnel colore la valeur.
- */
-@Composable
-fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
-    tiles.chunked(columns).forEach { rowTiles ->
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = Spacing.s8).height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s8)
-        ) {
-            rowTiles.forEach { tile ->
-                StatTileCell(
-                    value = tile.value,
-                    label = tile.label,
-                    valueStyle = TextStyles.urbanist18White,
-                    valueColor = tile.accent,
-                    labelMaxLines = 2,
-                    borderColor = tile.borderColor,
-                    contentPadding = PaddingValues(Spacing.s10)
-                )
-            }
-            repeat(columns - rowTiles.size) { Spacer(Modifier.weight(1f)) }
-        }
-    }
-}
-
-/**
- * Tuile valeur + libellé (fond translucide) partagée par [StatTiles] et « Chiffres clés » :
+ * Tuile valeur + libellé (fond translucide) partagée par la fiche Circuit et « Chiffres clés » :
  * [valueColor] remplace la couleur du style, [centered] centre le texte, [borderColor] ajoute un liseré.
  */
 @Composable
@@ -264,17 +235,8 @@ fun RowScope.StatTileCell(
     }
 }
 
-/** Tuile valeur + libellé pour [StatTiles] : [accent]/[borderColor] optionnels (Top6/Bot6). */
-class StatTile(
-    val label: String,
-    val value: String,
-    val accent: Color? = null,
-    val borderColor: Color? = null
-)
-
 /**
- * Couleur d'un pourcentage de winrate selon le seuil (mutualisé, fiches Adversaire &
- * Circuit) : **rouge** si < 50 %, **blanc** si = 50 %, **vert** si > 50 %.
+ * Couleur d'un pourcentage de winrate selon le seuil : **rouge** si < 50 %, **blanc** si = 50 %, **vert** si > 50 %.
  */
 private fun winrateColor(winrate: Double): Color = when {
     winrate > 50 -> Colors.green

@@ -87,6 +87,11 @@ fun CurrentWarScreen(
                     Modifier.fillMaxWidth().weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s11)
                 ) {
+                    // Écoute refusée : la war affichée n'est plus à jour.
+                    if (state.value.readError) item {
+                        MKText(text = stringResource(R.string.addwar_error_read), style = TextStyles.mutedBody)
+                    }
+
                     // 1. Carte score : hôte VS adversaire(s), diff + courses restantes.
                     item {
                         WarScoreCard(

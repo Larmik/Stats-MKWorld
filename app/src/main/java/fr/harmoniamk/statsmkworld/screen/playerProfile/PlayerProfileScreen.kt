@@ -38,7 +38,6 @@ import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.getActivity
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.BottomBarInset
@@ -54,7 +53,6 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfo
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileInfoCard
 import fr.harmoniamk.statsmkworld.ui.cells.ProfilePersonCard
-import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.ui.cells.ProfileSettingRow
 import fr.harmoniamk.statsmkworld.ui.cells.RolePill
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
@@ -142,7 +140,8 @@ fun ColumnScope.PlayerProfileContent(
             buttonText = stringResource(R.string.logout_btn),
             secondButtonText = stringResource(R.string.back),
             onButtonClick = viewModel::onLogout,
-            onSecondButtonClick = viewModel::dismissPopup
+            onSecondButtonClick = viewModel::dismissPopup,
+            onDismiss = viewModel::dismissPopup
         )
     }
 
@@ -182,9 +181,9 @@ fun ColumnScope.PlayerProfileContent(
         }
         else -> {
             val roster = player.mkWorldRoster()
-            val avatar = player.userSettings?.avatar?.mkcentralUrl
-            val role = Role.entries.firstOrNull { it.labelRes == state.value.role }
-                ?: Role.LEADER.takeIf { state.value.role == R.string.manager }
+            val avatar = player.userSettings?.avatar
+            val role = state.value.role
+            val isManager = state.value.isManager
 
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
@@ -205,8 +204,8 @@ fun ColumnScope.PlayerProfileContent(
                         MKText(text = player.countryCode.countryFlag, style = TextStyles.reg16Black, resizable = false)
                         MKText(text = player.countryCode.uppercase(), style = TextStyles.reg13WhiteA72, resizable = false)
                         role?.let {
-                            MKText(text = "·", style = TextStyles.reg13WhiteA72, resizable = false)
-                            RolePill(it, stringResource(R.string.manager).takeIf { _ -> state.value.role == R.string.manager })
+                            if (player.countryCode.isNotEmpty()) MKText(text = "·", style = TextStyles.reg13WhiteA72, resizable = false)
+                            RolePill(it, stringResource(R.string.manager).takeIf { _ -> isManager })
                         }
                     }
                 }
@@ -225,8 +224,8 @@ fun ColumnScope.PlayerProfileContent(
                             add(ProfileInfo(stringResource(R.string.profile_info_discord), "@$it"))
                         }
                         add(ProfileInfo(stringResource(R.string.profile_info_join), Date(player.joinDate * 1000).displayedString("dd/MM/yyyy")))
-                        state.value.role?.let {
-                            add(ProfileInfo(stringResource(R.string.profile_info_role), stringResource(it)))
+                        role?.let {
+                            add(ProfileInfo(stringResource(R.string.profile_info_role), stringResource(if (isManager) R.string.manager else it.labelRes)))
                         }
                     }
                     ProfileInfoCard(infos)

@@ -41,11 +41,11 @@
     <string name="roster">Roster</string>
     <string name="actions">Actions</string>
     <string name="races_left">Races left: %1$s</string>
-    <string name="current_war">Currently played</string>
+    <string name="current_war">War in progress</string>
     <string name="save_war">Save war</string>
     <string name="next_race">Next race</string>
     <string name="more_actions">More actions</string>
-    <string name="edit_track">Edit track</string>
+    <string name="edit_track">Edit race</string>
     <string name="track">Track</string>
     <string name="edittrack_tab_positions_shocks">Positions/Shocks</string>
     <string name="shock_count_format">×%1$d</string>
@@ -116,12 +116,13 @@
     <string name="fetch_wars">Fetching wars…</string>
     <string name="fetch_seasons">Fetching seasons…</string>
     <string name="fetch_done">Sync complete</string>
+    <string name="notification_channel_description">Data synchronization</string>
     <string name="logout_confirm">Are you sure you want to log out?</string>
     <string name="logout_pending_war">A war hasn\'t been sent yet. If you log out now, it may be lost. Log out anyway?</string>
     <string name="maps_won">Maps won: %1$s/12</string>
     <string name="validate">Confirm</string>
-    <string name="switch_to_member">Switch as member</string>
-    <string name="switch_to_admin">Switch as admin</string>
+    <string name="switch_to_member">Switch to member</string>
+    <string name="switch_to_admin">Switch to admin</string>
     <string name="maps_won_title">Maps won</string>
     <string name="statistics">Statistics</string>
     <string name="win_short">W</string>
@@ -136,23 +137,23 @@
     <string name="bot6_count">Bot6 count</string>
     <string name="best_maps_section">Best / worst tracks</string>
     <string name="best_opponents_section">Best / worst opponents</string>
-    <!-- Rankings pole -->
+    <!-- Pôle Classements -->
     <string name="rankings_tab_opponents">Opponents</string>
     <string name="rankings_tab_tracks">Tracks</string>
     <string name="winrate">Winrate</string>
     <string name="rankings_sort_score">Avg. score</string>
     <string name="occurrences">Occurrences</string>
     <string name="rankings_sort_frequency">Frequency</string>
-    <string name="rankings_search_player">Search for a player</string>
-    <string name="rankings_search_opponent">Search for a team</string>
-    <string name="rankings_search_track">Search for a track</string>
+    <string name="rankings_search_player">Search for a player…</string>
+    <string name="rankings_search_opponent">Search for a team…</string>
+    <string name="rankings_search_track">Search for a track…</string>
     <string name="members">Members</string>
     <string name="rankings_min_occurrences">Minimum: %1$d</string>
     <!-- Stats supplémentaires (bis) : forme récente, contribution, régularité… -->
     <string name="last_n_short">Last %1$d</string>
     <string name="all_time">All-time</string>
     <string name="period_season">Season</string>
-    <!-- Season filter -->
+    <!-- Filtre par saison -->
     <string name="season_label">Season %1$d</string>
     <string name="all_seasons">All seasons</string>
     <string name="form_score">Average score</string>
@@ -195,7 +196,7 @@
     </plurals>
     <string name="home_streak_record">Ongoing — record: %1$d</string>
     <string name="see_all">See all →</string>
-    <!-- Wars pole -->
+    <!-- Pôle Wars -->
     <plurals name="wars_count">
         <item quantity="one">%1$d war</item>
         <item quantity="other">%1$d wars</item>
@@ -207,14 +208,14 @@
     <string name="wars_filter_losses">Losses</string>
     <string name="mode_12_players">12 players</string>
     <string name="mode_24_players">24 players</string>
-    <!-- AddWar wizard — New war screen -->
+    <!-- AddWar wizard — écran Nouvelle war -->
     <string name="addwar_title">NEW WAR</string>
     <string name="addwar_step_opponent">1 · Opponent</string>
     <string name="addwar_step_players">2 · Players</string>
     <string name="addwar_step_recap">3 · Summary</string>
     <string name="opponent">Opponent</string>
     <string name="addwar_recap_players">Your line-up</string>
-    <string name="addwar_search_team">Search for a team / tag</string>
+    <string name="addwar_search_team">Search for a team / tag…</string>
     <string name="addwar_select_opponent">Select the opponent</string>
     <string name="addwar_roster_hint">Logo = team, name + tag = roster: as soon as a team has several mkworld rosters, you pick the roster.</string>
     <string name="addwar_pick_roster">Choose the roster</string>
@@ -249,7 +250,7 @@
     <string name="war_kind_official">Official</string>
     <string name="addwar_previous">Previous</string>
     <string name="addwar_start_war">Start the war</string>
-    <!-- AddTrack wizard — Add a race screen -->
+    <!-- AddTrack wizard — écran Ajouter une course -->
     <string name="addtrack_title">ADD A RACE</string>
     <string name="addtrack_step_intermission">Intermission</string>
     <string name="addtrack_step_positions">Positions</string>
@@ -257,12 +258,12 @@
     <string name="addtrack_next_positions">Next · Positions</string>
     <string name="addtrack_progress">Player %1$d / %2$d</string>
     <string name="addtrack_summary_score">Race score</string>
-    <!-- Track details screen -->
+    <!-- Écran détails de course -->
     <string name="trackdetails_title">RACE</string>
     <string name="trackdetails_course_prefix">Race %1$d</string>
     <string name="trackdetails_positions_shocks">Positions &amp; shocks</string>
     <string name="trackdetails_edit">Edit race</string>
-    <!-- War details screen -->
+    <!-- Écran détails de la war -->
     <string name="wardetails_title">WAR DETAILS</string>
     <string name="wardetails_player_ranking">Player ranking</string>
     <string name="wardetails_generate_tab">Generate Tab (PDF)</string>
@@ -284,7 +285,7 @@
     </plurals>
     <string name="wardetails_see_opponent">See opponent</string>
     <string name="points_short">pts</string>
-    <!-- Stats pole — Statistics screen -->
+    <!-- Pôle Stats — écran Statistiques -->
     <string name="stats_scope_individual">Individual</string>
     <string name="stats_me_tag">you</string>
     <plurals name="stats_player_subtitle">
@@ -333,12 +334,12 @@
     <string name="stats_amplitude_min">Min score</string>
     <string name="stats_amplitude_max">Max score</string>
     <string name="times_played_short">Played</string>
-    <!-- Participation rate: presence of the player in the team's wars over the period. -->
+    <!-- Taux de participation, présence du joueur aux wars de l'équipe sur la période. -->
     <string name="participation_rate">Participation rate</string>
     <string name="participation_rate_short">Participation</string>
     <string name="empty_wars">No war this season</string>
     <string name="stats_no_data">No data for this period</string>
-    <!-- Opponent &amp; Track detail sheets -->
+    <!-- Fiches détail Adversaire &amp; Circuit -->
     <plurals name="opponent_detail_header">
         <item quantity="one">%1$d matchup · last: %2$s</item>
         <item quantity="other">%1$d matchups · last: %2$s</item>
@@ -402,14 +403,15 @@
     <string name="profile_setting_multiroster_sub">Stats across all rosters (restart required)</string>
     <string name="profile_setting_debug">Debug / Matrix</string>
     <string name="profile_setting_debug_sub">Staff only</string>
-    <!-- Seasons -->
+    <!-- Saisons -->
     <string name="profile_setting_new_season">Start a new season</string>
     <string name="new_season_dialog_title">New season</string>
     <string name="new_season_dialog_message">You are about to close the current season and start a new one. This action is important and irreversible: the current season will be permanently locked. Are you sure?</string>
     <string name="new_season_confirm">Start the season</string>
     <string name="profile_ally_role">Ally</string>
     <string name="profile_ally_external">external roster</string>
-    <!-- Current war screen -->
+    <string name="profile_no_ally">No ally yet</string>
+    <!-- Écran War en cours -->
     <string name="currentwar_title">WAR IN PROGRESS</string>
     <plurals name="currentwar_tracks_remaining">
         <item quantity="one">%1$d race left</item>
@@ -420,10 +422,10 @@
         <item quantity="other">%1$d shocks</item>
     </plurals>
     <string name="currentwar_tracks_count">Races played · %1$d</string>
-    <string name="currentwar_opponent_scores">Opponent teams scores</string>
+    <string name="currentwar_opponent_scores">Opponent team scores</string>
     <string name="currentwar_opponent_scores_hint">Enter each opponent team score before validating. Total to split: %1$d points (penalties excluded).</string>
     <string name="currentwar_save_scores">Enter &amp; validate</string>
-    <!-- "View by period" screen : line-up form assistant over a date range. -->
+    <!-- Écran « Voir par période » : aide à la composition des line-ups sur une plage de dates. -->
     <string name="period_view">View by period</string>
     <string name="period_title">By period</string>
     <string name="period_from">From</string>
@@ -434,7 +436,7 @@
         <item quantity="other">%1$d wars over the period</item>
     </plurals>
     <string name="period_empty">No war over this period</string>
-    <!-- Stat indicator explanations (info button ⓘ, dialog) -->
+    <!-- Explications des indicateurs de stats (bouton info ⓘ, dialog) -->
     <string name="info_maps_won">Share of races won by the team (its race score exceeds half of the scale). Measures race-by-race consistency, regardless of the final war result. A race exactly at half is not counted as won. In the Individual view, every race you ran counts, and only those.</string>
     <string name="info_shocks_per_war">Average number of lightning items obtained per war. Every lightning from the races played counts, even in wars played partially; in the player view, the average covers every war in which you ran at least one race. Reflects bagging, which depends on the situation (no fixed role). More or fewer lightnings is not a verdict, and it is unrelated to the final position.</string>
     <string name="info_form_score_team">Average team score gap per war (“+X / -X”). Higher = better.</string>
@@ -537,31 +539,25 @@
     <string name="debug_notification_text">Test notification</string>
     <string name="debug_toast_tags_updated">Tags updated</string>
     <string name="debug_toast_player_id_required">A player ID is required for this</string>
-    <string name="debug_loading_fetch_player">Fetching player...</string>
     <string name="debug_toast_sync_fail_player">Sync failed (fetching player)</string>
     <string name="debug_toast_no_mkworld_roster">No mkworld roster</string>
-    <string name="debug_loading_fetch_team">Fetching team...</string>
-    <string name="debug_loading_fetch_allies">Fetching allies...</string>
-    <string name="debug_loading_fetch_teams">Fetching opponents...</string>
-    <string name="debug_loading_fetch_wars">Fetching wars...</string>
-    <string name="debug_loading_fetch_seasons">Fetching seasons...</string>
     <string name="debug_loading_done">Done</string>
     <string name="debug_toast_matrix_on">Matrix enabled</string>
-    <string name="debug_loading_matrix_exit">Leaving the matrix...</string>
+    <string name="debug_loading_matrix_exit">Leaving the matrix…</string>
     <string name="debug_toast_team_cleared">Team cleared</string>
     <string name="debug_toast_team_clear_armed">Team will be cleared at next war start</string>
     <string name="debug_toast_token_invalidated">Discord token invalidated</string>
     <string name="debug_toast_worker_requested">Sync (worker) requested</string>
-    <string name="debug_loading_transfers">Transfers in progress...</string>
-    <string name="debug_loading_diag_opponents">Diagnosing unknown opponents...</string>
-    <string name="debug_loading_reattribute">Reassigning...</string>
+    <string name="debug_loading_transfers">Transfers in progress…</string>
+    <string name="debug_loading_diag_opponents">Diagnosing unknown opponents…</string>
+    <string name="debug_loading_reattribute">Reassigning…</string>
     <string name="debug_toast_reattributed">Reassignment done</string>
-    <string name="debug_loading_delete_war">Deleting war...</string>
+    <string name="debug_loading_delete_war">Deleting war…</string>
     <string name="debug_toast_war_deleted">War deleted</string>
-    <string name="debug_loading_diag_players">Diagnosing missing players...</string>
-    <string name="debug_loading_add_ally">Adding ally...</string>
+    <string name="debug_loading_diag_players">Diagnosing missing players…</string>
+    <string name="debug_loading_add_ally">Adding ally…</string>
     <string name="debug_toast_ally_added">Ally added</string>
-    <string name="debug_loading_create_test_war">Creating test war...</string>
+    <string name="debug_loading_create_test_war">Creating test war…</string>
     <string name="debug_toast_test_war_created">Test war created</string>
     <string name="debug_toast_test_war_failed">Cannot create (war in progress or unreadable, fewer than 6 players available, no opponent, unreachable score or player write failed)</string>
     <string name="debug_toast_sync_fail_step">Sync failed (step %1$s)</string>
@@ -572,7 +568,7 @@
     <string name="debug_toast_no_debug_player">Cannot exit matrix: no debug player ID (check the connection and retry)</string>
     <string name="debug_toast_operation_failed">Failed: a read or write did not succeed</string>
     <string name="debug_toast_transfers_done">Transfers done</string>
-    <string name="debug_loading_bot_data">Updating bot data...</string>
+    <string name="debug_loading_bot_data">Updating bot data…</string>
     <string name="debug_toast_bot_data_updated">Bot data updated</string>
     <string name="debug_update_tags">Update tags</string>
     <string name="tab_pdf_title">Tab (PDF)</string>

@@ -33,7 +33,4 @@ data class WarEntity(
     /** War jouée en entier par le joueur ; `false` si aucune course. */
     fun playedWholeWar(playerId: String?): Boolean =
         !warTracks.isNullOrEmpty() && warTracks.all { it.hasPlayer(playerId) }
-    fun hasTeam(teamId: String?): Boolean {
-        return teamHost == teamId || teamOpponent.contains(teamId)
-    }
 }

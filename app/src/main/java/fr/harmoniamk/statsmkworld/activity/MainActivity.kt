@@ -28,7 +28,6 @@ import fr.harmoniamk.statsmkworld.screen.RootScreen
 import fr.harmoniamk.statsmkworld.ui.MKDialog
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -74,7 +73,6 @@ class MainActivity : AppCompatActivity() {
         viewModel.processIntent(intent)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         viewModel.state
-            .filterNotNull()
             .onEach {
                 if (it.needUpdate) {
                     splashscreen.setKeepOnScreenCondition { false }

@@ -2,6 +2,7 @@
 
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.onEach
 import fr.harmoniamk.statsmkworld.extension.displayName
 import kotlinx.coroutines.flow.filterNotNull
@@ -39,6 +40,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -102,6 +105,17 @@ class WarListViewModel @AssistedInject constructor(
     private var lastCurrentWar: Pair<String?, War?>? = null
     private var lastIsAdmin = false
 
+    // Partagé une seule fois pour le VM ; valeur associée à son roster (pas de rejeu d'un autre).
+    private val sharedCurrentWar = currentRosterId
+        .distinctUntilChanged()
+        .flatMapLatest { rosterId ->
+            (rosterId?.let { firebaseRepository.listenToCurrentWar(it) } ?: emptyFlow())
+                // Lecture refusée : la dernière valeur reste.
+                .catch {}
+                .map { rosterId to it }
+        }
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
+
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
     private data class Sources(
         val wars: List<WarEntity>,
@@ -115,7 +129,10 @@ class WarListViewModel @AssistedInject constructor(
     val state = currentRosterId
         // `listenToCurrentWar` alimente `State.currentWar` (gating du bouton), pas le filtrage.
         .flatMapLatest { rosterId ->
-            val currentWarFlow = rosterId?.let { firebaseRepository.listenToCurrentWar(it) } ?: emptyFlow()
+            // Un seul écouteur RTDB, partagé par la war en cours et la lecture du rôle.
+            val currentWarFlow = sharedCurrentWar
+                .filter { it.first == rosterId }
+                .map { it.second }
             val history = combine(
                 databaseRepository.getWars(),
                 // Amorce : l'historique Room s'affiche sans attendre le réseau.
@@ -124,8 +141,6 @@ class WarListViewModel @AssistedInject constructor(
                         lastCurrentWar = rosterId to it
                         true to it
                     }
-                    // Lecture refusée : la dernière valeur reste.
-                    .catch {}
                     .onStart { emit(lastCurrentWar?.takeIf { it.first == rosterId }?.let { true to it.second } ?: (false to null)) },
                 seasonRepository.seasonFilter,
                 databaseRepository.getSeasons(),
@@ -187,7 +202,6 @@ class WarListViewModel @AssistedInject constructor(
             // Relu à chaque émission du listener ; lecture en échec (`null`) retentée, la RTDB
             // ne réémettant pas une valeur inchangée au retour du réseau.
             val isAdmin = currentWarFlow
-                .catch {}
                 .mapLatest {
                     var role = currentRoleUseCase.currentRoleOrNull()
                     while (role == null) {

@@ -18,7 +18,6 @@ import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
-import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
@@ -80,8 +79,7 @@ fun PlayerMapsRankingScreen(
                 if (rows.isEmpty()) MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
                 else RankingFrame {
                     podiumRows(
-                        items = rows,
-                        contentColor = Colors.white
+                        items = rows
                     )
                 }
             }

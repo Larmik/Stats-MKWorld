@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import com.google.android.gms.tasks.Task
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
@@ -10,13 +9,12 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import fr.harmoniamk.statsmkworld.extension.awaitResult
 import fr.harmoniamk.statsmkworld.model.local.MarkdownSyntax
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.resume
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Traduction sur l'appareil (ML Kit, sans clé ni backend) des textes Markdown anglais de MKCentral
@@ -105,12 +103,6 @@ class TranslationRepository @Inject constructor() : TranslationRepositoryInterfa
                 (translator.translate(text).awaitResult().getOrNull() ?: text) +
                 segment.takeLastWhile { it.isWhitespace() }
         }
-    }
-
-    /** Pont `Task` → coroutine (`kotlinx-coroutines-play-services` non déclaré). */
-    private suspend fun <T> Task<T>.awaitResult(): Result<T> = suspendCancellableCoroutine { continuation ->
-        addOnSuccessListener { continuation.resume(Result.success(it)) }
-        addOnFailureListener { continuation.resume(Result.failure(it)) }
     }
 
     private companion object {

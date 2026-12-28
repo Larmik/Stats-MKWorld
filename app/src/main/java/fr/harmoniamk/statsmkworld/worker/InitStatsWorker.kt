@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.firstOrNull
  */
 @HiltWorker
 class InitStatsWorker @AssistedInject constructor(
-    @Assisted private val context: Context,
-    @Assisted private val workerParams: WorkerParameters,
+    @Assisted context: Context,
+    @Assisted workerParams: WorkerParameters,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
@@ -43,6 +43,6 @@ class InitStatsWorker @AssistedInject constructor(
             else -> tournamentRepository.translateTournaments()
         }
         // Après les tournois, qui ne dépendent pas de cette lecture : l'échec déclenche une nouvelle tentative.
-        check(seasonsRead != false) { "Lecture des saisons en échec" }
+        if (seasonsRead == false) throw NetworkReadException("Lecture des saisons en échec")
     }
 }

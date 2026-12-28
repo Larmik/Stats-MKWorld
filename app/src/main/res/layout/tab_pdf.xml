@@ -53,7 +53,6 @@
                 android:gravity="center"
                 android:orientation="vertical">
                 <LinearLayout
-                    android:id="@+id/tab_winner_team_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="10dp"
@@ -648,7 +647,6 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/tab_loser_team_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="10.dp"

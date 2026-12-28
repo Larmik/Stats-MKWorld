@@ -31,13 +31,16 @@ class DebugSessionViewModel @Inject constructor(
     // Session sans OAuth depuis l'écran de connexion : même chemin que le login réel.
     // unlinkedDiscord : discordId vide (C-DiscordNonLié).
     fun onSession(playerId: String, unlinkedDiscord: Boolean) {
+        // Loader posé dès l'appui : il sert aussi de garde contre le double appui.
+        if (_sharedLoading.value != null) return
+        _sharedLoading.value = R.string.debug_session_logging_in
         viewModelScope.launch {
             val player = playerId.takeIf { it.isNotEmpty() }?.let { mkCentralRepository.getPlayer(it).successResponse }
             if (player?.mkWorldRoster() == null) {
+                _sharedLoading.emit(null)
                 _sharedToast.emit(R.string.debug_session_player_not_found)
                 return@launch
             }
-            _sharedLoading.emit(R.string.debug_session_logging_in)
             val discordId = if (unlinkedDiscord) "" else player.discord?.discordID.orEmpty()
             val teamId = loginUseCase.loginOrRestore(player, discordId)
             _sharedLoading.emit(null)

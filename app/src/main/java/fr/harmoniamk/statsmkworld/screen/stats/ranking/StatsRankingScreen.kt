@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.ranking
 
+import fr.harmoniamk.statsmkworld.model.local.RankingItem
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.extension.displayName
@@ -142,12 +144,12 @@ fun StatsRankingScreen(
                 when (state.tab) {
                     RankingTab.PLAYERS -> state.playerSections.forEach { section ->
                         item(key = "section-${section.titleRes}") { SectionLabel(stringResource(section.titleRes)) }
-                        podiumRows(section.players.map { podiumEntryOf(it) }, contentColor = Colors.white, keyPrefix = "${section.titleRes}-") { player ->
+                        podiumRows(section.players.map { podiumEntryOf(it) }, keyPrefix = "${section.titleRes}-") { player ->
                             onStats(StatsType.PlayerStats(player.player.id, kindFilter = state.kindFilter))
                         }
                     }
 
-                    RankingTab.OPPONENTS -> podiumRows(state.opponents.map { podiumEntryOf(it) }, contentColor = Colors.white) { opponent ->
+                    RankingTab.OPPONENTS -> podiumRows(state.opponents.map { it.toPodiumEntry() to it }) { opponent ->
                         // Propage la saison active → la fiche détail est filtrée comme le classement.
                         onStats(
                             StatsType.OpponentStats(
@@ -158,7 +160,7 @@ fun StatsRankingScreen(
                         )
                     }
 
-                    RankingTab.TRACKS -> podiumRows(state.tracks.map { podiumEntryOf(it, is24p) }, contentColor = Colors.white) { track ->
+                    RankingTab.TRACKS -> podiumRows(state.tracks.map { podiumEntryOf(it, is24p) }) { track ->
                         onStats(
                             StatsType.MapStats(
                                 trackIndex = track.stats.map?.map { it.ordinal },
@@ -184,18 +186,6 @@ private fun podiumEntryOf(ranking: RankingItem.PlayerRanking): Pair<PodiumEntry,
         stats = listOf(
             R.string.times_played_short to ranking.warsPlayedLabel,
             R.string.participation_rate_short to ranking.participationRateLabel,
-            R.string.winrate to ranking.winrateLabel,
-            R.string.form_score to ranking.averageLabel
-        )
-    ) to ranking
-
-private fun podiumEntryOf(ranking: RankingItem.OpponentRanking): Pair<PodiumEntry, RankingItem.OpponentRanking> =
-    // Nom/tag du roster, logo de l'équipe (non résolu déjà dégradé côté données).
-    PodiumEntry(
-        name = ranking.team.name,
-        logo = ranking.team.logo,
-        stats = listOf(
-            R.string.times_played_short to ranking.warsPlayedLabel,
             R.string.winrate to ranking.winrateLabel,
             R.string.form_score to ranking.averageLabel
         )

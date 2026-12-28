@@ -6,7 +6,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
-import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.stats.RankingListScreen
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
@@ -26,6 +25,6 @@ fun MapOpponentsRankingScreen(
         loading = state.loading,
         isEmpty = state.opponents.isEmpty()
     ) {
-        podiumRows(items = state.opponents.map { opponent -> opponent.toPodiumEntry() to opponent }, contentColor = Colors.white)
+        podiumRows(items = state.opponents.map { opponent -> opponent.toPodiumEntry() to opponent })
     }
 }

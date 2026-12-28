@@ -51,7 +51,7 @@ interface WorkerRepositoryModule {
 
 
 /** Implémentation WorkManager de [WorkerRepositoryInterface]. */
-class WorkerRepository @Inject constructor(@ApplicationContext val context: Context) : WorkerRepositoryInterface {
+class WorkerRepository @Inject constructor(@ApplicationContext private val context: Context) : WorkerRepositoryInterface {
 
     private val manager = WorkManager.getInstance(context)
 

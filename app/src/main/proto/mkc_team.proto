@@ -26,6 +26,7 @@ message MKCTeamRosterProto {
     string mode = 4;
     string name = 5;
     string tag = 6;
+    // 8 à 10 : jamais écrits par le miroir Kotlin (toujours à leur valeur par défaut).
     int32 is_recruiting = 8;
     int32 is_active = 9;
     string approval_status = 10;
@@ -36,11 +37,12 @@ message MKCTeamRosterProto {
 
 
 
-// Message principal pour un joueur
+// Joueur d'un roster.
 message MKCTeamPlayerProto {
     int64 player_id = 1;
     string name = 2;
     string country_code = 3;
+    // 4 à 6, 9 et 10 : jamais écrits par le miroir Kotlin (toujours à leur valeur par défaut).
     bool is_banned = 4;
     MKCDiscordInfoProto discord = 5;
     int64 join_date = 6;

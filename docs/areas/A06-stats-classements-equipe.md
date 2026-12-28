@@ -25,7 +25,7 @@ Aucune stat n'est stockée : tout est recalculé en mémoire depuis Room, hors t
 - `screen/stats/full/StatsFullViewModel` — stats par fenêtre (joueur, équipe, circuits), podiums d'adversaires, contributeurs ; partagé avec les classements entiers.
 - `screen/stats/full/StatsFullScreen` — `individualSections`, `teamSections` et leurs cartes.
 - `screen/stats/full/PlayerMapsRankingScreen`, `PlayerOpponentsRankingScreen` — classements entiers, tri local.
-- `screen/stats/ranking/StatsRankingViewModel` — `RankingTab`, `SortType`, `RankingItem`, `Rankings`, `recompute` / `finalize`.
+- `screen/stats/ranking/StatsRankingViewModel` — `RankingTab`, `SortType`, `Rankings`, `recompute` / `finalize`.
 - `screen/stats/ranking/StatsRankingScreen` — pôle Classements, `MinOccurrencesSlider`.
 - `screen/stats/map/MapDetailViewModel` / `MapDetailScreen` — fiche circuit ; `Map{Pilots,Baggers,Opponents}RankingScreen` pour les listes entières.
 - `screen/stats/opponent/OpponentDetailViewModel` / `OpponentDetailScreen` — fiche adversaire ; `Opponent{Tracks,Pilots,Baggers}RankingScreen`.
@@ -36,7 +36,7 @@ Aucune stat n'est stockée : tout est recalculé en mémoire depuis Room, hors t
 
 - **Utilise** : `DatabaseRepository`, `DataStoreRepository`, `FirebaseRepository`, `SeasonRepository`, `AllyRepository`, `MKCentralRepository`, `CurrentRoleUseCase` ; moteur `extension/ListExtension.kt`, `extension/TrackStatsExtension.kt`, `model/local/{Stats,WarDetails,SeasonFilter}.kt` ; composants `ui/stats/`, `ui/cells/`.
 - **Utilisée par** : `screen/home/HomeScreen` (pôles Stats et Classements), `RootScreen` (fiches et classements entiers), `screen/profile/ProfileScreen` (contenu de l'équipe).
-- **Routes** : `Statsfull/{userId}/{kind}` (+ `/Maps|Opponents/{isTeam}/{window}/{sort}`), `Map/{trackIndex}/…` (+ `/Pilots`, `/Baggers`, `/Opponents`), `Opponent/{teamId}/{userId}/{season}/{kind}` (+ `/Tracks`, `/Pilots`, `/Baggers`), `Team/Profile/{id}`.
+- **Routes** : `Statsfull/{userId}/{kind}` (+ `/Maps|Opponents/{isTeam}/{window}/{sort}`), `Map/{trackIndex}/…` (+ `/Pilots`, `/Baggers`, `/Opponents`), `Opponent/{teamId}/{season}/{kind}` (+ `/Tracks`, `/Pilots`, `/Baggers`), `Team/Profile/{id}`.
 - **Calcul** : Room `War` → filtres saison, Amicaux / Officiels, roster, 12p → `WarDetails` → `withFullStats` / `withTrackStats` (`Dispatchers.Default`, annulable) → `State` → écran.
 - **Saison** : globale dans les pôles (`SeasonRepository`), figée dans la route pour les fiches.
 - **Équipe** : Room s'affiche, puis complété par les rôles RTDB et les avatars MKCentral.

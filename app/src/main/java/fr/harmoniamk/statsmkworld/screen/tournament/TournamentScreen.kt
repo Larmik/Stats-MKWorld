@@ -5,7 +5,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import android.content.Intent
 import fr.harmoniamk.statsmkworld.ui.TextStyles
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,7 +45,6 @@ fun TournamentScreen(viewModel: TournamentViewModel, onBack: () -> Unit) {
     // Bascule traduction / original : état UI local, conservé à la rotation.
     var showOriginal by rememberSaveable { mutableStateOf(false) }
 
-    BackHandler { onBack() }
     BaseScreen(
         title = state.value.tournament?.let { stringResource(it.label) },
         onBack = onBack,

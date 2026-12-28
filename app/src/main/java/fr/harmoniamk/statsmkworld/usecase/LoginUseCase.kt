@@ -5,17 +5,17 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
 import kotlinx.coroutines.flow.firstOrNull
+import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
-import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
-import java.util.Date
 
 /** Date de synchro d'une session ouverte sans synchro complète : non nulle (session valide), jamais affichée. */
 const val NEVER_FULLY_SYNCED = 1L

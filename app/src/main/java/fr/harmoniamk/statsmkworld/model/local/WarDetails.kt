@@ -3,28 +3,24 @@ package fr.harmoniamk.statsmkworld.model.local
 import android.os.Parcelable
 import androidx.annotation.DrawableRes
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.extension.is24p
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
+import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedString
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import kotlinx.parcelize.Parcelize
-import java.io.Serializable
 import java.util.Date
 import kotlin.math.sign
 
-
 @Parcelize
-data class WarDetails(val war: War): Serializable, Parcelable {
-
-
+data class WarDetails(val war: War): Parcelable {
 
     val date = Date(war.id).displayedString("dd/MM/yyyy")
 
     val warTracks = war.tracks.map { WarTrackDetails(it, war.is24p) }
-
 
     /**
      *  12 players
@@ -50,8 +46,8 @@ data class WarDetails(val war: War): Serializable, Parcelable {
     /** Fond des tabs (local et HLorenzi) : circuit de la course au meilleur score d'équipe, repli RSL. */
     @get:DrawableRes
     val tabBackground: Int
-        get() = warTracks.maxByOrNull { track -> track.teamScore }?.index?.lastOrNull()?.toIntOrNull()
-            ?.let { Maps.entries.getOrNull(it) }?.background ?: R.drawable.rsl
+        get() = warTracks.maxByOrNull { track -> track.teamScore }?.maps?.displayedMap()?.background
+            ?: R.drawable.rsl
 
     /**
      *  24 players
@@ -61,7 +57,6 @@ data class WarDetails(val war: War): Serializable, Parcelable {
         true -> (listOf(war.teamHost) + war.teamOpponent).map { WarScore(teamId = it, score = 0) }
         else -> war.scores.map { it.copy(score = penaltyAdjustedScore(it)) }.sortedByDescending { it.score }
     }
-
 
     val diffs =
         when (war.scores.isEmpty()) {
@@ -114,7 +109,7 @@ data class WarDetails(val war: War): Serializable, Parcelable {
 }
 
 @Parcelize
-data class WarTrackDetails(val track: WarTrack, val is24p: Boolean): Parcelable, Serializable {
+data class WarTrackDetails(val track: WarTrack, val is24p: Boolean): Parcelable {
 
     val index
         get() = track.index
@@ -125,15 +120,9 @@ data class WarTrackDetails(val track: WarTrack, val is24p: Boolean): Parcelable,
 
     val teamScore: Int = track.positions.sumOf { it.position.positionToPoints(is24p) }
 
-    private val opponentScore: Int = run {
-        val maxPointsPerTrack = when (is24p) {
-            true -> ScoringConstants.MAX_POINTS_PER_TRACK_24P
-            else -> ScoringConstants.MAX_POINTS_PER_TRACK_12P
-        }
-        teamScore.takeIf { it != 0 }?.let { maxPointsPerTrack - it } ?: 0
-    }
+    private val opponentScore: Int = track.opponentScore(is24p)
 
-    private val diffScore: Int = track.diffScore(is24p)
+    val diffScore: Int = track.diffScore(is24p)
 
     val displayedResult: String = "$teamScore - $opponentScore"
 

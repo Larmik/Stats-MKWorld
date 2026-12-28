@@ -53,7 +53,7 @@ fun Context.sendNotification(label: String) {
     val channelId = "CHANNEL_ID"
     val builder = NotificationCompat.Builder(this, channelId)
         .setSmallIcon(R.drawable.ic_bell)
-        .setContentTitle("Stats MKWorld")
+        .setContentTitle(getString(R.string.app_name))
         .setContentText(label)
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
         // Clic : ouvre (ou ramène au premier plan) l'app sur l'Accueil.
@@ -66,11 +66,10 @@ fun Context.sendNotification(label: String) {
         )
         .setAutoCancel(true)
 
-    val name = "Stats MKWorld"
-    val descriptionText = label
+    val name = getString(R.string.app_name)
     val importance = NotificationManager.IMPORTANCE_DEFAULT
     val channel = NotificationChannel(channelId, name, importance).apply {
-        description = descriptionText
+        description = getString(R.string.notification_channel_description)
     }
     val notificationManager: NotificationManager = applicationContext.getSystemService(
         NOTIFICATION_SERVICE

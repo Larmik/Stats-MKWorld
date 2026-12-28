@@ -3,7 +3,6 @@ package fr.harmoniamk.statsmkworld.model.firebase
 import android.os.Parcelable
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import kotlinx.parcelize.Parcelize
-import java.io.Serializable
 
 @Parcelize
 data class War(
@@ -23,7 +22,7 @@ data class War(
     var playerHostId: Long = 0L,
     /** Tournoi officiel ([fr.harmoniamk.statsmkworld.model.local.Tournament.name]) ; `null` = war amicale. Fixé à la création. */
     var tournamentId: String? = null
-): Serializable, Parcelable {
+): Parcelable {
 
     constructor(entity: WarEntity): this(
         id = entity.id.toLong(),

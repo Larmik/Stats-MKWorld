@@ -71,13 +71,14 @@ class PlayerProfileViewModel @AssistedInject constructor(
         val player: MKCPlayer? = null,
         val buttonVisible: Boolean = false,
         val isAlly: Boolean = false,
-        @StringRes val role: Int? = null,
+        val role: Role? = null,
+        // Manager MKCentral non leader : libellé propre, mêmes droits que le rôle affiché.
+        val isManager: Boolean = false,
         val lastUpdate: String? = null,
         val showMenu: Boolean = false,
         @StringRes val dialogTitle: Int? = null,
         @StringRes val confirmDialog: Int? = null,
         @StringRes val adminButtonLabel: Int? = null,
-        val teamId: String? = null,
         val isMatrixMode: Boolean = false,
         val debugPlayerId: String = "",
         val notificationsEnabled: Boolean? = null,
@@ -119,13 +120,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
             val canAlly = !players.map { it.playerId }.contains(id) && id != Routes.ME_ID
 
-            val isAlly = databaseRepository.getPlayers().firstOrNull()
-                ?.singleOrNull { it.id == id }
-                ?.isAlly == true
+            val localPlayers = databaseRepository.getPlayers().firstOrNull().orEmpty()
+            val isAlly = localPlayers.singleOrNull { it.id == id }?.isAlly == true
 
             val lastUpdate = dataStoreRepository.lastUpdate.firstOrNull()
                 ?.takeIf { time -> id == Routes.ME_ID && time > NEVER_FULLY_SYNCED }
-                ?.let { time -> Date(time).displayedString("dd/MM/yyyy - HH:mm") }
+                ?.let { time -> lastUpdateLabel(time) }
             val matrixMode = dataStoreRepository.matrixMode.firstOrNull()
             val notificationsActivated = dataStoreRepository.notifEnabled.firstOrNull() == true
             val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
@@ -139,7 +139,6 @@ class PlayerProfileViewModel @AssistedInject constructor(
                     buttonVisible = _state.value.buttonVisible && !isAlly,
                     showMenu = id == Routes.ME_ID,
                     lastUpdate = lastUpdate,
-                    teamId = team?.id?.toString(),
                     isMatrixMode = matrixMode == true,
                     hasMultiRoster = hasMultiRoster,
                     multiRosterEnabled = multiRosterEnabled,
@@ -151,7 +150,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             val fbRole = team?.let { t ->
                 firebaseRepository.getRole(t.id.toString(), it.id.toString())
                     // Lecture en échec : le rôle de Room reste.
-                    ?: databaseRepository.getPlayers().firstOrNull()?.singleOrNull { p -> p.id == it.id.toString() }?.role
+                    ?: localPlayers.singleOrNull { p -> p.id == it.id.toString() }?.role
             }
             // Sa propre fiche n'a aucun bouton réservé à un rôle : pas de seconde lecture.
             val isMe = id == Routes.ME_ID || id == _state.value.currentPlayer?.id?.toString()
@@ -167,24 +166,17 @@ class PlayerProfileViewModel @AssistedInject constructor(
             }
 
             // Affichage seul : un manager MKCentral non leader garde les droits du rôle RTDB 2.
-            val role = when {
-                roleValue == Role.LEADER && rolePlayer?.leader != true && rolePlayer?.manager == true -> R.string.manager
-                else -> roleValue.labelRes
-            }
+            val isManager = roleValue == Role.LEADER && rolePlayer?.leader != true && rolePlayer?.manager == true
 
             val inTeam = it.mkWorldRosters().any { roster -> roster.teamID.toString() == team?.id?.toString() }
             // Seuls les champs du rôle : un réglage changé pendant la lecture est conservé.
             val computed = _state.value.copy(
                 buttonVisible = canAlly && !_state.value.isAlly && currentRole >= Role.ADMIN,
-                role = role.takeIf { inTeam },
-                adminButtonLabel = role.takeIf { role ->
-                    role != R.string.leader && role != R.string.manager
-                            && isLeader == true
-                            && !isMe
-                            && inTeam
-                }?.let {
+                role = roleValue.takeIf { inTeam },
+                isManager = isManager && inTeam,
+                adminButtonLabel = roleValue.takeIf { role -> role != Role.LEADER && isLeader && !isMe && inTeam }?.let {
                     when (it) {
-                        R.string.admin -> R.string.switch_to_member
+                        Role.ADMIN -> R.string.switch_to_member
                         else -> R.string.switch_to_admin
                     }
                 }
@@ -192,10 +184,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
             // Rôle basculé pendant la lecture : la valeur lue est périmée, l'écran garde la nouvelle.
             emit(
                 if (roleSwitches == switchesBeforeRead) computed
-                else computed.copy(role = _state.value.role, adminButtonLabel = _state.value.adminButtonLabel)
+                else computed.copy(role = _state.value.role, isManager = _state.value.isManager, adminButtonLabel = _state.value.adminButtonLabel)
             )
         }
         .mergedStateIn(viewModelScope, _state)
+
+    private fun lastUpdateLabel(time: Long): String = Date(time).displayedString("dd/MM/yyyy - HH:mm")
 
     fun onRetry() {
         _state.value = _state.value.copy(loadError = false)
@@ -223,7 +217,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             if (currentRole == null) _toast.emit(R.string.team_role_error)
             if (currentRole != Role.LEADER) return@launch
             val newRole = when (state.value.role) {
-                Role.MEMBER.labelRes -> Role.ADMIN.firebaseValue
+                Role.MEMBER -> Role.ADMIN.firebaseValue
                 else -> Role.MEMBER.firebaseValue
             }
             // Membre arrivé depuis la dernière synchro : absent de Room, identité tirée de la fiche.
@@ -235,17 +229,15 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 _toast.emit(R.string.team_role_error)
                 return@launch
             }
-            local?.let { databaseRepository.writePlayer(it.copy(role = newRole)) }
+            local?.let { databaseRepository.updateUser(it.id, newRole) }
             roleSwitches++
             _state.value = _state.value.copy(
                 adminButtonLabel = when (newRole) {
                     Role.MEMBER.firebaseValue -> R.string.switch_to_admin
                     else -> R.string.switch_to_member
                 },
-                role = when (newRole) {
-                    Role.MEMBER.firebaseValue -> R.string.member
-                    else -> R.string.admin
-                }
+                role = Role.fromFirebase(newRole),
+                isManager = false
             )
         }
     }
@@ -257,8 +249,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
         dataStoreRepository.lastUpdate
             .filter { it > NEVER_FULLY_SYNCED }
             .onEach {
-                _state.value =
-                    _state.value.copy(lastUpdate = Date(it).displayedString("dd/MM/yyyy - HH:mm"))
+                _state.value = _state.value.copy(lastUpdate = lastUpdateLabel(it))
             }
             .launchIn(viewModelScope)
     }

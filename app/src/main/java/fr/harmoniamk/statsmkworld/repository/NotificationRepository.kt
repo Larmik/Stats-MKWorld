@@ -30,7 +30,7 @@ interface NotificationRepositoryModule {
 }
 
 
-class NotificationRepository @Inject constructor(@ApplicationContext val context: Context, private val dataStoreRepository: DataStoreRepositoryInterface) : NotificationRepositoryInterface {
+class NotificationRepository @Inject constructor(@ApplicationContext private val context: Context, private val dataStoreRepository: DataStoreRepositoryInterface) : NotificationRepositoryInterface {
 
     override val notificationsEnabled: Boolean
         get() {

@@ -44,9 +44,7 @@ fun TrackHeaderCard(maps: List<Maps>, subtitle: @Composable RowScope.() -> Unit)
                 )
             }
             Column(Modifier.weight(1f)) {
-                map?.let {
-                    MKText(text = stringResource(it.label), font = Fonts.Bungee, textColor = Colors.white, fontSize = 15, textAlign = TextAlign.Start, maxLines = 2)
-                }
+                MKText(text = map?.let { stringResource(it.label) } ?: "-", font = Fonts.Bungee, textColor = Colors.white, fontSize = 15, textAlign = TextAlign.Start, maxLines = 2)
                 maps.displayedTag()?.let {
                     MKText(text = it, font = Fonts.NunitoIT, textColor = Colors.white, fontSize = 11, textAlign = TextAlign.Start, maxLines = 1)
                 }

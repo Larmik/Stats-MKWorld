@@ -21,7 +21,6 @@ import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.withFullStats
@@ -37,13 +36,12 @@ import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
+import fr.harmoniamk.statsmkworld.model.local.RankingItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
@@ -96,7 +94,7 @@ class StatsFullViewModel @AssistedInject constructor(
         // Nom/pastille pour l'en-tête (joueur ou équipe selon l'onglet).
         val playerName: String? = null,
         val teamName: String? = null,
-        // Vignettes d'en-tête : avatar joueur (Individuelles) et logo équipe (Équipe), déjà préfixés.
+        // Vignettes d'en-tête : chemins MKCentral de l'avatar joueur (Individuelles) et du logo équipe (Équipe).
         val playerLogo: String? = null,
         val teamLogo: String? = null,
         // Id du joueur affiché (userId ou joueur courant) — pour les cellules ui/stats/* réutilisées.
@@ -220,13 +218,9 @@ class StatsFullViewModel @AssistedInject constructor(
                 .map { WarDetails(War(it)) }
 
             val teamName = team?.name
-            // Avatar joueur résoluble seulement pour le joueur courant (userSettings.avatar en
-            // DataStore) ; pour un autre joueur (statsfull), fallback initiales.
-            val isCurrentPlayer = userId == null || userId == currentPlayer?.id?.toString()
+            // Avatar du joueur courant (DataStore) : l'en-tête n'est rendu qu'avec les onglets.
             val playerLogo = currentPlayer?.userSettings?.avatar
-                ?.takeIf { isCurrentPlayer }
-                ?.mkcentralUrl
-            val teamLogo = team?.logo?.mkcentralUrl
+            val teamLogo = team?.logo
 
             // Wars de l'équipe triées chrono (war.id = timestamp) : base des fenêtres équipe et joueur.
             val chronologicalWars = teamWarsMode.sortedBy { it.war.id }
@@ -261,7 +255,7 @@ class StatsFullViewModel @AssistedInject constructor(
                 // MapStats (vue équipe, userId null) : tables Top/Bot 2→6 équipe ET adversaire.
                 teamMapStatsByWindow[index] = MapStats(
                     list = windowWars.flatMap { war ->
-                        war.warTracks.map { track -> MapDetails(war = war, warTrack = track, position = null) }
+                        war.warTracks.map { track -> MapDetails(war = war, warTrack = track) }
                     },
                     userId = null,
                     is24p = is24p
@@ -313,7 +307,7 @@ class StatsFullViewModel @AssistedInject constructor(
      * [Stats.MIN_RANKING_SAMPLE] ; les occurrences classent tous les adversaires. Flop privé du
      * top (`flopExcludingTop`). Réutilise `withFullTeamStats`.
      */
-    private suspend fun computeOpponentRankings(
+    private fun computeOpponentRankings(
         wars: List<WarDetails>,
         opponentTeams: List<TeamEntity>,
         userId: String?
@@ -341,7 +335,7 @@ class StatsFullViewModel @AssistedInject constructor(
     /**
      * Membres ayant couru sur les wars d'une fenêtre : part de points, part de shocks et winrate.
      */
-    private suspend fun computeContributors(
+    private fun computeContributors(
         windowWars: List<WarDetails>,
         members: List<PlayerEntity>,
         meId: String?

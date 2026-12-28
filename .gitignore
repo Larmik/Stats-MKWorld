@@ -27,6 +27,9 @@ app/release/
 *.aab
 *.apk
 
+# Journaux d'outils (dont firebase-debug.log)
+*.log
+
 # Keystores
 *.jks
 *.keystore

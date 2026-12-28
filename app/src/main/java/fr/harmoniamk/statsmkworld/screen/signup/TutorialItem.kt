@@ -1,13 +1,15 @@
 package fr.harmoniamk.statsmkworld.screen.signup
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import fr.harmoniamk.statsmkworld.R
 
 enum class TutorialItem(
     @StringRes val title: Int,
     @StringRes val text: Int,
-    val image: Int? = null,
-    val lottie: Int? = null,
+    @DrawableRes val image: Int? = null,
+    @RawRes val lottie: Int? = null,
     @StringRes val buttonText: Int? = null,
     @StringRes val secondText: Int? = null
 ) {
@@ -15,7 +17,7 @@ enum class TutorialItem(
         title = R.string.tuto_1_title,
         text = R.string.tuto_1_text,
         buttonText = R.string.next,
-        secondText =R.string.tuto_1_second_text
+        secondText = R.string.tuto_1_second_text
     ),
     OPEN_APP(
         title = R.string.tuto_2_title,

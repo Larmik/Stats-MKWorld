@@ -55,13 +55,12 @@ class PodiumEntry(
 /**
  * Une ligne de podium : jusqu'à [columns] `PodiumCell` à poids égal, hauteur uniforme
  * (`IntrinsicSize.Min`), complétée par des `Spacer` si moins d'entrées. [onClick] optionnel
- * (index passé à l'appelant). [contentColor] = couleur du texte.
+ * (index passé à l'appelant).
  */
 @Composable
 fun ColumnScope.PodiumRow(
     entries: List<PodiumEntry>,
     columns: Int = 3,
-    contentColor: Color = Colors.white,
     onClick: ((Int) -> Unit)? = null
 ) {
     Row(
@@ -69,7 +68,7 @@ fun ColumnScope.PodiumRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.s6)
     ) {
         entries.forEachIndexed { index, entry ->
-            PodiumCell(entry, contentColor = contentColor, onClick = onClick?.let { { it(index) } })
+            PodiumCell(entry, onClick = onClick?.let { { it(index) } })
         }
         repeat(columns - entries.size) { Spacer(Modifier.weight(1f)) }
     }
@@ -77,16 +76,15 @@ fun ColumnScope.PodiumRow(
 
 /**
  * Cellule podium : image (circuit / logo / initiales / `default_logo`), nom (2 lignes max), tag
- * éventuel (circuit) alignés en haut, puis lignes de stats (libellé + valeur) alignées en bas. [contentColor] = couleur du nom et des valeurs (libellé à
- * 66 % d'alpha) ; les initiales restent blanches sur leur pastille.
+ * éventuel (circuit) alignés en haut, puis lignes de stats (libellé + valeur) alignées en bas. Texte
+ * blanc, libellés à 66 % d'alpha.
  */
 @Composable
 fun RowScope.PodiumCell(
     entry: PodiumEntry,
-    contentColor: Color = Colors.white,
     onClick: (() -> Unit)? = null
 ) {
-    val labelColor = contentColor.copy(alpha = 0.66f)
+    val labelColor = Colors.white.copy(alpha = 0.66f)
     Column(
         Modifier
             .weight(1f)
@@ -121,13 +119,13 @@ fun RowScope.PodiumCell(
         MKText(
             text = entry.labelRes?.let { stringResource(it) } ?: entry.name ?: "-",
             font = Fonts.NunitoBD,
-            textColor = contentColor,
+            textColor = Colors.white,
             fontSize = 11,
             maxLines = 2,
             textAlign = TextAlign.Center
         )
         entry.tag?.let {
-            MKText(text = it, font = Fonts.NunitoIT, textColor = contentColor, fontSize = 9, maxLines = 1)
+            MKText(text = it, font = Fonts.NunitoIT, textColor = Colors.white, fontSize = 9, maxLines = 1)
         }
         // Identité en haut, stats en bas : les lignes de stats de cellules voisines (même hauteur
         // via `PodiumRow`) restent alignées quelle que soit la longueur du nom/tag.
@@ -140,7 +138,7 @@ fun RowScope.PodiumCell(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 MKText(text = stringResource(labelRes), textColor = labelColor, fontSize = 9, maxLines = 1)
-                MKText(text = value, font = Fonts.NunitoBD, textColor = contentColor, fontSize = 10, maxLines = 1)
+                MKText(text = value, font = Fonts.NunitoBD, textColor = Colors.white, fontSize = 10, maxLines = 1)
             }
         }
     }

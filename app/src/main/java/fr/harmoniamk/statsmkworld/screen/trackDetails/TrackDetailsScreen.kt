@@ -1,6 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.trackDetails
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -51,40 +52,42 @@ fun TrackDetailsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    BackHandler { onBack() }
     BaseScreen(title = stringResource(R.string.trackdetails_title), onBack = onBack, modifier = Modifier.fillMaxSize()) {
-        state.track?.let { track ->
-            CourseHeaderCard(track = track, courseNumber = state.courseNumber)
-            Spacer(Modifier.height(Spacing.s9))
+        // Défilant : le bouton reste atteignable en grande police.
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            state.track?.let { track ->
+                CourseHeaderCard(track = track, courseNumber = state.courseNumber)
+                Spacer(Modifier.height(Spacing.s9))
 
-            StatCard(title = stringResource(R.string.trackdetails_positions_shocks)) {
-                // Une tuile par joueur, triée par position (1, 3, 5…).
-                val players = state.positions.sortedBy { it.position.position }
-                players.chunked(2).forEach { pair ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(bottom = Spacing.s9),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.s9)
-                    ) {
-                        pair.forEach { playerPosition ->
-                            PositionShockTile(
-                                playerPosition = playerPosition,
-                                is24p = track.is24p,
-                                shockCount = state.shocks[playerPosition.position.playerId] ?: 0,
-                                modifier = Modifier.weight(1f)
-                            )
+                StatCard(title = stringResource(R.string.trackdetails_positions_shocks)) {
+                    // Une tuile par joueur, triée par position (1, 3, 5…).
+                    val players = state.positions.sortedBy { it.position.position }
+                    players.chunked(2).forEach { pair ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.s9),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.s9)
+                        ) {
+                            pair.forEach { playerPosition ->
+                                PositionShockTile(
+                                    playerPosition = playerPosition,
+                                    is24p = track.is24p,
+                                    shockCount = state.shocks[playerPosition.position.playerId] ?: 0,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-            }
 
-            if (state.buttonVisible) {
-                Spacer(Modifier.height(Spacing.s9))
-                MKButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.trackdetails_edit),
-                    onClick = { onEditTrack(track, track.is24p) }
-                )
+                if (state.buttonVisible) {
+                    Spacer(Modifier.height(Spacing.s9))
+                    MKButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.trackdetails_edit),
+                        onClick = { onEditTrack(track, track.is24p) }
+                    )
+                }
             }
         }
     }
@@ -146,7 +149,6 @@ private fun PositionShockTile(
 /** Carte en-tête : circuit + sous-titre « Course N · score (±diff) », diff colorisée ([Int.diffColor]). En 24p, pas de score/diff par manche. */
 @Composable
 private fun CourseHeaderCard(track: WarTrackDetails, courseNumber: Int) {
-    val diffValue = track.displayedDiff.toIntOrNull() ?: 0
     TrackHeaderCard(maps = track.maps) {
         MKText(
             text = stringResource(R.string.trackdetails_course_prefix, courseNumber),
@@ -157,7 +159,7 @@ private fun CourseHeaderCard(track: WarTrackDetails, courseNumber: Int) {
             MKText(
                 text = " (${track.displayedDiff})",
                 font = Fonts.NunitoBD,
-                textColor = diffValue.diffColor(),
+                textColor = track.diffScore.diffColor(),
                 fontSize = 12
             )
         }

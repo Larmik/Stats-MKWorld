@@ -5,6 +5,7 @@ import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import kotlin.math.abs
 import fr.harmoniamk.statsmkworld.extension.percentOf
+import fr.harmoniamk.statsmkworld.extension.positionHistogram
 import fr.harmoniamk.statsmkworld.extension.sizeOrOne
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toPercentString
@@ -23,9 +24,6 @@ data class Stats(
     // pas casser les sites d'appel équipe/adversaire ni la preview.
     val userId: String? = null,
 ) {
-    val averagePoints: Double =
-        warScores.sumOf { it.score }.toDouble() / warScores.sizeOrOne()
-    val averagePointsLabel: String = averagePoints.warScoreToDiff(warStats.is24p)
     // Tri chronologique (war.id = timestamp), couple (WarDetails, score). Source UNIQUE de tri pour
     // toutes les stats temporelles (séries, forme récente) — ne pas réintroduire de tri parallèle.
     private val chronologicalScores: List<RankedWarScore> =
@@ -38,16 +36,6 @@ data class Stats(
     // distribution des positions (P1→P12 ou P1→P24).
     private val is24p: Boolean = warStats.is24p
 
-    // Vraie moyenne des positions du joueur sur ses manches ; null hors vue joueur ou sans manche.
-    val averagePlayerPosition: Double? = tracksSince(null)
-        .mapNotNull { track -> track.track.positions.firstOrNull { it.playerId == userId }?.position }
-        .takeIf { userId != null && it.isNotEmpty() }
-        ?.average()
-
-    val mapsWon = tracksSince(null).takeIf { it.isNotEmpty() }?.let { list ->
-        list.count { it.teamScore > ScoringConstants.MID_TRACK_SCORE }.percentOf(list.size).toPercentString()
-    }
-
     /**
      * Courses depuis la war [fromWarId] (null = toutes) ; en vue joueur, toutes celles qu'il a
      * courues et seulement elles.
@@ -56,6 +44,17 @@ data class Stats(
         .filter { fromWarId == null || it.war.id >= fromWarId }
         .flatMap { it.warTracks }
         .filter { userId == null || it.track.hasPlayer(userId) }
+
+    /** Forme all-time (toutes les wars) : base des deltas des fenêtres récentes. */
+    val allTimeForm: FormStats? = formStats(null)
+
+    val averagePoints: Double = allTimeForm?.averageScore ?: 0.0
+    val averagePointsLabel: String = averagePoints.warScoreToDiff(is24p)
+
+    // Vraie moyenne des positions du joueur sur ses manches ; null hors vue joueur ou sans manche.
+    val averagePlayerPosition: Double? = allTimeForm?.averagePosition
+
+    val mapsWon: String? = allTimeForm?.mapsWonPercent?.toPercentString()
 
     /** Série en cours (la plus récente), signée : >0 victoires, <0 défaites, 0 aucune. */
     val currentStreak: Int = currentStreakOf(chronologicalWars)
@@ -67,10 +66,10 @@ data class Stats(
     val scoreTimeline: List<Int> = chronologicalScores.map { it.score }
 
     /** Record de série de victoires (max historique). */
-    val bestWinStreak: Int = longestStreak(chronologicalWars) { it > 0 }
+    val bestWinStreak: Int = allTimeForm?.bestWinStreak ?: 0
 
     /** Record de série de défaites (max historique). */
-    val worstLossStreak: Int = longestStreak(chronologicalWars) { it < 0 }
+    val worstLossStreak: Int = allTimeForm?.worstLossStreak ?: 0
 
     private fun longestStreak(wars: List<WarDetails>, predicate: (Int) -> Boolean): Int {
         var best = 0
@@ -128,9 +127,6 @@ data class Stats(
     // Les deltas des 5/10 dernières sont mesurés vs l'all-time ; leur SENS dépend de
     // l'indicateur (position : plus bas = mieux) et est géré à l'affichage.
 
-    /** Forme all-time (toutes les wars) : base des deltas des fenêtres récentes. */
-    val allTimeForm: FormStats? = formStats(null)
-
     /** Forme sur les 5 dernières wars ; null sans war ni course. */
     val recentForm5: FormStats? = formStats(5)
 
@@ -152,7 +148,7 @@ data class Stats(
 
         val winrate = winrateOf(wars)
         val avgScore = averageScoreOf(scores)
-        // Position moyenne du joueur (raw position, comme halfAveragePosition) — vue joueur.
+        // Position moyenne du joueur (positions brutes) — vue joueur.
         val avgPosition = when (userId) {
             null -> null
             else -> tracks
@@ -164,7 +160,7 @@ data class Stats(
         val avgMapScore = tracks
             .takeIf { it.isNotEmpty() && userId == null }
             ?.let { list -> list.sumOf { it.teamScore }.toDouble() / list.size }
-        // % de manches gagnées — teamScore de manche > 41 (moitié haute), cf. mapsWon.
+        // % de manches gagnées — teamScore de manche > 41 (moitié haute).
         val mapsWonPct = tracks
             .takeIf { it.isNotEmpty() }
             ?.let { list -> list.count { it.teamScore > ScoringConstants.MID_TRACK_SCORE }.percentOf(list.size) }
@@ -190,18 +186,14 @@ data class Stats(
         val margins = wars.map { it.scoreMargin() }
         val winMargin = margins.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()
         val lossMargin = margins.filter { it < 0 }.takeIf { it.isNotEmpty() }?.map { abs(it) }?.average()
-        // Records de série (max) & comptes Top6/Bot6 sur la FENÊTRE (mêmes définitions
-        // que les champs all-time : longestStreak sur les wars fenêtrées, Top6 =
-        // teamScore de manche == 61, Bot6 == 21). `scores` est déjà trié chrono.
+        // Records de série (max) & comptes Top6/Bot6 sur la FENÊTRE : Top6 = teamScore de manche
+        // == 61, Bot6 == 21. `scores` est déjà trié chrono.
         val windowWins = longestStreak(wars) { it > 0 }
         val windowLosses = longestStreak(wars) { it < 0 }
         val windowTop6 = tracks.count { it.teamScore == 61 } // 6 premières places (6v6)
         val windowBot6 = tracks.count { it.teamScore == 21 } // 6 dernières places (6v6)
-        // Points perdus en pénalités par l'équipe hôte, sur la FENÊTRE (même définition
-        // que penaltyPointsLost all-time mais restreinte aux wars fenêtrées).
-        val windowPenalty = wars.sumOf { war ->
-            war.war.penalties.filter { it.teamId == war.war.teamHost }.sumOf { it.amount }
-        }
+        // Points perdus en pénalités par l'équipe hôte, sur la FENÊTRE.
+        val windowPenalty = wars.sumOf { it.penaltyOf(it.war.teamHost) }
 
         val base = allTimeForm
         return FormStats(
@@ -252,11 +244,9 @@ data class Stats(
         else -> {
             val positions = tracksSince(chronologicalWars.windowStartId(lastN))
                 .mapNotNull { track -> track.track.positions.firstOrNull { it.playerId == userId }?.position }
-            val range = if (is24p) 1..24 else 1..12
-            range.map { pos -> pos to positions.count { it == pos } }
+            positions.positionHistogram(is24p)
         }
     }
-
 
     companion object {
         // Échantillon minimal pour figurer dans un top/flop de performance (winrate/score),
@@ -309,9 +299,7 @@ class RankedWarScore(
 
 data class TrackStats(
     val map: List<Maps>? = null,
-    val trackIndex: List<Int>? = null,
     val teamScore: Double? = null,
-    val playerScore: Int? = null,
     // Vraie moyenne des positions du joueur sur ses manches courues ; null en vue équipe.
     val averagePosition: Double? = null,
     val totalPlayed: Int = 0,
@@ -328,8 +316,7 @@ data class WarStats(val list: List<WarDetails>, val is24p: Boolean = false) {
 
 data class MapDetails(
     val war: WarDetails,
-    val warTrack: WarTrackDetails,
-    val position: Int?
+    val warTrack: WarTrackDetails
 )
 
 class MapStats(
@@ -352,48 +339,21 @@ class MapStats(
         .takeIf { it.isNotEmpty() }
         ?.average()
 
-    // Tables d'équipe : pour chaque top/bottom N, on compte les manches où les N
-    // meilleures/pires positions sont toutes dans le seuil. Une seule passe sur la liste.
-    val topsTable = when {
-        isIndiv -> (6 downTo 2).map { it to 0 }
-        else -> (6 downTo 2).map { n ->
-            n to list.count { it.warTrack.track.positions.count { pos -> pos.position <= n } == n }
-        }
-    }
-    val bottomsTable = when {
-        isIndiv -> (6 downTo 2).map { it to 0 }
-        else -> (6 downTo 2).map { n ->
-            // seuil bas : Bot 6 -> >=7, Bot 5 -> >=8, … Bot 2 -> >=11
-            val threshold = 13 - n
-            n to list.count { it.warTrack.track.positions.count { pos -> pos.position >= threshold } == n }
-        }
+    // Tables Top / Bot N : manches où les N meilleures / pires positions sont toutes dans le seuil
+    // (Bot 6 → >= 7, … Bot 2 → >= 11). Sans line-up, les comptes restent à 0.
+    private val teamLineups: List<List<Int>> = if (isIndiv) listOf() else list.map { detail ->
+        detail.warTrack.track.positions.map { it.position }
     }
 
-    // Tables ADVERSAIRE (12p uniquement, vue équipe) : les 6 positions adverses d'une
-    // manche sont le COMPLÉMENT des 6 positions de l'équipe hôte sur 1..12. On applique
-    // exactement la même logique de comptage que les tables d'équipe sur ces positions
-    // complémentaires. Neutralisées à 0 en vue individuelle (pas de notion d'adversaire)
-    // ET en 24p (le complément 1..12 n'a pas de sens hors 12p).
-    val opponentTopsTable = when {
-        isIndiv || is24p -> (6 downTo 2).map { it to 0 }
-        else -> (6 downTo 2).map { n ->
-            n to list.count { detail ->
-                val oppPositions = (1..12) - detail.warTrack.track.positions.map { it.position }.toSet()
-                oppPositions.count { pos -> pos <= n } == n
-            }
-        }
-    }
-    val opponentBottomsTable = when {
-        isIndiv || is24p -> (6 downTo 2).map { it to 0 }
-        else -> (6 downTo 2).map { n ->
-            // seuil bas : Bot 6 -> >=7, Bot 5 -> >=8, … Bot 2 -> >=11
-            val threshold = 13 - n
-            n to list.count { detail ->
-                val oppPositions = (1..12) - detail.warTrack.track.positions.map { it.position }.toSet()
-                oppPositions.count { pos -> pos >= threshold } == n
-            }
-        }
-    }
+    // ADVERSAIRE (12p, vue équipe) : complément des positions de l'équipe hôte sur 1..12 ; pas
+    // d'adversaire en vue individuelle, et le complément n'a pas de sens en 24p.
+    private val opponentLineups: List<List<Int>> =
+        if (is24p) listOf() else teamLineups.map { (1..12) - it.toSet() }
+
+    val topsTable = teamLineups.topTable()
+    val bottomsTable = teamLineups.bottomTable()
+    val opponentTopsTable = opponentLineups.topTable()
+    val opponentBottomsTable = opponentLineups.bottomTable()
 
     val shockCount = list.sumOf {
         it.warTrack.track.shocks?.filter { (isIndiv && it.playerId == userId) || !isIndiv }
@@ -407,13 +367,15 @@ class MapStats(
      * P1→P12 (12p) / P1→P24 (24p). Alimente l'histogramme mutualisé
      * (`ui/stats/MKDistributionCard.kt`) des fiches détail Adversaire/Circuit.
      */
-    val positionDistribution: List<Pair<Int, Int>> = run {
-        val positions = list
-            .flatMap { it.warTrack.track.positions }
-            .filter { (isIndiv && it.playerId == userId) || !isIndiv }
-            .map { it.position }
-        val range = if (is24p) 1..24 else 1..12
-        range.map { pos -> pos to positions.count { it == pos } }
-    }
+    val positionDistribution: List<Pair<Int, Int>> = list
+        .flatMap { it.warTrack.track.positions }
+        .filter { (isIndiv && it.playerId == userId) || !isIndiv }
+        .map { it.position }
+        .positionHistogram(is24p)
 
+    private fun List<List<Int>>.topTable(): List<Pair<Int, Int>> =
+        (6 downTo 2).map { n -> n to count { lineup -> lineup.count { it <= n } == n } }
+
+    private fun List<List<Int>>.bottomTable(): List<Pair<Int, Int>> =
+        (6 downTo 2).map { n -> n to count { lineup -> lineup.count { it >= 13 - n } == n } }
 }

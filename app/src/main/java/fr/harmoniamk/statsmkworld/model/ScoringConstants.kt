@@ -8,4 +8,5 @@ object ScoringConstants {
     const val TRACKS_PER_WAR = 12             // nombre de courses par war
     const val LINEUP_SIZE = 6                 // joueurs alignés par équipe (6v6)
     const val MAX_SHOCKS = 3                  // plafond de shocks par joueur et par course
+    val PENALTY_AMOUNTS = listOf(10, 15, 20)  // montants de pénalité proposés
 }

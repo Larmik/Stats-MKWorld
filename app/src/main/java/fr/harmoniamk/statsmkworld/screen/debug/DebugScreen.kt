@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.sendNotification
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
@@ -292,7 +293,7 @@ private fun TestWarSheet(onGenerate: (TestWarParams) -> Unit) {
     var penaltyIndex by remember { mutableIntStateOf(0) }
     var penaltyOnHost by remember { mutableIntStateOf(0) }
     var withSub by remember { mutableIntStateOf(0) }
-    val penaltyAmounts = listOf(0, 10, 15, 20)
+    val penaltyAmounts = listOf(0) + ScoringConstants.PENALTY_AMOUNTS
     val none = stringResource(R.string.none)
 
     BaseScreen(title = stringResource(R.string.debug_create_test_war)) {

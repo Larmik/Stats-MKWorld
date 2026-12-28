@@ -1,11 +1,11 @@
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import androidx.compose.foundation.lazy.LazyListScope
 import fr.harmoniamk.statsmkworld.ui.MKSearchStatus
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.screen.Routes
 import android.widget.Toast
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,7 +36,6 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.displayedString
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.BottomBarInset
@@ -62,31 +61,26 @@ import kotlinx.coroutines.launch
 import java.util.Date
 
 /**
- * Fiche profil équipe autonome (route `Team/Profile/{id}`) : barre de titre + [TeamProfileContent].
- * `id == Routes.ME_ID` = mon équipe (onglets Membres/Alliés, ajout d'ally) ; sinon fiche publique lecture
- * seule. Contenu mutualisé avec l'onglet Équipe du pôle Profil.
+ * Fiche publique d'une équipe (route `Team/Profile/{id}`), en lecture seule : barre de titre +
+ * [TeamProfileContent]. « Mon équipe » s'affiche dans le pôle Profil.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TeamProfileScreen(
     viewModel: TeamProfileViewModel,
     onBack: () -> Unit,
     onPlayerClick: (String) -> Unit
 ) {
-    AddAllySheet(viewModel = viewModel, onBack = onBack) { onAddAllyClick ->
-        BaseScreen(title = stringResource(R.string.team_profile), onBack = onBack) {
-            TeamProfileContent(
-                viewModel = viewModel,
-                onPlayerClick = onPlayerClick,
-                onAddAllyClick = onAddAllyClick
-            )
-        }
+    BaseScreen(title = stringResource(R.string.team_profile), onBack = onBack) {
+        TeamProfileContent(
+            viewModel = viewModel,
+            onPlayerClick = onPlayerClick,
+            onAddAllyClick = {}
+        )
     }
 }
 
 /**
- * Sheet « Ajouter un ally » autour de [content], qui reçoit l'action d'ouverture. Mutualisé entre
- * [TeamProfileScreen] et le pôle Profil.
+ * Sheet « Ajouter un ally » autour de [content], qui reçoit l'action d'ouverture (pôle Profil).
  */
 @Composable
 fun AddAllySheet(
@@ -195,7 +189,7 @@ fun ColumnScope.TeamProfileContent(
                 item {
                     ProfilePersonCard(
                         name = team.name,
-                        avatarUrl = team.logo?.mkcentralUrl,
+                        avatarUrl = team.logo,
                         avatarColor = team.color.toInt().toTeamColor(),
                         avatarFallback = team.tag,
                         badgeRes = R.string.profile_badge_team,
@@ -257,6 +251,7 @@ fun ColumnScope.TeamProfileContent(
                                         )
                                     }
                                 }
+                                if (allies.isEmpty()) item { MKEmptyState(R.string.profile_no_ally) }
                                 items(allies, key = { it.id }) { ally ->
                                     ProfileMemberRow(
                                         initials = initialsOf(ally.name.displayName),
@@ -265,7 +260,7 @@ fun ColumnScope.TeamProfileContent(
                                         role = Role.MEMBER,
                                         roleText = stringResource(R.string.profile_ally_role),
                                         // Photo de profil MKCentral si dispo, sinon initiales.
-                                        avatarUrl = ally.avatar?.mkcentralUrl,
+                                        avatarUrl = ally.avatar,
                                         subtitle = stringResource(R.string.profile_ally_external),
                                         onClick = { onPlayerClick(ally.id) }
                                     )

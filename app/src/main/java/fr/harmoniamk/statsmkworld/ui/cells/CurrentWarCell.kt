@@ -1,11 +1,9 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
-import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.ui.TextStyles
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,24 +34,23 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
  * - **24p** : podium des 3 logos + score de l'hôte.
  */
 @Composable
-fun CurrentWarCell(modifier: Modifier = Modifier, viewModel: CurrentWarCellViewModel, war: War, onClick: (() -> Unit)? = null) {
+fun CurrentWarCell(viewModel: CurrentWarCellViewModel, war: War) {
     LaunchedEffect(war) { viewModel.onWarChanged(war) }
     val state = viewModel.state.collectAsStateWithLifecycle()
     when (war.is24p) {
-        true -> CurrentWarCell24p(modifier, state.value, onClick)
-        else -> CurrentWarCell12p(modifier, state.value, onClick)
+        true -> CurrentWarCell24p(state.value)
+        else -> CurrentWarCell12p(state.value)
     }
 }
 
 /** Rendu 12p : ligne de résultat stylée (cf. [WarCell12p]) + courses restantes. */
 @Composable
-private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: (() -> Unit)?) {
+private fun CurrentWarCell12p(state: CurrentWarCellViewModel.State) {
     val opponent = state.header.teamOpponent?.firstOrNull()
     Row(
-        modifier
+        Modifier
             .mkCard()
             .clip(MKShapes.card)
-            .then(onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
             .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
@@ -86,12 +83,11 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
 
 /** Rendu 24p : podium des 3 logos + score de l'hôte, carte alignée sur le style résultat. */
 @Composable
-private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel.State, onClick: (() -> Unit)?) {
+private fun CurrentWarCell24p(state: CurrentWarCellViewModel.State) {
     Column(
-        modifier
+        Modifier
             .mkCard()
             .clip(MKShapes.card)
-            .then(onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
             .padding(Spacing.s12),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

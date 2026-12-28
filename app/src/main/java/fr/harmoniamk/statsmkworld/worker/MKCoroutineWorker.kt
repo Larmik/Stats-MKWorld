@@ -12,6 +12,9 @@ object MKWorkerBuilder {
     const val ONE_TIME_TAG = "one_time"
 }
 
+/** Lecture réseau incomplète : retentée, et seulement tracée (l'absence de réseau n'est pas une erreur). */
+class NetworkReadException(message: String) : Exception(message)
+
 abstract class MKCoroutineWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(appContext = context, params = workerParams) {
 
     abstract suspend fun task()
@@ -27,7 +30,10 @@ abstract class MKCoroutineWorker(context: Context, workerParams: WorkerParameter
             throw e
         } catch (e: Exception) {
             if (runAttemptCount < 3) return Result.retry()
-            FirebaseCrashlytics.getInstance().recordException(e)
+            when (e) {
+                is NetworkReadException -> FirebaseCrashlytics.getInstance().log(e.message.orEmpty())
+                else -> FirebaseCrashlytics.getInstance().recordException(e)
+            }
             Result.failure()
         }
         onRunEnd()

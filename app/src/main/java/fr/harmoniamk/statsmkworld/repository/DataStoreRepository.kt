@@ -29,12 +29,11 @@ import fr.harmoniamk.statsmkworld.serializers.mkcPlayerDataStore
 import fr.harmoniamk.statsmkworld.serializers.mkcTeamDataStore
 import fr.harmoniamk.statsmkworld.serializers.warDataStore
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "datastore",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
@@ -118,7 +117,7 @@ private object PrefKeys {
 }
 
 class DataStoreRepository @Inject constructor(
-    @ApplicationContext val context: Context,
+    @ApplicationContext private val context: Context,
     private val databaseRepository: DatabaseRepositoryInterface
 ) : DataStoreRepositoryInterface {
 
@@ -215,8 +214,11 @@ class DataStoreRepository @Inject constructor(
     }
 
     override suspend fun consumeClearTeamOnWarStart(): Boolean {
-        val armed = context.dataStore.data.first()[PrefKeys.ClearTeamOnWarStart] == true
-        if (armed) setClearTeamOnWarStart(false)
+        var armed = false
+        context.dataStore.edit {
+            armed = it[PrefKeys.ClearTeamOnWarStart] == true
+            if (armed) it.remove(PrefKeys.ClearTeamOnWarStart)
+        }
         return armed
     }
 

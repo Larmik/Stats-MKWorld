@@ -55,7 +55,7 @@ import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
-import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
+import fr.harmoniamk.statsmkworld.model.local.RankingItem
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.BottomBarInset
 import fr.harmoniamk.statsmkworld.ui.Colors
@@ -73,6 +73,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.DistributionFooter
 import fr.harmoniamk.statsmkworld.ui.stats.MKStatInfoButton
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumOrMessage
+import fr.harmoniamk.statsmkworld.ui.stats.SeeAllLink
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.TopBottomColumns
@@ -616,21 +617,8 @@ private fun OpponentsPodiumCard(
     // un tri sans données affiche un message (`PodiumOrMessage`), pas un podium tronqué.
     val hasAnyOpponent = podiums.topByCount.isNotEmpty() || podiums.topByWinrate.isNotEmpty() || podiums.topByScore.isNotEmpty()
     if (!hasAnyOpponent) return
-    val toEntry: (RankingItem.OpponentRanking) -> PodiumEntry = { opponent ->
-        val scoreValue = when (userId) {
-            null -> opponent.stats.averagePointsLabel      // écart d'équipe
-            else -> opponent.stats.averagePoints.toCompactString() // score du joueur
-        }
-        PodiumEntry(
-            name = opponent.team.name,
-            logo = opponent.team.logo,
-            stats = listOf(
-                R.string.times_played_short to opponent.warsPlayedLabel,
-                R.string.winrate to opponent.winrateLabel,
-                R.string.form_score to scoreValue
-            )
-        )
-    }
+    // Individuelles : score du joueur ; Équipe : écart d'équipe.
+    val toEntry: (RankingItem.OpponentRanking) -> PodiumEntry = { it.toPodiumEntry(isTeam = userId == null) }
     StatCard(
         title = stringResource(R.string.best_opponents_section),
         titleTrailing = onSeeAll?.let { { SeeAllLink(it) } }
@@ -664,20 +652,10 @@ private fun ColumnScope.SortSelector(
     )
 }
 
-/** Lien « Classement entier → » (même style que PodiumSectionCard). */
-@Composable
-private fun SeeAllLink(onClick: () -> Unit) {
-    MKText(
-        text = stringResource(R.string.stats_see_full_ranking),
-        style = TextStyles.bold12Yellow,
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).minimumInteractiveComponentSize()
-    )
-}
-
 // Composants de carte (réutilisés par les deux onglets)
 /**
- * En-tête : vignette (photo joueur / logo équipe) + nom + sous-titre. [logo] = URL MKCentral
- * préfixée ; fallback = initiales (joueur) ou default_logo (équipe). Délègue à [StatHeaderCard].
+ * En-tête : vignette (photo joueur / logo équipe) + nom + sous-titre. [logo] = chemin
+ * MKCentral ; fallback = initiales (joueur) ou default_logo (équipe). Délègue à [StatHeaderCard].
  */
 @Composable
 private fun HeaderCard(name: String, subtitle: String, color: Color, logo: String?, isTeam: Boolean) {

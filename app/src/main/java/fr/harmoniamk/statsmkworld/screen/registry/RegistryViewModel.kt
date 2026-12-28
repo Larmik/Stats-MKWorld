@@ -62,7 +62,10 @@ class RegistryViewModel @Inject constructor(private val mkCentralRepository: MKC
                 true -> teams
                 else -> {
                     val q = query.normalized()
-                    teams.filter { it.name.normalized().contains(q) || it.tag.normalized().contains(q) }
+                    teams.filter { team ->
+                        team.name.normalized().contains(q) || team.tag.normalized().contains(q) ||
+                                team.rosters.any { it.name.normalized().contains(q) || it.tag.normalized().contains(q) }
+                    }
                 }
             },
         )

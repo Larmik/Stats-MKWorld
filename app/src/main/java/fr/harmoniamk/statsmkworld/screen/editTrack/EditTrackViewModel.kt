@@ -101,45 +101,43 @@ class EditTrackViewModel @AssistedInject constructor(
 
     fun onMapSelected(map: List<Maps>) {
         edited = true
-        _state.value = state.value.copy(mapSelected = map, mapList = Maps.entries, buttonEnabled = state.value.positionsAllDistinct)
+        _state.value = _state.value.copy(mapSelected = map, mapList = Maps.entries, buttonEnabled = _state.value.positionsAllDistinct)
     }
 
     /** Édite la position d'un joueur par pas de [delta], bornée à 1..[State.maxPosition].
      * Match sur position.playerId (pas player?.id) → permet d'éditer le joueur sorti. */
     fun onPositionChange(playerId: String, delta: Int) {
-        val updated = state.value.selectedPositions.map { playerPosition ->
+        val updated = _state.value.selectedPositions.map { playerPosition ->
             when (playerPosition.position.playerId == playerId) {
                 true -> {
                     val newPosition = (playerPosition.position.position + delta)
-                        .coerceIn(1, state.value.maxPosition)
+                        .coerceIn(1, _state.value.maxPosition)
                     playerPosition.copy(position = playerPosition.position.copy(position = newPosition))
                 }
                 else -> playerPosition
             }
         }
         edited = true
-        _state.value = state.value.copy(
-            selectedPositions = updated,
-            buttonEnabled = updated.map { it.position.position }.let { it.size == it.toSet().size }
-        )
+        val form = _state.value.copy(selectedPositions = updated)
+        _state.value = form.copy(buttonEnabled = form.positionsAllDistinct)
     }
 
     fun onAddShock(id: String) {
-        val shocks = state.value.shocks.toMutableMap()
+        val shocks = _state.value.shocks.toMutableMap()
         shocks[id] = ((shocks[id] ?: 0) + 1).coerceAtMost(ScoringConstants.MAX_SHOCKS)
         edited = true
-        _state.value = state.value.copy(shocks = shocks, buttonEnabled = state.value.positionsAllDistinct)
+        _state.value = _state.value.copy(shocks = shocks, buttonEnabled = _state.value.positionsAllDistinct)
     }
 
     fun onRemoveShock(id: String) {
-        val shocks = state.value.shocks.toMutableMap()
+        val shocks = _state.value.shocks.toMutableMap()
         shocks[id]?.let { shocks[id] = (it - 1).coerceAtLeast(0) }
         edited = true
-        _state.value = state.value.copy(shocks = shocks, buttonEnabled = state.value.positionsAllDistinct)
+        _state.value = _state.value.copy(shocks = shocks, buttonEnabled = _state.value.positionsAllDistinct)
     }
 
     fun onValidate() {
-        if (isValidating || !edited || !state.value.positionsAllDistinct) return
+        if (isValidating || !edited || !_state.value.positionsAllDistinct) return
         isValidating = true
         // Saisie figée au clic.
         val form = _state.value

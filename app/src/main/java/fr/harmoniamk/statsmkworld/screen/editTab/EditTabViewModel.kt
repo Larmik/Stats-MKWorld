@@ -31,6 +31,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Date
 
+/** Bornes du nombre de lignes du tab. */
+const val MIN_TAB_ROWS = 6
+const val MAX_TAB_ROWS = 9
+
 @HiltViewModel(assistedFactory = EditTabViewModel.Factory::class)
 class EditTabViewModel @AssistedInject constructor(
     @Assisted val details: WarDetails?,
@@ -49,7 +53,7 @@ class EditTabViewModel @AssistedInject constructor(
 
     @Suppress("ArrayInDataClass")
     data class State(
-        val rows: Int = 6,
+        val rows: Int = MIN_TAB_ROWS,
         val preset: LorenziStylePreset = LorenziStylePreset.DARK,
         val isGenerating: Boolean = false,
         /** PNG HLorenzi affiché en aperçu, écrit pour le partage seulement à la demande. */
@@ -72,13 +76,12 @@ class EditTabViewModel @AssistedInject constructor(
     val toast = _toast.asSharedFlow()
 
     fun onManageRows(isAdding: Boolean) {
-        _state.update {
-            it.copy(rows = when (isAdding) {
-                true -> it.rows + 1
-                else -> it.rows - 1
-            })
-        }
+        _state.update { it.copy(rows = (if (isAdding) it.rows + 1 else it.rows - 1).coerceIn(MIN_TAB_ROWS, MAX_TAB_ROWS)) }
+        onRowsChanged()
     }
+
+    /** Lignes modifiées : l'aperçu HLorenzi ne les reflète plus. */
+    fun onRowsChanged() = onPresetChange(_state.value.preset)
 
     fun onPresetChange(preset: LorenziStylePreset) {
         lorenziJob?.cancel()

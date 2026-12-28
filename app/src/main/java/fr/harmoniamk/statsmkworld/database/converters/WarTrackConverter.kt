@@ -1,12 +1,10 @@
 package fr.harmoniamk.statsmkworld.database.converters
 
 import androidx.room.TypeConverter
-import com.squareup.moshi.FromJson
 import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.JsonReader
 import com.squareup.moshi.JsonWriter
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.ToJson
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import java.lang.reflect.Type
@@ -32,7 +30,6 @@ class WarTrackConverter : MoshiListConverter<WarTrack>(WarTrack::class.java, Tra
             }
 
             return object : JsonAdapter<Int>() {
-                @FromJson
                 override fun fromJson(reader: JsonReader): Int {
                     return when (reader.peek()) {
                         JsonReader.Token.NUMBER -> reader.nextInt()
@@ -47,7 +44,6 @@ class WarTrackConverter : MoshiListConverter<WarTrack>(WarTrack::class.java, Tra
                     }
                 }
 
-                @ToJson
                 override fun toJson(writer: JsonWriter, value: Int?) {
                     writer.value(value)
                 }

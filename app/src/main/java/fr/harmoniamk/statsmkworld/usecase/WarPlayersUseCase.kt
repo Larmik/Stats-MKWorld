@@ -1,26 +1,26 @@
 package fr.harmoniamk.statsmkworld.usecase
 
-import kotlinx.coroutines.flow.catch
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
+import fr.harmoniamk.statsmkworld.extension.is24p
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
+import fr.harmoniamk.statsmkworld.extension.positionToPoints
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
-import fr.harmoniamk.statsmkworld.extension.positionToPoints
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import javax.inject.Inject
 import javax.inject.Singleton
-import fr.harmoniamk.statsmkworld.extension.is24p
 
 /** Joueurs d'une war avec score, courses jouées et shocks (Room + Firebase + DataStore). */
 interface WarPlayersUseCaseInterface {
@@ -49,7 +49,6 @@ class WarPlayersUseCase @Inject constructor(
 ) : WarPlayersUseCaseInterface {
 
     override suspend fun withPlayersList(war: War, preloadedPlayers: List<PlayerEntity>?): List<PlayerScore> {
-        // Liste fournie par l'appelant qui boucle sur plusieurs wars : lue une seule fois.
         val localPlayers = preloadedPlayers ?: databaseRepository.getPlayers().firstOrNull()
 
         // Ensemble des ids de joueurs ayant une position sur cette war (hissé hors des boucles).
@@ -59,7 +58,6 @@ class WarPlayersUseCase @Inject constructor(
             ?.filter { player -> playerIdsInWar.contains(player.id) || player.currentWar == war.id.toString() }
             ?.map { PlayerScore(it, 0, 0, 0) }
             .orEmpty()
-
 
         // Repli RTDB pour la seule war sans course : ailleurs les lignes viennent des positions.
         val players = when (currentLocalPlayers.isEmpty() && playerIdsInWar.isEmpty()) {

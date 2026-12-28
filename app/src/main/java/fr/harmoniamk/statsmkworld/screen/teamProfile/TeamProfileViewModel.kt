@@ -2,6 +2,7 @@
 
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -11,7 +12,6 @@ import fr.harmoniamk.statsmkworld.screen.Routes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import fr.harmoniamk.statsmkworld.extension.isAlly
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -62,7 +62,7 @@ class TeamProfileViewModel @AssistedInject constructor(
     /**
      * Membre pour l'affichage : identité, rattachement roster ([rosterId]/[rosterName]),
      * couleur du roster, [role] réel (nœud Firebase `users` : 2=Leader, 1=Admin, 0=Membre),
-     * [avatarUrl] (photo MKCentral préfixée, ou `null` → initiales).
+     * [avatarUrl] (chemin de la photo MKCentral, ou `null` → initiales).
      */
     data class MemberInfo(
         val playerId: String,
@@ -224,12 +224,16 @@ class TeamProfileViewModel @AssistedInject constructor(
                     rosterColor = roster.color,
                     role = role,
                     isManager = role == Role.LEADER.firebaseValue && player.manager && !player.leader,
-                    avatarUrl = avatars[player.playerId]?.mkcentralUrl
+                    avatarUrl = avatars[player.playerId]
                 )
             }
 
+    private var addAllyJob: Job? = null
+
     fun addAlly(player: MKCPlayer) {
-        viewModelScope.launch {
+        // Un second appui pendant l'ajout est ignoré.
+        if (addAllyJob?.isActive == true) return
+        addAllyJob = viewModelScope.launch {
             val role = currentRoleUseCase.currentRoleOrNull()
             if (role == null) {
                 _sharedToast.emit(R.string.team_add_ally_error)
@@ -237,10 +241,7 @@ class TeamProfileViewModel @AssistedInject constructor(
             }
             if (role == null || role < Role.ADMIN) return@launch
             if (allyRepository.addAlly(player)) {
-                val allyList = when (id) {
-                    Routes.ME_ID -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
-                    else -> listOf()
-                }
+                val allyList = databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
                 _state.value = _state.value.copy(allyList = allyList)
                 _onDismiss.emit(Unit)
             } else {
@@ -252,11 +253,11 @@ class TeamProfileViewModel @AssistedInject constructor(
     }
 
     fun onNewSeasonClick() {
-        viewModelScope.launch { _state.value = _state.value.copy(newSeasonDialog = true) }
+        _state.value = _state.value.copy(newSeasonDialog = true)
     }
 
     fun dismissNewSeason() {
-        viewModelScope.launch { _state.value = _state.value.copy(newSeasonDialog = false) }
+        _state.value = _state.value.copy(newSeasonDialog = false)
     }
 
     // Clôt la saison en cours et en démarre une nouvelle (RTDB + Room). Leader strict.
