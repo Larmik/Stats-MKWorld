@@ -180,7 +180,9 @@ fun WelcomeScreen(
                                         MKText(text = stringResource(if (state.value.hasRoster) R.string.welcome_text else R.string.welcome_no_roster_text), style = TextStyles.reg16Black)
                                     }
                                 }
-                                state.value.teamRecentResults.isEmpty() -> item { MKEmptyState(R.string.empty_wars) }
+                                state.value.teamRecentResults.isEmpty() -> item {
+                                    MKEmptyState(if (state.value.selectedSeasonNumber == null) R.string.period_empty else R.string.empty_wars)
+                                }
                                 else -> {
                                     item {
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

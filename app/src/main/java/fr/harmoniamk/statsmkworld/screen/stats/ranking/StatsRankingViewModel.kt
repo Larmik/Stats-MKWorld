@@ -80,6 +80,8 @@ class StatsRankingViewModel @Inject constructor(
         // l'onglet courant ; la liste ne montre que les entrées à sampleSize >= min.
         val minOccurrences: Int = 1,
         val maxOccurrences: Int = 1,
+        // L'onglet a des entrées, avant recherche et seuils : distingue « sous le seuil » de « aucune war ».
+        val hasEntries: Boolean = false,
         val is24PEnabled: Boolean? = null,
         // Filtre saison : `selectedSeasonNumber` null = tout l'historique, défaut = saison
         // en cours. Rankings recalculés à la volée sur l'intervalle.
@@ -247,10 +249,15 @@ class StatsRankingViewModel @Inject constructor(
             RankingTab.OPPONENTS -> rankings.opponents
             RankingTab.TRACKS -> rankings.tracks
         }.maxOfOrNull { it.sampleSize }?.coerceAtLeast(1) ?: 1
+        val newHasEntries = when (tab) {
+            RankingTab.PLAYERS -> rankings.members.isNotEmpty() || rankings.allies.isNotEmpty()
+            RankingTab.OPPONENTS -> rankings.opponents.any { it.sampleSize > 0 }
+            RankingTab.TRACKS -> rankings.tracks.isNotEmpty()
+        }
         val newMin = if (resetOccurrences) 1 else minOccurrences.coerceIn(1, newMax)
 
         // Saisons + sélection ré-injectées à chaque recompute → dropdown toujours renseigné.
-        val base = copy(seasons = rankings.seasons, selectedSeasonNumber = rankings.selectedSeasonNumber)
+        val base = copy(seasons = rankings.seasons, selectedSeasonNumber = rankings.selectedSeasonNumber, hasEntries = newHasEntries)
         return when (tab) {
             RankingTab.PLAYERS -> {
                 val sections = listOf(

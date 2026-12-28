@@ -44,6 +44,7 @@ import fr.harmoniamk.statsmkworld.model.selectors.PlayerSelector
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKButton
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKLoaderDialog
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -212,11 +213,13 @@ private fun ColumnScope.SubPanel(
     onBack: () -> Unit
 ) {
     Eyebrow(stringResource(R.string.outgoing_player))
+    if (state.currentPlayers?.isEmpty() == true) MKEmptyState(R.string.sub_no_outgoing)
     state.currentPlayers.orEmpty().forEach { selector ->
         PlayerSelectRow(selector) { viewModel.onOldPlayerSelected(selector.player) }
     }
     Spacer(Modifier.height(Spacing.s9))
     Eyebrow(stringResource(R.string.incoming_player))
+    if (state.otherPlayers?.isEmpty() == true) MKEmptyState(R.string.sub_no_incoming)
     state.otherPlayers.orEmpty().forEach { selector ->
         // Engagé dans une autre war : visible mais grisé et non cliquable.
         PlayerSelectRow(selector, enabled = !selector.player.isEngaged) { viewModel.onNewPlayerSelected(selector.player) }

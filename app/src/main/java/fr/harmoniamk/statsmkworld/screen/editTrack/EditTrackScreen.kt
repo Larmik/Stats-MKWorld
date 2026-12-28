@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.editTrack
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
@@ -45,6 +47,7 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.MKTrackCell
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerShockCell
+import kotlinx.coroutines.launch
 
 /**
  * Édition d'une course saisie — 2 onglets (segmented partagé, état `rememberSaveable`) :
@@ -65,7 +68,9 @@ fun EditTrackScreen(
     LaunchedEffect(Unit) { if (search.isNotEmpty()) viewModel.onSearch(search) }
 
     BackHandler { onBack() }
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
+        launch { viewModel.toast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() } }
         viewModel.backToCurrent.collect { onBackToCurrent() }
     }
 

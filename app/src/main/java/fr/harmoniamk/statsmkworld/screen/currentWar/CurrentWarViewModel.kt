@@ -30,10 +30,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -65,6 +67,7 @@ class CurrentWarViewModel @Inject constructor(
     )
 
     private val _state = MutableStateFlow(State())
+    private val _retry = MutableStateFlow(0)
     private var isValidating = false
     // Gardé jusqu'au retour sur l'écran si la war prend fin pendant qu'un écran enfant est affiché.
     private val _backToHome = Channel<Unit>(Channel.CONFLATED)
@@ -82,6 +85,7 @@ class CurrentWarViewModel @Inject constructor(
     init {
         dataStoreRepository.mkcPlayer
             .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
+            .combine(_retry) { teamId, _ -> teamId }
             // Lecture refusée (tracée par le repository) : dernier état conservé, message si rien n'est affiché.
             .flatMapLatest { teamId ->
                 firebaseRepository.listenToCurrentWar(teamId)
@@ -92,28 +96,24 @@ class CurrentWarViewModel @Inject constructor(
                 // Réaligne la war locale, d'où partent les écritures du créateur.
                 firebaseRepository.syncLocalWar(teamId, war)
                 // War supprimée (fin ou annulation sur un autre appareil) : retour à l'accueil.
-                if (war == null) {
-                    _backToHome.send(Unit)
-                    return@onEach
-                }
-                // Joueur de la war absent de Room (sorti, reconnexion) : restauré avant l'affichage.
-                val localIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
-                if (war.tracks.any { track -> track.positions.any { it.playerId !in localIds } })
-                    // Hors ligne : le repli MKCentral peut lever, l'affichage ne doit pas en pâtir.
-                    runCatching { fetchUseCase.restoreCurrentWarPlayers(war) }
-                        .onFailure { if (it is CancellationException) throw it }
+                if (war == null) _backToHome.send(Unit)
+            }
+            // Une émission suivante annule le complément réseau, jamais la synchro ci-dessus.
+            .mapLatest { (_, war) ->
+                if (war == null) return@mapLatest
                 // Équipe absente du cache : la war s'affiche quand même, hôte inconnu.
                 val team = dataStoreRepository.mkcTeam.firstOrNull()
                 val teamOpponents = databaseRepository.opponentTeams(war)
                 val isCreator = war.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
                 val buttonsVisible = isCreator && dataStoreRepository.war.firstOrNull() != null
+                // Room seul d'abord : l'affichage n'attend pas le réseau.
                 // Avant la copie de l'état : un score adverse saisi pendant l'attente serait écrasé.
-                val players = warPlayersUseCase.withPlayersList(war)
+                val localPlayers = warPlayersUseCase.withPlayersList(war, databaseRepository.getPlayers().firstOrNull().orEmpty())
 
                 _state.value = _state.value.copy(
                     details = WarDetails(war),
                     readError = false,
-                    players = players,
+                    players = localPlayers,
                     // Avatar de l'équipe, nom/tag du roster hôte.
                     teamHost = team.hostDisplayTeam(war.teamHost, databaseRepository.unknownTeamName),
                     teamOpponent = teamOpponents,
@@ -121,8 +121,22 @@ class CurrentWarViewModel @Inject constructor(
                     isCreator = isCreator,
                     isOver = war.tracks.size == ScoringConstants.TRACKS_PER_WAR
                 )
+
+                // Joueur de la war ou engagé absent de Room (sorti, reconnexion, allié ajouté ailleurs) : restauré.
+                // Hors ligne : le repli MKCentral peut lever, l'affichage ne doit pas en pâtir.
+                val engaged = runCatching { fetchUseCase.restoreCurrentWarPlayers(war) }
+                    .onFailure { if (it is CancellationException) throw it }
+                    .getOrNull()
+                val players = warPlayersUseCase.withPlayersList(war, databaseRepository.getPlayers().firstOrNull().orEmpty(), engaged)
+                _state.value = _state.value.copy(players = players)
             }
             .launchIn(viewModelScope)
+    }
+
+    /** Repose l'écoute fermée par une lecture refusée. */
+    fun onRetry() {
+        _state.value = _state.value.copy(readError = false)
+        _retry.value++
     }
 
     fun onValueChange(key: String, value: String) {
@@ -151,12 +165,16 @@ class CurrentWarViewModel @Inject constructor(
                 val total = it + totalOpponentScore
                 val totalTracksPlayed = _state.value.details?.war?.tracks.orEmpty().size
                 val totalPoints = totalTracksPlayed * ScoringConstants.MAX_POINTS_PER_TRACK_24P
+                // Un score laissé vide n'est pas un zéro : chaque adversaire doit en avoir un.
+                val missing = _state.value.details?.war?.teamOpponent.orEmpty().count { id -> id !in scores }
                 if (total != totalPoints) {
                     val message = when (total < totalPoints) {
                         true -> R.plurals.currentwar_scores_missing to totalPoints - total
                         else -> R.plurals.currentwar_scores_too_many to total - totalPoints
                     }
                     _onToast.emit(message)
+                } else if (missing > 0) {
+                    _onToast.emit(R.plurals.currentwar_scores_empty to missing)
                 } else {
                     val hostScore = it
                     _state.value.details?.war?.let { war ->

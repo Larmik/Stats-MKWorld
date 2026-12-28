@@ -19,7 +19,7 @@ Protection contre le suivi de secrets et d'artefacts (`.gitignore`), consignes d
 
 ## Éléments clés
 
-- `database.rules.json` — `.read` racine (L3) ; `.write` sur `users/{teamId}/{playerId}` (L7), `newAllies/{teamId}/{playerId}` (L14), `wars/{rosterId}/{warId}` (L21), `currentWars/{rosterId}` (L27), `seasons/{teamId}` (L32), `tags` (L36). Aucun `.validate`.
+- `database.rules.json` — `.read` racine (L3) ; `.write` sur `users/{teamId}/{playerId}` (L7), `newAllies/{teamId}/{playerId}` (L14), `wars/{rosterId}/{warId}` (L21), `currentWars/{rosterId}` (L27), `seasons/{teamId}` (L32), `tags` (réservé aux UID de `tagWriters/`). `.validate` de forme sur chaque nœud écrit.
 - `firebase.json` — chemin des règles RTDB ; `functions/` et ses exclusions de déploiement.
 - `build.gradle.kts` — plugins par `alias(libs.plugins.…) apply false`.
 - `settings.gradle.kts` — dépôts des plugins (Google filtré par groupes) et des dépendances ; module `:app`.

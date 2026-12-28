@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,13 +21,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +60,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Date
+import java.util.Locale
 
 /**
  * Écran « Voir par période » — aide à la composition des line-ups. Plage `[dateA, dateB]`
@@ -205,38 +210,50 @@ private fun DateRangeSelector(
         )
     }
 
+    // Noms de mois et de jours dans la langue des textes affichés, pas celle d'un téléphone non traduit.
+    val configuration = LocalConfiguration.current
+    val language = stringResource(R.string.app_language)
+    val pickerConfiguration = remember(configuration, language) {
+        Configuration(configuration).apply { if (locales[0].language != language) setLocale(Locale(language)) }
+    }
+
     editing?.let { which ->
-        val initial = if (which == 0) dateA else dateB
-        // Le picker travaille en minuit UTC du jour choisi ; le reste de l'écran en instants locaux.
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = initial?.let {
-                Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
-                    .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-            }
-        )
-        DatePickerDialog(
-            onDismissRequest = { editing = null },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { picked ->
-                        val selected = Instant.ofEpochMilli(picked).atZone(ZoneOffset.UTC).toLocalDate()
-                            .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                        val newA = if (which == 0) selected else (dateA ?: selected)
-                        val newB = if (which == 1) selected else (dateB ?: selected)
-                        onRangeSelected(newA, newB)
+        CompositionLocalProvider(LocalConfiguration provides pickerConfiguration) {
+            val initial = if (which == 0) dateA else dateB
+            // Le picker travaille en minuit UTC du jour choisi ; le reste de l'écran en instants locaux.
+            val pickerState = rememberDatePickerState(
+                initialSelectedDateMillis = initial?.let {
+                    Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+                        .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                }
+            )
+            DatePickerDialog(
+                onDismissRequest = { editing = null },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pickerState.selectedDateMillis?.let { picked ->
+                            val selected = Instant.ofEpochMilli(picked).atZone(ZoneOffset.UTC).toLocalDate()
+                                .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                            val newA = if (which == 0) selected else (dateA ?: selected)
+                            val newB = if (which == 1) selected else (dateB ?: selected)
+                            onRangeSelected(newA, newB)
+                        }
+                        editing = null
+                    }) {
+                        MKText(text = stringResource(R.string.period_apply), style = TextStyles.bold14Black)
                     }
-                    editing = null
-                }) {
-                    MKText(text = stringResource(R.string.period_apply), style = TextStyles.bold14Black)
+                },
+                dismissButton = {
+                    TextButton(onClick = { editing = null }) {
+                        MKText(text = stringResource(R.string.cancel), style = TextStyles.bold14Black)
+                    }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { editing = null }) {
-                    MKText(text = stringResource(R.string.cancel), style = TextStyles.bold14Black)
+            ) {
+                // La fenêtre du dialogue redéfinit la configuration.
+                CompositionLocalProvider(LocalConfiguration provides pickerConfiguration) {
+                    DatePicker(state = pickerState)
                 }
             }
-        ) {
-            DatePicker(state = pickerState)
         }
     }
 }

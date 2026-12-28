@@ -17,3 +17,9 @@ fun MKCTeam?.hostRoster(hostRosterId: String): MKCTeamRoster? = this?.rosters?.s
 fun MKCTeam?.hostDisplayTeam(hostRosterId: String, unknownName: String): TeamEntity =
     this?.let { team -> hostRoster(hostRosterId)?.let { TeamEntity(team).copy(id = hostRosterId, name = it.name, tag = it.tag) } }
         ?: TeamEntity.unknown(hostRosterId, unknownName)
+
+/** Nom en en-tête de stats : celui du roster [rosterId] si elles n'en couvrent qu'un, sinon celui de l'équipe. */
+fun MKCTeam?.statsName(rosterId: String?, multiRosterEnabled: Boolean): String? =
+    rosterId?.let { hostRoster(it) }?.name
+        ?.takeIf { !multiRosterEnabled || this?.mkWorldRosters().orEmpty().size <= 1 }
+        ?: this?.name

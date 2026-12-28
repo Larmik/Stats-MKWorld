@@ -306,6 +306,10 @@
         <item quantity="one">Scores incorrects : %1$d point manquant</item>
         <item quantity="other">Scores incorrects : %1$d points manquants</item>
     </plurals>
+    <plurals name="currentwar_scores_empty">
+        <item quantity="one">%d score adverse n\'est pas saisi</item>
+        <item quantity="other">%d scores adverses ne sont pas saisis</item>
+    </plurals>
     <plurals name="currentwar_scores_too_many">
         <item quantity="one">Scores incorrects : %1$d point en trop</item>
         <item quantity="other">Scores incorrects : %1$d points en trop</item>
@@ -641,4 +645,15 @@
     <string name="sub_loading">Remplacement en cours…</string>
     <string name="unknown_team">Équipe inconnue</string>
     <string name="addwar_error_read">Impossible de lire la war en cours</string>
+    <string name="debug_toast_tags_failed">Tags non écrits. UID à autoriser sous tagWriters/ : %1$s</string>
+    <string name="debug_toast_tags_error">Tags non écrits</string>
+    <string name="edit_track_missing">Cette course n\'existe plus</string>
+    <string name="sub_no_outgoing">Aucun joueur dans la line-up</string>
+    <string name="sub_no_incoming">Aucun remplaçant disponible</string>
+    <string name="addwar_error_player_engaged">Un joueur sélectionné est désormais engagé dans une autre war</string>
+    <string name="addwar_no_team_available">Aucune équipe disponible, rafraîchis tes données depuis ton profil</string>
+    <string name="role_loading">Changement de rôle…</string>
+    <string name="rankings_below_sample">Pas encore assez de données pour ce classement</string>
+    <string name="team_role_insufficient">Ton rôle ne permet pas cette action</string>
+    <string name="app_language">fr</string>
 </resources>

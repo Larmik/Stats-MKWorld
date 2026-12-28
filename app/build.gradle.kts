@@ -21,6 +21,11 @@ android {
     namespace = "fr.harmoniamk.statsmkworld"
     compileSdk = 37
 
+    // Seules les langues traduites : les bibliothèques ne mélangent pas une troisième langue.
+    androidResources {
+        localeFilters += listOf("en", "fr")
+    }
+
     defaultConfig {
         applicationId = "fr.harmoniamk.statsmkworld"
         minSdk = 28

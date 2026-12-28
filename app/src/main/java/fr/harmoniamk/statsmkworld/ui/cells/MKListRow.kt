@@ -88,7 +88,8 @@ fun MKListRow(
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s6)) {
-                MKText(text = name, style = TextStyles.bold14White, textAlign = TextAlign.Start, maxLines = 1)
+                // `weight` : le nom laisse sa place à la pastille.
+                MKText(text = name, style = TextStyles.bold14White, textAlign = TextAlign.Start, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
                 titleTrailing?.invoke(this)
             }
             subtitle?.let {

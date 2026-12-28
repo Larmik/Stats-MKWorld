@@ -8,6 +8,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
@@ -17,6 +18,7 @@ import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
+import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.repository.AllyRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
@@ -32,10 +34,13 @@ import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.NEVER_FULLY_SYNCED
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
@@ -43,6 +48,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Date
 
 @HiltViewModel(assistedFactory = PlayerProfileViewModel.Factory::class)
@@ -91,6 +97,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(State())
     private val _retry = MutableStateFlow(0)
     private var roleSwitches = 0
+    private var isSwitchingRole = false
     private val _backToLogin = MutableSharedFlow<Unit>()
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
@@ -100,7 +107,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val _restartRequired = MutableSharedFlow<Unit>()
     val restartRequired = _restartRequired.asSharedFlow()
 
-    val state = combine(dataStoreRepository.mkcPlayer, _retry) { player, _ -> player }.mapNotNull {
+    private val displayedPlayer = combine(dataStoreRepository.mkcPlayer, _retry) { player, _ -> player }.mapNotNull {
         _state.value = _state.value.copy(currentPlayer = it)
         when (id) {
             Routes.ME_ID -> it
@@ -108,9 +115,17 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 .also { player -> if (player == null) _state.value = _state.value.copy(loadError = true) }
         }
     }
-        .transform {
-            val team = dataStoreRepository.mkcTeam.firstOrNull()
 
+    // Équipe, joueurs et réglage observés : une synchro écran ouvert met à jour rôle et multi-roster.
+    val state = combine(
+        displayedPlayer,
+        dataStoreRepository.mkcTeam,
+        databaseRepository.getPlayers().distinctUntilChanged(),
+        dataStoreRepository.multiRosterEnabled.distinctUntilChanged()
+    ) { player, team, localPlayers, multiRosterEnabled -> Sources(player, team, localPlayers, multiRosterEnabled) }
+        // Une rafale d'écritures de synchro ne doit pas empiler les lectures de rôle.
+        .conflate()
+        .transform { (it, team, localPlayers, multiRosterEnabled) ->
             val mkWorldRosters = team?.mkWorldRosters().orEmpty()
 
             val hasMultiRoster = mkWorldRosters.size > 1
@@ -119,7 +134,6 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
             val canAlly = !players.map { it.playerId }.contains(id) && id != Routes.ME_ID
 
-            val localPlayers = databaseRepository.getPlayers().firstOrNull().orEmpty()
             val isAlly = localPlayers.singleOrNull { it.id == id }?.isAlly == true
 
             val lastUpdate = dataStoreRepository.lastUpdate.firstOrNull()
@@ -127,7 +141,6 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 ?.let { time -> lastUpdateLabel(time) }
             val matrixMode = dataStoreRepository.matrixMode.firstOrNull()
             val notificationsActivated = dataStoreRepository.notifEnabled.firstOrNull() == true
-            val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
             // La fiche s'affiche sur les données locales, sans attendre le rôle (réseau lent ou muet).
             // Copie : dialogues et identifiant Debug survivent aux réémissions.
             emit(
@@ -188,6 +201,13 @@ class PlayerProfileViewModel @AssistedInject constructor(
         }
         .mergedStateIn(viewModelScope, _state)
 
+    private data class Sources(
+        val player: MKCPlayer,
+        val team: MKCTeam?,
+        val localPlayers: List<PlayerEntity>,
+        val multiRosterEnabled: Boolean
+    )
+
     private fun lastUpdateLabel(time: Long): String = Date(time).displayedString("dd/MM/yyyy - HH:mm")
 
     fun onRetry() {
@@ -210,35 +230,48 @@ class PlayerProfileViewModel @AssistedInject constructor(
     }
 
     fun onSwitchRole() {
+        // Un second appui sur réseau lent annulerait la première bascule.
+        if (isSwitchingRole) return
+        isSwitchingRole = true
+        // Rôle affiché au clic, avant toute lecture réseau.
+        val shownRole = state.value.role
+        _state.value = _state.value.copy(dialogTitle = R.string.role_loading)
         viewModelScope.launch {
-            val currentRole = currentRoleUseCase.currentRoleOrNull()
-            // Rôle illisible (hors ligne) : erreur signalée, pas de sortie muette.
-            if (currentRole == null) _toast.emit(R.string.team_role_error)
-            if (currentRole != Role.LEADER) return@launch
-            val newRole = when (state.value.role) {
-                Role.MEMBER -> Role.ADMIN.firebaseValue
-                else -> Role.MEMBER.firebaseValue
-            }
-            // Membre arrivé depuis la dernière synchro : absent de Room, identité tirée de la fiche.
-            val local = databaseRepository.getPlayer(id).firstOrNull()
-            val member = local?.let { User(it) } ?: state.value.player?.let { User(it) } ?: return@launch
-            val team = dataStoreRepository.mkcTeam.firstOrNull()
-            // En échec, Room et l'écran restent inchangés.
-            if (team == null || !firebaseRepository.updateUserRole(team.id.toString(), member.id, newRole, member)) {
-                _toast.emit(R.string.team_role_error)
-                return@launch
-            }
-            local?.let { databaseRepository.updateUser(it.id, newRole) }
-            roleSwitches++
-            _state.value = _state.value.copy(
-                adminButtonLabel = when (newRole) {
-                    Role.MEMBER.firebaseValue -> R.string.switch_to_admin
-                    else -> R.string.switch_to_member
-                },
-                role = Role.fromFirebase(newRole),
-                isManager = false
-            )
+            switchRole(shownRole)
+        }.invokeOnCompletion {
+            isSwitchingRole = false
+            _state.value = _state.value.copy(dialogTitle = null)
         }
+    }
+
+    private suspend fun switchRole(shownRole: Role?) {
+        val currentRole = currentRoleUseCase.currentRoleOrNull()
+        // Rôle illisible (hors ligne) : erreur signalée, pas de sortie muette.
+        if (currentRole == null) _toast.emit(R.string.team_role_error)
+        if (currentRole != Role.LEADER) return
+        val newRole = when (shownRole) {
+            Role.MEMBER -> Role.ADMIN.firebaseValue
+            else -> Role.MEMBER.firebaseValue
+        }
+        // Membre arrivé depuis la dernière synchro : absent de Room, identité tirée de la fiche.
+        val local = databaseRepository.getPlayer(id).firstOrNull()
+        val member = local?.let { User(it) } ?: state.value.player?.let { User(it) } ?: return
+        val team = dataStoreRepository.mkcTeam.firstOrNull()
+        // En échec, Room et l'écran restent inchangés.
+        if (team == null || !firebaseRepository.updateUserRole(team.id.toString(), member.id, newRole, member)) {
+            _toast.emit(R.string.team_role_error)
+            return
+        }
+        local?.let { databaseRepository.updateUser(it.id, newRole) }
+        roleSwitches++
+        _state.value = _state.value.copy(
+            adminButtonLabel = when (newRole) {
+                Role.MEMBER.firebaseValue -> R.string.switch_to_admin
+                else -> R.string.switch_to_member
+            },
+            role = Role.fromFirebase(newRole),
+            isManager = false
+        )
     }
 
     init {
@@ -308,12 +341,17 @@ class PlayerProfileViewModel @AssistedInject constructor(
         viewModelScope.launch {
             _state.value = _state.value.copy(confirmDialog = null, dialogTitle = R.string.logout)
             val token = dataStoreRepository.accessToken.firstOrNull().orEmpty()
-            databaseRepository.clearTeams()
-            databaseRepository.clearPlayers()
-            databaseRepository.clearWars()
-            databaseRepository.clearSeasons()
-            dataStoreRepository.clearAll()
-            seasonRepository.select(SeasonFilter.Default)
+            // Hors de toute synchro (worker compris), qui réécrirait après l'effacement ; jusqu'au bout.
+            withContext(NonCancellable) {
+                fetchUseCase.closeSession {
+                    databaseRepository.clearTeams()
+                    databaseRepository.clearPlayers()
+                    databaseRepository.clearWars()
+                    databaseRepository.clearSeasons()
+                    dataStoreRepository.clearAll()
+                    seasonRepository.select(SeasonFilter.Default)
+                }
+            }
             // Effacé avant la révocation : app tuée pendant l'attente réseau = session bien fermée.
             discordRepository.revokeToken(token)
             _backToLogin.emit(Unit)

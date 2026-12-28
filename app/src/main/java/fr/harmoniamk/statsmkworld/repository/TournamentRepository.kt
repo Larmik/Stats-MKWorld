@@ -17,8 +17,8 @@ import javax.inject.Singleton
  * dernière saison mkworld. Repository dédié (réseau + Room) plutôt que `FetchUseCase`.
  */
 interface TournamentRepositoryInterface {
-    /** Rafraîchit chaque tournoi de la liste blanche ; un tournoi en échec garde son cache. */
-    suspend fun fetchTournaments()
+    /** Rafraîchit chaque tournoi de la liste blanche ; un tournoi en échec garde son cache. `false` si une lecture a échoué. */
+    suspend fun fetchTournaments(): Boolean
 
     /** Traduit les tournois en cache non encore traduits dans la langue du téléphone (aucun appel MKCentral). */
     suspend fun translateTournaments()
@@ -38,16 +38,17 @@ class TournamentRepository @Inject constructor(
     private val translationRepository: TranslationRepositoryInterface
 ) : TournamentRepositoryInterface {
 
-    override suspend fun fetchTournaments() {
+    override suspend fun fetchTournaments(): Boolean {
+        var success = true
         // Séquentiel (API derrière Cloudflare) : 2 appels par tournoi. La liste est triée
         // par date décroissante → 1ʳᵉ saison = dernière ; le filtre `name` étant un LIKE (il a
         // ramené « Halloween… » pour « Low Div »), le préfixe est revérifié côté client.
         Tournament.entries.forEach { tournament ->
             runCatching {
                 mkCentralDataSource.getTournaments(seriesId = tournament.seriesId, name = tournament.namePrefix)
-                    .successResponse?.tournaments
+                    .successResponse.also { if (it == null) success = false }?.tournaments
                     ?.firstOrNull { season -> tournament.namePrefix?.let { season.name.startsWith(it) } ?: true }
-                    ?.let { mkCentralDataSource.getTournament(it.id).successResponse }
+                    ?.let { mkCentralDataSource.getTournament(it.id).successResponse.also { detail -> if (detail == null) success = false } }
                     ?.let { season ->
                         val fetched = TournamentEntity(tournament, season)
                         // Textes inchangés → traduction conservée (pas de retraduction).
@@ -61,9 +62,13 @@ class TournamentRepository @Inject constructor(
                             )
                         )
                     }
-            }.onFailure { if (it is CancellationException) throw it }
+            }.onFailure {
+                if (it is CancellationException) throw it
+                success = false
+            }
         }
         translateTournaments()
+        return success
     }
 
     override suspend fun translateTournaments() {

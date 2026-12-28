@@ -50,7 +50,9 @@ interface DataStoreRepositoryInterface {
     suspend fun setNotifAlreadyRequested()
 
     suspend fun setMKCPlayer(player: MKCPlayer)
-    suspend fun setOAuthState(state: String)
+    /** `code_verifier` PKCE de la dernière demande d'autorisation, vide sans demande. */
+    val oauthVerifier: Flow<String>
+    suspend fun setOAuthState(state: String, codeVerifier: String)
     /** Vrai si [state] est celui attendu ; il est alors effacé (usage unique). */
     suspend fun consumeOAuthState(state: String): Boolean
     suspend fun setMKCTeam(team: MKCTeam)
@@ -110,6 +112,7 @@ interface DataStoreRepositoryModule {
 private object PrefKeys {
     val AccessToken = stringPreferencesKey("access_token")
     val OAuthState = stringPreferencesKey("oauth_state")
+    val OAuthVerifier = stringPreferencesKey("oauth_verifier")
     val ClearTeamOnWarStart = booleanPreferencesKey("clearTeamOnWarStart")
     val LastUpdate = longPreferencesKey("lastUpdate")
     val MatrixMode = booleanPreferencesKey("matrixMode")
@@ -133,8 +136,14 @@ class DataStoreRepository @Inject constructor(
         }
     }
 
-    override suspend fun setOAuthState(state: String) {
-        context.dataStore.edit { it[PrefKeys.OAuthState] = state }
+    override val oauthVerifier: Flow<String>
+        get() = context.dataStore.data.map { it[PrefKeys.OAuthVerifier].orEmpty() }
+
+    override suspend fun setOAuthState(state: String, codeVerifier: String) {
+        context.dataStore.edit {
+            it[PrefKeys.OAuthState] = state
+            it[PrefKeys.OAuthVerifier] = codeVerifier
+        }
     }
 
     override suspend fun consumeOAuthState(state: String): Boolean {

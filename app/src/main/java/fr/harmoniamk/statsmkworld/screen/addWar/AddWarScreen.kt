@@ -197,7 +197,13 @@ private fun ColumnScope.OpponentStep(
         item {
             Eyebrow(stringResource(R.string.addwar_select_opponent))
         }
-        if (search.isNotEmpty() && state.teamList.isEmpty()) item { MKEmptyState(R.string.search_no_result) }
+        if (state.teamList.isEmpty()) item {
+            when {
+                !state.isLoaded -> CircularProgressIndicator()
+                search.isNotEmpty() -> MKEmptyState(R.string.search_no_result)
+                else -> MKEmptyState(R.string.addwar_no_team_available)
+            }
+        }
         items(state.teamList, key = { it.id }) { team ->
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 val rosterCount = team.rosters.size

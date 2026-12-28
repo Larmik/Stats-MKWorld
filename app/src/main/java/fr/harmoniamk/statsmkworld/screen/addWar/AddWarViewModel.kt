@@ -35,11 +35,13 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -101,7 +103,11 @@ class AddWarViewModel @AssistedInject constructor(
         // Tournoi choisi au Récap ; null = war amicale (défaut).
         val tournament: Tournament? = null,
         // Création en cours : bloque le bouton « Démarrer » (anti double-clic).
-        val isCreating: Boolean = false
+        val isCreating: Boolean = false,
+        // L'état vide des équipes attend la première lecture.
+        val isLoaded: Boolean = false,
+        // Nombre de retraits d'un joueur sélectionné devenu engagé : chacun donne un toast.
+        val brokenLineUps: Int = 0
     ) {
         /** Nombre d'adversaires attendus selon le mode (1 en 12p, 3 en 24p). */
         val opponentCount: Int get() = if (is24p) 3 else 1
@@ -128,7 +134,10 @@ class AddWarViewModel @AssistedInject constructor(
     val goToCurrent = _goToCurrent.receiveAsFlow()
 
     private val _toast = MutableSharedFlow<Int>()
-    val toast = _toast.asSharedFlow()
+    val toast = merge(
+        _toast,
+        _state.map { it.brokenLineUps }.distinctUntilChanged().drop(1).map { R.string.addwar_error_player_engaged }
+    )
 
     // Ids des wars en cours des rosters de l'équipe ; null tant que tous n'ont pas répondu (hors ligne).
     private val activeWarIds = MutableStateFlow<Set<String>?>(null)
@@ -149,10 +158,17 @@ class AddWarViewModel @AssistedInject constructor(
             val teams = teams.filterNot { hostIsMono && it.id == hostTeamId }
             this.teams = teams
             this.players = visiblePlayers
+            val engagedIds = visiblePlayers.filter { it.isEngaged }.map { it.id }.toSet()
             // La saisie survit aux réémissions (synchro, reprise de collecte) : on ne rafraîchit que les listes.
             _state.updateAndGet { current ->
-                val selectedIds = current.selectedPlayerIds - visiblePlayers.filter { it.isEngaged }.map { it.id }.toSet()
+                val selectedIds = current.selectedPlayerIds - engagedIds
+                // Pendant la création, ces engagements sont les nôtres.
+                val lineUpBroken = !current.isCreating && selectedIds.size < current.selectedPlayerIds.size
                 current.copy(
+                    // Un joueur retiré au Récap ramène aux Joueurs, les autres restent sélectionnés.
+                    step = if (lineUpBroken && current.step == 2) 1 else current.step,
+                    isLoaded = true,
+                    brokenLineUps = current.brokenLineUps + if (lineUpBroken) 1 else 0,
                     teamList = visibleTeams(current.teamSelected.orEmpty()),
                     selectedPlayerIds = selectedIds,
                     playerList = visiblePlayers.map { PlayerSelector(it, it.id in selectedIds) }.groupBy { selector ->

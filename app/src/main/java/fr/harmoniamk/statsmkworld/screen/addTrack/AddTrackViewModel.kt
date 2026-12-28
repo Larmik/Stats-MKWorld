@@ -94,28 +94,29 @@ class AddTrackViewModel @Inject constructor(
     private var details: WarDetails? = null
     private var isValidating = false
 
-    val state = dataStoreRepository.war
+    private val warDetails = dataStoreRepository.war
         .filterNotNull()
         .map { WarDetails(it) }
         .onEach { details = it }
-        .combine(dataStoreRepository.mkcTeam) { details, teamHost ->
-            val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost, databaseRepository.unknownTeamName)
-            val players = databaseRepository.getPlayers().firstOrNull()
-                ?.filter { it.currentWar == details.war.id.toString() }?.sortedBy { it.name }.orEmpty()
-            _state.value.copy(
-                is24p = details.war.is24p,
-                teamHost = displayedHost,
-                players = players,
-                // La source peut réémettre en pleine saisie : on reprend au rang atteint.
-                currentPlayer = players.getOrNull(positions.size),
-                rosterId = details.war.teamHost,
-                totalPositions = when (details.war.is24p) {
-                    true -> ScoringConstants.PLAYERS_24P
-                    else -> ScoringConstants.PLAYERS_12P
-                },
-                scores = details.scores
-            )
-        }
+
+    // Joueurs observés : une line-up complétée en Room écran ouvert doit apparaître.
+    val state = combine(warDetails, dataStoreRepository.mkcTeam, databaseRepository.getPlayers()) { details, teamHost, roomPlayers ->
+        val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost, databaseRepository.unknownTeamName)
+        val players = roomPlayers.filter { it.currentWar == details.war.id.toString() }.sortedBy { it.name }
+        _state.value.copy(
+            is24p = details.war.is24p,
+            teamHost = displayedHost,
+            players = players,
+            // La source peut réémettre en pleine saisie : on reprend au premier joueur sans position.
+            currentPlayer = players.firstUnplaced(),
+            rosterId = details.war.teamHost,
+            totalPositions = when (details.war.is24p) {
+                true -> ScoringConstants.PLAYERS_24P
+                else -> ScoringConstants.PLAYERS_12P
+            },
+            scores = details.scores
+        )
+    }
         .mergedStateIn(viewModelScope, _state)
 
     fun onSearch(searched: String) {
@@ -240,11 +241,7 @@ class AddTrackViewModel @Inject constructor(
                 )
             }
 
-            else -> _state.value = _state.value.copy(
-                currentPlayer = _state.value.players.getOrNull(
-                    positions.indexOf(pos) + 1
-                )
-            )
+            else -> _state.value = _state.value.copy(currentPlayer = _state.value.players.firstUnplaced())
 
         }
     }
@@ -258,9 +255,12 @@ class AddTrackViewModel @Inject constructor(
         positions.removeLastOrNull()
         _state.value = _state.value.copy(
             selectedPositions = positions.sortedBy { it.position.position },
-            currentPlayer = _state.value.players.getOrNull(positions.size)
+            currentPlayer = _state.value.players.firstUnplaced()
         )
     }
+
+    private fun List<PlayerEntity>.firstUnplaced(): PlayerEntity? =
+        firstOrNull { player -> positions.none { it.position.playerId == player.id } }
 
     fun onAddShock(id: String) {
         val shocks = _state.value.shocks.toMutableMap()

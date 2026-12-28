@@ -13,8 +13,22 @@ const clientSecret = defineSecret("DISCORD_API_SECRET");
 // Doit rester identique à DiscordApi.REDIRECT_URI.
 const REDIRECT_URIS = ["https://statsmkworld.com"];
 
+// shortcut: quota en mémoire, propre à chaque instance, et un compte anonyme se recrée ;
+// passer à App Check (`enforceAppCheck`) une fois l'app équipée.
+const QUOTA = { calls: 10, windowMs: 10 * 60 * 1000 };
+const recentCalls = new Map();
+
 function requireAuth(request) {
     if (!request.auth) throw new HttpsError("unauthenticated", "Authentification requise");
+    const now = Date.now();
+    const isRecent = (time) => now - time < QUOTA.windowMs;
+    // Les uid inactifs sont retirés pour borner la mémoire.
+    for (const [uid, times] of recentCalls) {
+        if (!times.some(isRecent)) recentCalls.delete(uid);
+    }
+    const times = (recentCalls.get(request.auth.uid) || []).filter(isRecent);
+    if (times.length >= QUOTA.calls) throw new HttpsError("resource-exhausted", "Trop de demandes");
+    recentCalls.set(request.auth.uid, [...times, now]);
 }
 
 function requireString(value, name) {
@@ -50,13 +64,18 @@ exports.exchangeDiscordCode = onCall({ secrets: [clientSecret] }, async (request
     if (!REDIRECT_URIS.includes(redirectUri)) {
         throw new HttpsError("invalid-argument", "Paramètre invalide : redirectUri");
     }
-    const response = await postDiscord("oauth2/token", {
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: redirectUri,
+    const fields = { grant_type: "authorization_code", code, redirect_uri: redirectUri };
+    // PKCE ; absent des versions de l'app qui n'ouvrent pas l'autorisation avec un `code_challenge`.
+    if (request.data.codeVerifier !== undefined) {
+        fields.code_verifier = requireString(request.data.codeVerifier, "codeVerifier");
+    }
+    const response = await postDiscord("oauth2/token", fields);
+    // Seul le token d'accès est rendu à l'app (pas le refresh token). L'erreur de lecture n'est pas
+    // journalisée telle quelle : elle peut citer le corps.
+    const accessToken = await response.json().then((body) => body?.access_token).catch((error) => {
+        logger.warn(`Réponse Discord illisible (oauth2/token) : ${error.name}`);
     });
-    // Seul le token d'accès est rendu à l'app (pas le refresh token).
-    const { access_token: accessToken } = await response.json();
+    if (!accessToken) throw new HttpsError("unavailable", "Réponse Discord illisible");
     return { access_token: accessToken };
 });
 

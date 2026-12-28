@@ -79,11 +79,13 @@ interface DiagnosticRepositoryInterface {
     /** Génère une war en cours aléatoire (roster courant uniquement) ; `false` si impossible (war en cours ou illisible, moins de 6 joueurs disponibles, aucun adversaire, score inatteignable, écriture d'un joueur échouée).
      * Les joueurs engagés sont écartés du tirage ([activeWarIds] `null` = wars en cours inconnues, Room fait foi). */
     suspend fun createTestWar(params: TestWarParams, activeWarIds: Set<String>?): Boolean
-    /** Réécrit `tags/` (rosterId → tag) d'après les équipes locales. */
-    suspend fun fetchTags(): Boolean
+    /** Réécrit `tags/` (rosterId → tag) d'après les équipes locales ; `false` si refusée, `null` sans réponse ou cache vide. */
+    suspend fun fetchTags(): Boolean?
     /** Aligne rôles / rosters / alliés (Room + RTDB) sur l'équipe MKCentral courante ;
      * `false` si une lecture ou une écriture a échoué (transferts à relancer). */
     suspend fun manageTransferts(): Boolean
+    /** Recopie nom et id Discord MKCentral sur les membres RTDB ; `false` si une lecture ou une écriture échoue. */
+    suspend fun updateBotData(): Boolean
 }
 
 @Module
@@ -121,9 +123,7 @@ class DiagnosticRepository @Inject constructor(
     // ne résout AUCUNE TeamEntity locale, charge une seule fois les équipes mkworld,
     // puis résout chaque id distinct en mémoire (évite N appels réseau).
     override suspend fun diagnoseUnknownOpponents(): List<UnknownOpponentDiagnostic>? {
-        val hostRosterIds = dataStoreRepository.mkcTeam.firstOrNull()
-            ?.mkWorldRosters()?.map { it.id.toString() }
-            .orEmpty()
+        val hostRosterIds = hostRosterIds() ?: return null
 
         // Collecte des wars à adversaire non résolu (équipes locales lues une seule fois).
         val localTeams = databaseRepository.getTeams().first()
@@ -166,6 +166,10 @@ class DiagnosticRepository @Inject constructor(
             )
         }
     }
+
+    /** Rosters mkworld de l'équipe en cache ; `null` sans équipe (échec, pas « rien à traiter »). */
+    private suspend fun hostRosterIds(): List<String>? = dataStoreRepository.mkcTeam.firstOrNull()
+        ?.mkWorldRosters()?.map { it.id.toString() }?.ifEmpty { null }
 
     // Toutes les pages de getTeams (équipes mkworld, même filtre que la synchro registre).
     // Renvoie null si un appel échoue → l'appelant en déduit une résolution Error.
@@ -250,7 +254,7 @@ class DiagnosticRepository @Inject constructor(
             penalties = war.penalties.map { if (it.teamId == rawId) it.copy(teamId = newId) else it },
             scores = war.scores.map { if (it.teamId == rawId) it.copy(teamId = newId) else it }
         )
-        return migrated == war || firebaseRepository.writeWar(hostRosterId, migrated)
+        return migrated == war || firebaseRepository.replaceWarTeamIds(hostRosterId, warId.toString(), mapOf(rawId to newId))
     }
 
     // Orphelin : teamId qui n'est ni l'hôte ni un adversaire. Tous les rosters sont lus avant la
@@ -287,7 +291,7 @@ class DiagnosticRepository @Inject constructor(
                         penalties = war.penalties.map { if (it.teamId in orphans) it.copy(teamId = target) else it },
                         scores = war.scores.map { if (it.teamId in orphans) it.copy(teamId = target) else it }
                     )
-                    if (firebaseRepository.writeWar(hostId, migrated)) repaired.add(migrated) else failed++
+                    if (firebaseRepository.replaceWarTeamIds(hostId, war.id.toString(), orphans.associateWith { target })) repaired.add(migrated) else failed++
                 }
             }
             databaseRepository.writeWars(repaired.map { WarEntity(it) })
@@ -307,9 +311,7 @@ class DiagnosticRepository @Inject constructor(
     // local (membres + alliés), comptés par joueur, résolus via MKCentral. Id non résolu
     // → dégradé (« Joueur inconnu ») sans faire disparaître l'entrée.
     override suspend fun diagnoseMissingPlayers(): List<MissingPlayer>? {
-        val hostRosterIds = dataStoreRepository.mkcTeam.firstOrNull()
-            ?.mkWorldRosters()?.map { it.id.toString() }
-            .orEmpty()
+        val hostRosterIds = hostRosterIds() ?: return null
 
         // playerId → nombre de wars distinctes où il apparaît.
         val warCountByPlayerId = mutableMapOf<String, Int>()
@@ -368,9 +370,7 @@ class DiagnosticRepository @Inject constructor(
             Tournament.ATLAS_LEAGUE to listOf("2026-09-20", "2026-09-27"),
         ).flatMap { (tournament, dates) -> dates.map { LocalDate.parse(it) to tournament } }.toMap()
 
-        val hostRosterIds = dataStoreRepository.mkcTeam.firstOrNull()
-            ?.mkWorldRosters()?.map { it.id.toString() }
-            .orEmpty()
+        val hostRosterIds = hostRosterIds() ?: return null
 
         val localTeams = databaseRepository.getTeams().first()
         return hostRosterIds.flatMap { hostId ->
@@ -398,11 +398,8 @@ class DiagnosticRepository @Inject constructor(
     // sans relire Firebase après écriture.
     override suspend fun migrateOfficialWars(candidates: List<OfficialWarCandidate>): Map<Tournament, Int> {
         val tournamentByWarId = candidates.associate { it.war.id to it.tournament }
-        val hostRosterIds = dataStoreRepository.mkcTeam.firstOrNull()
-            ?.mkWorldRosters()?.map { it.id.toString() }
-            .orEmpty()
         // Lecture en échec (null) : roster ignoré, son cache local reste intact.
-        val warsByHost = hostRosterIds.mapNotNull { hostId -> firebaseRepository.getWars(hostId)?.let { hostId to it } }.toMap()
+        val warsByHost = hostRosterIds().orEmpty().mapNotNull { hostId -> firebaseRepository.getWars(hostId)?.let { hostId to it } }.toMap()
 
         val candidatesToMigrate = warsByHost.flatMap { (hostId, wars) ->
             wars.mapNotNull { war ->
@@ -411,15 +408,19 @@ class DiagnosticRepository @Inject constructor(
                     ?.let { hostId to war.copy(tournamentId = it.name) }
             }
         }
-        // Écritures séquentielles : volume faible, pas de rafale Firebase. Seules les wars dont
-        // l'écriture a réussi sont reportées dans Room et dans le bilan.
-        val migratedWars = candidatesToMigrate.filter { (hostId, war) -> firebaseRepository.writeWar(hostId, war) }
+        // Écritures séquentielles (volume faible, pas de rafale), menées au bout même si l'écran est
+        // quitté ; seules les réussies sont reportées dans Room et dans le bilan.
+        return withContext(NonCancellable) {
+            val migratedWars = candidatesToMigrate.filter { (hostId, war) ->
+                firebaseRepository.writeWarTournament(hostId, war.id.toString(), tournamentByWarId.getValue(war.id).name)
+            }
 
-        val migratedById = migratedWars.associate { (_, war) -> war.id to war }
-        val refreshedWars = warsByHost.values.flatten().map { migratedById[it.id] ?: it }
-        // Upsert seul : une purge effacerait les wars d'un roster non lu.
-        databaseRepository.writeWars(refreshedWars.map { WarEntity(it) })
-        return migratedWars.groupingBy { (_, war) -> tournamentByWarId.getValue(war.id) }.eachCount()
+            val migratedById = migratedWars.associate { (_, war) -> war.id to war }
+            val refreshedWars = warsByHost.values.flatten().map { migratedById[it.id] ?: it }
+            // Upsert seul : une purge effacerait les wars d'un roster non lu.
+            databaseRepository.writeWars(refreshedWars.map { WarEntity(it) })
+            migratedWars.groupingBy { (_, war) -> tournamentByWarId.getValue(war.id) }.eachCount()
+        }
     }
 
     // Ajoute un allié en local ET sur Firebase newAllies (cf. AllyRepository).
@@ -470,29 +471,31 @@ class DiagnosticRepository @Inject constructor(
             val diff = hostScore - hostPenalty - (trackCount * ScoringConstants.MAX_POINTS_PER_TRACK_12P - hostScore - opponentPenalty)
             if ((diff > 0) != params.win || diff == 0) return@repeat
 
-            // Éclairs répartis au hasard sur les courses et les joueurs présents.
-            val shocks = mutableMapOf<Pair<Int, String>, Int>()
-            repeat(params.shocks) {
-                val key = tracks.indices.random().let { t -> t to tracks[t].positions.random().playerId }
-                shocks[key] = (shocks[key] ?: 0) + 1
-            }
+            // Éclairs répartis au hasard sur les courses et les joueurs présents, dans la limite de la saisie réelle.
+            val shocks = tracks.indices
+                .flatMap { t -> tracks[t].positions.flatMap { p -> List(ScoringConstants.MAX_SHOCKS) { t to p.playerId } } }
+                .shuffled().take(params.shocks)
+                .groupingBy { it }.eachCount()
             val finalWar = war.copy(tracks = tracks.mapIndexed { i, t ->
                 t.copy(shocks = shocks.filterKeys { it.first == i }.map { (k, v) -> Shock(k.second, v) }.takeIf { it.isNotEmpty() })
             })
 
             val active = if (params.withSub) lineup - outPlayer + roster[ScoringConstants.LINEUP_SIZE] else lineup
-            // Seuls les joueurs de la war sont écrits : les autres peuvent être engagés ailleurs.
-            active.forEachIndexed { index, p ->
-                if (!firebaseRepository.updatePlayerCurrentWar(teamId, p, warId.toString())) {
-                    // Libère les joueurs écrits, l'échoué compris (écriture peut-être en file).
-                    active.take(index + 1).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
-                    return false
+            // Écritures menées à terme même si l'écran est quitté.
+            return withContext(NonCancellable) {
+                // Seuls les joueurs de la war sont écrits : les autres peuvent être engagés ailleurs.
+                active.forEachIndexed { index, p ->
+                    if (!firebaseRepository.updatePlayerCurrentWar(teamId, p, warId.toString())) {
+                        // Libère les joueurs écrits, l'échoué compris (écriture peut-être en file).
+                        active.take(index + 1).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
+                        return@withContext false
+                    }
                 }
+                active.forEach { databaseRepository.updateUser(it.id, warId.toString()) }
+                dataStoreRepository.setCurrentWar(finalWar)
+                firebaseRepository.writeCurrentWar(finalWar)
+                true
             }
-            active.forEach { databaseRepository.updateUser(it.id, warId.toString()) }
-            dataStoreRepository.setCurrentWar(finalWar)
-            firebaseRepository.writeCurrentWar(finalWar)
-            return true
         }
         return false
     }
@@ -500,7 +503,7 @@ class DiagnosticRepository @Inject constructor(
     // tags/ (lu par l'overlay WarOverlay) résout un rosterId de war vers le tag du roster :
     // une entrée par roster, jamais par équipe (ids distincts). Seule « 6v6 Squad », persistée
     // sans roster, garde son id d'équipe (c'est l'id porté par ses wars).
-    override suspend fun fetchTags(): Boolean {
+    override suspend fun fetchTags(): Boolean? {
         val tags = databaseRepository.getTeams().firstOrNull()?.flatMap { team ->
             when (team.rosters.isEmpty()) {
                 true -> listOf(Tag(tag = team.tag, teamId = team.id))
@@ -508,7 +511,7 @@ class DiagnosticRepository @Inject constructor(
             }
         }
         // Cache vide (jamais synchronisé) : ne pas effacer tags/.
-        return tags?.takeIf { it.isNotEmpty() }?.let { firebaseRepository.writeTags(it) } ?: false
+        return tags?.takeIf { it.isNotEmpty() }?.let { firebaseRepository.writeTags(it) }
     }
 
     override suspend fun manageTransferts(): Boolean {
@@ -537,7 +540,7 @@ class DiagnosticRepository @Inject constructor(
                 // Rôle conservé : un membre présent dans users/ (même allié promu) n'est jamais réécrit,
                 // et sa fiche MKCentral n'est pas chargée (throttle).
                 val written = (player.id in users || mkCentralDataSource.getPlayer(player.id).successResponse
-                    ?.let { firebaseRepository.writeUser(teamId, User(it)) } == true) &&
+                    ?.let { firebaseRepository.writeUser(teamId, User(it, currentWar = player.currentWar)) } == true) &&
                     (!(player.isAlly || player.id !in users) || firebaseRepository.deleteAlly(teamId, player.id))
                 if (written) {
                     team.mkWorldRosters().firstOrNull { roster -> roster.players.any { it.playerId == player.id } }?.id?.toString()?.let { rosterId ->
@@ -547,6 +550,20 @@ class DiagnosticRepository @Inject constructor(
             }
         }
         return success
+    }
+
+    override suspend fun updateBotData(): Boolean {
+        val teamId = dataStoreRepository.mkcTeam.firstOrNull()?.id?.toString() ?: return false
+        val users = firebaseRepository.getMembers(teamId) ?: return false
+        return withContext(NonCancellable) {
+            var success = true
+            users.forEach { user ->
+                val player = mkCentralDataSource.getPlayer(user.id).successResponse
+                if (player == null || !firebaseRepository.updateUserIdentity(teamId, user.id, player.name, player.discord?.discordID.orEmpty()))
+                    success = false
+            }
+            success
+        }
     }
 
     /** Écrit le partant (rôle 0) dans la nouvelle équipe, sans écraser un membre existant, puis en allié. */

@@ -96,6 +96,8 @@ fun AddAllySheet(
     LaunchedEffect(Unit) {
         viewModel.onDismiss.collect { bottomSheetState.hide() }
     }
+    // Champ restauré après la mort du process : le VM relance la recherche.
+    LaunchedEffect(Unit) { if (playerSearch.value.isNotEmpty()) viewModel.onSearchPlayers(playerSearch.value) }
 
     MKBottomSheet(
         sheetState = bottomSheetState,

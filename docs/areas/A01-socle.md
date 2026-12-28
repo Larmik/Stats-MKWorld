@@ -28,7 +28,7 @@ Aucun écran métier : tout est consommé par les repositories, les use cases, l
 - `activity/MainActivity` — activité unique (`singleTask`), splash, dialogue de version, `RootScreen`, permission de notification.
 - `activity/MainViewModel` — `State(startDestination, needUpdate)`, `signupCode`, validation du `state` OAuth, `initStats()`.
 - `application/MainApplication` — `@HiltAndroidApp`, `HiltWorkerFactory` pour WorkManager.
-- `api/MKCentralApi`, `DiscordApi`, `LorenziApi` — contrats Retrofit ; `DiscordApi.authorizeUrl(state)`.
+- `api/MKCentralApi`, `DiscordApi`, `LorenziApi` — contrats Retrofit ; `DiscordApi.authorizeUrl(state, codeChallenge)`.
 - `api/NetworkResponseCallAdapterFactory` — `Call<T>` → `NetworkResponse<T>`, trace Crashlytics centralisée.
 - `api/RetrofitUtils` — client OkHttp partagé, `Retrofit` en cache par `url|timeout`.
 - `database/MKDatabase`, `DatabaseModule` — base `mk_db` v11, AutoMigration 10→11, sinon destructif ; fournit 5 DAO.
