@@ -36,15 +36,18 @@ import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.MkworldCandidate
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.OpponentResolution
+import fr.harmoniamk.statsmkworld.model.local.OrphanIdsReport
 import fr.harmoniamk.statsmkworld.model.local.TestWarParams
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.UnknownOpponentDiagnostic
 import fr.harmoniamk.statsmkworld.model.local.UnresolvedOpponent
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -64,6 +67,8 @@ interface DiagnosticRepositoryInterface {
     /** `false` si l'adversaire est irrésoluble, la war illisible ou l'écriture échouée. */
     suspend fun reattributeOpponent(hostRosterId: String, warId: Long, rawId: String, newId: String): Boolean
     suspend fun deleteWar(hostRosterId: String, warId: Long): Boolean
+    /** Rattache à leur adversaire les `teamId` de pénalités et scores absents de la war ; `null` si la lecture échoue. */
+    suspend fun repairOrphanTeamIds(): OrphanIdsReport?
     /** `null` si la lecture des wars échoue. */
     suspend fun diagnoseMissingPlayers(): List<MissingPlayer>?
     suspend fun addMissingPlayerAsAlly(playerId: String): Boolean
@@ -246,6 +251,48 @@ class DiagnosticRepository @Inject constructor(
             scores = war.scores.map { if (it.teamId == rawId) it.copy(teamId = newId) else it }
         )
         return migrated == war || firebaseRepository.writeWar(hostRosterId, migrated)
+    }
+
+    // Orphelin : teamId qui n'est ni l'hôte ni un adversaire. Tous les rosters sont lus avant la
+    // première écriture.
+    override suspend fun repairOrphanTeamIds(): OrphanIdsReport? {
+        val team = dataStoreRepository.mkcTeam.firstOrNull() ?: return null
+        val hostRosterIds = team.mkWorldRosters().map { it.id.toString() }.ifEmpty { return null }
+        val warsByHost = hostRosterIds.associateWith { firebaseRepository.getWars(it) ?: return null }
+        // Un id de notre équipe n'est jamais rattaché à l'adversaire.
+        val hostIds = hostRosterIds + team.id.toString()
+
+        val repaired = mutableListOf<War>()
+        val ambiguous = mutableListOf<War>()
+        var failed = 0
+        val localTeams = databaseRepository.getTeams().first()
+        // Écritures RTDB puis Room à mener au bout, même si l'écran est quitté.
+        withContext(NonCancellable) {
+            warsByHost.forEach { (hostId, wars) ->
+                wars.forEach wars@{ war ->
+                    val usedIds = (war.penalties.map { it.teamId } + war.scores.map { it.teamId }).toSet()
+                    val orphans = usedIds - war.teamOpponent.toSet() - war.teamHost
+                    if (orphans.isEmpty()) return@wars
+                    // 12p : un seul adversaire possible. 24p : un seul orphelin et un seul adversaire sans entrée.
+                    val target = when {
+                        war.teamOpponent.size == 1 -> war.teamOpponent.single()
+                        orphans.size == 1 -> war.teamOpponent.singleOrNull { it !in usedIds }
+                        else -> null
+                    }
+                    if (target == null || orphans.any { it in hostIds } || localTeams.findTeam(target) == null) {
+                        ambiguous.add(war)
+                        return@wars
+                    }
+                    val migrated = war.copy(
+                        penalties = war.penalties.map { if (it.teamId in orphans) it.copy(teamId = target) else it },
+                        scores = war.scores.map { if (it.teamId in orphans) it.copy(teamId = target) else it }
+                    )
+                    if (firebaseRepository.writeWar(hostId, migrated)) repaired.add(migrated) else failed++
+                }
+            }
+            databaseRepository.writeWars(repaired.map { WarEntity(it) })
+        }
+        return OrphanIdsReport(repaired.size, failed, ambiguous)
     }
 
     // Retire une war irrécupérable du nœud hôte Firebase (stats réhydratées au prochain fetch).

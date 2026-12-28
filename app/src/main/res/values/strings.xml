@@ -236,6 +236,11 @@
     <string name="tournament_ruleset">Rules</string>
     <string name="tournament_open_mkcentral">View on MKCentral</string>
     <string name="tournament_unavailable">Official details unavailable for now: they will be retrieved at the next sync (internet connection required).</string>
+    <string name="debug_orphan_ids_repair">Repair reassigned wars</string>
+    <string name="debug_loading_orphan_ids">Repairing wars…</string>
+    <string name="debug_toast_orphan_ids">%1$d war(s) repaired, %2$d to check</string>
+    <string name="debug_toast_orphan_ids_failed">%1$d war(s) not repaired: Firebase write failed. %2$d repaired, %3$d to check</string>
+    <string name="debug_orphan_ids_ambiguous">War %1$s (%2$d): needs checking, not modified</string>
     <string name="debug_official_wars_preview">Migrate official wars</string>
     <string name="debug_official_wars_loading_preview">Looking for official wars…</string>
     <string name="debug_official_wars_loading_migration">Migrating official wars…</string>

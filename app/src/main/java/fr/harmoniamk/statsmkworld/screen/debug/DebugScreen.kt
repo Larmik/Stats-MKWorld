@@ -67,6 +67,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
     val loading = viewModel.sharedLoading.collectAsStateWithLifecycle()
     val diagnostics by viewModel.diagnostics.collectAsStateWithLifecycle()
     val missingPlayers by viewModel.missingPlayers.collectAsStateWithLifecycle()
+    val ambiguousWars by viewModel.ambiguousWars.collectAsStateWithLifecycle()
     val officialWars by viewModel.officialWars.collectAsStateWithLifecycle()
     // Aperçu de migration groupé par date de match (Paris), recalculé seulement à un nouvel aperçu.
     val officialWarsByDate = remember(officialWars.candidates) {
@@ -162,6 +163,12 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                     },
                     onDelete = { warToDelete = diagnostic.hostRosterId to diagnostic.warId }
                 )
+            }
+            item {
+                DebugActionRow(stringResource(R.string.debug_orphan_ids_repair), onClick = { viewModel.onRepairOrphanIds() })
+            }
+            items(ambiguousWars, key = { "orphan-${it.war.id}" }) { details ->
+                MKText(text = stringResource(R.string.debug_orphan_ids_ambiguous, details.date, details.war.id), style = TextStyles.reg12Black)
             }
             item {
                 DebugActionRow(stringResource(R.string.debug_diag_players), onClick = { viewModel.onDiagnoseMissingPlayers() })
