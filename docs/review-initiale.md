@@ -65,12 +65,3 @@ Lecture statique : aucun n'a été reproduit.
 ### Build, règles RTDB et configuration (1)
 
 - **M99** `$teamId` désigne un `rosterId` sous `wars` et `currentWars` : piège pour un futur cloisonnement par équipe — `database.rules.json:19,26` (A11 ; `ui-roster-player.md` ; suivi #493)
-
-## Cahier de tests
-
-`docs/recette/CAHIER_TESTS.md`. Aucun cas n'a été exécuté.
-
-### Cas à modifier (2)
-
-- § 0.7 : les pôles 23 à 27 restent à réécrire au format exécutable (inventaire doc)
-- Annexe C : des cas restent listés bloqués par `T-SESSION`, `T-IMPORT` ou « vider le DataStore », que § 0.6 donne faits ; ils sont à rejouer (inventaire doc)
