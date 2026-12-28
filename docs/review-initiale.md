@@ -9,13 +9,11 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 
 | | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| **Constats ouverts** (dédoublonnés) | 2 | 6 | 4 |
+| **Constats ouverts** (dédoublonnés) | 1 | 5 | 3 |
 
 Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent les zones.
 
-**Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit. Tickets ouverts : #488 (O28, M26), #493 (R5, O59, M99), #503 (O31 à O33, M37, M46). Toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110).
-
-**À traiter d'abord** : R5, **avant** tout déploiement des règles RTDB en production.
+**Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit. Tickets ouverts : #488 (O28, M26), #503 (O31 à O33, M37, M46). Toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110).
 
 **24 joueurs** (création masquée, sans effet aujourd'hui, #503) : O31, O32, O33. À vérifier avec un joueur, non compté : dix liaisons d'intermission n'existent que dans un sens (ex. `WS → rKTB`, `DKS → PS`), `model/local/Maps.kt:60-91`.
 
@@ -23,7 +21,6 @@ Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent l
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| R5 | Règles incompatibles avec l'overlay OBS tel que la rule le décrit : il lit `currentWars` et `tags` sans authentification, or toute lecture exige `auth != null`. Déployées en production, elles le coupent sans erreur dans l'app. À confirmer dans le dépôt WarOverlay et sur les règles de production (non consultés). Piste : lecture publique de ces deux nœuds, ou auth anonyme côté overlay. | `data-war-overlay.md` | `database.rules.json:3,25-37` | A11 | #493 (lié : AUDIT A2, #267) |
 | R6 | N'importe quel compte anonyme lit toute la base (ids Discord compris) et peut modifier ou effacer les wars, rôles, saisons et alliés de toutes les équipes. Seule condition : `auth != null` ; aucun `.validate`. Les rôles Admin / Leader ne sont appliqués que par l'app. | `build-release-securite.md` (Règles RTDB) | `database.rules.json:3,7,14,21,27,32,36` | A11 | **déjà suivi** : AUDIT A2, #267 (#129 fermée) |
 
 ## 🟠 Importants
@@ -43,12 +40,6 @@ Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent l
 | O32 | Latent 24p : `state.value.copy(…)` est lu avant l'appel suspendu `withPlayersList` ; un score adverse tapé pendant ce temps est écrasé. Déduit du code, non reproduit. | `viewmodel-actions` | `screen/currentWar/CurrentWarViewModel.kt:111` | A04 | #503 |
 | O33 | Latent 24p : choisir un circuit en édition remplace `[intermission, circuit]` par un seul circuit ; l'intermission est perdue. Déduit du code, non reproduit. | `stats-calculs` | `screen/editTrack/EditTrackScreen.kt:91` | A04 | #503 |
 
-### A11 — Racine du dépôt : build Gradle, règles RTDB, consignes
-
-| | Constat | Rule | Fichier:ligne | Zone | Suivi |
-|---|---|---|---|---|---|
-| O59 | Le nœud `debug` reste ouvert en écriture à tout compte, sans limite, alors que l'app ne l'utilise plus. À retirer quand `minimumVersion` coupera 4.1.x ; CT-23.2 et `rtdb.py` y écrivent et sont à déplacer. | `build-release-securite.md` | `database.rules.json:38-42` | A11 | #493 (connexe : AUDIT A2) |
-
 ## 🔵 Améliorations, par thème
 
 Lecture statique : aucun n'a été reproduit.
@@ -61,7 +52,3 @@ Lecture statique : aucun n'a été reproduit.
 ### Architecture, état et coût de calcul (1)
 
 - **M46** Deux sources du mode 24p : argument `is24p` (barème) et `State.is24p` (étapes, d'après les adversaires) — `screen/addTrack/AddTrackViewModel.kt:42,116,255` (A03 ; `ui-compose.md` ; suivi #503)
-
-### Build, règles RTDB et configuration (1)
-
-- **M99** `$teamId` désigne un `rosterId` sous `wars` et `currentWars` : piège pour un futur cloisonnement par équipe — `database.rules.json:19,26` (A11 ; `ui-roster-player.md` ; suivi #493)

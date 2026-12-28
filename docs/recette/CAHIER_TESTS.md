@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 588 cas, 143 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #502, #515, #520, #521, #525) plus les lots #248 et #249.
+- **Périmètre actuel** : 588 cas, 144 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #493, #502, #515, #520, #521, #525) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -3577,11 +3577,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-23.2 — Règles RTDB `auth != null`  🔥 `#129` `#317` `#453`
-- **Étapes** : 1. REST : `POST https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=<API_KEY>` avec `{"returnSecureToken":true}` ; retenir `idToken` → `<idToken>`. 2. REST non authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true` ; `PUT <RTDB_URL>/debug/ct232.json` avec `1`. 3. REST authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true&auth=<idToken>` ; `PUT <RTDB_URL>/debug/ct232.json?auth=<idToken>` avec `1` ; `GET <RTDB_URL>/debug/ct232.json?auth=<idToken>`. 4. Règles déployées : `GET <RTDB_URL>/.settings/rules.json` avec l'en-tête `Authorization: Bearer <access_token service account>`. 5. Nettoyage : `DELETE <RTDB_URL>/debug/ct232.json?auth=<idToken>` ; supprimer le compte anonyme : `POST https://identitytoolkit.googleapis.com/v1/accounts:delete?key=<API_KEY>` avec `{"idToken":"<idToken>"}`.
-- **Attendu** : après 2 : les deux requêtes renvoient HTTP **401** (`Permission denied`) et `debug/ct232` reste absent ; après 3 : le `GET` renvoie HTTP **200** avec des clés de wars, le `PUT` HTTP **200**, le dernier `GET` renvoie `1` ; après 4 : la racine ne contient que `".read": "auth != null"` (aucun `.write` à la racine), les `".write": "auth != null"` sont portés par les nœuds (aucun `true`), et le document déployé est identique à `database.rules.json` en entier. **KO attendu** sur ce dernier point tant que les règles du dépôt ne sont pas déployées.
+### CT-23.2 — Règles RTDB `auth != null`  🔥 `#129` `#317` `#453` `#493`
+- **Étapes** : 1. REST : `POST https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=<API_KEY>` avec `{"returnSecureToken":true}` ; retenir `idToken` → `<idToken>`. 2. REST non authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true` ; `PUT <RTDB_URL>/currentWars/ct232.json` avec `1`. 3. REST authentifié : `GET <RTDB_URL>/wars/3931.json?shallow=true&auth=<idToken>` ; `PUT <RTDB_URL>/currentWars/ct232.json?auth=<idToken>` avec `1` ; `GET <RTDB_URL>/currentWars/ct232.json?auth=<idToken>`. 4. Règles déployées : `GET <RTDB_URL>/.settings/rules.json` avec l'en-tête `Authorization: Bearer <access_token service account>`. 5. Nettoyage : `DELETE <RTDB_URL>/currentWars/ct232.json?auth=<idToken>` ; supprimer le compte anonyme : `POST https://identitytoolkit.googleapis.com/v1/accounts:delete?key=<API_KEY>` avec `{"idToken":"<idToken>"}`.
+- **Attendu** : après 2 : les deux requêtes renvoient HTTP **401** (`Permission denied`) et `currentWars/ct232` reste absent ; après 3 : le `GET` renvoie HTTP **200** avec des clés de wars, le `PUT` HTTP **200**, le dernier `GET` renvoie `1` ; après 4 : la racine ne contient que `".read": "auth != null"` (aucun `.write` à la racine), les `".write": "auth != null"` sont portés par les nœuds (aucun `true`), et le document déployé est identique à `database.rules.json` en entier. **KO attendu** sur ce dernier point tant que les règles du dépôt ne sont pas déployées.
 - **Constat recette 20/12** : OK mais Firebase envoie toujours le mail « règles non sécurisées » : trouver comment le faire cesser (durcissement par équipe) ; hors assertion de ce cas.
-- **Note** : si le nœud `debug` est retiré des règles, déplacer les écritures `debug/ct232`.
+- **Note** : `ct232` n'est le roster d'aucune équipe : ni l'app ni l'overlay ne lisent ce nœud.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `Console` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3611,11 +3611,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `Console`, `D-Import`, `T-Dédiée` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-23.7 — Overlay OBS avec les règles déployées  🔥📱
-- **Étapes** : 1. Déployer `database.rules.json` sur la base de test. 2. Créer une war en cours (Debug › « Créer une war de test »). 3. Ouvrir l'overlay dans OBS, configuré sur `currentWars/<rosterId>` et `tags`. 4. Relever ce qu'affiche l'overlay.
+### CT-23.7 — Overlay OBS avec les règles déployées  🔥📱 `#493`
+- **Étapes** : 1. Déployer `database.rules.json` sur la base de test. 2. Créer une war en cours (Debug › « Créer une war de test »). 3. Ouvrir dans OBS une copie locale de WarOverlay pointée sur la base de test, pour le roster de la war (lecture de `currentWars/<rosterId>` et `tags`). 4. Relever ce qu'affiche l'overlay.
 - **Attendu** : après 4 : l'overlay affiche l'adversaire et le score de la war en cours.
-- **Note** : KO attendu : la lecture exige une authentification (`review-initiale.md` R5).
-- **Exécution** : `manuel` · **Prérequis réf.** : `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : dépôt WarOverlay et OBS requis
+- **Note** : le site publié (`stats-mkworld-overlay.web.app`) vise la production en dur, il ne permet pas de dérouler ce cas. L'overlay s'authentifie en anonyme : activer *Anonymous* sur le projet de test.
+- **Exécution** : `manuel` · **Prérequis réf.** : `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : copie locale de WarOverlay reconfigurée et OBS requis
 - [ ] OK [ ] KO
 
 ### CT-23.8 — Version publiée 4.1.1 avec les règles par nœud  📱🔥
@@ -4832,6 +4832,7 @@ Recette du 2026-12-25.
 | #490 | Debug : réattribution d'adversaire et diagnostics faux en base de production | CT-17.25, CT-17.39 |
 | #491 | Accueil : chargement sans fin pour un joueur sans roster mkworld | CT-3.12, CT-3.13, CT-17.42 |
 | #492 | Stats individuelles : fenêtres 5 / 10 wars et explications | CT-6.4, CT-6.25, CT-14.4, CT-14.8, CT-14.10, CT-14.16, CT-14.17, CT-14.18, CT-14.25, CT-14.31, CT-14.32, CT-15.29, CT-15.33, CT-15.38, CT-15.39, CT-15.42, CT-25.1, CT-25.11, CT-25.12, CT-25.36, CT-25.37, CT-25.39 |
+| #493 | Règles RTDB : overlay OBS menacé et nœud debug ouvert | CT-23.2, CT-23.7 |
 | #502 | Accessibilité : cibles tactiles et rôles des composants maison | CT-20.5 |
 | #515 | Debug : bouton de migration des wars réattribuées (ids orphelins) | CT-17.43 |
 | #520 | Bugs des revues : connexion, war en cours, navigation, profil, affichage, plateforme | CT-2.10, CT-2.11, CT-2.12, CT-3.11, CT-3.26, CT-3.29, CT-3.34, CT-3.35, CT-3.36, CT-3.37, CT-3.38, CT-3.39, CT-3.40, CT-4.40, CT-4.41, CT-5.9, CT-5.10, CT-5.11, CT-6.4, CT-6.26, CT-7.36, CT-7.37, CT-7.38, CT-7.41, CT-7.42, CT-7.43, CT-7.44, CT-7.45, CT-8.31, CT-8.32, CT-11.38, CT-11.39, CT-11.40, CT-11.41, CT-13.24, CT-13.25, CT-14.1, CT-14.4, CT-14.10, CT-15.41, CT-15.44, CT-17.7, CT-17.11, CT-17.36, CT-17.37, CT-17.38, CT-18.9, CT-18.11, CT-19.18, CT-19.19, CT-20.4, CT-20.13, CT-21.8, CT-25.11, CT-25.24, CT-25.36, CT-25.37, CT-25.38, CT-25.39 |
