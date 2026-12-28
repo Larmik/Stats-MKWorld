@@ -43,7 +43,7 @@ Aucune navigation ni agrégation de stats ici : les écrans et leurs ViewModels 
 ## Dépendances et flux
 
 - **Utilise** : `ui/` (`MKText`, `MKAsyncImage`, `MKTeamLogo`, `MKDialog`, `BaseScreen`, `TournamentBadge`, tokens de `ui/Resources.kt`), `extension/` (`mkCard`, `positionColor`, `diffColor`, `percentShares`, `toPercentString`, `displayedMap` / `displayedTag`, `hostDisplayTeam`), `model/local` (`WarDetails`, `WarTrackDetails`, `MapStats`, `PlayerScore`, `Maps`, `Tournament`), `ScoringConstants`.
-- **Repositories**, par les deux VM de cellule seulement : `DatabaseRepositoryInterface` (`opponentTeams`, `unknownTeamName`) et `DataStoreRepositoryInterface` (`mkcTeam`).
+- **Repositories**, par les deux VM de cellule seulement : `DatabaseRepositoryInterface` (`observedTeams`, `unknownTeamName`) et `DataStoreRepositoryInterface` (`mkcTeam`).
 - **Utilisé par** : Welcome, WarList, Period, WarDetails, TrackDetails, CurrentWar et ses actions, AddWar, AddTrack, EditTrack, StatsFull, StatsRanking, fiches Adversaire / Circuit et leurs classements, profils, Registry, Tournament, Debug. Aussi `ui/MKCheckbox` (`MKListRowCheck`) et `extension/*RankingExtension.kt`, `extension/TrackStatsExtension.kt` (`PodiumEntry`, `initialsOf`, `playerAvatarColor`).
 - **Flux d'une cellule de war** : l'écran passe `WarDetails` → la Factory crée le VM (état initial sans équipes) → `mkcTeam` et une lecture unique des équipes Room complètent l'en-tête → `LaunchedEffect(details)` repousse toute nouvelle version de la war.
 - **Flux des podiums** : ranking → `toPodiumEntry()` (`extension/`) → `PodiumRow` ou `podiumRows` → clic renvoyé avec l'entrée métier.

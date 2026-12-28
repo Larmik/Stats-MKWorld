@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.activity
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -57,6 +59,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        viewModel.onNewIntent(intent)
+    }
+
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashscreen = installSplashScreen()
@@ -94,9 +101,11 @@ class MainActivity : AppCompatActivity() {
                 it.startDestination?.let { destination ->
                     viewModel.initStats()
                     setContent {
+                        val code by viewModel.signupCode.collectAsStateWithLifecycle()
                         RootScreen(
                             startDestination = destination,
-                            code = it.code,
+                            code = code,
+                            onDisconnected = viewModel::onDisconnected,
                         ) { finish() }
                     }
                     splashscreen.setKeepOnScreenCondition { false }

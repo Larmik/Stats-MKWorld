@@ -11,10 +11,8 @@ data class MKCTeam(
     val tag: String,
     val description: String,
     @field:Json(name = "creation_date") val creationDate: Long,
-    val language: String,
     val color: Long,
     val logo: String?,
-    @field:Json(name = "approval_status") val approvalStatus: String,
     @field:Json(name = "rosters") val rosters: List<MKCTeamRoster> = listOf()
 ) {
     constructor(proto: MKCTeamProto) : this(
@@ -23,10 +21,8 @@ data class MKCTeam(
         tag = proto.tag,
         description = proto.description,
         creationDate = proto.creationDate,
-        language = proto.language,
         color = proto.color,
         logo = proto.logo.takeIf { it.isNotEmpty() },
-        approvalStatus = proto.approvalStatus,
         rosters = proto.rostersList.map { MKCTeamRoster(it) }
 
     )
@@ -39,9 +35,7 @@ data class MKCTeam(
                 .setTag(tag)
                 .setDescription(description)
                 .setCreationDate(creationDate)
-                .setLanguage(language)
                 .setColor(color)
-                .setApprovalStatus(approvalStatus)
 
             logo?.let {
                 builder.setLogo(it)

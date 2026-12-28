@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.addTrack
 
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -67,6 +69,8 @@ fun AddTrackScreen(viewModel: AddTrackViewModel = hiltViewModel(), onBack: () ->
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Champ de recherche : pur état UI éphémère survivant à la rotation.
     var search by rememberSaveable { mutableStateOf("") }
+    // Champ restauré après la mort du process : le VM refiltre.
+    LaunchedEffect(Unit) { if (search.isNotEmpty()) viewModel.onSearch(search) }
 
     LaunchedEffect(Unit) {
         viewModel.backToWar.collect { onBack() }
@@ -271,6 +275,11 @@ private fun ColumnScope.PositionsStep(
         MKTrackCell(maps = state.trackMaps, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.s11))
     }
+    // Line-up lue mais incomplète : saisie impossible, on le dit.
+    if (state.teamHost != null && state.players.size != ScoringConstants.LINEUP_SIZE) {
+        MKEmptyState(R.string.addtrack_lineup_incomplete)
+        return
+    }
     // Carte de progression : compteur + barre (style AddWar) + joueur courant.
     state.currentPlayer?.let {
         ProgressCard(
@@ -278,7 +287,7 @@ private fun ColumnScope.PositionsStep(
             fraction = (state.selectedPositions.size.toFloat() / state.players.size).coerceIn(0f, 1f)
         )
         Spacer(Modifier.height(Spacing.s11))
-        MKText(text = it.name, fontSize = 22, font = Fonts.NunitoBD, textColor = Colors.black)
+        MKText(text = it.name.displayName, fontSize = 22, font = Fonts.NunitoBD, textColor = Colors.black)
         Spacer(Modifier.height(Spacing.s6))
     }
 

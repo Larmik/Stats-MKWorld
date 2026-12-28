@@ -21,7 +21,7 @@ L'onglet Équipe (`screen/teamProfile/`) et l'écran Debug sont dans d'autres zo
 ## Éléments clés
 
 - `SignupViewModel` — `login()` séquentiel lancé dans `init`, `consumedCodes` (un échange par code), `state` OAuth persisté avant l'ouverture du navigateur.
-- `SignupScreen` — pager non balayable ; curseur local `selectedIndex` recalé sur `State.currentPage`.
+- `SignupScreen` — pager non balayable, piloté par `State.currentPage` (`onPagePassed`).
 - `TutorialItem` / `TutorialPage` — enum des pages (textes, Lottie, bouton) et leur rendu.
 - `PlayerProfileViewModel` — état de la fiche, rôle, droits, synchro, déconnexion, notifications, multi-roster.
 - `PlayerProfileScreen` / `PlayerProfileContent` — fiche autonome et contenu partagé avec le pôle Profil ; `ProfileSwitch` privé.

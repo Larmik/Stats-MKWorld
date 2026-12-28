@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
+import fr.harmoniamk.statsmkworld.extension.startActivitySafely
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.content.Intent
 import android.net.Uri
@@ -115,6 +116,8 @@ fun ColumnScope.PlayerProfileContent(
         viewModel.showNotif.collect { alreadyRequested ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
                 activity?.requestNotificationPermission(alreadyRequested, viewModel::onNotificationRequested) { showPopup.value = true }
+            // Sous Android 13, pas de permission à demander : seuls les réglages système réactivent.
+            else showPopup.value = true
         }
     }
 
@@ -149,7 +152,8 @@ fun ColumnScope.PlayerProfileContent(
             message = stringResource(R.string.notif_permission_message),
             buttonText = stringResource(R.string.notif_permission_button),
             onButtonClick = {
-                context.startActivity(
+                showPopup.value = false
+                context.startActivitySafely(
                     Intent(
                         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.fromParts("package", context.packageName, null)

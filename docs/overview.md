@@ -18,7 +18,7 @@ En cas d'écart entre ces documents et le code, le code fait foi ; les écarts c
 
 App Android (Kotlin, Compose) de suivi des *wars*, les matchs d'équipe de Mario Kart World.
 Version 4.1.1 (code 27), identifiant `fr.harmoniamk.statsmkworld`, Android 9 minimum, interface en
-français et en anglais. Conçue pour le portrait ; Android 16 et plus ignore ce verrou sur grand écran (≥ 600 dp).
+français et en anglais. Conçue pour le portrait ; Android 16 et plus ignore ce verrou sur grand écran (≥ 600 dp) : tablettes et pliables ouverts pivotent, sans mise en page dédiée.
 
 ## À quoi ça sert
 
@@ -81,8 +81,8 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 
 ### Flux principaux
 
-- **Démarrage** : `MainActivity` → `MainViewModel` (auth anonyme, version minimale, code OAuth, session
-  locale) → Accueil, inscription ou « mise à jour nécessaire ». Les workers sont enfilés au passage.
+- **Démarrage** : `MainActivity` → `MainViewModel` (version minimale, code OAuth, session
+  locale ; auth anonyme lancée à part) → Accueil, inscription ou « mise à jour nécessaire ». Les workers sont enfilés au passage.
 - **Connexion** : Discord OAuth2 → App Link `statsmkworld.com` → id Discord → joueur MKCentral →
   `LoginUseCase` → synchro.
 - **Synchro** (`FetchUseCase`, une à la fois, 25 s au plus) : joueur → équipe → `users/` → avatars →
@@ -117,7 +117,7 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
   AutoMigration 10→11 ; sans migration déclarée, migration destructive assumée.
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
 - **Preferences DataStore** : token Discord et `state` OAuth, dernière synchro, matrice, notifications, multi-roster.
-- **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée (`allowBackup="false"`).
+- **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée (`allowBackup="false"`) et transfert d'appareil à appareil exclu (`data_extraction_rules.xml`).
 
 ## Environnements et build
 

@@ -13,10 +13,12 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 fun <T> LazyListScope.podiumRows(
     items: List<Pair<PodiumEntry, T>>,
     contentColor: Color = Colors.white,
+    // Distingue les clés quand la grille est appelée plusieurs fois dans la même liste.
+    keyPrefix: String = "",
     onClick: ((T) -> Unit)? = null
 ) {
     items.chunked(3).forEachIndexed { rowIndex, rowItems ->
-        item(key = "row-$rowIndex-${rowItems.firstOrNull()?.first?.name ?: rowItems.firstOrNull()?.first?.labelRes}") {
+        item(key = "${keyPrefix}row-$rowIndex-${rowItems.firstOrNull()?.first?.name ?: rowItems.firstOrNull()?.first?.labelRes}") {
             Column {
                 PodiumRow(
                     entries = rowItems.map { it.first },

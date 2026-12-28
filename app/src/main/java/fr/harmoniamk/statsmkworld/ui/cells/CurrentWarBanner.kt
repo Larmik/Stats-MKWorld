@@ -65,7 +65,7 @@ fun CurrentWarBanner(
         CurrentWarCell(
             war = war,
             viewModel = hiltViewModel(
-                key = war.id.toString(),
+                key = "current-${war.id}",
                 creationCallback = { factory: CurrentWarCellViewModel.Factory -> factory.create(war) }
             )
         )

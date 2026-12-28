@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,13 +42,11 @@ fun SignupScreen(
     val activity = context.getActivity() as? MainActivity
 
     val scope = rememberCoroutineScope()
-    val selectedIndex = remember { mutableIntStateOf(0) }
     val state = viewModel.state.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState(initialPage = state.value.currentPage, pageCount = { TutorialItem.entries.size })
 
     LaunchedEffect(state.value.currentPage) {
-        selectedIndex.intValue = state.value.currentPage
-        scope.launch { pagerState.animateScrollToPage(selectedIndex.intValue) }
+        pagerState.animateScrollToPage(state.value.currentPage)
     }
 
     LaunchedEffect(Unit) {
@@ -101,17 +97,13 @@ fun SignupScreen(
                                          val intent = Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, Uri.fromParts("package", context.packageName, null))
                                          context.startActivitySafely(intent)
                                    }
-                                    selectedIndex.intValue += 1
                                     scope.launch {
                                         delay(500)
-                                        pagerState.animateScrollToPage(selectedIndex.intValue)
+                                        viewModel.onPagePassed(it)
                                     }
                                 }
                                 TutorialItem.ERROR -> viewModel.onRetry()
-                                else -> {
-                                    selectedIndex.intValue += 1
-                                    scope.launch { pagerState.animateScrollToPage(selectedIndex.intValue) }
-                                }
+                                else -> viewModel.onPagePassed(it)
                             }
                         })
                 }

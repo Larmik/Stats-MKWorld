@@ -142,7 +142,7 @@ fun StatsRankingScreen(
                 when (state.tab) {
                     RankingTab.PLAYERS -> state.playerSections.forEach { section ->
                         item(key = "section-${section.titleRes}") { SectionLabel(stringResource(section.titleRes)) }
-                        podiumRows(section.players.map { podiumEntryOf(it) }, contentColor = Colors.white) { player ->
+                        podiumRows(section.players.map { podiumEntryOf(it) }, contentColor = Colors.white, keyPrefix = "${section.titleRes}-") { player ->
                             onStats(StatsType.PlayerStats(player.player.id, kindFilter = state.kindFilter))
                         }
                     }

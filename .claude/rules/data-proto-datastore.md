@@ -26,6 +26,7 @@ paths:
 ## Déconnexion
 
 - La déconnexion efface tout l'état local : tables Room, protos (joueur, équipe, war en cours) et
-  toutes les préférences, token Discord compris (révoqué puis effacé).
+  toutes les préférences, token Discord compris (lu, effacé, puis révoqué : une app tuée pendant
+  l'attente réseau ne garde pas de session ouverte).
 - Une nouvelle clé de préférence ou un nouveau proto rejoint ce nettoyage.
 - L'état en mémoire des repositories `@Singleton` (`SeasonRepository.seasonFilter`) est remis à zéro.

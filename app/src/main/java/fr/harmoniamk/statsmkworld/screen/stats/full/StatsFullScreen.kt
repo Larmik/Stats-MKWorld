@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.full
 
+import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.pluralStringResource
@@ -44,8 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.extension.displayedMap
-import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.scoreDiffDelta
@@ -423,7 +422,7 @@ private fun IndicatorsCard(
                 true -> {
                     // Vue joueur : points/war (brut) + position moyenne.
                     add(MetricTile(stringResource(R.string.stats_points_per_war), window?.averageScore?.toCompactString() ?: "-", if (showDelta) window?.scoreDelta else null, false, DeltaPolarity.HIGHER, stringResource(R.string.info_points_per_war)))
-                    add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toCompactString(2) ?: "-", if (showDelta) window?.positionDelta else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
+                    add(MetricTile(stringResource(R.string.average_position_short), window?.averagePosition?.toCompactString() ?: "-", if (showDelta) window?.positionDelta else null, false, DeltaPolarity.LOWER, stringResource(R.string.info_average_position)))
                     // Participation : % de wars de l'équipe jouées par le joueur sur la fenêtre.
                     participationByWindow?.let { byWindow ->
                         val participation = byWindow[selectors.windowIndex]
@@ -576,24 +575,7 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
     // sans échantillon dégrade en message (`PodiumOrMessage`) plutôt que de masquer la section.
     val hasAnyMap = stats.topMapsByCount.isNotEmpty() || stats.topMapsByWinrate.isNotEmpty() || stats.topMapsByScore.isNotEmpty()
     if (!hasAnyMap) return
-    val scoreLabel = if (userId != null) R.string.average_position_short else R.string.form_score
-    val toEntry: (TrackStats) -> PodiumEntry = { track ->
-        val map = track.map.orEmpty().displayedMap()
-        val scoreValue = when {
-            userId != null -> track.averagePosition?.toCompactString(2) ?: "-"
-            else -> track.teamScore?.trackScoreToDiff(false) ?: "-"
-        }
-        PodiumEntry(
-            labelRes = map?.label,
-            tag = track.map.orEmpty().displayedTag(),
-            pictureRes = map?.picture,
-            stats = listOf(
-                R.string.times_played_short to track.totalPlayed.toString(),
-                R.string.winrate to (track.winRate ?: 0.0).toPercentString(),
-                scoreLabel to scoreValue
-            )
-        )
-    }
+    val toEntry: (TrackStats) -> PodiumEntry = { it.toPodiumEntry(isIndiv = userId != null) }
     StatCard(
         title = stringResource(R.string.best_maps_section),
         titleTrailing = onSeeAll?.let { { SeeAllLink(it) } }

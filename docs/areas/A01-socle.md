@@ -25,7 +25,7 @@ clients Retrofit, base Room, data sources injectées par interface.
 ## Éléments clés
 
 - `activity/MainActivity` : splash, dialogue de version, `RootScreen`, permission de notification.
-- `activity/MainViewModel` : `startDestination`, validation du code OAuth (`processIntent`), lancement des workers (`initStats`).
+- `activity/MainViewModel` : `startDestination`, auth anonyme lancée à part, validation du code OAuth (`processIntent`, `onNewIntent`, `signupCode`), lancement des workers (`initStats`).
 - `application/MainApplication` : `@HiltAndroidApp`, `HiltWorkerFactory`.
 - `api/{MKCentralApi,DiscordApi,LorenziApi}` : contrats Retrofit ; `DiscordApi.authorizeUrl(state)`.
 - `api/RetrofitUtils` : client OkHttp partagé, instances Retrofit en cache par url et timeout.
@@ -46,7 +46,7 @@ clients Retrofit, base Room, data sources injectées par interface.
 
 ## Dépendances et flux
 
-- Démarrage : `MainActivity.onCreate` → `processIntent` → `MainViewModel.state` (auth anonyme Firebase, version minimale, code OAuth, session DataStore) → `RootScreen` ; `initStats` → `WorkerRepository` → `ContextExtension` → WorkManager.
+- Démarrage : `MainActivity.onCreate` → `processIntent` → `MainViewModel.state` (version minimale, code OAuth, session DataStore) → `RootScreen` ; `initStats` → `WorkerRepository` → `ContextExtension` → WorkManager.
 - Données : API / RTDB → repositories et use cases → data sources locales → DAO → `Flow` → ViewModels.
 - Stats : `WarEntity` → filtres (`forRoster`, `filterBySeason`, `filterByKind`) → `WarDetails` → `withFullStats` / `withFullTeamStats` → `Stats` → `toPodiumEntry` → écrans.
 - Utilise : `repository/` (activité), `model/`, `ui/` (extensions d'UI), `worker/`, `screen/RootScreen`.

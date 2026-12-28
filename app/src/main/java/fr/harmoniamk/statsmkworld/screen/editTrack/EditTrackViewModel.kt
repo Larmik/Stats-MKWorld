@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.editTrack
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import fr.harmoniamk.statsmkworld.extension.normalized
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,13 +11,10 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
-import fr.harmoniamk.statsmkworld.model.firebase.War
-import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.model.local.PlayerPosition
 import fr.harmoniamk.statsmkworld.model.local.WarTrackDetails
@@ -62,6 +61,8 @@ class EditTrackViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(State())
     // Vrai dès qu'une édition a eu lieu : « Confirmer » n'a de sens qu'après une modification.
     private var edited = false
+    // Un seul envoi par écran.
+    private var isValidating = false
 
     private val _backToCurrent = MutableSharedFlow<Unit>()
     val backToCurrent = _backToCurrent.asSharedFlow()
@@ -93,7 +94,7 @@ class EditTrackViewModel @AssistedInject constructor(
 
     fun onSearch(searched: String) {
         val query = searched.normalized()
-        _state.value = state.value.copy(mapList = Maps.entries.filter {
+        _state.value = _state.value.copy(mapList = Maps.entries.filter {
             it.name.normalized().contains(query) || context.getString(it.label).normalized().contains(query)
         })
     }
@@ -138,36 +139,32 @@ class EditTrackViewModel @AssistedInject constructor(
     }
 
     fun onValidate() {
-        if (!edited || !state.value.positionsAllDistinct) return
+        if (isValidating || !edited || !state.value.positionsAllDistinct) return
+        isValidating = true
+        // Saisie figée au clic.
+        val form = _state.value
         viewModelScope.launch {
-            dataStoreRepository.war.firstOrNull()?.let { war ->
-                val tracks = war.tracks.toMutableList()
-                details?.track?.let { track ->
-                    war.tracks.map { it.id }.indexOf(track.id).takeIf { it != -1 }?.let { index ->
-                        val shocks = state.value.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }
-
-                        val editedTrack = track.copy(
-                            index = state.value.mapSelected?.map { it.ordinal.toString() } ?: track.index,
-                            positions = state.value.selectedPositions.map { it.position },
-                            shocks = shocks.takeIf { it.isNotEmpty() }
-                        )
-                        tracks[index] = editedTrack
-                        updateWar(war, tracks)
-                    }
-                }
+            val war = dataStoreRepository.war.firstOrNull()
+            val track = details?.track
+            val index = war?.tracks?.indexOfFirst { it.id == track?.id } ?: -1
+            if (war == null || track == null || index == -1) {
+                isValidating = false
+                return@launch
             }
-        }
-    }
-
-    /** Réécrit la war avec le score hôte brut recalculé ([withTracks]). */
-    private fun updateWar(war: War, tracks: List<WarTrack>) {
-        val warToUpdate = war.withTracks(tracks)
-        _state.value = State()
-        viewModelScope.launch {
-            // Seul le créateur écrit la war en cours.
-            if (!warToUpdate.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)) return@launch
-            firebaseRepository.writeCurrentWar(warToUpdate)
-            dataStoreRepository.setCurrentWar(warToUpdate)
+            val shocks = form.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }
+            val tracks = war.tracks.toMutableList()
+            tracks[index] = track.copy(
+                index = form.mapSelected?.map { it.ordinal.toString() } ?: track.index,
+                positions = form.selectedPositions.map { it.position },
+                shocks = shocks.takeIf { it.isNotEmpty() }
+            )
+            // Score hôte brut recalculé ([withTracks]).
+            val warToUpdate = war.withTracks(tracks)
+            // Local d'abord, et jusqu'au bout.
+            withContext(NonCancellable) {
+                dataStoreRepository.setCurrentWar(warToUpdate)
+                firebaseRepository.writeCurrentWar(warToUpdate)
+            }
             _backToCurrent.emit(Unit)
         }
     }

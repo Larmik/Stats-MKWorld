@@ -66,6 +66,7 @@ class CurrentWarViewModel @Inject constructor(
     )
 
     private val _state = MutableStateFlow(State())
+    private var isValidating = false
     // Gardé jusqu'au retour sur l'écran si la war prend fin pendant qu'un écran enfant est affiché.
     private val _backToHome = Channel<Unit>(Channel.CONFLATED)
 
@@ -173,6 +174,8 @@ class CurrentWarViewModel @Inject constructor(
     fun onValidateWar() {
         if (!state.value.isCreator) return
         val war = _state.value.details?.war ?: return
+        if (isValidating) return
+        isValidating = true
         viewModelScope.launch {
             // La suppression de la war en cours fait quitter l'écran : la validation va à son terme.
             withContext(NonCancellable) {

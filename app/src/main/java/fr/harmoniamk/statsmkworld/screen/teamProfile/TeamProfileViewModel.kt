@@ -2,6 +2,10 @@
 
 package fr.harmoniamk.statsmkworld.screen.teamProfile
 
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import fr.harmoniamk.statsmkworld.model.local.SearchStatus
 import fr.harmoniamk.statsmkworld.screen.Routes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -125,11 +129,18 @@ class TeamProfileViewModel @AssistedInject constructor(
     }
 
     val state = _retry
-        .transformLatest {
-            val team = when (id) {
-                Routes.ME_ID -> dataStoreRepository.mkcTeam.firstOrNull()
-                else -> mkCentralRepository.getTeam(id).successResponse
-            }
+        .flatMapLatest {
+            // Mon équipe : suivie (équipe en cache, membres, rôles et alliés en Room).
+            if (id == Routes.ME_ID) combine(
+                dataStoreRepository.mkcTeam,
+                // Sans ordre : la requête n'en garantit aucun, et une réécriture REPLACE le change.
+                databaseRepository.getPlayers()
+                    .map { players -> players.map { Triple(it.id, it.role, it.rosterId) }.toSet() }
+                    .distinctUntilChanged()
+            ) { team, _ -> team }
+            else flow { emit(mkCentralRepository.getTeam(id).successResponse) }
+        }
+        .transformLatest { team ->
             when {
                 team != null && id == Routes.ME_ID -> emitMyTeam(team)
                 team != null -> {
@@ -219,7 +230,12 @@ class TeamProfileViewModel @AssistedInject constructor(
 
     fun addAlly(player: MKCPlayer) {
         viewModelScope.launch {
-            if (currentRoleUseCase.currentRole() < Role.ADMIN) return@launch
+            val role = currentRoleUseCase.currentRoleOrNull()
+            if (role == null) {
+                _sharedToast.emit(R.string.team_add_ally_error)
+                _onDismiss.emit(Unit)
+            }
+            if (role == null || role < Role.ADMIN) return@launch
             if (allyRepository.addAlly(player)) {
                 val allyList = when (id) {
                     Routes.ME_ID -> databaseRepository.getPlayers().firstOrNull()?.filter { it.isAlly }.orEmpty()
@@ -249,7 +265,9 @@ class TeamProfileViewModel @AssistedInject constructor(
         viewModelScope.launch {
             // Dialogue fermé d'emblée : les lectures/écritures RTDB (jusqu'à 10 s hors ligne) ne le laissent plus ouvert.
             _state.value = _state.value.copy(newSeasonDialog = false)
-            if (currentRoleUseCase.currentRole() != Role.LEADER) return@launch
+            val role = currentRoleUseCase.currentRoleOrNull()
+            if (role == null) _sharedToast.emit(R.string.team_new_season_error)
+            if (role != Role.LEADER) return@launch
             val team = dataStoreRepository.mkcTeam.firstOrNull()
             when {
                 // Lecture échouée (null) traitée comme war en cours : refus.
