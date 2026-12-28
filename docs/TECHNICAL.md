@@ -6,27 +6,27 @@
 
 ## Sommaire
 
-1. [Vue d'ensemble](#vue-densemble)
-2. [Stack & dépendances](#stack--dépendances)
-3. [Architecture générale](#architecture-générale)
-4. [Injection de dépendances (Hilt)](#injection-de-dépendances-hilt)
-5. [Démarrage & navigation](#démarrage--navigation)
-6. [Modèle de données : les couches](#modèle-de-données--les-couches)
-7. [Le domaine « War » en détail](#le-domaine-war-en-détail)
-8. [Algorithmes de scoring](#algorithmes-de-scoring)
-9. [Moteur de statistiques](#moteur-de-statistiques)
-10. [Persistance](#persistance)
-11. [Repositories](#repositories)
-12. [Data sources & APIs](#data-sources--apis)
-13. [Le UseCase de synchronisation](#le-usecase-de-synchronisation)
-14. [Tâches de fond (WorkManager)](#tâches-de-fond-workmanager)
-15. [Génération PDF](#génération-pdf)
-16. [Notifications](#notifications)
+1. [Vue d'ensemble](#1-vue-densemble)
+2. [Stack & dépendances](#2-stack--dépendances)
+3. [Architecture générale](#3-architecture-générale)
+4. [Injection de dépendances (Hilt)](#4-injection-de-dépendances-hilt)
+5. [Démarrage & navigation](#5-démarrage--navigation)
+6. [Modèle de données : les couches](#6-modèle-de-données--les-couches)
+7. [Le domaine « War » en détail](#7-le-domaine-war-en-détail)
+8. [Algorithmes de scoring](#8-algorithmes-de-scoring)
+9. [Moteur de statistiques](#9-moteur-de-statistiques)
+10. [Persistance](#10-persistance)
+11. [Repositories](#11-repositories)
+12. [Data sources & APIs](#12-data-sources--apis)
+13. [Le UseCase de synchronisation](#13-le-usecase-de-synchronisation)
+14. [Tâches de fond (WorkManager)](#14-tâches-de-fond-workmanager)
+15. [Génération PDF](#15-génération-pdf)
+16. [Notifications](#16-notifications)
 - [Gestion des States Compose](#gestion-des-states-compose)
 17. [Écran Debug](#17-écran-debug)
-18. [Build, signature & configuration](#build-signature--configuration)
-19. [Sécurité & secrets](#sécurité--secrets)
-20. [Annexe : circuits (enum Maps)](#annexe--circuits-enum-maps)
+18. [Build, signature & configuration](#18-build-signature--configuration)
+19. [Sécurité & secrets](#19-sécurité--secrets)
+20. [Annexe : circuits (enum Maps)](#20-annexe--circuits-enum-maps)
 
 ---
 
@@ -756,7 +756,7 @@ Le résultat est affiché par `WarPlayerRankingCard` (privée à `WarDetailsScre
 
 **Cellule de course/circuit partagée `ui/cells/MKTrackCell.kt`** (partagée par `WarTracksSection`, `AddTrackScreen` et `EditTrackScreen` — `ui-components.md`) : bande colorée d'accent + image circuit + nom (`Maps.label`) + zone shocks réservée (au-delà de 3 shocks : une icône + compteur `shock_count_format`) + score/diff. Deux modes selon les données : **course jouée** (`track: WarTrackDetails` → score `hôte-adverse` ou score de manche 24p + diff colorisée) ou **sélection de circuit** (`maps` sans `track` → image + nom, accent vert si `selected`). **Tag du circuit** : `Maps.name` (le nom de l'entrée de l'enum = le tag, ex. `rDKP`) est rendu sous le nom (`Fonts.NunitoIT` 10 sp, une ligne). **Course avec intermission** (24p) : `WarTrack.index` = `[intermission, circuit choisi]` (`AddTrackViewModel.State.trackMaps`, `Maps.intermissionsTo(circuit)` = circuits de départ) ; toute représentation d'une course affiche le **dernier** circuit (l'arrivée) **sans tag** — règle centralisée dans `List<Maps>.displayedMap()`/`displayedTag()` (`extension/ListExtension.kt`), circuits d'une course jouée via `WarTrackDetails.maps`. `MKTrackCell` prend une liste `maps` (une seule entrée dans les grilles de sélection, qui affichent donc le tag de chaque candidat) ; la hauteur uniforme **`TrackCellHeight`** (getter `@Composable`, ≈ 103 dp à l'échelle de police 1) est calculée depuis les line-heights réels de Nunito (1,364 × taille, métriques hhea) : 56 dp de paddings/image + cas max nom 2 lignes 12 sp + tag 10 sp convertis en sp → suit l'échelle de police système ; le bloc image + nom + tag prend sa hauteur naturelle et est **centré verticalement** dans la cellule (nom sur 1 ou 2 lignes, avec ou sans tag) ; elle est publique et partagée avec `IntermissionNoneChip` d'AddTrack (`code-style.md`). Le même tag est affiché par `PodiumCell` (champ optionnel `PodiumEntry.tag`, renseigné par les seuls constructeurs d'entrées circuit), `StatHeaderCard` (param optionnel `tag`, fiche circuit) et **`ui/cells/TrackHeaderCard.kt`** — en-tête de course (image + nom Bungee + tag + sous-titre libre en slot `RowScope`) **mutualisé** entre le résumé d'AddTrack et `TrackDetailsScreen` (`ui-components.md`). Les entités joueur/adversaire n'affichent aucun tag supplémentaire. La grille des courses d'une war passe par `WarTracksSection` ; dans `AddTrackScreen` la MÊME cellule sert à la **sélection Circuit**, aux cellules d'**Intermission** et à l'**aperçu du circuit en tête de l'étape Positions**. La colorisation de diff est centralisée dans l'extension **`Int.diffColor()`** (`extension/IntegerExtension.kt` : vert > 0, rouge < 0, blanc = 0 ; couleurs `--win`/`--loss`/`--tie`), mutualisée entre la carte score de `CurrentWar` et le résumé d'`AddTrack`.
 
-**Cellule joueur avec compteur de shocks** (`PlayerShockCell`, `ui/cells/PlayerShockCell.kt`) : carte translucide `white30`/radius 6/padding 4 horizontal et 11 vertical, en **colonne verticale centrée** (`horizontalAlignment = CenterHorizontally`) — **nom** (Nunito bold) en haut, puis une **petite grille alignée en 3 colonnes centrée** : colonne des `−` | colonne centrale (**position** en haut — numéro `MKPosition` + couleur `position.positionColor(is24p)`, **sans encadré blanc** ; **[icône `R.drawable.shock` au-dessus du compteur]** en bas) | colonne des `+`. Les rangées ont une **hauteur fixe** (`StepperSlot` : 48 dp pour la position comme pour le shock, sans espacement entre colonnes ni rangées) → tous les `−` alignés sur une colonne, tous les `+` sur une autre, position et shock partageant la colonne centrale. Boutons carrés `.shk` via le helper `StepperButton` : 22 dp visibles, cible tactile de 48 dp ; les boutons d'éclairs sont désactivés aux butées (− à 0, + à `ScoringConstants.MAX_SHOCKS` = 3). La colonne centrale, mesurée après les colonnes ±, cède la place : ses textes rétrécissent et l'icône cède la hauteur en grande police. Édite les shocks **hors calcul du score**. Initialement privée à `AddTrackScreen` (`SummaryPlayerCell`), **extraite en composant partagé** (`ui-components.md`) dès son 2ᵉ consommateur : la section Positions/Shocks d'`EditTrackScreen`. Sur cette section (retour utilisateur), le composant porte en plus une **édition de position** optionnelle : quand `onDecreasePosition`/`onIncreasePosition` sont fournis, la ligne de position porte des boutons − / + (bornés à 1..`maxPosition`, désactivés aux extrémités) — le même helper `StepperButton` sert aux deux contrôles ±, sans duplication (`ui-components.md`) ; sinon (Résumé d'AddTrack) la place est réservée mais vide (position en lecture seule). La grille de ces cellules est **englobée dans un conteneur `blackAlphaed`** (même style que la grille de circuits) pour le contraste ; l'aperçu circuit en tête de l'étape Positions d'AddTrack est en **pleine largeur** (`MKTrackCell`). **`ui/cells/PositionCell.kt`** expose un paramètre optionnel **`fontSize`** (défaut 70/50 sans appelant ; `AddTrack`, seul utilisateur, passe 48/34). L'écran AddTrack n'affiche aucun hint/eyebrow décoratif (demande utilisateur).
+**Cellule joueur avec compteur de shocks** (`PlayerShockCell`, `ui/cells/PlayerShockCell.kt`) : carte translucide `white30`/radius 6/padding 4 horizontal et 11 vertical, en **colonne verticale centrée** (`horizontalAlignment = CenterHorizontally`) — **nom** (Nunito bold) en haut, puis une **petite grille alignée en 3 colonnes centrée** : colonne des `−` | colonne centrale (**position** en haut — numéro `MKPosition` + couleur `position.positionColor(is24p)`, **sans encadré blanc** ; **[icône `R.drawable.shock` au-dessus du compteur]** en bas) | colonne des `+`. Les rangées ont une **hauteur fixe** (`StepperSlot` : 48 dp pour la position comme pour le shock, sans espacement entre colonnes ni rangées) → tous les `−` alignés sur une colonne, tous les `+` sur une autre, position et shock partageant la colonne centrale. Boutons carrés `.shk` via le helper `StepperButton` : 22 dp visibles, cible tactile de 48 dp ; les boutons d'éclairs sont désactivés aux butées (− à 0, + à `ScoringConstants.MAX_SHOCKS` = 3). La colonne centrale, mesurée après les colonnes ±, cède la place : ses textes rétrécissent et l'icône cède la hauteur en grande police. Édite les shocks **hors calcul du score**. Initialement privée à `AddTrackScreen` (`SummaryPlayerCell`), **extraite en composant partagé** (`ui-components.md`) dès son 2ᵉ consommateur : la section Positions/Shocks d'`EditTrackScreen`. Sur cette section (retour utilisateur), le composant porte en plus une **édition de position** optionnelle : quand `onDecreasePosition`/`onIncreasePosition` sont fournis, la ligne de position porte des boutons − / + (bornés à 1..`maxPosition`, désactivés aux extrémités) — le même helper `StepperButton` sert aux deux contrôles ±, sans duplication (`ui-components.md`) ; sinon (Résumé d'AddTrack) la place est réservée mais vide (position en lecture seule). La grille de ces cellules est **englobée dans un conteneur `blackAlphaed`** (même style que la grille de circuits) pour le contraste ; l'aperçu circuit en tête de l'étape Positions d'AddTrack est en **pleine largeur** (`MKTrackCell`). `PositionCell`, privée à `AddTrackScreen.kt`, reçoit sa taille de police (`fontSize`, 48 en 12p, 34 en 24p). L'écran AddTrack n'affiche aucun hint/eyebrow décoratif (demande utilisateur).
 
 **Bouton info sur chaque indicateur — TOUJOURS actif.** Composant partagé unique
 `ui/stats/MKStatInfoButton.kt` (`ui-components.md`, **conservé**) : pastille ronde de 23 dp, calée en haut à

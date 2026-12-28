@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 582 cas, 141 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #502, #520, #521) plus les lots #248 et #249.
+- **Périmètre actuel** : 587 cas, 141 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #502, #520, #521) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -566,6 +566,18 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : coupure chronométrée
 - [ ] OK [ ] KO
 
+### CT-3.39 — Fichier de préférences corrompu  📱🎯 `#520`
+- **Étapes** : 1. Session ouverte ; `force-stop`. 2. Via `run-as`, écraser le fichier `files/datastore/datastore.preferences_pb` par des octets quelconques. 3. Relancer l'app deux fois.
+- **Attendu** : l'app démarre sans planter, préférences remises à zéro.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation du stockage
+- [ ] OK [ ] KO
+
+### CT-3.40 — Écriture du membre refusée à la connexion  📱🔥🎯 `#520`
+- **Étapes** : 1. Règle refusant l'écriture de `users/`. 2. Connexion.
+- **Attendu** : écran d'erreur, aucun Accueil ; la règle restaurée, « Recommencer » aboutit.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règle RTDB à modifier
+- [ ] OK [ ] KO
+
 ---
 
 ## 4. Synchronisation et cohérence des données
@@ -822,6 +834,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Pendant « Rafraîchir les données », afficher une cellule de war ; rester sur l'écran.
 - **Attendu** : le nom de l'adversaire apparaît sans quitter l'écran.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-4.41 — Changement d'équipe en cours de war  📱🔥🎯 `#520`
+- **Étapes** : 1. War en cours. 2. Le créateur change d'équipe ou de roster sur MKCentral. 3. « Rafraîchir les données », valider la war.
+- **Attendu** : la war reste sous le roster hôte d'origine et les joueurs de l'ancienne équipe sont libérés, sans nœud créé dans la nouvelle.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `Console`, `W-EnCours` · **Grappe** : `G-DESTRUCTIF` · **Raison** : action MKCentral hors environnement de test
 - [ ] OK [ ] KO
 
 ---
@@ -1340,6 +1358,18 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Ouvrir la fiche d'un tournoi dont la date de fin est absente.
 - **Attendu** : la période s'affiche « À partir du <date de début> ».
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : aucun jeu de données ne garantit un tournoi sans date de fin
+- [ ] OK [ ] KO
+
+### CT-7.44 — Bouton « + » au retour sur Wars  📱 `#520`
+- **Étapes** : 1. Wars (Leader, aucune war en cours). 2. Changer de pôle plus de 5 s, revenir.
+- **Attendu** : le « + » est affiché d'emblée, sans disparaître.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-7.45 — Détail et période sans joueurs en base, hors ligne  📱🎯 `#520`
+- **Étapes** : 1. Base locale sans les joueurs des wars (synchro interrompue). 2. Mode avion. 3. Ouvrir un détail de war, puis « Voir par période ».
+- **Attendu** : affichage sans attente de plusieurs secondes, lignes des joueurs tirées des positions.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-RESEAU` · **Raison** : état partiel à provoquer
 - [ ] OK [ ] KO
 
 ---
@@ -3828,7 +3858,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-25.21 — Adversaires atypiques  📱🎯 `#279` `#442`
 - **Étapes** : Classements › Adversaires ; ouvrir les wars correspondantes (liste Wars).
-- **Attendu** : Id d'équipe historique `3176` : affiché sous le nom de l'équipe Hades (niveau équipe, **à côté** du roster Hades `3929`, cf. B11) ; id `99999` : « Équipe inconnue » avec scores intacts ; id `123456789` : « 6v6 Squad » (wars amicales sans adversaire MKCentral). Dates : Hades (id d'équipe) 31/08/2025 23:00, adversaire inconnu 03/08/2025 19:30, 6v6 Squad 25/08/2025 21:30.
+- **Attendu** : Id d'équipe historique `3176` : affiché sous le nom de l'équipe Hades (niveau équipe, **à côté** du roster Hades `3929`) ; id `99999` : « Équipe inconnue » avec scores intacts ; id `123456789` : « 6v6 Squad » (wars amicales sans adversaire MKCentral). Dates : Hades (id d'équipe) 31/08/2025 23:00, adversaire inconnu 03/08/2025 19:30, 6v6 Squad 25/08/2025 21:30.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -4818,7 +4848,7 @@ Recette du 2026-12-25.
 | #491 | Accueil : chargement sans fin pour un joueur sans roster mkworld | CT-3.12, CT-3.13, CT-17.42 |
 | #492 | Stats individuelles : fenêtres 5 / 10 wars et explications | CT-6.4, CT-6.25, CT-14.4, CT-14.8, CT-14.10, CT-14.16, CT-14.17, CT-14.18, CT-14.25, CT-14.31, CT-14.32, CT-15.29, CT-15.33, CT-15.38, CT-15.39, CT-15.42, CT-25.1, CT-25.11, CT-25.12, CT-25.36, CT-25.37, CT-25.39 |
 | #502 | Accessibilité : cibles tactiles et rôles des composants maison | CT-20.5 |
-| #520 | Bugs des revues : connexion, war en cours, navigation, profil, affichage, plateforme | CT-2.10, CT-2.11, CT-2.12, CT-3.11, CT-3.26, CT-3.29, CT-3.34, CT-3.35, CT-3.36, CT-3.37, CT-3.38, CT-4.40, CT-5.9, CT-5.10, CT-5.11, CT-6.4, CT-6.26, CT-7.36, CT-7.37, CT-7.38, CT-7.41, CT-7.42, CT-7.43, CT-8.31, CT-8.32, CT-11.38, CT-11.39, CT-11.40, CT-11.41, CT-13.24, CT-13.25, CT-14.1, CT-14.4, CT-14.10, CT-15.41, CT-15.44, CT-17.7, CT-17.11, CT-17.36, CT-17.37, CT-17.38, CT-18.9, CT-18.11, CT-19.18, CT-19.19, CT-20.4, CT-20.13, CT-21.8, CT-25.11, CT-25.24, CT-25.36, CT-25.37, CT-25.38, CT-25.39 |
+| #520 | Bugs des revues : connexion, war en cours, navigation, profil, affichage, plateforme | CT-2.10, CT-2.11, CT-2.12, CT-3.11, CT-3.26, CT-3.29, CT-3.34, CT-3.35, CT-3.36, CT-3.37, CT-3.38, CT-3.39, CT-3.40, CT-4.40, CT-4.41, CT-5.9, CT-5.10, CT-5.11, CT-6.4, CT-6.26, CT-7.36, CT-7.37, CT-7.38, CT-7.41, CT-7.42, CT-7.43, CT-7.44, CT-7.45, CT-8.31, CT-8.32, CT-11.38, CT-11.39, CT-11.40, CT-11.41, CT-13.24, CT-13.25, CT-14.1, CT-14.4, CT-14.10, CT-15.41, CT-15.44, CT-17.7, CT-17.11, CT-17.36, CT-17.37, CT-17.38, CT-18.9, CT-18.11, CT-19.18, CT-19.19, CT-20.4, CT-20.13, CT-21.8, CT-25.11, CT-25.24, CT-25.36, CT-25.37, CT-25.38, CT-25.39 |
 | #521 | Suggestions des revues : interface, textes et robustesse | CT-3.22, CT-7.15, CT-9.14, CT-11.1, CT-13.6, CT-15.3, CT-16.7, CT-17.6, CT-25.15, CT-25.19, CT-25.23 |
 
 **Total : 140 tickets référencés.**
