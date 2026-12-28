@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.ui.draw.clip
 import fr.harmoniamk.statsmkworld.extension.is24p
@@ -52,7 +53,7 @@ private fun CurrentWarCell12p(modifier: Modifier, state: CurrentWarCellViewModel
         modifier
             .mkCard()
             .clip(MKShapes.card)
-            .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
+            .then(onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
             .padding(horizontal = Spacing.s12, vertical = Spacing.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
@@ -90,7 +91,7 @@ private fun CurrentWarCell24p(modifier: Modifier, state: CurrentWarCellViewModel
         modifier
             .mkCard()
             .clip(MKShapes.card)
-            .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
+            .then(onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
             .padding(Spacing.s12),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
