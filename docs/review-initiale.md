@@ -13,16 +13,16 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | A02 — [Modèles](areas/A02-modeles.md) | 0 | 3 | 10 |
 | A03 — [Repositories et saisie d'une course](areas/A03-repositories-saisie-course.md) | 1 | 13 | 15 |
 | A04 — [Création de war, war en cours, édition, Tab, Debug, conteneur des pôles](areas/A04-war-tab-debug.md) | 0 | 11 | 12 |
-| A05 — [Profil joueur, pôle Profil, Annuaire, inscription](areas/A05-profil-annuaire-inscription.md) | 0 | 12 | 10 |
+| A05 — [Profil joueur, pôle Profil, Annuaire, inscription](areas/A05-profil-annuaire-inscription.md) | 0 | 11 | 10 |
 | A06 — [Stats, classements, fiches circuit et adversaire, profil d'équipe](areas/A06-stats-classements-equipe.md) | 1 | 6 | 10 |
-| A07 — [Graphe racine, Accueil, Wars, détails, fiche tournoi, serializers](areas/A07-navigation-accueil-wars.md) | 1 | 9 | 14 |
+| A07 — [Graphe racine, Accueil, Wars, détails, fiche tournoi, serializers](areas/A07-navigation-accueil-wars.md) | 0 | 9 | 14 |
 | A08 — [Cellules métier et cartes de stats](areas/A08-cellules-cartes-stats.md) | 0 | 4 | 10 |
 | A09 — [Composants transverses, use cases, workers, schémas proto](areas/A09-ui-usecases-workers.md) | 1 | 5 | 7 |
 | A10 — [Ressources, manifeste et build du module](areas/A10-ressources-module-app.md) | 0 | 5 | 10 |
 | A11 — [Racine du dépôt : build Gradle, règles RTDB, consignes](areas/A11-racine.md) | 2 | 1 | 5 |
-| Total relevé par zone | 6 | 75 | 113 |
-| **Total dédoublonné** | **5** | **57** | **103** |
-| dont nouveaux (hors déjà suivis) | 4 | 56 | 103 |
+| Total relevé par zone | 5 | 74 | 113 |
+| **Total dédoublonné** | **4** | **56** | **103** |
+| dont nouveaux (hors déjà suivis) | 3 | 55 | 103 |
 
 **Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit ; M26 est décrit par #488. Relus et toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110). Connexes : R5 et O59 (A2), O28 et M36 (#488).
 
@@ -37,7 +37,6 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
 | R2 | `reattributeOpponent` ne remplace l'id que dans `teamOpponent`. `penalties[].teamId` et `scores[].teamId` gardent l'ancien : une pénalité adverse n'est plus déduite (`WarDetails.kt:35`), le score net et parfois le résultat changent, en base de prod. En 24p, le score adverse n'est plus apparié. | `stats-calculs.md`, `ui-roster-player.md` | `repository/DiagnosticRepository.kt:235` | A03 | — |
-| R3 | Joueur sans roster mkworld : `mapNotNull` n'émet jamais, donc `playerName` reste `null` et l'Accueil affiche un spinner plein écran sans fin. Ce compte est pourtant accepté à la connexion (`LoginUseCase.kt:78` ouvre la session). Wars reste sur son état initial, sans saisons. | `viewmodel-actions` (loader retiré sur tout chemin) | `screen/welcome/WelcomeViewModel.kt:98`, `screen/welcome/WelcomeScreen.kt:102`, `screen/warList/WarListViewModel.kt:89` | A07 | — |
 | R4 | Vue Individuelles, « 5 / 10 dern. » : deux fenêtres sur le même écran. Le bilan porte sur les N dernières wars **de l'équipe** filtrées sur le joueur ; indicateurs, records et delta de winrate sur les N dernières wars **du joueur** (`recentForm5/10`). Joueur absent d'une partie des dernières wars : delta calculé sur d'autres wars que le bilan, voire « 0 % », 0-0-0 à côté d'indicateurs remplis (l'état vide ne teste que la fenêtre 0). Déduit du code, non reproduit. | stats-calculs § Justesse | `screen/stats/full/StatsFullViewModel.kt:240`, `screen/stats/full/StatsFullScreen.kt:105`, `:207`, `:256`, `:309` | A06 | — |
 | R5 | Règles incompatibles avec l'overlay OBS tel que la rule le décrit : il lit `currentWars` et `tags` sans authentification, or toute lecture exige `auth != null`. Déployées en production, elles le coupent sans erreur dans l'app. À confirmer dans le dépôt WarOverlay et sur les règles de production (non consultés). Piste : lecture publique de ces deux nœuds, ou auth anonyme côté overlay. | `data-war-overlay.md` | `database.rules.json:3,25-37` | A11 | — (à joindre à AUDIT A2, #267) |
 | R6 | N'importe quel compte anonyme lit toute la base (ids Discord compris) et peut modifier ou effacer les wars, rôles, saisons et alliés de toutes les équipes. Seule condition : `auth != null` ; aucun `.validate`. Les rôles Admin / Leader ne sont appliqués que par l'app. | `build-release-securite.md` (Règles RTDB) | `database.rules.json:3,7,14,21,27,32,36` | A11 | **déjà suivi** : AUDIT A2, #267 (#129 fermée) |
@@ -119,7 +118,6 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | O39 | Popup de permission : `startActivity` non gardé, et popup jamais refermée après « Ouvrir les paramètres » (encore affichée au retour). Déduit du code, non reproduit. | `kotlin-android` (Système) | `screen/playerProfile/PlayerProfileScreen.kt:151-158` | A05 | — |
 | O40 | Curseur du tutoriel incrémenté à chaque appui, sans garde : un double appui sur « Suivant » saute le réglage des liens, sans retour possible (pager figé). Tenu par `remember` : une recréation de l'activité (thème, langue) ramène à la première page. Déduit du code, non reproduit. | `ui-compose` (type de State) | `screen/signup/SignupScreen.kt:47`, `:104`, `:112` | A05 | — |
 | O41 | Le VM appelle directement la couche `api` (`DiscordApi.authorizeUrl`) au lieu de `DiscordRepository`. Déduit du code, non reproduit. | `architecture` | `screen/signup/SignupViewModel.kt:107` | A05 | — |
-| O42 | Rôle affiché pour tout roster de l'équipe, mkworld ou non, alors que l'ajout d'allié et la bascule filtrent sur mkworld : un joueur du seul roster d'un autre jeu a la pastille « Membre » **et** le bouton d'ajout en allié. Déduit du code, non reproduit. | `constantes-metier` (`mkWorldRosters`) | `screen/playerProfile/PlayerProfileViewModel.kt:154` | A05 | — |
 
 ### A06 — Stats, classements, fiches circuit et adversaire, profil d'équipe
 
@@ -305,7 +303,7 @@ Lecture statique : aucun n'a été reproduit.
 Écarts doc ↔ code, dédoublonnés : le code fait foi. Rien n'a été corrigé dans les documents cités. Numéros de ligne indicatifs.
 Trois relevés sans modification à faire : TECHNICAL §6 « Nom de joueur » et §20 (fonds de tab) sont justes, c'est le code qui s'en écarte (O9, O17) ; TECHNICAL §6 « diagnostic des joueurs manquants » est juste sur la source MKCentral.
 
-### TECHNICAL.md (78)
+### TECHNICAL.md (77)
 
 - Sommaire (l. 9-28) — modifier — les ancres 1 à 16 et 18 à 20 n'ont pas de `#` (inventaire doc)
 - §3 (l. 103) — modifier : `MKStepper` sert déjà à `AddTrackScreen`, ce n'est plus un « futur wizard de course » — `screen/addTrack/AddTrackScreen.kt` (A09)
@@ -319,7 +317,6 @@ Trois relevés sans modification à faire : TECHNICAL §6 « Nom de joueur » et
 - §5 « Voir par période » (l. 237) — modifier : le taux de participation est `warsJoined.percentOf(…)` (au moins une course courue), pas `warsJouées.percentOf(…)` ; F§6 est juste — `screen/warList/period/PeriodViewModel.kt:126,139` (A07)
 - §5 « Segment `{season}` » (l. 227) — modifier : la plage de Période est semée sur la dernière saison commencée, pas « la saison en cours » — `screen/warList/period/PeriodViewModel.kt:165` (A07)
 - §5 (l. 177) — modifier : la clé de `SignupViewModel` est `signupCode`, vidé à la déconnexion, pas toujours le `code` reçu — `screen/RootScreen.kt:83,112` (A07)
-- §5 — ajouter : sans roster mkworld, l'Accueil et Wars n'émettent aucun état (à écrire selon la correction de R3) — `screen/welcome/WelcomeViewModel.kt:98`, `screen/warList/WarListViewModel.kt:89` (A07)
 - §5, photos de profil (l. 245) — modifier : plus de `getUser` par membre (une lecture `getMembers`), membres sans avatar d'abord, 8 s au total, avatar en cache gardé en cas d'échec (et non `null`) — `usecase/FetchUseCase.kt:177`, `:185-194` (A09)
 - §5 ou §18 — ajouter : le verrou portrait (absent de la doc) et sa limite, sans effet à partir de 600 dp sous Android 16+ avec `targetSdk` 37 — `app/build.gradle.kts:27`, `activity/MainActivity.kt:68` (A10)
 - §6 (l. 299) — supprimer — `MKCTeamRoster → TeamEntity` : constructeur jamais appelé — `database/entities/TeamEntity.kt:33` (A01)
@@ -534,11 +531,10 @@ Pôle 26
 
 - 24p (N/A v1) : saisie d'une intermission ; CT-26.10 ne couvre que l'affichage — `screen/addTrack/AddTrackScreen.kt:198` (A03)
 
-### Cas à modifier (43)
+### Cas à modifier (42)
 
 - § 0.7 : les pôles 23 à 27 restent à réécrire au format exécutable (inventaire doc)
 - § 0.7 (l. 201) : « App verrouillée en portrait » vrai seulement sous 600 dp ou jusqu'à Android 15 (O11) — `activity/MainActivity.kt:68` (A01, A10)
-- CT-3.12, CT-3.13 : l'attendu « Momentum » n'est pas atteint aujourd'hui (spinner sans fin, R3) ; même corrigé, Momentum exige des wars (`screen/welcome/WelcomeScreen.kt:156`), viser la salutation et le message de bienvenue. CT-3.13 étape 6 : « Accueil › nouvelle war » n'existe pas, le « + » est dans Wars et reste masqué sans roster (`screen/warList/WarListScreen.kt:93`) (A07)
 - CT-3.17 et § 0.1 `T-RevokeDiscord` (l. 43, 421) : l'outil n'est plus « absent du code », il s'appelle « Invalider le token Discord ». L'attendu après rafraîchissement est faux : la synchro n'utilise pas ce token, lu seulement à l'inscription et à la déconnexion. Réécrire en testant la déconnexion avec ce token — `screen/debug/DebugViewModel.kt:173`, `screen/signup/SignupViewModel.kt:80`, `screen/playerProfile/PlayerProfileViewModel.kt:284` (A01, A05, A10)
 - CT-3.26 : ajouter un appui sur retour après l'ouverture du lien (deux Accueils empilés) (A01)
 - CT-4.7 (l. 569) « Récupération des allies… » : lire « alliés » — `res/values-fr/strings.xml:114` (A10)

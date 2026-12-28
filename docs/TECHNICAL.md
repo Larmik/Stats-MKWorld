@@ -191,7 +191,7 @@ Avant ce choix, si `!firebaseRepository.isUserConnected()`, `MainViewModel` refa
 - **Session Debug sans OAuth** : `DebugSessionViewModel.onSession(playerId, unlinkedDiscord)` (VM dédié à `DebugSessionScreen`) charge le joueur (`MKCentralRepository.getPlayer`, sans écriture locale), exige un roster mkworld (toast sinon), appelle `loginOrRestore` avec `discordId` vide si `unlinkedDiscord` (cas compte Discord non lié), puis émet `sessionStarted`. `DebugSessionScreen` (champ id joueur MKCentral, case « Discord non lié », bouton « Se connecter ») navigue alors vers `Home` en vidant la pile.
 - **Accès** : `SignupScreen` affiche un bouton « Debug » (coin haut droit) seulement si `BuildConfig.DEBUG` ; la route `Signup/Debug` n'est enregistrée dans `RootScreen` que sous `BuildConfig.DEBUG`. Accessible déconnecté.
 
-Sans roster mkworld, `WelcomeViewModel` et `WarListViewModel` (`mapNotNull` sur le roster) n'émettent aucun état : l'Accueil reste sur son loader et Wars sur son état initial, sans saisons.
+Sans roster mkworld, `WelcomeViewModel` et `WarListViewModel` émettent leur état avec un `rosterId` `null`, sans écouter `currentWars/` : l'Accueil affiche la salutation sans war en cours et, si aucune war n'est affichable (`State.teamHasWars` faux), le message `welcome_no_roster_text` (`State.hasRoster` faux) à la place de `welcome_text`, réservé à un joueur avec roster ; Wars affiche ses saisons sans « + ». Au rafraîchissement du Profil (`PlayerProfileViewModel.onRefresh`), `onError(FETCH_TEAM)` n'émet pas `sync_error` si le joueur stocké n'a pas de roster mkworld : le dialogue se ferme sans message et `lastUpdate` ne change pas.
 
 ### Graphe `RootScreen.kt`
 

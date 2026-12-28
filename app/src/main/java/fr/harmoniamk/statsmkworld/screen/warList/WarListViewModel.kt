@@ -2,6 +2,8 @@
 
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.catch
 import fr.harmoniamk.statsmkworld.screen.Routes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,7 +41,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
@@ -86,7 +87,9 @@ class WarListViewModel @AssistedInject constructor(
     )
 
     private val currentRosterId = dataStoreRepository.mkcPlayer
-        .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
+        .filterNotNull()
+        // Sans roster mkworld : `null`, ni war en cours ni création.
+        .map { it.mkWorldRoster()?.rosterID?.toString() }
 
     private val _kindFilter = MutableStateFlow(initialKindFilter)
     val kindFilter = _kindFilter.asStateFlow()
@@ -104,10 +107,11 @@ class WarListViewModel @AssistedInject constructor(
     val state = currentRosterId
         // `listenToCurrentWar` alimente `State.currentWar` (gating du bouton), pas le filtrage.
         .flatMapLatest { rosterId ->
+            val currentWarFlow = rosterId?.let { firebaseRepository.listenToCurrentWar(it) } ?: emptyFlow()
             val history = combine(
                 databaseRepository.getWars(),
                 // Amorce : l'historique Room s'affiche sans attendre le réseau.
-                firebaseRepository.listenToCurrentWar(rosterId)
+                currentWarFlow
                     .map { true to it }
                     // Lecture refusée : la dernière valeur reste.
                     .catch {}
@@ -170,7 +174,7 @@ class WarListViewModel @AssistedInject constructor(
             // Rôle lu à part (RTDB, jusqu'à 10 s) : il ne retarde que le « + ».
             // Relu à chaque émission du listener ; lecture en échec (`null`) retentée, la RTDB
             // ne réémettant pas une valeur inchangée au retour du réseau.
-            val isAdmin = firebaseRepository.listenToCurrentWar(rosterId)
+            val isAdmin = currentWarFlow
                 .catch {}
                 .mapLatest {
                     var role = currentRoleUseCase.currentRoleOrNull()

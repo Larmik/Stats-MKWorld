@@ -175,7 +175,7 @@ fun WelcomeScreen(
                                 !state.value.teamHasWars -> item {
                                     Column(Modifier.padding(top = Spacing.s15), horizontalAlignment = Alignment.CenterHorizontally) {
                                         MKText(text = stringResource(R.string.welcome_title), font = Fonts.NunitoBD, fontSize = 16)
-                                        MKText(text = stringResource(R.string.welcome_text), style = TextStyles.reg16Black)
+                                        MKText(text = stringResource(if (state.value.hasRoster) R.string.welcome_text else R.string.welcome_no_roster_text), style = TextStyles.reg16Black)
                                     }
                                 }
                                 state.value.teamRecentResults.isEmpty() -> item {
