@@ -1,8 +1,6 @@
 package fr.harmoniamk.statsmkworld.database.dao
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
@@ -20,14 +18,14 @@ interface PlayerDao {
     @Query("UPDATE PlayerEntity SET currentWar=(:currentWar) WHERE id=(:id)")
     suspend fun setCurrentWar(id: String, currentWar: String)
 
+    @Query("UPDATE PlayerEntity SET currentWar='' WHERE currentWar=(:warId)")
+    suspend fun releaseCurrentWar(warId: String)
+
     @Query("UPDATE PlayerEntity SET role=(:role) WHERE id=(:id)")
     suspend fun setRole(id: String, role: Int)
 
     @Query("UPDATE PlayerEntity SET rosterId=(:rosterId) WHERE id=(:id)")
     suspend fun setRosterId(id: String, rosterId: String)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(player: PlayerEntity)
 
     @Upsert
     suspend fun upsert(player: PlayerEntity)

@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -50,11 +52,12 @@ class SignupViewModel @AssistedInject constructor(
     // Retour de Discord : directement sur la recherche, pas sur la première page pendant l'échange
     private val _state = MutableStateFlow(State(currentPage = if (code.isEmpty()) 0 else TutorialItem.FIND_PLAYER.ordinal))
     private val _showNotif = MutableSharedFlow<Boolean>()
-    private val _onNext = MutableSharedFlow<Unit>()
+    // Conflaté : la navigation n'est pas perdue si l'activité est recréée.
+    private val _onNext = Channel<Unit>(Channel.CONFLATED)
     private val _onAuth = MutableSharedFlow<String>()
 
     val showNotif = _showNotif.asSharedFlow()
-    val onNext = _onNext.asSharedFlow()
+    val onNext = _onNext.receiveAsFlow()
     val onAuth = _onAuth.asSharedFlow()
 
     val state = _state.asStateFlow()
@@ -93,7 +96,7 @@ class SignupViewModel @AssistedInject constructor(
 
         _state.value = _state.value.copy(currentPage = TutorialItem.WELCOME.ordinal)
         delay(2000.milliseconds)
-        _onNext.emit(Unit)
+        _onNext.send(Unit)
     }
 
     fun requestAuth() {

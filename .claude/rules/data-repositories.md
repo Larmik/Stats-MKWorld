@@ -36,6 +36,9 @@ paths:
   `Task` (`awaitResult()`). Fire-and-forget toléré pour l'état live
   (`currentWars`) et pour une écriture qui doit partir hors ligne (`writeWar`, `releaseCurrentWar`),
   **après** l'écriture locale : la file RTDB est en mémoire, perdue si l'app est tuée.
+- Exception, annulation et validation d'une war : libérer les joueurs en RTDB
+  (`releaseCurrentWar`, non attendu) **avant** de les libérer en Room, pour qu'une lecture qui suit
+  ne réengage pas un joueur. La war elle-même reste écrite en local d'abord.
 - Clé d'un nœud `wars/` ou `currentWars/` = `war.teamHost`, jamais le roster courant du compte.
 - Tout appel **réseau** Firebase attendu est borné (10 s RTDB et auth, 3 s Remote Config, 60 s
   Cloud Functions).

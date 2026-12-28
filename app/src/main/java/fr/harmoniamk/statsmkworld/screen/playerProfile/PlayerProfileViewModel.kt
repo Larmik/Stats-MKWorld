@@ -35,6 +35,7 @@ import fr.harmoniamk.statsmkworld.usecase.NEVER_FULLY_SYNCED
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -46,6 +47,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -98,11 +100,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
     private val _retry = MutableStateFlow(0)
     private var roleSwitches = 0
     private var isSwitchingRole = false
-    private val _backToLogin = MutableSharedFlow<Unit>()
+    // Conflaté : le retour n'est pas perdu si l'activité est recréée.
+    private val _backToLogin = Channel<Unit>(Channel.CONFLATED)
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
     private val _showNotif = MutableSharedFlow<Boolean>()
-    val backToLogin = _backToLogin.asSharedFlow()
+    val backToLogin = _backToLogin.receiveAsFlow()
     val showNotif = _showNotif.asSharedFlow()
     private val _restartRequired = MutableSharedFlow<Unit>()
     val restartRequired = _restartRequired.asSharedFlow()
@@ -218,8 +221,10 @@ class PlayerProfileViewModel @AssistedInject constructor(
     fun onAddAlly() {
         viewModelScope.launch {
             val role = currentRoleUseCase.currentRoleOrNull()
-            if (role == null) _toast.emit(R.string.team_add_ally_error)
-            if (role == null || role < Role.ADMIN) return@launch
+            if (role == null || role < Role.ADMIN) {
+                _toast.emit(if (role == null) R.string.team_add_ally_error else R.string.team_role_insufficient)
+                return@launch
+            }
             state.value.player?.let {
                 when (allyRepository.addAlly(it)) {
                     true -> _state.value = _state.value.copy(buttonVisible = false, isAlly = true)
@@ -354,7 +359,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
             }
             // Effacé avant la révocation : app tuée pendant l'attente réseau = session bien fermée.
             discordRepository.revokeToken(token)
-            _backToLogin.emit(Unit)
+            _backToLogin.send(Unit)
         }
     }
 
