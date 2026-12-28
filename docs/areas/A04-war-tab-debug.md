@@ -14,7 +14,7 @@ La saisie d'une course (AddTrack) et les écrans de pôle sont dans d'autres zon
 
 - **Création (AddWar)** : assistant Adversaire → Joueurs → Récap ; recherche équipe / tag / roster sans casse ni accents ; choix du roster adverse ; 6 joueurs exactement (passage automatique au Récap) ; joueur engagé grisé ; tournoi optionnel ; toast si moins de 6 joueurs disponibles ; refus si war existante, hors ligne, sans équipe, sans roster ou saison illisible.
 - **War en cours** : score net, courses restantes, points et éclairs par joueur, grille des courses ; boutons réservés au créateur ; retour à l'Accueil quand la war disparaît de RTDB ; validation à 12 courses, possible hors ligne.
-- **Actions** : pénalités −10 / −15 / −20, remplacement (en ligne, avant 12 courses), annulation.
+- **Actions** : pénalités −10 / −15 / −20 (retrait possible), remplacement (en ligne, avant 12 courses), annulation.
 - **Édition d'une course** : circuit, positions, éclairs ; « Confirmer » actif après une modification et si les places sont distinctes.
 - **Tab (PDF)** : 6 à 9 lignes adverses, 3 styles HLorenzi, aperçu et partage, tab classique local en alternative et en repli.
 - **Navigation à 5 pôles** : état conservé, retour vers l'Accueil, filtre Amicaux / Officiels commun.

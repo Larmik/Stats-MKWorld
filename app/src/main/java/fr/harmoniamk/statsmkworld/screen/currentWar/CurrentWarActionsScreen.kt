@@ -52,6 +52,7 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRow
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
+import fr.harmoniamk.statsmkworld.ui.cells.TeamCrest
 import fr.harmoniamk.statsmkworld.ui.cells.playerAvatarColor
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
@@ -60,7 +61,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Écran « ACTIONS » de la war en cours. Trois onglets (segmenté partagé, état local
- * `rememberSaveable`) : Pénalités (grille équipe/montant, sélection unique),
+ * `rememberSaveable`) : Pénalités (grille équipe/montant, sélection unique,
+ * liste des pénalités saisies avec retrait),
  * Remplacement (sortant/entrant), Annuler (confirmation + suppression de la war).
  */
 @Composable
@@ -108,7 +110,7 @@ fun CurrentWarActionsScreen(
     }
 }
 
-/** Onglet Pénalités : hint + grille par équipe/montant + CTA Valider / Annuler. */
+/** Onglet Pénalités : hint + grille par équipe/montant + CTA Valider / Annuler + pénalités saisies. */
 @Composable
 private fun ColumnScope.PenaltiesPanel(
     state: CurrentWarActionsViewModel.State,
@@ -116,7 +118,6 @@ private fun ColumnScope.PenaltiesPanel(
     onBack: () -> Unit
 ) {
     val teams = listOfNotNull(state.teamHost) + state.teamOpponent.orEmpty()
-    val hostName = state.teamHost?.name.orEmpty()
     MKText(
         text = stringResource(R.string.penalties_hint),
         style = TextStyles.reg12White55,
@@ -127,8 +128,7 @@ private fun ColumnScope.PenaltiesPanel(
     // unique toutes équipes confondues ; `groupBy` conserve l'ordre de première apparition.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
         state.penalties.orEmpty().groupBy { it.penalty.teamId }.forEach { (teamId, teamPenalties) ->
-            // Nom du roster/équipe ; retombe sur l'hôte si non résolu.
-            val teamName = teams.singleOrNull { it.id == teamId }?.name ?: hostName
+            val teamName = teams.singleOrNull { it.id == teamId }?.name.orEmpty()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
                 MKText(
                     text = teamName,
@@ -159,6 +159,25 @@ private fun ColumnScope.PenaltiesPanel(
             onBack()
         }
     )
+    state.war?.penalties?.takeIf { it.isNotEmpty() }?.let { penalties ->
+        Spacer(Modifier.height(Spacing.s9))
+        Eyebrow(stringResource(R.string.penalties_entered))
+        penalties.forEach { penalty ->
+            val team = teams.singleOrNull { it.id == penalty.teamId }
+            MKListRow(
+                modifier = Modifier.fillMaxWidth(),
+                name = team?.name.orEmpty(),
+                subtitle = "-${penalty.amount}",
+                leading = { TeamCrest(team, 34.dp) },
+                trailing = {
+                    if (state.isCreator) MKButton(
+                        text = stringResource(R.string.remove),
+                        onClick = { viewModel.onPenaltyRemoved(penalty) }
+                    )
+                }
+            )
+        }
+    }
 }
 
 /** Tuile de pénalité : fond translucide clair, `blackAlphaed` quand sélectionnée (texte blanc). */

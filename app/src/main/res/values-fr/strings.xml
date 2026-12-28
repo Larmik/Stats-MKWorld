@@ -98,6 +98,8 @@
     <string name="validate">Valider</string>
     <string name="penalties">Pénalités</string>
     <string name="penalties_hint">Appliquer une pénalité de points à une équipe.</string>
+    <string name="penalties_entered">Pénalités saisies</string>
+    <string name="remove">Retirer</string>
     <string name="substitution">Remplacement</string>
     <string name="cancel_war">Annuler la war</string>
     <string name="cancel_war_hint">Cette action supprime définitivement la war en cours et toutes ses courses. Es-tu sûr(e) ?</string>

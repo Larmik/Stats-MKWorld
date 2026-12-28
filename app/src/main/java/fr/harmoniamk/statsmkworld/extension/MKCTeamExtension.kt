@@ -13,7 +13,7 @@ fun MKCTeam.mkWorldRosters(): List<MKCTeamRoster> = rosters.filter { it.game == 
 /** Roster hôte d'une war (`war.teamHost`), `null` s'il n'est pas de l'équipe en cache. */
 fun MKCTeam?.hostRoster(hostRosterId: String): MKCTeamRoster? = this?.rosters?.singleOrNull { it.id.toString() == hostRosterId }
 
-/** Équipe hôte affichée : avatar de l'équipe, nom et tag du roster hôte ; inconnue si roster absent. */
+/** Équipe hôte affichée : avatar de l'équipe, id (rosterId), nom et tag du roster hôte ; inconnue si roster absent. */
 fun MKCTeam?.hostDisplayTeam(hostRosterId: String, unknownName: String): TeamEntity =
-    this?.let { team -> hostRoster(hostRosterId)?.let { TeamEntity(team).copy(name = it.name, tag = it.tag) } }
+    this?.let { team -> hostRoster(hostRosterId)?.let { TeamEntity(team).copy(id = hostRosterId, name = it.name, tag = it.tag) } }
         ?: TeamEntity.unknown(hostRosterId, unknownName)

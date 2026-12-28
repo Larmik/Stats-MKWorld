@@ -9,11 +9,11 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 
 | | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| **Constats ouverts** (dédoublonnés) | 1 | 5 | 3 |
+| **Constats ouverts** (dédoublonnés) | 1 | 4 | 2 |
 
 Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent les zones.
 
-**Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit. Tickets ouverts : #488 (O28, M26), #503 (O31 à O33, M37, M46). Toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110).
+**Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit. Tickets ouverts : #503 (O31 à O33, M37, M46). Toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110).
 
 **24 joueurs** (création masquée, sans effet aujourd'hui, #503) : O31, O32, O33. À vérifier avec un joueur, non compté : dix liaisons d'intermission n'existent que dans un sens (ex. `WS → rKTB`, `DKS → PS`), `model/local/Maps.kt:60-91`.
 
@@ -35,7 +35,6 @@ Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent l
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O28 | Équipe absente du cache ou roster hôte introuvable : la colonne de pénalité de notre équipe disparaît, sans message. `war.teamHost` suffit comme id. Déduit du code, non reproduit. | `ui-roster-player` (toujours un repli) | `screen/currentWar/CurrentWarActionsViewModel.kt:97` | A04 | #488 |
 | O31 | Latent 24p : message d'écart de scores en français en dur, affiché aussi en anglais. Déduit du code, non reproduit. | `ui-strings`, `viewmodel` | `screen/currentWar/CurrentWarViewModel.kt:154`, `:157` | A04 | #503 |
 | O32 | Latent 24p : `state.value.copy(…)` est lu avant l'appel suspendu `withPlayersList` ; un score adverse tapé pendant ce temps est écrasé. Déduit du code, non reproduit. | `viewmodel-actions` | `screen/currentWar/CurrentWarViewModel.kt:111` | A04 | #503 |
 | O33 | Latent 24p : choisir un circuit en édition remplace `[intermission, circuit]` par un seul circuit ; l'intermission est perdue. Déduit du code, non reproduit. | `stats-calculs` | `screen/editTrack/EditTrackScreen.kt:91` | A04 | #503 |
@@ -44,9 +43,8 @@ Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent l
 
 Lecture statique : aucun n'a été reproduit.
 
-### Duplication et littéraux métier (2)
+### Duplication et littéraux métier (1)
 
-- **M26** Résolution de l'équipe hôte réécrite deux fois au lieu des helpers `hostRoster` / `hostDisplayTeam` — `screen/currentWar/CurrentWarActionsViewModel.kt:76`, `screen/editTab/EditTabViewModel.kt:181` (A04 ; `code-style` ; suivi #488)
 - **M37** `if (is24p) 24 else 12` présent à 3 sites sans ancre — `ui/cells/CurrentWarBanner.kt:45`, `ui/cells/PlayerShockCell.kt:55` ; `screen/editTrack/EditTrackViewModel.kt:56` (A08 ; `constantes-metier.md` ; suivi #503)
 
 ### Architecture, état et coût de calcul (1)

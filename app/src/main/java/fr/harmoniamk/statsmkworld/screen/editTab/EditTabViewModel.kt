@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.PlayerScoreForTab
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -97,7 +98,7 @@ class EditTabViewModel @AssistedInject constructor(
                     _state.update { it.copy(isGenerating = true, lorenziTab = null) }
                     val hostTeam = hostTeam(warDetails.war)
                     val opponentTeam = databaseRepository.opponentTeams(warDetails.war).firstOrNull()
-                    val tab = when (hostTeam != null && opponentTeam != null) {
+                    val tab = when (opponentTeam != null) {
                         true -> lorenziRepository.generateTab(
                             details = warDetails,
                             hostTeam = hostTeam,
@@ -183,12 +184,8 @@ class EditTabViewModel @AssistedInject constructor(
             // Joueur non résolu : libellé générique plutôt qu'une ligne sans nom.
             .map { it.copy(player = it.player.ifEmpty { context.getString(R.string.unknown_player) }) }
 
-    /** Équipe hôte au nom/tag du roster de la war ; id = rosterId pour l'appariement des pénalités. */
-    private suspend fun hostTeam(war: War): TeamEntity? =
-        dataStoreRepository.mkcTeam.firstOrNull()?.let { team ->
-            val roster = team.rosters.singleOrNull { it.id.toString() == war.teamHost }
-            TeamEntity(team).copy(id = war.teamHost, name = roster?.name ?: team.name, tag = roster?.tag ?: team.tag)
-        }
+    private suspend fun hostTeam(war: War): TeamEntity =
+        dataStoreRepository.mkcTeam.firstOrNull().hostDisplayTeam(war.teamHost, databaseRepository.unknownTeamName)
 
     private fun tabFileName() = "war_" + Date().time
 }

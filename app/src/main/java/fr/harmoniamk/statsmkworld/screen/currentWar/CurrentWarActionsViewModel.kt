@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
+import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.isEngaged
@@ -73,9 +74,7 @@ class CurrentWarActionsViewModel @Inject constructor(
             val war = dataStoreRepository.war.firstOrNull()
             val warId = war?.id?.toString()
             val mkcTeam = dataStoreRepository.mkcTeam.firstOrNull()
-            val roster = mkcTeam?.rosters?.singleOrNull { it.id.toString() == war?.teamHost }
-            // Avatar de l'équipe parente, nom/tag du roster hôte.
-            val teamHost = mkcTeam?.let { TeamEntity(it).copy(name = roster?.name ?: it.name, tag = roster?.tag ?: it.tag) }
+            val teamHost = war?.let { mkcTeam.hostDisplayTeam(it.teamHost, databaseRepository.unknownTeamName) }
             val teamOpponents = war?.let { databaseRepository.opponentTeams(it) }.orEmpty()
 
             // Lu avant `_state.value` : une sélection faite pendant cette lecture serait écrasée.
@@ -94,7 +93,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                 war = war,
                 isCreator = isCreator,
                 players = players,
-                penalties = (listOfNotNull(roster?.id).map { it.toString() } + teamOpponents.map { it.id })
+                penalties = (listOfNotNull(war?.teamHost) + teamOpponents.map { it.id })
                     .flatMap { team -> ScoringConstants.PENALTY_AMOUNTS.map { PenaltyType(team, it) } }
                     .map { PenaltySelector(it, it == selectedPenalty) },
                 teamHost = teamHost,
@@ -143,10 +142,7 @@ class CurrentWarActionsViewModel @Inject constructor(
 
                 val war = it.copy(penalties = penalties)
                 viewModelScope.launch {
-                    withContext(NonCancellable) {
-                        dataStoreRepository.setCurrentWar(war)
-                        firebaseRepository.writeCurrentWar(war)
-                    }
+                    writeWar(war)
                     clearPenalties()
                     _state.value = _state.value.copy(war = war)
                     _onBack.emit(Unit)
@@ -154,6 +150,23 @@ class CurrentWarActionsViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Retire une seule occurrence : des pénalités identiques restent distinctes. */
+    fun onPenaltyRemoved(penalty: WarPenalty) {
+        if (!_state.value.isCreator || penaltyInProgress) return
+        val war = _state.value.war?.let { it.copy(penalties = it.penalties - penalty) } ?: return
+        penaltyInProgress = true
+        viewModelScope.launch {
+            writeWar(war)
+            _state.value = _state.value.copy(war = war)
+            penaltyInProgress = false
+        }
+    }
+
+    private suspend fun writeWar(war: War) = withContext(NonCancellable) {
+        dataStoreRepository.setCurrentWar(war)
+        firebaseRepository.writeCurrentWar(war)
     }
 
     fun onOldPlayerSelected(player: PlayerEntity) {
