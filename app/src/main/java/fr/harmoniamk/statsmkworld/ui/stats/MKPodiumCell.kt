@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,7 +92,7 @@ fun RowScope.PodiumCell(
             .weight(1f)
             .fillMaxHeight()
             .background(Colors.white30, MKShapes.card)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
             .padding(Spacing.s8),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

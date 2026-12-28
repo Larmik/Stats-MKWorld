@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
@@ -247,8 +246,7 @@ private fun ColumnScope.MinOccurrencesSlider(value: Int, max: Int, onChange: (In
             activeTickColor = Color.Transparent,
             inactiveTickColor = Color.Transparent
         ),
-        // Zone tactile contrainte à 24 dp (défaut ~48) pour resserrer la barre.
-        modifier = Modifier.fillMaxWidth().height(24.dp).padding(horizontal = Spacing.s6)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s6)
     )
     Spacer(Modifier.height(Spacing.s6))
 }

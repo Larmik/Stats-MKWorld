@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,11 +39,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 private fun AppBarIconButton(iconRes: Int, contentDescription: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .size(32.dp)
             .clip(MKShapes.button)
             .background(Colors.white30, MKShapes.button)
             .border(1.dp, Colors.whiteBorderSoft, MKShapes.button)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -93,9 +96,14 @@ fun BaseScreen(
                         .fillMaxWidth()
                         .background(Colors.appbar)
                         .padding(top = statusBarTop)
-                        .padding(horizontal = Spacing.s15, vertical = Spacing.s12),
+                        .padding(
+                            start = if (onBack != null) Spacing.s7 else Spacing.s15,
+                            end = if (onSearch != null) Spacing.s7 else Spacing.s15,
+                            top = Spacing.s4,
+                            bottom = Spacing.s4
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s3)
                 ) {
                     onBack?.let { back ->
                         AppBarIconButton(
@@ -104,7 +112,7 @@ fun BaseScreen(
                             onClick = back
                         )
                     }
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(end = if (headerTrailing != null) Spacing.s8 else Spacing.s0).padding(vertical = Spacing.s8)) {
                         MKText(text = it, style = TextStyles.bungee22White, textAlign = TextAlign.Start)
                         subtitle?.let { sub ->
                             MKText(text = sub, style = TextStyles.bold14White66, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s2))

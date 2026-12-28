@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.stats.full
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.pluralStringResource
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.model.local.TrackStats
@@ -686,7 +688,7 @@ private fun SeeAllLink(onClick: () -> Unit) {
     MKText(
         text = stringResource(R.string.stats_see_full_ranking),
         style = TextStyles.bold12Yellow,
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).minimumInteractiveComponentSize()
     )
 }
 
@@ -723,7 +725,7 @@ private fun StatsBalanceCard(stats: Stats, onResults: (() -> Unit)?, winrateDelt
                 MKText(
                     text = stringResource(R.string.stats_results_link),
                     style = TextStyles.bold12Yellow,
-                    modifier = Modifier.clickable(onClick = it)
+                    modifier = Modifier.clickable(role = Role.Button, onClick = it).minimumInteractiveComponentSize()
                 )
             }
         }

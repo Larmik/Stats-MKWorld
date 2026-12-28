@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -37,6 +38,7 @@ fun MKStepper(
             Box(
                 Modifier
                     .weight(1f)
+                    .minimumInteractiveComponentSize()
                     .clip(MKShapes.card)
                     .background(if (active) Colors.white else Colors.white30)
                     .selectable(selected = active, enabled = clickable, role = Role.Tab) { onStepClick(index) }

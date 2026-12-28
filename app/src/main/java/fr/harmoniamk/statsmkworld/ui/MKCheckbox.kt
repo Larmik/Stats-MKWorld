@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ fun MKCheckbox(
     val shape = MKShapes.pill
     Row(
         modifier
+            .minimumInteractiveComponentSize()
             .clip(shape)
             .mkPill(shape)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })

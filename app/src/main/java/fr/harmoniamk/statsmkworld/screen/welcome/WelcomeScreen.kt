@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.welcome
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -194,7 +196,9 @@ fun WelcomeScreen(
                                                 font = Fonts.NunitoBD,
                                                 textColor = Colors.yellow,
                                                 fontSize = 13,
-                                                modifier = Modifier.clickable { onWarListClick(profileIndex == 0, state.value.kindFilter) }
+                                                modifier = Modifier
+                                                    .clickable(role = Role.Button) { onWarListClick(profileIndex == 0, state.value.kindFilter) }
+                                                    .minimumInteractiveComponentSize()
                                             )
                                         }
                                     }

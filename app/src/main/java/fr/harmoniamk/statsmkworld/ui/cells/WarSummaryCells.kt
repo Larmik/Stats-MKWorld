@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -74,7 +76,9 @@ fun WarScoreCard(
     val totalShocks = details.war.tracks.sumOf { it.shocks.orEmpty().sumOf { shock -> shock.count } }
     val tournament = Tournament.fromId(details.war.tournamentId)
     val tournamentModifier = when {
-        tournament != null && onTournamentClick != null -> Modifier.clickable { onTournamentClick(tournament) }
+        tournament != null && onTournamentClick != null -> Modifier
+            .clickable(role = Role.Button) { onTournamentClick(tournament) }
+            .minimumInteractiveComponentSize()
         else -> Modifier
     }
     StatCard {

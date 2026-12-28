@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 576 cas, 138 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492) plus les lots #248 et #249.
+- **Périmètre actuel** : 576 cas, 139 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491, #492, #502) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -3388,10 +3388,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` · **Grappe** : `G-SYSTEME` · **Raison** : lisibilité des grilles jugée sur capture ; inclusion des `bounds` assertable. Un pliable réel n'est pas émulé
 - [ ] OK [ ] KO
 
-### CT-20.5 — Zones tactiles  📱 `#314` `#449`
+### CT-20.5 — Zones tactiles  📱 `#314` `#449` `#502`
 - **Étapes** : 1. `adb shell wm density` → `d`. 2. Debug › « Créer une war de test » ; « Course suivante » › circuit › positions › résumé ; dump (boutons « − » / « + » d'éclairs). 3. Stats : dump (boutons ⓘ). 4. Accueil, Wars, Classements : dump (cases « Amicaux » / « Officiels », boutons d'appbar, puces, puces d'en-tête, badge de tournoi, « Voir le classement en entier ») ; assistant de war : dump (stepper). 5. Pour chaque nœud `clickable=true` relevé, calculer largeur et hauteur en dp (`px × 160 / d`).
-- **Attendu** : largeur ≥ **48 dp** et hauteur ≥ **48 dp** pour chaque bouton « − », « + », ⓘ, case à cocher, bouton d'appbar, puce, étape du stepper, badge de tournoi et lien « Voir le classement en entier » ; tout nœud inférieur est listé comme écart.
-- **Note** : KO probable : ces commandes sont sous 48 dp (`review-initiale.md` O13).
+- **Attendu** : largeur ≥ **48 dp** et hauteur ≥ **48 dp** pour chaque bouton « − », « + », ⓘ, case à cocher, bouton d'appbar, puce, étape du stepper, badge de tournoi et lien « Voir tout » / « Classement entier → », « Résultats → », « Voir le classement en entier » ; tout nœud inférieur est listé comme écart.
+- **Note** : mesurer en priorité le badge de tournoi d'une war 12p (48 dp demandés dans une rangée de 42 dp).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -4818,8 +4818,9 @@ Recette du 2026-12-25.
 | #490 | Debug : réattribution d'adversaire et diagnostics faux en base de production | CT-17.25, CT-17.39 |
 | #491 | Accueil : chargement sans fin pour un joueur sans roster mkworld | CT-3.12, CT-3.13, CT-17.42 |
 | #492 | Stats individuelles : fenêtres 5 / 10 wars et explications | CT-6.4, CT-6.25, CT-14.4, CT-14.8, CT-14.10, CT-14.16, CT-14.17, CT-14.18, CT-14.25, CT-14.31, CT-14.32, CT-15.29, CT-15.33, CT-15.38, CT-15.39, CT-15.42, CT-25.1, CT-25.11, CT-25.12, CT-25.36, CT-25.37, CT-25.39 |
+| #502 | Accessibilité : cibles tactiles et rôles des composants maison | CT-20.5 |
 
-**Total : 137 tickets référencés.**
+**Total : 138 tickets référencés.**
 
 ---
 

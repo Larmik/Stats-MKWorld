@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ fun MKHeaderChip(
     val shape = MKShapes.button
     Row(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .clip(shape)
             .mkPill(shape)
             .clickable(role = Role.Button, onClick = onClick)

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.MKShapes
@@ -41,7 +42,7 @@ fun TeamCell(
             .background(Colors.blackAlphaed, MKShapes.cell)
             .border(1.dp, Colors.white, MKShapes.cell)
             .clip(MKShapes.cell)
-            .clickable {
+            .clickable(role = Role.Button) {
                 keyboardController?.hide()
                 team?.let(onClick)
             }, horizontalAlignment = Alignment.CenterHorizontally
