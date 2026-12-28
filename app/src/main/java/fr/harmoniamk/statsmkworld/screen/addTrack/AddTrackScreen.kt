@@ -1,10 +1,11 @@
 package fr.harmoniamk.statsmkworld.screen.addTrack
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -242,7 +243,7 @@ private fun IntermissionNoneChip(selected: Boolean, onClick: () -> Unit, modifie
             .clip(MKShapes.card)
             .background(if (selected) Colors.green else Colors.white30)
             .border(2.dp, if (selected) Colors.green else Colors.white55, MKShapes.card)
-            .clickable(onClick = onClick),
+            .selectable(selected = selected, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         MKText(
@@ -267,7 +268,7 @@ private fun ColumnScope.PositionsStep(
 ) {
     // Aperçu de la course en tête (MKTrackCell) : dernier circuit si intermission.
     if (state.trackMaps.isNotEmpty()) {
-        MKTrackCell(maps = state.trackMaps, onClick = {}, modifier = Modifier.fillMaxWidth())
+        MKTrackCell(maps = state.trackMaps, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.s11))
     }
     // Carte de progression : compteur + barre (style AddWar) + joueur courant.

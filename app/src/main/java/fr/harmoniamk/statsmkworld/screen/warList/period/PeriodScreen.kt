@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.pluralStringResource
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.ui.TextStyles
@@ -263,7 +264,7 @@ private fun DateField(
         modifier
             .background(Colors.blackAlphaed, MKShapes.button)
             .border(1.dp, Colors.whiteBorderSoft, MKShapes.button)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.s12, vertical = Spacing.s10)
     ) {
         MKText(

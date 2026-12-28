@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import fr.harmoniamk.statsmkworld.ui.TextStyles
@@ -223,7 +224,7 @@ fun ProfileSettingRow(
 ) {
     Column {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Spacing.s11),
+            Modifier.fillMaxWidth().clickable(role = SemanticsRole.Button, onClick = onClick).padding(vertical = Spacing.s11),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.s11)
         ) {

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ fun MKChip(
 ) {
     Row(
         modifier
+            .then(if (onClick != null) Modifier.minimumInteractiveComponentSize() else Modifier)
             .mkPill(
                 MKShapes.pill,
                 fill = if (active) Colors.white else Colors.white30,

@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -68,14 +70,15 @@ fun MKTrackCell(
     track: WarTrackDetails? = null,
     maps: List<Maps> = listOf(),
     is24p: Boolean = false,
-    selected: Boolean = false,
-    onClick: () -> Unit
+    // null : pas d'état de sélection ; onClick null : aperçu non cliquable.
+    selected: Boolean? = null,
+    onClick: (() -> Unit)? = null
 ) {
     val trackMaps = track?.maps ?: maps
     val displayedMap = trackMaps.displayedMap()
     // Accent (liseré + diff) : vert manche gagnée, rouge perdue (blanc = nul / 24 j / sélection).
     val accent: Color = when {
-        track == null -> if (selected) Colors.green else Colors.white
+        track == null -> if (selected == true) Colors.green else Colors.white
         is24p -> Colors.white
         track.trackOutcome() > 0 -> Colors.green
         track.trackOutcome() < 0 -> Colors.red
@@ -87,7 +90,13 @@ fun MKTrackCell(
             .height(TrackCellHeight)
             .clip(MKShapes.card)
             .background(Colors.white30, MKShapes.card)
-            .clickable(onClick = onClick),
+            .let {
+                when {
+                    onClick == null -> it
+                    selected == null -> it.clickable(role = Role.Button, onClick = onClick)
+                    else -> it.selectable(selected = selected, role = Role.Button, onClick = onClick)
+                }
+            },
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 1. Bande colorée verticale (bord gauche, pleine hauteur).

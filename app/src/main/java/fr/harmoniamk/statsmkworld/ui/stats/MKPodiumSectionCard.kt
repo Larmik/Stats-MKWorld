@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ColumnScope
@@ -44,7 +46,7 @@ fun PodiumSectionCard(
                 MKText(
                     text = stringResource(R.string.stats_see_full_ranking),
                     style = TextStyles.bold12Yellow,
-                    modifier = Modifier.clickable(onClick = it)
+                    modifier = Modifier.clickable(role = Role.Button, onClick = it).minimumInteractiveComponentSize()
                 )
             }
         }

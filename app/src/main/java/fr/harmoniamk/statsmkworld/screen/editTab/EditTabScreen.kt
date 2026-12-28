@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -87,7 +88,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
         ) {
             // 1. Chips compteur de lignes : − ligne / N lignes / + ligne (min 6, max 9).
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s7)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s7), verticalAlignment = Alignment.CenterVertically) {
                     MKChip(
                         label = stringResource(R.string.tab_row_remove),
                         active = false,

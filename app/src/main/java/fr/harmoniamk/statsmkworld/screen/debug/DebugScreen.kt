@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
+import androidx.compose.ui.semantics.Role
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -266,7 +267,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
 @Composable
 private fun DebugActionRow(text: String, onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.weight(1f).clickable(onClick = onClick)) {
+        Row(Modifier.weight(1f).clickable(role = Role.Button, onClick = onClick)) {
             MKText(
                 text = text,
                 style = TextStyles.urbanist14Black,
