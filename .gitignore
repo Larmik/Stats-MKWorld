@@ -42,6 +42,10 @@ app/release/
 .env
 .env.*
 secrets.properties
+.secret.local
+
+# Cloud Functions
+node_modules/
 
 # Claude Code (settings personnels et mémoire)
 .claude/settings.local.json

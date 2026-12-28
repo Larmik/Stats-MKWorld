@@ -29,7 +29,6 @@ android {
         versionName = "4.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "DISCORD_API_SECRET", localProps.getProperty("DISCORD_API_SECRET", "\"\""))
         buildConfigField("String", "DISCORD_API_CLIENT", localProps.getProperty("DISCORD_API_CLIENT", "\"\""))
         ksp {
             arg(k = "room.schemaLocation", v = "$projectDir/schemas")
@@ -108,6 +107,7 @@ dependencies {
     implementation(libs.firebase.config)
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.functions)
 
     // Traduction sur l'appareil des textes officiels des tournois
     implementation(libs.mlkit.translate)

@@ -67,6 +67,7 @@
       "Read(**/*.pem)",
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Read(**/.secret.local)",
       "Read(**/GoogleService-Info*.plist)",
       "Read(**/google-services.json)",
       "Read(**/local.properties)",

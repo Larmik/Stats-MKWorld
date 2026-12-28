@@ -17,7 +17,7 @@ interface DiscordRepositoryInterface {
     fun authorizeUrl(state: String): String
     suspend fun getToken(code: String): NetworkResponse<TokenResponse>
     suspend fun getUser(token: String): NetworkResponse<DiscordUser>
-    suspend fun revokeToken(token: String): NetworkResponse<TokenResponse>
+    suspend fun revokeToken(token: String): NetworkResponse<Unit>
 }
 
 @Module
@@ -29,11 +29,19 @@ interface DiscordRepositoryModule {
 }
 
 class DiscordRepository @Inject constructor(
-    private val discordDataSource: DiscordDataSourceInterface
+    private val discordDataSource: DiscordDataSourceInterface,
+    private val firebaseRepository: FirebaseRepositoryInterface
 ) : DiscordRepositoryInterface {
 
     override fun authorizeUrl(state: String) = DiscordApi.authorizeUrl(state)
-    override suspend fun getToken(code: String) = discordDataSource.getToken(code)
+    // Les Cloud Functions exigent une session Firebase : attendue avant chaque appel
+    override suspend fun getToken(code: String): NetworkResponse<TokenResponse> {
+        firebaseRepository.signInAnonymously()
+        return discordDataSource.getToken(code)
+    }
     override suspend fun getUser(token: String) = discordDataSource.getUser(token)
-    override suspend fun revokeToken(token: String) = discordDataSource.revokeToken(token)
+    override suspend fun revokeToken(token: String): NetworkResponse<Unit> {
+        firebaseRepository.signInAnonymously()
+        return discordDataSource.revokeToken(token)
+    }
 }
