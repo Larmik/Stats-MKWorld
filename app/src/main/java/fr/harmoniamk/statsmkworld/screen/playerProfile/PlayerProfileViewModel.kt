@@ -2,6 +2,7 @@ package fr.harmoniamk.statsmkworld.screen.playerProfile
 
 import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.extension.isAlly
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.User
@@ -168,16 +169,16 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 else -> roleValue.labelRes
             }
 
+            val inTeam = it.mkWorldRosters().any { roster -> roster.teamID.toString() == team?.id?.toString() }
             // Seuls les champs du rôle : un réglage changé pendant la lecture est conservé.
             val computed = _state.value.copy(
                 buttonVisible = canAlly && !_state.value.isAlly && currentRole >= Role.ADMIN,
-                role = role.takeIf { _ -> it.rosters?.any { it.teamID.toString() == team?.id?.toString() } == true },
+                role = role.takeIf { inTeam },
                 adminButtonLabel = role.takeIf { role ->
                     role != R.string.leader && role != R.string.manager
                             && isLeader == true
                             && !isMe
-                            && it.mkWorldRosters()
-                        .any { it.teamID.toString() == team?.id?.toString() }
+                            && inTeam
                 }?.let {
                     when (it) {
                         R.string.admin -> R.string.switch_to_member
@@ -274,7 +275,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
                         }
 
                         override fun onError(step: SyncStep) {
-                            viewModelScope.launch { _toast.emit(R.string.sync_error) }
+                            viewModelScope.launch {
+                                // Sans roster mkworld, la synchro s'arrête à l'équipe : ce n'est pas un échec.
+                                val noRoster = step == SyncStep.FETCH_TEAM &&
+                                        dataStoreRepository.mkcPlayer.firstOrNull()?.mkWorldRoster() == null
+                                if (!noRoster) _toast.emit(R.string.sync_error)
+                            }
                         }
                     })
                 }

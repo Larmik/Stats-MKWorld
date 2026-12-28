@@ -158,7 +158,6 @@ Suivis : `database.rules.json` et `firebase.json` (règles RTDB), `app/src/main/
 Issus d'une lecture statique, non reproduits sur appareil ; détail et références dans
 [review-initiale.md](review-initiale.md).
 
-- **Compte sans roster mkworld** : accepté à la connexion, mais l'Accueil reste sur un chargement sans fin (R3).
 - **Stats individuelles** sur 5 / 10 wars : bilan et indicateurs ne portent pas sur les mêmes wars (R4).
 - **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay ; les règles RTDB du dépôt
   exigent une authentification que l'overlay n'aurait pas (R5, à confirmer avant déploiement).

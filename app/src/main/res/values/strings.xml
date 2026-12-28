@@ -92,6 +92,7 @@
     <string name="new_war">New war</string>
     <string name="last_results">Latest results:</string>
     <string name="welcome_text">Your team hasn\'t yet recorded results on this app. To create a new war, go to the Wars tab if you have the appropriate role.\n\nIf you can\'t enter results, contact a team leader to grant you the correct role.</string>
+    <string name="welcome_no_roster_text">You aren\'t part of any Mario Kart World roster yet. Join a team on MKCentral, then use \"Refresh data\" in your profile.</string>
     <string name="welcome_title">Welcome, MKWorld player!\n\n</string>
     <string name="cancel">Cancel</string>
     <string name="penalties">Penalties</string>

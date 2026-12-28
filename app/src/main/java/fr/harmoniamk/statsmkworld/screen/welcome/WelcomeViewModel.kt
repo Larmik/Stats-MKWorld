@@ -2,6 +2,8 @@
 
 package fr.harmoniamk.statsmkworld.screen.welcome
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.CancellationException
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.coroutines.flow.catch
@@ -37,7 +39,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -68,6 +69,8 @@ class WelcomeViewModel @Inject constructor(
         val teamRecentResults: List<WarDetails> = listOf(),
         // Au moins une war, toutes saisons et tous filtres confondus.
         val teamHasWars: Boolean = false,
+        // Roster mkworld du joueur : choisit le message de bienvenue.
+        val hasRoster: Boolean = true,
         val playerRecentResults: List<WarDetails> = listOf(),
         // Filtre par saison : liste + sélection (null = tout, défaut = saison en cours).
         val seasons: List<SeasonEntity> = listOf(),
@@ -95,14 +98,16 @@ class WelcomeViewModel @Inject constructor(
     // War live en source du `combine` (comme WarListViewModel) : source unique de
     // `State.currentWar`, pas de one-shot concurrent.
     val state = dataStoreRepository.mkcPlayer
-        .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
+        .filterNotNull()
+        // Sans roster mkworld : `null`, l'Accueil se charge sans war en cours.
+        .map { it.mkWorldRoster()?.rosterID?.toString() }
         .flatMapLatest { rosterId ->
             combine(
                 dataStoreRepository.mkcPlayer.filterNotNull(),
                 combine(seasonRepository.seasonFilter, _kindFilter, ::Pair),
                 databaseRepository.getSeasons(),
                 combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair),
-                firebaseRepository.listenToCurrentWar(rosterId)
+                (rosterId?.let { firebaseRepository.listenToCurrentWar(it) } ?: flowOf(null))
                     // Lecture refusée : la dernière valeur reste.
                     .catch {}
                     .onEach(::restoreCurrentWar)
@@ -149,6 +154,7 @@ class WelcomeViewModel @Inject constructor(
 
             computed.copy(
                 loading = false,
+                hasRoster = rosterId != null,
                 teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
                 teamName = team?.name,
                 teamColor = team?.color?.takeIf { it != 0L },

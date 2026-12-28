@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 574 cas, 136 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490) plus les lots #248 et #249.
+- **Périmètre actuel** : 575 cas, 137 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490, #491) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -395,20 +395,18 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : OAuth Discord interactif et modification des règles RTDB (console, hors agent)
 - [ ] OK [ ] KO
 
-### CT-3.12 — Login sans roster mkworld  📱🔥 `#178` `#297` `#439`
+### CT-3.12 — Login sans roster mkworld  📱🔥 `#178` `#297` `#439` `#491`
 - **Prérequis** : compte Discord lié à un joueur MKCentral sans roster mkworld (ids : `test-data/JOUEURS_MATRICE.md`).
 - **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Onboarding, « Connexion » ; **humain** : autoriser l'app. 3. Attendre 30 s ; dump ; capture. 4. REST : `GET users.json?shallow=true`. 5. `am force-stop`, relancer ; dump.
-- **Attendu** : après 3 : le dump contient « Tout est prêt ! » puis l'Accueil avec la salutation et le message de bienvenue (la connexion n'est pas refusée) et `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (pas de crash) ; après 4 : `users.json?shallow=true` n'a aucune clé nouvelle (aucun nœud créé) ; après 5 : l'Accueil, sans repasser par l'inscription.
-- **Note** : KO attendu : sans roster mkworld l'Accueil reste sur son loader (`review-initiale.md` R3).
+- **Attendu** : après 3 : le dump contient « Tout est prêt ! » puis l'Accueil avec la salutation et le message sans roster (« Tu ne fais encore partie d'aucun roster Mario Kart World… ») (la connexion n'est pas refusée) et `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (pas de crash) ; après 4 : `users.json?shallow=true` n'a aucune clé nouvelle (aucun nœud créé) ; après 5 : l'Accueil, sans repasser par l'inscription.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansRoster`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : le login OAuth d'un joueur sans roster mkworld n'est pas simulable (`D-SansRoster` à ticketer) ; repasser en `auto-script` une fois un outil de session fourni
 - [ ] OK [ ] KO
 
-### CT-3.13 — Joueur sans roster MKWorld : aucune écriture RTDB parasite  📱🔥 `#166` `#178` `#186` `#297` `#439`
+### CT-3.13 — Joueur sans roster MKWorld : aucune écriture RTDB parasite  📱🔥 `#166` `#178` `#186` `#297` `#439` `#491`
 - **Prérequis** : **C-SansRoster**.
-- **Étapes** : 1. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true` ; noter les clés. 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Onboarding, « Connexion » ; **humain** : autoriser l'app avec le compte sans roster. 4. Attendre 30 s ; dump ; capture. 5. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true`. 6. Onglet « Wars » ; dump.
-- **Attendu** : après 4 : le dump contient « Tout est prêt ! » puis l'Accueil avec la salutation et le message de bienvenue (sans étape de synchro) ; après 5 : mêmes clés qu'en 1 (aucune écriture RTDB parasite) ; après 6 : aucun bouton « + » (pas de création de war).
+- **Étapes** : 1. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true` ; noter les clés. 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Onboarding, « Connexion » ; **humain** : autoriser l'app avec le compte sans roster. 4. Attendre 30 s ; dump ; capture. 5. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true`. 6. Onglet « Wars » ; dump. 7. Profil : noter la date de dernière synchronisation en bas ; « Rafraîchir les données » ; captures à 1 s, 2 s, 4 s, 8 s ; dump.
+- **Attendu** : après 4 : le dump contient « Tout est prêt ! » puis l'Accueil avec la salutation et le message sans roster (« Tu ne fais encore partie d'aucun roster Mario Kart World… ») (sans étape de synchro) ; après 5 : mêmes clés qu'en 1 (aucune écriture RTDB parasite) ; après 6 : les saisons sont affichées, sans bouton « + » (pas de création de war) ; après 7 : aucune capture ne montre de toast d'échec, le dump ne contient aucun libellé « Récupération… » et la date de dernière synchronisation est inchangée.
 - **Remarque** : L'app se lance sans roster mais rien n'est écrit sous `users/` ; le bouton de création de war reste masqué.
-- **Note** : KO attendu à l'étape 4 : l'Accueil reste sur son loader (`review-initiale.md` R3).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansRoster` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; absence du « + » assertée par l'agent ; capture de l'Accueil à juger
 - [ ] OK [ ] KO
 
@@ -3106,6 +3104,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
+### CT-17.42 — Fiche d'un joueur sans roster mkworld de l'équipe : pas de pastille de rôle  📱🎯 `#491`
+- **Prérequis** : **C-Leader** de l'équipe 874 ; joueur 58431 (Shogui, roster mk8dx de l'équipe 874 seulement), non allié.
+- **Étapes** : 1. Accueil › loupe : ouvrir la fiche de « Shogui ». 2. Attendre 30 s (le rôle suit la fiche) ; dump ; capture.
+- **Attendu** : après 2 : la fiche n'a ni pastille de rôle, ni bouton de bascule de rôle ; le bouton d'ajout en allié est présent.
+- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
 ---
 
 ## 18. Saisons
@@ -4807,8 +4812,9 @@ Recette du 2026-12-25.
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 | #489 | Synchro : war validée hors ligne perdue et purges destructrices | CT-3.22, CT-4.4, CT-4.37, CT-12.11, CT-12.12 |
 | #490 | Debug : réattribution d'adversaire et diagnostics faux en base de production | CT-17.25, CT-17.39 |
+| #491 | Accueil : chargement sans fin pour un joueur sans roster mkworld | CT-3.12, CT-3.13, CT-17.42 |
 
-**Total : 135 tickets référencés.**
+**Total : 136 tickets référencés.**
 
 ---
 
@@ -4831,7 +4837,7 @@ Recette du 2026-12-25.
 | 14 Stats (Mes stats / Équipe) | 31 | | | | |
 | 15 Classements et fiches détaillées | 44 | | | | |
 | 16 Annuaire | 14 | | | | |
-| 17 Profil, équipe, rôles et droits | 41 | | | | |
+| 17 Profil, équipe, rôles et droits | 42 | | | | |
 | 18 Saisons | 16 | | | | |
 | 19 Navigation, filtres et état | 19 | | | | |
 | 20 Affichage : langues, thèmes et écrans | 11 | | | | |
@@ -4842,7 +4848,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (15 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **556** | | | | |
+| **Total (hors N/A)** | **557** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)
