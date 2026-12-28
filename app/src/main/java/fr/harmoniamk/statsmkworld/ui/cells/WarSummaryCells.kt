@@ -1,9 +1,5 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.res.pluralStringResource
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,11 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
@@ -32,6 +31,7 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
@@ -62,10 +62,6 @@ fun WarScoreCard(
 ) {
     // Écart signé côté hôte (avec pénalités) : diff centrale colorisée.
     val margin = details.scoreMargin()
-    // Pénalités par équipe : clé hôte = war.teamHost (rosterId), PAS teamHost.id (id d'équipe).
-    val penaltyByTeam = details.war.penalties
-        .groupBy { it.teamId }
-        .mapValues { entry -> entry.value.sumOf { it.amount } }
     val totalShocks = details.war.tracks.sumOf { it.shocks.orEmpty().sumOf { shock -> shock.count } }
     val tournament = Tournament.fromId(details.war.tournamentId)
     val tournamentModifier = when {
@@ -82,7 +78,8 @@ fun WarScoreCard(
             WarTeamSide(
                 team = teamHost,
                 score = details.scoreHostWithPenalties.takeUnless { is24p },
-                penalty = penaltyByTeam[details.war.teamHost] ?: 0,
+                // Pénalités hôte : clé = war.teamHost (rosterId), PAS teamHost.id (id d'équipe).
+                penalty = details.penaltyOf(details.war.teamHost),
                 modifier = Modifier.weight(1f)
             )
             Column(Modifier.padding(horizontal = Spacing.s6), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -115,7 +112,7 @@ fun WarScoreCard(
                         WarTeamSide(
                             team = opponent,
                             score = null,
-                            penalty = penaltyByTeam[opponent.id] ?: 0,
+                            penalty = details.penaltyOf(opponent.id),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -123,7 +120,7 @@ fun WarScoreCard(
                 else -> WarTeamSide(
                     team = teamOpponent?.firstOrNull(),
                     score = details.scoreOpponentWithPenalties,
-                    penalty = teamOpponent?.firstOrNull()?.id?.let { penaltyByTeam[it] } ?: 0,
+                    penalty = details.penaltyOf(teamOpponent?.firstOrNull()?.id),
                     modifier = Modifier.weight(1f)
                 )
             }

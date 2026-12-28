@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-
 /**
  * Bouton **unique** de l'app : fond blanc translucide (`Colors.white30`), sans
  * bordure, libellé + icône majuscules (Urbanist), coins 10 dp. Tous les boutons passent par ici.

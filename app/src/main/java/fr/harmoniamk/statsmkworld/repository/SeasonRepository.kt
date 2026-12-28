@@ -7,16 +7,16 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.model.firebase.Season
 import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 
 /**
  * Repository dédié aux saisons : agrège RTDB (source de vérité `seasons/{teamId}`)
@@ -55,7 +55,6 @@ class SeasonRepository @Inject constructor(
     override fun select(filter: SeasonFilter) {
         _seasonFilter.value = filter
     }
-
 
     override suspend fun fetchSeasons(teamId: String): Boolean {
         // échec lecture Firebase → ne touche ni RTDB ni Room

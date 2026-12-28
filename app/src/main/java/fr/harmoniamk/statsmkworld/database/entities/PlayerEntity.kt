@@ -1,11 +1,11 @@
 package fr.harmoniamk.statsmkworld.database.entities
 
-import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
-import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.model.firebase.Role
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamPlayer
 

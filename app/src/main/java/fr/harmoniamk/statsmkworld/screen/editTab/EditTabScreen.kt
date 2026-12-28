@@ -1,9 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.editTab
 
-import androidx.compose.ui.res.pluralStringResource
-import fr.harmoniamk.statsmkworld.ui.Spacing
-import fr.harmoniamk.statsmkworld.ui.TextStyles
-import fr.harmoniamk.statsmkworld.ui.MKShapes
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -17,13 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,8 +33,11 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKButton
 import fr.harmoniamk.statsmkworld.ui.MKChip
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
+import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import kotlinx.coroutines.launch
 
 /** 9 emplacements de saisie (max de lignes), conservés à la rotation et à la mort du process. */
@@ -203,4 +203,3 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
         }
     }
 }
-

@@ -1,9 +1,5 @@
 package fr.harmoniamk.statsmkworld.activity
 
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import fr.harmoniamk.statsmkworld.screen.Routes
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,16 +9,19 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
+import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.worker.InitStatsWorker
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -100,6 +99,4 @@ class MainViewModel @Inject constructor(
         workerRepository.enqueuePeriodicSync()
     }
 
-
 }
-

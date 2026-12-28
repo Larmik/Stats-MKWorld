@@ -9,9 +9,9 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.awaitResult
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.withTimeoutOrNull
 
 interface RemoteConfigRepositoryInterface {
     suspend fun minimumVersion(): Int

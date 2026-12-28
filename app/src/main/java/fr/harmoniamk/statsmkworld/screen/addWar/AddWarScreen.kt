@@ -1,8 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
-import fr.harmoniamk.statsmkworld.ui.MKEmptyState
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -45,17 +42,20 @@ import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.isEngaged
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
-import fr.harmoniamk.statsmkworld.model.local.Tournament
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.local.RosterInfo
+import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKButton
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKStepper
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRow
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
@@ -405,4 +405,3 @@ private fun ColumnScope.RecapStep(
         )
     }
 }
-

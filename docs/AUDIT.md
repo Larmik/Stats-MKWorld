@@ -84,7 +84,7 @@ Aucune entrée ouverte.
 
 ## 7. Dette technique & constantes magiques
 
-- [ ] 🟡 **D1 — Opt-out AGP 9.** `gradle.properties:24-37` ([gradle.properties](../gradle.properties)) conserve le comportement d'AGP 8 (`newDsl`, `builtInKotlin`, règles R8, etc.) tant que la migration n'est pas faite. *Prévention : `build-gradle.md`.*
+- [ ] 🟡 **D1 — Opt-out AGP 9.** `gradle.properties:24-26` ([gradle.properties](../gradle.properties)) désactive `builtInKotlin` et `newDsl` : le projet applique encore le plugin `kotlin.android` et le bloc `kotlin {}` d'AGP 8, le build échoue sans ces drapeaux. *Prévention : `build-gradle.md`.*
 
 ---
 

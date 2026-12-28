@@ -1,16 +1,16 @@
 package fr.harmoniamk.statsmkworld.ui
 
-import androidx.compose.ui.draw.clip
-import androidx.compose.material3.minimumInteractiveComponentSize
-import fr.harmoniamk.statsmkworld.extension.mkPill
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import fr.harmoniamk.statsmkworld.extension.mkPill
 
 /**
  * Pilule interactive : actif = fond blanc/texte sombre, inactif = translucide.

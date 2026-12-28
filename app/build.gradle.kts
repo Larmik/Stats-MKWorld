@@ -101,7 +101,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
-
     //Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.database)
@@ -112,7 +111,6 @@ dependencies {
 
     // Traduction sur l'appareil des textes officiels des tournois
     implementation(libs.mlkit.translate)
-
 
     // Hilt
     implementation(libs.dagger.hilt.android)
@@ -168,6 +166,3 @@ protobuf {
         }
     }
 }
-
-
-

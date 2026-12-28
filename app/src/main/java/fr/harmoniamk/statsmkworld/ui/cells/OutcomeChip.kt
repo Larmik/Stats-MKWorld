@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -14,6 +13,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 
 /** Pastille de résultat carrée arrondie : V (vert), N (blanc), D (rouge). */
 @Composable

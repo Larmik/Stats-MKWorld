@@ -1,8 +1,8 @@
 package fr.harmoniamk.statsmkworld.model.firebase
 
 import android.os.Parcelable
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import kotlinx.parcelize.Parcelize
 
 @Parcelize

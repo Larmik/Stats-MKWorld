@@ -1,7 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.profile
 
-import fr.harmoniamk.statsmkworld.ui.Spacing
-import fr.harmoniamk.statsmkworld.screen.Routes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -14,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.screen.playerProfile.PlayerProfileContent
 import fr.harmoniamk.statsmkworld.screen.playerProfile.PlayerProfileViewModel
 import fr.harmoniamk.statsmkworld.screen.teamProfile.AddAllySheet
@@ -21,6 +20,7 @@ import fr.harmoniamk.statsmkworld.screen.teamProfile.TeamProfileContent
 import fr.harmoniamk.statsmkworld.screen.teamProfile.TeamProfileViewModel
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /**
  * Pôle Profil — onglets fusionnés Joueur / Équipe (segmented partagé, sans re-navigation).

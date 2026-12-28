@@ -47,4 +47,3 @@ data class MKCTeam(
             return builder.build()
         }
 }
-

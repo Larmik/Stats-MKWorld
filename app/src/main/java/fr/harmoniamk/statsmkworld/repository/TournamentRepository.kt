@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import kotlinx.coroutines.CancellationException
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -8,6 +7,7 @@ import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.database.entities.TournamentEntity
 import fr.harmoniamk.statsmkworld.datasource.network.MKCentralDataSourceInterface
 import fr.harmoniamk.statsmkworld.model.local.Tournament
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton

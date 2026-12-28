@@ -1,16 +1,16 @@
 package fr.harmoniamk.statsmkworld.model.local
 
-import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
-import kotlin.math.abs
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.positionHistogram
 import fr.harmoniamk.statsmkworld.extension.sizeOrOne
 import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toPercentString
+import fr.harmoniamk.statsmkworld.extension.totalShocks
 import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
 import fr.harmoniamk.statsmkworld.extension.windowStartId
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
+import kotlin.math.abs
 
 data class Stats(
     val warStats: WarStats,
@@ -312,7 +312,6 @@ data class WarStats(val list: List<WarDetails>, val is24p: Boolean = false) {
     val warsTied = list.count { it.outcome() == 0 }
     val warsLoss = list.count { it.outcome() < 0 }
 }
-
 
 data class MapDetails(
     val war: WarDetails,

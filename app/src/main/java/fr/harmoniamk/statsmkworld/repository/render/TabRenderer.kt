@@ -19,9 +19,9 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.local.PlayerScoreForTab
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Rendu du tab (gabarit `tab_pdf`) en document PDF ; l'écriture du fichier reste dans `PDFRepository`. */

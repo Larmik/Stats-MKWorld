@@ -1,8 +1,7 @@
 package fr.harmoniamk.statsmkworld.api
 
-import com.squareup.moshi.JsonEncodingException
-import java.io.IOException
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.squareup.moshi.JsonEncodingException
 import fr.harmoniamk.statsmkworld.model.network.NetworkResponse
 import okhttp3.Request
 import okio.Timeout
@@ -11,6 +10,7 @@ import retrofit2.CallAdapter
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
+import java.io.IOException
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 

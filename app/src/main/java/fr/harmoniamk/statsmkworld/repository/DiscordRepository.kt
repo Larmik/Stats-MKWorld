@@ -1,10 +1,10 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import fr.harmoniamk.statsmkworld.api.DiscordApi
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import fr.harmoniamk.statsmkworld.api.DiscordApi
 import fr.harmoniamk.statsmkworld.datasource.network.DiscordDataSourceInterface
 import fr.harmoniamk.statsmkworld.model.network.NetworkResponse
 import fr.harmoniamk.statsmkworld.model.network.discord.DiscordUser

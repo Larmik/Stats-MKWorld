@@ -1,17 +1,17 @@
 package fr.harmoniamk.statsmkworld.serializers
 
-import fr.harmoniamk.statsmkworld.proto.ShockProto
-import fr.harmoniamk.statsmkworld.proto.WarPenaltyProto
-import fr.harmoniamk.statsmkworld.proto.WarPositionProto
-import fr.harmoniamk.statsmkworld.proto.WarProto
-import fr.harmoniamk.statsmkworld.proto.WarScoreProto
-import fr.harmoniamk.statsmkworld.proto.WarTrackProto
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
 import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
+import fr.harmoniamk.statsmkworld.proto.ShockProto
+import fr.harmoniamk.statsmkworld.proto.WarPenaltyProto
+import fr.harmoniamk.statsmkworld.proto.WarPositionProto
+import fr.harmoniamk.statsmkworld.proto.WarProto
+import fr.harmoniamk.statsmkworld.proto.WarScoreProto
+import fr.harmoniamk.statsmkworld.proto.WarTrackProto
 
 /** Conversion `War` ↔ `WarProto` (war en cours du DataStore). */
 object WarProtoMapper {

@@ -42,7 +42,6 @@ interface PDFRepositoryInterface {
     suspend fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>): PdfDocument
 }
 
-
 @Module
 @InstallIn(SingletonComponent::class)
 interface PDFRepositoryModule {
@@ -110,7 +109,6 @@ class PDFRepository @Inject constructor(
             FileOutputStream(imageFile).use(writeContent)
             FileProvider.getUriForFile(context, "${context.packageName}.provider", imageFile)
         }
-
 
     private fun pdfToJpg(pdfDocument: PdfDocument, outputStream: OutputStream) {
         val tempFile = File(context.cacheDir, "temp_doc.pdf")
