@@ -20,7 +20,8 @@ hors package : `app/src/main/proto/`, `app/schemas/`.
 ## Build
 
 `python3 .claude/scripts/pipeline.py build --dir <dir>` (`./gradlew -q assembleDebug`, log
-dans `<dir>/tmp/build.log`). Échoue sans `local.properties` (lu dès la configuration Gradle).
+dans `<dir>/tmp/build.log`). Sans `local.properties` le build passe (secrets vides) ; seul
+l'emplacement du SDK bloque s'il n'est pas dans `ANDROID_HOME`.
 
 ## Toujours
 

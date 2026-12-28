@@ -11,7 +11,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 - les numéros de ligne sont indicatifs (état au moment de l'audit) — à reconfirmer avant correction ;
 - une entrée **traitée est supprimée** (pas de liste ✅ : l'historique vit dans git et les PR) ;
-- une entrée porte son **ticket de suivi** GitHub (`Suivi : #N`) dès qu'il existe ; B11 et C1 n'en auront pas (limite assumée / comportement accepté) ;
+- une entrée porte son **ticket de suivi** GitHub (`Suivi : #N`) dès qu'il existe ;
 - chaque entrée porte une ligne **Prévention** : la rule / l'étape de process qui empêche sa réapparition (matrice complète au § 9).
 
 ## Sommaire
@@ -37,7 +37,6 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 ## 2. Bugs & correctness
 
 - [ ] 🟡 **B35 — Stats circuits 24p : moyennes non corrigées par #102.** Dans `trackStatsOf` ([ListExtension.kt:160-183](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/ListExtension.kt)), (a) le `teamScore` d'une course avec intermission (2 index, 24p) est une **somme** et non une moyenne par manche (onglet Circuits des Classements en 24p, tri par score faussé) ; (b) en vue joueur 24p, toutes les manches des wars du joueur sont agrégées, y compris celles qu'il n'a pas courues (`totalPlayed`, winrate, `playerScore` dilués). Le 12p est corrigé (#102) ; le 24p est volontairement laissé en l'état (« 12p first, 24p deferred »). → Appliquer le filtre `hasPlayer` et la moyenne au 24p. *Prévention : `stats-calculs.md` § classements et positions moyennes.* **Suivi : #31.**
-- [~] 🟢 **B11 — Adversaires multi-rosters historiques restés en `teamId`.** Création de war en `rosterId`, affichage/classements par roster et faits. **Limite assumée** : les wars historiques contre une équipe multi-rosters restent en `teamId` (roster joué inconnu) et forment, dans les classements d'adversaires, une ligne distincte de celles des rosters. Pas d'action prévue sans source de vérité. *Prévention : `ui-roster-player.md`.*
 
 ---
 
@@ -70,7 +69,6 @@ Aucune entrée ouverte.
 
 ## 5. Best practices Android/Kotlin
 
-- [ ] 🟡 **C1 — `fallbackToDestructiveMigration()`** : perte des données locales à chaque montée de schéma sans migration déclarée (acceptée car re-synchronisables, cf. [TECHNICAL.md § 10](TECHNICAL.md#10-persistance)). *Prévention : `data-room.md`.*
 - [~] 🟡 **C2 — Désérialisation Firebase : écart résiduel** ([FirebaseRepository.kt](../app/src/main/java/fr/harmoniamk/statsmkworld/repository/FirebaseRepository.kt) `toWar`). La lecture est typée (`getValue(Class)`) ; reste qu'un champ numérique absent vaut 0 au lieu de rejeter l'élément (`WarPosition.position`, `WarScore.score`, `WarPenalty.amount`, `Shock.count`), et qu'un type incompatible rejette tout le nœud (tolérance réduite). *Prévention : —.* **Suivi : #125.**
 - [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:9](../app/proguard-rules.pro)) désactive l'optimisation R8, conservé faute de test du build release sur appareil. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
 
@@ -122,7 +120,7 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Rôle membre écrasé | Écriture `users` par `setValue` complet (`User(player)`) sur un membre existant | `data-firebase-users.md` |
 | Droits et nettoyage non appliqués | Garde de rôle absente, état local oublié à la déconnexion | `data-firebase-users.md` § rôles ; `data-proto-datastore.md` § déconnexion |
 | Overlay OBS cassé en silence | Format RTDB lu par WarOverlay modifié côté app sans le signaler | `data-war-overlay.md` |
-| Adversaire effacé (B11) | `mapNotNull` sur une résolution | `ui-roster-player.md` (`TeamEntity.unknown`) |
+| Adversaire effacé | `mapNotNull` sur une résolution | `ui-roster-player.md` (`TeamEntity.unknown`) |
 | Filtre d'écran non hérité par les enfants | Segment de route ajouté à une partie seulement des écrans enfants | `viewmodel-filtres.md` |
 | Saisie de course faussée | Compteur sans plancher, line-up reconstruite hors des positions de la course | `stats-calculs.md` ; `stats-shocks-bagging.md` |
 | Moyennes et classements faussés (B35) | Moyenne de points reconvertie en position, manches non courues comptées ou courues exclues, tri sans seuil | `stats-calculs.md` § classements et positions moyennes |

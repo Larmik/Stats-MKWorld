@@ -8,11 +8,10 @@ Porte d'entrée de la doc : ce qu'est l'app, comment le code est découpé, où 
 | [TECHNICAL.md](TECHNICAL.md) | Architecture, modèles, scoring, stats, persistance, RTDB, APIs, build |
 | [AUDIT.md](AUDIT.md) | Problèmes ouverts suivis, avec leur issue |
 | [areas/](areas/) | Une fiche par zone de code |
-| [review-initiale.md](review-initiale.md) | Constats de la revue complète, écarts de doc et de cahier de tests |
+| [review-initiale.md](review-initiale.md) | Constats ouverts de la revue complète |
 | [recette/CAHIER_TESTS.md](recette/CAHIER_TESTS.md) | Cahier de tests manuels |
 
-En cas d'écart entre ces documents et le code, le code fait foi ; les écarts connus sont listés dans
-[review-initiale.md § Documentation](review-initiale.md#documentation).
+En cas d'écart entre ces documents et le code, le code fait foi.
 
 ## Qu'est-ce que c'est
 
