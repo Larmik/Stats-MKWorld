@@ -296,10 +296,7 @@ private fun ColumnScope.PositionsStep(
 
     val takenPositions = state.selectedPositions.map { it.position.position }.toSet()
     state.totalPositions?.let { total ->
-        val size = when (total) {
-            12 -> 90.dp
-            else -> 70.dp
-        }
+        val size = if (state.is24p) 70.dp else 90.dp
         LazyVerticalGrid(
             columns = GridCells.Adaptive(size),
             modifier = Modifier.fillMaxWidth().weight(1f)
@@ -307,11 +304,11 @@ private fun ColumnScope.PositionsStep(
             items(total) {
                 PositionCell(
                     position = it + 1,
-                    is24p = total == 24,
+                    is24p = state.is24p,
                     modifier = Modifier.size(size).padding(Spacing.s5),
                     isVisible = !takenPositions.contains(it + 1),
                     // Police réduite (rendu plus harmonieux dans la grille AddTrack).
-                    fontSize = if (total == 24) 34 else 48,
+                    fontSize = if (state.is24p) 34 else 48,
                     onClick = onPositionClick
                 )
             }
@@ -408,8 +405,8 @@ private fun SummaryHeaderCard(state: AddTrackViewModel.State) {
  * - 12p : `score hôte - score adverse` (la diff est affichée à part, colorisée) ;
  * - 24p : `score war courant → score war + manche` (l'adversaire est saisi ailleurs).
  */
-private fun summaryScoreLabel(state: AddTrackViewModel.State): String = when (state.totalPositions) {
-    24 -> {
+private fun summaryScoreLabel(state: AddTrackViewModel.State): String = when (state.is24p) {
+    true -> {
         val base = state.scores.orEmpty().firstOrNull { it.teamId == state.rosterId }?.score ?: 0
         "$base → ${base + (state.teamHostTrackScore ?: 0)}"
     }

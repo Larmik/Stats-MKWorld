@@ -90,7 +90,7 @@ fun EditTrackScreen(
                 },
                 onMapSelected = {
                     search = ""
-                    viewModel.onMapSelected(listOf(it))
+                    viewModel.onMapSelected(it)
                 }
             )
             else -> PositionsTab(

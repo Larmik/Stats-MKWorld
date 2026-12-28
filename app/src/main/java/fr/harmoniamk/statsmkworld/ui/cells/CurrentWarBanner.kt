@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.is24p
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
@@ -42,7 +43,7 @@ fun CurrentWarBanner(
     onClick: () -> Unit
 ) {
     // Nombre de joueurs : 12p (1 adversaire) → 12, 24p (3 équipes) → 24.
-    val players = if (war.is24p) 24 else 12
+    val players = if (war.is24p) ScoringConstants.PLAYERS_24P else ScoringConstants.PLAYERS_12P
     val eyebrow = stringResource(R.string.home_live_players, players)
     Column(
         Modifier

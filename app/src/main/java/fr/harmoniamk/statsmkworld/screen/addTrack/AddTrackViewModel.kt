@@ -3,14 +3,12 @@ package fr.harmoniamk.statsmkworld.screen.addTrack
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
@@ -37,26 +35,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
-@HiltViewModel(assistedFactory = AddTrackViewModel.Factory::class)
-class AddTrackViewModel @AssistedInject constructor(
-    @Assisted val is24p: Boolean,
+@HiltViewModel
+class AddTrackViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val databaseRepository: DatabaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
 ) : ViewModel() {
 
-    @AssistedFactory
-    interface Factory {
-        fun create(is24p: Boolean): AddTrackViewModel
-    }
-
     data class State(
         // Étape courante (pilotée dans le VM) : 3 étapes en 12p, 4 en 24p (Intermission
         // intercalée). Indexer via [stepCircuit]/[stepIntermission]/[stepPositions]/[stepSummary].
         val step: Int = 0,
-        // Mode courant (déterminé par le nombre d'adversaires). Pilote l'indexation des étapes.
+        // Mode de la war : pilote le barème et l'indexation des étapes.
         val is24p: Boolean = false,
         val mapList: List<Maps> = Maps.entries,
         val mapSelected: Maps? = null,
@@ -106,21 +99,19 @@ class AddTrackViewModel @AssistedInject constructor(
         .map { WarDetails(it) }
         .onEach { details = it }
         .combine(dataStoreRepository.mkcTeam) { details, teamHost ->
-            val teamOpponents = databaseRepository.opponentTeams(details.war)
             val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost, databaseRepository.unknownTeamName)
             val players = databaseRepository.getPlayers().firstOrNull()
                 ?.filter { it.currentWar == details.war.id.toString() }?.sortedBy { it.name }.orEmpty()
             _state.value.copy(
-                // Mode dérivé du nombre d'adversaires (source de vérité, aligné sur totalPositions).
-                is24p = teamOpponents.size > 1,
+                is24p = details.war.is24p,
                 teamHost = displayedHost,
                 players = players,
                 // La source peut réémettre en pleine saisie : on reprend au rang atteint.
                 currentPlayer = players.getOrNull(positions.size),
                 rosterId = details.war.teamHost,
-                totalPositions = when (teamOpponents.size > 1) {
-                    true -> 24
-                    else -> 12
+                totalPositions = when (details.war.is24p) {
+                    true -> ScoringConstants.PLAYERS_24P
+                    else -> ScoringConstants.PLAYERS_12P
                 },
                 scores = details.scores
             )
@@ -231,8 +222,8 @@ class AddTrackViewModel @AssistedInject constructor(
             positions.size == _state.value.players.size -> {
                 // Score hôte = somme des points (positionToPoints) ; adverse = complément au
                 // max de manche. Barème existant réutilisé (justesse).
-                val scoreHost = _state.value.selectedPositions.map { it.position }.sumOf { it.position.positionToPoints(is24p) }
-                val maxPointsPerTrack = when (is24p) {
+                val scoreHost = _state.value.selectedPositions.map { it.position }.sumOf { it.position.positionToPoints(_state.value.is24p) }
+                val maxPointsPerTrack = when (_state.value.is24p) {
                     true -> ScoringConstants.MAX_POINTS_PER_TRACK_24P
                     else -> ScoringConstants.MAX_POINTS_PER_TRACK_12P
                 }

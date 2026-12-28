@@ -32,7 +32,6 @@ import fr.harmoniamk.statsmkworld.extension.pushPayload
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.screen.addTrack.AddTrackScreen
-import fr.harmoniamk.statsmkworld.screen.addTrack.AddTrackViewModel
 import fr.harmoniamk.statsmkworld.screen.addWar.AddWarScreen
 import fr.harmoniamk.statsmkworld.screen.addWar.AddWarViewModel
 import fr.harmoniamk.statsmkworld.screen.currentWar.CurrentWarActionsScreen
@@ -412,7 +411,7 @@ fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Uni
             val backToHome: () -> Unit = { navController.popBackStack(Routes.HOME, inclusive = false) }
             CurrentWarScreen(
                 onBack = backToHome,
-                onAddTrack = { navController.ifCurrent(entry) { navigate("${Routes.ADD_TRACK}/$it") } },
+                onAddTrack = { navController.ifCurrent(entry) { navigate(Routes.ADD_TRACK) } },
                 onActions = { navController.ifCurrent(entry) { navigate(Routes.CURRENT_WAR_ACTIONS) } },
                 onTrackDetails = { track, courseNumber ->
                     navController.ifCurrent(entry) {
@@ -426,20 +425,8 @@ fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Uni
             )
         }
 
-        composable(
-            route = "${Routes.ADD_TRACK}/{is24p}",
-            arguments = listOf(navArgument("is24p") { type = NavType.BoolType })
-
-        ) {
-            val is24p = it.arguments?.getBoolean("is24p")
-
-            AddTrackScreen(
-                viewModel = hiltViewModel(
-                    key = "addtrack-$is24p",
-                    creationCallback = { factory: AddTrackViewModel.Factory -> factory.create(is24p = is24p == true) }
-                ),
-                onBack = { navController.popBackStackFrom(it) }
-            )
+        composable(route = Routes.ADD_TRACK) {
+            AddTrackScreen(onBack = { navController.popBackStackFrom(it) })
         }
 
         composable(route = Routes.CURRENT_WAR_ACTIONS) {

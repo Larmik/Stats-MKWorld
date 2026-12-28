@@ -394,6 +394,8 @@ Tu t'es trompé·e sur une place ou sur un nombre de shocks ? Tant que la war **
 - les **positions** d'arrivée de chaque joueur (les places doivent rester toutes différentes) ;
 - le **nombre de shocks** de chaque joueur.
 
+En 24 joueurs, si tu changes le circuit, l'intermission de la course est conservée lorsqu'elle mène au nouveau circuit ; sinon elle est retirée sans message, et cet écran ne permet pas d'en saisir une.
+
 Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la war est recalculé automatiquement. Une fois la war validée, les courses ne sont plus modifiables.
 
 ### Plus d'actions : pénalités, remplacement, annulation

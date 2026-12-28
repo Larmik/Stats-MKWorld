@@ -302,6 +302,14 @@
         <item quantity="one">Les scores des joueurs sont incorrects (%1$d point manquant)</item>
         <item quantity="other">Les scores des joueurs sont incorrects (%1$d points manquants)</item>
     </plurals>
+    <plurals name="currentwar_scores_missing">
+        <item quantity="one">Scores incorrects : %1$d point manquant</item>
+        <item quantity="other">Scores incorrects : %1$d points manquants</item>
+    </plurals>
+    <plurals name="currentwar_scores_too_many">
+        <item quantity="one">Scores incorrects : %1$d point en trop</item>
+        <item quantity="other">Scores incorrects : %1$d points en trop</item>
+    </plurals>
     <string name="wardetails_see_opponent">Voir l\'adversaire</string>
     <string name="points_short">pts</string>
     <!-- Pôle Stats — écran Statistiques -->
