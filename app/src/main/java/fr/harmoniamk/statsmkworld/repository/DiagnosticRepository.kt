@@ -237,8 +237,12 @@ class DiagnosticRepository @Inject constructor(
     }
 
     // Retire une war irrécupérable du nœud hôte Firebase (stats réhydratées au prochain fetch).
-    override suspend fun deleteWar(hostRosterId: String, warId: Long): Boolean =
-        firebaseRepository.deleteWar(hostRosterId, warId.toString())
+    override suspend fun deleteWar(hostRosterId: String, warId: Long): Boolean {
+        // Lue sur le serveur, donc plus à envoyer : démarquée avant, la suppression pouvant partir
+        // après le délai d'attente. Sa fin reste à rejouer.
+        dataStoreRepository.markWarsSent(setOf(warId.toString()))
+        return firebaseRepository.deleteWar(hostRosterId, warId.toString())
+    }
 
     // Diagnostic NON destructif des joueurs manquants : playerId des wars absents du cache
     // local (membres + alliés), comptés par joueur, résolus via MKCentral. Id non résolu

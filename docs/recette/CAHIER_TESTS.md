@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 573 cas, 134 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472) plus les lots #248 et #249.
+- **Périmètre actuel** : 574 cas, 135 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -465,11 +465,11 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268` `#294` `#297` `#452`
-- **Étapes** : 1. Session `C-Leader`, Profil ; dump. 2. Appuyer sur « Se déconnecter » ; dump UI. 3. Appuyer sur « Retour » ; dump. 4. Appuyer de nouveau sur « Se déconnecter », puis sur « Déconnexion » (bouton du dialogue). 5. Attendre l'écran de connexion ; dump. 6. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files` (build debug).
-- **Attendu** : après 2 : le dump contient « Es-tu sûr(e) de vouloir te déconnecter ? » ; après 3 : le dialogue est fermé, Profil toujours affiché ; après 5 : l'écran de connexion est affiché (aucun « Momentum ») ; après 6 : plus de base locale ni de fichier de session (cf. CT-3.19). Se reconnecter ensuite par OAuth Discord relève de l'humain.
+### CT-3.22 — Déconnexion : confirmation  📱🎯 `#268` `#294` `#297` `#452` `#489`
+- **Étapes** : 1. Session `C-Leader`, Profil ; dump. 2. Appuyer sur « Se déconnecter » ; dump UI. 3. Appuyer sur « Retour » ; dump. 4. Appuyer de nouveau sur « Se déconnecter », puis sur « Déconnexion » (bouton du dialogue). 5. Attendre l'écran de connexion ; dump. 6. `adb shell run-as fr.harmoniamk.statsmkworld ls databases files` (build debug). 7. Variante « war à envoyer » : reconnecté, war terminée ouverte, activer le mode avion, « Valider la war » ; Profil › « Se déconnecter » ; dump. 8. « Retour » ; dump ; « Se déconnecter » à nouveau, puis « Déconnexion » ; dump.
+- **Attendu** : après 2 : le dump contient « Es-tu sûr(e) de vouloir te déconnecter ? » ; après 3 : le dialogue est fermé, Profil toujours affiché ; après 5 : l'écran de connexion est affiché (aucun « Momentum ») ; après 6 : plus de base locale ni de fichier de session (cf. CT-3.19). Se reconnecter ensuite par OAuth Discord relève de l'humain ; après 7 : le dialogue affiche « Il reste une war à envoyer. Si tu te déconnectes maintenant, elle risque d'être perdue. Te déconnecter quand même ? » au lieu du message de l'étape 2 ; après 8 : « Retour » ferme le dialogue (Profil conservé), « Déconnexion » mène à l'écran de connexion.
 - **Note #268** : le code OAuth consommé est abandonné à la déconnexion (`RootScreen`) ; plus de retour sur la page d'erreur d'inscription.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `X-Locale` (langue app = fr, `--locales fr`), `C-Leader` · **Grappe** : `G-DESTRUCTIF`
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `X-Locale` (langue app = fr, `--locales fr`), `C-Leader`, `W-EnCours` et `N-Avion` (variante) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ### CT-3.23 — Déconnexion pendant une war en cours  📱🔥🎯 `#297` `#452`
@@ -589,10 +589,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-4.4 — Purge unique : war supprimée côté Firebase  📱🔥 `#104` `#144` `#298`
-- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240, roster 4031). 2. Stats équipe, « Tout l'historique » : dump (nombre de wars). 3. REST : `GET <RTDB_URL>/wars/4031.json?shallow=true` ; retenir une clé `<warId>`. 4. REST : `DELETE <RTDB_URL>/wars/4031/<warId>.json` (`Console`). 5. Profil › « Rafraîchir les données ». 6. Attendre la fin de la synchro (dump : plus de « Récupération… »). 7. Stats équipe, « Tout l'historique » : dump. 8. REST : `GET <RTDB_URL>/wars/4031.json?shallow=true`. 9. Remise à zéro : réimporter `/wars/4031` (`T-Dédiée`).
-- **Attendu** : après 2 : **430** wars ; après 7 : **429** wars (la war supprimée a disparu, les 429 autres sont conservées) ; après 8 : la clé `<warId>` est absente et le nœud compte 429 clés.
-- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
+### CT-4.4 — Purge unique : war supprimée côté Firebase  📱🔥 `#104` `#144` `#298` `#489`
+- **Étapes** : 1. Session `T-Dédiée` / `C-Leader` : 16304 Hope (équipe 3240, roster 4031). 2. Stats équipe, « Tout l'historique » : dump (nombre de wars). 3. REST : `GET <RTDB_URL>/wars/4031.json?shallow=true` ; retenir une clé `<warId>`. 4. REST : `DELETE <RTDB_URL>/wars/4031/<warId>.json` (`Console`). 5. Profil › « Rafraîchir les données ». 6. Attendre la fin de la synchro (dump : plus de « Récupération… »). 7. Stats équipe, « Tout l'historique » : dump. 8. REST : `GET <RTDB_URL>/wars/4031.json?shallow=true`. 9. Remise à zéro : réimporter `/wars/4031` (`T-Dédiée`). 10. Variante « war reçue, fin non confirmée, puis supprimée » : war en cours terminée, `GET <RTDB_URL>/currentWars/4031.json` (garder le JSON et son `id`) ; mode avion ; « Valider la war » ; tuer l'app ; REST : `PUT <RTDB_URL>/wars/4031/<id>.json` avec ce JSON ; rétablir le réseau ; « Rafraîchir les données » ; `DELETE <RTDB_URL>/wars/4031/<id>.json` ; « Rafraîchir les données » ; Wars ; `GET <RTDB_URL>/wars/4031.json?shallow=true`.
+- **Attendu** : après 2 : **430** wars ; après 7 : **429** wars (la war supprimée a disparu, les 429 autres sont conservées) ; après 8 : la clé `<warId>` est absente et le nœud compte 429 clés ; après 10 : la war validée puis supprimée n'est ni dans Wars ni sur RTDB (pas recréée), `currentWars/4031` = `null` et ses joueurs ont `currentWar` vide.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `W-EnCours` et `N-Avion` (variante), `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ### CT-4.5 — Mono-roster : non-régression  📱 `#104` `#298`
@@ -796,10 +796,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règles RTDB à modifier sur la base de test
 - [ ] OK [ ] KO
 
-### CT-4.37 — Liste d'équipes MKCentral vide  📱🎯
+### CT-4.37 — Liste d'équipes MKCentral vide  📱🎯 `#489`
 - **Étapes** : 1. Synchro avec une réponse valide mais vide à la liste des équipes. 2. Ouvrir l'Annuaire.
-- **Attendu** : l'annuaire précédent est conservé.
-- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O55).
+- **Attendu** : après 1 : message « Échec de la synchronisation, réessaie plus tard » ; après 2 : l'annuaire précédent est conservé.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : réponse API à simuler
 - [ ] OK [ ] KO
 
@@ -2096,11 +2095,16 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-12.11 — War validée hors ligne puis app tuée  📱🎯
+### CT-12.11 — War validée hors ligne puis app tuée  📱🎯 `#489`
 - **Étapes** : 1. Mode avion ; valider une war. 2. Tuer l'app. 3. Rétablir le réseau ; « Rafraîchir les données ».
-- **Attendu** : la war reste dans l'historique et arrive sur RTDB.
-- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` R1).
+- **Attendu** : la war reste dans l'historique et arrive sur RTDB en un seul exemplaire ; aucune war en cours ne réapparaît (`currentWars` vide) et les 6 joueurs ont `currentWar` vide.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-12.12 — War validée pendant une synchro  📱🔥🎯 `#489`
+- **Étapes** : 1. War terminée ouverte ; lancer une synchro en tâche de fond (Debug › « Lancer la synchro (worker) »). 2. Pendant la synchro, « Valider la war ». 3. Attendre la fin de la synchro ; Wars ; `GET …/wars/3931.json?shallow=true`.
+- **Attendu** : la war reste dans l'historique et est présente une seule fois sur RTDB.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR` · **Raison** : validation à synchroniser avec une synchro en cours
 - [ ] OK [ ] KO
 
 ---
@@ -4802,8 +4806,9 @@ Recette du 2026-12-25.
 | #468 | Stats Équipe : delta en points bruts sous un écart doublé | CT-14.30 |
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
+| #489 | Synchro : war validée hors ligne perdue et purges destructrices | CT-3.22, CT-4.4, CT-4.37, CT-12.11, CT-12.12 |
 
-**Total : 134 tickets référencés.**
+**Total : 135 tickets référencés.**
 
 ---
 
@@ -4821,7 +4826,7 @@ Recette du 2026-12-25.
 | 9 War en cours : suivi, annulation et reprise | 13 | | | | |
 | 10 Pénalités et remplacements | 18 | | | | |
 | 11 Saisie et édition d'une course | 39 | | | | |
-| 12 Validation d'une war et scores (12p) | 11 | | | | |
+| 12 Validation d'une war et scores (12p) | 12 | | | | |
 | 13 Tab (PDF) | 25 | | | | |
 | 14 Stats (Mes stats / Équipe) | 31 | | | | |
 | 15 Classements et fiches détaillées | 44 | | | | |
@@ -4837,7 +4842,7 @@ Recette du 2026-12-25.
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
 | 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (15 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **555** | | | | |
+| **Total (hors N/A)** | **556** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

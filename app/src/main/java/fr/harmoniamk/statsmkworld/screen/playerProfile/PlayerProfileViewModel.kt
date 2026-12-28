@@ -286,7 +286,14 @@ class PlayerProfileViewModel @AssistedInject constructor(
     }
 
     fun onLogoutClick() {
-        _state.value = _state.value.copy(confirmDialog = R.string.logout_confirm)
+        viewModelScope.launch {
+            // La déconnexion efface Room et les marques : une war non envoyée serait perdue.
+            val message = when (dataStoreRepository.pendingWars.firstOrNull().isNullOrEmpty()) {
+                true -> R.string.logout_confirm
+                else -> R.string.logout_pending_war
+            }
+            _state.value = _state.value.copy(confirmDialog = message)
+        }
     }
 
     fun dismissPopup() {

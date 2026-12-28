@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.Binds
 import dagger.Module
@@ -50,6 +51,16 @@ interface DataStoreRepositoryInterface {
     suspend fun setMKCTeam(team: MKCTeam)
     suspend fun setCurrentWar(war: War)
     suspend fun deleteCurrentWar()
+    /** Wars validées dont RTDB n'a pas encore confirmé la réception : à envoyer. */
+    val pendingWars: Flow<Set<String>>
+    /** Wars validées dont la fin (joueurs libérés, war en cours supprimée) reste à confirmer. */
+    val pendingWarEnds: Flow<Set<String>>
+    /** Marque la war à envoyer et sa fin à confirmer. */
+    suspend fun addPendingWar(warId: String)
+    /** Reçues par RTDB : plus jamais renvoyées, fin encore à confirmer. */
+    suspend fun markWarsSent(warIds: Set<String>)
+    /** Retire les deux marques. */
+    suspend fun removePendingWars(warIds: Set<String>)
     /** Déconnexion : efface toutes les préférences (token compris) et les protos joueur, équipe et war en cours. */
     suspend fun clearAll()
     /** Efface le seul proto joueur MKCentral. */
@@ -97,6 +108,8 @@ private object PrefKeys {
     val MultiRosterEnabled = booleanPreferencesKey("multiRosterEnabled")
     val FirstTimeAskingNotifications = booleanPreferencesKey("firstTimeAskingNotifications")
     val Is24PEnabled = booleanPreferencesKey("is24PEnabled")
+    val PendingWars = stringSetPreferencesKey("pendingWars")
+    val PendingWarEnds = stringSetPreferencesKey("pendingWarEnds")
 }
 
 class DataStoreRepository @Inject constructor(@ApplicationContext val context: Context): DataStoreRepositoryInterface {
@@ -143,6 +156,30 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
     override suspend fun deleteCurrentWar() {
         context.warDataStore.updateData {
             WarProto.newBuilder().build()
+        }
+    }
+
+    override val pendingWars: Flow<Set<String>>
+        get() = context.dataStore.data.map { it[PrefKeys.PendingWars].orEmpty() }
+
+    override val pendingWarEnds: Flow<Set<String>>
+        get() = context.dataStore.data.map { it[PrefKeys.PendingWarEnds].orEmpty() }
+
+    override suspend fun addPendingWar(warId: String) {
+        context.dataStore.edit {
+            it[PrefKeys.PendingWars] = it[PrefKeys.PendingWars].orEmpty() + warId
+            it[PrefKeys.PendingWarEnds] = it[PrefKeys.PendingWarEnds].orEmpty() + warId
+        }
+    }
+
+    override suspend fun markWarsSent(warIds: Set<String>) {
+        context.dataStore.edit { it[PrefKeys.PendingWars] = it[PrefKeys.PendingWars].orEmpty() - warIds }
+    }
+
+    override suspend fun removePendingWars(warIds: Set<String>) {
+        context.dataStore.edit {
+            it[PrefKeys.PendingWars] = it[PrefKeys.PendingWars].orEmpty() - warIds
+            it[PrefKeys.PendingWarEnds] = it[PrefKeys.PendingWarEnds].orEmpty() - warIds
         }
     }
 

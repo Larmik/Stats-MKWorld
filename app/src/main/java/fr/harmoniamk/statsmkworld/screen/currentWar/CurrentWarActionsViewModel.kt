@@ -210,6 +210,8 @@ class CurrentWarActionsViewModel @Inject constructor(
             // Quitter l'écran ne doit pas laisser une annulation à moitié faite.
             withContext(NonCancellable) {
                 currentWarRefresh.cancelAndJoin()
+                // War annulée : ne jamais la renvoyer, même validée auparavant sans réseau.
+                dataStoreRepository.removePendingWars(setOf(war.id.toString()))
                 val teamId = dataStoreRepository.hostTeamId(war.teamHost)
                 state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
                     databaseRepository.updateUser(it.id, "")

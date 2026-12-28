@@ -21,12 +21,12 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 | A10 — [Ressources, manifeste et build du module](areas/A10-ressources-module-app.md) | 0 | 5 | 10 |
 | A11 — [Racine du dépôt : build Gradle, règles RTDB, consignes](areas/A11-racine.md) | 2 | 1 | 5 |
 | Total relevé par zone | 6 | 75 | 113 |
-| **Total dédoublonné** | **6** | **59** | **103** |
-| dont nouveaux (hors déjà suivis) | 5 | 58 | 103 |
+| **Total dédoublonné** | **5** | **57** | **103** |
+| dont nouveaux (hors déjà suivis) | 4 | 56 | 103 |
 
 **Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit ; M26 est décrit par #488. Relus et toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110). Connexes : R5 et O59 (A2), O28 et M36 (#488).
 
-**À traiter d'abord** : R1 (perte d'une war), R2 (scores faussés en production dès qu'on réattribue un adversaire qui a une pénalité), puis R5 **avant** tout déploiement des règles RTDB en production.
+**À traiter d'abord** : R2 (scores faussés en production dès qu'on réattribue un adversaire qui a une pénalité), puis R5 **avant** tout déploiement des règles RTDB en production.
 
 **Arbitrages attendus** : décimales de la position moyenne (O6) ; fenêtre « N dernières wars » de l'équipe ou du joueur (R4).
 
@@ -36,7 +36,6 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| R1 | Une war validée hors ligne peut être perdue. La validation écrit Room, efface la war en cours du DataStore, puis confie l'envoi à la file RTDB. Cette file est en mémoire (aucun `setPersistenceEnabled` dans le projet) : si l'app est tuée avant le retour du réseau, RTDB ne reçoit rien. La synchro suivante vide alors Room et réécrit depuis RTDB : la war disparaît. RTDB garde au mieux la war en cours telle qu'elle était avant la coupure. Piste : avant la purge, renvoyer vers RTDB les wars locales absentes de la lecture, en les distinguant de celles supprimées côté serveur (CT-4.4). Déduit du code, non reproduit. | `data-repositories.md` | `usecase/FetchUseCase.kt:328-331` ; `screen/currentWar/CurrentWarViewModel.kt:181-186` | A09 | — |
 | R2 | `reattributeOpponent` ne remplace l'id que dans `teamOpponent`. `penalties[].teamId` et `scores[].teamId` gardent l'ancien : une pénalité adverse n'est plus déduite (`WarDetails.kt:35`), le score net et parfois le résultat changent, en base de prod. En 24p, le score adverse n'est plus apparié. | `stats-calculs.md`, `ui-roster-player.md` | `repository/DiagnosticRepository.kt:235` | A03 | — |
 | R3 | Joueur sans roster mkworld : `mapNotNull` n'émet jamais, donc `playerName` reste `null` et l'Accueil affiche un spinner plein écran sans fin. Ce compte est pourtant accepté à la connexion (`LoginUseCase.kt:78` ouvre la session). Wars reste sur son état initial, sans saisons. | `viewmodel-actions` (loader retiré sur tout chemin) | `screen/welcome/WelcomeViewModel.kt:98`, `screen/welcome/WelcomeScreen.kt:102`, `screen/warList/WarListViewModel.kt:89` | A07 | — |
 | R4 | Vue Individuelles, « 5 / 10 dern. » : deux fenêtres sur le même écran. Le bilan porte sur les N dernières wars **de l'équipe** filtrées sur le joueur ; indicateurs, records et delta de winrate sur les N dernières wars **du joueur** (`recentForm5/10`). Joueur absent d'une partie des dernières wars : delta calculé sur d'autres wars que le bilan, voire « 0 % », 0-0-0 à côté d'indicateurs remplis (l'état vide ne teste que la fenêtre 0). Déduit du code, non reproduit. | stats-calculs § Justesse | `screen/stats/full/StatsFullViewModel.kt:240`, `screen/stats/full/StatsFullScreen.kt:105`, `:207`, `:256`, `:309` | A06 | — |
@@ -152,8 +151,6 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 
 | | Constat | Rule | Fichier:ligne | Zone | Suivi |
 |---|---|---|---|---|---|
-| O54 | Même purge, app ouverte : une war validée entre la lecture RTDB des rosters et `clearWars()` disparaît de l'historique jusqu'à la synchro suivante (elle est bien dans RTDB). `fetchAllies` évite ce cas en lisant Room avant RTDB, pas `fetchWars`. Déduit du code, non reproduit. | `data-repositories.md` | `usecase/FetchUseCase.kt:328-331` | A09 | — |
-| O55 | Garde anti-purge incomplète : si MKCentral répond avec une liste d'équipes vide, `complete` vaut `true`. La table est vidée et seule « 6v6 Squad » reste : annuaire vide, adversaires en « Équipe inconnue ». La doc promet l'inverse. Déduit du code, non reproduit. | `data-repositories.md` | `usecase/FetchUseCase.kt:298-307` | A09 | — |
 | O56 | Gras Markdown sans effet visible (déduit du code, à confirmer sur appareil) : la police est déclarée en `W900`, donc Compose ne synthétise pas de gras, et `SpanStyle(Bold)` retombe sur la même police. Utiliser `Fonts.NunitoBD` pour ces passages. | — | `ui/MKMarkdownText.kt:83`, `:151` ; `ui/Resources.kt:51-55` | A09 | — |
 
 ### A10 — Ressources, manifeste et build du module
@@ -339,7 +336,6 @@ Trois relevés sans modification à faire : TECHNICAL §6 « Nom de joueur » et
 - §9.0 `Shock` (l. 532) — modifier : éclairs « obtenus », pas « pris » (A02)
 - §9.2 (l. 553) — modifier : `WarTrackDetails(it, war.is24p)` (`model/local/WarDetails.kt:26`) (A02)
 - §9.2 (l. 564, l. 565, l. 571) — modifier : `WarScoreCard` n'utilise ni `displayedScore`, ni `displayedDiff`, ni `scores` ; elle lit `scoreHostWithPenalties`, `scoreOpponentWithPenalties` et `scoreMargin()`, et n'affiche aucun score en 24p — `ui/cells/WarSummaryCells.kt:69,87,128` (A08)
-- §9.2 (l. 580) — ajouter : la file d'écriture hors ligne est en mémoire seulement ; elle est perdue si l'app est tuée (voir R1) — `repository/FirebaseRepository.kt:113`, `:280` (A09)
 - §9.3 ligne `warsWon` (l. 595) — modifier : cellules décalées d'une colonne (définition 24p dans la colonne 12p) (A02)
 - §9.5, §9.7 (l. 653, 677) et FUNCTIONAL §12 (l. 435) — modifier — position moyenne : 2 décimales dans Stats, 1 ailleurs ; aligner après l'arbitrage de O6 — `screen/stats/full/StatsFullScreen.kt:578` (A01, A02, A06)
 - §9.5 (l. 648) — supprimer — `trackIndex` n'est pas une clé de navigation : aucun lecteur, la route part de `TrackStats.map` — `screen/stats/ranking/StatsRankingScreen.kt:165` (A01)
@@ -481,10 +477,6 @@ Pôle 11
 - Moins de 6 joueurs engagés en base locale à l'ouverture de la saisie — `screen/addTrack/AddTrackViewModel.kt:87,112` (A03)
 - Process tué avec une recherche saisie (saisie ou édition d'une course, création de war), app rouverte depuis les récents : champ et liste cohérents (O7) ; CT-11.11 fait un `force-stop`, sans restauration — `screen/addTrack/AddTrackScreen.kt:68`, `screen/addWar/AddWarScreen.kt:82`, `screen/editTrack/EditTrackScreen.kt:63` (A03, A04)
 - Double appui sur « Confirmer » en **édition** : la course garde ses 6 positions et ses éclairs — `screen/editTrack/EditTrackViewModel.kt:140`. CT-11.7 vise la saisie (A04)
-
-Pôle 12
-
-- War validée hors ligne, app tuée avant le retour du réseau, puis synchro : la war doit rester dans l'historique et partir vers RTDB. CT-12.5 garde l'app ouverte — `usecase/FetchUseCase.kt:328-331` (A09)
 
 Pôle 13
 

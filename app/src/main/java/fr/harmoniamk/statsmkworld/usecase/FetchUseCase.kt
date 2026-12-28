@@ -295,7 +295,8 @@ class FetchUseCase @Inject constructor(
             }
         }
         pages.forEach { page -> teams.addAll(page?.second?.map { TeamEntity(it) }.orEmpty()) }
-        val complete = pages.all { it?.second != null }
+        // Une liste vide vaut lecture incomplète.
+        val complete = (pages + firstResponse).all { !it?.second.isNullOrEmpty() }
         // Toutes les pages lues : purge + réécriture, le cache reflète EXACTEMENT la récupération
         // (flushe les reliquats périmés → doublons de registre). GARDE-FOU anti-wipe : une page en
         // échec → pas de purge, les équipes lues sont seulement ajoutées ou mises à jour ; page 1
@@ -318,19 +319,62 @@ class FetchUseCase @Inject constructor(
                 ))
             }
         }
-        return firstResponse.second != null && complete
+        return complete
     }
 
     /** `false` si une lecture échoue (données locales non purgées). */
     private suspend fun fetchWars(rosterIds: List<String>): Boolean {
         if (rosterIds.isEmpty()) return true
+        // Room puis marques lus avant RTDB : une war validée pendant la synchro n'est pas purgée.
+        val localWars = databaseRepository.getWars().firstOrNull().orEmpty()
+        val pending = dataStoreRepository.pendingWars.firstOrNull().orEmpty()
+        val pendingEnds = dataStoreRepository.pendingWarEnds.firstOrNull().orEmpty()
         // Tous les rosters sont lus avant la purge : un échec laisse le cache intact.
         val wars = rosterIds.flatMap { firebaseRepository.getWars(it) ?: return false }
+        val remoteIds = wars.map { it.id.toString() }.toSet()
+        val unsent = pending - remoteIds
         withContext(NonCancellable) {
-            databaseRepository.clearWars()
+            // Purge des seules wars supprimées côté serveur : jamais celles encore à envoyer.
+            databaseRepository.deleteWars(localWars.map { it.id }.filter { it !in remoteIds && it !in unsent })
             databaseRepository.writeWars(wars.map { WarEntity(it) })
+            // Lue sur le serveur : supprimée ensuite, elle ne sera pas recréée.
+            dataStoreRepository.markWarsSent(pending intersect remoteIds)
         }
+        (wars + localWars.map { War(it) }).distinctBy { it.id }
+            .filter { it.id.toString() in pendingEnds }
+            .forEach { replayWarEnd(it, toSend = it.id.toString() in unsent) }
         return true
+    }
+
+    /** Envoie la war si elle est à envoyer et rejoue sa fin ; la marque reste tant qu'une étape échoue. */
+    private suspend fun replayWarEnd(war: War, toSend: Boolean) {
+        val warId = war.id.toString()
+        if (toSend) {
+            if (!firebaseRepository.writeWar(war.teamHost, war)) return
+            dataStoreRepository.markWarsSent(setOf(warId))
+        }
+        if (dataStoreRepository.war.firstOrNull()?.id == war.id) dataStoreRepository.deleteCurrentWar()
+        val teamId = dataStoreRepository.hostTeamId(war.teamHost) ?: return
+        val members = firebaseRepository.getMembers(teamId) ?: return
+        val allies = firebaseRepository.getAllies(teamId) ?: return
+        // Seuls les joueurs encore engagés dans cette war : une war plus récente n'est pas touchée.
+        val engaged = (members.map { it to false } + allies.map { it to true })
+            .filter { it.first.currentWar == warId }
+        engaged.forEach { (user, isAlly) ->
+            firebaseRepository.releaseCurrentWar(teamId, user.id, isAlly)
+            databaseRepository.updateUser(user.id, "")
+        }
+        var isCurrentWar = false
+        val hasCurrentWar = firebaseRepository.hasCurrentWar(war.teamHost) ?: return
+        if (hasCurrentWar) {
+            val currentWar = firebaseRepository.getCurrentWar(war.teamHost) ?: return
+            isCurrentWar = currentWar.id == war.id
+            if (isCurrentWar) firebaseRepository.deleteCurrentWar(war.teamHost)
+        }
+        // Libérations et suppression partent sans attente : une lecture serveur postérieure (file
+        // ordonnée, nœud sans écouteur) confirme leur réception. Rien émis, rien à confirmer.
+        if ((engaged.isNotEmpty() || isCurrentWar) && firebaseRepository.getMembers(teamId) == null) return
+        dataStoreRepository.removePendingWars(setOf(warId))
     }
 
     private suspend fun getTeams(page: Int): Pair<Int?, MKCTeamList?> {

@@ -19,6 +19,9 @@ interface WarDao {
     @Query("DELETE FROM WarEntity")
     suspend fun clear()
 
+    @Query("DELETE FROM WarEntity WHERE id IN (:ids)")
+    suspend fun delete(ids: List<String>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun bulkInsert(wars: List<WarEntity>)
 
