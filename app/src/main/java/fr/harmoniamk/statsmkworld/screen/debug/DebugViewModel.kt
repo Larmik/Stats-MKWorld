@@ -12,6 +12,7 @@ import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.TestWarParams
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.UnknownOpponentDiagnostic
+import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DiagnosticRepositoryInterface
@@ -54,6 +55,7 @@ class DebugViewModel @Inject constructor(
     private val _sendNotif = MutableSharedFlow<Unit>()
     private val _diagnostics = MutableStateFlow<List<UnknownOpponentDiagnostic>>(emptyList())
     private val _missingPlayers = MutableStateFlow<List<MissingPlayer>>(emptyList())
+    private val _ambiguousWars = MutableStateFlow<List<WarDetails>>(emptyList())
     private val _officialWars = MutableStateFlow(OfficialWarsState())
     private val _officialWarsMigrated = MutableSharedFlow<Map<Tournament, Int>>()
 
@@ -62,6 +64,7 @@ class DebugViewModel @Inject constructor(
     val sharedLoading = _sharedLoading.asStateFlow()
     val diagnostics = _diagnostics.asStateFlow()
     val missingPlayers = _missingPlayers.asStateFlow()
+    val ambiguousWars = _ambiguousWars.asStateFlow()
     val officialWars = _officialWars.asStateFlow()
     val officialWarsMigrated = _officialWarsMigrated.asSharedFlow()
 
@@ -228,6 +231,20 @@ class DebugViewModel @Inject constructor(
             diagnosticRepository.diagnoseUnknownOpponents()?.let { _diagnostics.value = it }
             _sharedLoading.emit(null)
             _sharedToast.emit(outcome(deleted, R.string.debug_toast_war_deleted))
+        }
+    }
+
+    fun onRepairOrphanIds() {
+        viewModelScope.launch {
+            _sharedLoading.emit(DebugMessage(R.string.debug_loading_orphan_ids))
+            val report = diagnosticRepository.repairOrphanTeamIds()
+            report?.let { _ambiguousWars.value = it.ambiguous.map { war -> WarDetails(war) } }
+            _sharedLoading.emit(null)
+            _sharedToast.emit(when {
+                report == null -> DebugMessage(R.string.debug_toast_operation_failed)
+                report.failed > 0 -> DebugMessage(R.string.debug_toast_orphan_ids_failed, report.failed, report.repaired, report.ambiguous.size)
+                else -> DebugMessage(R.string.debug_toast_orphan_ids, report.repaired, report.ambiguous.size)
+            })
         }
     }
 

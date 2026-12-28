@@ -236,6 +236,11 @@
     <string name="tournament_ruleset">Règlement</string>
     <string name="tournament_open_mkcentral">Voir sur MKCentral</string>
     <string name="tournament_unavailable">Informations officielles indisponibles pour l\'instant : elles seront récupérées à la prochaine synchronisation (connexion requise).</string>
+    <string name="debug_orphan_ids_repair">Réparer les wars réattribuées</string>
+    <string name="debug_loading_orphan_ids">Réparation des wars…</string>
+    <string name="debug_toast_orphan_ids">%1$d war(s) réparée(s), %2$d à vérifier</string>
+    <string name="debug_toast_orphan_ids_failed">%1$d war(s) non réparée(s) : écriture Firebase échouée. %2$d réparée(s), %3$d à vérifier</string>
+    <string name="debug_orphan_ids_ambiguous">War %1$s (%2$d) : à vérifier, non modifiée</string>
     <string name="debug_official_wars_preview">Migrer les wars officielles</string>
     <string name="debug_official_wars_loading_preview">Recherche des wars officielles…</string>
     <string name="debug_official_wars_loading_migration">Migration des wars officielles…</string>
