@@ -11,7 +11,7 @@ object RetrofitUtils {
 
     // Réutilisés entre tous les appels (pool de connexions / DNS / threads partagés).
     private val baseClient: OkHttpClient by lazy { OkHttpClient.Builder().build() }
-    private val defaultFactory: Converter.Factory by lazy { MoshiConverterFactory.create() }
+    private val converterFactory: Converter.Factory by lazy { MoshiConverterFactory.create() }
     private val callAdapterFactory by lazy { NetworkResponseCallAdapterFactory() }
 
     // Une instance Retrofit (et son client) par couple (url, timeout).
@@ -20,24 +20,21 @@ object RetrofitUtils {
     fun <T> createRetrofit(
         apiClass: Class<T>,
         url: String,
-        factory: Converter.Factory = defaultFactory,
-        timeout: Long? = null
+        timeout: Long
     ): T {
-        val retrofit = retrofitCache.getOrPut("$url|${timeout ?: 0}|${System.identityHashCode(factory)}") {
+        val retrofit = retrofitCache.getOrPut("$url|$timeout") {
             // newBuilder() partage le pool de connexions / dispatcher du client de base.
-            val client = timeout?.let {
-                baseClient.newBuilder()
-                    .callTimeout(it, TimeUnit.SECONDS)
-                    .connectTimeout(it, TimeUnit.SECONDS)
-                    .writeTimeout(it, TimeUnit.SECONDS)
-                    .readTimeout(it, TimeUnit.SECONDS)
-                    .build()
-            } ?: baseClient
+            val client = baseClient.newBuilder()
+                .callTimeout(timeout, TimeUnit.SECONDS)
+                .connectTimeout(timeout, TimeUnit.SECONDS)
+                .writeTimeout(timeout, TimeUnit.SECONDS)
+                .readTimeout(timeout, TimeUnit.SECONDS)
+                .build()
 
             Retrofit.Builder()
                 .baseUrl(url)
                 .addCallAdapterFactory(callAdapterFactory)
-                .addConverterFactory(factory)
+                .addConverterFactory(converterFactory)
                 .client(client)
                 .build()
         }

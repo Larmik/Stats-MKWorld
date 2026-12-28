@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -37,7 +38,15 @@ import fr.harmoniamk.statsmkworld.ui.TournamentBadge
  * - **24p** : podium des 3 scores.
  */
 @Composable
-fun WarCell(modifier: Modifier = Modifier, viewModel: WarCellViewModel, details: WarDetails, onClick: (WarDetails) -> Unit) {
+fun WarCell(
+    details: WarDetails,
+    modifier: Modifier = Modifier,
+    viewModel: WarCellViewModel = hiltViewModel(
+        key = details.war.id.toString(),
+        creationCallback = { factory: WarCellViewModel.Factory -> factory.create(details) }
+    ),
+    onClick: (WarDetails) -> Unit
+) {
     LaunchedEffect(details) { viewModel.onWarChanged(details) }
     val state = viewModel.state.collectAsStateWithLifecycle()
     when (details.war.is24p) {

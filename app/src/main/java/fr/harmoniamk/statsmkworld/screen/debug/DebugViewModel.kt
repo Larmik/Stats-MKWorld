@@ -81,7 +81,7 @@ class DebugViewModel @Inject constructor(
                 return@launch
             }
 
-            _sharedLoading.emit(DebugMessage(R.string.debug_loading_fetch_player))
+            _sharedLoading.emit(DebugMessage(R.string.fetch_player))
             val player = mkCentralRepository.getPlayer(playerId).successResponse
             if (player == null) {
                 _sharedLoading.emit(null)
@@ -110,12 +110,12 @@ class DebugViewModel @Inject constructor(
         override fun onStep(step: SyncStep) {
             viewModelScope.launch {
                 _sharedLoading.emit(when (step) {
-                    SyncStep.FETCH_PLAYER -> DebugMessage(R.string.debug_loading_fetch_player)
-                    SyncStep.FETCH_TEAM -> DebugMessage(R.string.debug_loading_fetch_team)
-                    SyncStep.FETCH_ALLIES -> DebugMessage(R.string.debug_loading_fetch_allies)
-                    SyncStep.FETCH_TEAMS -> DebugMessage(R.string.debug_loading_fetch_teams)
-                    SyncStep.FETCH_WARS -> DebugMessage(R.string.debug_loading_fetch_wars)
-                    SyncStep.FETCH_SEASONS -> DebugMessage(R.string.debug_loading_fetch_seasons)
+                    SyncStep.FETCH_PLAYER -> DebugMessage(R.string.fetch_player)
+                    SyncStep.FETCH_TEAM -> DebugMessage(R.string.fetch_team)
+                    SyncStep.FETCH_ALLIES -> DebugMessage(R.string.fetch_allies)
+                    SyncStep.FETCH_TEAMS -> DebugMessage(R.string.fetch_opponents)
+                    SyncStep.FETCH_WARS -> DebugMessage(R.string.fetch_wars)
+                    SyncStep.FETCH_SEASONS -> DebugMessage(R.string.fetch_seasons)
                     SyncStep.DONE -> DebugMessage(R.string.debug_loading_done)
                 })
             }

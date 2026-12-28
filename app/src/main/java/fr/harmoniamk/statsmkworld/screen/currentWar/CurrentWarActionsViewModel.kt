@@ -95,7 +95,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                 isCreator = isCreator,
                 players = players,
                 penalties = (listOfNotNull(roster?.id).map { it.toString() } + teamOpponents.map { it.id })
-                    .flatMap { team -> listOf(10, 15, 20).map { PenaltyType(team, it) } }
+                    .flatMap { team -> ScoringConstants.PENALTY_AMOUNTS.map { PenaltyType(team, it) } }
                     .map { PenaltySelector(it, it == selectedPenalty) },
                 teamHost = teamHost,
                 teamOpponent = teamOpponents,
@@ -121,21 +121,21 @@ class CurrentWarActionsViewModel @Inject constructor(
 
     fun onPenaltySelected(penalty: PenaltySelector) {
         val newList = mutableListOf<PenaltySelector>()
-        state.value.penalties?.forEach {
+        _state.value.penalties?.forEach {
             when {
                 it.penalty == penalty.penalty -> newList.add(penalty.copy(isSelected = true))
                 it.isSelected -> newList.add(it.copy(isSelected = false))
                 else -> newList.add(it)
             }
         }
-        _state.value = state.value.copy(penalties = newList)
+        _state.value = _state.value.copy(penalties = newList)
     }
 
     fun onPenaltyValidated() {
-        if (!state.value.isCreator || penaltyInProgress) return
-        state.value.penalties?.singleOrNull { it.isSelected }?.penalty?.let { penaltyType ->
+        if (!_state.value.isCreator || penaltyInProgress) return
+        _state.value.penalties?.singleOrNull { it.isSelected }?.penalty?.let { penaltyType ->
             val penalty = WarPenalty(teamId = penaltyType.teamId, penaltyType.amount)
-            state.value.war?.let {
+            _state.value.war?.let {
                 penaltyInProgress = true
                 val penalties = mutableListOf<WarPenalty>()
                 penalties.addAll(it.penalties)
@@ -157,25 +157,25 @@ class CurrentWarActionsViewModel @Inject constructor(
     }
 
     fun onOldPlayerSelected(player: PlayerEntity) {
-        val newList = state.value.currentPlayers.orEmpty().map { it.copy(isSelected = it.player.id == player.id) }
-        _state.value = state.value.copy(currentPlayers = newList)
+        val newList = _state.value.currentPlayers.orEmpty().map { it.copy(isSelected = it.player.id == player.id) }
+        _state.value = _state.value.copy(currentPlayers = newList)
     }
 
     fun onNewPlayerSelected(player: PlayerEntity) {
-        val newList = state.value.otherPlayers.orEmpty().map { it.copy(isSelected = it.player.id == player.id) }
-        _state.value = state.value.copy(otherPlayers = newList)
+        val newList = _state.value.otherPlayers.orEmpty().map { it.copy(isSelected = it.player.id == player.id) }
+        _state.value = _state.value.copy(otherPlayers = newList)
     }
 
     fun onSub() {
-        if (!state.value.isCreator) return
+        if (!_state.value.isCreator) return
         // Remplacement sans effet après la dernière course.
-        if ((state.value.war?.tracks?.size ?: 0) >= ScoringConstants.TRACKS_PER_WAR) return
+        if ((_state.value.war?.tracks?.size ?: 0) >= ScoringConstants.TRACKS_PER_WAR) return
         if (actionInProgress) return
-        val war = state.value.war ?: return
-        val oldPlayer = state.value.currentPlayers?.singleOrNull { it.isSelected }?.player ?: return
-        val newPlayer = state.value.otherPlayers?.singleOrNull { it.isSelected }?.player ?: return
+        val war = _state.value.war ?: return
+        val oldPlayer = _state.value.currentPlayers?.singleOrNull { it.isSelected }?.player ?: return
+        val newPlayer = _state.value.otherPlayers?.singleOrNull { it.isSelected }?.player ?: return
         actionInProgress = true
-        _state.value = state.value.copy(isSubstituting = true)
+        _state.value = _state.value.copy(isSubstituting = true)
         viewModelScope.launch {
             withContext(NonCancellable) {
                 // La relecture d'ouverture ne doit pas écraser les currentWar écrits ci-dessous.
@@ -201,12 +201,12 @@ class CurrentWarActionsViewModel @Inject constructor(
 
     fun clearPenalties() {
         _state.value = _state.value.copy(
-            penalties = state.value.penalties?.map { it.copy(isSelected = false) })
+            penalties = _state.value.penalties?.map { it.copy(isSelected = false) })
     }
 
     fun cancelWar() {
-        if (!state.value.isCreator || actionInProgress) return
-        val war = state.value.war ?: return
+        if (!_state.value.isCreator || actionInProgress) return
+        val war = _state.value.war ?: return
         actionInProgress = true
         viewModelScope.launch {
             // Quitter l'écran ne doit pas laisser une annulation à moitié faite.
@@ -215,7 +215,7 @@ class CurrentWarActionsViewModel @Inject constructor(
                 // War annulée : ne jamais la renvoyer, même validée auparavant sans réseau.
                 dataStoreRepository.removePendingWars(setOf(war.id.toString()))
                 val teamId = dataStoreRepository.hostTeamId(war.teamHost)
-                state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
+                _state.value.players?.filter { it.currentWar == war.id.toString() }?.forEach {
                     databaseRepository.updateUser(it.id, "")
                     // Sans lecture : mise en file par le SDK hors ligne, comme la suppression de la war.
                     if (teamId != null) firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly)

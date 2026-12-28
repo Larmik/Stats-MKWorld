@@ -28,14 +28,14 @@ Aucune navigation ni agrégation de stats ici : les écrans et leurs ViewModels 
 | `WarCell` + `WarCellViewModel` | Cellule de résultat ; VM en cache par `war.id`, mis à jour par `onWarChanged` |
 | `CurrentWarBanner` / `CurrentWarCell` + `CurrentWarCellViewModel` | War en cours sur l'Accueil |
 | `WarCellHeader` | Partie commune des deux `State` : `pending` (avant résolution des équipes), `of` (après) |
-| `ui/cells/WarSummaryCells.kt` | `WarScoreCard`, `WarTracksSection`, `WarPlayerRankingCard` |
+| `ui/cells/WarSummaryCells.kt` | `WarScoreCard`, `WarTracksSection` |
 | `MKTrackCell` / `TrackCellHeight` | Tuile de course ou de circuit, hauteur calculée en sp |
-| `TrackHeaderCard`, `PositionCell`, `PlayerShockCell` | En-tête de course, place à choisir, réglage position / éclairs |
+| `TrackHeaderCard`, `PlayerShockCell` | En-tête de course, réglage position / éclairs |
 | `MKListRow` (+ `Chevron`, `Check`), `playerAvatarColor` | Ligne de liste générique, couleur stable d'un joueur |
 | `PlayerMedallion`, `TeamCrest`, `OutcomeChip` | Médaillon joueur, écusson d'équipe, pastille V/N/D |
-| `PlayerCell`, `TeamCell` | Cellules de grille de recherche |
+| `PlayerCell` | Cellule de grille de recherche |
 | `ui/cells/ProfileCells.kt` | `RolePill`, `MkcBadge`, `ProfilePersonCard`, `ProfileInfoCard`, `ProfileMemberRow`, `ProfileSettingRow` |
-| `ui/stats/MKStatCard.kt` | `StatCard`, `Eyebrow`, `SectionLabel`, `StatHeaderCard`, `BalanceCard`, `WinTieLossBar`, `StatTiles`, `StatTileCell` |
+| `ui/stats/MKStatCard.kt` | `StatCard`, `Eyebrow`, `SectionLabel`, `StatHeaderCard`, `BalanceCard`, `StatTileCell` |
 | `ui/stats/MKPodiumCell.kt`, `ui/stats/MKPodiumSectionCard.kt`, `ui/stats/PodiumGrid.kt` | `PodiumEntry`, `PodiumRow`, `PodiumCell`, `initialsOf` ; carte Top / Flop ; `podiumRows` |
 | `ui/stats/MKDistributionCard.kt`, `ui/stats/MKTopBottomStatsCard.kt`, `ui/stats/MapStatsSections.kt` | Histogramme et pied, tables Top / Bot, sections communes des fiches |
 | `ui/stats/RankingListScreen.kt`, `ProgressCard`, `MKStatInfoButton` | Squelette des classements, jauge, bouton ⓘ |

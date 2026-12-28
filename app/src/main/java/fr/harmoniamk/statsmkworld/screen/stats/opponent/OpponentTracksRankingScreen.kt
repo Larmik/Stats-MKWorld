@@ -9,7 +9,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
-import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
@@ -44,8 +43,7 @@ fun OpponentTracksRankingScreen(
             MKText(text = stringResource(R.string.stats_podium_not_enough), style = TextStyles.reg12White55)
         }
         podiumRows(
-            items = state.allTracks.map { track -> track.toPodiumEntry(state.isIndiv) to track },
-            contentColor = Colors.white
+            items = state.allTracks.map { track -> track.toPodiumEntry(state.isIndiv) to track }
         )
     }
 }

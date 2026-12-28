@@ -41,15 +41,7 @@ fun PodiumSectionCard(
     if (!completeRowsOnly && top.isEmpty() && flop.isEmpty()) return
     StatCard(
         title = title,
-        titleTrailing = onSeeAll?.let {
-            {
-                MKText(
-                    text = stringResource(R.string.stats_see_full_ranking),
-                    style = TextStyles.bold12Yellow,
-                    modifier = Modifier.clickable(role = Role.Button, onClick = it).minimumInteractiveComponentSize()
-                )
-            }
-        }
+        titleTrailing = onSeeAll?.let { { SeeAllLink(it) } }
     ) {
         selector?.let {
             it()
@@ -72,6 +64,16 @@ fun PodiumSectionCard(
             }
         }
     }
+}
+
+/** Lien « Classement entier → » en tête de carte. */
+@Composable
+fun SeeAllLink(onClick: () -> Unit) {
+    MKText(
+        text = stringResource(R.string.stats_see_full_ranking),
+        style = TextStyles.bold12Yellow,
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).minimumInteractiveComponentSize()
+    )
 }
 
 /**

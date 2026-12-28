@@ -23,12 +23,14 @@ object Colors{
     val black = Color(0xFF3C4043)
     val blackAlphaed = Color(0x773C4043)
     val transparent = Color(0x00FFFFFF)
+    val greenGlow = Color(0x4081C995) // départ du dégradé « war en cours »
     // Bande d'appbar.
     val appbar = Color(0x80303336)
     // Blancs translucides (bordures / libellés secondaires des cartes sombres du dashboard).
     val whiteBorder = Color(0xEBFFFFFF) // rgba(255,255,255,.92) — bordure de carte
     val whiteBorderSoft = Color(0x73FFFFFF) // rgba(255,255,255,.45) — bordure douce (segmented)
     val black24 = Color(0x3D000000) // piste de progression
+    val black22 = Color(0x38000000) // piste de la barre V/N/D
     val white30 = Color(0x4DFFFFFF) // rgba(255,255,255,.30) — fond translucide (tuiles/segmented)
     val white85 = Color(0xD9FFFFFF) // rgba(255,255,255,.85) — bordure de pastille
     val white70 = Color(0xB3FFFFFF)
@@ -63,12 +65,6 @@ object Fonts {
     val NunitoIT
         get() = Font(
             resId = R.font.nunito_it,
-            weight = FontWeight.W900,
-            style = FontStyle.Normal
-        )
-    val NunitoBdIt
-        get() = Font(
-            resId = R.font.nunito_bd_it,
             weight = FontWeight.W900,
             style = FontStyle.Normal
         )
@@ -126,7 +122,6 @@ object TextStyles {
     val bold14White = MKTextStyle(fontSize = 14, textColor = Colors.white, font = Fonts.NunitoBD)
     val bold15White = MKTextStyle(fontSize = 15, textColor = Colors.white, font = Fonts.NunitoBD)
     val bold22White = MKTextStyle(fontSize = 22, textColor = Colors.white, font = Fonts.NunitoBD)
-    val bold24Black = MKTextStyle(fontSize = 24, textColor = Colors.black, font = Fonts.NunitoBD)
     val bungee22White = MKTextStyle(fontSize = 22, textColor = Colors.white, font = Fonts.Bungee)
     val bungee17White = MKTextStyle(fontSize = 17, textColor = Colors.white, font = Fonts.Bungee)
     val reg10White66 = MKTextStyle(fontSize = 10, textColor = Colors.white66)

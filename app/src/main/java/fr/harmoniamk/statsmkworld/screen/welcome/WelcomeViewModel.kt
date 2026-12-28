@@ -84,87 +84,86 @@ class WelcomeViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(State())
 
-    /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
+    /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète) ;
+     * la war en cours, dont les stats ne dépendent pas, est ajoutée après. */
     private data class Sources(
         val player: MKCPlayer,
         val seasonFilter: SeasonFilter,
         val seasons: List<SeasonEntity>,
         val kindFilter: WarKindFilter,
         val wars: List<WarEntity>,
-        val team: MKCTeam?,
-        val currentWar: War?
+        val team: MKCTeam?
     )
 
-    // War live en source du `combine` (comme WarListViewModel) : source unique de
-    // `State.currentWar`, pas de one-shot concurrent.
+    // War live : source unique de `State.currentWar`, pas de one-shot concurrent.
     val state = dataStoreRepository.mkcPlayer
         .filterNotNull()
         // Sans roster mkworld : `null`, l'Accueil se charge sans war en cours.
         .map { it.mkWorldRoster()?.rosterID?.toString() }
         .flatMapLatest { rosterId ->
-            combine(
+            val stats = combine(
                 dataStoreRepository.mkcPlayer.filterNotNull(),
                 combine(seasonRepository.seasonFilter, _kindFilter, ::Pair),
                 databaseRepository.getSeasons(),
-                combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair),
-                (rosterId?.let { firebaseRepository.listenToCurrentWar(it) } ?: flowOf(null))
-                    // Lecture refusée : la dernière valeur reste.
-                    .catch {}
-                    .onEach(::restoreCurrentWar)
-                    // Hors ligne le listener peut ne jamais émettre : sans amorce, l'Accueil reste en loader.
-                    // Amorce = war déjà affichée, pour que la bannière ne clignote pas à la reprise.
-                    .onStart { emit(_state.value.currentWar?.takeIf { it.teamHost == rosterId }) }
-            ) { player, (seasonFilter, kindFilter), seasons, (wars, team), currentWar ->
-                Sources(player, seasonFilter, seasons, kindFilter, wars, team, currentWar)
+                combine(databaseRepository.getWars(), dataStoreRepository.mkcTeam, ::Pair)
+            ) { player, (seasonFilter, kindFilter), seasons, (wars, team) ->
+                Sources(player, seasonFilter, seasons, kindFilter, wars, team)
             }
-        }
-        .mapLatest { (player, seasonFilter, seasons, kindFilter, allWars, team, currentWar) ->
-            val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
-            val rosterId = player.mkWorldRoster()?.rosterID?.toString()
-            // Saisons observées en Flow réactif ; résolution de la saison effective
-            // (défaut = saison en cours ; null = tout l'historique).
-            val activeSeason = seasonFilter.resolve(seasons)
-            // Toute la partie CPU-lourde (construction de `wars`, `withFullStats`,
-            // résultats récents) déportée sur `Dispatchers.Default` via `withContext` (pas
-            // `flowOn`) ; métadonnées et `seasons` restent sur le collecteur.
-            // Le bloc renvoie un `State` partiel (stats + résultats récents) complété ensuite.
-            val computed = withContext(Dispatchers.Default) {
-                // Dashboard 12p uniquement, filtres saison et Amicaux/Officiels en premier.
-                val wars = allWars
-                    .filterBySeason(activeSeason)
-                    .filterByKind(kindFilter)
-                    .forRoster(rosterId, multiRosterEnabled)
-                    .map { War(it) }
-                    .map { WarDetails(it) }
-                    .filter { !it.war.is24p }
-                    .sortedByDescending { it.war.id }
-                // Vues équipe (userId = null) et joueur calculées d'emblée sur les wars de la saison.
-                State(
-                    teamStats = wars.takeIf { it.isNotEmpty() }
-                        ?.withFullStats(is24p = false),
-                    playerStats = wars.takeIf { it.isNotEmpty() }
-                        ?.withFullStats(userId = player.id.toString(), is24p = false),
-                    teamRecentResults = wars.take(3),
-                    // Vue Moi : même critère de participation que `playerStats` (`playedWholeWar`).
-                    playerRecentResults = wars
-                        .filter { it.war.playedWholeWar(player.id.toString()) }
-                        .take(3)
+            .mapLatest { (player, seasonFilter, seasons, kindFilter, allWars, team) ->
+                val multiRosterEnabled = dataStoreRepository.multiRosterEnabled.firstOrNull() == true
+                val rosterId = player.mkWorldRoster()?.rosterID?.toString()
+                // Saisons observées en Flow réactif ; résolution de la saison effective
+                // (défaut = saison en cours ; null = tout l'historique).
+                val activeSeason = seasonFilter.resolve(seasons)
+                // Toute la partie CPU-lourde (construction de `wars`, `withFullStats`,
+                // résultats récents) déportée sur `Dispatchers.Default` via `withContext` (pas
+                // `flowOn`) ; métadonnées et `seasons` restent sur le collecteur.
+                // Le bloc renvoie un `State` partiel (stats + résultats récents) complété ensuite.
+                val computed = withContext(Dispatchers.Default) {
+                    // Dashboard 12p uniquement, filtres saison et Amicaux/Officiels en premier.
+                    val wars = allWars
+                        .filterBySeason(activeSeason)
+                        .filterByKind(kindFilter)
+                        .forRoster(rosterId, multiRosterEnabled)
+                        .map { War(it) }
+                        .map { WarDetails(it) }
+                        .filter { !it.war.is24p }
+                        .sortedByDescending { it.war.id }
+                    // Vues équipe (userId = null) et joueur calculées d'emblée sur les wars de la saison.
+                    State(
+                        teamStats = wars.takeIf { it.isNotEmpty() }
+                            ?.withFullStats(is24p = false),
+                        playerStats = wars.takeIf { it.isNotEmpty() }
+                            ?.withFullStats(userId = player.id.toString(), is24p = false),
+                        teamRecentResults = wars.take(3),
+                        // Vue Moi : même critère de participation que `playerStats` (`playedWholeWar`).
+                        playerRecentResults = wars
+                            .filter { it.war.playedWholeWar(player.id.toString()) }
+                            .take(3)
+                    )
+                }
+
+                computed.copy(
+                    loading = false,
+                    hasRoster = rosterId != null,
+                    teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
+                    teamName = team?.name,
+                    teamColor = team?.color?.takeIf { it != 0L },
+                    playerName = player.name,
+                    playerLogo = player.userSettings?.avatar,
+                    seasons = seasons,
+                    selectedSeasonNumber = activeSeason?.number,
+                    kindFilter = kindFilter
                 )
             }
-
-            computed.copy(
-                loading = false,
-                hasRoster = rosterId != null,
-                teamHasWars = allWars.forRoster(rosterId, multiRosterEnabled).isNotEmpty(),
-                teamName = team?.name,
-                teamColor = team?.color?.takeIf { it != 0L },
-                playerName = player.name,
-                playerLogo = player.userSettings?.avatar,
-                currentWar = currentWar,
-                seasons = seasons,
-                selectedSeasonNumber = activeSeason?.number,
-                kindFilter = kindFilter
-            )
+            val currentWar = (rosterId?.let { firebaseRepository.listenToCurrentWar(it) } ?: flowOf(null))
+                // Lecture refusée : la dernière valeur reste.
+                .catch {}
+                .onEach(::restoreCurrentWar)
+                // Hors ligne le listener peut ne jamais émettre : sans amorce, l'Accueil reste en loader.
+                // Amorce = war déjà affichée, pour que la bannière ne clignote pas à la reprise.
+                .onStart { emit(_state.value.currentWar?.takeIf { it.teamHost == rosterId }) }
+            combine(stats, currentWar) { computed, war -> computed.copy(currentWar = war) }
         }
         .mergedStateIn(viewModelScope, _state)
 

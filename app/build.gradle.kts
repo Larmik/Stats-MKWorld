@@ -14,7 +14,7 @@ plugins {
 
 val localProps = Properties().also { props ->
     val file = project.rootProject.file("local.properties")
-    if (file.exists()) props.load(file.inputStream())
+    if (file.exists()) file.inputStream().use { props.load(it) }
 }
 
 android {
@@ -50,8 +50,6 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            isDebuggable = false
-            enableUnitTestCoverage = false
             manifestPlaceholders["appLabel"] = "Stats MKWorld"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

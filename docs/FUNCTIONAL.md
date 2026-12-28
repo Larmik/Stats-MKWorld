@@ -56,14 +56,14 @@ Voici les mots que tu croiseras dans l'application. Chacun est expliqué simplem
 | Mot | Ce que ça veut dire |
 |---|---|
 | **War** | Un match entre deux équipes organisées. Une war est composée d'une série de courses (12 en général). |
-| **Course** | Une seule course, sur un circuit donné, à l'intérieur d'une war. On parle parfois de « manche ». |
+| **Course** | Une seule course, sur un circuit donné, à l'intérieur d'une war. |
 | **12 joueurs** | Le format classique : **6 contre 6**. Ton équipe affronte **une** équipe adverse. C'est le mode principal de l'application. |
 | **24 joueurs** | Le grand format : ton équipe affronte **trois** autres équipes en même temps. Les scores finaux se saisissent à la main. |
 | **Position → points** | À chaque course, ta place d'arrivée rapporte des points. Une 1ʳᵉ place vaut plus qu'une 12ᵉ (voir le détail plus bas). |
 | **Score** | Le total de points de ton équipe sur la war. On le compare à celui de l'adversaire. |
 | **Écart** | La différence entre ton score et celui de l'adversaire. Positif (« +40 »), tu domines ; négatif (« -30 »), tu es mené·e. |
 | **Pénalité** | Des points retirés à une équipe en sanction (par exemple −10, −15 ou −20). |
-| **Shock / Éclair** | L'objet **Éclair** récupéré en course. Très puissant : il rétrécit et ralentit tous les adversaires. Dans l'app, le **nombre d'éclairs obtenus** mesure la qualité du *bagging* (voir ci-dessous). Ce n'est **pas** une faute et cela **n'entre pas** dans le calcul du score. |
+| **Shock** | L'objet **Éclair** récupéré en course. Très puissant : il rétrécit et ralentit tous les adversaires. Dans l'app, le **nombre de shocks obtenus** mesure la qualité du *bagging* (voir ci-dessous). Ce n'est **pas** une faute et cela **n'entre pas** dans le calcul du score. |
 | **Bagging** | Rester volontairement à l'arrière pour récupérer des objets puissants — surtout l'éclair — et marquer gros en fin de course. C'est une vraie stratégie, aussi importante que de rouler devant. |
 | **Front-running** | L'inverse du bagging : rouler devant et défendre la tête de course. |
 | **Host** | Le joueur qui héberge la partie en ligne. S'il se déconnecte, la partie tombe. |
@@ -204,7 +204,7 @@ L'écran propose :
 En tête de l'historique, un bouton **« Voir par période »** ouvre un écran d'aide à la composition des équipes. Tu choisis **deux dates** (« Du » et « Au »), et l'app te montre, pour cette plage en **jours entiers** (de minuit le jour « Du » jusqu'à la fin du jour « Au » inclus, à l'heure de ton téléphone ; seules les wars **12 joueurs** comptent) :
 
 - l'onglet **Wars** : toutes les wars de la période ;
-- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war **en entier** sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre d'éclairs** de chacun (un joueur que l'app ne reconnaît pas y figure en « Joueur inconnu »). Comme dans les Stats, une war jouée en partie (remplacement) ne compte ni dans le nombre de wars, ni dans le score moyen ; elle compte en revanche dans le **taux de participation** (au moins une course courue). Un joueur sans aucune war entière n'est pas listé. Les éclairs, eux, sont comptés.
+- l'onglet **Joueurs** : le classement des joueurs ayant joué au moins une war **en entier** sur la période, avec le **nombre de wars jouées et le taux de participation**, le **score moyen** et le **nombre de shocks** de chacun (un joueur que l'app ne reconnaît pas y figure en « Joueur inconnu »). Comme dans les Stats, une war jouée en partie (remplacement) ne compte ni dans le nombre de wars, ni dans le score moyen ; elle compte en revanche dans le **taux de participation** (au moins une course courue). Un joueur sans aucune war entière n'est pas listé. Les shocks, eux, sont comptés.
 
 Par défaut, la période couvre la **dernière saison commencée** (le jour où une nouvelle saison est lancée, c'est encore la précédente) (ou, si ton équipe n'a aucune saison, **tout l'historique**, du jour de la première war à aujourd'hui), mais tu peux choisir n'importe quelles dates. C'est pratique pour décider qui aligner en fonction de qui a le plus joué récemment.
 
@@ -212,19 +212,19 @@ Par défaut, la période couvre la **dernière saison commencée** (le jour où 
 
 Depuis l'historique, appuie sur une war pour ouvrir son détail :
 
-- **La carte de score** : ton équipe face à l'adversaire, avec la **différence de score** au centre (verte si tu gagnes, rouge si tu perds, blanche en cas de nul, surmontée du **logo du tournoi** si la war est officielle — appuie dessus pour ouvrir la **fiche du tournoi**), les **pénalités** éventuelles de chaque camp et le **total d'éclairs** de la war.
-- **Le classement des joueurs** : chaque joueur avec ses points, **classés du meilleur au moins bon**, et son nombre d'éclairs le cas échéant.
+- **La carte de score** : ton équipe face à l'adversaire, avec la **différence de score** au centre (verte si tu gagnes, rouge si tu perds, blanche en cas de nul, surmontée du **logo du tournoi** si la war est officielle — appuie dessus pour ouvrir la **fiche du tournoi**), les **pénalités** éventuelles de chaque camp et le **total de shocks** de la war.
+- **Le classement des joueurs** : chaque joueur avec ses points, **classés du meilleur au moins bon**, et son nombre de shocks le cas échéant.
 - **Deux boutons** : **« Générer le Tab (PDF) »** (uniquement en 12 joueurs) pour créer un tableau de résultats à partager, et **« Voir l'adversaire »** pour ouvrir sa fiche détaillée.
-- **Les courses jouées** : la liste des courses de la war, chacune cliquable pour voir le détail (circuit, positions, éclairs).
+- **Les courses jouées** : la liste des courses de la war, chacune cliquable pour voir le détail (circuit, positions, shocks).
 
 ### Le détail d'une course
 
 Depuis le détail d'une war, appuie sur une course pour l'ouvrir :
 
 - **Le circuit** joué, avec le score de la course et l'écart.
-- **Les positions de chaque joueur**, avec le nombre d'éclairs obtenus si applicable (affiché « xn », 3 au maximum par joueur et par course).
+- **Les positions de chaque joueur**, avec le nombre de shocks obtenus si applicable (affiché « xn », 3 au maximum par joueur et par course).
 
-Tant qu'une war **n'est pas encore validée**, tu peux **éditer** n'importe laquelle de ses courses (bouton « Éditer la course ») : corriger le circuit, une position, ou le nombre d'éclairs (3 au maximum par joueur). Une fois la war validée, les courses ne sont plus modifiables.
+Tant qu'une war **n'est pas encore validée**, tu peux **éditer** n'importe laquelle de ses courses (bouton « Éditer la course ») : corriger le circuit, une position, ou le nombre de shocks (3 au maximum par joueur). Une fois la war validée, les courses ne sont plus modifiables.
 
 ---
 
@@ -244,8 +244,8 @@ Ces deux réglages sont complémentaires : la saison choisit **quelles** wars co
 Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuelles » ou en « Équipe ») :
 
 - **Le bilan** : ton **winrate** en grand, le décompte **Victoires / Nuls / Défaites** et une barre proportionnelle. Sur les périodes « 5 dern. » et « 10 dern. », une flèche ↗ / ↘ avec un pourcentage indique l'évolution du winrate (rien en « Saison » ni « Tout l'historique »).
-- **Les indicateurs** : une grille de tuiles (score par war, position moyenne, régularité, marges, pénalités, éclairs, taux de participation…). Beaucoup affichent une **flèche d'évolution** par rapport à la moyenne de toutes les wars **de la saison sélectionnée**. Chaque indicateur est expliqué au [chapitre 12](#12-comprendre-tes-statistiques).
-- **Ta contribution** (en vue Individuelles) : la part des points de l'équipe que tu apportes, et ta part d'éclairs (ton poids dans le bagging collectif).
+- **Les indicateurs** : une grille de tuiles (score par war, position moyenne, régularité, marges, pénalités, shocks, taux de participation…). Beaucoup affichent une **flèche d'évolution** par rapport à la moyenne de toutes les wars **de la saison sélectionnée**. Chaque indicateur est expliqué au [chapitre 12](#12-comprendre-tes-statistiques).
+- **Ta contribution** (en vue Individuelles) : la part des points de l'équipe que tu apportes, et ta part de shocks (ton poids dans le bagging collectif).
 - **Forme & séries** puis **Records & séries** : ta dynamique du moment, tes meilleurs et pires passages, tes courses parfaites (Top 6) et complètement ratées (Bot 6).
 - **La répartition des positions** (vue Individuelles seulement) : un histogramme montrant à quelles places tu finis le plus souvent.
 - **Les podiums Circuits et Adversaires** : le Top 3 et le Flop 3 de tes circuits et adversaires, avec un choix de tri (par nombre de fois joué, par winrate ou par score).
@@ -253,7 +253,7 @@ Voici ce que tu y trouves (le contenu s'adapte selon que tu es en « Individuell
   - Par **winrate** ou **score**, seuls les circuits et adversaires joués **au moins 3 fois** sont classés, pour qu'un résultat isolé ne fausse pas le podium. Les **classements entiers** (« voir tout » des circuits et des adversaires) appliquent la même règle : triés par winrate ou score, ils masquent les éléments joués moins de 3 fois (message « pas de données » si aucun ne reste) ; triés par nombre de fois joué, ils les montrent tous. « Voir tout » reprend la période et le tri choisis.
   - Un même circuit, adversaire ou joueur (fiches circuit et adversaire) n'apparaît **jamais à la fois** dans le Top et dans le Flop. S'il n'y en a pas assez pour remplir une ligne, un message l'indique.
   - En vue **Individuelles**, les stats d'un circuit ne comptent que les courses **que tu as réellement courues**, et la **position moyenne** affichée est la vraie moyenne de tes places (ex. « 4,5 »). Le tri correspondant s'appelle alors **« Position »** et te classe sur cette position moyenne.
-- **Contributeurs** et **Meilleurs baggeurs** (en vue Équipe) : le classement des joueurs de l'équipe selon leur part de points, puis selon leur part d'éclairs.
+- **Contributeurs** et **Meilleurs baggeurs** (en vue Équipe) : le classement des joueurs de l'équipe selon leur part de points, puis selon leur part de shocks.
 
 Sur beaucoup d'indicateurs, un petit **bouton d'information (ⓘ)** ouvre une explication en une phrase, pour ne jamais rester bloqué sur le sens d'une stat.
 
@@ -311,7 +311,7 @@ L'onglet s'affiche d'abord avec les données enregistrées sur ton téléphone ;
 - **Les informations** : nombre de membres, d'alliés et date de création.
 - **Deux sous-onglets « Membres » / « Alliés »** :
   - **Membres** : la liste des joueurs de l'équipe, avec leur **rôle réel** (Leader, Manager, Admin, Membre). Regroupés par roster si l'équipe en a plusieurs. Appuie sur un membre pour ouvrir sa fiche (si elle ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent).
-  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un allié »** (Admins et Leaders) pour en enregistrer un nouveau. Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre, depuis l'onglet Équipe de ton Profil (la fiche d'une équipe ouverte depuis l'Annuaire n'a pas de bouton d'ajout). Si ton rôle ne peut pas être lu (hors ligne), le même message s'affiche, depuis les deux points d'entrée. Elle se lance à partir de 3 caractères : un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien, ou un message d'erreur réseau. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
+  - **Alliés** : la liste des renforts, plus un bouton **« Ajouter un allié »** (Admins et Leaders) pour en enregistrer un nouveau. Sans allié, la liste affiche « Aucun allié pour le moment ». Si l'enregistrement échoue, un message « Échec de l'ajout de l'allié » s'affiche, la fenêtre d'ajout se ferme et rien n'est ajouté (même chose depuis le profil d'un joueur). La recherche et ses résultats sont remis à zéro à chaque ouverture de la fenêtre, depuis l'onglet Équipe de ton Profil (la fiche d'une équipe ouverte depuis l'Annuaire n'a pas de bouton d'ajout). Si ton rôle ne peut pas être lu (hors ligne), le même message s'affiche, depuis les deux points d'entrée. Elle se lance à partir de 3 caractères : un loader s'affiche pendant la recherche, puis « Aucun résultat » s'il n'y a rien, ou un message d'erreur réseau. Les joueurs déjà membres de l'équipe ou déjà alliés n'apparaissent pas dans les résultats (exclusion par identifiant, jamais par nom).
 - Si tu es **Leader**, un bouton **« Démarrer une nouvelle saison »** apparaît (voir le [chapitre 15](#15-rôles-saisons-et-réglages)).
 
 Les **pastilles de rôle** ont chacune une couleur : **Leader** et **Manager** en or, **Admin** en bleu, **Membre / Allié** en blanc.
@@ -325,7 +325,7 @@ L'**Annuaire** (écran titré « Registre ») te permet de chercher n'importe qu
 Deux onglets :
 
 - **Joueurs** — Tape un nom (à partir de **3 caractères**) : la recherche se lance après une courte pause de frappe, et seul le dernier terme tapé donne ses résultats. Un loader s'affiche pendant la recherche, puis le message « Aucun résultat » s'il n'y a rien ou un message d'erreur réseau (par exemple hors connexion) ; la recherche ne remonte que les premiers résultats, affine le terme pour cibler un joueur. Appuie sur un résultat pour ouvrir son profil. Depuis le profil d'un joueur qui n'est pas dans ton équipe, un Admin ou un Leader peut l'**ajouter comme allié**.
-- **Équipes** — Cherche une équipe par nom ou par tag parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs) ; la recherche ignore la casse et les accents. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs) : les membres apparaissent avec leurs initiales, puis les photos s'affichent. Si la fiche ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent. Une requête sans équipe correspondante affiche « Aucun résultat ». Les textes saisis dans les deux onglets sont conservés : au retour d'un profil, les champs et les listes filtrées sont retrouvés.
+- **Équipes** — Cherche une équipe par nom ou par tag (ceux de l'équipe comme ceux de ses rosters) parmi les équipes déjà synchronisées sur ton téléphone (équipes Mario Kart World actives d'au moins 6 joueurs) ; la recherche ignore la casse et les accents. Appuie sur un résultat pour ouvrir son profil (rosters et joueurs) : les membres apparaissent avec leurs initiales, puis les photos s'affichent. Si la fiche ne peut pas être chargée, un message et un bouton **Recommencer** s'affichent. Une requête sans équipe correspondante affiche « Aucun résultat ». Les textes saisis dans les deux onglets sont conservés : au retour d'un profil, les champs et les listes filtrées sont retrouvés.
 
 ---
 
@@ -343,7 +343,7 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 ### Étape 1 — Choisir l'adversaire
 
-- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag »**. La recherche ignore la casse et les accents et fonctionne aussi sur les noms de rosters ; « Aucun résultat » s'affiche si elle ne trouve rien. Si tu reviens à cette étape, ta recherche est conservée et la liste reste filtrée.
+- Cherche l'équipe adverse dans le champ **« Rechercher une équipe / un tag… »**. La recherche ignore la casse et les accents et fonctionne aussi sur les noms de rosters ; « Aucun résultat » s'affiche si elle ne trouve rien. Si tu reviens à cette étape, ta recherche est conservée et la liste reste filtrée.
 - **Ta propre équipe n'est pas proposée** si elle n'a qu'un roster ; si elle en a plusieurs, elle apparaît mais aucun des rosters dont tu fais partie n'est sélectionnable.
 - Appuie sur l'équipe voulue.
   - Si elle n'a **qu'un seul roster**, il est retenu automatiquement et tu passes à l'étape suivante.
@@ -367,12 +367,12 @@ Depuis le pôle **Wars**, appuie sur le bouton **« + » (Créer une war)** en h
 
 ### La war en cours
 
-Une fois la war lancée, tu arrives sur l'écran de suivi (si le serveur refuse la lecture de la war et que rien n'est encore affiché, il indique « Impossible de lire la war en cours ») :
+Une fois la war lancée, tu arrives sur l'écran de suivi (si le serveur refuse la lecture de la war, il indique « Impossible de lire la war en cours » ; une war déjà affichée le reste, sans plus se mettre à jour, avec le message en tête d'écran) :
 
-- **La carte de score** : ton équipe face à l'adversaire, la différence au centre (colorée, surmontée du **logo du tournoi** si la war est officielle, qui ouvre la **fiche du tournoi**), les pénalités éventuelles, le total d'éclairs et le **nombre de courses restantes**.
-- **Les scores des joueurs** : chaque joueur avec ses points cumulés (et une pastille d'éclair si applicable).
+- **La carte de score** : ton équipe face à l'adversaire, la différence au centre (colorée, surmontée du **logo du tournoi** si la war est officielle, qui ouvre la **fiche du tournoi**), les pénalités éventuelles, le total de shocks et le **nombre de courses restantes**.
+- **Les scores des joueurs** : chaque joueur avec ses points cumulés (et une pastille de shock si applicable).
 - **Les actions** : un bouton principal **« Course suivante »** et un bouton **« Plus d'actions »**.
-- **Les courses déjà jouées** : une grille de tuiles, une par course, avec le circuit, le score et les éclairs. Appuie sur une course pour la revoir ou la corriger.
+- **Les courses déjà jouées** : une grille de tuiles, une par course, avec le circuit, le score et les shocks. Appuie sur une course pour la revoir ou la corriger.
 
 > **Tu as changé de téléphone, réinstallé l'app ou été déconnecté·e en pleine war ?** Pas de panique : si tu es bien la personne qui a créé la war, l'application **retrouve automatiquement** tes droits d'édition et tu peux reprendre la saisie.
 
@@ -382,17 +382,17 @@ Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
 1. **Circuit** — Cherche (sans tenir compte de la casse ni des accents) et choisis le circuit joué (« Aucun résultat » s'affiche si la recherche ne trouve rien).
 2. **Positions** — La course ne se saisit qu'avec une composition de **6 joueurs** : sinon le message « Line-up incomplète » t'invite à actualiser tes données depuis ton profil. Saisis la position d'arrivée **joueur par joueur** : pour chaque joueur, appuie sur sa place (de 1 à 12). Les places déjà prises disparaissent de la grille. Après la dernière position, tu passes au résumé. Une erreur de saisie ? Le **retour** (bouton retour du téléphone ou flèche **←** en haut) annule la **dernière position saisie** : la place redevient libre et c'est de nouveau au joueur concerné. Répète-le pour annuler plusieurs positions, dans l'ordre inverse ; sans aucune position saisie, le retour te ramène à l'étape précédente. Le bouton **« Précédent »**, lui, revient directement à l'étape précédente et efface toute la saisie.
-3. **Résumé** — L'app affiche le **score de la course** (calculé automatiquement) et te permet, pour chaque joueur, d'**ajouter ou retirer des éclairs** (3 au maximum par joueur et par course) avec les boutons « − » et « + » (« − » est grisé à 0 éclair, « + » à 3). Appuie sur **« Confirmer »** pour enregistrer la course.
+3. **Résumé** — L'app affiche le **score de la course** (calculé automatiquement) et te permet, pour chaque joueur, d'**ajouter ou retirer des shocks** (3 au maximum par joueur et par course) avec les boutons « − » et « + » (« − » est grisé à 0 éclair, « + » à 3). Appuie sur **« Confirmer »** pour enregistrer la course.
 
 > En 24 joueurs, une étape **Intermission** s'ajoute (un second circuit enchaîné, optionnel).
 
 ### Corriger une course déjà saisie
 
-Tu t'es trompé·e sur une place ou sur un nombre d'éclairs ? Tant que la war **n'est pas encore validée**, tu peux revenir sur n'importe quelle course enregistrée pour la corriger. Depuis la war en cours (ou depuis le détail d'une course), ouvre la course concernée puis appuie sur **« Éditer la course »**. Tu peux alors ajuster :
+Tu t'es trompé·e sur une place ou sur un nombre de shocks ? Tant que la war **n'est pas encore validée**, tu peux revenir sur n'importe quelle course enregistrée pour la corriger. Depuis la war en cours (ou depuis le détail d'une course), ouvre la course concernée puis appuie sur **« Éditer la course »**. Tu peux alors ajuster :
 
 - le **circuit** joué (un champ de recherche filtre la liste, sans tenir compte de la casse ni des accents ; « Aucun circuit trouvé. » s'affiche si rien ne correspond) ;
 - les **positions** d'arrivée de chaque joueur (les places doivent rester toutes différentes) ;
-- le **nombre d'éclairs** de chaque joueur.
+- le **nombre de shocks** de chaque joueur.
 
 Appuie sur **« Confirmer »** pour enregistrer tes corrections : le score de la war est recalculé automatiquement. Une fois la war validée, les courses ne sont plus modifiables.
 
@@ -421,13 +421,13 @@ Une fois validée, la war rejoint ton **historique** (pôle Wars) et l'écran de
 
 Cette section explique, en langage simple, **ce que veut dire chaque statistique**, comment la lire et comment t'en servir. Toutes portent sur les wars 12 joueurs. Rappels : une **war** = un match, une **course** = une course d'une war, le **winrate** = le pourcentage de wars gagnées, **all-time** = sur tout l'historique.
 
-Tous les pourcentages sont **arrondis au centième** et affichés au même format partout, sans zéros inutiles : `50 %`, `33,5 %`, `33,33 %`. Quand des parts couvrent tout un ensemble (Top 6 / Bot 6), leur somme affichée fait **exactement 100 %**. La part de points d'un contributeur se calcule sur **ses propres wars entières** (ses points ÷ les points de l'équipe sur ces wars), sa part d'éclairs sur **toutes les wars où il a couru au moins une course** (ses éclairs ÷ les éclairs de l'équipe sur ces wars) ; les parts des contributeurs ne somment donc pas à 100 %.
+Tous les pourcentages sont **arrondis au centième** et affichés au même format partout, sans zéros inutiles : `50 %`, `33,5 %`, `33,33 %`. Quand des parts couvrent tout un ensemble (Top 6 / Bot 6), leur somme affichée fait **exactement 100 %**. La part de points d'un contributeur se calcule sur **ses propres wars entières** (ses points ÷ les points de l'équipe sur ces wars), sa part de shocks sur **toutes les wars où il a couru au moins une course** (ses shocks ÷ les shocks de l'équipe sur ces wars) ; les parts des contributeurs ne somment donc pas à 100 %.
 
 Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuelles » = **toi**, « Équipe » = **le collectif**). Quand la lecture diffère, c'est précisé.
 
 ### Les stats de bilan
 
-- **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war, parts de points, classement des contributeurs), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de course (position moyenne, répartition des positions, courses gagnées, Top 6 / Bot 6, circuits). Tous les **éclairs** de ces courses comptent aussi (un éclair est lié à un circuit, pas à une war) : éclairs / war, parts d'éclairs, classements de baggeurs. En « 5 dern. » / « 10 dern. », ces stats partent de ta 5ᵉ / 10ᵉ dernière war jouée en entier. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
+- **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war, parts de points, classement des contributeurs), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de course (position moyenne, répartition des positions, courses gagnées, Top 6 / Bot 6, circuits). Tous les **shocks** de ces courses comptent aussi (un éclair est lié à un circuit, pas à une war) : shocks / war, parts de shocks, classements de baggeurs. En « 5 dern. » / « 10 dern. », ces stats partent de ta 5ᵉ / 10ᵉ dernière war jouée en entier. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
 - **Taux de participation** — La part des wars de l'équipe où tu as couru **au moins une course**, remplacement compris. Il peut donc dépasser le rapport entre tes wars jouées et les wars de l'équipe. En « 5 dern. » / « 10 dern. », il porte sur les wars de l'équipe depuis ta 5ᵉ / 10ᵉ dernière war jouée en entier.
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
 - **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats (affiché « V · N · D » en français, « W · D · L » en anglais ; les libellés « Tops » / « Bottoms », « Top 3 », « Bot 3 » des cartes de stats et du Tab suivent aussi la langue). Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
@@ -438,7 +438,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 
 - **Position moyenne** (toi) — Ta place moyenne sur une course, affichée en **décimal**, arrondie à 1 décimale partout, sans zéro final (ex. « 4,5 » ; 6,18 s'affiche « 6,2 »), et calculée sur les courses que tu as réellement courues. Plus tu es **proche de la 1ʳᵉ place**, mieux c'est. C'est le seul cas où un chiffre **plus bas** est meilleur.
 - **Score moyen par course** (équipe) — Les points moyens marqués par l'équipe sur une course, exprimés en écart. Plus c'est haut, mieux c'est.
-- **Maps gagnées** — La part des **courses** remportées par l'équipe (en vue Individuelles : parmi celles que tu as courues). C'est utile pour repérer une équipe qui gagne les courses mais perd les wars serrées (ou l'inverse).
+- **Courses gagnées** — La part des **courses** remportées par l'équipe (en vue Individuelles : parmi celles que tu as courues). C'est utile pour repérer une équipe qui gagne les courses mais perd les wars serrées (ou l'inverse).
 - **Répartition des positions** — Un histogramme montrant à quelles places tu finis le plus souvent. Concentré près de la 1ʳᵉ place = joueur de tête ; étalé = résultats variables.
 
 ### Les stats de régularité et de marge
@@ -465,17 +465,17 @@ Toutes les séries sont calculées dans l'**ordre réel des wars** (par date).
 
 Ce sont des cas **exacts** : une course répartie entre le haut et le bas du classement n'est ni un Top 6 ni un Bot 6. En vue Individuelles, seules comptent les courses que tu as courues.
 
-### Le bagging et les éclairs
+### Le bagging et les shocks
 
-- **Shocks / war** — Le nombre moyen d'**éclairs obtenus** par war. C'est la mesure de ton *bagging* (rester à l'arrière pour farmer des objets puissants). Un éclair obtenu est compté même si tu ne l'utilises pas. Tous les éclairs de tes courses comptent, wars partielles comprises : en vue Individuelles, la moyenne porte sur toutes les wars où tu as couru au moins une course.
+- **Shocks / war** — Le nombre moyen d'**shocks obtenus** par war. C'est la mesure de ton *bagging* (rester à l'arrière pour farmer des objets puissants). Un éclair obtenu est compté même si tu ne l'utilises pas. Tous les shocks de tes courses comptent, wars partielles comprises : en vue Individuelles, la moyenne porte sur toutes les wars où tu as couru au moins une course.
 
-  **À lire avec nuance :** un grand nombre d'éclairs veut dire que tu bagges beaucoup, ce qui est **précieux** pour l'équipe — mais ce n'est **pas** relié à ta position finale, et il n'y a **pas** de « baggeur attitré » : les rôles changent en pleine course (un joueur devant peut se mettre à bagger, un baggeur qui tire un bon objet peut remonter). C'est pourquoi l'évolution de cette stat s'affiche **sans couleur** : ni « plus » ni « moins » n'est forcément « mieux ». Et rappel : les éclairs **n'entrent pas** dans le calcul du score. De même, une position moyenne basse ou des Bot 6 ne sont pas un mauvais signe pour un joueur qui bag.
+  **À lire avec nuance :** un grand nombre de shocks veut dire que tu bagges beaucoup, ce qui est **précieux** pour l'équipe — mais ce n'est **pas** relié à ta position finale, et il n'y a **pas** de « baggeur attitré » : les rôles changent en pleine course (un joueur devant peut se mettre à bagger, un baggeur qui tire un bon objet peut remonter). C'est pourquoi l'évolution de cette stat s'affiche **sans couleur** : ni « plus » ni « moins » n'est forcément « mieux ». Et rappel : les shocks **n'entrent pas** dans le calcul du score. De même, une position moyenne basse ou des Bot 6 ne sont pas un mauvais signe pour un joueur qui bag.
 
 ### La contribution
 
-- **Ta contribution** (toi) — La part des points de l'équipe que tu apportes toi-même. Dans une équipe de 6, une contribution « moyenne » tourne autour de 16-17 % ; nettement au-dessus, tu es un moteur de l'équipe. En « 5 dern. » / « 10 dern. », la part de points et la part d'éclairs portent sur ta période : elles peuvent différer de ta ligne du classement « Contributeurs », calculé sur les dernières wars de l'équipe.
+- **Ta contribution** (toi) — La part des points de l'équipe que tu apportes toi-même. Dans une équipe de 6, une contribution « moyenne » tourne autour de 16-17 % ; nettement au-dessus, tu es un moteur de l'équipe. En « 5 dern. » / « 10 dern. », la part de points et la part de shocks portent sur ta période : elles peuvent différer de ta ligne du classement « Contributeurs », calculé sur les dernières wars de l'équipe.
 - **Contributeurs** (équipe) — Le classement des joueurs par part de points apportés.
-- **Meilleurs baggeurs** (équipe) — Le même principe, mais classé par part d'éclairs obtenus. Un joueur qui n'a que des wars partielles y figure (winrate « - »), pas dans les Contributeurs.
+- **Meilleurs baggeurs** (équipe) — Le même principe, mais classé par part de shocks obtenus. Un joueur qui n'a que des wars partielles y figure (winrate « - »), pas dans les Contributeurs.
 
 ### La forme récente et son évolution
 
@@ -483,7 +483,7 @@ Plusieurs écrans comparent ta forme **récente** à la moyenne de toutes les wa
 
 - pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ; la flèche du winrate n'apparaît que sur les périodes « 5 dern. » et « 10 dern. » ; en vue Équipe, le chiffre des tuiles « Écart moyen » et « Score moy./map » est la différence entre les deux écarts affichés (période choisie et toute la sélection) ;
 - pour la **position moyenne** : une **baisse** est bonne (couleur inversée), puisqu'être plus proche de la 1ʳᵉ place est meilleur ; son écart s'affiche avec **une décimale** (ex. « +0,3 ») et disparaît s'il s'arrondit à 0 ;
-- pour les **éclairs** : le pôle Stats n'affiche aucune évolution.
+- pour les **shocks** : le pôle Stats n'affiche aucune évolution.
 
 **Petit échantillon :** si tu as joué moins de wars que la fenêtre demandée (par exemple 3 wars pour une fenêtre de 10), l'app affiche ce qu'elle a et **n'invente pas** d'évolution trompeuse.
 
@@ -497,7 +497,7 @@ Au-delà des chiffres globaux, l'application propose des **fiches dédiées** po
 
 **Comment y accéder :** depuis le pôle **Classements** (onglet Adversaires), ou depuis le détail d'une war (bouton « Voir l'adversaire »).
 
-Tu y trouves tout ce que tu dois savoir avant de les affronter : le **nombre de confrontations** et la date de la dernière, le **bilan face à eux** (winrate coloré : rouge si tu es en dessous de 50 %, vert au-dessus), tes **5 dernières wars** contre eux, tes **séries** face à eux, ton **score / écart moyen** (en vue « Joueur », le score moyen et le winrate affichent « - » si tu n'as joué aucune war en entier contre eux), tes **éclairs** contre eux (au total et par war ; en vue « Joueur », la moyenne porte sur toutes les wars contre eux où tu as couru au moins une course), ainsi que les **circuits qui te réussissent le mieux (ou le moins)** contre cette équipe. En vue Équipe, tu vois aussi quels **pilotes** et quels **baggeurs** de ton équipe performent le mieux face à eux : leur « Joué » compte les wars où ils ont couru au moins une course ; la position et le winrate des pilotes, comme les éclairs et la part des baggeurs, portent sur toutes leurs courses (part rapportée à tous les éclairs de l'équipe contre cet adversaire). Tout en bas, l'**historique** de tes wars contre cet adversaire.
+Tu y trouves tout ce que tu dois savoir avant de les affronter : le **nombre de confrontations** et la date de la dernière, le **bilan face à eux** (winrate coloré : rouge si tu es en dessous de 50 %, vert au-dessus), tes **5 dernières wars** contre eux, tes **séries** face à eux, ton **score / écart moyen** (en vue « Joueur », le score moyen et le winrate affichent « - » si tu n'as joué aucune war en entier contre eux), tes **shocks** contre eux (au total et par war ; en vue « Joueur », la moyenne porte sur toutes les wars contre eux où tu as couru au moins une course), ainsi que les **circuits qui te réussissent le mieux (ou le moins)** contre cette équipe. En vue Équipe, tu vois aussi quels **pilotes** et quels **baggeurs** de ton équipe performent le mieux face à eux : leur « Joué » compte les wars où ils ont couru au moins une course ; la position et le winrate des pilotes, comme les shocks et la part des baggeurs, portent sur toutes leurs courses (part rapportée à tous les shocks de l'équipe contre cet adversaire). Tout en bas, l'**historique** de tes wars contre cet adversaire.
 
 Un sélecteur **« Joueur » / « Équipe »** te laisse voir ces stats de ton point de vue personnel ou de celui du collectif.
 
@@ -507,7 +507,7 @@ Les podiums de **circuits** (fiche adversaire) et d'**adversaires** (fiche circu
 
 **Comment y accéder :** depuis le pôle **Classements** (onglet Circuits).
 
-Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performance** (winrate de course, coloré selon un seuil), le **score moyen** de l'équipe, ta **position moyenne** (« - » si tu n'as jamais couru ce circuit), tes **éclairs**, la **répartition des positions** sur ce circuit, et — en vue Équipe — quels **pilotes** et **baggeurs** de ton équipe brillent sur ce circuit, ainsi que les **adversaires** rencontrés dessus. Utile pour décider quels circuits privilégier ou éviter.
+Elle rassemble tout sur un circuit : le **nombre de fois joué**, ta **performance** (winrate de course, coloré selon un seuil), le **score moyen** de l'équipe, ta **position moyenne** (« - » si tu n'as jamais couru ce circuit), tes **shocks**, la **répartition des positions** sur ce circuit, et — en vue Équipe — quels **pilotes** et **baggeurs** de ton équipe brillent sur ce circuit, ainsi que les **adversaires** rencontrés dessus. Utile pour décider quels circuits privilégier ou éviter.
 
 ### La fiche statistique d'un joueur
 
@@ -530,7 +530,7 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 - Renseigne le **nom et le score** de chaque joueur adverse (le score n'accepte que des chiffres ; une ligne entièrement vide est ignorée ; un nom sans score, ou l'inverse, bloque la génération, HLorenzi comme classique). Ta saisie est conservée à la rotation de l'écran.
 - Choisis un **style** parmi ceux du générateur de HLorenzi (gb.hlorenzi.com) : **Dark** (sélectionné par défaut), **Light** (tous deux avec le circuit en fond) ou **Atlas League** (sans image de fond).
 - **Lisibilité automatique** : en **Dark**, le texte est toujours **blanc** ; en **Light**, l'app choisit le texte **noir ou blanc** selon le circuit. Si le circuit est trop clair (ou trop sombre) pour que le texte se lise bien, il est légèrement voilé (assombri ou éclairci) pour garantir un bon contraste.
-- Appuie sur **« Générer le tab (HLorenzi) »** : l'app vérifie que chaque ligne renseignée a un nom **et** un score (sinon un message l'indique) puis que les scores sont cohérents, envoie la war au générateur de HLorenzi et affiche un **aperçu** du tab (tags et noms des rosters, joueurs et scores, pénalités, écart entre les équipes, classement individuel ; circuit au meilleur score en fond, sauf en Atlas League). Appuie ensuite sur **« Partager le tab »** pour ouvrir le menu de partage ; à partir d'Android 10, l'image est aussi enregistrée dans tes images (sur Android 9, elle est seulement partagée).
+- Appuie sur **« Générer le tab (HLorenzi) »** : l'app vérifie que chaque ligne renseignée a un nom **et** un score (sinon un message l'indique) puis que les scores sont cohérents, envoie la war au générateur de HLorenzi et affiche un **aperçu** du tab (tags et noms des rosters, joueurs et scores, pénalités, écart entre les équipes, classement individuel ; circuit au meilleur score en fond, sauf en Atlas League). Modifier un champ, le nombre de lignes ou le style efface l'aperçu : il faut régénérer. Appuie ensuite sur **« Partager le tab »** pour ouvrir le menu de partage ; à partir d'Android 10, l'image est aussi enregistrée dans tes images (sur Android 9, elle est seulement partagée).
 - Si le générateur est injoignable (pas de réseau, service indisponible), un message te prévient et l'app génère **à la place le tab classique**.
 - **« Générer le tab (classique) »**, juste en dessous, génère toujours le tab de l'app, sans connexion (logos, tags, scores de chaque camp — pénalités comprises, meilleurs joueurs avec médailles), et ouvre directement le menu de partage, avec le même enregistrement dans tes images à partir d'Android 10. Les rangs au-delà des médailles s'écrivent dans la langue (« 4e » en français, « 4th » en anglais). Si la war est à égalité, aucune équipe n'est désignée vainqueur (ni couronne ni médaille d'argent en tête). La taille de police du téléphone ne change pas l'image.
 
@@ -599,7 +599,7 @@ Non. Cela arrive quand une équipe adverse a disparu du registre ou n'a jamais �
 **Pourquoi une même équipe peut-elle apparaître sur deux lignes dans Classements › Adversaires ?**
 Chaque adversaire rencontré a sa ligne : un roster, une ancienne war enregistrée au nom de l'équipe entière, « 6v6 Squad » ou une « Équipe inconnue ». Rien n'est fusionné.
 
-**Les éclairs (shocks) me font-ils gagner ?**
+**Les shocks (shocks) me font-ils gagner ?**
 Pas directement : ils **n'entrent pas** dans le calcul du score. Ils mesurent la qualité de ton *bagging*, une stratégie précieuse, mais indépendante de ta position finale.
 
 **Pourquoi certaines statistiques ne s'affichent pas ?**

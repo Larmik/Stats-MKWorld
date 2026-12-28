@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextFieldDefaults
@@ -38,13 +37,9 @@ fun MKTextField(
     modifier: Modifier = Modifier.fillMaxWidth(),
     value: String,
     onValueChange: (String) -> Unit,
-    label: @Composable (() -> Unit)? = null,
     placeHolderRes: Int? = null,
     placeHolder: String? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
-    keyboardActions: KeyboardActions = KeyboardActions(),
     imeAction: ImeAction = ImeAction.Unspecified,
     backgroundColor: Color = Colors.transparent,
     borderColor: Color = Colors.white,
@@ -83,7 +78,6 @@ fun MKTextField(
             ),
             cursorBrush = SolidColor(textColor),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-            keyboardActions =  keyboardActions,
             interactionSource = interactionSource,
             singleLine = true,
             maxLines = 1,
@@ -99,9 +93,6 @@ fun MKTextField(
                             fontSize = 13
                         )
                     },
-                    label = label,
-                    leadingIcon = leadingIcon,
-                    trailingIcon = trailingIcon,
                     singleLine = true,
                     enabled = true,
                     interactionSource = interactionSource,

@@ -1,16 +1,23 @@
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
-import androidx.compose.ui.res.pluralStringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
@@ -25,12 +32,12 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumSectionCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
-import fr.harmoniamk.statsmkworld.ui.stats.StatTile
-import fr.harmoniamk.statsmkworld.ui.stats.StatTiles
+import fr.harmoniamk.statsmkworld.ui.stats.StatTileCell
 import fr.harmoniamk.statsmkworld.ui.stats.mapStatsDetailSections
 
 /**
@@ -155,4 +162,37 @@ fun MapDetailScreen(
     }
 }
 
+/**
+ * Grille régulière de « tuiles » valeur + libellé (fond translucide), [columns] colonnes à
+ * poids égal, toutes de même largeur. [accent] optionnel colore la valeur.
+ */
+@Composable
+private fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
+    tiles.chunked(columns).forEach { rowTiles ->
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = Spacing.s8).height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s8)
+        ) {
+            rowTiles.forEach { tile ->
+                StatTileCell(
+                    value = tile.value,
+                    label = tile.label,
+                    valueStyle = TextStyles.urbanist18White,
+                    valueColor = tile.accent,
+                    labelMaxLines = 2,
+                    borderColor = tile.borderColor,
+                    contentPadding = PaddingValues(Spacing.s10)
+                )
+            }
+            repeat(columns - rowTiles.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
 
+/** Tuile valeur + libellé pour [StatTiles] : [accent]/[borderColor] optionnels (Top6/Bot6). */
+private class StatTile(
+    val label: String,
+    val value: String,
+    val accent: Color? = null,
+    val borderColor: Color? = null
+)

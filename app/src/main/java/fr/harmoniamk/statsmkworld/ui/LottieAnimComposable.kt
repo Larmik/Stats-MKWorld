@@ -21,9 +21,9 @@ fun LottieAnimComposable(
         restartOnPlay = false
     )
 
-    return LottieAnimation(
+    LottieAnimation(
         composition = composition,
-        progress = lottieAnimation,
+        progress = { lottieAnimation },
         modifier = modifier
     )
 }

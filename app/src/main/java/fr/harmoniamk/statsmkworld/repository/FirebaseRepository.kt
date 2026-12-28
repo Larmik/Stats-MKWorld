@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import fr.harmoniamk.statsmkworld.model.firebase.Role
 import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -14,32 +13,32 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
+import fr.harmoniamk.statsmkworld.extension.awaitResult
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.toSeason
 import fr.harmoniamk.statsmkworld.extension.toUser
 import fr.harmoniamk.statsmkworld.extension.toWar
+import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.Season
 import fr.harmoniamk.statsmkworld.model.firebase.Tag
-import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
-import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.model.firebase.User
 import fr.harmoniamk.statsmkworld.model.firebase.War
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.coroutines.resume
 
 private const val FIREBASE_TIMEOUT_MS = 10_000L
 
@@ -123,11 +122,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     override suspend fun signInAnonymously(): Boolean =
         withTimeoutOrNull(FIREBASE_TIMEOUT_MS) {
             authMutex.withLock {
-                isUserConnected() || suspendCancellableCoroutine<Boolean> { cont ->
-                    Firebase.auth.signInAnonymously()
-                        .addOnSuccessListener { cont.resume(true) }
-                        .addOnFailureListener { cont.resume(false) }
-                }
+                isUserConnected() || Firebase.auth.signInAnonymously().awaitResult().isSuccess
             }
         } ?: false
 
@@ -141,21 +136,11 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     /** Attend la complétion d'un `get()` Firebase ; renvoie `null` en cas d'échec ou de dépassement du délai (hors ligne). */
     private suspend fun Task<DataSnapshot>.awaitSnapshot(): DataSnapshot? =
-        withTimeoutOrNull(FIREBASE_TIMEOUT_MS) {
-            suspendCancellableCoroutine<DataSnapshot?> { cont ->
-                addOnSuccessListener { cont.resume(it) }
-                addOnFailureListener { cont.resume(null) }
-            }
-        }
+        withTimeoutOrNull(FIREBASE_TIMEOUT_MS) { awaitResult().getOrNull() }
 
     /** Attend la complétion d'une écriture Firebase ; `false` en cas d'échec ou de dépassement du délai (hors ligne : l'écriture reste en file RTDB, d'où les lectures préalables qui conditionnent les écritures). */
     private suspend fun Task<Void>.awaitWrite(): Boolean =
-        withTimeoutOrNull(FIREBASE_TIMEOUT_MS) {
-            suspendCancellableCoroutine<Boolean> { cont ->
-                addOnSuccessListener { cont.resume(true) }
-                addOnFailureListener { cont.resume(false) }
-            }
-        } ?: false
+        withTimeoutOrNull(FIREBASE_TIMEOUT_MS) { awaitResult().isSuccess } ?: false
 
     override suspend fun getRole(teamId: String, id: String): Int? = withContext(Dispatchers.IO) {
         database.child("users").child(teamId).child(id).read()

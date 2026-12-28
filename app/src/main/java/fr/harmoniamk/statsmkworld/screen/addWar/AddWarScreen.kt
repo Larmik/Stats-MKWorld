@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -45,7 +44,6 @@ import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
 import fr.harmoniamk.statsmkworld.extension.displayName
 import fr.harmoniamk.statsmkworld.extension.isEngaged
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.toTeamColor
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.RosterInfo
@@ -207,7 +205,7 @@ private fun ColumnScope.OpponentStep(
                     modifier = Modifier.fillMaxWidth(),
                     initials = team.tag.take(3),
                     avatarColor = team.color.toTeamColor(),
-                    avatarUrl = team.logo?.mkcentralUrl,
+                    avatarUrl = team.logo,
                     name = team.name,
                     subtitle = when {
                         rosterCount > 1 -> stringResource(R.string.addwar_rosters_count, rosterCount)
@@ -344,7 +342,7 @@ private fun ColumnScope.RecapStep(
                 modifier = Modifier.fillMaxWidth(),
                 initials = preview.tag.take(3),
                 avatarColor = preview.color.toTeamColor(),
-                avatarUrl = preview.logo?.mkcentralUrl,
+                avatarUrl = preview.logo,
                 name = preview.name,
                 subtitle = preview.tag
             )

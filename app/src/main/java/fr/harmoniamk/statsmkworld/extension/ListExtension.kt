@@ -23,6 +23,10 @@ fun List<Maps>.displayedMap(): Maps? = lastOrNull()
 /** Tag affiché sous le nom du circuit ; aucun pour une course avec intermission. */
 fun List<Maps>.displayedTag(): String? = singleOrNull()?.name
 
+/** Nombre d'occurrences de chaque position, de P1 à P12 (ou P24). */
+fun List<Int>.positionHistogram(is24p: Boolean): List<Pair<Int, Int>> =
+    (if (is24p) 1..24 else 1..12).map { position -> position to count { it == position } }
+
 /** Taille de la liste, ou 1 si elle est vide — évite une division par zéro dans les moyennes. */
 fun List<*>.sizeOrOne(): Int = size.takeIf { it > 0 } ?: 1
 
@@ -60,9 +64,8 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
             warScores.add(RankedWarScore(it.first, currentPoints))
         }
 
-    // Circuits et indicateurs de course, sans repasser par `WarEntity` (la conversion formatait la
-    // date de chaque war à chaque appel). Vue joueur 12p : toutes les wars, filtrées par course ; 24p
-    // inchangé (wars jouées en entier). Chaque manche porte le mode de sa propre war.
+    // Circuits et indicateurs de course. Vue joueur 12p : toutes les wars, filtrées par course ; 24p :
+    // wars jouées en entier. Chaque manche porte le mode de sa propre war.
     val circuitWars = if (is24p) warList else teamWars
     val maps = trackStatsOf(
         tracks = circuitWars.flatMap { war -> war.war.tracks.map { it to war.war.is24p } },
@@ -71,8 +74,8 @@ fun List<WarDetails>.withFullStats(userId: String? = null, teamId: String? = nul
 
     return Stats(
         // WarStats sur la liste FILTRÉE (warList) : V/N/D & nb de wars ne comptent que
-        // les wars pertinentes (jouées par le joueur / face à l'adversaire). En vue
-        // équipe (userId/teamId null), warList == this → comportement inchangé.
+        // les wars pertinentes (jouées par le joueur / face à l'adversaire) ; en vue
+        // équipe (userId/teamId null), toutes.
         warStats = WarStats(warList, is24p = is24p),
         warScores = warScores,
         maps = maps,
@@ -136,14 +139,8 @@ fun List<TeamEntity>.withFullTeamStats(
         .sortedBy { it.first.name }
 }
 
-fun List<WarEntity>.withTrackStats(userId: String? = null, teamId: String? = null): List<TrackStats> {
-    val wars = this
-        .filter { (teamId != null && it.hasTeam(teamId) || teamId == null) }
-    return trackStatsOf(
-        tracks = wars.flatMap { war -> war.warTracks.orEmpty().map { it to war.is24p } },
-        userId = userId
-    )
-}
+fun List<WarEntity>.withTrackStats(): List<TrackStats> =
+    trackStatsOf(tracks = flatMap { war -> war.warTracks.orEmpty().map { it to war.is24p } }, userId = null)
 
 /**
  * Agrégat par circuit (manches groupées par index), partagé par `withTrackStats` et `withFullStats`.
@@ -168,26 +165,13 @@ private fun trackStatsOf(tracks: List<Pair<WarTrack, Boolean>>, userId: String?)
             val mapIndexes = indexes.mapNotNull { it.toIntOrNull() }
             TrackStats(
                 map = mapIndexes.mapNotNull { Maps.entries.getOrNull(it) },
-                trackIndex = mapIndexes,
                 totalPlayed = played,
                 winRate = tracksOfMap.count { (track, is24p) -> track.diffScore(is24p) > 0 }.percentOf(played),
                 teamScore = tracksOfMap.sumOf { (track, is24p) -> track.positions.sumOf { it.position.positionToPoints(is24p) } }
                     .let { total -> if (indexes.size == 2) total.toDouble() else total.toDouble() / played },
-                playerScore = playerPositions.sumOf { (position, is24p) -> position.positionToPoints(is24p) } / played,
                 averagePosition = playerPositions.takeIf { it.isNotEmpty() }?.map { it.first }?.average()
             )
         }
-
-/**
- * Classement d'un pilote depuis ses positions (12p) : moyenne réelle des positions, winrate =
- * manches en top 6 (points > 6) / total. [played] = valeur affichée comme « joué ».
- */
-fun List<Int>.toPilotRanking(player: PlayerEntity, played: Int): PilotRanking = PilotRanking(
-    player = player,
-    averagePosition = average(),
-    played = played,
-    winrate = count { it.positionToPoints(false) > 6 }.percentOf(size)
-)
 
 /** Wars du roster [rosterId] ; toutes les wars en mode multi-roster. */
 fun List<WarEntity>.forRoster(rosterId: String?, multiRoster: Boolean): List<WarEntity> =
@@ -195,8 +179,9 @@ fun List<WarEntity>.forRoster(rosterId: String?, multiRoster: Boolean): List<War
 
 /**
  * Classement des pilotes (membres uniquement, alliés rosterId « -1 » exclus), trié par position
- * moyenne croissante. Seuil [Stats.MIN_RANKING_SAMPLE] manches ; [playedByPlayer] fournit la
- * colonne « joué » propre à chaque fiche (manches sur le circuit, wars contre l'adversaire).
+ * moyenne croissante (12p : winrate = manches en top 6, soit points > 6). Seuil
+ * [Stats.MIN_RANKING_SAMPLE] manches ; [playedByPlayer] fournit la colonne « joué » propre à chaque
+ * fiche (manches sur le circuit, wars contre l'adversaire).
  */
 fun rankPilots(
     positionsByPlayer: Map<String, List<Int>>,
@@ -207,7 +192,12 @@ fun rankPilots(
         val player = players.firstOrNull { it.id == playerId } ?: return@mapNotNull null
         if (player.isAlly) return@mapNotNull null
         if (positions.size < Stats.MIN_RANKING_SAMPLE) return@mapNotNull null
-        positions.toPilotRanking(player, played = playedByPlayer[playerId] ?: 0)
+        PilotRanking(
+            player = player,
+            averagePosition = positions.average(),
+            played = playedByPlayer[playerId] ?: 0,
+            winrate = positions.count { it.positionToPoints(false) > 6 }.percentOf(positions.size)
+        )
     }
     .sortedBy { it.averagePosition }
 

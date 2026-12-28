@@ -44,31 +44,30 @@ fun TutorialPage(item: TutorialItem, onClick: (TutorialItem) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Spacing.s10),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.s10)) {
-                MKText(text = item.title, textColor = Colors.white, font = Fonts.NunitoBD, fontSize = 18)
-                    MKText(text = item.text, style = TextStyles.reg14White)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.s10)) {
+            MKText(text = item.title, textColor = Colors.white, font = Fonts.NunitoBD, fontSize = 18)
+            MKText(text = item.text, style = TextStyles.reg14White)
 
-                    Box(contentAlignment = Alignment.Center) {
-                        item.image?.let {
-                            Image(modifier = Modifier.size(200.dp).padding(vertical = Spacing.s50), painter = painterResource(it), contentDescription = null)
-                        }
-                        item.lottie?.let {
-                            LottieAnimComposable(modifier = Modifier.heightIn(max = 200.dp), lottieFile = it)
-                        }
-                    }
-                    item.secondText?.let {
-                        MKText(text = it, style = TextStyles.reg14White)
-                    }
-
-                item.buttonText?.let {
-                    MKButton(
-                        text = stringResource(it),
-                        onClick = {
-                            onClick(item)
-                        }
-                    )
+            Box(contentAlignment = Alignment.Center) {
+                item.image?.let {
+                    Image(modifier = Modifier.size(200.dp).padding(vertical = Spacing.s50), painter = painterResource(it), contentDescription = null)
+                }
+                item.lottie?.let {
+                    LottieAnimComposable(modifier = Modifier.heightIn(max = 200.dp), lottieFile = it)
                 }
             }
+            item.secondText?.let {
+                MKText(text = it, style = TextStyles.reg14White)
+            }
 
+            item.buttonText?.let {
+                MKButton(
+                    text = stringResource(it),
+                    onClick = {
+                        onClick(item)
+                    }
+                )
+            }
+        }
     }
 }

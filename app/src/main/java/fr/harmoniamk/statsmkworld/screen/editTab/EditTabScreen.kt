@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.toMutableStateList
@@ -45,7 +44,7 @@ import kotlinx.coroutines.launch
 @Composable
 private fun rememberRowValues(): SnapshotStateList<String> = rememberSaveable(
     saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })
-) { mutableStateListOf("", "", "", "", "", "", "", "", "") }
+) { List(MAX_TAB_ROWS) { "" }.toMutableStateList() }
 
 @Composable
 fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
@@ -92,7 +91,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                     MKChip(
                         label = stringResource(R.string.tab_row_remove),
                         active = false,
-                        enabled = rows > 6,
+                        enabled = rows > MIN_TAB_ROWS,
                         onClick = { viewModel.onManageRows(false) }
                     )
                     MKChip(
@@ -102,7 +101,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                     MKChip(
                         label = stringResource(R.string.tab_row_add),
                         active = false,
-                        enabled = rows < 9,
+                        enabled = rows < MAX_TAB_ROWS,
                         onClick = { viewModel.onManageRows(true) }
                     )
                 }
@@ -115,7 +114,10 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                         MKTextField(
                             value = valuesListName[index],
                             backgroundColor = Colors.blackAlphaed,
-                            onValueChange = { valuesListName[index] = it },
+                            onValueChange = {
+                                valuesListName[index] = it
+                                viewModel.onRowsChanged()
+                            },
                             placeHolder = stringResource(R.string.tab_opponent_n, index + 1),
                             keyboardType = KeyboardType.Text,
                             imeAction = ImeAction.Next
@@ -125,7 +127,10 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                         MKTextField(
                             value = valuesListScore[index],
                             backgroundColor = Colors.blackAlphaed,
-                            onValueChange = { valuesListScore[index] = it.filter { c -> c in '0'..'9' } },
+                            onValueChange = {
+                                valuesListScore[index] = it.filter { c -> c in '0'..'9' }
+                                viewModel.onRowsChanged()
+                            },
                             placeHolder = stringResource(R.string.score),
                             keyboardType = KeyboardType.Number,
                             imeAction = when (index == rows - 1) {

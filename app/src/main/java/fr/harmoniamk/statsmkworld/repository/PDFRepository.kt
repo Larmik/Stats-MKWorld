@@ -39,7 +39,7 @@ interface PDFRepositoryInterface {
     suspend fun write(pdfDocument: PdfDocument, fileName: String): Uri?
     /** Enregistre une image déjà encodée (ex. PNG HLorenzi) pour le partage ; `null` si l'écriture échoue. */
     suspend fun writeImage(bytes: ByteArray, fileName: String, mimeType: String): Uri?
-    fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>): PdfDocument
+    suspend fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>): PdfDocument
 }
 
 
@@ -56,8 +56,11 @@ class PDFRepository @Inject constructor(
     private val tabRenderer: TabRendererInterface
 ) : PDFRepositoryInterface {
 
-    override fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>) =
-        tabRenderer.generatePdf(details, teamWin, teamLose, hostScores, opponentScores)
+    // Gabarit non attaché à une fenêtre : inflation, mesure et dessin hors du thread UI.
+    override suspend fun generatePdf(details: WarDetails, teamWin: TeamEntity?, teamLose: TeamEntity?, hostScores: List<PlayerScoreForTab>, opponentScores: List<PlayerScoreForTab>) =
+        withContext(Dispatchers.Default) {
+            tabRenderer.generatePdf(details, teamWin, teamLose, hostScores, opponentScores)
+        }
 
     override suspend fun write(pdfDocument: PdfDocument, fileName: String): Uri? =
         withContext(Dispatchers.IO) {
@@ -100,6 +103,8 @@ class PDFRepository @Inject constructor(
             }
         } else {
             val tabsDir = File(context.cacheDir, "tabs").apply { mkdirs() }
+            // Seul le dernier partage reste en cache.
+            tabsDir.listFiles()?.forEach { it.delete() }
             // MediaStore ajoute l'extension d'après le type MIME, pas un fichier.
             val imageFile = File(tabsDir, "$fileName.${mimeType.substringAfter('/')}")
             FileOutputStream(imageFile).use(writeContent)
@@ -109,18 +114,21 @@ class PDFRepository @Inject constructor(
 
     private fun pdfToJpg(pdfDocument: PdfDocument, outputStream: OutputStream) {
         val tempFile = File(context.cacheDir, "temp_doc.pdf")
-        FileOutputStream(tempFile).use { pdfDocument.writeTo(it) }
-        pdfDocument.close()
-        val compressed = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY).use { fileDescriptor ->
-            PdfRenderer(fileDescriptor).use { pdfRenderer ->
-                pdfRenderer.openPage(0).use { page ->
-                    val bitmap = createBitmap(page.width, page.height)
-                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
+        val compressed = try {
+            FileOutputStream(tempFile).use { pdfDocument.writeTo(it) }
+            pdfDocument.close()
+            ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY).use { fileDescriptor ->
+                PdfRenderer(fileDescriptor).use { pdfRenderer ->
+                    pdfRenderer.openPage(0).use { page ->
+                        val bitmap = createBitmap(page.width, page.height)
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
+                    }
                 }
             }
+        } finally {
+            tempFile.delete()
         }
-        tempFile.delete()
         // `compress` signale un échec par `false` : levé pour que l'entrée MediaStore soit supprimée.
         if (!compressed) throw IOException("Compression JPEG en échec")
     }

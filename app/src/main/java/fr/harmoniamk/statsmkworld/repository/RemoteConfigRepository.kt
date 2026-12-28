@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import com.google.android.gms.tasks.Task
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import dagger.Binds
@@ -9,10 +8,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
+import fr.harmoniamk.statsmkworld.extension.awaitResult
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.withTimeoutOrNull
 
 interface RemoteConfigRepositoryInterface {
     suspend fun minimumVersion(): Int
@@ -34,10 +33,6 @@ class RemoteConfigRepository @Inject constructor() : RemoteConfigRepositoryInter
     @Volatile
     private var initialized = false
 
-    private suspend fun <T> Task<T>.awaitCompletion() = suspendCancellableCoroutine { continuation ->
-        addOnCompleteListener { continuation.resume(value = Unit) { } }
-    }
-
     private suspend fun loadConfig() {
         if (!initialized) {
             initialized = true
@@ -49,9 +44,9 @@ class RemoteConfigRepository @Inject constructor() : RemoteConfigRepositoryInter
             )
         }
         // Valeurs déjà fetchées au lancement précédent : utilisables hors-ligne
-        remoteConfig.activate().awaitCompletion()
+        remoteConfig.activate().awaitResult()
         // Fetch borné à 3 s pour ne pas bloquer le lancement hors-ligne ; en timeout ou échec, on garde la valeur active
-        withTimeoutOrNull(3000L) { remoteConfig.fetchAndActivate().awaitCompletion() }
+        withTimeoutOrNull(3000L) { remoteConfig.fetchAndActivate().awaitResult() }
     }
 
     override suspend fun minimumVersion(): Int {

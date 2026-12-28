@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
-import fr.harmoniamk.statsmkworld.extension.mkcentralUrl
 import fr.harmoniamk.statsmkworld.extension.percentOf
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.extension.toSignedString
@@ -45,7 +44,6 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
-import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 import fr.harmoniamk.statsmkworld.ui.stats.SectionLabel
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumSectionCard
@@ -54,7 +52,6 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.mapStatsDetailSections
 import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.screen.stats.ranking.SortType
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import java.util.Locale
 
 /**
@@ -105,7 +102,7 @@ fun OpponentDetailScreen(
                                 state.lastMeeting ?: "-"
                             ),
                             color = Colors.red,
-                            logo = team?.logo?.mkcentralUrl,
+                            logo = team?.logo,
                             fallbackText = team?.tag
                         )
                     }
@@ -176,10 +173,6 @@ fun OpponentDetailScreen(
                         item { SectionLabel(stringResource(R.string.opponent_detail_history), Colors.white66, 11) }
                         items(state.history, key = { it.war.id }) { war ->
                             WarCell(
-                                viewModel = hiltViewModel(
-                                    key = war.war.id.toString(),
-                                    creationCallback = { factory: WarCellViewModel.Factory -> factory.create(war) }
-                                ),
                                 details = war,
                                 onClick = onWarDetailsClick
                             )

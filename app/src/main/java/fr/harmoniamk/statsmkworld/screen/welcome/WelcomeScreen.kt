@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.welcome
 
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.pluralStringResource
@@ -65,7 +66,6 @@ import fr.harmoniamk.statsmkworld.ui.cells.CurrentWarBanner
 import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
-import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatTileCell
@@ -180,13 +180,7 @@ fun WelcomeScreen(
                                         MKText(text = stringResource(if (state.value.hasRoster) R.string.welcome_text else R.string.welcome_no_roster_text), style = TextStyles.reg16Black)
                                     }
                                 }
-                                state.value.teamRecentResults.isEmpty() -> item {
-                                    MKText(
-                                        text = stringResource(R.string.empty_wars),
-                                        style = TextStyles.mutedBody,
-                                        modifier = Modifier.fillMaxWidth().padding(top = Spacing.s15)
-                                    )
-                                }
+                                state.value.teamRecentResults.isEmpty() -> item { MKEmptyState(R.string.empty_wars) }
                                 else -> {
                                     item {
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -212,10 +206,6 @@ fun WelcomeScreen(
                                         }
                                         else -> items(selectedRecentResults, key = { it.war.id }) { war ->
                                             WarCell(
-                                                viewModel = hiltViewModel(
-                                                    key = war.war.id.toString(),
-                                                    creationCallback = { factory: WarCellViewModel.Factory -> factory.create(war) }
-                                                ),
                                                 details = war,
                                                 onClick = onWarDetailsClick
                                             )
@@ -371,7 +361,7 @@ private fun Sparkline(values: List<Int>, trendColor: Color, modifier: Modifier =
     val max = values.max()
     val range = (max - min).takeIf { it > 0 } ?: 1
     Canvas(modifier) {
-        val pad = 9f
+        val pad = 3.dp.toPx()
         val innerW = size.width - 2 * pad
         val innerH = size.height - 2 * pad
         val stepX = if (values.size > 1) innerW / (values.size - 1) else 0f
@@ -395,9 +385,9 @@ private fun Sparkline(values: List<Int>, trendColor: Color, modifier: Modifier =
                 if (index == 0) moveTo(pointX(index), pointY(value)) else lineTo(pointX(index), pointY(value))
             }
         }
-        drawPath(path = line, color = trendColor, style = Stroke(width = 6f))
+        drawPath(path = line, color = trendColor, style = Stroke(width = 2.dp.toPx()))
         // Point sur la dernière valeur.
-        drawCircle(color = trendColor, radius = 9f, center = Offset(pointX(values.size - 1), pointY(values.last())))
+        drawCircle(color = trendColor, radius = 3.dp.toPx(), center = Offset(pointX(values.size - 1), pointY(values.last())))
     }
 }
 

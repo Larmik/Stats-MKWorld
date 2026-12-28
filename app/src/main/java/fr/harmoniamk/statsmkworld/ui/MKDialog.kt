@@ -30,24 +30,24 @@ fun MKDialog(
 ) {
     MKDialogContainer(onDismiss = onDismiss) {
         Spacer(Modifier.height(Spacing.s1))
-       MKText(
-           text = title,
-           font = Fonts.Bungee,
-           fontSize = 18,
-       )
-       MKText(text = message)
+        MKText(
+            text = title,
+            font = Fonts.Bungee,
+            fontSize = 18,
+        )
+        MKText(text = message)
         // Deux boutons → largeurs égales (weight 1f) ; un seul → centré.
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = if (secondButtonText != null) Arrangement.spacedBy(Spacing.s9) else Arrangement.Center
         ) {
-                // Surface claire du dialog → libellé Colors.black pour rester lisible.
-                MKButton(
-                    modifier = if (secondButtonText != null) Modifier.weight(1f) else Modifier,
-                    text = buttonText,
-                    textColor = Colors.black,
-                    onClick = onButtonClick
-                )
+            // Surface claire du dialog → libellé Colors.black pour rester lisible.
+            MKButton(
+                modifier = if (secondButtonText != null) Modifier.weight(1f) else Modifier,
+                text = buttonText,
+                textColor = Colors.black,
+                onClick = onButtonClick
+            )
             secondButtonText?.let {
                 MKButton(
                     modifier = Modifier.weight(1f),

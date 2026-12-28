@@ -6,7 +6,6 @@ import androidx.room.PrimaryKey
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import fr.harmoniamk.statsmkworld.model.local.RosterInfo
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
 
 @Entity
 data class TeamEntity(
@@ -28,14 +27,6 @@ data class TeamEntity(
         color = team.color.toInt(),
         logo = team.logo,
         rosters = team.mkWorldRosters().map { RosterInfo(it) }
-    )
-
-    constructor(roster: MKCTeamRoster): this(
-        id = roster.teamId.toString(),
-        name = roster.name,
-        tag = roster.tag,
-        color = roster.color.toInt(),
-        logo = null
     )
 
     companion object {

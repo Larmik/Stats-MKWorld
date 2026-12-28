@@ -41,7 +41,7 @@ fun playerAvatarColor(id: String): Color = ((id.hashCode() and 0x7fffffff) % 32 
  * sinon [initials] sur [avatarColor]), titre + [titleTrailing], [subtitle], slot [trailing].
  * [leading] remplace la pastille (ex. logo de tournoi) ; initiales/couleur sont alors ignorées.
  *
- * Composant **partagé unique** entre le pôle Profil et le wizard AddWar, généralisé
+ * Composant **partagé unique** des listes (Profil, AddWar, Debug, actions de war), généralisé
  * par paramètres.
  */
 @Composable

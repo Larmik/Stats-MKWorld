@@ -2,7 +2,6 @@
 
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
-import kotlin.math.sign
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import fr.harmoniamk.statsmkworld.extension.is24p
 import androidx.lifecycle.ViewModel
@@ -45,14 +44,13 @@ import kotlinx.coroutines.withContext
 
 /**
  * Fiche détail d'un adversaire. Deux modes : Équipe (toutes les wars face à eux)
- * et Individuel (celles du joueur courant). Mode = état réactif ([isIndiv]) semé par
- * [initialUserId], toggle sans re-nav. 12p uniquement. [teamId] = opposant (rosterId) ;
+ * et Individuel (celles du joueur courant). Mode = état réactif ([isIndiv]), Équipe à
+ * l'ouverture, toggle sans re-nav. 12p uniquement. [teamId] = opposant (rosterId) ;
  * nom/tag du roster, avatar de l'équipe parente.
  */
 @HiltViewModel(assistedFactory = OpponentDetailViewModel.Factory::class)
 class OpponentDetailViewModel @AssistedInject constructor(
     @Assisted val teamId: String,
-    @Assisted("initialUserId") val initialUserId: String?,
     // Saison d'origine : null = tout l'historique. Filtre les wars avant tout calcul.
     @Assisted val seasonNumber: Int?,
     // Filtre Amicaux/Officiels d'origine, appliqué avec la saison.
@@ -65,7 +63,6 @@ class OpponentDetailViewModel @AssistedInject constructor(
     interface Factory {
         fun create(
             teamId: String,
-            @Assisted("initialUserId") initialUserId: String?,
             seasonNumber: Int?,
             kindFilter: WarKindFilter
         ): OpponentDetailViewModel
@@ -108,9 +105,9 @@ class OpponentDetailViewModel @AssistedInject constructor(
         val history: List<WarDetails> = listOf()
     )
 
-    private val _state = MutableStateFlow(State(isIndiv = initialUserId != null))
-    // Mode réactif : semé par initialUserId, basculé par onModeChange.
-    private val isIndiv = MutableStateFlow(initialUserId != null)
+    private val _state = MutableStateFlow(State())
+    // Mode réactif, basculé par onModeChange.
+    private val isIndiv = MutableStateFlow(false)
     // Tri réactif des circuits (Occurrences par défaut, comme l'écran Classements).
     private val tracksSort = MutableStateFlow(SortType.COUNT)
 
@@ -148,7 +145,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
 
                 // Wars triées chronologiquement (war.id = timestamp).
                 val chronological = scopedWars.sortedBy { it.war.id }
-                val recentOutcomes = chronological.takeLast(5).map { it.scoreMargin().sign }
+                val recentOutcomes = chronological.takeLast(5).map { it.outcome() }
                 // Score moyen = DIFFÉRENCE (pour − contre) par war, pénalités incluses.
                 val averageDiff = chronological
                     .map { it.scoreHostWithPenalties - it.scoreOpponentWithPenalties }
@@ -157,7 +154,7 @@ class OpponentDetailViewModel @AssistedInject constructor(
                 // Stats de manche (équipe OU joueur selon le mode) sur toutes les manches face
                 // à eux : Top/Bot 2→6, distribution des positions, shocks obtenus.
                 val mapDetails = wars.sortedBy { it.war.id }.flatMap { war ->
-                    war.warTracks.map { track -> MapDetails(war = war, warTrack = track, position = null) }
+                    war.warTracks.map { track -> MapDetails(war = war, warTrack = track) }
                 }
                 val mapStats = mapDetails.takeIf { it.isNotEmpty() }
                     ?.let { MapStats(list = it, userId = userId, is24p = false) }

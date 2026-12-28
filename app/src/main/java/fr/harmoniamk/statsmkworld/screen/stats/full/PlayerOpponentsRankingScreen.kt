@@ -13,17 +13,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.model.local.Stats
-import fr.harmoniamk.statsmkworld.screen.stats.ranking.RankingItem
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
-import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
-import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.RankingFrame
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
@@ -58,7 +55,7 @@ fun PlayerOpponentsRankingScreen(
                     else -> list.sortedByDescending { it.stats.warStats.warsPlayed }
                 }
             }
-            .map { opponent -> podiumEntryOf(opponent, isTeam) to opponent }
+            .map { opponent -> opponent.toPodiumEntry(isTeam) to opponent }
     }
 
     BaseScreen(title = stringResource(R.string.best_opponents_section), onBack = onBack) {
@@ -79,26 +76,10 @@ fun PlayerOpponentsRankingScreen(
                 if (rows.isEmpty()) MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
                 else RankingFrame {
                     podiumRows(
-                        items = rows,
-                        contentColor = Colors.white
+                        items = rows
                     )
                 }
             }
         }
     }
 }
-
-/**
- * Adversaire → entrée de podium. [isTeam] true ⇒ écart d'équipe ; false ⇒ score du joueur.
- * Nom/tag du roster, logo de l'équipe parente.
- */
-private fun podiumEntryOf(ranking: RankingItem.OpponentRanking, isTeam: Boolean): PodiumEntry =
-    PodiumEntry(
-        name = ranking.team.name,
-        logo = ranking.team.logo,
-        stats = listOf(
-            R.string.times_played_short to ranking.warsPlayedLabel,
-            R.string.winrate to ranking.winrateLabel,
-            R.string.form_score to if (isTeam) ranking.stats.averagePointsLabel else ranking.stats.averagePoints.toCompactString()
-        )
-    )

@@ -9,21 +9,19 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import fr.harmoniamk.statsmkworld.extension.ALLY_ROSTER_ID
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
 import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
-import fr.harmoniamk.statsmkworld.extension.hostRoster
 import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeamRoster
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
@@ -59,7 +57,6 @@ class CurrentWarViewModel @Inject constructor(
         val isOver: Boolean = false,
         val buttonsVisible: Boolean = false,
         val isCreator: Boolean = false,
-        val roster: MKCTeamRoster? = null,
         val opponentsScores: Map<String, Int> = mapOf(),
         val readError: Boolean = false
 
@@ -107,18 +104,17 @@ class CurrentWarViewModel @Inject constructor(
                 val teamOpponents = databaseRepository.opponentTeams(war)
                 val isCreator = war.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
                 val buttonsVisible = isCreator && dataStoreRepository.war.firstOrNull() != null
-                val roster = team.hostRoster(war.teamHost)
 
-                _state.value = state.value.copy(
+                _state.value = _state.value.copy(
                     details = WarDetails(war),
+                    readError = false,
                     players = warPlayersUseCase.withPlayersList(war),
                     // Avatar de l'équipe, nom/tag du roster hôte.
                     teamHost = team.hostDisplayTeam(war.teamHost, databaseRepository.unknownTeamName),
                     teamOpponent = teamOpponents,
                     buttonsVisible = buttonsVisible,
                     isCreator = isCreator,
-                    isOver = war.tracks.size == ScoringConstants.TRACKS_PER_WAR,
-                    roster = roster
+                    isOver = war.tracks.size == ScoringConstants.TRACKS_PER_WAR
                 )
             }
             .launchIn(viewModelScope)
@@ -126,11 +122,11 @@ class CurrentWarViewModel @Inject constructor(
 
     fun onValueChange(key: String, value: String) {
         val scoreMap = mutableMapOf<String, Int>()
-        if (!state.value.opponentsScores.map { it.key }.contains(key))
+        if (!_state.value.opponentsScores.map { it.key }.contains(key))
             value.toIntOrNull()?.let {
                 scoreMap[key] = it
             }
-        state.value.opponentsScores.forEach {
+        _state.value.opponentsScores.forEach {
             if (it.key == key) {
               value.toIntOrNull()?.let {
                   scoreMap[key] = it
@@ -138,17 +134,17 @@ class CurrentWarViewModel @Inject constructor(
             } else scoreMap[it.key] = it.value
         }
 
-        _state.value = state.value.copy(opponentsScores = scoreMap)
+        _state.value = _state.value.copy(opponentsScores = scoreMap)
     }
 
     fun onValidateScore() {
-        if (!state.value.isCreator) return
-        state.value.details?.scoreHost?.let {
+        if (!_state.value.isCreator) return
+        _state.value.details?.scoreHost?.let {
             viewModelScope.launch {
-                val scores = state.value.opponentsScores
+                val scores = _state.value.opponentsScores
                 val totalOpponentScore = scores.mapNotNull { it.value }.sum()
                 val total = it + totalOpponentScore
-                val totalTracksPlayed = state.value.details?.war?.tracks.orEmpty().size
+                val totalTracksPlayed = _state.value.details?.war?.tracks.orEmpty().size
                 val totalPoints = totalTracksPlayed * ScoringConstants.MAX_POINTS_PER_TRACK_24P
                 if (total != totalPoints) {
                     val diff = when (total < totalPoints) {
@@ -158,11 +154,11 @@ class CurrentWarViewModel @Inject constructor(
                     _onToast.emit("Scores incorrects : $diff")
                 } else {
                     val hostScore = it
-                    state.value.details?.war?.let { war ->
+                    _state.value.details?.war?.let { war ->
                         val warScores = scores.map { score ->
                             WarScore(teamId = score.key, score = score.value)
                         } + WarScore(teamId = war.teamHost, score = hostScore)
-                        _state.value = state.value.copy(details = WarDetails(war.copy(scores = warScores)))
+                        _state.value = _state.value.copy(details = WarDetails(war.copy(scores = warScores)))
                         onValidateWar()
                     }
                 }
@@ -172,7 +168,7 @@ class CurrentWarViewModel @Inject constructor(
 
 
     fun onValidateWar() {
-        if (!state.value.isCreator) return
+        if (!_state.value.isCreator) return
         val war = _state.value.details?.war ?: return
         if (isValidating) return
         isValidating = true
@@ -191,7 +187,7 @@ class CurrentWarViewModel @Inject constructor(
                 // Libération des joueurs côté RTDB sans lecture (file SDK si hors ligne), avant la
                 // suppression de la war en cours qui déclenche le retour.
                 dataStoreRepository.hostTeamId(war.teamHost)?.let { teamId ->
-                    players.forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.rosterId == ALLY_ROSTER_ID) }
+                    players.forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
                 }
                 firebaseRepository.deleteCurrentWar(war.teamHost)
                 // En dernier : son accusé retire la marque, la fin de war est alors déjà reçue (file ordonnée).

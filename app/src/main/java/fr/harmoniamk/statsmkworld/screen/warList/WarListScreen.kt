@@ -1,8 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.warList
 
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.runtime.remember
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,13 +12,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -29,14 +27,14 @@ import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.BottomBarInset
 import fr.harmoniamk.statsmkworld.ui.MKChip
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKHeaderChip
 import fr.harmoniamk.statsmkworld.ui.MKSeasonDropdown
-import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKWarKindFilterRow
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
-import fr.harmoniamk.statsmkworld.ui.cells.WarCellViewModel
 
 /** Filtres de résultat de l'historique (chips). */
 private enum class WarFilter(val labelRes: Int) {
@@ -47,15 +45,11 @@ private enum class WarFilter(val labelRes: Int) {
 }
 
 /** Résultat V/N/D d'une war (12j comme 24j). */
-private fun matches(details: WarDetails, filter: WarFilter): Boolean {
-    if (filter == WarFilter.ALL) return true
-    val outcome = details.outcome()
-    return when (filter) {
-        WarFilter.WINS -> outcome > 0
-        WarFilter.LOSSES -> outcome < 0
-        WarFilter.TIES -> outcome == 0
-        WarFilter.ALL -> true
-    }
+private fun matches(details: WarDetails, filter: WarFilter): Boolean = when (filter) {
+    WarFilter.ALL -> true
+    WarFilter.WINS -> details.outcome() > 0
+    WarFilter.LOSSES -> details.outcome() < 0
+    WarFilter.TIES -> details.outcome() == 0
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -163,12 +157,6 @@ fun WarListScreen(
                 }
                 items(filtered, key = { it.war.id }) {
                     WarCell(
-                        viewModel = hiltViewModel(
-                            key = it.war.id.toString(),
-                            creationCallback = { factory: WarCellViewModel.Factory ->
-                                factory.create(it)
-                            }
-                        ),
                         details = it,
                         onClick = onWarDetailsClick
                     )

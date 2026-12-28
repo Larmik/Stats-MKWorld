@@ -162,6 +162,8 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 
 ## 🔵 Améliorations, par thème
 
+**Corrigés dans le code (#521), non vérifiés sur appareil** : M1 à M25, M27 à M35, M38 à M42, M44, M45, M47, M49 à M53, M56 à M58, M61 à M79, M81 à M98, M100 à M102.
+
 Lecture statique : aucun n'a été reproduit.
 
 ### Code mort et paramètres sans usage (18)

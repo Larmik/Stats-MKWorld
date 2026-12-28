@@ -31,11 +31,11 @@ import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = AddTrackViewModel.Factory::class)
@@ -63,13 +63,11 @@ class AddTrackViewModel @AssistedInject constructor(
         val intermissionList: List<Maps>? = null,
         val intermissionSelected: Maps? = null,
         val teamHost: TeamEntity? = null,
-        val teamOpponent: List<TeamEntity>? = null,
         val players: List<PlayerEntity> = listOf(),
         val currentPlayer: PlayerEntity? = null,
         val selectedPositions: List<PlayerPosition> = listOf(),
         val teamHostTrackScore: Int? = null,
         val shocks: Map<String, Int> = mapOf(),
-        val rosterName: String? = null,
         val rosterId: String? = null,
         val totalPositions: Int? = null,
         val scores: List<WarScore>? = null,
@@ -107,7 +105,7 @@ class AddTrackViewModel @AssistedInject constructor(
         .filterNotNull()
         .map { WarDetails(it) }
         .onEach { details = it }
-        .zip(dataStoreRepository.mkcTeam) { details, teamHost  ->
+        .combine(dataStoreRepository.mkcTeam) { details, teamHost ->
             val teamOpponents = databaseRepository.opponentTeams(details.war)
             val displayedHost = teamHost.hostDisplayTeam(details.war.teamHost, databaseRepository.unknownTeamName)
             val players = databaseRepository.getPlayers().firstOrNull()
@@ -116,11 +114,9 @@ class AddTrackViewModel @AssistedInject constructor(
                 // Mode dérivé du nombre d'adversaires (source de vérité, aligné sur totalPositions).
                 is24p = teamOpponents.size > 1,
                 teamHost = displayedHost,
-                teamOpponent = teamOpponents,
                 players = players,
                 // La source peut réémettre en pleine saisie : on reprend au rang atteint.
                 currentPlayer = players.getOrNull(positions.size),
-                rosterName = displayedHost.name,
                 rosterId = details.war.teamHost,
                 totalPositions = when (teamOpponents.size > 1) {
                     true -> 24
@@ -143,27 +139,20 @@ class AddTrackViewModel @AssistedInject constructor(
      * l'étape suivante (Intermission en 24p, Positions en 12p).
      */
     fun onMapSelected(map: Maps) {
-        positions.clear()
-        _state.value = state.value.copy(
+        _state.value = clearedLineUp().copy(
             // 24p → Intermission ; 12p → Positions (l'Intermission n'existe pas en 12p).
-            step = if (state.value.is24p) state.value.stepIntermission else state.value.stepPositions,
+            step = if (_state.value.is24p) _state.value.stepIntermission else _state.value.stepPositions,
             mapSelected = map,
             mapList = Maps.entries,
             intermissionList = Maps.intermissionsTo(map),
-            intermissionSelected = null,
-            selectedPositions = listOf(),
-            currentPlayer = state.value.players.firstOrNull(),
-            trackScore = null,
-            trackDiff = null,
-            teamHostTrackScore = null,
-            teamOpponentScore = null
+            intermissionSelected = null
         )
     }
 
     /** Choix (optionnel) de l'intermission — un 2ᵉ circuit enchaîné (24p uniquement). `null` = aucune. */
     fun onIntermissionSelected(map: Maps?) {
-        val mapSelected = state.value.mapSelected
-        _state.value = state.value.copy(intermissionSelected = map?.takeIf { it != mapSelected })
+        val mapSelected = _state.value.mapSelected
+        _state.value = _state.value.copy(intermissionSelected = map?.takeIf { it != mapSelected })
     }
 
     /**
@@ -172,11 +161,11 @@ class AddTrackViewModel @AssistedInject constructor(
      * line-up) ; aller en avant (ou rester) ne réinitialise rien.
      */
     fun onStepChange(step: Int) {
-        val current = state.value.step
+        val current = _state.value.step
         when {
-            step >= current -> _state.value = state.value.copy(step = step)
-            step == state.value.stepCircuit -> resetTrack()
-            step == state.value.stepIntermission -> resetIntermission()
+            step >= current -> _state.value = _state.value.copy(step = step)
+            step == _state.value.stepCircuit -> resetTrack()
+            step == _state.value.stepIntermission -> resetIntermission()
             else -> resetPositions()
         }
     }
@@ -186,47 +175,36 @@ class AddTrackViewModel @AssistedInject constructor(
      * dépendent. Le circuit principal est conservé.
      */
     private fun resetIntermission() {
-        positions.clear()
-        _state.value = state.value.copy(
-            step = state.value.stepIntermission,
+        _state.value = clearedLineUp().copy(
+            step = _state.value.stepIntermission,
             intermissionSelected = null,
-            selectedPositions = listOf(),
-            currentPlayer = state.value.players.firstOrNull(),
-            shocks = mapOf(),
-            trackScore = null,
-            trackDiff = null,
-            teamHostTrackScore = null,
-            teamOpponentScore = null
+            shocks = mapOf()
         )
     }
 
     /** Remise à zéro complète (retour à la 1ʳᵉ étape Circuit) : on repart d'un choix vierge. */
     private fun resetTrack() {
-        positions.clear()
-        _state.value = state.value.copy(
-            step = state.value.stepCircuit,
+        _state.value = clearedLineUp().copy(
+            step = _state.value.stepCircuit,
             mapList = Maps.entries,
             mapSelected = null,
             intermissionList = null,
             intermissionSelected = null,
-            selectedPositions = listOf(),
-            currentPlayer = state.value.players.firstOrNull(),
-            shocks = mapOf(),
-            trackScore = null,
-            trackDiff = null,
-            teamHostTrackScore = null,
-            teamOpponentScore = null
+            shocks = mapOf()
         )
     }
 
     /** Vide la line-up de positions (retour arrière vers l'étape Positions). */
     private fun resetPositions() {
+        _state.value = clearedLineUp().copy(step = _state.value.stepPositions, shocks = mapOf())
+    }
+
+    /** État courant sans line-up ni score de course. */
+    private fun clearedLineUp(): State {
         positions.clear()
-        _state.value = state.value.copy(
-            step = state.value.stepPositions,
+        return _state.value.copy(
             selectedPositions = listOf(),
-            currentPlayer = state.value.players.firstOrNull(),
-            shocks = mapOf(),
+            currentPlayer = _state.value.players.firstOrNull(),
             trackScore = null,
             trackDiff = null,
             teamHostTrackScore = null,
@@ -287,23 +265,23 @@ class AddTrackViewModel @AssistedInject constructor(
      */
     fun onUndoLastPosition() {
         positions.removeLastOrNull()
-        _state.value = state.value.copy(
+        _state.value = _state.value.copy(
             selectedPositions = positions.sortedBy { it.position.position },
-            currentPlayer = state.value.players.getOrNull(positions.size)
+            currentPlayer = _state.value.players.getOrNull(positions.size)
         )
     }
 
     fun onAddShock(id: String) {
-        val shocks = state.value.shocks.toMutableMap()
+        val shocks = _state.value.shocks.toMutableMap()
         shocks[id] = ((shocks[id] ?: 0) + 1).coerceAtMost(ScoringConstants.MAX_SHOCKS)
-        _state.value = state.value.copy(shocks = shocks)
+        _state.value = _state.value.copy(shocks = shocks)
     }
 
 
     fun onRemoveShock(id: String) {
-        val shocks = state.value.shocks.toMutableMap()
+        val shocks = _state.value.shocks.toMutableMap()
         shocks[id]?.let { shocks[id] = (it - 1).coerceAtLeast(0) }
-        _state.value = state.value.copy(shocks = shocks)
+        _state.value = _state.value.copy(shocks = shocks)
     }
 
 
@@ -312,10 +290,10 @@ class AddTrackViewModel @AssistedInject constructor(
             // Un seul envoi par écran : l'écran est dépilé après l'écriture.
             if (isValidating) return
             isValidating = true
-            val shockList = state.value.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }.takeIf { it.isNotEmpty() }
+            val shockList = _state.value.shocks.filterValues { it > 0 }.map { Shock(it.key, it.value) }.takeIf { it.isNotEmpty() }
             val track = WarTrack(
                 id = System.currentTimeMillis(),
-                index = state.value.trackMaps.map { it.ordinal.toString() },
+                index = _state.value.trackMaps.map { it.ordinal.toString() },
                 positions = _state.value.selectedPositions.map { it.position },
                 shocks = shockList
             )

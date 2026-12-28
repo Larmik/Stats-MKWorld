@@ -43,13 +43,12 @@ import kotlinx.coroutines.withContext
 
 /**
  * Fiche détail d'un circuit. Deux modes : Équipe (toutes les manches) et Individuel
- * (celles du joueur courant). Mode = état réactif ([isIndiv]) semé par [initialUserId], toggle sans
+ * (celles du joueur courant). Mode = état réactif ([isIndiv]), Équipe à l'ouverture, toggle sans
  * re-nav. 12p uniquement. [trackIndex] identifie le circuit.
  */
 @HiltViewModel(assistedFactory = MapDetailViewModel.Factory::class)
 class MapDetailViewModel @AssistedInject constructor(
     @Assisted val trackIndex: List<Int>,
-    @Assisted("initialUserId") val initialUserId: String?,
     // Saison d'origine : null = tout l'historique. Filtre les wars avant tout calcul.
     @Assisted val seasonNumber: Int?,
     // Filtre Amicaux/Officiels d'origine, appliqué avec la saison.
@@ -62,7 +61,6 @@ class MapDetailViewModel @AssistedInject constructor(
     interface Factory {
         fun create(
             trackIndex: List<Int>,
-            @Assisted("initialUserId") initialUserId: String?,
             seasonNumber: Int?,
             kindFilter: WarKindFilter
         ): MapDetailViewModel
@@ -86,8 +84,8 @@ class MapDetailViewModel @AssistedInject constructor(
         val opponents: List<OpponentRanking> = listOf()
     )
 
-    private val _state = MutableStateFlow(State(isIndiv = initialUserId != null))
-    private val isIndiv = MutableStateFlow(initialUserId != null)
+    private val _state = MutableStateFlow(State())
+    private val isIndiv = MutableStateFlow(false)
 
     private val trackKey = trackIndex.map { it.toString() }
 
@@ -107,47 +105,47 @@ class MapDetailViewModel @AssistedInject constructor(
             val teams = databaseRepository.getTeams().firstOrNull().orEmpty()
             // Calcul CPU-lourd déporté sur `Dispatchers.Default` — pas `flowOn`.
             withContext(Dispatchers.Default) {
-            val warEntities = wars.forRoster(rosterId, multiRoster)
-                .filterBySeason(season)
-                .filterByKind(kindFilter)
-                .filter { !it.is24p }  // 12p uniquement
-            val warDetails = warEntities.map { WarDetails(War(it)) }
-            val scopeUserId = if (indiv) currentUserId else null
-            // Toutes les manches du circuit (scope équipe + pilotes) ; en indiv, filtrées ensuite.
-            val allTrackDetails = mutableListOf<MapDetails>()
-            warDetails.forEach { war ->
-                war.warTracks.filter { it.index == trackKey }.forEach { track ->
-                    allTrackDetails.add(MapDetails(war = war, warTrack = track, position = null))
+                val warEntities = wars.forRoster(rosterId, multiRoster)
+                    .filterBySeason(season)
+                    .filterByKind(kindFilter)
+                    .filter { !it.is24p }  // 12p uniquement
+                val warDetails = warEntities.map { WarDetails(War(it)) }
+                val scopeUserId = if (indiv) currentUserId else null
+                // Toutes les manches du circuit (scope équipe + pilotes) ; en indiv, filtrées ensuite.
+                val allTrackDetails = mutableListOf<MapDetails>()
+                warDetails.forEach { war ->
+                    war.warTracks.filter { it.index == trackKey }.forEach { track ->
+                        allTrackDetails.add(MapDetails(war = war, warTrack = track))
+                    }
                 }
-            }
-            val scopedDetails = when (scopeUserId) {
-                null -> allTrackDetails
-                else -> allTrackDetails.filter { it.warTrack.track.positions.any { pos -> pos.playerId == scopeUserId } }
-            }
-            if (allTrackDetails.isEmpty()) {
-                State(loading = false, isIndiv = indiv)
-            } else {
-                // Sections détaillées (distribution/Top-Bot) + shocks : scopées au mode.
-                val mapStats = MapStats(list = scopedDetails, userId = scopeUserId, is24p = false)
-                val maps = allTrackDetails.first().warTrack.maps
-                // « Scores moyens » figés : score équipe + position joueur, sur toutes les manches.
-                val teamMapStats = MapStats(list = allTrackDetails, userId = currentUserId, is24p = false)
-                _state.value.copy(
-                    loading = false,
-                    isIndiv = indiv,
-                    maps = maps,
-                    mapStats = mapStats,
-                    teamScore = teamMapStats.teamScore,
-                    playerPositionLabel = teamMapStats.playerPosition?.toCompactString() ?: "-",
-                    shockCount = mapStats.shockCount,
-                    // Pilotes : toutes les manches, membres uniquement.
-                    pilots = computePilots(allTrackDetails, players),
-                    // Baggeurs : part de shocks (total/total), membres uniquement.
-                    baggers = computeBaggers(allTrackDetails, players),
-                    // Adversaires rencontrés, toutes les manches.
-                    opponents = computeOpponents(allTrackDetails, teams)
-                )
-            }
+                val scopedDetails = when (scopeUserId) {
+                    null -> allTrackDetails
+                    else -> allTrackDetails.filter { it.warTrack.track.positions.any { pos -> pos.playerId == scopeUserId } }
+                }
+                if (allTrackDetails.isEmpty()) {
+                    State(loading = false, isIndiv = indiv)
+                } else {
+                    // Sections détaillées (distribution/Top-Bot) + shocks : scopées au mode.
+                    val mapStats = MapStats(list = scopedDetails, userId = scopeUserId, is24p = false)
+                    val maps = allTrackDetails.first().warTrack.maps
+                    // « Scores moyens » figés : score équipe + position joueur, sur toutes les manches.
+                    val teamMapStats = MapStats(list = allTrackDetails, userId = currentUserId, is24p = false)
+                    _state.value.copy(
+                        loading = false,
+                        isIndiv = indiv,
+                        maps = maps,
+                        mapStats = mapStats,
+                        teamScore = teamMapStats.teamScore,
+                        playerPositionLabel = teamMapStats.playerPosition?.toCompactString() ?: "-",
+                        shockCount = mapStats.shockCount,
+                        // Pilotes : toutes les manches, membres uniquement.
+                        pilots = computePilots(allTrackDetails, players),
+                        // Baggeurs : part de shocks (total/total), membres uniquement.
+                        baggers = computeBaggers(allTrackDetails, players),
+                        // Adversaires rencontrés, toutes les manches.
+                        opponents = computeOpponents(allTrackDetails, teams)
+                    )
+                }
             }
         }
         .mergedStateIn(viewModelScope, _state)

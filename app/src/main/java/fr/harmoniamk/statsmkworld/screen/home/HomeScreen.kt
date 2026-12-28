@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
+import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.screen.profile.ProfileScreen
 import fr.harmoniamk.statsmkworld.screen.stats.StatsType
 import fr.harmoniamk.statsmkworld.screen.stats.full.StatsFullScreen
@@ -43,12 +44,12 @@ import fr.harmoniamk.statsmkworld.screen.welcome.WelcomeViewModel
 import fr.harmoniamk.statsmkworld.ui.Colors
 import kotlinx.coroutines.flow.StateFlow
 
-enum class BottomNavItem(var icon: Int, var route: String, @StringRes val labelRes: Int) {
-    WELCOME(R.drawable.ic_home, "Home/Welcome", R.string.home),
-    WARS(R.drawable.ic_wars, "Home/WarList", R.string.wars),
-    STATS(R.drawable.stats, "Home/Stats", R.string.statistics),
-    RANKINGS(R.drawable.ic_podium, "Home/Rankings", R.string.rankings),
-    PROFILE(R.drawable.ic_profile, "Home/Profile", R.string.profile),
+enum class BottomNavItem(val icon: Int, val route: String, @StringRes val labelRes: Int) {
+    WELCOME(R.drawable.ic_home, Routes.WELCOME, R.string.home),
+    WARS(R.drawable.ic_wars, Routes.WAR_LIST, R.string.wars),
+    STATS(R.drawable.stats, Routes.STATS, R.string.statistics),
+    RANKINGS(R.drawable.ic_podium, Routes.RANKINGS, R.string.rankings),
+    PROFILE(R.drawable.ic_profile, Routes.PROFILE, R.string.profile),
 }
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -137,8 +138,8 @@ fun HomeScreen(
         },
 
         content = {
-            NavHost(navController = navController, startDestination = "Home/Welcome") {
-                composable(route = "Home/Welcome") {
+            NavHost(navController = navController, startDestination = Routes.WELCOME) {
+                composable(route = Routes.WELCOME) {
                     val welcomeViewModel: WelcomeViewModel = hiltViewModel()
                     SharedKindFilter(kindSegment, welcomeViewModel.kindFilter, welcomeViewModel::onKindFilterChange)
                     WelcomeScreen(
@@ -156,7 +157,7 @@ fun HomeScreen(
                         onSearch = onSearch
                     )
                 }
-                composable(route = "Home/WarList") {
+                composable(route = Routes.WAR_LIST) {
                     // Pôle Wars : historique complet de l'équipe (userId = null).
                     val warListViewModel = hiltViewModel(
                         key = "warlist-all",
@@ -172,7 +173,7 @@ fun HomeScreen(
                         onPeriodView = onPeriodView
                     )
                 }
-                composable(route = "Home/Stats") {
+                composable(route = Routes.STATS) {
                     // Pôle Stats : onglets Individuelles/Équipe du joueur courant
                     // (userId = null → le VM le résout).
                     val statsViewModel = hiltViewModel(
@@ -190,7 +191,7 @@ fun HomeScreen(
                         onOpponentsSeeAll = onOpponentsRanking
                     )
                 }
-                composable(route = "Home/Rankings") {
+                composable(route = Routes.RANKINGS) {
                     // Pôle Classements : sous-onglets Joueurs/Adversaires/Circuits ; les
                     // lignes mènent aux fiches via onStats.
                     SharedKindFilter(kindSegment, rankingViewModel.kindFilter, rankingViewModel::onKindFilterChange)
@@ -199,7 +200,7 @@ fun HomeScreen(
                         onStats = onStats
                     )
                 }
-                composable(route = "Home/Profile") {
+                composable(route = Routes.PROFILE) {
                     // Pôle Profil : onglets fusionnés Joueur/Équipe.
                     ProfileScreen(
                         onBack = backToWelcome,

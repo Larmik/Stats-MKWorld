@@ -35,17 +35,16 @@ class DiscordDataSource @Inject constructor() : DiscordDataSourceInterface {
     private fun api() =
         RetrofitUtils.createRetrofit(DiscordApi::class.java, DiscordApi.BASE_URL, timeout = 60)
 
-    override suspend fun getToken(code: String): NetworkResponse<TokenResponse> {
-        val credentials = Credentials.basic(BuildConfig.DISCORD_API_CLIENT, BuildConfig.DISCORD_API_SECRET)
-        return api().getToken(code = code, authorization = credentials)
-    }
+    private fun basicCredentials() =
+        Credentials.basic(BuildConfig.DISCORD_API_CLIENT, BuildConfig.DISCORD_API_SECRET)
+
+    override suspend fun getToken(code: String): NetworkResponse<TokenResponse> =
+        api().getToken(code = code, authorization = basicCredentials())
 
     override suspend fun getUser(token: String): NetworkResponse<DiscordUser> =
         api().getCurrentUser(authorization = "Bearer $token")
 
-    override suspend fun revokeToken(token: String): NetworkResponse<TokenResponse> {
-        val credentials = Credentials.basic(BuildConfig.DISCORD_API_CLIENT, BuildConfig.DISCORD_API_SECRET)
-        return api().revokeToken(token = token, authorization = credentials)
-    }
+    override suspend fun revokeToken(token: String): NetworkResponse<TokenResponse> =
+        api().revokeToken(token = token, authorization = basicCredentials())
 
 }

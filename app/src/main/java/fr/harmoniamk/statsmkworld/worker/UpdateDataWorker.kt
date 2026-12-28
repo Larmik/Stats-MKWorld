@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.firstOrNull
 @HiltWorker
 class UpdateDataWorker @AssistedInject constructor(
     @Assisted private val context: Context,
-    @Assisted private val workerParams: WorkerParameters,
+    @Assisted workerParams: WorkerParameters,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val fetchUseCase: FetchUseCaseInterface,
     private val tournamentRepository: TournamentRepositoryInterface
@@ -34,7 +34,7 @@ class UpdateDataWorker @AssistedInject constructor(
         if (playerId == null) return
         if (teamId == null) {
             // Sans roster mkworld, rien à reprendre ; sinon l'exception déclenche une nouvelle tentative.
-            check(dataStoreRepository.mkcPlayer.firstOrNull()?.mkWorldRoster() == null) { "Synchro en échec" }
+            if (dataStoreRepository.mkcPlayer.firstOrNull()?.mkWorldRoster() != null) throw NetworkReadException("Synchro en échec")
             return
         }
         if (dataStoreRepository.notifEnabled.firstOrNull() == true)

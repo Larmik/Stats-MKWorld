@@ -75,7 +75,7 @@ fun RolePill(role: Role, text: String? = null) {
 
 /** Badge « Profil / Équipe MKCentral » : bleu translucide, bordure bleue. */
 @Composable
-fun MkcBadge(labelRes: Int) {
+private fun MkcBadge(labelRes: Int) {
     Box(
         Modifier
             .clip(MKShapes.cell)
