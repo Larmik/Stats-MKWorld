@@ -65,6 +65,7 @@ class EditTabViewModel @AssistedInject constructor(
     private val _share = MutableSharedFlow<SharedTab>()
     private val _toast = MutableSharedFlow<TabMessage>()
     private var lorenziJob: Job? = null
+    private var classicJob: Job? = null
 
     val state = _state.asStateFlow()
     val share = _share.asSharedFlow()
@@ -125,8 +126,10 @@ class EditTabViewModel @AssistedInject constructor(
     }
 
     fun generateClassicPdf(rows: List<Pair<String, String>>) {
+        // Un second appui pendant la génération n'ouvre pas un second partage.
+        if (classicJob?.isActive == true) return
         val filename = tabFileName()
-        viewModelScope.launch {
+        classicJob = viewModelScope.launch {
             val warDetails = details ?: return@launch
             val pdf = opponentScores(warDetails, rows)?.let { opponentScores ->
                 val war = warDetails.war

@@ -13,9 +13,8 @@ data class MKCPlayerRoster (
     @field:Json(name = "team_tag") val teamTag: String,
     @field:Json(name = "team_color") val teamColor: Long,
     @field:Json(name = "roster_name") val rosterName: String,
-    @field:Json(name = "roster_tag") val rosterTag: String,
     @field:Json(name = "game") val game: String,
-    @field:Json(name = "mode") val mode: String,
+    @field:Json(name = "mode") val mode: String
 ) {
     constructor(proto: MKCRosterProto) : this(
        rosterID = proto.rosterId,
@@ -25,9 +24,8 @@ data class MKCPlayerRoster (
         teamTag = proto.teamTag,
         teamColor = proto.teamColor,
         rosterName = proto.rosterName,
-        rosterTag = proto.rosterTag,
         game = proto.game,
-        mode = proto.mode,
+        mode = proto.mode
     )
 
     val proto: MKCRosterProto
@@ -39,7 +37,6 @@ data class MKCPlayerRoster (
             .setTeamTag(teamTag)
             .setTeamColor(teamColor)
             .setRosterName(rosterName)
-            .setRosterTag(rosterTag)
             .setGame(game)
             .setMode(mode)
             .build()

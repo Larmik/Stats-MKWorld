@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen
 
+import fr.harmoniamk.statsmkworld.extension.ifCurrent
+import androidx.compose.runtime.key
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,13 +78,12 @@ import fr.harmoniamk.statsmkworld.screen.warList.period.PeriodScreen
 import fr.harmoniamk.statsmkworld.screen.warList.period.PeriodViewModel
 
 @Composable
-fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) {
+fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Unit, onBack: () -> Unit) {
     val navController = rememberNavController()
     // Déconnexion : la pile est vidée, « retour » depuis Signup quitte l'app.
     // Le code OAuth déjà consommé est abandonné : retour sur l'écran de connexion, pas sur l'erreur.
-    var signupCode by remember { mutableStateOf(code) }
     val onDisconnect: () -> Unit = {
-        signupCode = ""
+        onDisconnected()
         navController.navigate(Routes.SIGNUP) { popUpTo(0) { inclusive = true } }
     }
     NavHost(
@@ -106,18 +107,21 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
 
     ) {
 
-        composable(route = Routes.SIGNUP) {
-            SignupScreen(
-                viewModel = hiltViewModel(
-                    key = signupCode,
-                    creationCallback = { factory: SignupViewModel.Factory ->
-                        factory.create(signupCode)
-                    }
-                ),
-                onBack = onBack,
-                onNext = { navController.navigate(Routes.HOME) },
-                onDebug = { navController.navigate("Signup/Debug") }
-            )
+        composable(route = Routes.SIGNUP) { entry ->
+            // Nouveau code OAuth : écran et VM repartent de zéro.
+            key(code) {
+                SignupScreen(
+                    viewModel = hiltViewModel(
+                        key = code,
+                        creationCallback = { factory: SignupViewModel.Factory ->
+                            factory.create(code)
+                        }
+                    ),
+                    onBack = onBack,
+                    onNext = { navController.ifCurrent(entry) { navigate(Routes.HOME) { popUpTo(0) { inclusive = true } } } },
+                    onDebug = { navController.ifCurrent(entry) { navigate("Signup/Debug") } }
+                )
+            }
         }
 
         // Session sans OAuth : route atteignable seulement via le bouton Debug (build debug).
@@ -125,45 +129,47 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             DebugSessionScreen(onSession = { navController.navigate(Routes.HOME) { popUpTo(0) { inclusive = true } } })
         }
 
-        composable(route = Routes.HOME) {
+        composable(route = Routes.HOME) { entry ->
             HomeScreen(
                 onBack = onBack,
-                onPlayerProfile = { navController.navigate("Player/Profile/$it") },
-                onAddWar = { navController.navigate("Home/AddWar/$it") },
-                onCurrentWar = { navController.navigate("Home/CurrentWar") },
+                onPlayerProfile = { navController.ifCurrent(entry) { navigate("Player/Profile/$it") } },
+                onAddWar = { navController.ifCurrent(entry) { navigate("Home/AddWar/$it") } },
+                onCurrentWar = { navController.ifCurrent(entry) { navigate("Home/CurrentWar") } },
                 onWarDetailsClick = {
-                    navController.pushPayload(WarDetailsPayload, it)
-                    navController.navigate("Home/WarDetails")
+                    navController.ifCurrent(entry) {
+                        pushPayload(WarDetailsPayload, it)
+                        navigate("Home/WarDetails")
+                    }
                 },
                 // « Voir par période » : écran de graphe racine par-dessus le pôle Wars.
                 // Filtre Amicaux/Officiels propagé aux enfants en segment de route `{kind}`.
-                onPeriodView = { kindFilter -> navController.navigate("Home/Period/${kindFilter.routeSegment}") },
+                onPeriodView = { kindFilter -> navController.ifCurrent(entry) { navigate("Home/Period/${kindFilter.routeSegment}") } },
                 onStats = { type ->
                     // userId (nullable) sème le mode initial Indiv/Équipe ; « null » = Équipe.
                     when (type) {
-                        is StatsType.PlayerStats -> navController.navigate("Statsfull/${type.userId}/${type.kindFilter.routeSegment}")
+                        is StatsType.PlayerStats -> navController.ifCurrent(entry) { navigate("Statsfull/${type.userId}/${type.kindFilter.routeSegment}") }
                         // Saison propagée en segment de route : « all » = tout l'historique.
-                        is StatsType.OpponentStats -> navController.navigate("Opponent/${type.teamId}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
-                        is StatsType.MapStats -> navController.navigate("Map/${type.trackIndex?.joinToString(",").orEmpty()}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}")
+                        is StatsType.OpponentStats -> navController.ifCurrent(entry) { navigate("Opponent/${type.teamId}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}") }
+                        is StatsType.MapStats -> navController.ifCurrent(entry) { navigate("Map/${type.trackIndex?.joinToString(",").orEmpty()}/${type.userId ?: "null"}/${type.seasonNumber ?: "all"}/${type.kindFilter.routeSegment}") }
                     }
                 },
-                onSearch = { navController.navigate("Home/Registry") },
+                onSearch = { navController.ifCurrent(entry) { navigate("Home/Registry") } },
                 // « Résultats → » du pôle Stats : historique filtré sur « me », graphe racine.
-                onResults = { kindFilter -> navController.navigate("Home/WarList/me/${kindFilter.routeSegment}") },
+                onResults = { kindFilter -> navController.ifCurrent(entry) { navigate("Home/WarList/me/${kindFilter.routeSegment}") } },
                 // « Classement entier » Circuits/Adversaires du pôle Stats : scopé « me »
                 // (joueur courant), isTeam = portée Équipe, graphe racine.
-                onMapsRanking = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Maps/$isTeam/$window/$sort") },
-                onOpponentsRanking = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/me/${kindFilter.routeSegment}/Opponents/$isTeam/$window/$sort") },
+                onMapsRanking = { isTeam, kindFilter, window, sort -> navController.ifCurrent(entry) { navigate("Statsfull/me/${kindFilter.routeSegment}/Maps/$isTeam/$window/$sort") } },
+                onOpponentsRanking = { isTeam, kindFilter, window, sort -> navController.ifCurrent(entry) { navigate("Statsfull/me/${kindFilter.routeSegment}/Opponents/$isTeam/$window/$sort") } },
                 onDisconnect = onDisconnect,
-                onDebug = { navController.navigate("Player/Profile/Debug") }
+                onDebug = { navController.ifCurrent(entry) { navigate("Player/Profile/Debug") } }
             )
         }
 
-        composable(route = "Home/Registry") {
+        composable(route = "Home/Registry") { entry ->
             RegistryScreen(
-                onBack = { navController.popBackStackFrom(it) },
-                onPlayerProfile = { navController.navigate("Player/Profile/$it") },
-                onTeamProfile = { navController.navigate("Team/Profile/$it") }
+                onBack = { navController.popBackStackFrom(entry) },
+                onPlayerProfile = { navController.ifCurrent(entry) { navigate("Player/Profile/$it") } },
+                onTeamProfile = { navController.ifCurrent(entry) { navigate("Team/Profile/$it") } }
             )
         }
 
@@ -174,12 +180,14 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 viewModel = args.opponentViewModel(),
                 onBack = { navController.popBackStackFrom(args.entry) },
                 onWarDetailsClick = {
-                    navController.pushPayload(WarDetailsPayload, it)
-                    navController.navigate("Home/WarDetails")
+                    navController.ifCurrent(args.entry) {
+                        pushPayload(WarDetailsPayload, it)
+                        navigate("Home/WarDetails")
+                    }
                 },
-                onTracksRanking = { navController.navigate("Opponent/${args.path}/Tracks") },
-                onPilotsRanking = { navController.navigate("Opponent/${args.path}/Pilots") },
-                onBaggersRanking = { navController.navigate("Opponent/${args.path}/Baggers") }
+                onTracksRanking = { navController.ifCurrent(args.entry) { navigate("Opponent/${args.path}/Tracks") } },
+                onPilotsRanking = { navController.ifCurrent(args.entry) { navigate("Opponent/${args.path}/Pilots") } },
+                onBaggersRanking = { navController.ifCurrent(args.entry) { navigate("Opponent/${args.path}/Baggers") } }
             )
         }
 
@@ -202,9 +210,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             MapDetailScreen(
                 viewModel = args.mapViewModel(),
                 onBack = { navController.popBackStackFrom(args.entry) },
-                onPilotsRanking = { navController.navigate("Map/${args.path}/Pilots") },
-                onBaggersRanking = { navController.navigate("Map/${args.path}/Baggers") },
-                onOpponentsRanking = { navController.navigate("Map/${args.path}/Opponents") }
+                onPilotsRanking = { navController.ifCurrent(args.entry) { navigate("Map/${args.path}/Pilots") } },
+                onBaggersRanking = { navController.ifCurrent(args.entry) { navigate("Map/${args.path}/Baggers") } },
+                onOpponentsRanking = { navController.ifCurrent(args.entry) { navigate("Map/${args.path}/Opponents") } }
             )
         }
 
@@ -226,9 +234,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 navArgument("userId") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType }
             )
-        ) {
-            val userId = it.arguments?.getString("userId")
-            val kind = it.arguments?.getString("kind")
+        ) { entry ->
+            val userId = entry.arguments?.getString("userId")
+            val kind = entry.arguments?.getString("kind")
             StatsFullScreen(
                 viewModel = hiltViewModel(
                     key = statsFullKey(userId),
@@ -236,13 +244,13 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                         factory.create(userId = userId, showTabs = false, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
                     }
                 ),
-                onBack = { navController.popBackStackFrom(it) },
+                onBack = { navController.popBackStackFrom(entry) },
                 // « Résultats → » : historique filtré sur CE joueur.
-                onResults = { kindFilter -> navController.navigate("Home/WarList/$userId/${kindFilter.routeSegment}") },
+                onResults = { kindFilter -> navController.ifCurrent(entry) { navigate("Home/WarList/$userId/${kindFilter.routeSegment}") } },
                 // « Classement entier » Circuits/Adversaires scopé à CE joueur.
                 // showTabs=false ⇒ toujours Individuelles ⇒ isTeam = false.
-                onMapsSeeAll = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Maps/$isTeam/$window/$sort") },
-                onOpponentsSeeAll = { isTeam, kindFilter, window, sort -> navController.navigate("Statsfull/$userId/${kindFilter.routeSegment}/Opponents/$isTeam/$window/$sort") }
+                onMapsSeeAll = { isTeam, kindFilter, window, sort -> navController.ifCurrent(entry) { navigate("Statsfull/$userId/${kindFilter.routeSegment}/Maps/$isTeam/$window/$sort") } },
+                onOpponentsSeeAll = { isTeam, kindFilter, window, sort -> navController.ifCurrent(entry) { navigate("Statsfull/$userId/${kindFilter.routeSegment}/Opponents/$isTeam/$window/$sort") } }
             )
         }
 
@@ -315,9 +323,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                 navArgument("userId") { type = NavType.StringType },
                 navArgument("kind") { type = NavType.StringType }
             )
-        ) {
-            val userId = it.arguments?.getString("userId")
-            val kind = it.arguments?.getString("kind")
+        ) { entry ->
+            val userId = entry.arguments?.getString("userId")
+            val kind = entry.arguments?.getString("kind")
             WarListScreen(
                 viewModel = hiltViewModel(
                     key = "warlist-$userId-$kind",
@@ -326,11 +334,13 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 onWarDetailsClick = { warDetails ->
-                    navController.pushPayload(WarDetailsPayload, warDetails)
-                    navController.navigate("Home/WarDetails")
+                    navController.ifCurrent(entry) {
+                        pushPayload(WarDetailsPayload, warDetails)
+                        navigate("Home/WarDetails")
+                    }
                 },
-                onAddWar = { navController.navigate("Home/AddWar/$it") },
-                onBack = { navController.popBackStackFrom(it) }
+                onAddWar = { navController.ifCurrent(entry) { navigate("Home/AddWar/$it") } },
+                onBack = { navController.popBackStackFrom(entry) }
             )
         }
 
@@ -338,8 +348,8 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
         composable(
             route = "Home/Period/{kind}",
             arguments = listOf(navArgument("kind") { type = NavType.StringType })
-        ) {
-            val kind = it.arguments?.getString("kind")
+        ) { entry ->
+            val kind = entry.arguments?.getString("kind")
             PeriodScreen(
                 viewModel = hiltViewModel(
                     key = "period-$kind",
@@ -348,18 +358,20 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                     }
                 ),
                 onWarDetailsClick = { warDetails ->
-                    navController.pushPayload(WarDetailsPayload, warDetails)
-                    navController.navigate("Home/WarDetails")
+                    navController.ifCurrent(entry) {
+                        pushPayload(WarDetailsPayload, warDetails)
+                        navigate("Home/WarDetails")
+                    }
                 },
-                onBack = { navController.popBackStackFrom(it) }
+                onBack = { navController.popBackStackFrom(entry) }
             )
         }
 
         composable(
             route = "Player/Profile/{id}",
             arguments = listOf(navArgument("id") { type = NavType.StringType })
-        ) {
-            val id = it.arguments?.getString("id")
+        ) { entry ->
+            val id = entry.arguments?.getString("id")
             PlayerProfileScreen(
                 viewModel = hiltViewModel(
                     key = id.toString(),
@@ -367,25 +379,25 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                         factory.create(id.toString())
                     }
                 ),
-                onBack = { navController.popBackStackFrom(it) },
+                onBack = { navController.popBackStackFrom(entry) },
                 onDisconnect = onDisconnect,
-                onDebug = { navController.navigate("Player/Profile/Debug") }
+                onDebug = { navController.ifCurrent(entry) { navigate("Player/Profile/Debug") } }
             )
         }
 
         composable(
             route = "Team/Profile/{id}",
             arguments = listOf(navArgument("id") { type = NavType.StringType })
-        ) {
-            val id = it.arguments?.getString("id")
+        ) { entry ->
+            val id = entry.arguments?.getString("id")
             TeamProfileScreen(
                 viewModel = hiltViewModel(
                     key = id.toString(),
                     creationCallback = { factory: TeamProfileViewModel.Factory ->
                         factory.create(id.toString())
                     }),
-                onBack = { navController.popBackStackFrom(it) },
-                onPlayerClick = { navController.navigate("Player/Profile/$it") }
+                onBack = { navController.popBackStackFrom(entry) },
+                onPlayerClick = { navController.ifCurrent(entry) { navigate("Player/Profile/$it") } }
             )
         }
 
@@ -393,35 +405,37 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             route = "Home/AddWar/{is24p}",
             arguments = listOf(navArgument("is24p") { type = NavType.BoolType })
 
-        ) {
+        ) { entry ->
             // L'argument sème le mode initial du VM ; la bascule 12/24 se fait en interne
             // (état réactif, sans re-navigation).
-            val is24p = it.arguments?.getBoolean("is24p")
+            val is24p = entry.arguments?.getBoolean("is24p")
             AddWarScreen(
                 viewModel = hiltViewModel(
                     creationCallback = { factory: AddWarViewModel.Factory -> factory.create(is24p = is24p == true) }
                 ),
                 onBack = {
-                navController.popBackStackFrom(it)
+                navController.popBackStackFrom(entry)
             }, onCurrentWar = {
-                if (navController.popBackStackFrom(it))
+                if (navController.popBackStackFrom(entry))
                     navController.navigate(route = "Home/CurrentWar")
             })
         }
 
-        composable(route = "Home/CurrentWar") {
+        composable(route = "Home/CurrentWar") { entry ->
             val backToHome: () -> Unit = { navController.popBackStack(Routes.HOME, inclusive = false) }
             CurrentWarScreen(
                 onBack = backToHome,
-                onAddTrack = { navController.navigate(route = "Home/CurrentWar/AddTrack/$it") },
-                onActions = { navController.navigate("Home/CurrentWar/Actions") },
+                onAddTrack = { navController.ifCurrent(entry) { navigate("Home/CurrentWar/AddTrack/$it") } },
+                onActions = { navController.ifCurrent(entry) { navigate("Home/CurrentWar/Actions") } },
                 onTrackDetails = { track, courseNumber ->
-                    navController.pushPayload(TrackPayload, track)
-                    navController.pushPayload(CourseNumberPayload, courseNumber)
-                    navController.navigate("Home/TrackDetails/true")
+                    navController.ifCurrent(entry) {
+                        pushPayload(TrackPayload, track)
+                        pushPayload(CourseNumberPayload, courseNumber)
+                        navigate("Home/TrackDetails/true")
+                    }
                 },
                 onWarValidated = backToHome,
-                onTournament = { navController.navigate("Tournament/${it.name}") },
+                onTournament = { navController.ifCurrent(entry) { navigate("Tournament/${it.name}") } },
             )
         }
 
@@ -446,8 +460,8 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             })
         }
 
-        composable(route = "Home/WarDetails") {
-            val war = navController.entryPayload(it, WarDetailsPayload)
+        composable(route = "Home/WarDetails") { entry ->
+            val war = navController.entryPayload(entry, WarDetailsPayload)
             WarDetailsScreen(
                 viewModel = hiltViewModel(
                     key = "${war?.war?.id}",
@@ -455,23 +469,27 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                         factory.create(war)
                     }
                 ),
-                onBack = { navController.popBackStackFrom(it) },
+                onBack = { navController.popBackStackFrom(entry) },
                 onTrackClick = { track, courseNumber ->
-                    navController.pushPayload(TrackPayload, track)
-                    navController.pushPayload(CourseNumberPayload, courseNumber)
-                    navController.navigate("Home/TrackDetails/false")
+                    navController.ifCurrent(entry) {
+                        pushPayload(TrackPayload, track)
+                        pushPayload(CourseNumberPayload, courseNumber)
+                        navigate("Home/TrackDetails/false")
+                    }
                 },
                 onTab = {
-                    navController.pushPayload(TabDetailsPayload, it)
-                    navController.navigate("Home/WarDetails/Tab")
+                    navController.ifCurrent(entry) {
+                        pushPayload(TabDetailsPayload, it)
+                        navigate("Home/WarDetails/Tab")
+                    }
                 },
                 // « Voir l'adversaire » → fiche adversaire. opponentId = rosterId ;
                 // userId « null » = portée Équipe.
                 onOpponent = { opponentId ->
                     // Depuis une war : pas de contexte de saison → tout l'historique (« all »).
-                    navController.navigate("Opponent/$opponentId/null/all/${WarKindFilter().routeSegment}")
+                    navController.ifCurrent(entry) { navigate("Opponent/$opponentId/null/all/${WarKindFilter().routeSegment}") }
                 },
-                onTournament = { navController.navigate("Tournament/${it.name}") }
+                onTournament = { navController.ifCurrent(entry) { navigate("Tournament/${it.name}") } }
             )
         }
 
@@ -507,10 +525,10 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             route = "Home/TrackDetails/{editing}",
             arguments = listOf(navArgument("editing") { type = NavType.BoolType })
 
-        ) {
-            val track = navController.entryPayload(it, TrackPayload)
-            val courseNumber = navController.entryPayload(it, CourseNumberPayload) ?: 0
-            val editing = it.arguments?.getBoolean("editing") == true
+        ) { entry ->
+            val track = navController.entryPayload(entry, TrackPayload)
+            val courseNumber = navController.entryPayload(entry, CourseNumberPayload) ?: 0
+            val editing = entry.arguments?.getBoolean("editing") == true
             TrackDetailsScreen(
                 viewModel = hiltViewModel(
                     key = "${track?.track?.id}-$editing-$courseNumber",
@@ -518,10 +536,12 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                         factory.create(track, editing, courseNumber)
                     }
                 ),
-                onBack = { navController.popBackStackFrom(it) },
+                onBack = { navController.popBackStackFrom(entry) },
                 onEditTrack = { details, is24p ->
-                    navController.pushPayload(TrackPayload, details)
-                    navController.navigate("Home/EditTrack/$is24p")
+                    navController.ifCurrent(entry) {
+                        pushPayload(TrackPayload, details)
+                        navigate("Home/EditTrack/$is24p")
+                    }
                 }
             )
         }
@@ -530,9 +550,9 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
             route = "Home/EditTrack/{is24p}",
             arguments = listOf(navArgument("is24p") { type = NavType.BoolType })
 
-        ) {
-            val track = navController.entryPayload(it, TrackPayload)
-            val is24p = it.arguments?.getBoolean("is24p")
+        ) { entry ->
+            val track = navController.entryPayload(entry, TrackPayload)
+            val is24p = entry.arguments?.getBoolean("is24p")
             EditTrackScreen(
                 viewModel = hiltViewModel(
                     key = "${track?.track?.id}-$is24p",
@@ -540,7 +560,7 @@ fun RootScreen(startDestination: String, code: String = "", onBack: () -> Unit) 
                         factory.create(track, is24p == true)
                     }
                 ),
-                onBack = { navController.popBackStackFrom(it) },
+                onBack = { navController.popBackStackFrom(entry) },
                 onBackToCurrent = {
                     if (!navController.popBackStack("Home/CurrentWar", inclusive = false))
                         navController.navigate("Home/CurrentWar") {

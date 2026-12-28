@@ -1,5 +1,9 @@
 package fr.harmoniamk.statsmkworld.screen.tournament
 
+import fr.harmoniamk.statsmkworld.extension.startActivitySafely
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
+import android.content.Intent
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,7 +42,7 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 @Composable
 fun TournamentScreen(viewModel: TournamentViewModel, onBack: () -> Unit) {
     val state = viewModel.state.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
     // Bascule traduction / original : état UI local, conservé à la rotation.
     var showOriginal by rememberSaveable { mutableStateOf(false) }
 
@@ -68,7 +71,8 @@ fun TournamentScreen(viewModel: TournamentViewModel, onBack: () -> Unit) {
                                 )
                                 state.value.dateStart?.let { start ->
                                     MKText(
-                                        text = stringResource(R.string.tournament_period, start, state.value.dateEnd.orEmpty()),
+                                        text = state.value.dateEnd?.let { stringResource(R.string.tournament_period, start, it) }
+                                            ?: stringResource(R.string.tournament_start, start),
                                         style = TextStyles.mutedCaption,
                                         textAlign = TextAlign.Start
                                     )
@@ -103,7 +107,7 @@ fun TournamentScreen(viewModel: TournamentViewModel, onBack: () -> Unit) {
                                     MKButton(
                                         text = stringResource(R.string.tournament_open_mkcentral),
                                         icon = R.drawable.ic_cup,
-                                        onClick = { uriHandler.openUri(url) }
+                                        onClick = { context.startActivitySafely(Intent(Intent.ACTION_VIEW, url.toUri())) }
                                     )
                                 }
                             }

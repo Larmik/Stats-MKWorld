@@ -2,6 +2,8 @@
 
 package fr.harmoniamk.statsmkworld.screen.warList
 
+import kotlinx.coroutines.flow.onEach
+import fr.harmoniamk.statsmkworld.extension.displayName
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.catch
@@ -83,7 +85,9 @@ class WarListViewModel @AssistedInject constructor(
         // Filtre Amicaux / Officiels.
         val kindFilter: WarKindFilter = WarKindFilter(),
         // Admin/Leader seulement : affiche le « + » de création de war.
-        val canCreateWar: Boolean = false
+        val canCreateWar: Boolean = false,
+        // L'état vide attend le premier calcul.
+        val isLoaded: Boolean = false
     )
 
     private val currentRosterId = dataStoreRepository.mkcPlayer
@@ -93,6 +97,10 @@ class WarListViewModel @AssistedInject constructor(
 
     private val _kindFilter = MutableStateFlow(initialKindFilter)
     val kindFilter = _kindFilter.asStateFlow()
+
+    // Dernières valeurs connues : amorces à la reprise de collecte, le « + » reste affiché.
+    private var lastCurrentWar: Pair<String?, War?>? = null
+    private var lastIsAdmin = false
 
     /** Sources légères combinées avant le calcul (`mapLatest` annule un calcul devenu obsolète). */
     private data class Sources(
@@ -112,10 +120,13 @@ class WarListViewModel @AssistedInject constructor(
                 databaseRepository.getWars(),
                 // Amorce : l'historique Room s'affiche sans attendre le réseau.
                 currentWarFlow
-                    .map { true to it }
+                    .map {
+                        lastCurrentWar = rosterId to it
+                        true to it
+                    }
                     // Lecture refusée : la dernière valeur reste.
                     .catch {}
-                    .onStart { emit(false to null) },
+                    .onStart { emit(lastCurrentWar?.takeIf { it.first == rosterId }?.let { true to it.second } ?: (false to null)) },
                 seasonRepository.seasonFilter,
                 databaseRepository.getSeasons(),
                 _kindFilter,
@@ -129,7 +140,7 @@ class WarListViewModel @AssistedInject constructor(
                 val filterByPlayer = userId != null
                 val playerName = targetUserId
                     ?.takeIf { filterByPlayer }
-                    ?.let { databaseRepository.getPlayer(it).firstOrNull()?.name }
+                    ?.let { databaseRepository.getPlayer(it).firstOrNull()?.name?.displayName }
                 // Saisons observées en Flow réactif ; résolution de la saison effective
                 // (défaut = saison en cours ; null = tout).
                 val activeSeason = seasonFilter.resolve(seasons)
@@ -168,7 +179,8 @@ class WarListViewModel @AssistedInject constructor(
                     selectedSeasonNumber = activeSeason?.number,
                     kindFilter = kindFilter,
                     // Pas de « + » tant que la war en cours est inconnue.
-                    canCreateWar = currentWarKnown
+                    canCreateWar = currentWarKnown,
+                    isLoaded = true
                 )
             }
             // Rôle lu à part (RTDB, jusqu'à 10 s) : il ne retarde que le « + ».
@@ -184,7 +196,8 @@ class WarListViewModel @AssistedInject constructor(
                     }
                     role >= Role.ADMIN
                 }
-                .onStart { emit(false) }
+                .onEach { lastIsAdmin = it }
+                .onStart { emit(lastIsAdmin) }
             combine(history, isAdmin) { state, admin -> state.copy(canCreateWar = state.canCreateWar && admin) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), State(kindFilter = initialKindFilter))

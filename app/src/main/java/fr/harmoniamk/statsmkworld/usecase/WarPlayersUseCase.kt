@@ -61,11 +61,12 @@ class WarPlayersUseCase @Inject constructor(
             .orEmpty()
 
 
-        val players = when (currentLocalPlayers.isEmpty()) {
+        // Repli RTDB pour la seule war sans course : ailleurs les lignes viennent des positions.
+        val players = when (currentLocalPlayers.isEmpty() && playerIdsInWar.isEmpty()) {
             true -> {
                 val team = dataStoreRepository.mkcTeam.firstOrNull()
                 team?.let { firebaseRepository.getMembers(it.id.toString()) }.orEmpty()
-                    .filter { player -> playerIdsInWar.contains(player.id) || player.currentWar == war.id.toString() }
+                    .filter { player -> player.currentWar == war.id.toString() }
                     .map { user -> localPlayers?.firstOrNull { it.id == user.id } }
                     .map { PlayerScore(it, 0, 0, 0) }
             }
@@ -87,7 +88,8 @@ class WarPlayersUseCase @Inject constructor(
                     player = playersById[playerId],
                     score = score,
                     trackPlayed = trackList.count { it.hasPlayer(playerId) },
-                    shockCount = shocks.filter { it.playerId == playerId }.sumOf { it.count }
+                    shockCount = shocks.filter { it.playerId == playerId }.sumOf { it.count },
+                    playerId = playerId
                 )
             }
         // Joueurs sans course (entrants) : résolus seulement.

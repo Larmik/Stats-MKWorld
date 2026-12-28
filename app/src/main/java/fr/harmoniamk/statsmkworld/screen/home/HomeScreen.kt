@@ -95,6 +95,16 @@ fun HomeScreen(
             else -> backToWelcome()
         }
     }
+    // Ouvre un pôle en reprenant son état, sans l'empiler deux fois.
+    val openPole: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = Colors.black) {
@@ -118,13 +128,7 @@ fun HomeScreen(
                             if (screen == BottomNavItem.WELCOME) {
                                 backToWelcome()
                             } else {
-                                navController.navigate(screen.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                openPole(screen.route)
                             }
                         }
                     )
@@ -146,7 +150,7 @@ fun HomeScreen(
                         onWarListClick = { isPlayer, kindFilter ->
                             when (isPlayer) {
                                 true -> onResults(kindFilter)
-                                else -> navController.navigate("Home/WarList")
+                                else -> openPole(BottomNavItem.WARS.route)
                             }
                         },
                         onSearch = onSearch

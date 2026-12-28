@@ -143,8 +143,10 @@ class CurrentWarActionsViewModel @Inject constructor(
 
                 val war = it.copy(penalties = penalties)
                 viewModelScope.launch {
-                    firebaseRepository.writeCurrentWar(war)
-                    dataStoreRepository.setCurrentWar(war)
+                    withContext(NonCancellable) {
+                        dataStoreRepository.setCurrentWar(war)
+                        firebaseRepository.writeCurrentWar(war)
+                    }
                     clearPenalties()
                     _state.value = _state.value.copy(war = war)
                     _onBack.emit(Unit)

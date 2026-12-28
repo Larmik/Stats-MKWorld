@@ -6,6 +6,7 @@
 
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/appicon"
         android:label="${appLabel}"
         android:name=".application.MainApplication"
@@ -14,7 +15,8 @@
         android:theme="@style/SplashScreen">
         <activity
             android:name="fr.harmoniamk.statsmkworld.activity.MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

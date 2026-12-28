@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.extension.opponentTeam
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -36,10 +37,11 @@ class CurrentWarCellViewModel @AssistedInject constructor(
     // War observée : la cellule la met à jour en place (VM mis en cache sous la clé `war.id`).
     private val warFlow = MutableStateFlow(currentWar)
 
-    val state = combine(warFlow, dataStoreRepository.mkcTeam) { war, teamHost ->
+    val state = combine(warFlow, dataStoreRepository.mkcTeam, databaseRepository.observedTeams) { war, teamHost, teams ->
                 val details = WarDetails(war)
+                val opponents = war.teamOpponent.map { teams.opponentTeam(it, databaseRepository.unknownTeamName) }
                 stateOf(details).copy(
-                    header = WarCellHeader.of(details, teamHost, databaseRepository.opponentTeams(details.war), databaseRepository.unknownTeamName)
+                    header = WarCellHeader.of(details, teamHost, opponents, databaseRepository.unknownTeamName)
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), stateOf(WarDetails(currentWar)))
 

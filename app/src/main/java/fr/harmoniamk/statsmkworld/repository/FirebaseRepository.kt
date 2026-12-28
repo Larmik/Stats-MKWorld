@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
@@ -8,6 +7,7 @@ import com.google.firebase.auth.auth
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.database.database
 import dagger.Binds
@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -52,7 +54,8 @@ interface FirebaseRepositoryInterface {
     /** Rôle brut d'un membre ; `null` si la lecture échoue, celui de Membre si le nœud est absent. */
     suspend fun getRole(teamId: String, id: String): Int?
     suspend fun writeUser(teamId: String, user: User): Boolean
-    suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean)
+    /** Crée le membre ou met à jour son identité ; `false` si lecture ou écriture en échec. */
+    suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean): Boolean
     /** Écrit `currentWar` du [player] sous `newAllies` (allié) ou `users` (membre) ; `""` = libéré. `false` si lecture ou écriture en échec, ou délai dépassé. */
     suspend fun updatePlayerCurrentWar(teamId: String, player: PlayerEntity, currentWar: String): Boolean
 
@@ -114,17 +117,27 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     private val database = Firebase.database.reference
 
-    // Délai borné : sur un réseau connecté mais muet, le splash ne reste pas suspendu.
+    private val authMutex = Mutex()
+
+    // Une seule connexion à la fois ; délai borné, attente du verrou comprise (réseau connecté mais muet).
     override suspend fun signInAnonymously(): Boolean =
         withTimeoutOrNull(FIREBASE_TIMEOUT_MS) {
-            suspendCancellableCoroutine<Boolean> { cont ->
-                Firebase.auth.signInAnonymously()
-                    .addOnSuccessListener { cont.resume(true) }
-                    .addOnFailureListener { cont.resume(false) }
+            authMutex.withLock {
+                isUserConnected() || suspendCancellableCoroutine<Boolean> { cont ->
+                    Firebase.auth.signInAnonymously()
+                        .addOnSuccessListener { cont.resume(true) }
+                        .addOnFailureListener { cont.resume(false) }
+                }
             }
         } ?: false
 
     override fun isUserConnected(): Boolean = Firebase.auth.currentUser != null
+
+    /** `get()` après l'auth : les règles RTDB refusent une lecture anonyme non encore ouverte. */
+    private suspend fun DatabaseReference.read(): DataSnapshot? {
+        signInAnonymously()
+        return get().awaitSnapshot()
+    }
 
     /** Attend la complétion d'un `get()` Firebase ; renvoie `null` en cas d'échec ou de dépassement du délai (hors ligne). */
     private suspend fun Task<DataSnapshot>.awaitSnapshot(): DataSnapshot? =
@@ -144,23 +157,18 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             }
         } ?: false
 
-    private suspend fun currentRosterId(): String? = dataStoreRepository.mkcPlayer
-        .firstOrNull()
-        ?.mkWorldRoster()?.rosterID?.toString()
-
     override suspend fun getRole(teamId: String, id: String): Int? = withContext(Dispatchers.IO) {
-        database.child("users").child(teamId).child(id).get().awaitSnapshot()
+        database.child("users").child(teamId).child(id).read()
             ?.let { it.toUser()?.role ?: Role.MEMBER.firebaseValue }
     }
 
     override suspend fun upsertUser(teamId: String, user: User, isLeader: Boolean) = withContext(Dispatchers.IO) {
         val ref = database.child("users").child(teamId).child(user.id)
-        val snapshot = ref.get().awaitSnapshot()
-        if (snapshot == null) return@withContext  // échec lecture → abandon
+        val snapshot = ref.read() ?: return@withContext false  // échec lecture → abandon
         if (!snapshot.exists()) {
             // Premier login : créer avec rôle calculé
             val role = if (isLeader) Role.LEADER.firebaseValue else Role.MEMBER.firebaseValue
-            ref.setValue(user.copy(role = role))
+            ref.setValue(user.copy(role = role)).awaitWrite()
         } else {
             // Membre existant : updateChildren sur name, discordId, et role=2 seulement si leader
             val updates = mutableMapOf<String, Any>(
@@ -168,27 +176,27 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
                 "discordId" to user.discordId
             )
             if (isLeader) updates["role"] = Role.LEADER.firebaseValue
-            ref.updateChildren(updates)
+            ref.updateChildren(updates).awaitWrite()
         }
     }
 
     override suspend fun getMembers(teamId: String): List<User>? = withContext(Dispatchers.IO) {
-        database.child("users").child(teamId).get().awaitSnapshot()?.children
+        database.child("users").child(teamId).read()?.children
             ?.mapNotNull { it.toUser() }
     }
 
     override suspend fun getAllies(teamId: String): List<User>? = withContext(Dispatchers.IO) {
-        database.child("newAllies").child(teamId).get().awaitSnapshot()?.children
+        database.child("newAllies").child(teamId).read()?.children
             ?.mapNotNull { it.toUser() }
     }
 
     override suspend fun getWars(teamId: String): List<War>? = withContext(Dispatchers.IO) {
-        database.child("wars").child(teamId).get().awaitSnapshot()?.children
+        database.child("wars").child(teamId).read()?.children
             ?.mapNotNull { it.toWar() }
     }
 
     override suspend fun getSeasons(teamId: String): List<Season>? = withContext(Dispatchers.IO) {
-        database.child("seasons").child(teamId).get().awaitSnapshot()?.children
+        database.child("seasons").child(teamId).read()?.children
             ?.mapNotNull { it.toSeason() }
     }
 
@@ -196,6 +204,8 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         database.child("seasons").child(teamId).setValue(seasons).awaitWrite()
 
     override fun listenToCurrentWar(teamId: String): Flow<War?> = callbackFlow {
+        // Session ouverte sans utilisateur Firebase : un écouteur posé avant l'auth serait refusé.
+        signInAnonymously()
         val warRef = database.child("currentWars").child(teamId)
         val postListener = object : ValueEventListener {
             override fun onDataChange(dataSnapshot: DataSnapshot) {
@@ -228,7 +238,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     override suspend fun updateUserRole(teamId: String, id: String, role: Int, absent: User?) = withContext(Dispatchers.IO) {
         val ref = database.child("users").child(teamId).child(id)
         // Jamais de nœud sans `id` : il serait illisible.
-        val snapshot = ref.get().awaitSnapshot()
+        val snapshot = ref.read()
         when {
             snapshot == null -> false
             snapshot.toUser() != null -> ref.updateChildren(mapOf("role" to role)).awaitWrite()
@@ -251,7 +261,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         val ref = database.child(if (player.isAlly) "newAllies" else "users").child(teamId).child(player.id)
         val user = User(id = player.id, currentWar = currentWar, role = player.role, discordId = player.discordId, name = player.name)
         // Lecture en échec (hors ligne) : aucune écriture différée.
-        val snapshot = ref.get().awaitSnapshot()
+        val snapshot = ref.read()
         when {
             snapshot == null -> false
             snapshot.value == null -> ref.setValue(user).awaitWrite()
@@ -280,11 +290,10 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
 
     override suspend fun writeWar(war: War) {
         val warId = war.id.toString()
-        currentRosterId()?.let {
-            database.child("wars").child(it).child(warId).setValue(war)
-                // Reçue par le serveur, comme la fin de war émise avant (file ordonnée) : rien à rejouer.
-                .addOnSuccessListener { CoroutineScope(Dispatchers.IO).launch { dataStoreRepository.removePendingWars(setOf(warId)) } }
-        }
+        // Sous le roster hôte de la war, pas celui du compte (il peut avoir changé).
+        database.child("wars").child(war.teamHost).child(warId).setValue(war)
+            // Reçue par le serveur, comme la fin de war émise avant (file ordonnée) : rien à rejouer.
+            .addOnSuccessListener { CoroutineScope(Dispatchers.IO).launch { dataStoreRepository.removePendingWars(setOf(warId)) } }
     }
 
     // Écrit une war historique sous un nœud hôte explicite (wars/{teamId}/{warId}), pas le
@@ -297,11 +306,11 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
         database.child("wars").child(teamId).child(warId).removeValue().awaitWrite()
 
     override suspend fun getCurrentWar(teamId: String): War? = withContext(Dispatchers.IO) {
-        database.child("currentWars").child(teamId).get().awaitSnapshot()?.toWar()
+        database.child("currentWars").child(teamId).read()?.toWar()
     }
 
     override suspend fun hasCurrentWar(teamId: String): Boolean? = withContext(Dispatchers.IO) {
-        database.child("currentWars").child(teamId).get().awaitSnapshot()?.exists()
+        database.child("currentWars").child(teamId).read()?.exists()
     }
 
     override suspend fun writeCurrentWar(war: War) {
@@ -311,7 +320,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             0L -> war.copy(playerHostId = dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)
             else -> war
         }
-        currentRosterId()?.let { database.child("currentWars").child(it).setValue(warToWrite) }
+        database.child("currentWars").child(war.teamHost).setValue(warToWrite)
     }
 
     override suspend fun deleteCurrentWar(teamId: String) {

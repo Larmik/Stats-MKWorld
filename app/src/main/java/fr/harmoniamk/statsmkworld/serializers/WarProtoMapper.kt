@@ -42,7 +42,7 @@ object WarProtoMapper {
 
     private fun toProto(track: WarTrack): WarTrackProto = WarTrackProto.newBuilder()
         .setId(track.id)
-        .addAllIndex(track.index.map { it.toInt() })
+        .addAllIndex(track.index.mapNotNull { it.toIntOrNull() })
         .addAllPositions(track.positions.map {
             WarPositionProto.newBuilder().setId(it.id).setPlayerId(it.playerId).setPosition(it.position).build()
         })

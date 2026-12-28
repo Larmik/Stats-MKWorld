@@ -141,7 +141,7 @@ fun WarListScreen(
                 }
             }
 
-            if (filteredWars.isEmpty()) item {
+            if (state.value.isLoaded && filteredWars.isEmpty()) item {
                 MKEmptyState(if (state.value.wars.isEmpty()) R.string.empty_wars else R.string.search_no_result)
             }
 

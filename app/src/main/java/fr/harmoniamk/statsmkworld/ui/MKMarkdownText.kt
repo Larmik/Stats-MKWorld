@@ -23,7 +23,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
@@ -148,7 +147,7 @@ private fun AnnotatedString.Builder.appendInline(text: String) {
         val (label, url, bold, italic, bareUrl) = match.destructured
         when {
             label.isNotEmpty() -> withLink(LinkAnnotation.Url(url, linkStyles)) { append(label) }
-            bold.isNotEmpty() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { appendInline(bold) }
+            bold.isNotEmpty() -> withStyle(SpanStyle(fontFamily = FontFamily(Fonts.NunitoBD))) { appendInline(bold) }
             italic.isNotEmpty() -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { appendInline(italic) }
             else -> {
                 // Ponctuation finale exclue de l'URL nue (« …?usp=sharing. »).

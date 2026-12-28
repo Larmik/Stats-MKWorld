@@ -80,6 +80,8 @@ fun AddWarScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Champ de recherche : pur état UI éphémère survivant à la rotation.
     var searchTeam by rememberSaveable { mutableStateOf("") }
+    // Champ restauré après la mort du process : le VM refiltre.
+    LaunchedEffect(Unit) { if (searchTeam.isNotEmpty()) viewModel.onSearchTeam(searchTeam) }
 
     LaunchedEffect(Unit) {
         viewModel.goToCurrent.collect { onCurrentWar() }
@@ -92,6 +94,8 @@ fun AddWarScreen(
     // Retour étape-conscient, partagé back système + appbar.
     val handleBack: () -> Unit = {
         when {
+            // Création en cours : quitter annulerait les écritures.
+            state.isCreating -> Unit
             // Sélecteur de roster déplié → le replier.
             state.expandedRosterTeamId != null -> viewModel.collapseRosterPicker()
             // Étape avancée → revenir à la précédente.

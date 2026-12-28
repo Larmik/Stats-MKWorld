@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
+import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
+import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
@@ -45,6 +47,7 @@ import java.util.Date
 
 @HiltViewModel(assistedFactory = PlayerProfileViewModel.Factory::class)
 class PlayerProfileViewModel @AssistedInject constructor(
+    private val seasonRepository: SeasonRepositoryInterface,
     @Assisted val id: String,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val firebaseRepository: FirebaseRepositoryInterface,
@@ -201,7 +204,9 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onAddAlly() {
         viewModelScope.launch {
-            if (currentRoleUseCase.currentRole() < Role.ADMIN) return@launch
+            val role = currentRoleUseCase.currentRoleOrNull()
+            if (role == null) _toast.emit(R.string.team_add_ally_error)
+            if (role == null || role < Role.ADMIN) return@launch
             state.value.player?.let {
                 when (allyRepository.addAlly(it)) {
                     true -> _state.value = _state.value.copy(buttonVisible = false, isAlly = true)
@@ -221,26 +226,27 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 Role.MEMBER.labelRes -> Role.ADMIN.firebaseValue
                 else -> Role.MEMBER.firebaseValue
             }
-            databaseRepository.getPlayer(id).firstOrNull()?.let {
-                val team = dataStoreRepository.mkcTeam.firstOrNull()
-                // En échec, Room et l'écran restent inchangés.
-                if (team == null || !firebaseRepository.updateUserRole(team.id.toString(), it.id, newRole, User(it))) {
-                    _toast.emit(R.string.team_role_error)
-                    return@launch
-                }
-                databaseRepository.writePlayer(it.copy(role = newRole))
-                roleSwitches++
-                _state.value = _state.value.copy(
-                    adminButtonLabel = when (newRole) {
-                        Role.MEMBER.firebaseValue -> R.string.switch_to_admin
-                        else -> R.string.switch_to_member
-                    },
-                    role = when (newRole) {
-                        Role.MEMBER.firebaseValue -> R.string.member
-                        else -> R.string.admin
-                    }
-                )
+            // Membre arrivé depuis la dernière synchro : absent de Room, identité tirée de la fiche.
+            val local = databaseRepository.getPlayer(id).firstOrNull()
+            val member = local?.let { User(it) } ?: state.value.player?.let { User(it) } ?: return@launch
+            val team = dataStoreRepository.mkcTeam.firstOrNull()
+            // En échec, Room et l'écran restent inchangés.
+            if (team == null || !firebaseRepository.updateUserRole(team.id.toString(), member.id, newRole, member)) {
+                _toast.emit(R.string.team_role_error)
+                return@launch
             }
+            local?.let { databaseRepository.writePlayer(it.copy(role = newRole)) }
+            roleSwitches++
+            _state.value = _state.value.copy(
+                adminButtonLabel = when (newRole) {
+                    Role.MEMBER.firebaseValue -> R.string.switch_to_admin
+                    else -> R.string.switch_to_member
+                },
+                role = when (newRole) {
+                    Role.MEMBER.firebaseValue -> R.string.member
+                    else -> R.string.admin
+                }
+            )
         }
     }
 
@@ -287,6 +293,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
             } finally {
                 // Loader retiré sur tous les chemins (succès, échec, joueur sans roster).
                 _state.value = _state.value.copy(dialogTitle = null)
+                // Recalcul après synchro : rôle, équipe et multi-roster ne réémettent pas forcément le joueur.
+                _retry.value++
             }
         }
     }
@@ -308,13 +316,16 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onLogout() {
         viewModelScope.launch {
+            _state.value = _state.value.copy(confirmDialog = null, dialogTitle = R.string.logout)
+            val token = dataStoreRepository.accessToken.firstOrNull().orEmpty()
             databaseRepository.clearTeams()
             databaseRepository.clearPlayers()
             databaseRepository.clearWars()
             databaseRepository.clearSeasons()
-            discordRepository.revokeToken(dataStoreRepository.accessToken.firstOrNull().orEmpty())
             dataStoreRepository.clearAll()
-            _state.value = _state.value.copy(confirmDialog = null)
+            seasonRepository.select(SeasonFilter.Default)
+            // Effacé avant la révocation : app tuée pendant l'attente réseau = session bien fermée.
+            discordRepository.revokeToken(token)
             _backToLogin.emit(Unit)
         }
     }
@@ -322,7 +333,11 @@ class PlayerProfileViewModel @AssistedInject constructor(
     fun onNotification() {
         viewModelScope.launch {
             when {
-                !notificationRepository.notificationsEnabled -> _showNotif.emit(notificationRepository.notifAlreadyRequested.firstOrNull() == true)
+                !notificationRepository.notificationsEnabled -> {
+                    // Intention retenue : l'interrupteur s'allume dès que le système autorise.
+                    dataStoreRepository.setNotificationsEnabled(true)
+                    _showNotif.emit(notificationRepository.notifAlreadyRequested.firstOrNull() == true)
+                }
                 notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() != true -> {
                     dataStoreRepository.setNotificationsEnabled(true)
                     _state.value = _state.value.copy(notificationsEnabled = true)

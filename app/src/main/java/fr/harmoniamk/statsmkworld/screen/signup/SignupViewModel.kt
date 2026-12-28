@@ -6,7 +6,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.api.DiscordApi
 import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.emit
@@ -18,7 +17,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -77,9 +76,8 @@ class SignupViewModel @AssistedInject constructor(
                     ?.also { dataStoreRepository.setAccessToken(it) }
             }
             //Récupération du token en local (user déjà connecté)
-            else -> dataStoreRepository.accessToken.filterNot { it.isEmpty() }.firstOrNull()
-                ?.also { _state.value = _state.value.copy(currentPage = TutorialItem.FIND_PLAYER.ordinal) }
-                ?: return
+            else -> dataStoreRepository.accessToken.first().ifEmpty { return }
+                .also { _state.value = _state.value.copy(currentPage = TutorialItem.FIND_PLAYER.ordinal) }
         }
         val discordId = token?.let { discordRepository.getUser(it).successResponse?.id }
         //On recherche dans le registre avec l'ID Discord, puis on récupère le fullPlayer avec l'ID du résultat
@@ -104,8 +102,14 @@ class SignupViewModel @AssistedInject constructor(
             // Persisté avant d'ouvrir le navigateur : le process peut mourir entre-temps
             val oauthState = UUID.randomUUID().toString()
             dataStoreRepository.setOAuthState(oauthState)
-            _onAuth.emit(DiscordApi.authorizeUrl(oauthState))
+            _onAuth.emit(discordRepository.authorizeUrl(oauthState))
         }
+    }
+
+    // Idempotent : un second appui sur la même page ne saute pas la suivante
+    fun onPagePassed(item: TutorialItem) {
+        if (_state.value.currentPage == item.ordinal)
+            _state.value = _state.value.copy(currentPage = item.ordinal + 1)
     }
 
     fun requestNotifications() {

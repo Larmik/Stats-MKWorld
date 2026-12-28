@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import kotlinx.coroutines.flow.firstOrNull
 import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import android.content.Context
@@ -32,7 +34,10 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "datastore")
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "datastore",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 
 interface DataStoreRepositoryInterface {
@@ -78,7 +83,7 @@ interface DataStoreRepositoryInterface {
     val mkcPlayer: Flow<MKCPlayer?>
     /** `null` si aucune équipe n'est enregistrée. */
     val mkcTeam: Flow<MKCTeam?>
-    /** Id de l'équipe hôte d'une war ; sans équipe en cache, tiré du roster du compte. */
+    /** Id de l'équipe portant le roster hôte d'une war (cache, puis Room, puis rosters du compte). */
     suspend fun hostTeamId(hostRosterId: String): String?
     val war: Flow<War?>
     val lastUpdate: Flow<Long>
@@ -112,7 +117,10 @@ private object PrefKeys {
     val PendingWarEnds = stringSetPreferencesKey("pendingWarEnds")
 }
 
-class DataStoreRepository @Inject constructor(@ApplicationContext val context: Context): DataStoreRepositoryInterface {
+class DataStoreRepository @Inject constructor(
+    @ApplicationContext val context: Context,
+    private val databaseRepository: DatabaseRepositoryInterface
+) : DataStoreRepositoryInterface {
 
     override suspend fun setAccessToken(token: String) {
         context.dataStore.edit {
@@ -262,7 +270,10 @@ class DataStoreRepository @Inject constructor(@ApplicationContext val context: C
             .map { MKCTeam(it).takeIf { team -> team.id != 0L } }
 
     override suspend fun hostTeamId(hostRosterId: String): String? =
-        mkcTeam.firstOrNull()?.id?.toString()
+        // L'équipe en cache n'est retenue que si elle porte le roster (le compte peut en avoir changé).
+        mkcTeam.firstOrNull()?.takeIf { team -> team.rosters.any { it.id.toString() == hostRosterId } }?.id?.toString()
+            ?: databaseRepository.getTeams().firstOrNull()
+                ?.firstOrNull { team -> team.rosters.any { it.id == hostRosterId } }?.id
             ?: mkcPlayer.firstOrNull()?.mkWorldRosters()
                 ?.firstOrNull { it.rosterID.toString() == hostRosterId }?.teamID?.toString()
 

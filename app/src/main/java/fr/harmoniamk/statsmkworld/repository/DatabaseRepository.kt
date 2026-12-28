@@ -1,5 +1,9 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
 import fr.harmoniamk.statsmkworld.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
@@ -44,6 +48,8 @@ interface DatabaseRepositoryInterface {
     /** Libellé localisé d'une équipe irrésoluble (`TeamEntity.unknown`). */
     val unknownTeamName: String
     fun getTeams(): Flow<List<TeamEntity>>
+    /** Équipes suivies en direct, lecture partagée entre les cellules de war. */
+    val observedTeams: Flow<List<TeamEntity>>
     suspend fun getTeam(id: String): TeamEntity?
     /**
      * Résout les adversaires d'une war pour l'affichage. Chaque `rosterId` de `teamOpponent`
@@ -109,6 +115,13 @@ class DatabaseRepository @Inject constructor(
     override suspend fun deletePlayer(id: String) = withContext(Dispatchers.IO) { playerLocalDataSource.delete(id) }
 
     override fun getTeams(): Flow<List<TeamEntity>> = teamLocalDataSource.getAll().flowOn(Dispatchers.IO)
+
+    // Cache vidé sans abonné : jamais de liste périmée à la reprise.
+    override val observedTeams: Flow<List<TeamEntity>> = teamLocalDataSource.getAll().shareIn(
+        CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        SharingStarted.WhileSubscribed(5000, replayExpirationMillis = 0),
+        replay = 1
+    )
 
     override suspend fun getTeam(id: String): TeamEntity? = withContext(Dispatchers.IO) {
         teamLocalDataSource.getAll().firstOrNull().orEmpty().findTeam(id)

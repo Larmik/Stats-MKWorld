@@ -1,5 +1,8 @@
 package fr.harmoniamk.statsmkworld.activity
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import fr.harmoniamk.statsmkworld.screen.Routes
 import android.content.Intent
 import androidx.lifecycle.ViewModel
@@ -31,45 +34,65 @@ class MainViewModel @Inject constructor(
 
     data class State(
         val startDestination: String? = null,
-        val code: String = "",
         val needUpdate: Boolean = false
     )
 
     // Code OAuth validé (null s'il ne répond pas à une demande de cet appareil)
     private var oauthCode: Deferred<String?>? = null
 
-    val state = flowOf(Unit)
-        .map {
-            // Re-auth anonyme Firebase : l'UID est perdu après réinstallation. Échec réseau
-            // toléré (ne conditionne pas le startDestination).
+    // Code de l'écran de connexion : survit à la recréation de l'activité, vidé à la déconnexion
+    private val _signupCode = MutableStateFlow("")
+    val signupCode = _signupCode.asStateFlow()
+
+    init {
+        // Re-auth anonyme Firebase (UID perdu après réinstallation) : le splash ne l'attend pas.
+        viewModelScope.launch {
             if (!firebaseRepository.isUserConnected())
                 firebaseRepository.signInAnonymously()
+        }
+    }
+
+    val state = flowOf(Unit)
+        .map {
             if (remoteConfigRepository.minimumVersion() > BuildConfig.VERSION_CODE)
                 return@map State(needUpdate = true)
             val code = oauthCode?.await()
+            code?.let { _signupCode.value = it }
             // Session ouverte après la synchro, échec partiel toléré (le joueur est écrit avant elle)
             val connected = dataStoreRepository.mkcPlayer.firstOrNull() != null
                     && dataStoreRepository.lastUpdate.firstOrNull() != 0L
             when {
-                code != null -> State(code = code, startDestination = Routes.SIGNUP)
+                code != null -> State(startDestination = Routes.SIGNUP)
                 connected -> State(startDestination = Routes.HOME)
                 else -> State(startDestination = Routes.SIGNUP)
             }
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, State())
 
-    /**
-     * Retour OAuth Discord : lit les paramètres `code` et `state` du deep link (Discord en ajoute
-     * d'autres, ex. `iss`). À appeler avant la collecte de [state].
-     */
+    /** Intent de lancement : à appeler avant la collecte de [state]. */
     fun processIntent(intent: Intent) {
         // Une seule validation : le state est à usage unique et l'activité peut être recréée
         if (oauthCode != null) return
+        oauthCode = viewModelScope.async { consumeOAuthCode(intent) }
+    }
+
+    /** Lien reçu app déjà ouverte (retour du navigateur). */
+    fun onNewIntent(intent: Intent) {
+        viewModelScope.launch { consumeOAuthCode(intent)?.let { _signupCode.value = it } }
+    }
+
+    fun onDisconnected() {
+        _signupCode.value = ""
+    }
+
+    /**
+     * Retour OAuth Discord : lit les paramètres `code` et `state` du deep link (Discord en ajoute
+     * d'autres, ex. `iss`) ; `null` s'il ne répond pas à une demande de cet appareil.
+     */
+    private suspend fun consumeOAuthCode(intent: Intent): String? {
         val code = intent.data?.getQueryParameter("code").orEmpty()
         val oauthState = intent.data?.getQueryParameter("state").orEmpty()
-        oauthCode = viewModelScope.async {
-            code.takeIf { it.isNotEmpty() && dataStoreRepository.consumeOAuthState(oauthState) }
-        }
+        return code.takeIf { it.isNotEmpty() && dataStoreRepository.consumeOAuthState(oauthState) }
     }
 
     fun initStats() {

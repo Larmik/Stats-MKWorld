@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.screen.addTrack
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import fr.harmoniamk.statsmkworld.extension.normalized
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,7 +15,6 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
-import fr.harmoniamk.statsmkworld.extension.isCreator
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
 import fr.harmoniamk.statsmkworld.extension.withTracks
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
@@ -84,7 +85,7 @@ class AddTrackViewModel @AssistedInject constructor(
         val trackMaps: List<Maps> get() = listOfNotNull(intermissionSelected, mapSelected)
 
         /** Line-up complète (tous les joueurs ont une position) → le Résumé est accessible. */
-        val positionsComplete: Boolean get() = players.isNotEmpty() && selectedPositions.size == players.size
+        val positionsComplete: Boolean get() = players.size == ScoringConstants.LINEUP_SIZE && selectedPositions.size == players.size
 
         // Index sémantiques des étapes. Intermission en 24p seulement (-1 en 12p, jamais atteint).
         val stepCircuit: Int get() = 0
@@ -235,7 +236,7 @@ class AddTrackViewModel @AssistedInject constructor(
 
     fun onPositionClick(position: Int) {
         // Un second appui avant recomposition vise une place prise ou une line-up complète.
-        if (positions.size >= _state.value.players.size || positions.any { it.position.position == position }) return
+        if (_state.value.players.size != ScoringConstants.LINEUP_SIZE || positions.size >= _state.value.players.size || positions.any { it.position.position == position }) return
         val pos = PlayerPosition(
             player = _state.value.currentPlayer,
             position = WarPosition(
@@ -324,10 +325,11 @@ class AddTrackViewModel @AssistedInject constructor(
             // Score hôte brut recalculé depuis les positions (insensible aux retours arrière).
             val newWar = it.withTracks(tracks)
             viewModelScope.launch {
-                // Seul le créateur écrit la war en cours.
-                if (!newWar.isCreator(dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L)) return@launch
-                firebaseRepository.writeCurrentWar(newWar)
-                dataStoreRepository.setCurrentWar(newWar)
+                // Local d'abord, et jusqu'au bout : un DataStore périmé effacerait la course à l'écriture suivante.
+                withContext(NonCancellable) {
+                    dataStoreRepository.setCurrentWar(newWar)
+                    firebaseRepository.writeCurrentWar(newWar)
+                }
                 _backToWar.emit(Unit)
             }
 

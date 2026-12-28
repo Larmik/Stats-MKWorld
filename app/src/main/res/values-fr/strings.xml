@@ -229,6 +229,8 @@
     <string name="tournament_mkc_frontier">MKCentral Frontier</string>
     <string name="tournament_euroleague">EuroLeague</string>
     <string name="tournament_period">Du %1$s au %2$s</string>
+    <string name="tournament_start">À partir du %1$s</string>
+    <string name="addtrack_lineup_incomplete">Line-up incomplète : 6 joueurs requis. Actualise tes données depuis ton profil.</string>
     <string name="tournament_description">Description</string>
     <string name="tournament_ruleset">Règlement</string>
     <string name="tournament_open_mkcentral">Voir sur MKCentral</string>

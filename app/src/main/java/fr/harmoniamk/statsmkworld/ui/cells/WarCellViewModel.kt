@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.ui.cells
 
+import fr.harmoniamk.statsmkworld.extension.opponentTeam
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -14,7 +15,6 @@ import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.util.Date
 
@@ -45,10 +45,10 @@ class WarCellViewModel @AssistedInject constructor(
 
     val details: WarDetails get() = warDetails.value
 
-    val state = combine(warDetails, dataStoreRepository.mkcTeam) { details, host -> details to host }
-        .map { (details, host) ->
+    val state = combine(warDetails, dataStoreRepository.mkcTeam, databaseRepository.observedTeams) { details, host, teams ->
+            val opponents = details.war.teamOpponent.map { teams.opponentTeam(it, databaseRepository.unknownTeamName) }
             stateOf(details).copy(
-                header = WarCellHeader.of(details, host, databaseRepository.opponentTeams(details.war), databaseRepository.unknownTeamName)
+                header = WarCellHeader.of(details, host, opponents, databaseRepository.unknownTeamName)
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), stateOf(details))
 

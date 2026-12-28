@@ -32,6 +32,11 @@ fun <T> NavController.entryPayload(entry: NavBackStackEntry, payload: NavPayload
         ?: previousBackStackEntry?.savedStateHandle?.get<T>(payload.key)?.also { entry.savedStateHandle[key] = it }
 }
 
+/** Exécute [action] (navigation vers l'avant) seulement si [entry] est encore l'écran courant : un second appui est ignoré. */
+fun NavController.ifCurrent(entry: NavBackStackEntry, action: NavController.() -> Unit) {
+    if (currentBackStackEntry?.id == entry.id) action()
+}
+
 /** Dépile seulement si [entry] est encore l'écran courant : un second appui sur ← est ignoré. */
 fun NavController.popBackStackFrom(entry: NavBackStackEntry): Boolean =
     currentBackStackEntry?.id == entry.id && popBackStack()

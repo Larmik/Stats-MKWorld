@@ -1,5 +1,9 @@
 package fr.harmoniamk.statsmkworld.screen.addWar
 
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import com.google.firebase.database.DatabaseException
 import fr.harmoniamk.statsmkworld.extension.normalized
@@ -121,8 +125,8 @@ class AddWarViewModel @AssistedInject constructor(
     private var searchQuery = ""
     private var players = listOf<PlayerEntity>()
 
-    private val _goToCurrent = MutableSharedFlow<Unit>()
-    val goToCurrent = _goToCurrent.asSharedFlow()
+    private val _goToCurrent = Channel<Unit>(Channel.CONFLATED)
+    val goToCurrent = _goToCurrent.receiveAsFlow()
 
     private val _toast = MutableSharedFlow<Int>()
     val toast = _toast.asSharedFlow()
@@ -446,23 +450,26 @@ class AddWarViewModel @AssistedInject constructor(
             _toast.emit(R.string.addwar_error_season)
             return false
         }
-        // La relecture d'ouverture ne doit pas écraser les currentWar écrits ci-dessous.
-        currentWarRefresh.cancelAndJoin()
-        val teamId = team.id.toString()
-        val lineUp = form.selectedPlayers
-        lineUp.forEachIndexed { index, player ->
-            if (!firebaseRepository.updatePlayerCurrentWar(teamId, player, war.id.toString())) {
-                // Pas de war : libère les joueurs écrits, l'échoué compris (écriture peut-être en file).
-                lineUp.take(index + 1).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
-                _toast.emit(R.string.addwar_error_offline)
-                return false
+        // Écritures menées à terme même si l'écran est détruit.
+        return withContext(NonCancellable) {
+            // La relecture d'ouverture ne doit pas écraser les currentWar écrits ci-dessous.
+            currentWarRefresh.cancelAndJoin()
+            val teamId = team.id.toString()
+            val lineUp = form.selectedPlayers
+            lineUp.forEachIndexed { index, player ->
+                if (!firebaseRepository.updatePlayerCurrentWar(teamId, player, war.id.toString())) {
+                    // Pas de war : libère les joueurs écrits, l'échoué compris (écriture peut-être en file).
+                    lineUp.take(index + 1).forEach { firebaseRepository.releaseCurrentWar(teamId, it.id, it.isAlly) }
+                    _toast.emit(R.string.addwar_error_offline)
+                    return@withContext false
+                }
             }
+            lineUp.forEach { databaseRepository.updateUser(it.id, war.id.toString()) }
+            dataStoreRepository.setCurrentWar(war)
+            firebaseRepository.writeCurrentWar(war)
+            _goToCurrent.send(Unit)
+            true
         }
-        lineUp.forEach { databaseRepository.updateUser(it.id, war.id.toString()) }
-        dataStoreRepository.setCurrentWar(war)
-        firebaseRepository.writeCurrentWar(war)
-        _goToCurrent.emit(Unit)
-        return true
     }
 
 }

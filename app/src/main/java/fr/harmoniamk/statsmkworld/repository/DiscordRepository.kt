@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import fr.harmoniamk.statsmkworld.api.DiscordApi
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -13,6 +14,7 @@ import javax.inject.Singleton
 
 /** Point d'accès à l'OAuth2 Discord pour les ViewModels. */
 interface DiscordRepositoryInterface {
+    fun authorizeUrl(state: String): String
     suspend fun getToken(code: String): NetworkResponse<TokenResponse>
     suspend fun getUser(token: String): NetworkResponse<DiscordUser>
     suspend fun revokeToken(token: String): NetworkResponse<TokenResponse>
@@ -30,6 +32,7 @@ class DiscordRepository @Inject constructor(
     private val discordDataSource: DiscordDataSourceInterface
 ) : DiscordRepositoryInterface {
 
+    override fun authorizeUrl(state: String) = DiscordApi.authorizeUrl(state)
     override suspend fun getToken(code: String) = discordDataSource.getToken(code)
     override suspend fun getUser(token: String) = discordDataSource.getUser(token)
     override suspend fun revokeToken(token: String) = discordDataSource.revokeToken(token)

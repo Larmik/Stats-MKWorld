@@ -61,6 +61,8 @@ fun EditTrackScreen(
     // Onglet courant et recherche : purs états UI éphémères, survivant à la rotation.
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var search by rememberSaveable { mutableStateOf("") }
+    // Champ restauré après la mort du process : le VM refiltre.
+    LaunchedEffect(Unit) { if (search.isNotEmpty()) viewModel.onSearch(search) }
 
     BackHandler { onBack() }
     LaunchedEffect(Unit) {

@@ -1,5 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.warList.period
 
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.pluralStringResource
@@ -105,6 +106,8 @@ fun PeriodScreen(
             else -> state.value.wars.isNotEmpty()
         }
         when {
+            !state.value.isLoaded -> CircularProgressIndicator()
+
             !hasData -> Column(
                 Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -157,16 +160,17 @@ private fun WarsTab(wars: List<WarDetails>, onWarDetailsClick: (WarDetails) -> U
  */
 @Composable
 private fun PlayersTab(players: List<PeriodViewModel.PlayerPeriodStats>) {
+    val unknownName = stringResource(R.string.unknown_player)
     LazyColumn(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(Spacing.s6)
     ) {
         // Clé de ligne stable (String primitive) : concat des ids de la ligne.
-        items(players.chunked(3), key = { row -> row.joinToString("-") { it.player.id } }) { row ->
+        items(players.chunked(3), key = { row -> row.joinToString("-") { it.playerId } }) { row ->
             // PodiumRow est une extension de ColumnScope.
             Column {
                 PodiumRow(
-                    entries = row.map { podiumEntryOf(it) },
+                    entries = row.map { podiumEntryOf(it, unknownName) },
                     columns = 3
                 )
             }
@@ -175,10 +179,10 @@ private fun PlayersTab(players: List<PeriodViewModel.PlayerPeriodStats>) {
 }
 
 /** Adapte un agrégat joueur en `PodiumEntry` (médaillon + stats), taux de participation en ligne dédiée. */
-private fun podiumEntryOf(stats: PeriodViewModel.PlayerPeriodStats): PodiumEntry = PodiumEntry(
-    name = stats.player.name.displayName,
-    initials = initialsOf(stats.player.name.displayName),
-    avatar = stats.player.avatar,
+private fun podiumEntryOf(stats: PeriodViewModel.PlayerPeriodStats, unknownName: String): PodiumEntry = PodiumEntry(
+    name = stats.player?.name?.displayName ?: unknownName,
+    initials = initialsOf(stats.player?.name?.displayName ?: unknownName),
+    avatar = stats.player?.avatar,
     stats = listOf(
         R.string.wars to stats.warsPlayed.toString(),
         R.string.participation_rate_short to stats.participationRate.toPercentString(),

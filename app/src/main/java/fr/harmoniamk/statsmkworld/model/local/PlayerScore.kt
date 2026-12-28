@@ -3,7 +3,14 @@ package fr.harmoniamk.statsmkworld.model.local
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
 
-data class PlayerScore(val player: PlayerEntity?, val score: Int, val trackPlayed: Int, val shockCount: Int)
+data class PlayerScore(
+    val player: PlayerEntity?,
+    val score: Int,
+    val trackPlayed: Int,
+    val shockCount: Int,
+    // Renseigné même pour un joueur absent de Room.
+    val playerId: String = player?.id.orEmpty()
+)
 
 data class PlayerScoreForTab(
     val player: String,
