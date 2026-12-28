@@ -1,12 +1,12 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
+import androidx.annotation.AnyRes
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.TestWarParams
@@ -17,6 +17,7 @@ import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DiagnosticRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
@@ -209,7 +210,7 @@ class DebugViewModel @Inject constructor(
             val diagnostics = diagnosticRepository.diagnoseUnknownOpponents()
             diagnostics?.let { _diagnostics.value = it }
             _sharedLoading.emit(null)
-            _sharedToast.emit(diagnostics?.let { DebugMessage(R.string.debug_toast_unknown_opponents, it.size) }
+            _sharedToast.emit(diagnostics?.let { DebugMessage(R.plurals.debug_toast_unknown_opponents, it.size, count = it.size) }
                 ?: DebugMessage(R.string.debug_toast_operation_failed))
         }
     }
@@ -242,8 +243,8 @@ class DebugViewModel @Inject constructor(
             _sharedLoading.emit(null)
             _sharedToast.emit(when {
                 report == null -> DebugMessage(R.string.debug_toast_operation_failed)
-                report.failed > 0 -> DebugMessage(R.string.debug_toast_orphan_ids_failed, report.failed, report.repaired, report.ambiguous.size)
-                else -> DebugMessage(R.string.debug_toast_orphan_ids, report.repaired, report.ambiguous.size)
+                report.failed > 0 -> DebugMessage(R.plurals.debug_toast_orphan_ids_failed, report.failed, report.repaired, report.ambiguous.size, count = report.failed)
+                else -> DebugMessage(R.plurals.debug_toast_orphan_ids, report.repaired, report.ambiguous.size, count = report.repaired)
             })
         }
     }
@@ -254,7 +255,7 @@ class DebugViewModel @Inject constructor(
             val missingPlayers = diagnosticRepository.diagnoseMissingPlayers()
             missingPlayers?.let { _missingPlayers.value = it }
             _sharedLoading.emit(null)
-            _sharedToast.emit(missingPlayers?.let { DebugMessage(R.string.debug_toast_missing_players, it.size) }
+            _sharedToast.emit(missingPlayers?.let { DebugMessage(R.plurals.debug_toast_missing_players, it.size, count = it.size) }
                 ?: DebugMessage(R.string.debug_toast_operation_failed))
         }
     }
@@ -297,7 +298,7 @@ class DebugViewModel @Inject constructor(
             _officialWars.value = OfficialWarsState()
             _officialWarsMigrated.emit(summary)
             (selected.size - summary.values.sum()).takeIf { it > 0 }?.let {
-                _sharedToast.emit(DebugMessage(R.string.debug_toast_wars_not_migrated, it))
+                _sharedToast.emit(DebugMessage(R.plurals.debug_toast_wars_not_migrated, it, count = it))
             }
         }
     }
@@ -339,8 +340,8 @@ class DebugViewModel @Inject constructor(
     private fun outcome(success: Boolean, @StringRes successRes: Int) =
         DebugMessage(if (success) successRes else R.string.debug_toast_operation_failed)
 
-    // Libellé résolu par l'écran : id de ressource + arguments de format.
-    class DebugMessage(@StringRes val res: Int, vararg val args: Any)
+    // Libellé résolu par l'écran : id de ressource + arguments de format ; count = quantité d'un pluriel.
+    class DebugMessage(@AnyRes val res: Int, vararg val args: Any, val count: Int? = null)
 
     data class OfficialWarsState(
         val candidates: List<OfficialWarCandidate>? = null,

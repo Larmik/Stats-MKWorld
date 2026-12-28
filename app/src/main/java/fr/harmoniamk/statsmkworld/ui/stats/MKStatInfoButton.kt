@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
-import fr.harmoniamk.statsmkworld.ui.Spacing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +24,7 @@ import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKDialog
 import fr.harmoniamk.statsmkworld.ui.MKShapes
+import fr.harmoniamk.statsmkworld.ui.Spacing
 
 /**
  * Bouton rond d'information (ⓘ) à côté d'un indicateur : ouvre [MKDialog] (titre = libellé,

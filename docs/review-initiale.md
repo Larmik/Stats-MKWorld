@@ -9,11 +9,11 @@ Identifiants : R = 🔴, O = 🟠, M = 🔵. Colonne Suivi : entrée d'[AUDIT.md
 
 | | 🔴 | 🟠 | 🔵 |
 |---|---|---|---|
-| **Constats ouverts** (dédoublonnés) | 2 | 6 | 8 |
+| **Constats ouverts** (dédoublonnés) | 2 | 6 | 4 |
 
 Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent les zones.
 
-**Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit. Tickets ouverts : #488 (O28, M26, M36), #493 (R5, O59, M99), #503 (O31 à O33, M37, M46). Toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110).
+**Déjà suivis, à ne pas ticketer de nouveau** : R6 (AUDIT A2, #267 ; #129 est fermée) et O14 (AUDIT A4, #126), tous deux cotés 🟠 dans l'audit. Tickets ouverts : #488 (O28, M26), #493 (R5, O59, M99), #503 (O31 à O33, M37, M46). Toujours ouverts, sans constat ici : B35 (#31), C2 (#125), C5 (#127), T3 (#110).
 
 **À traiter d'abord** : R5, **avant** tout déploiement des règles RTDB en production.
 
@@ -53,28 +53,18 @@ Les constats traités sont supprimés ; les fiches [areas/](areas/) décrivent l
 
 Lecture statique : aucun n'a été reproduit.
 
-### Duplication et littéraux métier (3)
+### Duplication et littéraux métier (2)
 
 - **M26** Résolution de l'équipe hôte réécrite deux fois au lieu des helpers `hostRoster` / `hostDisplayTeam` — `screen/currentWar/CurrentWarActionsViewModel.kt:76`, `screen/editTab/EditTabViewModel.kt:181` (A04 ; `code-style` ; suivi #488)
-- **M36** Somme des pénalités par équipe recalculée par `groupBy`, alors que `WarDetails.penaltyOf(teamId)` se déclare seule source — `ui/cells/WarSummaryCells.kt:71-73` (A08 ; `code-style.md` (≥ 2 sites) ; suivi #525)
 - **M37** `if (is24p) 24 else 12` présent à 3 sites sans ancre — `ui/cells/CurrentWarBanner.kt:45`, `ui/cells/PlayerShockCell.kt:55` ; `screen/editTrack/EditTrackViewModel.kt:56` (A08 ; `constantes-metier.md` ; suivi #503)
 
 ### Architecture, état et coût de calcul (1)
 
 - **M46** Deux sources du mode 24p : argument `is24p` (barème) et `State.is24p` (étapes, d'après les adversaires) — `screen/addTrack/AddTrackViewModel.kt:42,116,255` (A03 ; `ui-compose.md` ; suivi #503)
 
-### Textes et traductions (1)
-
-- **M80** Libellés comptés en « (s) » au lieu de `<plurals>` : 6 textes Debug — `res/values-fr/strings.xml:243`, `:245`, `:506`, `:565-567` (A10 ; ui-strings ; suivi #525)
-
-### Visibilité et mise en forme (1)
-
-- [~] **M98** Mise en forme : il reste des lignes vides en série et des imports non triés dans certains fichiers — ex. `ui/MKButton.kt`, `repository/PDFRepository.kt`, `ui/MKChip.kt` (A09 ; `code-style` ; suivi #525)
-
-### Build, règles RTDB et configuration (2)
+### Build, règles RTDB et configuration (1)
 
 - **M99** `$teamId` désigne un `rosterId` sous `wars` et `currentWars` : piège pour un futur cloisonnement par équipe — `database.rules.json:19,26` (A11 ; `ui-roster-player.md` ; suivi #493)
-- [~] **M101** Drapeaux AGP commentés un à un, mais leur nécessité n'est pas vérifiée par un build drapeau par drapeau — `gradle.properties` (A11 ; `build-gradle.md` ; suivi #525)
 
 ## Cahier de tests
 

@@ -1,7 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.signup
 
-import fr.harmoniamk.statsmkworld.ui.TextStyles
-import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,8 +22,10 @@ import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.LottieAnimComposable
 import fr.harmoniamk.statsmkworld.ui.MKButton
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 
 @Composable
 fun TutorialPage(item: TutorialItem, onClick: (TutorialItem) -> Unit) {

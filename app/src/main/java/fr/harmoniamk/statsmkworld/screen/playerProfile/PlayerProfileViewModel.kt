@@ -1,13 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.playerProfile
 
-import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
-import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
-import fr.harmoniamk.statsmkworld.screen.Routes
-import fr.harmoniamk.statsmkworld.extension.isAlly
-import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
-import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
-import fr.harmoniamk.statsmkworld.model.firebase.Role
-import fr.harmoniamk.statsmkworld.model.firebase.User
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,17 +8,25 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.extension.displayedString
+import fr.harmoniamk.statsmkworld.extension.isAlly
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
+import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
+import fr.harmoniamk.statsmkworld.model.firebase.Role
+import fr.harmoniamk.statsmkworld.model.firebase.User
+import fr.harmoniamk.statsmkworld.model.local.SeasonFilter
 import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
 import fr.harmoniamk.statsmkworld.repository.AllyRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.NotificationRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
+import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
+import fr.harmoniamk.statsmkworld.screen.Routes
 import fr.harmoniamk.statsmkworld.usecase.CurrentRoleUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.NEVER_FULLY_SYNCED
@@ -99,7 +99,6 @@ class PlayerProfileViewModel @AssistedInject constructor(
     val showNotif = _showNotif.asSharedFlow()
     private val _restartRequired = MutableSharedFlow<Unit>()
     val restartRequired = _restartRequired.asSharedFlow()
-
 
     val state = combine(dataStoreRepository.mkcPlayer, _retry) { player, _ -> player }.mapNotNull {
         _state.value = _state.value.copy(currentPlayer = it)

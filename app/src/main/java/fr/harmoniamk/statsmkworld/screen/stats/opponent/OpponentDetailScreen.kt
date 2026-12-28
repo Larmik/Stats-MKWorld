@@ -1,8 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
-import androidx.compose.ui.res.pluralStringResource
-import fr.harmoniamk.statsmkworld.ui.TextStyles
-import fr.harmoniamk.statsmkworld.ui.MKShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -32,26 +30,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.flopExcludingTop
 import fr.harmoniamk.statsmkworld.extension.percentOf
+import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.extension.toSignedString
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
+import fr.harmoniamk.statsmkworld.screen.stats.ranking.SortType
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.Fonts
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
+import fr.harmoniamk.statsmkworld.ui.MKShapes
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
-import fr.harmoniamk.statsmkworld.ui.stats.SectionLabel
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumSectionCard
+import fr.harmoniamk.statsmkworld.ui.stats.SectionLabel
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.mapStatsDetailSections
-import fr.harmoniamk.statsmkworld.extension.toCompactString
-import fr.harmoniamk.statsmkworld.screen.stats.ranking.SortType
 import java.util.Locale
 
 /**
@@ -294,4 +294,3 @@ internal fun TracksSortSelector(sort: SortType, isIndiv: Boolean, onDark: Boolea
         onClick = onSelect
     )
 }
-

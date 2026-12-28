@@ -1,11 +1,11 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import androidx.work.ExistingWorkPolicy
 import android.content.Context
 import androidx.work.Constraints
-import androidx.work.NetworkType
 import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import dagger.Binds
@@ -48,7 +48,6 @@ interface WorkerRepositoryModule {
     @Singleton
     fun bind(impl: WorkerRepository): WorkerRepositoryInterface
 }
-
 
 /** Implémentation WorkManager de [WorkerRepositoryInterface]. */
 class WorkerRepository @Inject constructor(@ApplicationContext private val context: Context) : WorkerRepositoryInterface {

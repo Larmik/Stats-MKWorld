@@ -102,7 +102,6 @@ fun RegistryScreen(
                         }
                     }
 
-
                     else -> {
                         MKTextField(
                             backgroundColor = Colors.blackAlphaed,

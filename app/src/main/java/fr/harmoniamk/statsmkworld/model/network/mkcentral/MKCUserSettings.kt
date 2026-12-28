@@ -4,7 +4,6 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import fr.harmoniamk.statsmkworld.proto.MKCUserSettingsProto
 
-
 @JsonClass(generateAdapter = true)
 data class MKCUserSettings (
     @field:Json(name = "avatar") val avatar: String?,

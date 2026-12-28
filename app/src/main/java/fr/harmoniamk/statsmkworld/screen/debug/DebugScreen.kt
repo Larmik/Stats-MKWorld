@@ -1,7 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
-import androidx.compose.ui.semantics.Role
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +17,6 @@ import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,14 +26,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.sendNotification
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.local.MissingPlayer
 import fr.harmoniamk.statsmkworld.model.local.OfficialWarCandidate
 import fr.harmoniamk.statsmkworld.model.local.OpponentResolution
@@ -52,6 +52,7 @@ import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.Spacing
+import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.TournamentBadge
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRow
 import fr.harmoniamk.statsmkworld.ui.cells.MKListRowCheck
@@ -83,18 +84,22 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
 
     LaunchedEffect(Unit) {
         viewModel.sharedToast.collect {
-            Toast.makeText(context, context.getString(it.res, *it.args), Toast.LENGTH_SHORT).show()
+            val text = it.count
+                ?.let { count -> context.resources.getQuantityString(it.res, count, *it.args) }
+                ?: context.getString(it.res, *it.args)
+            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
     }
 
     LaunchedEffect(Unit) {
         viewModel.officialWarsMigrated.collect { summary ->
             val detail = summary.entries.joinToString { (tournament, count) ->
-                context.getString(R.string.debug_official_wars_tournament_total, context.getString(tournament.label), count)
+                context.resources.getQuantityString(R.plurals.debug_official_wars_tournament_total, count, context.getString(tournament.label), count)
             }
+            val total = summary.values.sum()
             Toast.makeText(
                 context,
-                context.getString(R.string.debug_official_wars_migrated, summary.values.sum(), detail),
+                context.resources.getQuantityString(R.plurals.debug_official_wars_migrated, total, total, detail),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -421,7 +426,7 @@ private fun MissingPlayerCell(
             text = "${player.name} [${player.country}]",
             style = TextStyles.urbanist13Black)
         MKText(
-            text = stringResource(R.string.debug_player_line, player.playerId, player.warCount),
+            text = pluralStringResource(R.plurals.debug_player_line, player.warCount, player.playerId, player.warCount),
             style = TextStyles.reg11BlackAlphaed)
         Spacer(Modifier.height(Spacing.s6))
         MKButton(
@@ -449,7 +454,7 @@ private fun OfficialWarsSummary(
             true -> MKText(text = stringResource(R.string.debug_official_wars_empty), style = TextStyles.reg13Black)
             else -> selected.groupingBy { it.tournament }.eachCount().forEach { (tournament, count) ->
                 MKText(
-                    text = stringResource(R.string.debug_official_wars_tournament_total, stringResource(tournament.label), count),
+                    text = pluralStringResource(R.plurals.debug_official_wars_tournament_total, count, stringResource(tournament.label), count),
                     style = TextStyles.reg13Black)
             }
         }

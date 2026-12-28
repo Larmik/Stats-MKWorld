@@ -238,16 +238,28 @@
     <string name="tournament_unavailable">Informations officielles indisponibles pour l\'instant : elles seront récupérées à la prochaine synchronisation (connexion requise).</string>
     <string name="debug_orphan_ids_repair">Réparer les wars réattribuées</string>
     <string name="debug_loading_orphan_ids">Réparation des wars…</string>
-    <string name="debug_toast_orphan_ids">%1$d war(s) réparée(s), %2$d à vérifier</string>
-    <string name="debug_toast_orphan_ids_failed">%1$d war(s) non réparée(s) : écriture Firebase échouée. %2$d réparée(s), %3$d à vérifier</string>
+    <plurals name="debug_toast_orphan_ids">
+        <item quantity="one">%1$d war réparée, %2$d à vérifier</item>
+        <item quantity="other">%1$d wars réparées, %2$d à vérifier</item>
+    </plurals>
+    <plurals name="debug_toast_orphan_ids_failed">
+        <item quantity="one">%1$d war non réparée : écriture Firebase échouée. Réparées : %2$d, à vérifier : %3$d</item>
+        <item quantity="other">%1$d wars non réparées : écriture Firebase échouée. Réparées : %2$d, à vérifier : %3$d</item>
+    </plurals>
     <string name="debug_orphan_ids_ambiguous">War %1$s (%2$d) : à vérifier, non modifiée</string>
     <string name="debug_official_wars_preview">Migrer les wars officielles</string>
     <string name="debug_official_wars_loading_preview">Recherche des wars officielles…</string>
     <string name="debug_official_wars_loading_migration">Migration des wars officielles…</string>
     <string name="debug_official_wars_empty">Aucune war à migrer</string>
-    <string name="debug_official_wars_tournament_total">%1$s : %2$d war(s)</string>
+    <plurals name="debug_official_wars_tournament_total">
+        <item quantity="one">%1$s : %2$d war</item>
+        <item quantity="other">%1$s : %2$d wars</item>
+    </plurals>
     <string name="debug_official_wars_confirm">Confirmer la migration (%1$d)</string>
-    <string name="debug_official_wars_migrated">%1$d war(s) migrée(s). %2$s</string>
+    <plurals name="debug_official_wars_migrated">
+        <item quantity="one">%1$d war migrée. %2$s</item>
+        <item quantity="other">%1$d wars migrées. %2$s</item>
+    </plurals>
     <string name="tournament_auto_translated">Traduit automatiquement</string>
     <string name="tournament_show_original">Voir l\'original</string>
     <string name="tournament_show_translation">Voir la traduction</string>
@@ -508,7 +520,10 @@
     <string name="debug_candidate_line">%1$s • %2$s [%3$s] (roster %4$s)</string>
     <string name="debug_opp_not_found">id %1$s → introuvable sur MKCentral (irrécupérable)</string>
     <string name="debug_opp_error">id %1$s → erreur de résolution (réseau, réessayer)</string>
-    <string name="debug_player_line">id %1$s — %2$d war(s)</string>
+    <plurals name="debug_player_line">
+        <item quantity="one">id %1$s — %2$d war</item>
+        <item quantity="other">id %1$s — %2$d wars</item>
+    </plurals>
     <string name="debug_dialog_delete_war_title">Supprimer la war ?</string>
     <string name="debug_delete">Supprimer</string>
     <string name="debug_create_test_war">Créer une war de test</string>
@@ -567,9 +582,18 @@
     <string name="debug_toast_test_war_failed">Création impossible (war en cours ou illisible, moins de 6 joueurs disponibles, aucun adversaire, score inatteignable ou écriture d\'un joueur échouée)</string>
     <string name="debug_toast_sync_fail_step">Échec de la synchro (étape %1$s)</string>
     <string name="debug_toast_room_player_deleted">Joueur %1$s supprimé de Room</string>
-    <string name="debug_toast_unknown_opponents">%1$d war(s) à adversaire inconnu</string>
-    <string name="debug_toast_missing_players">%1$d joueur(s) manquant(s)</string>
-    <string name="debug_toast_wars_not_migrated">%1$d war(s) non migrée(s) : écriture Firebase échouée</string>
+    <plurals name="debug_toast_unknown_opponents">
+        <item quantity="one">%1$d war à adversaire inconnu</item>
+        <item quantity="other">%1$d wars à adversaire inconnu</item>
+    </plurals>
+    <plurals name="debug_toast_missing_players">
+        <item quantity="one">%1$d joueur manquant</item>
+        <item quantity="other">%1$d joueurs manquants</item>
+    </plurals>
+    <plurals name="debug_toast_wars_not_migrated">
+        <item quantity="one">%1$d war non migrée : écriture Firebase échouée</item>
+        <item quantity="other">%1$d wars non migrées : écriture Firebase échouée</item>
+    </plurals>
     <string name="debug_toast_no_debug_player">Sortie de matrice impossible : aucun ID de joueur debug (vérifier la connexion puis réessayer)</string>
     <string name="debug_toast_operation_failed">Échec : une lecture ou une écriture n\'a pas abouti</string>
     <string name="debug_toast_transfers_done">Transferts effectués</string>

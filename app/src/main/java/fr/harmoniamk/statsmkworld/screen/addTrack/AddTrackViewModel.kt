@@ -1,11 +1,8 @@
 package fr.harmoniamk.statsmkworld.screen.addTrack
 
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.NonCancellable
-import fr.harmoniamk.statsmkworld.extension.normalized
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import android.content.Context
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -13,11 +10,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
-import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.extension.hostDisplayTeam
 import fr.harmoniamk.statsmkworld.extension.mergedStateIn
-import fr.harmoniamk.statsmkworld.extension.withTracks
+import fr.harmoniamk.statsmkworld.extension.normalized
 import fr.harmoniamk.statsmkworld.extension.positionToPoints
+import fr.harmoniamk.statsmkworld.extension.withTracks
+import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.WarPosition
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
@@ -28,6 +26,7 @@ import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DatabaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -37,6 +36,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel(assistedFactory = AddTrackViewModel.Factory::class)
 class AddTrackViewModel @AssistedInject constructor(
@@ -277,13 +277,11 @@ class AddTrackViewModel @AssistedInject constructor(
         _state.value = _state.value.copy(shocks = shocks)
     }
 
-
     fun onRemoveShock(id: String) {
         val shocks = _state.value.shocks.toMutableMap()
         shocks[id]?.let { shocks[id] = (it - 1).coerceAtLeast(0) }
         _state.value = _state.value.copy(shocks = shocks)
     }
-
 
     fun onValidate() {
         details?.war?.let {
@@ -314,6 +312,5 @@ class AddTrackViewModel @AssistedInject constructor(
         }
 
     }
-
 
 }

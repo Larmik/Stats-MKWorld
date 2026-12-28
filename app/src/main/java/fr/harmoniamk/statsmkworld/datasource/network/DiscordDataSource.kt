@@ -29,7 +29,6 @@ interface DiscordDataSourceModule {
     fun bind(impl: DiscordDataSource): DiscordDataSourceInterface
 }
 
-
 class DiscordDataSource @Inject constructor() : DiscordDataSourceInterface {
 
     private fun api() =

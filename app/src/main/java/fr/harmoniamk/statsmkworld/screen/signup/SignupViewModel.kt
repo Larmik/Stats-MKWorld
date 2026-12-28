@@ -24,7 +24,6 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
 
-
 @HiltViewModel(assistedFactory = SignupViewModel.Factory::class)
 class SignupViewModel @AssistedInject constructor(
     @Assisted val code: String,

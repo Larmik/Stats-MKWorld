@@ -1,12 +1,11 @@
 package fr.harmoniamk.statsmkworld.screen
 
-import fr.harmoniamk.statsmkworld.extension.ifCurrent
-import androidx.compose.runtime.key
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -21,11 +20,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.extension.CourseNumberPayload
 import fr.harmoniamk.statsmkworld.extension.TabDetailsPayload
 import fr.harmoniamk.statsmkworld.extension.TrackPayload
 import fr.harmoniamk.statsmkworld.extension.WarDetailsPayload
 import fr.harmoniamk.statsmkworld.extension.entryPayload
+import fr.harmoniamk.statsmkworld.extension.ifCurrent
 import fr.harmoniamk.statsmkworld.extension.popBackStackFrom
 import fr.harmoniamk.statsmkworld.extension.pushPayload
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -36,7 +37,6 @@ import fr.harmoniamk.statsmkworld.screen.addWar.AddWarScreen
 import fr.harmoniamk.statsmkworld.screen.addWar.AddWarViewModel
 import fr.harmoniamk.statsmkworld.screen.currentWar.CurrentWarActionsScreen
 import fr.harmoniamk.statsmkworld.screen.currentWar.CurrentWarScreen
-import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.screen.debug.DebugScreen
 import fr.harmoniamk.statsmkworld.screen.debug.DebugSessionScreen
 import fr.harmoniamk.statsmkworld.screen.editTab.EditTabScreen

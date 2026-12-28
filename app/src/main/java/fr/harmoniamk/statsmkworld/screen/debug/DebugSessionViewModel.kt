@@ -1,9 +1,9 @@
 package fr.harmoniamk.statsmkworld.screen.debug
 
-import fr.harmoniamk.statsmkworld.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface

@@ -1,14 +1,12 @@
 package fr.harmoniamk.statsmkworld.repository
 
-import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import kotlinx.coroutines.flow.firstOrNull
-import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -18,17 +16,19 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.harmoniamk.statsmkworld.extension.mkWorldRosters
+import fr.harmoniamk.statsmkworld.model.firebase.War
+import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
+import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.proto.MKCPlayerProto
 import fr.harmoniamk.statsmkworld.proto.MKCTeamProto
 import fr.harmoniamk.statsmkworld.proto.WarProto
-import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.serializers.WarProtoMapper
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCPlayer
-import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import fr.harmoniamk.statsmkworld.serializers.mkcPlayerDataStore
 import fr.harmoniamk.statsmkworld.serializers.mkcTeamDataStore
 import fr.harmoniamk.statsmkworld.serializers.warDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,7 +37,6 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "datastore",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
-
 
 interface DataStoreRepositoryInterface {
     suspend fun setAccessToken(token: String)
@@ -126,8 +125,6 @@ class DataStoreRepository @Inject constructor(
             it[PrefKeys.AccessToken] = token
         }
     }
-
-
 
     override suspend fun setOAuthState(state: String) {
         context.dataStore.edit { it[PrefKeys.OAuthState] = state }
@@ -262,7 +259,6 @@ class DataStoreRepository @Inject constructor(
             return context.dataStore.data.map { it[PrefKeys.MatrixMode] == true }
         }
 
-
     override val mkcPlayer: Flow<MKCPlayer?>
         get() = context.mkcPlayerDataStore.data
             .map { MKCPlayer(it).takeIf { player -> player.id != 0L } }
@@ -304,6 +300,5 @@ class DataStoreRepository @Inject constructor(
         get() {
             return context.dataStore.data.map { it[PrefKeys.Is24PEnabled] == true }
         }
-
 
 }

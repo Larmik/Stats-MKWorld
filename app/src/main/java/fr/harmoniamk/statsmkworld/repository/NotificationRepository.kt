@@ -29,7 +29,6 @@ interface NotificationRepositoryModule {
     fun bind(impl: NotificationRepository): NotificationRepositoryInterface
 }
 
-
 class NotificationRepository @Inject constructor(@ApplicationContext private val context: Context, private val dataStoreRepository: DataStoreRepositoryInterface) : NotificationRepositoryInterface {
 
     override val notificationsEnabled: Boolean

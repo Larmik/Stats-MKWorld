@@ -11,10 +11,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import fr.harmoniamk.statsmkworld.extension.awaitResult
 import fr.harmoniamk.statsmkworld.model.local.MarkdownSyntax
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Traduction sur l'appareil (ML Kit, sans clé ni backend) des textes Markdown anglais de MKCentral
