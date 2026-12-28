@@ -23,12 +23,14 @@ import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.SyncProgressCallback
 import fr.harmoniamk.statsmkworld.usecase.SyncStep
+import fr.harmoniamk.statsmkworld.usecase.WarPlayersUseCaseInterface
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @HiltViewModel
@@ -42,7 +44,8 @@ class DebugViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepositoryInterface,
     private val seasonRepository: SeasonRepositoryInterface,
     private val workerRepository: WorkerRepositoryInterface,
-    private val remoteConfigRepository: RemoteConfigRepositoryInterface
+    private val remoteConfigRepository: RemoteConfigRepositoryInterface,
+    private val warPlayersUseCase: WarPlayersUseCaseInterface
 ) : ViewModel() {
 
     private val _sharedToast = MutableSharedFlow<DebugMessage>()
@@ -200,9 +203,11 @@ class DebugViewModel @Inject constructor(
     fun onDiagnoseUnknownOpponents() {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_diag_opponents))
-            _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
+            val diagnostics = diagnosticRepository.diagnoseUnknownOpponents()
+            diagnostics?.let { _diagnostics.value = it }
             _sharedLoading.emit(null)
-            _sharedToast.emit(DebugMessage(R.string.debug_toast_unknown_opponents, _diagnostics.value.size))
+            _sharedToast.emit(diagnostics?.let { DebugMessage(R.string.debug_toast_unknown_opponents, it.size) }
+                ?: DebugMessage(R.string.debug_toast_operation_failed))
         }
     }
 
@@ -210,7 +215,7 @@ class DebugViewModel @Inject constructor(
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_reattribute))
             val done = diagnosticRepository.reattributeOpponent(hostRosterId, warId, rawId, newId)
-            _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
+            diagnosticRepository.diagnoseUnknownOpponents()?.let { _diagnostics.value = it }
             _sharedLoading.emit(null)
             _sharedToast.emit(outcome(done, R.string.debug_toast_reattributed))
         }
@@ -220,7 +225,7 @@ class DebugViewModel @Inject constructor(
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_delete_war))
             val deleted = diagnosticRepository.deleteWar(hostRosterId, warId)
-            _diagnostics.value = diagnosticRepository.diagnoseUnknownOpponents()
+            diagnosticRepository.diagnoseUnknownOpponents()?.let { _diagnostics.value = it }
             _sharedLoading.emit(null)
             _sharedToast.emit(outcome(deleted, R.string.debug_toast_war_deleted))
         }
@@ -229,9 +234,11 @@ class DebugViewModel @Inject constructor(
     fun onDiagnoseMissingPlayers() {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_diag_players))
-            _missingPlayers.value = diagnosticRepository.diagnoseMissingPlayers()
+            val missingPlayers = diagnosticRepository.diagnoseMissingPlayers()
+            missingPlayers?.let { _missingPlayers.value = it }
             _sharedLoading.emit(null)
-            _sharedToast.emit(DebugMessage(R.string.debug_toast_missing_players, _missingPlayers.value.size))
+            _sharedToast.emit(missingPlayers?.let { DebugMessage(R.string.debug_toast_missing_players, it.size) }
+                ?: DebugMessage(R.string.debug_toast_operation_failed))
         }
     }
 
@@ -239,7 +246,7 @@ class DebugViewModel @Inject constructor(
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_add_ally))
             val added = diagnosticRepository.addMissingPlayerAsAlly(playerId)
-            _missingPlayers.value = diagnosticRepository.diagnoseMissingPlayers()
+            diagnosticRepository.diagnoseMissingPlayers()?.let { _missingPlayers.value = it }
             _sharedLoading.emit(null)
             _sharedToast.emit(outcome(added, R.string.debug_toast_ally_added))
         }
@@ -248,7 +255,9 @@ class DebugViewModel @Inject constructor(
     fun onPreviewOfficialWars() {
         viewModelScope.launch {
             _officialWars.value = OfficialWarsState(loadingRes = R.string.debug_official_wars_loading_preview)
-            _officialWars.value = OfficialWarsState(candidates = diagnosticRepository.findOfficialWarCandidates())
+            val candidates = diagnosticRepository.findOfficialWarCandidates()
+            _officialWars.value = OfficialWarsState(candidates = candidates)
+            if (candidates == null) _sharedToast.emit(DebugMessage(R.string.debug_toast_operation_failed))
         }
     }
 
@@ -283,7 +292,12 @@ class DebugViewModel @Inject constructor(
     fun onCreateTestWar(params: TestWarParams) {
         viewModelScope.launch {
             _sharedLoading.emit(DebugMessage(R.string.debug_loading_create_test_war))
-            val created = diagnosticRepository.createTestWar(params)
+            // Comme à la création d'une war : currentWar relus et wars en cours ; au-delà de 5 s, Room fait foi.
+            val activeWarIds = withTimeoutOrNull(5_000L) {
+                warPlayersUseCase.refreshCurrentWars()
+                warPlayersUseCase.activeWarIds().firstOrNull()
+            }
+            val created = diagnosticRepository.createTestWar(params, activeWarIds)
             _sharedLoading.emit(null)
             _sharedToast.emit(if (created) DebugMessage(R.string.debug_toast_test_war_created) else DebugMessage(R.string.debug_toast_test_war_failed))
         }

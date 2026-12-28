@@ -558,7 +558,7 @@
     <string name="debug_toast_ally_added">Ally added</string>
     <string name="debug_loading_create_test_war">Creating test war...</string>
     <string name="debug_toast_test_war_created">Test war created</string>
-    <string name="debug_toast_test_war_failed">Cannot create (war in progress or unreadable, roster &lt; 6 players, no opponent or unreachable score)</string>
+    <string name="debug_toast_test_war_failed">Cannot create (war in progress or unreadable, fewer than 6 players available, no opponent, unreachable score or player write failed)</string>
     <string name="debug_toast_sync_fail_step">Sync failed (step %1$s)</string>
     <string name="debug_toast_room_player_deleted">Player %1$s deleted from Room</string>
     <string name="debug_toast_unknown_opponents">%1$d war(s) with unknown opponent</string>

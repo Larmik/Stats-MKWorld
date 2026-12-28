@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 574 cas, 135 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489) plus les lots #248 et #249.
+- **Périmètre actuel** : 574 cas, 136 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #489, #490) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -3001,9 +3001,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-17.25 — Outils Debug en cas d'échec de lecture ou de war en cours  📱🔥🎯 `#440`
+### CT-17.25 — Outils Debug en cas d'échec de lecture ou de war en cours  📱🔥🎯 `#440` `#490`
 - **Étapes** : 1. Lancer les transferts avec la lecture RTDB en échec. 2. Migrer les wars officielles quand un roster est illisible ; lancer les diagnostics des adversaires et des joueurs manquants avec un roster illisible. 3. Créer une war de test alors qu'une war est en cours.
-- **Attendu** : 1 : toast « Échec : une lecture ou une écriture n'a pas abouti », aucun rôle remis à 0 ; 2 : le roster illisible est ignoré et ses wars restent affichées (cache non purgé), et les diagnostics signalent l'échec au lieu d'annoncer « 0 » (KO attendu, `review-initiale.md` O3) ; 3 : toast « Création impossible (war en cours ou illisible, …) », war en cours intacte.
+- **Attendu** : 1 : toast « Échec : une lecture ou une écriture n'a pas abouti », aucun rôle remis à 0 ; 2 : le roster illisible est ignoré et ses wars restent affichées (cache non purgé), et les diagnostics signalent l'échec au lieu d'annoncer « 0 » (toast d'échec) ; 3 : toast « Création impossible (war en cours ou illisible, moins de 6 joueurs disponibles, aucun adversaire, score inatteignable ou écriture d'un joueur échouée) », war en cours intacte.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : échecs RTDB à provoquer
 - [ ] OK [ ] KO
 
@@ -3088,10 +3088,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
-### CT-17.39 — Debug : diagnostic des adversaires, réattribution et suppression  📱🔥🎯
+### CT-17.39 — Debug : diagnostic des adversaires, réattribution et suppression  📱🔥🎯 `#490`
 - **Étapes** : 1. Debug › diagnostic des adversaires. 2. Réattribuer une war avec pénalité adverse. 3. Supprimer une war.
 - **Attendu** : la pénalité reste déduite après réattribution ; la war supprimée disparaît de RTDB.
-- **Note** : KO attendu sur la pénalité (`review-initiale.md` R2).
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
@@ -4807,6 +4806,7 @@ Recette du 2026-12-25.
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 | #489 | Synchro : war validée hors ligne perdue et purges destructrices | CT-3.22, CT-4.4, CT-4.37, CT-12.11, CT-12.12 |
+| #490 | Debug : réattribution d'adversaire et diagnostics faux en base de production | CT-17.25, CT-17.39 |
 
 **Total : 135 tickets référencés.**
 
