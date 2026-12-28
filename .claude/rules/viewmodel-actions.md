@@ -27,4 +27,16 @@ paths:
   dernière écriture (la navigation annule `viewModelScope`).
 - Fin d'écran déclenchée par une source (war supprimée) : un état ou un `Channel` conflaté, jamais
   un `SharedFlow` sans replay.
-- Écriture d'une war : local d'abord, sans lecture réseau bloquante avant.
+- Écriture d'une war, en cours comprise (saisie, pénalité, édition) : DataStore / Room d'abord, RTDB
+  ensuite, sans lecture réseau bloquante avant.
+- Suite d'écritures qui doit aller au bout (création, validation, annulation, remplacement) : sous
+  `withContext(NonCancellable)`.
+- Action gardée par le rôle : `currentRoleOrNull()`, `null` → message d'erreur, jamais de sortie
+  muette. `currentRole()` est réservé à l'affichage.
+- Données synchronisées ou modifiables ailleurs : observer leur `Flow` (ou `lastUpdate`), pas une
+  lecture unique par `firstOrNull()`.
+- Pas de `filter { … }.firstOrNull()` sur un flow DataStore ou Room (il ne se termine jamais) :
+  `first()`, puis test.
+- L'état initial porte `loading` ou `isLoaded` ; l'état vide attend la première émission.
+- Joueur sans roster mkworld ou sans équipe : cas supporté, pas filtré par `mapNotNull` dans un flux
+  d'écran.

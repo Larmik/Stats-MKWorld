@@ -26,4 +26,6 @@ paths:
 - Un modèle expose un id ou un enum, jamais un libellé affiché (ni comparé).
 - Jargon conservé en anglais dans `values-fr/` : War, Shocks, Winrate, Roster, Momentum, Top / Flop,
   Intermission. « Allié » se traduit.
-- Libellé compté : `<plurals>`. L'app tutoie.
+- Libellé compté : `<plurals>`, sauf textes de l'écran Debug (« (s) » toléré). L'app tutoie.
+- L'explication `info_*` décrit la période et la vue affichées ; la relire quand le calcul change.
+- Attente et champ de recherche : « … », pas « ... ».

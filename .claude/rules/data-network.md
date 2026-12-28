@@ -24,6 +24,12 @@ paths:
   porte pas l'avatar des membres, `registry/players/{id}` si).
 - Peupler tous les éléments d'un listing ou aucun (cf. `ui-roster-player.md`).
 
+- Boucle réseau par élément sous `withTimeoutOrNull` : éléments absents du cache d'abord, valeur en
+  cache gardée sinon.
+- Une API Retrofit renvoie `NetworkResponse<T>`, lu par `successResponse` ; le call adapter convertit
+  et trace l'erreur : ni `try/catch` ni trace dans la data source.
+
 ## DTO
 
-- Ne mapper que les champs lus ; nullable tout champ que l'API peut omettre ou rendre `null`.
+- Ne mapper que les champs lus ; nullable tout champ que l'API peut omettre ou rendre `null`. Vaut
+  aussi pour les miroirs Protobuf `MKC*` : un champ non lu est retiré ou nullable.

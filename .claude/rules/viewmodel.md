@@ -17,7 +17,8 @@ paths:
 - Le câblage se fait dans `RootScreen.kt` / `HomeScreen.kt` :
   `hiltViewModel(key = …, creationCallback = { factory: XxxViewModel.Factory -> factory.create(…) })`.
   La `key` inclut tous les arguments de route et est déterministe (jamais `currentTimeMillis` /
-  `UUID`) ; VM de cellule : la clé inclut toutes les entrées qui changent le rendu.
+  `UUID`). VM de cellule : clé = type + id (`"current-<id>"`), unique par classe dans un store ; la
+  donnée qui change est repoussée par `onXxxChanged` depuis un `LaunchedEffect(donnée)`.
   Exception : un VM partagé entre écrans garde la même clé si tous ses créateurs passent les
   mêmes arguments.
 - VM de cellule : l'état initial reprend les données déjà reçues par la Factory.

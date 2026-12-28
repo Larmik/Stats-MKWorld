@@ -17,9 +17,10 @@ qu'à partir de 2 usages : un littéral à site unique reste inline (cf. `code-s
 | Courses par war (12) | `ScoringConstants.TRACKS_PER_WAR` |
 | Taille de line-up (6) | `ScoringConstants.LINEUP_SIZE` |
 | Préfixe d'URL MKCentral | `String.mkcentralUrl` (`extension/StringExtension.kt`) |
-| Filtre `game == "mkworld"` | `MKCTeam.mkWorldRosters()` (`extension/MKCTeamExtension.kt`) |
+| Filtre `game == "mkworld"` | `MKCTeam.mkWorldRosters()` ; joueur : `MKCPlayer.mkWorldRosters()` / `mkWorldRoster()` (`extension/`) |
 | Marge bottombar `90.dp` | `BottomBarInset` (`ui/Resources.kt`) |
-| Adversaire irrésoluble | `TeamEntity.unknown(id)` (`database/entities/TeamEntity.kt`) |
+| Adversaire irrésoluble | `TeamEntity.unknown(id, name)`, `name` localisé par `DatabaseRepository.unknownTeamName` |
+| Équipe hôte affichée | `hostRoster` / `hostDisplayTeam` |
 | Seuil des classements | `Stats.MIN_RANKING_SAMPLE` |
 | Allié : joueur extérieur à l'équipe venu en renfort, comme un invité (`rosterId == "-1"`, jamais « roster absent des rosters de l'équipe ») | `PlayerEntity.isAlly`, seule définition (`extension/PlayerEntityExtension.kt`, avec `ALLY_ROSTER_ID`) |
 | Rôles Firebase `0/1/2` | `Role` (`model/firebase/Role.kt`, `firebaseValue` persisté, `fromFirebase`) |

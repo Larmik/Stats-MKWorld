@@ -6,55 +6,56 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Définit les objets de l'app : source de vérité RTDB (`firebase/`), calcul et présentation (`local/`), DTO des API externes (`network/`), états de sélection d'écran (`selectors/`).
-Porte le moteur de calcul des scores et statistiques (`WarDetails`, `Stats`, `MapStats`) et les constantes de barème.
-Aucun accès réseau ni disque : objets purs, construits par les repositories, use cases et extensions.
+Porte tous les modèles de l'app : source de vérité RTDB (`firebase/`), DTO réseau (`network/`), modèles de calcul et de présentation (`local/`), sélections d'UI (`selectors/`).
+C'est aussi là que sont définis le score net, l'issue V/N/D et les agrégats de statistiques (`WarDetails`, `Stats`, `MapStats`).
+Les règles de jeu (circuits, intermissions, tournois, rôles, constantes de score) y sont figées en enums et constantes.
 
 ## Fonctionnalités
 
-- Score d'une course et d'une war 12p : adverse déduit de 82 pts/course, pénalités déduites une seule fois ; 24p : scores saisis, nets, classés.
-- Issue V/N/D unique (`WarDetails.outcome()`) : signe de l'écart net en 12p, top 2 net en 24p (égalité défavorable à l'hôte).
-- Bilan, score moyen, position moyenne, courses gagnées, série en cours, records, régularité, amplitude, marges, Top 6 / Bot 6, pénalités, éclairs par war.
-- Forme sur tout l'échantillon, 5 et 10 dernières wars, avec deltas par rapport à l'échantillon complet.
-- Podiums de circuits (winrate, score, occurrences), seuil de 3 manches pour la performance, Top et Flop disjoints.
-- Détail par circuit : bilan, positions, tables Top/Bot N équipe et adversaire (complément des places), distribution.
-- 48 circuits et leurs intermissions ; 4 tournois officiels ; filtres saison et Amicaux / Officiels.
-- Tab : 3 styles HLorenzi (Dark, Light, Atlas League) ; nom suffixé « (n) » pour un joueur remplacé.
-- Diagnostics Debug : adversaires inconnus, joueurs manquants, wars officielles candidates, war de test.
+- Scores d'une course et d'une war, bruts et nets des pénalités ; écart, issue V/N/D en 12p et en 24p (top 2 net, égalité de frontière défavorable).
+- Bilan, score moyen, position moyenne, séries, records, marges, régularité, % de manches gagnées, éclairs par war, forme sur 5 / 10 wars avec écarts à l'ensemble.
+- Top 3 / Flop 3 des circuits (winrate, score ou position, fréquence), seuil de 3 manches ; Top / Bot 2 à 6 de l'équipe et, en 12p, de l'adversaire ; distribution des positions.
+- War jouée en entier (stats de war), au moins une course (participation), course courue (stats de circuit).
+- Répertoire des 48 circuits, des intermissions 24p et des 4 tournois officiels.
+- Filtre Amicaux / Officiels (jamais tout décoché) et sélection de saison.
+- Rôles Membre / Admin / Leader ; fond et styles du tab (Dark, Light, Atlas League) ; suffixe « (n) » d'un joueur remplacé.
+- Modèles de l'écran Debug : adversaires inconnus, joueurs manquants, wars officielles candidates, war de test.
 
 ## Éléments clés
 
-- `ScoringConstants` : 82 / 144 pts par course, milieu 41, 12 courses, 3 éclairs maximum.
-- `firebase/War` : war (hôte, adversaires, courses, pénalités, scores bruts, créateur, tournoi) ; `playedWholeWar`, `hasTeam`.
-- `firebase/WarTrack`, `WarPosition`, `WarPenalty`, `WarScore`, `Shock` : contenu d'une war ; `WarTrack.hasPlayer`, `diffScore`.
-- `firebase/User`, `Role`, `Season`, `Tag` : membre, rôle persisté 0/1/2, saison, tag publié pour WarOverlay.
-- `local/WarDetails`, `WarTrackDetails` : scores nets, écarts, issue, fond du tab.
-- `local/Stats`, `FormStats`, `WarStats`, `TrackStats`, `MapStats`, `RankedWarScore` : moteur de statistiques.
-- `local/PilotRanking`, `BaggerRanking`, `OpponentRanking` : lignes de classement des fiches.
-- `local/PlayerScore`, `PlayerScoreForTab`, `PlayerPosition` : joueur associé à un score ou à une place.
-- `local/Maps` : 48 circuits, ordinal persisté ; `intermissionsFrom`, `intermissionsTo`.
-- `local/Tournament`, `SeasonFilter`, `WarKindFilter` : tournois embarqués et filtres d'écran.
-- `local/MarkdownSyntax` : regex Markdown communes au rendu et à la traduction.
-- `local/RosterInfo` : métadonnées de roster stockées dans `TeamEntity`.
+- `ScoringConstants` : totaux 82 / 144, milieux 41 / 492, 12 courses, 6 joueurs, 3 éclairs au plus.
+- `firebase/War` : war (hôte et adversaires en rosterId) ; `playerHostId` seulement en RTDB et en mémoire ; `playedWholeWar`, `playedAnyTrack`, `hasTeam`.
+- `firebase/WarTrack`, `WarPosition`, `Shock`, `WarPenalty`, `WarScore` : contenu d'une war ; `diffScore(is24p)`, `hasPlayer`.
+- `firebase/User`, `Role`, `Season`, `Tag` : membre ou allié, rôle persisté par `firebaseValue`, saison, entrée du nœud `tags` (écrite seulement).
+- `local/WarDetails`, `WarTrackDetails` : enveloppes de calcul ; `outcome()`, `scoreMargin()`, `penaltyOf()`, `scores`, `diffs`, `tabBackground`, `maps`.
+- `local/Stats`, `FormStats`, `WarStats`, `MapStats`, `TrackStats`, `MapDetails`, `RankedWarScore` (`model/local/Stats.kt`) : agrégats.
+- `local/PilotRanking`, `BaggerRanking`, `OpponentRanking` : lignes des classements des fiches.
+- `local/PlayerScore`, `PlayerScoreForTab`, `PlayerPosition` : ligne de joueur d'une war, du tab, d'une course.
+- `local/Maps` : circuits, ordinal persisté dans `WarTrack.index` ; `intermissionsFrom` / `intermissionsTo`.
+- `local/Tournament` : liste blanche, `name` persisté dans `War.tournamentId`.
+- `local/SeasonFilter`, `WarKindFilter`, `SearchStatus` : états de filtre et de recherche.
+- `local/RosterInfo` : id, nom, tag d'un roster, stockés dans `TeamEntity.rosters` (JSON).
+- `local/MarkdownSyntax` : regex communes au rendu et à la traduction.
 - `local/UnknownOpponentDiagnostic`, `MissingPlayer`, `OfficialWarCandidate`, `TestWarParams` : outils Debug.
-- `network/NetworkResponse` : `Success` / `Error`, accès par `successResponse`.
-- `network/mkcentral/MKC*` : DTO MKCentral ; joueur et équipe portent leur conversion Protobuf.
-- `network/discord/DiscordUser`, `TokenResponse` ; `network/lorenzi/LorenziTable*`, `LorenziStylePreset`.
-- `selectors/PlayerSelector`, `PenaltySelector`, `PenaltyType` : sélection dans AddWar et CurrentWarActions.
+- `network/NetworkResponse` : `Success` / `Error`, `successResponse`.
+- `network/mkcentral/MKC*` : DTO MKCentral ; joueur et équipe portent aussi leur miroir Protobuf.
+- `network/discord/*`, `model/network/lorenzi/LorenziTable.kt` : jeton et utilisateur Discord ; requête, style et préréglages HLorenzi.
+- `selectors/PlayerSelector`, `PenaltySelector` : éléments sélectionnables.
 
 ## Dépendances et flux
 
-- Utilise `extension/` (`positionToPoints`, `percentOf`, `flopExcludingTop`…), `database/entities/` et `app/src/main/proto/`.
-- Utilisé par toutes les couches : repositories, `usecase/`, `extension/ListExtension.kt` (construit `Stats` et `TrackStats`), VM et écrans.
-- War : RTDB → `War` → `WarEntity` (Room) → `War` → `WarDetails` → `Stats` / `MapStats` → écrans. War en cours : `War` ↔ `WarProto` par `serializers/WarProtoMapper`.
-- Joueur et équipe : API → `MKCPlayer` / `MKCTeam` → Proto DataStore (`proto`) et Room (`PlayerEntity`, `TeamEntity`) ; `MKCPlayer` / `PlayerEntity` → `User` (RTDB).
-- Navigation : `WarDetails` et `WarTrackDetails` passent en `Parcelable` par `NavPayload` (`extension/NavControllerExtension.kt:10-12`).
+- Utilise : `extension/` (barème, pourcentages, tris, format), `database/entities/` (`PlayerEntity`, `TeamEntity`, `SeasonEntity`, `WarEntity`), classes Protobuf générées, ressources `R`.
+- Utilisé par : toutes les couches (repositories, data sources, use cases, converters Room, serializers, écrans).
+- War : RTDB → `getValue(War)` → `WarEntity` (Room) ou `WarProto` (`serializers/WarProtoMapper`) → `WarDetails` → `withFullStats` (`extension/ListExtension.kt`) → `Stats` → écran.
+- Joueur / équipe : JSON MKCentral → `MKC*` → Room (`PlayerEntity`, `TeamEntity`) et DataStore (miroirs) ; `MKCPlayer` ou `PlayerEntity` → `User` (RTDB).
+- `WarDetails` et `WarTrackDetails` passent d'un écran à l'autre par `savedStateHandle` (`extension/NavControllerExtension.kt:13-15`) ; seul le modèle source est mis en Parcel, le calcul est refait.
+- `Stats` est calculé en entier à la construction (trois formes comprises) : les VM le construisent sous `Dispatchers.Default`.
 
 ## Données et intégrations
 
-- RTDB : `War`, `User`, `Season`, `Tag` (dé)sérialisés par réflexion (`var` + valeurs par défaut) ; `playerHostId` absent du proto et de Room.
-- WarOverlay lit `teamHost`, `teamOpponent`, positions, pénalités et `tags/` : contrat public.
-- Proto DataStore : `mkc_player.proto`, `mkc_team.proto`, `war.proto`. Room : `RosterInfo` en JSON Moshi.
-- MKCentral, Discord (`users/@me`, token), HLorenzi (`POST table.png`) : DTO Moshi codegen.
-- R8 : `model.firebase.**`, `model.local.**`, `model.network.**` conservés (`app/proguard-rules.pro:36-59`).
-- Aucun secret dans la zone ; `TokenResponse` transporte le token Discord, stocké ailleurs (Preferences DataStore).
+- RTDB : `wars`, `currentWars`, `users`, `newAllies`, `seasons`, `tags`. `currentWars`, `tags` et le barème 12p sont un contrat public lu par WarOverlay.
+- Room : courses, pénalités, scores et rosters en JSON Moshi (réflexion pour les modèles RTDB, codegen pour `RosterInfo`).
+- DataStore : `mkc_player.pb`, `mkc_team.pb` (miroirs de la zone), `war.pb`.
+- API : MKCentral (joueurs, équipes, tournois), Discord (jeton, utilisateur), HLorenzi (`POST table.png`).
+- Release : `model.firebase`, `model.local` et `model.network` gardés par `-keep … .**` (`app/proguard-rules.pro`).
+- Aucun secret ni configuration dans la zone.

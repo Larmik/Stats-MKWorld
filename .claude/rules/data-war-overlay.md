@@ -7,6 +7,7 @@ paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/ScoringConstants.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/IntegerExtension.kt"
+  - "database.rules.json"
 ---
 
 # Contrat RTDB avec l'overlay OBS WarOverlay

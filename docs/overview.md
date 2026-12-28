@@ -18,7 +18,7 @@ En cas d'écart entre ces documents et le code, le code fait foi ; les écarts c
 
 App Android (Kotlin, Compose) de suivi des *wars*, les matchs d'équipe de Mario Kart World.
 Version 4.1.1 (code 27), identifiant `fr.harmoniamk.statsmkworld`, Android 9 minimum, interface en
-français et en anglais, portrait seulement.
+français et en anglais. Conçue pour le portrait ; Android 16 et plus ignore ce verrou sur grand écran (≥ 600 dp).
 
 ## À quoi ça sert
 
@@ -45,19 +45,21 @@ que dans l'app : les règles RTDB ne demandent qu'une authentification.
 
 ## Fonctionnalités
 
-- **Inscription** : présentation, liens, notifications, Discord, récupération du profil.
+- **Inscription** : présentation, ouverture des liens, notifications, Discord, récupération du profil, bienvenue.
 - **Accueil** : vues Moi / Équipe, bannière « En direct », Momentum, chiffres clés, série, derniers résultats.
-- **Wars** : historique par mois, filtres, vue par période, détail de war et de course, fiche tournoi.
+- **Wars** : historique par mois, filtres V/N/D, vue par période, détail de war et de course, fiche tournoi traduite sur l'appareil.
 - **War en cours** : création en trois étapes, saisie des courses, éclairs, pénalités, remplacement,
-  annulation, validation à 12 courses.
-- **Tab** : rendu HLorenzi en trois styles, repli sur un rendu local.
+  annulation, correction d'une course, validation à 12 courses, possible hors ligne.
+- **Tab** : image HLorenzi en trois styles (Dark, Light, Atlas League), rendu local en alternative et en repli, partage.
 - **Stats** : individuelles ou équipe, sur la saison ou les 5 / 10 dernières wars.
 - **Classements** : joueurs, adversaires, circuits, et leurs fiches détaillées.
-- **Annuaire** : joueurs MKCentral en ligne, équipes en cache.
+- **Annuaire** (titré « Registre » dans l'app) : joueurs MKCentral en ligne, équipes en cache.
 - **Profil** : identité, synchro, notifications, multi-roster, équipe, alliés, saisons.
-- **Debug** : outils de diagnostic, mode matrice, session sans OAuth en build debug.
+- **Debug** (joueur `debug_player_id` ou mode matrice) : diagnostics, transferts, migration des wars officielles,
+  tags, war de test, matrice ; session sans OAuth et outils de recette en build debug.
 
-Filtres : la saison est globale à l'app ; Amicaux / Officiels est propre à l'écran et transmis aux écrans enfants.
+Filtres : la saison est globale à l'app ; Amicaux / Officiels est commun aux pôles et transmis aux écrans
+enfants par la route. Ni l'un ni l'autre n'est persisté. Les fiches circuit et adversaire gardent la saison d'ouverture.
 
 ## Architecture
 
@@ -65,30 +67,33 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 
 | Zone | Rôle |
 |---|---|
-| [A01 Socle](areas/A01-socle.md) | Activité, application, Retrofit, Room, data sources, extensions de calcul |
-| [A02 Modèles](areas/A02-modeles.md) | Modèles RTDB, moteur de stats, DTO, barème |
-| [A03 Repositories et saisie](areas/A03-repositories-saisie-war.md) | Accès aux données, création de war, ajout de course |
-| [A04 War en cours, Profil, Debug](areas/A04-war-en-cours-profil-debug.md) | Gestion de la war, Tab, coquille à cinq pôles, profil, outils |
-| [A05 Annuaire, inscription, stats](areas/A05-annuaire-inscription-stats.md) | Inscription, annuaire, stats, classements, fiches |
-| [A06 Navigation et consultation](areas/A06-navigation-consultation.md) | Graphe racine, Accueil, Wars, détails, fiche équipe, sérialiseurs |
-| [A07 Cellules et cartes](areas/A07-cellules-cartes-stats.md) | Composants métier partagés |
-| [A08 UI, use cases, workers](areas/A08-ui-usecases-workers.md) | Design-system, synchro, session, tâches de fond, protos |
-| [A09 Ressources et module app](areas/A09-ressources-module-app.md) | Textes, images, manifeste, build du module, R8 |
-| [A10 Racine](areas/A10-racine.md) | Build Gradle, règles RTDB, consignes Claude |
+| [A01 Socle](areas/A01-socle.md) | Activité, démarrage, Retrofit, Room, data sources, extensions de calcul |
+| [A02 Modèles](areas/A02-modeles.md) | Modèles RTDB, DTO réseau, scores, agrégats de stats, circuits, tournois, rôles |
+| [A03 Repositories et saisie](areas/A03-repositories-saisie-course.md) | Accès aux données, saisons, alliés, diagnostics, tab, saisie d'une course |
+| [A04 War, Tab, Debug](areas/A04-war-tab-debug.md) | Création, war en cours, édition, Tab, outils Debug, conteneur des cinq pôles |
+| [A05 Profil, Annuaire, inscription](areas/A05-profil-annuaire-inscription.md) | Inscription, connexion Discord, fiche joueur, réglages, recherche MKCentral |
+| [A06 Stats, Classements, Équipe](areas/A06-stats-classements-equipe.md) | Pôles Stats et Classements, fiches circuit et adversaire, profil d'équipe |
+| [A07 Navigation, Accueil, Wars](areas/A07-navigation-accueil-wars.md) | Graphe racine, Accueil, historique, période, détails, fiche tournoi, serializers |
+| [A08 Cellules et cartes](areas/A08-cellules-cartes-stats.md) | Composants métier partagés entre écrans |
+| [A09 UI, use cases, workers](areas/A09-ui-usecases-workers.md) | Design-system, synchro, session, tâches de fond, schémas proto |
+| [A10 Ressources et module app](areas/A10-ressources-module-app.md) | Textes, images, manifeste, build du module, R8 |
+| [A11 Racine](areas/A11-racine.md) | Build Gradle, règles RTDB, consignes Claude |
 
 ### Flux principaux
 
-- **Démarrage** : `MainActivity` → `MainViewModel` (auth anonyme, version minimale, joueur local) →
-  Accueil, inscription ou « mise à jour requise ».
-- **Connexion** : Discord OAuth2 → id Discord → joueur MKCentral → `LoginUseCase` → synchro.
-- **Synchro** (`FetchUseCase`, une à la fois, 25 s au plus) : joueur → équipe → `users/` → `newAllies/` → équipes →
-  `wars/` → `seasons/` → `currentWars/`, puis écriture en Room et DataStore. Manuelle, à la
-  connexion, ou par `UpdateDataWorker` toutes les 24 h.
+- **Démarrage** : `MainActivity` → `MainViewModel` (auth anonyme, version minimale, code OAuth, session
+  locale) → Accueil, inscription ou « mise à jour nécessaire ». Les workers sont enfilés au passage.
+- **Connexion** : Discord OAuth2 → App Link `statsmkworld.com` → id Discord → joueur MKCentral →
+  `LoginUseCase` → synchro.
+- **Synchro** (`FetchUseCase`, une à la fois, 25 s au plus) : joueur → équipe → `users/` → avatars →
+  `newAllies/` → équipes → `wars/` → `seasons/` → `currentWars/`. Une table Room n'est purgée
+  qu'une fois sa liste lue ; un échec partiel garde l'ancien contenu. Manuelle, à la connexion, ou par `UpdateDataWorker` vers 4 h.
 - **War en cours** : créateur → `currentWars/{rosterId}` (RTDB) → écoute temps réel des autres
-  appareils. À la validation : Room d'abord, puis `wars/`.
+  appareils. À la validation : Room, puis DataStore, `wars/`, libération des joueurs, suppression de `currentWars/`.
 - **Stats** : `WarEntity` (Room) → filtres → `War` → `WarDetails` → `Stats` / `MapStats`, calculés à
   la demande dans les ViewModels, sans cache.
-- **Navigation** : `NavHost` racine dans `RootScreen`, second `NavHost` à cinq pôles dans `HomeScreen`.
+- **Navigation** : `NavHost` racine dans `RootScreen`, second `NavHost` à cinq pôles dans `HomeScreen` ;
+  les objets passent par `savedStateHandle`, les filtres par segments de route.
 
 ## Intégrations
 
@@ -105,12 +110,13 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 
 ## Données et stockage
 
-- **RTDB** : `wars`, `currentWars`, `users`, `newAllies`, `seasons`, `tags`.
+- **RTDB** : `wars`, `currentWars` (par roster) ; `users`, `newAllies`, `seasons` (par équipe) ; `tags`. Écritures
+  hors ligne mises en file en mémoire seulement. Le nœud `debug` ne sert plus qu'aux versions 4.1.x publiées.
 - **Room** `mk_db` v11 : joueurs, équipes, wars, saisons, tournois. Cache reconstruit par la synchro ;
   AutoMigration 10→11 ; sans migration déclarée, migration destructive assumée.
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
-- **Preferences DataStore** : token Discord, dernière synchro, réglages.
-- **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée.
+- **Preferences DataStore** : token Discord et `state` OAuth, dernière synchro, matrice, notifications, multi-roster.
+- **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée (`allowBackup="false"`).
 
 ## Environnements et build
 
@@ -126,7 +132,8 @@ Emplacements seulement, aucun de ces fichiers n'est suivi par git :
 
 - `local.properties` : identifiants Discord, keystore, SDK.
 - `app/google-services.json` et `app/src/debug/google-services.json` : projets Firebase.
-- Keystore désigné par `KEYSTORE_PATH`.
+- Keystore, au chemin configuré dans `local.properties`.
+- Compte de service de la base de test, désigné par `RTDB_SA_JSON` (outil `.claude/scripts/rtdb.py`).
 
 Suivis : `database.rules.json` et `firebase.json` (règles RTDB), `app/src/main/res/xml/remote_config_defaults.xml`
 (valeurs par défaut), `BuildConfig.DISCORD_API_*` (champs alimentés par `local.properties`).
@@ -150,6 +157,11 @@ Suivis : `database.rules.json` et `firebase.json` (règles RTDB), `app/src/main/
 Issus d'une lecture statique, non reproduits sur appareil ; détail et références dans
 [review-initiale.md](review-initiale.md).
 
-- **Sécurité** : secret Discord dans l'APK (R3, #126) ; toute la RTDB ouverte à un compte anonyme (R16, #129).
-- **Contrat externe** : tout changement de `currentWars/`, de `tags/` ou du barème touche WarOverlay.
-- **Pas de tests automatisés ni de CI** ; recette manuelle par le cahier de tests.
+- **Perte de données** : une war validée hors ligne disparaît si l'app est tuée avant l'envoi (R1).
+- **Données de production** : la réattribution d'un adversaire (Debug) oublie les pénalités et scores adverses (R2).
+- **Compte sans roster mkworld** : accepté à la connexion, mais l'Accueil reste sur un chargement sans fin (R3).
+- **Stats individuelles** sur 5 / 10 wars : bilan et indicateurs ne portent pas sur les mêmes wars (R4).
+- **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay ; les règles RTDB du dépôt
+  exigent une authentification que l'overlay n'aurait pas (R5, à confirmer avant déploiement).
+- **Sécurité** : toute la RTDB ouverte à un compte anonyme (R6, déjà suivi : #267) ; secret Discord dans l'APK (O14, déjà suivi : #126).
+- **Pas de tests automatisés ni de CI** (#110) ; recette manuelle par le cahier de tests.

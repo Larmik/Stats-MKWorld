@@ -42,8 +42,11 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
 
 ## `currentWar` d'un joueur
 
-- Fixer / effacer le `currentWar` d'un joueur (membre ou allié) passe par une seule méthode de
-  repository, jamais par un bloc membre/allié recopié dans chaque VM.
+- `currentWar` d'un joueur (membre ou allié) : par `FirebaseRepository`, `updatePlayerCurrentWar`
+  pour engager (lit le nœud, attend l'écriture), `releaseCurrentWar` pour libérer (sans lecture,
+  fonctionne hors ligne) ; jamais par un bloc membre / allié recopié dans un VM.
+- Avant de proposer des joueurs : `refreshCurrentWars()`, puis `releaseIfOrphan(activeWarIds)`, puis
+  `isEngaged`.
 
 ## Transferts (`DiagnosticRepository.manageTransferts`, lancé depuis l'écran Debug)
 

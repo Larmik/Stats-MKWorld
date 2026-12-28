@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 522 cas, 134 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472) plus les lots #248 et #249.
+- **Périmètre actuel** : 573 cas, 134 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -40,7 +40,7 @@ Tableau unique des identifiants cités dans `Prérequis réf.`. « Réalisation 
 | **E-Mono** | Équipe mono-roster | équipe 874 (roster 3931, ex. 18595 Larii) ou 3240 (roster 4031, ex. 16304 Hope) | ✅ T-SESSION |
 | **C-SansRoster** | Joueur MKCentral sans roster mkworld | ids vérifiés sur MKCentral sans roster mkworld : 17360, 22094, 13110, 4511, 58431 (équipe 874, roster mk8dx seulement ; liste complète : `test-data/JOUEURS_MATRICE.md`) ; matrice : toast « Pas de roster mkworld » ; cas `manuel`/`semi` (le login OAuth reste non simulable) | ✅ T-SESSION + 🔧 D-SansRoster (§ 0.6) |
 | **C-DiscordNonLié** | Compte Discord non lié à MKCentral | session Debug avec la case « Discord non lié » cochée (`discordId` vide) | ✅ T-SESSION |
-| **T-RevokeDiscord** | Outil Debug « Révoquer le token Discord » | menu Debug / Matrice (absent du code) | 🔧 T-RevokeDiscord (§ 0.6) |
+| **T-RevokeDiscord** | Outil Debug « Révoquer le token Discord » | menu Debug / Matrice › « Invalider le token Discord » | — |
 | **C-SansAvatar** | Joueurs sans avatar : Hope (16304), mattias08 (54894) | sessions Debug sur 16304 / 54894 (équipe 3240, roster 4031) | ✅ T-SESSION |
 | **S-Matrice** | Mode matrice (compte multi-équipes) | bascule de session Debug entre joueurs du jeu de test (ex. 28695 Sheidow, 20230 Fraude, 18595 Larii) ; profils disponibles : `test-data/JOUEURS_MATRICE.md` | ✅ T-SESSION |
 | **T-Dédiée** | Équipe dédiée aux cas destructifs (saisons, purge, rôles) | équipe 3240 (6 joueurs : 20624, 16304, 54894, 19923, 16291, 4955 ; 4 saisons) ; remise à zéro = réimport de ses nœuds (`/wars/4031`, `/seasons/3240`, `/users/3240`, `/newAllies/3240`) | ✅ T-IMPORT (`rtdb.py import --team 3240`) |
@@ -198,8 +198,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### 0.7 Limites de l'environnement de test
 
-- **App verrouillée en portrait** : aucun test de rotation ni de paysage.
-- **Pas de roster MKWorld** : l'inscription aboutit (Accueil atteint) sans écriture sous `users/` ; la création de war est bloquée par un toast (CT-3.13).
+- **App verrouillée en portrait** (sous 600 dp de large, ou jusqu'à Android 15) : aucun test de rotation ni de paysage, hors grand écran (CT-20.13).
+- **Pas de roster MKWorld** : l'inscription aboutit (Accueil atteint) sans écriture sous `users/` ; le bouton de création de war reste masqué (CT-3.13).
 - **Actions réservées à l'admin MKCentral** (renommage de joueur, tag d'équipe, départ de roster, transferts) : le site MKCentral tourne en production, ces cas ne peuvent pas être testés (`manuel`).
 - **OAuth Discord réel** : non automatisable ; les cas d'identité passent par la session Debug (`T-SESSION`) ou restent `semi`.
 - **24p** et **accessibilité** non gérés : cas regroupés dans deux pôles à part, **N/A v1** (hors périmètre, exclus des totaux).
@@ -295,6 +295,19 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `P-Proxy` · **Grappe** : `G-RESEAU` · **Raison** : réseau muet simulé par proxy
 - [ ] OK [ ] KO
 
+### CT-2.10 — Splash sans utilisateur Firebase sur réseau muet  📱🎯
+- **Étapes** : 1. Session ouverte sans utilisateur Firebase ; réseau connecté mais muet. 2. Lancer l'app ; chronométrer le splash.
+- **Attendu** : le splash se ferme en 13 s au plus (10 s d'auth anonyme puis 3 s de Remote Config).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-RESEAU` · **Raison** : réseau muet à provoquer
+- [ ] OK [ ] KO
+
+### CT-2.11 — Icône du splash sur Android 9 à 11  📱🎯
+- **Étapes** : 1. Émulateur Android 9, 10 ou 11 : lancer l'app à froid ; capture du splash.
+- **Attendu** : le logo de l'app est affiché, pas l'icône Android générique.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O58).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
 ---
 
 ## 3. Connexion Discord et inscription
@@ -385,16 +398,18 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-3.12 — Login sans roster mkworld  📱🔥 `#178` `#297` `#439`
 - **Prérequis** : compte Discord lié à un joueur MKCentral sans roster mkworld (ids : `test-data/JOUEURS_MATRICE.md`).
 - **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Onboarding, « Connexion » ; **humain** : autoriser l'app. 3. Attendre 30 s ; dump ; capture. 4. REST : `GET users.json?shallow=true`. 5. `am force-stop`, relancer ; dump.
-- **Attendu** : après 3 : le dump contient « Tout est prêt ! » puis « Momentum » (Accueil atteint, la connexion n'est pas refusée) et `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (pas de crash) ; après 4 : `users.json?shallow=true` n'a aucune clé nouvelle (aucun nœud créé) ; après 5 : l'Accueil, sans repasser par l'inscription.
+- **Attendu** : après 3 : le dump contient « Tout est prêt ! » puis l'Accueil avec la salutation et le message de bienvenue (la connexion n'est pas refusée) et `adb shell pidof fr.harmoniamk.statsmkworld` renvoie un pid (pas de crash) ; après 4 : `users.json?shallow=true` n'a aucune clé nouvelle (aucun nœud créé) ; après 5 : l'Accueil, sans repasser par l'inscription.
+- **Note** : KO attendu : sans roster mkworld l'Accueil reste sur son loader (`review-initiale.md` R3).
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansRoster`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : le login OAuth d'un joueur sans roster mkworld n'est pas simulable (`D-SansRoster` à ticketer) ; repasser en `auto-script` une fois un outil de session fourni
 - [ ] OK [ ] KO
 
 ### CT-3.13 — Joueur sans roster MKWorld : aucune écriture RTDB parasite  📱🔥 `#166` `#178` `#186` `#297` `#439`
 - **Prérequis** : **C-SansRoster**.
-- **Étapes** : 1. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true` ; noter les clés. 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Onboarding, « Connexion » ; **humain** : autoriser l'app avec le compte sans roster. 4. Attendre 30 s ; dump ; capture. 5. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true`. 6. Démarrer une war (Accueil › nouvelle war) ; dump immédiatement.
-- **Attendu** : après 4 : le dump contient « Tout est prêt ! » puis « Momentum » (Accueil atteint, sans étape de synchro) ; après 5 : mêmes clés qu'en 1 (aucune écriture RTDB parasite) ; après 6 : le toast « Impossible de démarrer la war : tu n'as pas de roster mkworld » est dans le dump (pas de war créée).
-- **Remarque** : Remplace les cas « Accueil / Démarrer / Rafraîchir sans roster » : l'app se lance sans roster mais rien n'est écrit sous `users/` ; la création de war est bloquée.
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansRoster` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; toast asserté par l'agent ; capture de l'Accueil à juger
+- **Étapes** : 1. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true` ; noter les clés. 2. `adb shell pm clear fr.harmoniamk.statsmkworld`. 3. Onboarding, « Connexion » ; **humain** : autoriser l'app avec le compte sans roster. 4. Attendre 30 s ; dump ; capture. 5. REST : `GET users.json?shallow=true` et `GET newAllies.json?shallow=true`. 6. Onglet « Wars » ; dump.
+- **Attendu** : après 4 : le dump contient « Tout est prêt ! » puis l'Accueil avec la salutation et le message de bienvenue (sans étape de synchro) ; après 5 : mêmes clés qu'en 1 (aucune écriture RTDB parasite) ; après 6 : aucun bouton « + » (pas de création de war).
+- **Remarque** : L'app se lance sans roster mais rien n'est écrit sous `users/` ; le bouton de création de war reste masqué.
+- **Note** : KO attendu à l'étape 4 : l'Accueil reste sur son loader (`review-initiale.md` R3).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf`, `D-Import`, `C-SansRoster` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif (identifiants réels) ; absence du « + » assertée par l'agent ; capture de l'Accueil à juger
 - [ ] OK [ ] KO
 
 ### CT-3.14 — Équipe non récupérée à l'inscription  📱🔥 `#124` `#297`
@@ -417,10 +432,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `C-Membre`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
-### CT-3.17 — Token Discord expiré  📱🔥🎯🔧 `#297`
-- **Prérequis** : Debug / Matrice › « Révoquer le token Discord » (🔧 `T-RevokeDiscord`, absent du code, § 0.6).
-- **Étapes** : 1. Session `C-Leader` ; Accueil : dump → `avant.xml`. 2. Debug / Matrice › « Révoquer le token Discord ». 3. Profil › « Rafraîchir les données » ; attendre 20 s ; dump ; capture. 4. `adb shell pidof fr.harmoniamk.statsmkworld`. 5. Revenir à l'Accueil ; dump.
-- **Attendu** : après 4 : un pid (aucun crash) ; après 3 : un message d'erreur ou la proposition de se reconnecter est dans le dump ; après 5 : le dump contient « Momentum » et les mêmes pseudos que `avant.xml` (données locales conservées).
+### CT-3.17 — Déconnexion avec un token Discord invalide  📱🎯 `#297`
+- **Prérequis** : Debug / Matrice › « Invalider le token Discord » (`T-RevokeDiscord`, § 0.6).
+- **Étapes** : 1. Session `C-Leader`. 2. Debug › « Invalider le token Discord ». 3. Profil › « Se déconnecter » › « Déconnexion » ; attendre 15 s ; dump ; capture. 4. `adb shell pidof fr.harmoniamk.statsmkworld`.
+- **Attendu** : après 3 : l'écran de connexion (la révocation en échec ne bloque pas la déconnexion) ; après 4 : un pid (aucun crash).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `T-RevokeDiscord`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
@@ -477,8 +492,9 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-3.26 — Lien OAuth ouvert en étant connecté  📱🎯  `#439`
-- **Étapes** : 1. Session ouverte, Accueil. 2. Ouvrir `https://statsmkworld.com/?code=test` (`am start`). 3. Attendre 10 s ; dump. 4. Recommencer avec `?code=test\&state=faux`.
-- **Attendu** : l'app reste sur l'Accueil, sans repasser par l'inscription, dans les deux cas.
+- **Étapes** : 1. Session ouverte, Accueil. 2. Ouvrir `https://statsmkworld.com/?code=test` (`am start`). 3. Attendre 10 s ; dump. 4. Recommencer avec `?code=test\&state=faux`. 5. `adb shell input keyevent KEYCODE_BACK` ; dump.
+- **Attendu** : l'app reste sur l'Accueil, sans repasser par l'inscription, dans les deux cas ; après 5 : l'app se ferme, sans second Accueil.
+- **Note** : KO attendu à l'étape 5 : le lien empile une 2ᵉ instance de l'activité (`review-initiale.md` O1).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -516,6 +532,34 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. `adb shell pm clear fr.harmoniamk.statsmkworld`. 2. Lancer l'app, appuyer sur « Connexion » (page Discord ouverte). 3. `adb shell am kill fr.harmoniamk.statsmkworld`. 4. **Humain** : autoriser l'app sur Discord. 5. Attendre 30 s ; dump.
 - **Attendu** : après 5 : « Recherche du profil » puis « Tout est prêt ! » et « Momentum » (le `state` persisté est reconnu après redémarrage du process).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-SYSTEME` · **Raison** : OAuth Discord interactif
+- [ ] OK [ ] KO
+
+### CT-3.34 — Retour après une connexion Discord réelle  📱🎯
+- **Étapes** : 1. Connexion Discord complète jusqu'à l'Accueil. 2. Retour système.
+- **Attendu** : l'app se ferme, sans réafficher l'écran de connexion.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O1).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif
+- [ ] OK [ ] KO
+
+### CT-3.35 — Double appui sur « Suivant » dans le tutoriel  📱🎯
+- **Étapes** : 1. Onboarding : double appui rapide sur « Suivant » avant la page « Autoriser l'ouverture des liens ».
+- **Attendu** : la page des liens est affichée, pas sautée.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O40).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-3.36 — Première connexion : une seule synchro  🧰📱
+- **Étapes** : 1. `logcat -c`. 2. Connexion Discord complète. 3. Relever les synchros et les recherches MKCentral.
+- **Attendu** : une seule synchro et une seule recherche MKCentral.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O1).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : OAuth Discord interactif
+- [ ] OK [ ] KO
+
+### CT-3.37 — Changement de compte : la saison repart sur celle en cours  📱🎯
+- **Étapes** : 1. Choisir une saison passée. 2. Se déconnecter. 3. Se connecter avec un autre compte sans tuer l'app ; ouvrir le menu de saison.
+- **Attendu** : la saison sélectionnée est la saison en cours.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O5).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : second compte requis
 - [ ] OK [ ] KO
 
 ---
@@ -566,7 +610,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-4.7 — Progression affichée au rafraîchissement  📱 `#144` `#298`
 - **Étapes** : 1. Session `C-Leader`, Profil. 2. `adb shell screenrecord --time-limit 40 /sdcard/sync.mp4 &`. 3. Appuyer sur « Rafraîchir les données ». 4. Boucle : `uiautomator dump` toutes les 1 s pendant 30 s, en notant chaque libellé de dialogue vu. 5. `adb pull /sdcard/sync.mp4` ; capture du Profil final.
-- **Attendu** : le dialogue affiche, dans cet ordre, parmi « Récupération du joueur… », « Récupération de l'équipe… », « Récupération des allies… », « Récupération des adversaires… », « Récupération des wars… », « Récupération des saisons… », puis « Synchronisation terminée » ; le dernier dump ne contient aucun de ces libellés (dialogue fermé).
+- **Attendu** : le dialogue affiche, dans cet ordre, parmi « Récupération du joueur… », « Récupération de l'équipe… », « Récupération des alliés… », « Récupération des adversaires… », « Récupération des wars… », « Récupération des saisons… », puis « Synchronisation terminée » ; le dernier dump ne contient aucun de ces libellés (dialogue fermé).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : certaines étapes durent moins d'une seconde et échappent à un dump (≈ 1 s par dump) : l'ordre des étapes se juge sur la vidéo
 - [ ] OK [ ] KO
 
@@ -752,6 +796,32 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : règles RTDB à modifier sur la base de test
 - [ ] OK [ ] KO
 
+### CT-4.37 — Liste d'équipes MKCentral vide  📱🎯
+- **Étapes** : 1. Synchro avec une réponse valide mais vide à la liste des équipes. 2. Ouvrir l'Annuaire.
+- **Attendu** : l'annuaire précédent est conservé.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O55).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : réponse API à simuler
+- [ ] OK [ ] KO
+
+### CT-4.38 — Membre parti de l'équipe MKCentral  📱
+- **Étapes** : 1. Avec un membre ayant quitté l'équipe sur MKCentral, « Rafraîchir les données ». 2. Profil › « Équipe » › Membres.
+- **Attendu** : le membre parti n'est plus listé.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : action côté MKCentral
+- [ ] OK [ ] KO
+
+### CT-4.39 — Synchro en tâche de fond sans roster mkworld  🧰📱
+- **Étapes** : 1. Session d'un joueur sans roster mkworld. 2. Lancer la synchro (worker). 3. Observer notification et WorkManager.
+- **Attendu** : ni notification ni nouvelle tentative.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `C-SansRoster` · **Grappe** : `G-LECTURE` · **Raison** : session sans roster requise
+- [ ] OK [ ] KO
+
+### CT-4.40 — Cellule de war pendant une synchro des équipes  📱🎯
+- **Étapes** : 1. Pendant « Rafraîchir les données », afficher une cellule de war ; rester sur l'écran.
+- **Attendu** : le nom de l'adversaire apparaît sans quitter l'écran.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O53).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
 ---
 
 ## 5. Notifications
@@ -808,9 +878,22 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Prérequis** : notifications activées (CT-5.6) ; synchro déclenchée à la main via Debug › « Lancer la synchro (worker) » (build debug).
 - **Étapes** : 1. `adb shell pm grant fr.harmoniamk.statsmkworld android.permission.POST_NOTIFICATIONS` ; session `C-Leader` (18595 Larii) ; Profil : vérifier « Notifications » actif. 2. `adb shell am force-stop fr.harmoniamk.statsmkworld`, relancer l'app, session `C-Leader` ; Profil › Debug › « Lancer la synchro (worker) » (toast « Synchro (worker) demandée ») ; attendre 30 s. 3. (Étape réservée, numérotation conservée.) 4. `adb shell cmd statusbar expand-notifications` ; dump. 5. Appuyer sur la notification « Données mises à jour » (titre « Stats MKWorld ») ; attendre 5 s ; dump ; `adb shell dumpsys notification --noredact | grep "Données mises à jour"`. 6. Variante en arrière-plan : lancer l'app (Profil), `adb shell input keyevent KEYCODE_HOME`, relancer l'action Debug de 2 (sans `force-stop`) puis 4, appuyer sur la notification ; dump.
 - **Attendu** : après 4 : le dump contient « Stats MKWorld » et « Données mises à jour » ; après 5 : l'app est au premier plan (paquet `fr.harmoniamk.statsmkworld`), le dump contient « Momentum » (Accueil), et la notification a disparu (`grep` vide : fermée au clic) ; après 6 : l'app revient au premier plan (paquet `fr.harmoniamk.statsmkworld` dans le dump).
-- **Constat recette 20/12** : KO. L'app ne s'ouvre pas au clic sur la notification (rien ne se passe).
 - **Note #270** : la notification porte un `PendingIntent` (immuable) vers `MainActivity` et se ferme au clic.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-SYSTEME`
+- [ ] OK [ ] KO
+
+### CT-5.9 — Notifications coupées dans le système (Android 12 ou moins)  📱🎯
+- **Étapes** : 1. Android ≤ 12 : couper les notifications de l'app dans les réglages système. 2. Profil : appuyer sur l'interrupteur « Notifications ».
+- **Attendu** : l'appui a un effet visible (popup ou ouverture des réglages).
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O38).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `C-Leader` · **Grappe** : `G-SYSTEME` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-5.10 — Retour des réglages Android : popup fermée  📱🎯
+- **Étapes** : 1. Popup de permission › « Ouvrir les paramètres ». 2. Revenir dans l'app.
+- **Attendu** : la popup n'est plus affichée.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O39).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `C-Leader` · **Grappe** : `G-SYSTEME` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
 ---
@@ -841,7 +924,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-6.4 — Position moyenne : jamais « 0 »  📱 `#160` `#300` `#347`
 - **Étapes** : 1. Accueil, « Moi », « Tout l'historique » ; dump. 2. Ouvrir le menu de saison, choisir « Saison 1 » ; dump. 3. Choisir « Saison 4 » ; dump.
-- **Attendu** : la tuile de position moyenne vaut **6,2** (après 1 ; 6,20 sans zéro final), **6,18** (après 2), **6,16** (après 3) (`ATTENDUS.md` § Larii par saison) ; elle n'est jamais « 0 » ni une plage (`4 - 5`). Le cas « positions 1 puis 2 → 1,5 » est couvert par CT-25.3.
+- **Attendu** : la tuile de position moyenne vaut **6,2** après 1, 2 et 3 (une décimale sur l'Accueil ; valeurs 6,20, 6,18 et 6,16) (`ATTENDUS.md` § Larii par saison) ; elle n'est jamais « 0 » ni une plage (`4 - 5`). Le cas « positions 1 puis 2 → 1,5 » est couvert par CT-25.3.
+- **Note** : l'Accueil affiche une décimale, Stats deux ; arbitrage en attente (`review-initiale.md` O6).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -872,7 +956,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-6.9 — Momentum : fenêtre 5 / 10  📱 `#300`
 - **Étapes** : 1. Accueil, « Équipe » ; appuyer sur « 5 dernières » ; dump + capture → `c5`. 2. Appuyer sur « 10 dernières » ; dump + capture → `c10`.
-- **Attendu** : `c5` contient 5 pastilles de résultat, `c10` en contient 10 (comptées dans le dump) ; 10 dernières : 7-0-3 (`ATTENDUS.md` § Forme récente). **Verdict humain sur capture** : courbe de la bonne longueur, pastilles vertes (victoire) / blanches (nul) / rouges (défaite) conformes aux wars 429 à 440.
+- **Attendu** : `c5` contient 5 pastilles de résultat, `c10` en contient 10 (comptées dans le dump) ; 10 dernières : 7-0-3 (`ATTENDUS.md` § Forme récente). **Verdict humain sur capture** : courbe de la bonne longueur, pastilles vertes (victoire) / blanches (nul) / rouges (défaite) conformes aux wars 431 à 440.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : couleurs et forme de la courbe jugées sur capture ; nombre de pastilles assertable
 - [ ] OK [ ] KO
 
@@ -903,7 +987,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-6.14 — Bandeau de série : victoires et défaites  📱 `#300`
 - **Étapes** : 1. Accueil, « Équipe », saison 4 ; dump. 2. Menu de saison › « Saison 2 » ; dump. 3. Session `S-Matrice` 62790 iKamZ, « Équipe », saison 3 ; dump. 4. Dans la saison 4 de 874, créer une war de test terminée en **défaite** et la valider (cf. CT-12.1) ; revenir à l'Accueil ; dump.
-- **Attendu** : après 1 : « Série de 3 victoires » et « En cours — record : 5 » ; après 2 : « Série de 2 défaites » (série en cours -2, `ATTENDUS.md`) ; après 3 : « Série de 3 défaites » ; après 4 : « Série de 1 défaites » (libellé actuel, pluriel fautif). Un nul en tête de série est ignoré : le bandeau de la série précédente reste affiché. Couleur de flamme : CT-6.9.
+- **Attendu** : après 1 : « Série de 3 victoires » et « En cours — record : 5 » ; après 2 : « Série de 2 défaites » (série en cours -2, `ATTENDUS.md`) ; après 3 : « Série de 3 défaites » ; après 4 : « Série de 1 défaite ». Un nul en tête de série est ignoré : le bandeau de la série précédente reste affiché. Couleur de flamme : CT-6.9.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `S-Matrice`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -921,7 +1005,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-6.17 — Accueil sans aucune war  📱🎯 `#300`
 - **Étapes** : 1. Session `S-Matrice` 62790 iKamZ (équipe 3266) ; Accueil ; menu de saison › « Saison 1 » (aucune war). 2. Dump + capture en « Équipe » ; appuyer sur « Moi » ; dump + capture.
-- **Attendu** : les deux dumps ne contiennent ni « NaN », ni « Infinity », ni « Série de » ; le message de bienvenue (ou un message dédié « aucune war ») est affiché ; aucun winrate « 0 % » présenté comme un résultat (valeur absente : « - »). **Verdict humain sur capture** : états vides lisibles.
+- **Attendu** : les deux dumps ne contiennent ni « NaN », ni « Infinity », ni « Série de » ; « Aucune war sur cette saison » est affiché (le message de bienvenue est réservé à une équipe sans aucune war) ; aucun winrate « 0 % » présenté comme un résultat (valeur absente : « - »). **Verdict humain sur capture** : états vides lisibles.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : lisibilité de l'état vide jugée sur capture ; absence de NaN assertable
 - [ ] OK [ ] KO
 
@@ -975,6 +1059,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
+### CT-6.26 — Dernier résultat juste après la validation d'une war  📱🎯
+- **Étapes** : 1. Valider une war. 2. Observer aussitôt la cellule du dernier résultat à l'Accueil.
+- **Attendu** : elle porte le nom et le logo adverses.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O52).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
 ---
 
 ## 7. Wars : historique, détails, tournoi et période
@@ -1008,7 +1099,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-7.5 — Filtres de résultat  📱 `#301`
 - **Étapes** : 1. Wars, saison 4 ; appuyer sur « Victoires » ; dump. 2. « Nuls » ; dump. 3. « Défaites » ; dump. 4. « Tous » ; dump. 5. Menu de saison › « Tout l'historique » ; « Nuls » ; dump.
-- **Attendu** : saison 4 : 55 victoires, **aucun** nul (état vide sans crash, dump contenant la liste vide), 50 défaites, 105 au total ; tout l'historique, « Nuls » : **2** wars (n° 55 contre Brigade Fantôme, n° 335 contre Dry Shell).
+- **Attendu** : saison 4 : 55 victoires, **aucun** nul (état vide « Aucun résultat », sans crash), 50 défaites, 105 au total ; tout l'historique, « Nuls » : **2** wars (n° 55 contre Brigade Fantôme, n° 335 contre Dry Shell).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1044,7 +1135,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-7.11 — Détail de war : classement des joueurs  📱 `#301`
 - **Étapes** : 1. Wars › war n° 129 (14/11/2025, Hades) ; dump. 2. Faire défiler jusqu'à « Classement joueurs » ; dump. 3. Relever les 6 points individuels.
-- **Attendu** : 6 lignes de joueurs, points **décroissants** de haut en bas (égalités acceptées sans ordre imposé) ; la somme des 6 valeurs « pts » = **560** (score brut de la carte de score, `ATTENDUS.md`) ; la valeur d'éclairs d'un joueur n'est affichée que si > 0 et leur somme vaut 3.
+- **Attendu** : 6 lignes de joueurs, points **décroissants** de haut en bas (égalités acceptées sans ordre imposé) ; la somme des 6 valeurs « pts » = **560** (score brut de la carte de score, `ATTENDUS.md`) ; la valeur d'éclairs d'un joueur n'est affichée que si > 0 (icône seule à 1 éclair, « ×n » à partir de 2).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -1197,6 +1288,53 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Sur la base de test, dans une war validée, remplacer le `playerId` d'une position de la course 1 par `999999999` ; « Rafraîchir les données ». 2. Ouvrir le détail de la war, puis la course 1 ; dump. 3. Restaurer la valeur.
 - **Attendu** : 6 tuiles ; la position modifiée est affichée sous « Joueur inconnu » avec ses éclairs éventuels ; score de la course inchangé.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console` · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-7.36 — Fiche tournoi : « Voir sur MKCentral » sans navigateur  📱🎯
+- **Étapes** : 1. Désactiver tout navigateur. 2. Fiche tournoi › « Voir sur MKCentral ».
+- **Attendu** : aucun crash.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O45).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-SYSTEME` · **Raison** : navigateur à désactiver
+- [ ] OK [ ] KO
+
+### CT-7.37 — Sous-titre « Wars de … » avec un pseudo concaténé  📱🎯
+- **Étapes** : 1. Ouvrir les résultats d'un joueur au pseudo « A / B ».
+- **Attendu** : le sous-titre n'affiche que le premier pseudo.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O9).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : joueur au pseudo concaténé requis
+- [ ] OK [ ] KO
+
+### CT-7.38 — Wars et Période : pas d'état vide pendant le chargement  📱🎯
+- **Étapes** : 1. Ouvrir Wars puis « Voir par période » en filmant l'écran.
+- **Attendu** : aucun message d'état vide avant l'affichage des wars.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O47).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-7.39 — Fiche tournoi depuis la war en cours  📱
+- **Étapes** : 1. War en cours officielle : appuyer sur le badge du tournoi.
+- **Attendu** : la fiche tournoi s'ouvre ; retour vers la war en cours.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-7.40 — Période : filtre Officiels hérité du pôle Wars  📱
+- **Étapes** : 1. Wars : filtre « Officiels » seul. 2. « Voir par période ».
+- **Attendu** : la Période s'ouvre avec le filtre Officiels.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-7.41 — Période › Joueurs : joueur absent de la base locale  📱🎯
+- **Étapes** : 1. Supprimer de Room un joueur ayant couru. 2. « Voir par période » › « Joueurs ».
+- **Attendu** : le joueur est listé en « Joueur inconnu ».
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O48).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-7.42 — Fiche tournoi : mise en forme du texte  📱
+- **Étapes** : 1. Ouvrir une fiche tournoi avec gras, italique, listes et liens ; capture.
+- **Attendu** : gras, italique, listes et liens sont visibles.
+- **Note** : KO attendu sur le gras, déduit du code (`review-initiale.md` O56).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
 ---
@@ -1405,6 +1543,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
+### CT-8.31 — Retour répété pendant la création d'une war  📱🎯
+- **Étapes** : 1. « Démarrer la war » ; pendant le loader, appuyer plusieurs fois sur retour. 2. Vérifier Accueil, RTDB et joueurs.
+- **Attendu** : la war est créée entièrement ou pas du tout ; aucun joueur ne reste engagé sans war.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O27).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console` · **Grappe** : `G-WAR` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
 ---
 
 ## 9. War en cours : suivi, annulation et reprise
@@ -1453,7 +1598,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-9.7 — Annuler la war : confirmation et refus  📱 `#303` `#452`
-- **Étapes** : 1. Debug › « Créer une war de test » (non terminée, N courses) ; ouvrir la bannière. 2. « Plus d'actions » › « Annuler la war » ; dump → `dlg`. 3. Appuyer sur « Annuler » (refus) ; dump ; `GET currentWars/3931.json` → `r1`. 4. Rouvrir le dialogue ; appuyer sur « Supprimer la war » ; attendre 5 s ; dump ; `GET currentWars/3931.json` → `r2`.
+- **Étapes** : 1. Debug › « Créer une war de test » (non terminée, N courses) ; ouvrir la bannière. 2. « Plus d'actions » › « Annuler la war » ; dump → `dlg`. 3. Appuyer sur « Annuler » (retour à la war) ; dump ; `GET currentWars/3931.json` → `r1`. 4. Rouvrir « Annuler la war » ; appuyer sur « Supprimer la war » ; attendre 5 s ; dump ; `GET currentWars/3931.json` → `r2`.
 - **Attendu** : `dlg` : « Cette action supprime définitivement la war en cours et toutes ses courses. Es-tu sûr(e) ? » ; après 3 : toujours « WAR EN COURS », `r1` non nul avec N courses ; après 4 : l'Accueil sans « En direct », `r2` = `null`.
 - **War de test** : le nombre de courses d'une war de test non terminée est tiré au hasard (3 à 9) et ne se choisit pas : relever N après création.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
@@ -1508,14 +1653,14 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-10.1 — Pénalité validée toujours écrite  📱🔥 `#185` `#304`
 - **Étapes** : 1. Debug › « Créer une war de test » (non terminée, N courses, aucune pénalité) ; ouvrir la bannière. 2. « Plus d'actions » › « Pénalités » › colonne titrée du nom de notre équipe › −15 › « Valider ». 3. Dump → `p1`. 4. Répéter 2 neuf fois de suite **sans attendre** (alterner −10 / −15 / −20 et les deux colonnes, noter chaque couple). 5. Dump → `p10` ; `GET currentWars/3931.json`.
-- **Attendu** : après chaque « Valider », le dialogue est fermé (le dump ne contient plus « Appliquer une pénalité de points à une équipe. ») ; `p1` : pénalités nous **15** ; `p10` et RTDB : **10** pénalités au total, aucune perdue ni dupliquée ; sommes par cible égales à celles notées.
+- **Attendu** : après chaque « Valider », l'écran d'actions est fermé (le dump ne contient plus « Appliquer une pénalité de points à une équipe. ») ; `p1` : pénalités nous **15** ; `p10` et RTDB : **10** pénalités au total, aucune perdue ni dupliquée ; sommes par cible égales à celles notées.
 - **War de test** : le nombre de courses d'une war de test non terminée est tiré au hasard (3 à 9) et ne se choisit pas : relever N après création.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-10.2 — Annuler une pénalité  📱 `#185` `#304`
 - **Étapes** : 1. Debug › « Créer une war de test » (non terminée, N courses) ; ouvrir la bannière ; dump → `avant`. 2. « Plus d'actions » › « Pénalités » › colonne titrée du nom de notre équipe › −20. 3. Appuyer sur « Annuler » ; dump immédiat → `apres` ; `GET currentWars/3931.json`.
-- **Attendu** : `apres` = écran « WAR EN COURS » (dialogue fermé en moins de 1 s) ; le score et les pénalités sont ceux de `avant` ; RTDB sans nouvelle pénalité.
+- **Attendu** : `apres` = écran « WAR EN COURS » (écran d'actions fermé en moins de 1 s) ; le score et les pénalités sont ceux de `avant` ; RTDB sans nouvelle pénalité.
 - **War de test** : le nombre de courses d'une war de test non terminée est tiré au hasard (3 à 9) et ne se choisit pas : relever N après création.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
@@ -1621,6 +1766,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `E-Multi`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
+### CT-10.18 — Pénalité sur notre équipe absente de la base locale  📱🎯
+- **Étapes** : 1. War en cours, équipe absente du cache. 2. « Plus d'actions » › « Pénalités ».
+- **Attendu** : la colonne de notre équipe reste proposée.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O28).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : cache d'équipe à vider
+- [ ] OK [ ] KO
+
 ---
 
 ## 11. Saisie et édition d'une course
@@ -1660,7 +1812,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.6 — Résumé : éclairs + / −  📱🎯 `#305` `#449`
+### CT-11.6 — Résumé : éclairs + / −  📱🎯 `#175` `#305` `#341` `#449`
 - **Étapes** : 1. War créée par l'assistant ; `SC` jusqu'au résumé avec positions (1,3,5,8,10,12) ; appuyer 3 fois sur « + » du 1ᵉʳ joueur ; dump → `plus`. 2. Appuyer 3 fois sur « − » ; dump → `zero`. 3. Appuyer une 4ᵉ fois sur « − » ; dump → `plancher`. 4. Appuyer 2 fois sur « + » ; « Confirmer » ; `GET currentWars/3931.json`.
 - **Attendu** : `plus` : « ×3 » pour ce joueur et son « + » désactivé (`enabled=false`) ; `zero` et `plancher` : « ×0 » pour ce joueur et son « − » désactivé ; `plancher` = `zero` (jamais négatif) ; RTDB : la course enregistrée porte **2** éclairs pour ce joueur (valeur de la dernière étape, écrite à la confirmation).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
@@ -1702,12 +1854,6 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Attendu** : `off` contient « Courses jouées · N+1 » (visible localement) ; `r0` : N courses (pas encore envoyée) ; `r1` : **N+1** courses, numérotées 1 à N+1, la dernière une seule fois (sans doublon) ; la vérification sur A2 est facultative.
 - **War de test** : le nombre de courses d'une war de test non terminée est tiré au hasard (3 à 9) et ne se choisit pas : relever N après création.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `N-Avion`, `X-Locale`, `Console` · **Grappe** : `G-RESEAU`
-- [ ] OK [ ] KO
-
-### CT-11.13 — Éclairs : plancher à 0  📱 `#175` `#305` `#341`
-- **Étapes** : 1. War créée par l'assistant ; `SC` jusqu'au résumé (1,3,5,8,10,12). 2. Pour un joueur à 0 éclair, appuyer 5 fois sur « − » ; dump → `moins`. 3. Appuyer 5 fois sur « + » sur ce même joueur ; dump → `plus`.
-- **Attendu** : `moins` : « ×0 » (jamais négatif) ; `plus` : « ×3 » au maximum (le maximum de 3 éclairs par circuit est respecté).
-- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-11.14 — Éclairs ramenés à 0 : aucun `Shock` écrit  📱🔥 `#175` `#305`
@@ -1768,20 +1914,20 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-11.23 — EditTrack : recherche de circuit sans résultat  📱 `#187` `#305`
-- **Étapes** : 1. War avec 1 course ; « Course 1 » › « Éditer la course » ; appuyer sur le circuit ; taper « zzzzqx » dans la recherche ; dump → `fr`. 2. `--locales en` ; même parcours ; dump → `en` ; `--locales fr`.
+- **Étapes** : 1. War avec 1 course ; « Course 1 » › « Éditer la course » ; onglet « Circuit » (affiché d'emblée) ; taper « zzzzqx » dans la recherche ; dump → `fr`. 2. `--locales en` ; même parcours ; dump → `en` ; `--locales fr`.
 - **Attendu** : `fr` : champ de recherche visible, message « Aucun circuit trouvé. », aucun `ProgressBar` ; `en` : « No track found. », champ visible, aucun `ProgressBar`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-11.24 — EditTrack : champ et grille synchronisés  📱 `#187` `#305`
-- **Étapes** : 1. Dans la sélection du circuit de l'édition, taper « zzzzqx » ; dump. 2. Effacer le champ ; dump → `efface`. 3. Taper « choco » ; dump → `choco`. 4. Appuyer sur « Île Choco 1 » ; dump ; rouvrir la sélection ; dump → `rouvert`.
+- **Étapes** : 1. Dans l'onglet « Circuit » de l'édition, taper « zzzzqx » ; dump. 2. Effacer le champ ; dump → `efface`. 3. Taper « choco » ; dump → `choco`. 4. Appuyer sur « Île Choco 1 » ; dump ; quitter l'édition puis la rouvrir ; dump → `rouvert`.
 - **Attendu** : `efface` : les circuits réapparaissent (grille complète, 48 circuits) ; `choco` : « Île Choco 1 » et « Île Choco 2 » ; après sélection : le circuit de la course est « Île Choco 1 » ; `rouvert` : **champ vide** et grille **complète**.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
 ### CT-11.25 — Cellules de course : shocks  📱 `#197` `#305`
 - **Étapes** : 1. War créée par l'assistant ; saisir 3 courses `SC(1,3,5,8,10,12)` avec respectivement 1, 2 puis 3 éclairs (« + ») au 1ᵉʳ joueur. 2. Dump + capture de la grille « Courses jouées · 3 ».
-- **Attendu** : le dump ne contient **aucun** « ×n » dans les tuiles (pas de compteur ×N : maximum 3 éclairs par circuit) ; la carte de score affiche « 6 shocks ». **Verdict humain sur capture** : 1, 2 puis 3 icônes d'éclair par tuile, sans rognage.
+- **Attendu** : le dump ne contient **aucun** « ×n » dans les 3 premières tuiles (la limite de 3 est par joueur ; au-delà de 3 sur une course, la tuile affiche « ×n ») ; la carte de score affiche « 6 shocks ». 3. Saisir une 4ᵉ course avec 2 éclairs à deux joueurs (4 au total) ; dump : la tuile affiche une icône et « ×4 ». **Verdict humain sur capture** : 1, 2 puis 3 icônes d'éclair par tuile, sans rognage.
 - **Remarque** : Le cas « 6+ éclairs » a été retiré : impossible en jeu.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR` · **Raison** : nombre d'icônes jugé sur capture ; absence de compteur et total assertés
 - [ ] OK [ ] KO
@@ -1813,8 +1959,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-11.30 — Saisie : arrière-plan après 3 positions  📱🎯 `#435`
-- **Étapes** : 1. « Course suivante », circuit, 3 positions. 2. Arrière-plan 10 s, retour. 3. Terminer la saisie ; « Confirmer ».
-- **Attendu** : la saisie reprend au 4ᵉ joueur et la course enregistrée porte 6 joueurs distincts.
+- **Étapes** : 1. « Course suivante », circuit, 3 positions. 2. Arrière-plan 10 s, retour. 3. Terminer la saisie ; au Résumé, ajouter un éclair ; arrière-plan 10 s, retour ; « Confirmer ».
+- **Attendu** : la saisie reprend au 4ᵉ joueur et la course enregistrée porte 6 joueurs distincts ; l'étape Résumé et les éclairs sont conservés après le second retour.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -1836,16 +1982,50 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
-### CT-11.34 — Butées des boutons du résumé  📱🎯
-- **Étapes** : 1. Résumé d'une course ; joueur à 0 éclair ; dump du bouton « − ».
-- **Attendu** : le bouton « − » est grisé à 0 éclair.
-- **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours` · **Grappe** : `G-WAR`
-- [ ] OK [ ] KO
-
 ### CT-11.35 — Édition d'une course : joueur absent de la base locale  📱🔥🎯 `#448`
 - **Étapes** : 1. Sur la base de test, dans la war en cours (au moins une course validée), remplacer le `playerId` d'une position de la course 1 par `999999999` ; « Rafraîchir les données ». 2. Tuile « Course 1 » › « Éditer la course », onglet des positions ; dump. 3. Restaurer la valeur.
 - **Attendu** : la ligne de la position modifiée est nommée « Joueur inconnu », sans l'id brut.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-11.36 — « Précédent » à l'étape Positions  📱
+- **Étapes** : 1. Saisir 3 positions. 2. « Précédent » (puis, sur une nouvelle saisie, clic sur le stepper).
+- **Attendu** : retour à l'étape Circuit et toute la saisie des positions est effacée.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-11.37 — Retour du Résumé vers les Positions  📱🎯
+- **Étapes** : 1. Au Résumé, ajouter un éclair. 2. Revenir aux Positions.
+- **Attendu** : éclairs et score sont remis à zéro.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-11.38 — Joueur à plusieurs pseudos à l'étape Positions  📱🎯
+- **Étapes** : 1. Saisie avec un joueur « A / B » dans la line-up.
+- **Attendu** : seul le premier pseudo est affiché.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O9).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : joueur au pseudo concaténé requis
+- [ ] OK [ ] KO
+
+### CT-11.39 — Moins de 6 joueurs engagés en base locale  📱🎯
+- **Étapes** : 1. War en cours avec 5 joueurs engagés en Room. 2. Saisir une course.
+- **Attendu** : la course ne peut pas être enregistrée à moins de 6 positions, et un message l'indique.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O19).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : état de base à préparer
+- [ ] OK [ ] KO
+
+### CT-11.40 — Recherche après mort du process  📱🎯
+- **Étapes** : 1. Saisir une recherche (saisie de course, édition, création de war). 2. `am kill` en arrière-plan, rouvrir depuis les récents.
+- **Attendu** : champ et liste sont cohérents (liste filtrée par le champ affiché).
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O7).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours` · **Grappe** : `G-WAR` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-11.41 — Double appui sur « Confirmer » en édition  📱🎯
+- **Étapes** : 1. Éditer une course. 2. Double appui rapide sur « Confirmer ». 3. Lire la course.
+- **Attendu** : la course garde ses 6 positions et ses éclairs.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O26).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR` · **Raison** : fenêtre très courte
 - [ ] OK [ ] KO
 
 ---
@@ -1914,6 +2094,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Attendu** : après 3 : `currentWar` vide pour les 6 joueurs ; `currentWars/3931` = `null`.
 - **Note** : à confirmer sur appareil (la libération précède le retour à l'Accueil).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `Console` · **Grappe** : `G-WAR`
+- [ ] OK [ ] KO
+
+### CT-12.11 — War validée hors ligne puis app tuée  📱🎯
+- **Étapes** : 1. Mode avion ; valider une war. 2. Tuer l'app. 3. Rétablir le réseau ; « Rafraîchir les données ».
+- **Attendu** : la war reste dans l'historique et arrive sur RTDB.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` R1).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `N-Avion`, `Console` · **Grappe** : `G-RESEAU` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
 ---
@@ -2067,6 +2254,20 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : tab jugé sur image
 - [ ] OK [ ] KO
 
+### CT-13.24 — Tab : fond d'un circuit variante « 2 »  📱🎯
+- **Étapes** : 1. War dont le meilleur circuit est Stade Wario 2 ; générer le tab classique.
+- **Attendu** : le fond est celui de Stade Wario.
+- **Note** : KO attendu : le fond est celui de Mont Tchou Tchou (`review-initiale.md` O17).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-13.25 — Double appui sur « Générer le tab (classique) »  📱🎯
+- **Étapes** : 1. Double appui rapide sur « Générer le tab (classique) ».
+- **Attendu** : un seul partage s'ouvre.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O30).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
 ---
 
 ## 14. Stats (Mes stats / Équipe)
@@ -2118,7 +2319,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-14.8 — Tuiles d'indicateurs et bouton ⓘ  📱 `#308`
 - **Étapes** : 1. Stats › « Individuelles », saison 4 ; dump. 2. Pour chaque bouton ⓘ du dump (nœuds `content-desc` « info »), l'appuyer ; dump + capture ; fermer. 3. Répéter en « Équipe ». 4. Répéter avec la langue en (`cmd locale set-app-locales … --locales en`) pour deux ⓘ.
-- **Attendu** : chaque appui ouvre une explication d'une phrase présente dans le dump (ex. « Points bruts que tu marques en moyenne par war… » pour Points / war) et se ferme (le dump suivant ne la contient plus) ; aucun libellé vide. **Verdict humain sur capture** : aucun texte tronqué, FR et EN.
+- **Attendu** : chaque appui ouvre une explication d'une phrase présente dans le dump (ex. « Points bruts que tu marques en moyenne par war… » pour Points / war) et se ferme (le dump suivant ne la contient plus) ; aucun libellé vide ; chaque explication correspond à la période et à la vue affichées. **Verdict humain sur capture** : aucun texte tronqué, FR et EN.
+- **Note** : KO attendu : des explications annoncent « sur tout l'historique » ou « tes scores » quelles que soient la période et la vue (`review-initiale.md` O12).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` · **Grappe** : `G-LECTURE` · **Raison** : troncature du texte jugée sur capture ; présence et fermeture assertables
 - [ ] OK [ ] KO
 
@@ -2130,13 +2332,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-14.10 — Position moyenne : décimale  📱 `#308` `#347`
 - **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; dump. 2. Menu de saison › « Saison 1 » ; dump. 3. « Saison 4 » ; dump.
-- **Attendu** : position moyenne **6,2**, **6,18**, **6,16** (jusqu'à deux décimales, virgule, zéros finaux retirés : 6,20 s'affiche 6,2), jamais « 0 » ni un entier tronqué (cf. CT-6.4 ; la valeur exacte 4,5 sur 2 courses : CT-25.3).
+- **Attendu** : position moyenne **6,2**, **6,18**, **6,16** (jusqu'à deux décimales, virgule, zéros finaux retirés : 6,20 s'affiche 6,2), jamais « 0 » ni un entier tronqué (cf. CT-6.4 ; cas positions 1 et 2 → 1,5 : CT-25.3).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-14.11 — Régularité, amplitude, marges  📱 `#308` `#409`
 - **Étapes** : 1. Stats › « Équipe », « Tout l'historique » ; défiler jusqu'aux indicateurs ; dump. 2. « Saison 4 » ; dump.
-- **Attendu** : « Tout l'historique » : régularité **± 51**, amplitude **365 – 639**, marge de victoire **+114**, marge de défaite **-64** (marges arrondies à l'entier), score moyen 504 (365 ≤ 504 ≤ 639) ; « Saison 4 » : **± 53**, **391 – 599**, **+112**, **-74**.
+- **Attendu** : « Tout l'historique » : régularité **± 51**, min – max **365 – 639** (affichés en écart), marge de victoire **+114**, marge de défaite **-64** (marges arrondies à l'entier), score moyen 504 (365 ≤ 504 ≤ 639) ; « Saison 4 » : **± 53**, **391 – 599** (idem), **+112**, **-74**.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2148,13 +2350,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-14.13 — Séries : ordre réel des wars  📱🎯 `#308` `#350`
 - **Étapes** : 1. Stats › « Équipe » ; menu de saison › « Saison 4 » ; dump → `s4`.
-- **Attendu** : `s4` : record de victoires 5, record de défaites 5 (`ATTENDUS.md` § Équipe, roster 3931, saison 4) et la série en cours de l'équipe. Le calcul exact des séries est vérifié en CT-25.30.
+- **Attendu** : `s4` : record de victoires 5, record de défaites 5 (`ATTENDUS.md` § Équipe, roster 3931, saison 4) et la série en cours de l'équipe. Le calcul exact des séries est vérifié en CT-25.13.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-14.14 — Séries : deux wars le même jour  📱🎯 `#308`
 - **Étapes** : 1. Wars, saison 2 ; défiler jusqu'au 04/01/2026 ; dump. 2. Repérer les wars n° 167 (altomare, 22:30, victoire) et n° 168 (Bone Dry Dudes, 23:30, défaite).
-- **Attendu** : la n° 168 (23:30) est affichée **avant** la n° 167 (22:30) dans l'ordre du dump (ordre précis des heures) ; leurs résultats sont V (n° 167) puis D (n° 168), d'où une série cohérente avec l'ordre réel (la valeur exacte est vérifiée en CT-25.30).
+- **Attendu** : la n° 168 (23:30) est affichée **avant** la n° 167 (22:30) dans l'ordre du dump (ordre précis des heures) ; leurs résultats sont V (n° 167) puis D (n° 168), d'où une série cohérente avec l'ordre réel (la valeur exacte est vérifiée en CT-25.13).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2214,13 +2416,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-14.24 — Stats avec une seule war  📱🎯 `#308` `#350`
 - **Étapes** : 1. Session `S-Matrice` 62790 iKamZ (équipe 3266) ; Stats › « Équipe » ; menu de saison › « Saison 2 » (1 war) ; appuyer sur « 5 dern. » ; dump.
-- **Attendu** : bilan **1-0-0** ; régularité « - » ; les tuiles Score min / max sont présentes et valent toutes deux le score de la war ; aucun « NaN » ; `pidof` non vide.
+- **Attendu** : bilan **1-0-0** ; régularité « - » ; les tuiles Score min / max sont présentes et valent toutes deux l'écart de la war ; aucun « NaN » ; `pidof` non vide.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-14.25 — Stats sans war  📱🎯 `#308` `#346`
 - **Étapes** : 1. Session `S-Matrice` 62790 iKamZ ; Stats › « Équipe » ; menu de saison › « Saison 1 » (aucune war) ; dump + capture. 2. « Individuelles » ; dump + capture.
-- **Attendu** : dumps sans « NaN », « Infinity » ni winrate « 0 % » présenté comme résultat ; message « Aucune war sur cette saison » à la place des cartes (Équipe comme Individuelles) ; `pidof` non vide. **Verdict humain sur capture** : écran lisible, aucune section cassée.
+- **Attendu** : dumps sans « NaN », « Infinity » ni winrate « 0 % » présenté comme résultat ; message « Aucune war sur cette saison » à la place des cartes (Équipe comme Individuelles) ; `pidof` non vide. Le message dépend de la sélection entière (saison, filtre) : une période vide d'une saison non vide ne l'affiche pas. **Verdict humain sur capture** : écran lisible, aucune section cassée.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : lisibilité de l'état vide jugée sur capture ; absence de NaN assertable
 - [ ] OK [ ] KO
 
@@ -2249,9 +2451,16 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-14.30 — Delta des écarts en vue Équipe  📱🎯 `#468`
-- **Étapes** : 1. Stats › « Équipe », « Saison 4 », « Saison » ; dump → valeurs de « Écart moyen » et « Score/map ». 2. « 10 dern. » ; dump. 3. « 5 dern. » ; dump.
+- **Étapes** : 1. Stats › « Équipe », « Saison 4 », « Saison » ; dump → valeurs de « Écart moyen » et « Score moy./map ». 2. « 10 dern. » ; dump. 3. « 5 dern. » ; dump.
 - **Attendu** : sur « 10 dern. » et « 5 dern. », le delta de chacune des deux tuiles est égal à la valeur affichée de la fenêtre moins la valeur affichée en « Saison » (ex. « +34 » contre « +20 » : ↗ 14), à une décimale au plus, et non la moitié (points bruts) ; delta absent si les deux valeurs sont identiques, et sur « Saison ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-14.31 — Joueur absent d'une partie des dernières wars  📱🎯
+- **Étapes** : 1. Stats › « Individuelles », « 5 dern. » puis « 10 dern. », avec un joueur absent d'une partie des dernières wars d'équipe.
+- **Attendu** : bilan, indicateurs et delta portent sur les mêmes wars.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` R4).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
 ---
@@ -2284,7 +2493,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-15.5 — Curseur « occurrences minimum »  📱🎯 `#309`
+### CT-15.5 — Curseur « Minimum : N »  📱🎯 `#309`
 - **Étapes** : 1. Classements › « Adversaires » ; dump → `m0`. 2. Faire glisser le curseur (`adb shell input swipe`) jusqu'à la butée droite ; dump → `max`. 3. Le ramener à 1 (minimum) ; dump → `m0b`.
 - **Attendu** : `max` : « Minimum : n » avec n maximal, seules les entrées ≥ n restent (« Butiteam » au moins) et l'on ne voit **aucune** entrée sous le seuil ; le curseur seul ne peut pas vider la liste ; `m0b` = `m0`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
@@ -2334,7 +2543,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-15.13 — Fiche joueur (stats)  📱 `#309`
 - **Étapes** : 1. Classements › « Joueurs » › « Larii » ; dump → `fiche`. 2. Stats › « Individuelles », « Tout l'historique » ; dump → `stats`. 3. Dans la fiche : « Résultats → » ; dump.
-- **Attendu** : `fiche` et `stats` donnent les mêmes valeurs : winrate **47,84 %**, position **6,2**, points / war **86**, éclairs / war 0,47 ; « Résultats → » ouvre « Wars de Larii · 393 ».
+- **Attendu** : `fiche` et `stats` donnent les mêmes valeurs : winrate **47,84 %**, position **6,2**, points / war **86**, éclairs / war 0,5 (points et éclairs à une décimale) ; « Résultats → » ouvre « Wars de Larii · 393 ».
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -2402,7 +2611,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-15.24 — Classements entiers Circuits / Adversaires : seuil de 3 occurrences  📱🎯 `#409`
-- **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; podium Circuits › « Voir tout » ; tri « Winrate » ; dump → `w`. 2. Tri « Score » ; dump → `s`. 3. Tri « Occurrences » ; dump → `o`. 4. Retour ; même séquence sur le podium Adversaires › « Voir tout ». 5. Session `S-Matrice` 62790 iKamZ, « Saison 3 » (3 wars) ; Circuits › « Voir tout » tri « Winrate » ; dump.
+- **Étapes** : 1. Stats › « Individuelles », « Tout l'historique » ; podium Circuits › « Classement entier → » ; tri « Winrate » ; dump → `w`. 2. Tri « Score » ; dump → `s`. 3. Tri « Occurrences » ; dump → `o`. 4. Retour ; même séquence sur le podium Adversaires › « Classement entier → ». 5. Session `S-Matrice` 62790 iKamZ, « Saison 3 » (3 wars) ; Circuits › « Classement entier → » tri « Winrate » ; dump.
 - **Attendu** : `w` et `s` : aucune cellule « Joué » suivi de 1 ou 2 (seuls les éléments joués ≥ 3 fois sont classés) ; `o` : tous les éléments joués au moins une fois sont listés, y compris ceux joués 1 fois. Idem pour les adversaires. Étape 5 : le dump contient le message d'absence de données, sans liste vide ni plantage ; les retours ne ramènent pas à un écran vide (le classement entier réutilise les données de la fiche).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `S-Matrice`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
@@ -2502,6 +2711,33 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Stats › « Équipe », « Tout l'historique », « Amicaux » et « Officiels » cochés ; carte « Meilleurs / pires circuits » › « Classement entier → » ; dump avec défilement → `co`. 2. Tri « Winrate » ; remonter en haut ; dump → `cw`. 3. Tri « Score » ; dump → `cs`. 4. Retour ; dump. 5. Carte « Meilleurs / pires adversaires » › « Classement entier → » ; dump → `ao`. 6. Tri « Winrate » ; dump → `aw`. 7. Tri « Score » ; dump → `as`. 8. Retour ; menu de saison « Saison 3 » ; décocher « Officiels » ; dump avec défilement des podiums circuits et adversaires (tri « Occurrences ») → `p`. 9. « Classement entier → » des circuits ; dump ; retour. 10. « Classement entier → » des adversaires ; dump ; retour.
 - **Attendu** (`ATTENDUS.md` § Roster 3931) : `co` : « Île Choco 1 » en tête (Joué **382**, winrate 51,05 %), puis Joué **348** et **343**. `cw` : « Trophéopolis » (71,43 %), « Cité Fleur-de-Sel 2 » (70 %), « Stade Wario » (65,62 %) en tête ; aucun « Joué » < 3. `cs` : écarts signés décroissants, aucun « Joué » < 3. `ao` : « Butiteam » (106, 51,89 %), « Dash Team » (65, 53,85 %), « Hades » (45, 33,33 %) en tête. `aw` : « Arcanum Spearhead » (100 %) en tête, aucun « Joué » < 3. `as` : écarts signés décroissants, aucun « Joué » < 3. Étapes 9 et 10 : les 3 premières cellules de chaque liste = « Plus joués » / « Plus affrontés » de `p`, « Joué » plus petits que dans `co` / `ao`. Chaque retour ramène sur Stats › « Équipe » (« Saison 3 » et « Amicaux » conservés après 9 et 10).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-15.41 — Position moyenne identique entre podium et classement entier  📱
+- **Étapes** : 1. Relever la position moyenne d'un circuit dans le podium Stats. 2. Ouvrir le classement entier.
+- **Attendu** : les deux valeurs sont identiques.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O6).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-15.42 — Tri et période transmis au classement entier  📱
+- **Étapes** : 1. Stats : choisir un tri et une période. 2. « Classement entier → ».
+- **Attendu** : le tri choisi est repris ; la période du classement entier est « tout ».
+- **Note** : KO attendu sur le tri (`review-initiale.md` O44).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-15.43 — Fiche circuit en mode Joueur  📱
+- **Étapes** : 1. Fiche circuit ; basculer en vue Joueur ; comparer avec la vue Équipe.
+- **Attendu** : éclairs et bilan sont ceux du joueur ; score et position d'équipe sont inchangés.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-15.44 — Classements › Joueurs : homonymes membre et allié  📱🎯
+- **Étapes** : 1. Un membre et un allié de même nom affiché, chacun en tête de sa section. 2. Classements › « Joueurs ».
+- **Attendu** : aucun crash.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O51).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-DESTRUCTIF` · **Raison** : homonymie à préparer
 - [ ] OK [ ] KO
 
 ---
@@ -2649,7 +2885,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un allié » ; taper « Gohna » ; attendre 10 s ; appuyer sur le résultat « Gohna » ; dump → `ok`. 2. Rouvrir « Ajouter un allié » ; dump → `reouvert`. 3. Mode avion on ; taper « Phenix » (résultat déjà chargé : rechercher d'abord en ligne puis couper) ; appuyer sur « Phenix » ; dump + capture → `echec` ; mode avion off. 4. Supprimer l'allié ajouté (`DELETE <RTDB>/newAllies/874/12374.json`).
 - **Attendu** : `ok` : « Gohna » est dans la liste « Alliés » ; `reouvert` : champ de recherche **vide** et aucun résultat (l'allié tout juste ajouté n'est plus proposé) ; `echec` : le bottomsheet est fermé, « Phenix » **absent** des alliés ; **verdict humain sur capture** : toast « Échec de l'ajout de l'allié ».
 - **Constat recette 20/12** : KO. En cas d'échec il ne se passe rien. De plus la recherche et le contenu du bottomsheet ne sont pas réinitialisés (l'allié ajouté reste présent dans la recherche).
-- **Note #270** : échec → toast + fermeture du bottomsheet ; champ et résultats vidés à chaque ouverture, depuis le Profil comme depuis la fiche équipe.
+- **Note #270** : échec → toast + fermeture du bottomsheet ; champ et résultats vidés à chaque ouverture, depuis le Profil.
+- **Note** : échec possible hors ligne : rôle illisible replié sur Membre, sortie sans message (`review-initiale.md` O4).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; reste assertable
 - [ ] OK [ ] KO
 
@@ -2675,6 +2912,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Point (a) : Registre › « Joueurs » › « Gohna » › « Ajouter en tant qu'allié » ; dump ; `GET newAllies/874/12374.json` ; `DELETE`. 2. Point (b) : Profil › « Équipe » › « Alliés » › « Ajouter un allié » › « Gohna » ; dump ; `GET` ; `DELETE`. 3. Répéter (a) puis (b) avec mode avion on ; capture à chaque échec.
 - **Attendu** : (a) et (b) donnent le même résultat en ligne (« Gohna » en allié, nœud créé avec `role` 0) ; hors-ligne : rien d'ajouté (nœud absent). **Verdict humain sur captures** : toast « Échec de l'ajout de l'allié » dans les deux cas.
 - **Remarque** : L'outil Debug ne permet plus d'ajouter un allié (point d'entrée retiré).
+- **Note** : échec possible hors ligne : rôle illisible replié sur Membre, sortie sans message (`review-initiale.md` O4).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; création / absence du nœud assertables
 - [ ] OK [ ] KO
 
@@ -2760,8 +2998,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-17.25 — Outils Debug en cas d'échec de lecture ou de war en cours  📱🔥🎯 `#440`
-- **Étapes** : 1. Lancer les transferts avec la lecture RTDB en échec. 2. Migrer les wars officielles quand un roster est illisible. 3. Créer une war de test alors qu'une war est en cours.
-- **Attendu** : 1 : toast « Échec : une lecture ou une écriture n'a pas abouti », aucun rôle remis à 0 ; 2 : le roster illisible est ignoré et ses wars restent affichées (cache non purgé) ; 3 : toast « Création impossible (war en cours ou illisible, …) », war en cours intacte.
+- **Étapes** : 1. Lancer les transferts avec la lecture RTDB en échec. 2. Migrer les wars officielles quand un roster est illisible ; lancer les diagnostics des adversaires et des joueurs manquants avec un roster illisible. 3. Créer une war de test alors qu'une war est en cours.
+- **Attendu** : 1 : toast « Échec : une lecture ou une écriture n'a pas abouti », aucun rôle remis à 0 ; 2 : le roster illisible est ignoré et ses wars restent affichées (cache non purgé), et les diagnostics signalent l'échec au lieu d'annoncer « 0 » (KO attendu, `review-initiale.md` O3) ; 3 : toast « Création impossible (war en cours ou illisible, …) », war en cours intacte.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : échecs RTDB à provoquer
 - [ ] OK [ ] KO
 
@@ -2772,7 +3010,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-17.27 — Bascule de rôle hors ligne  📱🔥🎯 `#444`
-- **Étapes** : 1. Fiche d'un membre ; mode avion ; « Changer le rôle ». 2. Rétablir ; comparer l'écran et `users/`.
+- **Étapes** : 1. Fiche d'un membre ; mode avion ; « Basculer en tant qu'admin » / « Basculer en tant que membre ». 2. Rétablir ; comparer l'écran et `users/`.
 - **Attendu** : l'échec est signalé et le rôle affiché ne change pas.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `T-Dédiée`, `Console`, `N-Avion` · **Grappe** : `G-DESTRUCTIF` · **Raison** : cohérence à juger
 - [ ] OK [ ] KO
@@ -2791,13 +3029,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-17.30 — Bascule de rôle d'un membre sans nœud `users/`  📱🔥🎯 `#444`
-- **Étapes** : 1. Session `C-Leader` Hope (16304), synchro faite ; `DELETE users/3240/54894.json`. 2. Profil › « Équipe » › mattias08 ; « Changer le rôle » ; `GET users/3240/54894.json`. 3. Réimporter `/users/3240`.
+- **Étapes** : 1. Session `C-Leader` Hope (16304), synchro faite ; `DELETE users/3240/54894.json`. 2. Profil › « Équipe » › mattias08 ; « Basculer en tant qu'admin » ; `GET users/3240/54894.json`. 3. Réimporter `/users/3240`.
 - **Attendu** : le nœud est recréé avec `id`, `name` et `role` (Admin, 1), sans `discordId` (vide dans le jeu de test, donc non écrit) ; le rôle affiché change.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ### CT-17.31 — Recherche d'allié : chargement, aucun résultat, échec  📱🎯 `#448` `#452`
-- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un allié » ; taper « zzzqxwv » ; dump à 0,5 s → `t0`, à 15 s → `t1`. 2. Mode avion on ; taper « Gohna » ; dump → `e` ; mode avion off. 3. Fermer, rouvrir ; dump → `r`. 4. Répéter 1 depuis la fiche de l'équipe.
+- **Étapes** : 1. Profil › « Équipe » › « Alliés » › « Ajouter un allié » ; taper « zzzqxwv » ; dump à 0,5 s → `t0`, à 15 s → `t1`. 2. Mode avion on ; taper « Gohna » ; dump → `e` ; mode avion off. 3. Fermer, rouvrir ; dump → `r`. 4. Accueil › loupe : ouvrir la fiche de sa propre équipe ; dump : aucun bouton d'ajout d'allié.
 - **Attendu** : `t0` contient un nœud `ProgressBar` ; `t1` contient « Aucun résultat » sans `ProgressBar` ; `e` contient le message d'erreur de recherche, pas « Aucun résultat » ; `r` : champ vide, ni résultat ni message.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-RESEAU`
 - [ ] OK [ ] KO
@@ -2818,13 +3056,58 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Session `C-Leader` Hope (16304), synchro faite ; Profil › « Équipe » › un membre ; attendre le bouton de bascule de rôle. 2. Brider le réseau sans le couper ; mettre l'app en arrière-plan 10 s, revenir (le rôle est relu) et toucher aussitôt le bouton. 3. Rétablir le réseau ; attendre 30 s ; comparer l'écran et `users/`. 4. Rebasculer le rôle.
 - **Attendu** : après la bascule, la pastille de rôle et le libellé du bouton correspondent au rôle écrit dans `users/` et ne reviennent pas à l'ancien à la fin de la relecture.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console`, `N-Avion` · **Grappe** : `G-DESTRUCTIF` · **Raison** : débit bridé ; la bascule doit tomber pendant la relecture, instant non maîtrisable
+
+### CT-17.35 — Rôle hors 0 / 1 / 2 en RTDB  📱🔥🎯
+- **Étapes** : 1. Écrire `role` = 9 sur un membre ; synchroniser ; ouvrir sa fiche.
+- **Attendu** : le rôle affiché est « Membre ».
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-17.36 — Rôle changé en RTDB puis rafraîchissement sur place  📱🔥🎯
+- **Étapes** : 1. Changer son rôle en RTDB. 2. « Rafraîchir les données » sans quitter l'écran.
+- **Attendu** : la pastille de rôle change.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O34).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-17.37 — Bascule de rôle d'un membre absent de la base locale  📱🔥🎯
+- **Étapes** : 1. Membre arrivé dans l'équipe depuis la dernière synchro. 2. Basculer son rôle.
+- **Attendu** : le rôle change ou un échec est signalé.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O37).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : action côté MKCentral
+- [ ] OK [ ] KO
+
+### CT-17.38 — Onglet Équipe à jour après une action  📱🎯
+- **Étapes** : 1. Depuis une fiche joueur, basculer un rôle ou ajouter un allié. 2. Revenir à l'onglet Équipe en moins de 5 s ; puis « Rafraîchir les données ».
+- **Attendu** : membres, rôles et alliés sont à jour.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O43).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-17.39 — Debug : diagnostic des adversaires, réattribution et suppression  📱🔥🎯
+- **Étapes** : 1. Debug › diagnostic des adversaires. 2. Réattribuer une war avec pénalité adverse. 3. Supprimer une war.
+- **Attendu** : la pénalité reste déduite après réattribution ; la war supprimée disparaît de RTDB.
+- **Note** : KO attendu sur la pénalité (`review-initiale.md` R2).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-17.40 — Debug : joueurs manquants et ajout en allié  📱🔥
+- **Étapes** : 1. Debug › diagnostic des joueurs manquants. 2. Ajouter un joueur en allié.
+- **Attendu** : le joueur est créé dans les alliés et sort du diagnostic au lancement suivant.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-17.41 — Debug : « Mettre à jour les tags »  📱🔥
+- **Étapes** : 1. Debug › « Mettre à jour les tags » ; lire le nœud `tags`. 2. Recommencer avec un cache d'équipes vide.
+- **Attendu** : 1 : une entrée par roster ; 2 : aucune écriture.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
 - [ ] OK [ ] KO
 
 ---
 
 ## 18. Saisons
 
-> **Périmètre** : Création de saison (rôles, hors-ligne, règles Firebase), saison 1 automatique, rattachement des wars. Les cas qui modifient les saisons s'exécutent sur l'équipe dédiée `T-Dédiée` (3240, roster 4031, 4 saisons, Leader Hope 16304) avec réimport de `/seasons/3240` en fin de cas. Accès : Profil › « Équipe » › « Démarrer une nouvelle saison » (Leader seulement) › dialogue « Nouvelle saison » (« Démarrer la saison » / « Annuler »). Lecture RTDB : `GET <URL RTDB stats-mkworld-debug>/seasons/3240.json`. Chaque lecture = un `uiautomator dump`.
+> **Périmètre** : Création de saison (rôles, hors-ligne, règles Firebase), saison 1 automatique, rattachement des wars. Les cas qui modifient les saisons s'exécutent sur l'équipe dédiée `T-Dédiée` (3240, roster 4031, 4 saisons, Leader Hope 16304) avec réimport de `/seasons/3240` en fin de cas. Accès : Profil › « Équipe » › « Démarrer une nouvelle saison » (Leader seulement) › dialogue « Nouvelle saison » (« Démarrer la saison » / « Retour »). Lecture RTDB : `GET <URL RTDB stats-mkworld-debug>/seasons/3240.json`. Chaque lecture = un `uiautomator dump`.
 
 ### CT-18.1 — Saisons : hors-ligne, rien n'est écrasé  📱🔥 `#174` `#228` `#312`
 - **Étapes** : 1. Session `C-Leader` Hope (16304) ; `GET seasons/3240.json` → `avant` ; menu de saison ; dump → `m1`. 2. Mode avion on ; attendre 3 s. 3. Profil › « Rafraîchir les données » ; attendre 15 s ; dump. 4. Mode avion off ; attendre 5 s ; `GET seasons/3240.json` → `apres` ; menu de saison ; dump → `m2`.
@@ -2887,6 +3170,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-18.9 — Nouvelle saison indisponible pendant une war en cours  📱🔥🎯 `#257` `#312`
 - **Étapes** : 1. Session `C-Leader` Hope ; Debug › « Créer une war de test » (non terminée). 2. Profil › « Équipe » ; dump → `bouton`. 3. Appuyer sur « Démarrer une nouvelle saison » › « Démarrer la saison » ; capture immédiate ; `GET seasons/3240.json` → `r1`. 4. Annuler la war de test ; mode avion on ; refaire 3 (la lecture de la war en cours échoue) ; capture ; mode avion off.
 - **Attendu** : `bouton` contient « Démarrer une nouvelle saison » (visible au Leader) ; après 3 et 4 : `GET seasons/3240.json` inchangé (4 saisons), rien d'écrit ; **verdict humain sur captures** : toast « Impossible de démarrer une nouvelle saison pendant une war » (3 et 4).
+- **Note** : échec possible hors ligne : rôle illisible replié sur Membre, sortie sans message (`review-initiale.md` O4).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `W-EnCours`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF` · **Raison** : toasts éphémères absents du dump : à juger sur capture ; absence d'écriture assertable
 - [ ] OK [ ] KO
 
@@ -2900,6 +3184,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Session `C-Leader` Hope ; `GET seasons/3240.json` → `avant`. 2. Mode avion on ; attendre 3 s. 3. Profil › « Équipe » › « Démarrer une nouvelle saison » › « Démarrer la saison » ; capture à 2 s ; attendre 12 s ; dump → `off`. 4. Mode avion off ; « Rafraîchir les données » ; attendre la fin ; `GET seasons/3240.json` → `apres` ; menu de saison ; dump.
 - **Attendu** : `off` : le dialogue « Nouvelle saison » est **fermé** et l'écran Équipe est affiché ; `apres` = `avant` (4 saisons, saison 4 sans fin) ; le menu ne contient pas « Saison 5 » (Room inchangé). **Verdict humain sur capture** : toast d'échec (lecture de la war en cours en échec, au bout de 10 s au plus).
 - **Constat recette 20/12** : KO. Le bouton Démarrer ne fait rien : il vaut mieux fermer la popup et afficher un toast d'erreur.
+- **Note** : échec possible hors ligne : rôle illisible replié sur Membre, sortie sans message (`review-initiale.md` O4).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `N-Avion`, `Console`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-DESTRUCTIF` · **Raison** : toast d'échec éphémère absent du dump : à juger sur capture ; fermeture du dialogue et absence d'écriture assertables
 - [ ] OK [ ] KO
 
@@ -3033,6 +3318,32 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
+### CT-19.16 — War d'un tournoi inconnu de la version installée  📱🔥🎯
+- **Étapes** : 1. War portant un `tournamentId` inconnu. 2. Filtre « Officiels » ; ouvrir la war.
+- **Attendu** : elle est comptée « Officiel », sans badge ni crash.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `C-Leader`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-19.17 — Saison choisie absente de l'équipe consultée  📱🎯
+- **Étapes** : 1. Choisir une saison. 2. Passer par la matrice vers une équipe qui en a moins.
+- **Attendu** : tout l'historique est affiché.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-19.18 — « Voir tout » de l'Accueil après défilement du pôle Wars  📱🎯
+- **Étapes** : 1. Wars : filtrer et défiler. 2. Accueil, « Équipe » › « Voir tout ».
+- **Attendu** : le pôle Wars reprend son état ; il n'est pas empilé deux fois.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O29).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
+### CT-19.19 — Double appui : un seul écran empilé  📱🎯
+- **Étapes** : 1. Double appui rapide sur une cellule de war, une course, puis « Voir par période ».
+- **Attendu** : un seul écran est empilé : un seul retour suffit.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O46).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
 ---
 
 ## 20. Affichage : langues, thèmes et écrans
@@ -3040,7 +3351,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 > **Périmètre** : Langues, thème sombre/clair, petits écrans, plein écran, images, animations. Sauf mention, session `C-Leader` Larii (18595). Langue : `adb shell cmd locale set-app-locales fr.harmoniamk.statsmkworld --locales fr|en|de` ; thème : `adb shell cmd uimode night yes|no`. Écrans de référence : Accueil, Wars, détail d'une war (n° 129), Statistiques (Individuelles et Équipe), Classements (3 onglets), Registre, Profil (Joueur, Équipe), assistant de création de war. Chaque lecture = un `uiautomator dump`.
 
 ### CT-20.1 — Langue FR / EN  📱 `#209` `#314` `#452`
-- **Étapes** : 1. Générer la liste des libellés FR à surveiller : valeurs de `values-fr/strings.xml` différentes de `values/strings.xml` (hors `translatable="false"`). 2. `--locales en` ; parcourir les écrans de référence ; dump de chacun. 3. Rechercher dans les dumps chaque libellé FR de la liste, « Équipe inconnue » (hors `strings.xml`) et les motifs `???` / `R.string` ; en FR, rechercher les libellés anglais et « ally ». 4. Accueil, « Équipe » : relever le libellé de série (« 3-win streak ») ; « 1 défaite » équivalent. 5. `--locales fr` ; relire l'Accueil.
+- **Étapes** : 1. Générer la liste des libellés FR à surveiller : valeurs de `values-fr/strings.xml` différentes de `values/strings.xml` (hors `translatable="false"`). 2. `--locales en` ; parcourir les écrans de référence ; dump de chacun. 3. Rechercher dans les dumps chaque libellé FR de la liste et les motifs `???` / `R.string` ; en FR, rechercher les libellés anglais et « ally ». 4. Accueil, « Équipe » : relever le libellé de série (« 3-win streak ») ; « 1 défaite » équivalent. 5. `--locales fr` ; relire l'Accueil.
   En EN, relever aussi : content-desc de la barre du bas ; formulaire Tab (PDF) (« Opponent n », « Score », « − row » / « + row ») ; cartes de stats (bilan « W · T · L », « Tops » / « Bottoms », « Top 3 ») ; ligne « Penalty » du tab ; en FR, « Alliés » / « Allié ».
 - **Attendu** : aucun dump EN ne contient un libellé FR de la liste ni `???` ; barre du bas en « Home », « Wars », « Statistics », « Rankings », « Profile » ; bilan « W · T · L » en EN et « V · N · D » en FR ; le pluriel est correct (« 3-win streak », « 1-loss streak ») ; après 5, l'Accueil est de nouveau en FR (« Momentum », « Série de 3 victoires »).
 - **Constat recette 20/12** : KO. Tout n'est pas traduit.
@@ -3060,14 +3371,15 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-20.4 — Petits écrans et tablettes  📱🎯 `#314`
-- **Étapes** : 1. Petit téléphone : `adb shell wm size 720x1280` ; `adb shell wm density 280` ; parcourir les écrans de référence ; dump + capture de chacun. 2. Grand écran : `adb shell wm size 1600x2560` ; `adb shell wm density 320` ; même parcours. 3. `adb shell wm size reset` ; `adb shell wm density reset`.
+- **Étapes** : 1. Petit téléphone : `adb shell wm size 720x1280` ; `adb shell wm density 280` ; parcourir les écrans de référence ; dump + capture de chacun. 2. Grand écran : `adb shell wm size 1600x2560` ; `adb shell wm density 320` ; même parcours. 3. Sur ce profil (800 dp de large), Android 16+ : passer en paysage, même parcours. 4. `adb shell wm size reset` ; `adb shell wm density reset`.
 - **Attendu** : dans chaque dump, les `bounds` de tous les nœuds cliquables sont **inclus** dans l'écran et **au-dessus** de la barre du bas (bord bas du nœud ≤ bord haut de la barre) ; aucun bouton principal (« Démarrer la war », « Confirmer », « Valider la war ») hors écran. **Verdict humain sur captures** : grilles lisibles, aucun texte tronqué.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `X-Locale` · **Grappe** : `G-SYSTEME` · **Raison** : lisibilité des grilles jugée sur capture ; inclusion des `bounds` assertable. Un pliable réel n'est pas émulé
 - [ ] OK [ ] KO
 
 ### CT-20.5 — Zones tactiles  📱 `#314` `#449`
-- **Étapes** : 1. `adb shell wm density` → `d`. 2. Debug › « Créer une war de test » ; « Course suivante » › circuit › positions › résumé ; dump (boutons « − » / « + » d'éclairs). 3. Stats : dump (boutons ⓘ). 4. Accueil, Wars, Classements : dump (cases « Amicaux » / « Officiels »). 5. Pour chaque nœud `clickable=true` relevé, calculer largeur et hauteur en dp (`px × 160 / d`).
-- **Attendu** : largeur ≥ **48 dp** et hauteur ≥ **48 dp** pour chaque bouton « − », « + », ⓘ et case à cocher ; tout nœud inférieur est listé comme écart.
+- **Étapes** : 1. `adb shell wm density` → `d`. 2. Debug › « Créer une war de test » ; « Course suivante » › circuit › positions › résumé ; dump (boutons « − » / « + » d'éclairs). 3. Stats : dump (boutons ⓘ). 4. Accueil, Wars, Classements : dump (cases « Amicaux » / « Officiels », boutons d'appbar, puces, puces d'en-tête, badge de tournoi, « Voir le classement en entier ») ; assistant de war : dump (stepper). 5. Pour chaque nœud `clickable=true` relevé, calculer largeur et hauteur en dp (`px × 160 / d`).
+- **Attendu** : largeur ≥ **48 dp** et hauteur ≥ **48 dp** pour chaque bouton « − », « + », ⓘ, case à cocher, bouton d'appbar, puce, étape du stepper, badge de tournoi et lien « Voir le classement en entier » ; tout nœud inférieur est listé comme écart.
+- **Note** : KO probable : ces commandes sont sous 48 dp (`review-initiale.md` O13).
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `W-EnCours`, `X-Locale` (langue app = fr, `--locales fr`) · **Grappe** : `G-WAR`
 - [ ] OK [ ] KO
 
@@ -3081,13 +3393,6 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Mode avion on ; `pm clear` ; session `C-Leader` Hope (16304, sans avatar) ; parcourir Accueil, Classements › « Joueurs » et « Adversaires », Profil › « Équipe » › « Membres » ; capture + dump de chacun. 2. Mode avion off ; attendre 15 s ; recapturer.
 - **Attendu** : aucun dump ne contient « null » ; chaque ligne de joueur contient son pseudo (initiales à la place de l'avatar) ; `pidof` non vide. **Verdict humain sur captures** : aucune image cassée ni clignotement permanent ; logos de repli propres ; images réelles au retour du réseau.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-SansAvatar`, `N-Avion`, `I-Neuf` · **Grappe** : `G-RESEAU` · **Raison** : rendu des images et du repli jugé sur capture ; absence de « null » et de crash assertable
-- [ ] OK [ ] KO
-
-### CT-20.8 — Animation Lottie : `onDismiss` une seule fois  📱🧰 `#204` `#314`
-- **Étapes** : 1. `grep -rn "LottieAnimComposable(" app/src/main/java` ; relever les appelants et leurs arguments `iterations` / `onDismiss`. 2. Parcourir l'onboarding jusqu'à une page animée (`pm clear` puis lancement) ; dump.
-- **Attendu** : le composant `LottieAnimComposable` appelle `onDismiss` **une fois** quand le progrès atteint 1 (`LaunchedEffect(finished)`) ; or aucun appelant n'utilise `iterations = 1` ni `onDismiss` (seul `TutorialPage`, en boucle infinie) : le comportement n'est pas atteignable depuis l'UI. Constater et conclure sur le code.
-- **N/A** : aucun écran de l'app ne déclenche l'animation à `iterations = 1` avec un `onDismiss` ; callback interne sans trace observable (ni log, ni élément d'UI) : exclu des totaux, à rouvrir si un écran l'utilise.
-- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `I-Neuf` · **Grappe** : `G-LECTURE` · **Raison** : non atteignable depuis l'UI (voir N/A)
 - [ ] OK [ ] KO
 
 ### CT-20.9 — `MKText` : taille retrouvée  📱 `#204` `#314`
@@ -3107,6 +3412,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Réunir 1 war, 1 course restante et une série de 1 ; dumps en FR et EN.
 - **Attendu** : accord au singulier partout (« 1 war », « 1 course restante », série de 1).
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `X-Locale` · **Grappe** : `G-SYSTEME` · **Raison** : états à préparer
+- [ ] OK [ ] KO
+
+### CT-20.13 — Grand écran en paysage (Android 16+)  📱🎯
+- **Étapes** : 1. Appareil ≥ 600 dp (tablette, pliable ouvert), Android 16+ : passer en paysage ; parcourir les écrans de référence.
+- **Attendu** : les écrans restent utilisables, aucun bouton principal hors écran.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-SYSTEME` · **Raison** : appareil grand écran ; la demande de portrait y est sans effet
 - [ ] OK [ ] KO
 
 ---
@@ -3159,6 +3470,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader`, `N-Avion`, `I-Neuf`, `W-EnCours` · **Grappe** : `G-RESEAU` · **Raison** : rendu des placeholders jugé sur capture ; absence de « null » et de crash assertable
 - [ ] OK [ ] KO
 
+### CT-21.8 — Transfert vers un nouveau téléphone  📱🎯
+- **Étapes** : 1. Transférer l'appareil (câble ou Wi-Fi) vers un autre téléphone ; ouvrir l'app.
+- **Attendu** : la session Discord n'est pas reprise.
+- **Note** : KO attendu, déduit du code et non reproduit (`review-initiale.md` O57).
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1` · **Grappe** : `G-LECTURE` · **Raison** : deux appareils physiques
+- [ ] OK [ ] KO
+
 ---
 
 ## 22. Cas limites transverses
@@ -3191,6 +3509,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `semi` · **Prérequis réf.** : `A1` · **Grappe** : `G-LECTURE` · **Raison** : rendu visuel
 - [ ] OK [ ] KO
 
+### CT-22.5 — Course à l'index de circuit inconnu  📱🎯
+- **Étapes** : 1. War portant une course à l'index de circuit inconnu ; ouvrir son détail et générer le tab.
+- **Attendu** : libellé « - », fond de tab de repli, aucun crash.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `T-Dédiée`, `Console` · **Grappe** : `G-DESTRUCTIF` · **Raison** : manipulation ou observation à juger par un humain
+- [ ] OK [ ] KO
+
 ---
 
 ## 23. Sécurité Firebase (console)
@@ -3212,23 +3536,42 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - [ ] OK [ ] KO
 
 ### CT-23.3 — Parcours complet sur build release  📱 `#129` `#317`
-- **Étapes** : 1. Installer un **build release** signé (`B-Release`). 2. Se connecter avec le compte Discord de test. 3. Sur l'appareil 1, démarrer une war. 4. Ouvrir cette war en cours sur l'appareil 2 et la suivre en temps réel. 5. Ouvrir l'historique des wars, les alliés, les saisons, les tags et les outils Debug.
+- **Étapes** : 1. Installer un **build release** signé (`B-Release`). 2. Se connecter avec le compte Discord de test. 3. Sur l'appareil 1, démarrer une war. 4. Ouvrir cette war en cours sur l'appareil 2 et la suivre en temps réel. 5. Ouvrir l'historique des wars, les alliés, les saisons, les tags et les outils Debug ; rechercher dans l'Annuaire, ouvrir une fiche tournoi et générer un tab HLorenzi (dépendent des règles R8).
 - **Attendu** : toutes les fonctions opérationnelles avec les nouvelles règles : connexion réussie, war en cours synchronisée sur les deux appareils, historique / alliés / saisons / tags chargés, aucun message « Permission denied » ni d'erreur de synchronisation.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import`, `B-Release`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : nécessite un build release signé (clé de signature) fourni par l'humain, et une connexion Discord OAuth2 interactive ; non automatisable par l'agent ; nécessite aussi un second appareil connecté au même compte
 - [ ] OK [ ] KO
 
 ### CT-23.4 — Compte anonyme sans équipe : accès aux données d'une autre équipe  🔥🎯
-- **Note** : KO attendu tant que R16 reste ouvert (`review-initiale.md`).
+- **Note** : KO attendu : règles non scopées par équipe (AUDIT A2). La lecture reste autorisée tant que le `.read` racine est conservé pour les builds 4.1.x, même après un durcissement des écritures.
 - **Étapes** : 1. Sur la base de test : créer un compte anonyme. 2. Lire puis écrire `wars/{autre équipe}`, `users/{équipe}/{id}/role`, `seasons/{équipe}` (nœuds de test, à restaurer). 3. Supprimer le compte.
 - **Attendu** : HTTP **401** sur chaque requête (attendu après durcissement des règles ; aujourd'hui autorisé).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `Console` · **Grappe** : `G-DESTRUCTIF`
 - [ ] OK [ ] KO
 
 ### CT-23.5 — Écriture authentifiée sur un nœud inconnu  🔥🎯
-- **Note** : KO attendu tant que R16 reste ouvert (`review-initiale.md`).
+- **Note** : les règles du dépôt n'ont aucun `.write` à la racine : un nœud inconnu est refusé dès qu'elles sont déployées (AUDIT A2).
 - **Étapes** : 1. Compte anonyme sur la base de test. 2. `PUT <RTDB_URL>/inconnu/x.json` avec `1`. 3. Nettoyer.
-- **Attendu** : HTTP **401** (attendu après durcissement ; aujourd'hui accepté par la règle racine).
+- **Attendu** : HTTP **401** (règles du dépôt déployées).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `Console` · **Grappe** : `G-LECTURE`
+- [ ] OK [ ] KO
+
+### CT-23.6 — Écriture d'un nœud entier refusée  🔥🎯
+- **Étapes** : 1. Compte anonyme sur la base de test. 2. `PUT` / `DELETE` sur `users/{teamId}`, `wars/{rosterId}`, `newAllies/{teamId}` (nœuds de test).
+- **Attendu** : HTTP **401** sur chaque requête.
+- **Exécution** : `auto-script` · **Prérequis réf.** : `Console` · **Grappe** : `G-DESTRUCTIF`
+- [ ] OK [ ] KO
+
+### CT-23.7 — Overlay OBS avec les règles déployées  🔥📱
+- **Étapes** : 1. Règles du dépôt déployées. 2. Ouvrir l'overlay (`currentWars/{rosterId}` et `tags`) pendant une war.
+- **Attendu** : l'overlay affiche la war.
+- **Note** : KO attendu : la lecture exige une authentification (`review-initiale.md` R5).
+- **Exécution** : `manuel` · **Prérequis réf.** : `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : dépôt WarOverlay et OBS requis
+- [ ] OK [ ] KO
+
+### CT-23.8 — Version publiée 4.1.1 avec les règles par nœud  📱🔥
+- **Étapes** : 1. Installer 4.1.1, règles du dépôt déployées. 2. Suivre une war en direct, saisir une course, valider.
+- **Attendu** : suivi, saisie et validation fonctionnent.
+- **Exécution** : `manuel` · **Prérequis réf.** : `Console`, `W-EnCours` · **Grappe** : `G-LECTURE` · **Raison** : build publié 4.1.1 requis
 - [ ] OK [ ] KO
 
 ---
@@ -3398,7 +3741,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-25.9 — Score, amplitude, régularité et marges d'équipe  📱🎯 `#279`
 - **Prérequis** : Stats › Équipe.
 - **Étapes** : Lire score moyen, amplitude min–max, régularité, marges de victoire et de défaite, en S4 puis en « Tout l'historique ».
-- **Attendu** : S4 : moyenne 504 → écart affiché +24, min–max 391 – 599, régularité ± 53, marge de victoire +112, marge de défaite -74. Historique : moyenne 504 → +24, min–max 365 – 639, régularité ± 51, marge de victoire +114, marge de défaite -64. (Scores **bruts**, pénalités non déduites ; marges **nettes**.)
+- **Attendu** : S4 : moyenne 504 → écart affiché +24, min–max 391 – 599 (affichés en écart), régularité ± 53, marge de victoire +112, marge de défaite -74. Historique : moyenne 504 → +24, min–max 365 – 639 (affichés en écart), régularité ± 51, marge de victoire +114, marge de défaite -64. (Scores **bruts**, pénalités non déduites ; marges **nettes**.)
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3410,12 +3753,12 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-25.11 — Larii : position moyenne, points par war, éclairs par war  📱 `#279`
 - **Étapes** : Stats › Individuelles : S4 puis « Tout l'historique ».
-- **Attendu** : S4 : position moyenne 6,16, points/war 86, éclairs/war 0,47. Historique : position moyenne 6,2, points/war 86, éclairs/war 0,47, régularité ± 17, min–max 42 – 132. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
+- **Attendu** : Points et éclairs par war à une décimale. S4 : position moyenne 6,16, points/war 86, éclairs/war 0,5. Historique : position moyenne 6,2, points/war 86, éclairs/war 0,5, régularité ± 17, min–max 42 – 132. Position moyenne **décimale** (jamais « 0 », cf. CT-6.4).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-25.12 — Contribution de Larii  📱🎯 `#279` `#348`
-- **Étapes** : Stats › Individuelles › « Ta contribution », « Tout l'historique ».
+- **Étapes** : Stats › Individuelles › « Contribution », « Tout l'historique ».
 - **Attendu** : Part des points d'équipe ≈ 17,14 % (points de Larii 33845 / équipe 197492, wars entières) ; part des éclairs ≈ 21,53 % (183 / 850, mêmes wars entières). Tolérance : ± 0,1 point (arrondis).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
@@ -3429,7 +3772,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-25.14 — Top 6 / Bot 6 (manches parfaites / ratées)  📱🎯 `#279`
 - **Étapes** : Stats › Équipe › Records & séries, « Tout l'historique » puis chaque saison.
-- **Attendu** : Historique : Top 6 = 34, Bot 6 = 12 ; par saison (Top/Bot) : S1 7/2, S2 12/5, S3 8/3, S4 7/2. Liste datée complète : `ATTENDUS.md` (roster 3931, « Manches Top 6 et Bot 6 »). Manches repères : war 20/11/2025 23:45 (deux Top 6), war 02/09/2026 20:30 (une Bot 6), war 05/12/2026 22:30 (une Top 6). Parts affichées sommant 100 %.
+- **Attendu** : Historique : Top 6 = 34, Bot 6 = 12 ; par saison (Top/Bot) : S1 7/2, S2 12/5, S3 8/3, S4 7/2. Liste datée complète : `ATTENDUS.md` (roster 3931, « Manches Top 6 et Bot 6 »). Manches repères : war 20/11/2025 23:45 (deux Top 6), war 02/09/2026 20:30 (une Bot 6), war 05/12/2026 22:30 (une Top 6). Une manche 1-5 + 12 (55 points) n'est ni Top 6 ni Bot 6. Parts affichées sommant 100 %.
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3460,7 +3803,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-25.19 — Forme récente : 5 et 10 dernières wars (équipe)  📱🎯 `#279`
 - **Prérequis** : Stats › Équipe, période « 5 dern. » puis « 10 dern. », « Tout l'historique » ; Accueil › Momentum.
 - **Étapes** : Relever winrate, score moyen, % de manches gagnées, éclairs/war et leurs flèches d'évolution.
-- **Attendu** : 5 dernières : 3-0-2, winrate 60 % (+10.68 pt vs historique), score moyen 519 (+15 vs 504), manches gagnées 61,67 %, éclairs/war 2,40 ; 10 dernières : 7-0-3, winrate 70 % (+20.68 pt vs historique), score moyen 521 (+17 vs 504), manches gagnées 66,67 %, éclairs/war 2,20. Éclairs : évolution **sans couleur**.
+- **Attendu** : 5 dernières : 3-0-2, winrate 60 % (+10.68 pt vs historique), score moyen 519 (+15 vs 504), manches gagnées 61,67 %, éclairs/war 2,4 ; 10 dernières : 7-0-3, winrate 70 % (+20.68 pt vs historique), score moyen 521 (+17 vs 504), manches gagnées 66,67 %, éclairs/war 2,2. Éclairs : **aucune** évolution affichée.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
@@ -3491,7 +3834,8 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-25.24 — Fiche circuit rCI1 en vue joueur (Larii)  📱🎯 `#279`
 - **Prérequis** : Classements › Circuits › rCI1, sélecteur Joueur.
 - **Étapes** : Lire « fois joué » et position moyenne ; comparer avec la vue Équipe.
-- **Attendu** : Courses réellement courues par Larii : 350 (vue équipe : 382) ; position moyenne 6,58. Les manches d'une war où Larii a été remplacé comptent **uniquement** si c'est lui qui les a courues.
+- **Attendu** : Courses réellement courues par Larii : 350 (vue équipe : 382) ; position moyenne 6,6. Les manches d'une war où Larii a été remplacé comptent **uniquement** si c'est lui qui les a courues.
+- **Note** : la fiche affiche une décimale, Stats deux ; arbitrage en attente (`review-initiale.md` O6).
 - **Exécution** : `auto` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3545,7 +3889,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-25.33 — Wars à 6 ou 7 éclairs, un maximum par course  📱🎯 `#279`
 - **Étapes** : Ouvrir 09/12/2025 19:30, 04/07/2026 22:45, 25/11/2026 22:45 (détail, tuiles de courses).
-- **Attendu** : 09/12/2025 19:30 : 6 éclairs, 04/07/2026 22:45 : 7 éclairs, 25/11/2026 22:45 : 6 éclairs. Au total 9 wars à 6 éclairs ou plus (liste : `ATTENDUS.md`). Jamais plus d'**un** éclair par course : les tuiles affichent une icône sans compteur ×N ; le total de la carte = somme des courses. Les autres wars en ont 0 à 5.
+- **Attendu** : 09/12/2025 19:30 : 6 éclairs, 04/07/2026 22:45 : 7 éclairs, 25/11/2026 22:45 : 6 éclairs. Au total 9 wars à 6 éclairs ou plus (liste : `ATTENDUS.md`). Dans ce jeu de données, jamais plus d'**un** éclair par course : les tuiles affichent une icône sans compteur ×N ; le total de la carte = somme des courses. Les autres wars en ont 0 à 5.
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
@@ -3565,35 +3909,35 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 ### CT-25.36 — Joueur matrice 28695 (Sheidow / Useless) : stats individuelles  📱 `#279`
 - **Prérequis** : Matrice 28695.
 - **Étapes** : Stats › Individuelles, « Tout l'historique ».
-- **Attendu** : 213 wars entières, 109-1-103 (51,17 %), position moyenne 5,82, points/war 91, éclairs/war 0,45.
+- **Attendu** : 213 wars entières, 109-1-103 (51,17 %), position moyenne 5,82, points/war 91, éclairs/war 0,5 (points et éclairs à une décimale).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-25.37 — Joueur matrice 20230 (Fraude) : stats individuelles  📱 `#279`
 - **Prérequis** : Matrice 20230.
 - **Étapes** : Stats › Individuelles, « Tout l'historique ».
-- **Attendu** : 197 wars entières, 93-1-103 (47,21 %), position moyenne 6,10, points/war 87, éclairs/war 0,57.
+- **Attendu** : 197 wars entières, 93-1-103 (47,21 %), position moyenne 6,1, points/war 87, éclairs/war 0,6 (points et éclairs à une décimale).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
 ### CT-25.38 — Matrice 16304 (Hope) : joueur sans avatar, roster 4031  📱🎯 `#279`
 - **Prérequis** : Debug › Matrix avec 16304 (Hope : aucun Discord lié, aucun avatar).
 - **Étapes** : Accueil, Profil › Joueur, Profil › Équipe › Membres, Classements › Joueurs, détail d'une war, Stats › Individuelles (« Tout l'historique »).
-- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 406 wars entières, 203-2-201 (50 %), position moyenne 6,04, points/war 88, éclairs/war 0,47. Rôle : Leader (2).
+- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 406 wars entières, 203-2-201 (50 %), position moyenne 6,04, points/war 88, éclairs/war 0,5 (points et éclairs à une décimale). Rôle : Leader (2).
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-Leader`, `C-SansAvatar`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
 ### CT-25.39 — Matrice 54894 (mattias08) : joueur sans avatar, roster 4031  📱🎯 `#279`
 - **Prérequis** : Debug › Matrix avec 54894 (mattias08 : Discord sans avatar).
 - **Étapes** : Accueil, Profil › Joueur, Profil › Équipe › Membres, Classements › Joueurs, détail d'une war, Stats › Individuelles (« Tout l'historique »).
-- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 348 wars entières, 178-2-168 (51,15 %), position moyenne 7,06, points/war 74, éclairs/war 0,51. Rôle : Membre (0).
+- **Attendu** : Initiales à la place de la photo partout, aucune image cassée ni crash ; équipe Silent Whisper (3240) avec 6 membres et 6 alliés ; 348 wars entières, 178-2-168 (51,15 %), position moyenne 7,06, points/war 74, éclairs/war 0,5 (points et éclairs à une décimale). Rôle : Membre (0).
 - **Exécution** : `semi` · **Prérequis réf.** : `D-Import`, `C-SansAvatar`, `S-Matrice` · **Grappe** : `G-LECTURE` · **Raison** : assertion partiellement visuelle : capture à juger
 - [ ] OK [ ] KO
 
 ### CT-25.40 — Équipe 3240 (roster 4031) : volumes et bilan  📱 `#279`
 - **Prérequis** : Matrice Hope (16304).
 - **Étapes** : Pôle Wars et Stats › Équipe, chaque saison puis « Tout l'historique ».
-- **Attendu** : 430 wars : S1 98 wars (42-1-55), S2 118 wars (60-0-58), S3 112 wars (64-0-48), S4 102 wars (49-1-52). Historique : 215-2-213 (50 %), score moyen 494 → écart +4, éclairs/war 2,38, Top 6 10, Bot 6 11, pénalités subies 130. Équipe d'exactement 6 membres : tout remplacement se fait avec un **allié**.
+- **Attendu** : 430 wars : S1 98 wars (42-1-55), S2 118 wars (60-0-58), S3 112 wars (64-0-48), S4 102 wars (49-1-52). Historique : 215-2-213 (50 %), score moyen 494 → écart +4, éclairs/war 2,4, Top 6 10, Bot 6 11, pénalités subies 130. Équipe d'exactement 6 membres : tout remplacement se fait avec un **allié**.
 - **Exécution** : `auto-script` · **Prérequis réf.** : `D-Import`, `S-Matrice` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
@@ -3698,7 +4042,7 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 
 ### CT-26.12 — 24p : cohérence des scores  📱🎯
 - **Étapes** : 1. Saisir des scores dont le total est incohérent. 2. Puis cohérents.
-- **Attendu** : refus avec message en 1 ; enregistrement en 2 (cf. CT-26.2 à 10.4).
+- **Attendu** : refus avec message en 1 ; enregistrement en 2 (cf. CT-26.2 à CT-26.4) ; le message de refus n'existe qu'en français.
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
 - **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
@@ -3715,6 +4059,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Comparer « Wars jouées » avec le nombre de wars 12p seulement.
 - **Attendu** : le bilan ne compte que les 12p (stats de circuits : manche par manche selon la war, cf. CT-26.7).
 - **Exécution** : `manuel` · **Prérequis réf.** : `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
+- **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
+- [ ] OK [ ] KO
+
+### CT-26.15 — 24p : saisie d'une intermission  📱
+- **Étapes** : 1. War 24p : saisir une course avec intermission.
+- **Attendu** : l'intermission et le circuit sont enregistrés.
+- **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : hors périmètre v1 (24p / accessibilité, non livrés)
 - **N/A** : hors périmètre v1 (24p / accessibilité, non livrés) : exclu des totaux.
 - [ ] OK [ ] KO
 
@@ -4215,13 +4566,16 @@ Recette du 2026-12-25.
 | n° 4.7 — Log, pas de crash | candidat à l'automatisation | Données corrompues extrêmement improbables : à automatiser plutôt que tester à la main |
 | n° 5.1 — Joueur sans roster mkworld : pas de crash | remplacé → CT-3.13 | Accueil sans roster : atteint, sans écriture sous `users/` |
 | n° 6.2 — Cellule à jour (Période et fiche Adversaire) | retiré | Cellules Période / fiche adversaire : wars terminées, non modifiables |
-| n° 7.3 — Démarrer sans roster mkworld | remplacé → CT-3.13 | Démarrer sans roster : toast « Impossible de démarrer la war » |
+| n° 7.3 — Démarrer sans roster mkworld | remplacé → CT-3.13 | Sans roster : bouton « + » masqué |
 | n° 12.5 — War sans course exclue des stats | fusionné → CT-12.8 | Une war ne peut être validée qu'avec 12 courses (cf. CT-12.8) |
-| n° 14.6 — Migration des wars officielles : écriture refusée | retiré | La migration a eu lieu : l'outil de migration peut être supprimé |
+| n° 14.6 — Migration des wars officielles : écriture refusée | retiré | La migration a eu lieu ; l'outil reste disponible dans Debug |
 | n° 15.4 — `minimumVersion` relevé avec les règles | retiré | Le relèvement de `minimumVersion` est décidé par le mainteneur (couvert par CT-2.1 / CT-2.2) |
 | n° 15.5 — Écriture limitée à l'équipe (si étape 3 faite) | retiré | Règles par équipe non déployées : impossible dans l'état |
 | n° 16.5 — Annuaire : synchro équipes sans effacer les joueurs | retiré | Aucune synchro n'a lieu à ce moment-là |
 | n° 16.9 — Transferts : départ → allié, promotion → role 0 | hors environnement de test | Action côté MKCentral (admin du site, site en production) |
+| CT-11.13 — Éclairs : plancher à 0 | fusionné → CT-11.6 | Mêmes butées 0 et 3 |
+| CT-11.34 — Butées des boutons du résumé | fusionné → CT-11.6 | « − » grisé à 0 déjà vérifié |
+| CT-20.8 — Animation Lottie : `onDismiss` | retiré | `LottieAnimComposable` n'a ni `onDismiss` ni `iterations` |
 | n° 16.10 — Transferts multi-roster : membre du 2ᵉ roster | hors environnement de test | Action côté MKCentral (admin du site, site en production) |
 | n° 16.11 — Transferts : absent de tous les rosters | retiré | Impossible à tester |
 | n° 17.4 — Tab classique : adversaire inconnu | retiré | Impossible de faire une war contre une équipe absente du cache |
@@ -4255,14 +4609,16 @@ Recette du 2026-12-25.
 ## 30. Annexe C — Cas bloqués ou non exécutés
 
 > Cas toujours dans le cahier mais non exécutables aujourd'hui. Chacun indique ce qui le débloquerait. À rejouer dès que la condition est levée.
+>
+> Les outils `T-SESSION`, `T-IMPORT` et « Vider l'équipe (DataStore) » existent (§ 0.6) : les cas ci-dessous qui les attendent sont à rejouer.
 
 | Cas | Blocage | Pour le débloquer |
 |---|---|---|
 | CT-3.2, CT-3.5, CT-3.12, CT-3.16, CT-3.20 | Un seul compte Discord disponible, lié à MKCentral et avec avatar | Second compte Discord (non lié / sans avatar / autre joueur) |
 | CT-3.13 | Aucun compte Discord lié à un joueur sans roster MKWorld | Compte MKCentral sans roster MKWorld |
 | CT-8.3 | Impossible de vider le DataStore | Outil Debug « vider le DataStore » (§ 0.6) |
-| CT-5.5 | Pas d'appareil sous Android 12 ou moins | Appareil ou émulateur Android ≤ 12 (le minSdk passera à 12) |
-| CT-2.7 | Idem : plusieurs versions d'Android | Émulateurs, une fois le minSdk relevé |
+| CT-5.5 | Pas d'appareil sous Android 12 ou moins | Appareil ou émulateur Android ≤ 12 (minSdk 28 : Android 9 à 12 installables) |
+| CT-2.7 | Idem : plusieurs versions d'Android | Émulateurs Android 9 (minSdk 28) et plus |
 | CT-2.6 | À tester à la prochaine release | Release avec données existantes |
 | CT-7.20 | Blocage de `mkcentral.net` seul (RTDB joignable) non joué | Proxy hôte `P-Proxy` (mitmproxy, § 0.1) ; session Debug (`C-Leader`) sans OAuth |
 | CT-21.1, CT-21.2, CT-21.3 | Réseau instable, portail captif et stockage plein trop difficiles à simuler | Outil de simulation réseau (Network Link Conditioner, proxy) et émulateur à stockage limité |
@@ -4329,7 +4685,7 @@ Recette du 2026-12-25.
 | #165 | `listenToCurrentWar` sur `currentWars/{rosterId}` | CT-6.1, CT-9.1, CT-9.2, CT-9.3 |
 | #166 | Accueil : `getCurrentWar` rosterId vide | CT-3.13, CT-6.1 |
 | #174 | Saisons : écrasement + seed S1–S3 | CT-18.1, CT-18.2, CT-18.3, CT-18.6, CT-18.7, CT-18.11 |
-| #175 | AddTrack : shocks négatifs | CT-11.13, CT-11.14, CT-11.15 |
+| #175 | AddTrack : shocks négatifs | CT-11.6, CT-11.14, CT-11.15 |
 | #176 | EditTrack : position du joueur sorti perdue | CT-11.18, CT-11.19, CT-11.21, CT-26.1 |
 | #177 | Login : rôle Admin remis à 0 | CT-3.8, CT-3.9, CT-3.10, CT-3.11 |
 | #178 | Identifiants `"null"` RTDB | CT-3.12, CT-3.13, CT-15.18, CT-17.18, CT-26.6 |
@@ -4358,7 +4714,7 @@ Recette du 2026-12-25.
 | #201 | `WarCellViewModel` figé | CT-6.6, CT-7.1, CT-7.2 |
 | #203 | Worker : délai initial | CT-4.19 |
 | #209 | Libellés en dur traduits (barre du bas, Tab, cartes de stats, PDF) | CT-20.1 |
-| #204 | Compose : onDismiss et MKText | CT-3.15, CT-20.8, CT-20.9 |
+| #204 | Compose : onDismiss et MKText | CT-3.15, CT-20.9 |
 | #206 | Popup Multi-roster | CT-17.20, CT-17.21, CT-17.22 |
 | #207 | Droits Admin / Leader : création de war et ajout d'allié | CT-8.17, CT-17.13 |
 | #226 | `toUser` écarte les users sans `currentWar` | CT-4.9, CT-4.10, CT-4.11 |
@@ -4405,7 +4761,7 @@ Recette du 2026-12-25.
 | #317 | Cahier §23 : Sécurité Firebase (console) au format exécutable | CT-23.1, CT-23.2, CT-23.3 |
 | #337 | Debug : session sans OAuth, accessible déconnecté (T-SESSION) | CT-3.8, CT-5.4, CT-5.6, CT-5.7, CT-5.8 |
 | #338 | Debug : outils Vider l'équipe (DataStore), Supprimer un joueur de Room, Invalider le token Discord | CT-8.3, CT-15.17 |
-| #341 | Saisie de course : plafond d'éclairs et caractères invalides dans les scores | CT-11.13, CT-13.5 |
+| #341 | Saisie de course : plafond d'éclairs et caractères invalides dans les scores | CT-11.6, CT-13.5 |
 | #342 | Comparaisons d'identifiants `?.id?.toString()` (pas de chaîne « null ») | CT-17.18 |
 | #343 | Synchro hors-ligne : dialogue au-delà de 25 s et toast « Joueur introuvable » trompeur | CT-4.12, CT-4.17 |
 | #344 | Registre : recherche insensible aux accents, requête conservée au retour | CT-8.7, CT-8.8, CT-16.8 |
@@ -4447,7 +4803,7 @@ Recette du 2026-12-25.
 | #469 | Fiche adversaire : score « 0 » sans war jouée en entier | CT-15.33 |
 | #472 | FetchUseCase : échecs partiels silencieux et alliés sans délai global | CT-3.29, CT-4.12, CT-4.31, CT-4.34, CT-4.35, CT-4.36 |
 
-**Total : 133 tickets référencés.**
+**Total : 134 tickets référencés.**
 
 ---
 
@@ -4455,33 +4811,33 @@ Recette du 2026-12-25.
 
 | Pôle | Cas | OK | KO | Bloqué | Non exécuté |
 |---|---|---|---|---|---|
-| 2 Démarrage, mise à jour et compatibilité | 9 | | | | |
-| 3 Connexion Discord et inscription | 32 | | | | |
-| 4 Synchronisation et cohérence des données | 36 | | | | |
-| 5 Notifications | 8 | | | | |
-| 6 Accueil | 25 | | | | |
-| 7 Wars : historique, détails, tournoi et période | 35 | | | | |
-| 8 Création d'une war | 30 | | | | |
+| 2 Démarrage, mise à jour et compatibilité | 11 | | | | |
+| 3 Connexion Discord et inscription | 36 | | | | |
+| 4 Synchronisation et cohérence des données | 40 | | | | |
+| 5 Notifications | 10 | | | | |
+| 6 Accueil | 26 | | | | |
+| 7 Wars : historique, détails, tournoi et période | 42 | | | | |
+| 8 Création d'une war | 31 | | | | |
 | 9 War en cours : suivi, annulation et reprise | 13 | | | | |
-| 10 Pénalités et remplacements | 17 | | | | |
-| 11 Saisie et édition d'une course | 35 | | | | |
-| 12 Validation d'une war et scores (12p) | 10 | | | | |
-| 13 Tab (PDF) | 23 | | | | |
-| 14 Stats (Mes stats / Équipe) | 30 | | | | |
-| 15 Classements et fiches détaillées | 40 | | | | |
+| 10 Pénalités et remplacements | 18 | | | | |
+| 11 Saisie et édition d'une course | 39 | | | | |
+| 12 Validation d'une war et scores (12p) | 11 | | | | |
+| 13 Tab (PDF) | 25 | | | | |
+| 14 Stats (Mes stats / Équipe) | 31 | | | | |
+| 15 Classements et fiches détaillées | 44 | | | | |
 | 16 Annuaire | 14 | | | | |
-| 17 Profil, équipe, rôles et droits | 32 | | | | |
+| 17 Profil, équipe, rôles et droits | 41 | | | | |
 | 18 Saisons | 16 | | | | |
-| 19 Navigation, filtres et état | 15 | | | | |
-| 20 Affichage : langues, thèmes et écrans | 10 (1 N/A) | | | | |
-| 21 Robustesse : réseau, interruptions et système | 7 | | | | |
-| 22 Cas limites transverses | 4 | | | | |
-| 23 Sécurité Firebase (console) | 5 | | | | |
+| 19 Navigation, filtres et état | 19 | | | | |
+| 20 Affichage : langues, thèmes et écrans | 11 | | | | |
+| 21 Robustesse : réseau, interruptions et système | 8 | | | | |
+| 22 Cas limites transverses | 5 | | | | |
+| 23 Sécurité Firebase (console) | 8 | | | | |
 | 24 Parcours de bout en bout | 14 | | | | |
 | 25 Exactitude des statistiques (jeu de données) — itération suivante | 42 | | | | |
-| 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (14 N/A) | | | | |
+| 26 Mode 24 joueurs (24p) — hors périmètre v1 | 0 (15 N/A) | | | | |
 | 27 Accessibilité — hors périmètre v1 | 0 (3 N/A) | | | | |
-| **Total (hors N/A)** | **502** | | | | |
+| **Total (hors N/A)** | **555** | | | | |
 
 - **Date de recette** : …  **Version testée** : …  **Testeur** : …
 - **Décision** : [ ] Recette validée  [ ] Corrections à faire (voir KO)

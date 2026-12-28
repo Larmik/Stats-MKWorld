@@ -7,6 +7,7 @@ paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/stats/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/extension/WarExtension.kt"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/database/entities/TeamEntity.kt"
+  - "app/src/main/java/fr/harmoniamk/statsmkworld/repository/DiagnosticRepository.kt"
 ---
 
 # Affichage roster vs équipe, adversaire inconnu, médaillon joueur
@@ -22,12 +23,16 @@ Les wars sont rattachées au rosterId (hôte et adversaire). Dès que la distinc
   score/pénalité.
 - Roster ou équipe hôte : jamais `single` / `first` sur une donnée synchronisée, toujours un repli.
 - `TeamEntity.color` est un index de palette : toujours `toTeamColor()`.
+- Équipe hôte affichée : `hostRoster` / `hostDisplayTeam`, jamais reconstruite dans un VM.
+- Remplacer un id d'équipe dans une war met à jour tous ses porteurs : `teamOpponent`,
+  `penalties[].teamId`, `scores[].teamId`.
 
 ## Adversaire non résolu : dégrader, jamais effacer
 
 - Un id qui ne résout aucune `TeamEntity` locale reste dans la liste : pas de `mapNotNull` sur une
   résolution.
-- Repli = `TeamEntity.unknown(id)` (`database/entities/TeamEntity.kt`), unique fabrique : ne pas
+- Repli = `TeamEntity.unknown(id, name)` (`database/entities/TeamEntity.kt`), unique fabrique, `name`
+  fourni par `DatabaseRepository.unknownTeamName` : ne pas
   recopier `"Équipe inconnue"` / `"???"`. Cf. `DatabaseRepository.opponentTeams(war)`.
 - Écriture / migration : ne jamais remplacer un identifiant par un id non résolvable (vérifier
   `getTeam(nouvelId) != null` avant).
@@ -40,8 +45,9 @@ Les wars sont rattachées au rosterId (hôte et adversaire). Dès que la distinc
 - Photo MKCentral si disponible (`PlayerEntity.avatar`, préfixe via `String.mkcentralUrl`),
   initiales sinon. Les initiales restent dessinées sous la photo pendant le chargement et en cas
   d'échec : pas de placeholder gris.
-- Un composant reçoit le chemin relatif MKCentral et préfixe via `mkcentralUrl` ; jamais une URL
-  déjà préfixée.
+- Un composant reçoit le chemin MKCentral et préfixe via `mkcentralUrl` (idempotent) ; ne pas
+  préfixer avant.
+- Nom de joueur affiché : toujours `String.displayName`.
 - Dans un même listing, tous les joueurs sont traités à l'identique, joueur courant compris : si
   les autres n'ont pas de photo, il affiche aussi ses initiales.
 - Ne jamais régresser un écran où tous les joueurs ont une photo (`AddWar`, `TeamProfile`).

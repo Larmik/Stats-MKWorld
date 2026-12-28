@@ -18,7 +18,8 @@ Filtres concernés : **saison**, **Amicaux / Officiels** (`WarKindFilter`, #103)
 - La saison sélectionnée est **globale** : portée par `SeasonRepository`
   (`seasonFilter: StateFlow<SeasonFilter>`, `select(filter)`), lue par tous les VM qui filtrent par
   saison (Accueil, Wars, Stats, Classements). Changer la saison dans n'importe quel écran la change
-  partout.
+  partout. Exception : « Voir par période » a sa plage, semée une fois sur la dernière saison
+  commencée.
 - Un VM qui a un sélecteur de saison combine `seasonRepository.seasonFilter`
   (`SeasonRepositoryInterface` ; pas de `_seasonFilter` local ni de valeur initiale en Factory) et
   `onSeasonSelected` appelle `select(…)`.
@@ -37,8 +38,8 @@ Filtres concernés : **saison**, **Amicaux / Officiels** (`WarKindFilter`, #103)
   l'ancien filtre.
 - Le VM enfant reçoit le filtre `kind` comme valeur initiale (Factory) ; un sélecteur local le fait
   ensuite évoluer en état interne (cf. `ui-compose.md`). La saison fait exception (globale).
-- L'état local d'une fiche (mode Joueur / Équipe, tri) est transmis au classement entier qu'elle
-  ouvre, par la route ou par un VM partagé.
+- L'état local d'une fiche ou du pôle Stats (mode Joueur / Équipe, tri, période) est transmis au
+  classement entier qu'il ouvre, par la route ou par un VM partagé.
 - Au passage d'un pôle à un autre, le filtre actif est transmis, pas remis à zéro.
 - Multi-roster (`forRoster`) : s'applique à tout écran qui agrège des wars, fiches comprises.
 - Un écran du graphe racine ouvert sans parent filtré repart du filtre `kind` par défaut ; la saison reste la saison globale.

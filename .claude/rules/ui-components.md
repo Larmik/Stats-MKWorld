@@ -53,6 +53,8 @@ Ne jamais recréer d'équivalent local ; un besoin non couvert = un paramètre o
 - **`MKSegmentedSelector`** (`ui/MKSegmentedSelector.kt`) : seul segmented, stateless (`page` +
   `onClick`) ; `onDark = true` sur carte sombre, `false` sur le dégradé de `BaseScreen`.
 - **`MKStepper`** (`ui/MKStepper.kt`) : seul stepper de wizard, stateless.
+- **`MKEmptyState`** : tout état vide, section vide comprise (liste d'alliés).
+- Chargement en échec : `State.loadError` + `onRetry` + `MKLoadError`.
 
 ## Accessibilité
 
