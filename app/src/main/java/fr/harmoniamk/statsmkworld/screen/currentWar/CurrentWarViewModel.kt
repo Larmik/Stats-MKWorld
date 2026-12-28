@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -82,19 +83,19 @@ class CurrentWarViewModel @Inject constructor(
         dataStoreRepository.mkcPlayer
             .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
             // Lecture refusée (tracée par le repository) : dernier état conservé, message si rien n'est affiché.
-            .flatMapLatest {
-                firebaseRepository.listenToCurrentWar(it)
+            .flatMapLatest { teamId ->
+                firebaseRepository.listenToCurrentWar(teamId)
+                    .map { war -> teamId to war }
                     .catch { _state.value = _state.value.copy(readError = true) }
             }
-            .onEach { war ->
+            .onEach { (teamId, war) ->
+                // Réaligne la war locale, d'où partent les écritures du créateur.
+                firebaseRepository.syncLocalWar(teamId, war)
                 // War supprimée (fin ou annulation sur un autre appareil) : retour à l'accueil.
                 if (war == null) {
                     _backToHome.send(Unit)
                     return@onEach
                 }
-                // Réhydrate le DataStore si le créateur l'a vidé (logout, autre
-                // appareil) : ses droits d'édition sont ainsi restaurés.
-                firebaseRepository.restoreCurrentWarIfHost(war)
                 // Joueur de la war absent de Room (sorti, reconnexion) : restauré avant l'affichage.
                 val localIds = databaseRepository.getPlayers().firstOrNull().orEmpty().map { it.id }.toSet()
                 if (war.tracks.any { track -> track.positions.any { it.playerId !in localIds } })

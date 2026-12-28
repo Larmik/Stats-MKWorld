@@ -1,5 +1,7 @@
 package fr.harmoniamk.statsmkworld.repository
 
+import kotlinx.coroutines.flow.first
+import androidx.datastore.preferences.core.intPreferencesKey
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -52,7 +54,11 @@ interface DataStoreRepositoryInterface {
     /** Vrai si [state] est celui attendu ; il est alors effacé (usage unique). */
     suspend fun consumeOAuthState(state: String): Boolean
     suspend fun setMKCTeam(team: MKCTeam)
-    suspend fun setCurrentWar(war: War)
+    /** [fromRemote] : copie reçue de RTDB ; sinon la war reste « non confirmée » jusqu'à [confirmCurrentWar]. */
+    suspend fun setCurrentWar(war: War, fromRemote: Boolean = false)
+    /** RTDB a reçu [war] ; sans effet si la copie locale a changé depuis. */
+    suspend fun confirmCurrentWar(war: War)
+    suspend fun hasUnsentCurrentWar(): Boolean
     suspend fun deleteCurrentWar()
     /** Wars validées dont RTDB n'a pas encore confirmé la réception : à envoyer. */
     val pendingWars: Flow<Set<String>>
@@ -111,6 +117,7 @@ private object PrefKeys {
     val MultiRosterEnabled = booleanPreferencesKey("multiRosterEnabled")
     val FirstTimeAskingNotifications = booleanPreferencesKey("firstTimeAskingNotifications")
     val Is24PEnabled = booleanPreferencesKey("is24PEnabled")
+    val UnsentCurrentWar = intPreferencesKey("unsentCurrentWar")
     val PendingWars = stringSetPreferencesKey("pendingWars")
     val PendingWarEnds = stringSetPreferencesKey("pendingWarEnds")
 }
@@ -151,13 +158,26 @@ class DataStoreRepository @Inject constructor(
         }
     }
 
-    override suspend fun setCurrentWar(war: War) {
+    // Le créateur n'est pas gardé dans le DataStore : hors de l'empreinte.
+    private val War.stamp: Int get() = copy(playerHostId = 0L).hashCode()
+
+    override suspend fun confirmCurrentWar(war: War) {
+        context.dataStore.edit { if (it[PrefKeys.UnsentCurrentWar] == war.stamp) it.remove(PrefKeys.UnsentCurrentWar) }
+    }
+
+    override suspend fun hasUnsentCurrentWar(): Boolean =
+        context.dataStore.data.first()[PrefKeys.UnsentCurrentWar] != null
+
+    override suspend fun setCurrentWar(war: War, fromRemote: Boolean) {
+        // Marque posée avant la copie : un réalignement ne doit pas l'écraser entre les deux.
+        if (!fromRemote) context.dataStore.edit { it[PrefKeys.UnsentCurrentWar] = war.stamp }
         context.warDataStore.updateData {
             WarProtoMapper.toProto(war)
         }
     }
 
     override suspend fun deleteCurrentWar() {
+        context.dataStore.edit { it.remove(PrefKeys.UnsentCurrentWar) }
         context.warDataStore.updateData {
             WarProto.newBuilder().build()
         }

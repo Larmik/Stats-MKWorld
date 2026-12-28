@@ -86,7 +86,8 @@ interface FirebaseRepositoryInterface {
     suspend fun hasCurrentWar(teamId: String): Boolean?
     suspend fun writeCurrentWar(war: War)
     suspend fun deleteCurrentWar(teamId: String)
-    suspend fun restoreCurrentWarIfHost(war: War?)
+    /** Aligne la war locale sur [war], lue sous `currentWars/{teamId}` (`null` = nœud absent). */
+    suspend fun syncLocalWar(teamId: String, war: War?)
 
     // seasons/{teamId} : tableau indexé (0,1,2…) d'objets Season, ordre chronologique.
     // `null` si la lecture échoue ; liste vide si le nœud est absent.
@@ -306,6 +307,7 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
             else -> war
         }
         database.child("currentWars").child(war.teamHost).setValue(warToWrite)
+            .addOnSuccessListener { CoroutineScope(Dispatchers.IO).launch { dataStoreRepository.confirmCurrentWar(warToWrite) } }
     }
 
     override suspend fun deleteCurrentWar(teamId: String) {
@@ -313,17 +315,28 @@ class FirebaseRepository @Inject constructor(private val dataStoreRepository: Da
     }
 
     /**
-     * Réhydrate le DataStore war s'il est vide alors que la war Firebase a été créée par le
-     * joueur courant (playerHostId == mkcPlayer.id) — restaure ses droits d'édition après un
-     * DataStore nettoyé (logout, réinstallation). Sans effet sinon (war nulle, DataStore déjà
-     * peuplé, joueur non créateur).
+     * Sans copie locale, la restaure pour le seul créateur. Avec une copie, celle de RTDB la remplace
+     * ou l'efface : la war a pu avancer ou finir sur un autre appareil. Une écriture locale non
+     * confirmée (hors ligne) est gardée.
      */
-    override suspend fun restoreCurrentWarIfHost(war: War?) {
-        war?.let {
-            val hasLocalWar = dataStoreRepository.war.firstOrNull() != null
+    override suspend fun syncLocalWar(teamId: String, war: War?) {
+        val local = dataStoreRepository.war.firstOrNull()
+        if (local == null) {
             val playerId = dataStoreRepository.mkcPlayer.firstOrNull()?.id ?: 0L
-            if (!hasLocalWar && playerId != 0L && it.playerHostId == playerId) {
-                dataStoreRepository.setCurrentWar(it)
+            if (war != null && playerId != 0L && war.playerHostId == playerId)
+                dataStoreRepository.setCurrentWar(war, fromRemote = true)
+            return
+        }
+        // War locale d'un autre roster que celui écouté : rien à en déduire.
+        if (local.teamHost != teamId) return
+        val unsent = dataStoreRepository.hasUnsentCurrentWar()
+        when {
+            war == null -> if (!unsent) dataStoreRepository.deleteCurrentWar()
+            !unsent -> dataStoreRepository.setCurrentWar(war, fromRemote = true)
+            // Une autre war sur le serveur : l'écriture en attente est périmée.
+            war.id != local.id -> {
+                dataStoreRepository.deleteCurrentWar()
+                dataStoreRepository.setCurrentWar(war, fromRemote = true)
             }
         }
     }

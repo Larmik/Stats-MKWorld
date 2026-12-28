@@ -100,7 +100,7 @@ En **24 joueurs**, comme trois équipes t'affrontent, l'application ne calcule p
 Au tout premier lancement, l'application t'accompagne à travers quelques écrans de bienvenue. Laisse-toi guider : chaque étape est courte.
 
 1. **Présentation** — Un rappel de ce qu'il te faut : un compte MKCentral et un Discord relié.
-2. **Autoriser l'ouverture des liens** — Sur certains téléphones récents, l'app te propose d'ouvrir un réglage pour qu'elle puisse gérer la connexion. Suis simplement l'indication.
+2. **Autoriser l'ouverture des liens** — Sur certains téléphones récents, l'app te propose d'ouvrir un réglage pour qu'elle puisse gérer la connexion. Suis simplement l'indication. Avant Android 12, la page s'affiche aussi, mais son bouton passe à la suite sans ouvrir de réglage.
 3. **Autoriser les notifications** — Pour être prévenu·e quand tes données sont à jour. Tu peux accepter ou refuser ; si tu as déjà refusé de façon définitive, l'app n'insiste pas. Tu changeras d'avis plus tard dans les réglages. Dans tous les cas, tu passes ensuite à la connexion.
 4. **Connexion Discord** — Appuie sur « Connexion ». L'app ouvre la page d'autorisation Discord habituelle. Tu autorises, et c'est tout.
 5. **Récupération de ton profil** — L'application retrouve ton profil et ton équipe sur MKCentral à partir de ton Discord. Cette étape est automatique.
@@ -144,13 +144,15 @@ L'application est organisée en **cinq pôles**, accessibles par la **barre en b
 
 L'**Accueil** est ta page d'entrée : l'essentiel y est rassemblé pour te donner le pouls de ton équipe en quelques secondes. **Comment y accéder :** icône maison dans la barre du bas (c'est aussi l'écran affiché au lancement).
 
+L'Accueil ne compte que les **wars 12 joueurs**, derniers résultats compris.
+
 De haut en bas, tu y trouves :
 
 1. **La carte de salutation** — « Salut, [ton prénom] », avec ta photo (ou tes initiales) et le nom de ton équipe (la carte n'est pas cliquable). Juste en dessous, un sélecteur **« Moi » / « Équipe »** te laisse choisir si le tableau de bord parle de **tes** performances ou de celles de **l'équipe**. Le basculement est instantané.
 
-2. **La war en cours** — Si une war est en cours, une bannière verte **« En direct »** s'affiche avec l'adversaire et le score actuel. Appuie dessus pour **reprendre** la war là où tu l'avais laissée. En la quittant, tu retrouves l'Accueil tel que tu l'avais laissé (vue, filtres et position). (S'il n'y a aucune war en cours, cette bannière n'apparaît pas.)
+2. **La war en cours** — Si une war est en cours, une bannière verte **« En direct »** s'affiche avec l'adversaire, le score actuel, l'écart et le nombre de courses restantes. Appuie dessus pour **reprendre** la war là où tu l'avais laissée. En la quittant, tu retrouves l'Accueil tel que tu l'avais laissé (vue, filtres et position). (S'il n'y a aucune war en cours, cette bannière n'apparaît pas.)
 
-3. **Le Momentum (ta dynamique)** — Un aperçu de ta forme récente. Tu peux choisir la fenêtre **« 5 dernières » ou « 10 dernières »** wars. Tu y vois :
+3. **Le Momentum (ta dynamique)** — Un aperçu de ta forme récente. Tu peux choisir la fenêtre **« 5 dernières » ou « 10 dernières »** wars. Tu y vois (la courbe et l'indicateur d'évolution n'apparaissent qu'à partir de 2 wars) :
    - une **bande de pastilles** vertes (victoire), blanches (nul) et rouges (défaite) qui résume tes derniers résultats ;
    - une **petite courbe** de l'évolution de ton score (verte ou rouge selon que le winrate de la fenêtre est au-dessus ou au-dessous de ta moyenne, blanche s'il est égal) ;
    - un **indicateur d'évolution** de ta forme (une flèche ↗ verte ou ↘ rouge avec un pourcentage, « → 0 % » en blanc si rien ne change), qui compare ta forme récente à ta moyenne de la saison sélectionnée (« vs moyenne de la saison ») ou, avec « Tout l'historique », à ta moyenne globale (« vs moyenne globale »).
@@ -187,7 +189,7 @@ Les **informations officielles** des tournois viennent de **MKCentral** (les log
 
 Le pôle **Wars** rassemble tout ce qui concerne tes matchs. **Comment y accéder :** icône drapeau dans la barre du bas.
 
-En haut de l'écran, le titre indique le **nombre total de wars**. À droite, un bouton **« + » (Créer une war)** te permet de lancer un nouveau match — il est réservé aux **Admins et Leaders** et disparaît tant qu'une war est déjà en cours (on ne peut suivre qu'une war à la fois). Il reste aussi masqué tant que l'app n'a pas pu lire la war en cours ou ton rôle (démarrage hors connexion, par exemple). Le détail de la création est expliqué au [chapitre 11](#11-enregistrer-une-war-pas-à-pas).
+En haut de l'écran, le sous-titre indique le **nombre de wars affichées** : il suit les filtres (saison, Amicaux / Officiels, résultat), ce n'est pas un total. À droite, un bouton **« + » (Créer une war)** te permet de lancer un nouveau match — il est réservé aux **Admins et Leaders** et disparaît tant qu'une war est déjà en cours (on ne peut suivre qu'une war à la fois). Il reste aussi masqué tant que l'app n'a pas pu lire la war en cours ou ton rôle (démarrage hors connexion, par exemple). Le détail de la création est expliqué au [chapitre 11](#11-enregistrer-une-war-pas-à-pas).
 
 > **Où reprendre une war en cours ?** Ce n'est pas sur cet écran, mais depuis l'**Accueil** (la bannière verte « En direct »). L'historique des Wars ne montre que les wars **terminées**.
 
@@ -224,7 +226,7 @@ Depuis le détail d'une war, appuie sur une course pour l'ouvrir :
 - **Le circuit** joué, avec le score de la course et l'écart.
 - **Les positions de chaque joueur**, avec le nombre de shocks obtenus si applicable (affiché « xn », 3 au maximum par joueur et par course).
 
-Tant qu'une war **n'est pas encore validée**, tu peux **éditer** n'importe laquelle de ses courses (bouton « Éditer la course ») : corriger le circuit, une position, ou le nombre de shocks (3 au maximum par joueur). Une fois la war validée, les courses ne sont plus modifiables.
+Tant qu'une war **n'est pas encore validée**, son créateur peut **éditer** n'importe laquelle de ses courses (bouton « Éditer la course », depuis la war en cours, jamais depuis l'historique) : corriger le circuit, une position, ou le nombre de shocks (3 au maximum par joueur). Une fois la war validée, les courses ne sont plus modifiables.
 
 ---
 
@@ -375,6 +377,8 @@ Une fois la war lancée, tu arrives sur l'écran de suivi (si le serveur refuse 
 - **Les courses déjà jouées** : une grille de tuiles, une par course, avec le circuit, le score et les shocks. Appuie sur une course pour la revoir ou la corriger.
 
 > **Tu as changé de téléphone, réinstallé l'app ou été déconnecté·e en pleine war ?** Pas de panique : si tu es bien la personne qui a créé la war, l'application **retrouve automatiquement** tes droits d'édition et tu peux reprendre la saisie.
+>
+> L'ancien téléphone suit la war enregistrée pour l'équipe dès qu'il l'affiche (Accueil ou war en cours) : il récupère les courses saisies ailleurs et oublie une war validée ou annulée. Exception : une saisie pas encore reçue par le serveur (hors ligne) est gardée. Si l'app a été fermée avant cet envoi, le téléphone garde sa version jusqu'à ta prochaine saisie sur cette war.
 
 ### Saisir une course
 
@@ -388,7 +392,7 @@ Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
 ### Corriger une course déjà saisie
 
-Tu t'es trompé·e sur une place ou sur un nombre de shocks ? Tant que la war **n'est pas encore validée**, tu peux revenir sur n'importe quelle course enregistrée pour la corriger. Depuis la war en cours (ou depuis le détail d'une course), ouvre la course concernée puis appuie sur **« Éditer la course »**. Tu peux alors ajuster :
+Tu t'es trompé·e sur une place ou sur un nombre de shocks ? Tant que la war **n'est pas encore validée**, tu peux revenir sur n'importe quelle course enregistrée pour la corriger. Depuis la war en cours, sur l'appareil du créateur (jamais depuis l'historique), ouvre la course concernée puis appuie sur **« Éditer la course »**. Tu peux alors ajuster :
 
 - le **circuit** joué (un champ de recherche filtre la liste, sans tenir compte de la casse ni des accents ; « Aucun circuit trouvé. » s'affiche si rien ne correspond) ;
 - les **positions** d'arrivée de chaque joueur (les places doivent rester toutes différentes) ;
@@ -415,7 +419,7 @@ Quand les **12 courses** sont jouées :
 
 Une fois validée, la war rejoint ton **historique** (pôle Wars) et l'écran de war en cours se libère : tu peux en créer une nouvelle. La validation fonctionne aussi **sans connexion** : la war est enregistrée sur ton téléphone et envoyée à l'équipe dès que tu es de nouveau connecté·e. Si l'application a été fermée entre-temps, l'envoi se fait à la synchronisation suivante (par exemple « Rafraîchir les données »), et la war reste dans ton historique. Se déconnecter avant cet envoi la perd : l'application t'en avertit avant de te déconnecter.
 
-**Qui peut modifier la war en cours ?** Seul le **créateur** de la war peut ajouter ou éditer des courses, appliquer ou retirer une pénalité, remplacer un joueur et valider ou annuler. Les autres membres la suivent en lecture seule, sans ces boutons. (Une war créée avant cette règle, sans créateur enregistré, reste modifiable par tous.)
+**Qui peut modifier la war en cours ?** Seul le **créateur** de la war peut ajouter ou éditer des courses, appliquer ou retirer une pénalité, remplacer un joueur et valider ou annuler. Les autres membres la suivent en lecture seule, sans ces boutons. (Les boutons demandent aussi que la war soit enregistrée sur l'appareil, et l'app ne la restaure que pour son créateur identifié : une war sans créateur enregistré n'est donc pas modifiable par tous.)
 
 ---
 
@@ -432,7 +436,7 @@ Beaucoup de stats existent en deux versions selon l'angle choisi (« Individuell
 - **Wars jouées** — Le nombre de wars prises en compte. En vue Individuelles, seule compte une war jouée **en entier** : si tu as été remplacé·e en cours de war, elle n'entre pas dans tes stats de war (bilan, winrate, points / war, parts de points, classement des contributeurs), mais les courses que tu y as courues — et seulement celles-là — comptent dans tes stats de course (position moyenne, répartition des positions, courses gagnées, Top 6 / Bot 6, circuits). Tous les **shocks** de ces courses comptent aussi (un éclair est lié à un circuit, pas à une war) : shocks / war, parts de shocks, classements de baggeurs. En « 5 dern. » / « 10 dern. », ces stats partent de ta 5ᵉ / 10ᵉ dernière war jouée en entier. Plus il est grand, plus tes autres stats sont fiables. Une stat calculée sur 3 wars est moins parlante que sur 40.
 - **Taux de participation** — La part des wars de l'équipe où tu as couru **au moins une course**, remplacement compris. Il peut donc dépasser le rapport entre tes wars jouées et les wars de l'équipe. En « 5 dern. » / « 10 dern. », il porte sur les wars de l'équipe depuis ta 5ᵉ / 10ᵉ dernière war jouée en entier.
 - **Winrate** — Le pourcentage de wars gagnées. 50 % = autant de victoires que de défaites ; au-dessus, tu gagnes plus que tu ne perds. Les matchs nuls comptent dans le total mais pas comme des victoires.
-- **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats (affiché « V · N · D » en français, « W · D · L » en anglais ; les libellés « Tops » / « Bottoms », « Top 3 », « Bot 3 » des cartes de stats et du Tab suivent aussi la langue). Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
+- **Victoires / Nuls / Défaites (V/N/D)** — Le décompte de tes résultats (affiché « V · N · D » en français, « W · T · L » en anglais ; les libellés « Tops » / « Bottoms », « Top 3 », « Bot 3 » des cartes de stats et du Tab suivent aussi la langue). Le résultat d'une war est déterminé par le **score final** (pénalités comprises), pas seulement par les places.
 - **Points / war** (toi) — Tes points moyens par war. Plus c'est haut, mieux c'est.
 - **Écart moyen** (équipe) — Ici, c'est l'**écart de score moyen** : positif (« +34 »), l'équipe domine en moyenne ; négatif, elle subit.
 
@@ -469,7 +473,7 @@ Ce sont des cas **exacts** : une course répartie entre le haut et le bas du cla
 
 ### Le bagging et les shocks
 
-- **Shocks / war** — Le nombre moyen d'**shocks obtenus** par war. C'est la mesure de ton *bagging* (rester à l'arrière pour farmer des objets puissants). Un éclair obtenu est compté même si tu ne l'utilises pas. Tous les shocks de tes courses comptent, wars partielles comprises : en vue Individuelles, la moyenne porte sur toutes les wars où tu as couru au moins une course.
+- **Shocks / war** — Le nombre moyen d'**éclairs obtenus** (shocks) par war. C'est la mesure de ton *bagging* (rester à l'arrière pour farmer des objets puissants). Un éclair obtenu est compté même si tu ne l'utilises pas. Tous les shocks de tes courses comptent, wars partielles comprises : en vue Individuelles, la moyenne porte sur toutes les wars où tu as couru au moins une course.
 
   **À lire avec nuance :** un grand nombre de shocks veut dire que tu bagges beaucoup, ce qui est **précieux** pour l'équipe — mais ce n'est **pas** relié à ta position finale, et il n'y a **pas** de « baggeur attitré » : les rôles changent en pleine course (un joueur devant peut se mettre à bagger, un baggeur qui tire un bon objet peut remonter). C'est pourquoi l'évolution de cette stat s'affiche **sans couleur** : ni « plus » ni « moins » n'est forcément « mieux ». Et rappel : les shocks **n'entrent pas** dans le calcul du score. De même, une position moyenne basse ou des Bot 6 ne sont pas un mauvais signe pour un joueur qui bag.
 
@@ -483,7 +487,7 @@ Ce sont des cas **exacts** : une course répartie entre le haut et le bas du cla
 
 Plusieurs écrans comparent ta forme **récente** à la moyenne de toutes les wars **de la saison sélectionnée**, sous forme d'une flèche colorée avec un chiffre :
 
-- pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ; la flèche du winrate n'apparaît que sur les périodes « 5 dern. » et « 10 dern. » ; en vue Équipe, le chiffre des tuiles « Écart moyen » et « Score moy./map » est la différence entre les deux écarts affichés (période choisie et toute la sélection) ;
+- pour le **winrate**, le **% de courses gagnées** et le **score** : une hausse est **bonne** (affichée en vert) ; la flèche du winrate n'apparaît que sur les périodes « 5 dern. » et « 10 dern. » ; en vue Équipe, le chiffre des tuiles « Écart moyen » et « Score moy./course » est la différence entre les deux écarts affichés (période choisie et toute la sélection) ;
 - pour la **position moyenne** : une **baisse** est bonne (couleur inversée), puisqu'être plus proche de la 1ʳᵉ place est meilleur ; son écart s'affiche avec **une décimale** (ex. « +0,3 ») et disparaît s'il s'arrondit à 0 ;
 - pour les **shocks** : le pôle Stats n'affiche aucune évolution.
 
@@ -580,7 +584,7 @@ Si tu es **Leader**, tu peux **démarrer une nouvelle saison** depuis l'onglet �
 ### Les autres réglages
 
 - **Rafraîchir les données** — Met à jour manuellement tes infos (joueur, équipe, alliés, adversaires, wars, saisons) depuis MKCentral. En cas d'échec, un message d'erreur s'affiche (sauf pour un joueur sans roster Mario Kart World, dont la synchronisation s'arrête à l'équipe) et tes données locales sont conservées. L'app le fait aussi automatiquement en tâche de fond une fois par jour, vers 4 h, avec de nouvelles tentatives en cas d'échec.
-- **Notifications** — Te préviennent quand une mise à jour de tes données est terminée. Appuyer sur la notification ouvre l'app (ou la ramène au premier plan) sur l'Accueil.
+- **Notifications** — Te préviennent quand une mise à jour de tes données est terminée. Appuyer sur la notification ouvre l'app sur l'Accueil si elle était fermée ; déjà ouverte, elle revient au premier plan sur l'écran en cours.
 - **Multi-roster** — Étend le calcul des stats à tous les rosters de l'équipe. Le changement s'applique après un redémarrage de l'app, signalé par une popup à l'activation comme à la désactivation.
 - **Se déconnecter** — Après confirmation (avec un avertissement s'il reste une war à envoyer), te déconnecte (la session est fermée sur le téléphone même si l'app est tuée pendant la déconnexion), efface **toutes** tes données locales (données, war en cours, réglages, connexion Discord), puis te ramène à l'écran de connexion (jamais sur la page d'erreur du parcours d'inscription). La navigation est entièrement vidée : « retour » depuis l'écran de connexion quitte l'app.
 - **Fonctionnement sans connexion** — Tes données restent consultables hors ligne (elles sont enregistrées sur ton téléphone) : l'Accueil s'affiche avec ces données dès le lancement, sans attendre le réseau, comme le pôle **Wars** et les onglets **Joueur** et **Équipe** du Profil (sur l'onglet Joueur, le rôle s'ajoute ensuite ; le bouton « + » reste masqué hors connexion au démarrage). La war en cours, elle, se met à jour en temps réel dès que tu es connecté·e, ce qui permet à toute l'équipe de la suivre.
@@ -601,7 +605,7 @@ Non. Cela arrive quand une équipe adverse a disparu du registre ou n'a jamais �
 **Pourquoi une même équipe peut-elle apparaître sur deux lignes dans Classements › Adversaires ?**
 Chaque adversaire rencontré a sa ligne : un roster, une ancienne war enregistrée au nom de l'équipe entière, « 6v6 Squad » ou une « Équipe inconnue ». Rien n'est fusionné.
 
-**Les shocks (shocks) me font-ils gagner ?**
+**Les shocks (éclairs) me font-ils gagner ?**
 Pas directement : ils **n'entrent pas** dans le calcul du score. Ils mesurent la qualité de ton *bagging*, une stratégie précieuse, mais indépendante de ta position finale.
 
 **Pourquoi certaines statistiques ne s'affichent pas ?**

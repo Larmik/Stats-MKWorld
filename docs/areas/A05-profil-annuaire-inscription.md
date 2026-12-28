@@ -1,45 +1,46 @@
 # A05 — Profil joueur, pôle Profil, Annuaire, inscription
 
-Dossiers : `screen/{playerProfile,profile,registry,signup}/`.
+Dossiers : `screen/playerProfile/`, `screen/profile/`, `screen/registry/`, `screen/signup/`.
 Chemins relatifs à `app/src/main/java/fr/harmoniamk/statsmkworld/`, sauf mention contraire.
 Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Entrée dans l'app (présentation, permissions, connexion Discord, ouverture de session) et identité du joueur (fiche, réglages, déconnexion).
-Porte aussi le conteneur du pôle Profil (onglets Joueur / Équipe) et l'Annuaire MKCentral.
-L'onglet Équipe (`screen/teamProfile/`) et l'écran Debug sont dans d'autres zones.
+Porte l'identité de l'utilisateur : inscription par Discord, fiche joueur, réglages et déconnexion.
+Le pôle Profil réunit la fiche du joueur courant et l'onglet Équipe ; la même fiche sert pour tout autre joueur MKCentral.
+L'Annuaire cherche joueurs (MKCentral) et équipes (cache Room), et ouvre leurs fiches.
 
 ## Fonctionnalités
 
-- **Inscription** : 7 pages (présentation, ouverture des liens, notifications, Discord, recherche du profil, bienvenue, erreur) ; reprise directe sur « Recherche du profil » avec un code OAuth ou un token local ; « Recommencer » vide le token et revient à la connexion ; bouton « Debug » en build debug.
-- **Fiche joueur** (`me` ou id) : avatar ou initiales, pays, pastille de rôle (dont Manager), bio, équipe, dates, code ami Switch, Discord ; message et « Recommencer » si la fiche d'un autre joueur est illisible.
-- **Actions sur un autre joueur** : ajout en allié (Admin et Leader), bascule Admin / Membre (Leader seul), mention « déjà allié ».
-- **Réglages (`me`)** : rafraîchir (progression par étape), notifications, multi-roster (équipe à plusieurs rosters, popup de redémarrage), Debug / Matrice (`debug_player_id` ou mode matrice), déconnexion confirmée ; version et date de dernière synchro.
-- **Annuaire** : joueurs MKCentral (≥ 3 caractères, debounce 300 ms, 2 pages au plus, chargement / erreur / aucun résultat) ; équipes en cache par nom ou tag, sans casse ni accents ; saisies conservées au retour d'un profil.
+- **Inscription** en 7 pages : présentation, ouverture des liens, notifications, Discord, recherche du profil, bienvenue, erreur avec « Recommencer ». Reprise par le token local ; un refus des notifications ne bloque pas.
+- **Fiche joueur** : photo ou initiales, pays, rôle (Manager distingué de Leader), bio, équipe, dates, code ami, Discord. Données locales d'abord, rôle ensuite ; message et « Recommencer » si MKCentral ne répond pas.
+- **Fiche d'un autre joueur** : ajout en allié (Admin et Leader), bascule Admin ↔ Membre (Leader).
+- **Réglages** (sa fiche du pôle Profil) : rafraîchir avec étapes, notifications, multi-roster (popup de redémarrage), Debug si autorisé ou en matrice, déconnexion confirmée avec avertissement si une war reste à envoyer ; version et dernière synchro.
+- **Annuaire** : joueurs à partir de 3 caractères (chargement, aucun résultat, erreur), équipes par nom ou tag d'équipe et de roster, sans casse ni accents ; saisies conservées au retour.
+- **Build debug** : bouton « Debug » sur l'inscription (session sans OAuth).
 
 ## Éléments clés
 
-- `SignupViewModel` — `login()` séquentiel lancé dans `init`, `consumedCodes` (un échange par code), `state` OAuth persisté avant l'ouverture du navigateur.
-- `SignupScreen` — pager non balayable, piloté par `State.currentPage` (`onPagePassed`).
-- `TutorialItem` / `TutorialPage` — enum des pages (textes, Lottie, bouton) et leur rendu.
-- `PlayerProfileViewModel` — état de la fiche, rôle, droits, synchro, déconnexion, notifications, multi-roster.
-- `PlayerProfileScreen` / `PlayerProfileContent` — fiche autonome et contenu partagé avec le pôle Profil ; `ProfileSwitch` privé.
-- `ProfileScreen` — onglets Joueur / Équipe en état local, VM à clés fixes sur `Routes.ME_ID`.
-- `RegistryViewModel` / `RegistryScreen` — recherche (`flatMapLatest`), partage `Lazily` pour ne pas relancer au retour.
+- `PlayerProfileViewModel` : état en deux émissions (local, puis rôle RTDB), allié, rôle, synchro, réglages, déconnexion ; Factory assistée par `id` (`Routes.ME_ID` ou id MKCentral).
+- `PlayerProfileScreen` / `PlayerProfileContent` : fiche autonome et contenu partagé avec le pôle ; dialogues, permission de notification.
+- `ProfileScreen` : segmenté Joueur / Équipe, sous `AddAllySheet` (fourni par `teamProfile`).
+- `RegistryViewModel` : recherche joueurs (`debounce` 300 ms, `flatMapLatest`), filtre local des équipes, partage `Lazily`.
+- `RegistryScreen` : pager à 2 onglets, `PlayerCell` partagée, `TeamCell` privée.
+- `SignupViewModel` : page courante, échange du code (une fois par code, `consumedCodes`), `state` OAuth, connexion.
+- `SignupScreen`, `TutorialPage`, `TutorialItem` : pager piloté par le VM, page générique, textes et animations (l'ordre de l'enum est l'ordre des pages).
 
 ## Dépendances et flux
 
-- **Utilise** : `LoginUseCase`, `FetchUseCase`, `CurrentRoleUseCase`, `AllyRepository`, `DataStoreRepository`, `DatabaseRepository`, `FirebaseRepository`, `MKCentralRepository`, `DiscordRepository`, `NotificationRepository`, `RemoteConfigRepository` ; `MainActivity` pour la permission ; `ui/cells/ProfileCells`, `PlayerCell`, `TeamCell`, `MKSearchStatus`, `MKLoadError` ; `screen/teamProfile/` (`TeamProfileContent`, `AddAllySheet`).
-- **Utilisé par** : `RootScreen` (`Signup`, `Player/Profile/{id}`, `Home/Registry`) et `HomeScreen` (pôle Profil).
-- **Connexion** : `requestAuth` → navigateur → lien `statsmkworld.com` → `MainViewModel` valide le `state` → `SignupViewModel(code)` → token → id Discord → `findPlayer` → `getPlayer` → `LoginUseCase.login` → Accueil après 2 s.
-- **Fiche** : `mkcPlayer` (DataStore) ou `getPlayer(id)` → équipe en cache, rôle RTDB (repli Room), droits → `mergedStateIn`.
-- **Déconnexion** : confirmation (avertissement si `pendingWars` non vide) → purge Room (4 tables) → révocation Discord → `clearAll` → `backToLogin` → pile vidée.
+- **Entrées** : `RootScreen` (`Signup`, `Home/Registry`, `Player/Profile/{id}`), `HomeScreen` (pôle Profil), loupe de l'Accueil et des Classements, membres de l'onglet Équipe.
+- **Utilise** : `LoginUseCase`, `FetchUseCase`, `CurrentRoleUseCase` ; repositories DataStore, Database, Firebase, MKCentral, Discord, Notification, Ally, Season, RemoteConfig ; `MainActivity` pour la permission.
+- **Inscription** : `requestAuth` persiste le `state` → navigateur → `MainViewModel` valide le retour et publie le code → `SignupViewModel` : token → utilisateur Discord → joueur MKCentral → `LoginUseCase.login` → Accueil 2 s après la page de bienvenue.
+- **Fiche** : `mkcPlayer` ou `getPlayer(id)` → données locales → `getRole` et `currentRole` → boutons. Relancée par `_retry` (nouvel essai, rafraîchissement) et au retour après plus de 5 s.
+- **Déconnexion** : token lu → Room → DataStore → saison par défaut → révocation du token → `Signup`, pile vidée.
 
 ## Données et intégrations
 
-- **DataStore** : `access_token`, `oauth_state`, `lastUpdate`, `matrixMode`, `notificationsEnabled`, `multiRosterEnabled`, `firstTimeAskingNotifications` ; protos joueur, équipe, war.
-- **Room** : `Player`, `Team`, `War`, `Season` (lecture, purge à la déconnexion).
-- **RTDB** : `users/{teamId}/{id}` (rôle), `newAllies/{teamId}/{id}`.
-- **Réseau** : MKCentral (`findPlayer`, `getPlayer`, recherche), Discord OAuth2 (identité ; échange et révocation par les Cloud Functions), Remote Config (`debug_player_id`).
-- **Secrets** : aucun client secret dans l'app ; identifiant client Discord lu par `BuildConfig` depuis `local.properties`, consommé hors zone (`api/DiscordApi.kt`) ; aucune valeur en dur dans la zone.
+- **DataStore** : joueur et équipe (protos), token Discord, `state` OAuth, dernière synchro, notifications, multi-roster, matrice, wars à envoyer.
+- **Room** : joueurs (rôle, allié), équipes ; les tables équipes, joueurs, wars et saisons sont vidées à la déconnexion.
+- **RTDB** : `users/{teamId}/{id}` (lecture et bascule du rôle), `newAllies/{teamId}/{id}` (ajout, via `AllyRepository`).
+- **Réseau** : MKCentral (`findPlayer`, `getPlayer`, recherche plafonnée à 2 pages) ; Discord (autorisation, `users/@me`) ; Cloud Functions pour l'échange et la révocation du token (60 s au plus).
+- **Configuration** : Remote Config `debug_player_id` ; `DISCORD_API_CLIENT` dans `local.properties` ; secret Discord côté Secret Manager. Aucun secret dans la zone.

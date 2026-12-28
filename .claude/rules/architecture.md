@@ -18,7 +18,8 @@ paths:
 | Data source (`datasource/local`, `datasource/network`) | wrap DAO Room / Retrofit | — | logique métier |
 
 - Un VM n'injecte jamais `MKCentralDataSource` / `DiscordDataSource` : il passe par
-  `MKCentralRepository` / `DiscordRepository`.
+  `MKCentralRepository` / `DiscordRepository` (un UseCase aussi ;
+  un repository peut injecter la data source).
 - `RetrofitUtils.createRetrofit` seulement dans `datasource/network/`.
 - Le rendu View/Bitmap du tab vit dans `repository/render/TabRenderer` ; `PDFRepository` écrit
   le fichier.
@@ -30,7 +31,6 @@ pour la cellule war) vit dans `ui/` ou `ui/cells/`, dans son propre fichier `<No
 à côté du composable, jamais déclaré dans le fichier du composable.
 
 Exception : les extensions d'UI de `extension/` (`mkCard`, `toPodiumEntry`) peuvent dépendre de `ui/`.
-
 Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.kt` ;
 `RootScreen.kt` porte le graphe de navigation.
 
@@ -62,7 +62,7 @@ Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.
 - `model/firebase/*` : source de vérité réseau / RTDB (`War`, `WarTrack`, `WarPosition`…).
 - Protobuf (schémas `app/src/main/proto/`) : `serializers/WarProtoMapper` pour la war,
   `constructor(proto)` + `val proto` des `MKC*` (`model/network/mkcentral/`) pour joueur et équipe.
-- `model/local/WarDetails`, `Stats`… : présentation et calcul.
+- `model/local/WarDetails`, `Stats`…, `model/selectors/` : présentation, calcul, sélection.
 - Conversion par constructeurs dédiés ; stats calculées à la demande en mémoire, sans cache.
 - Modèle lu par `getValue` : `var` avec défaut sur chaque champ (sauf modèle seulement écrit, `Tag`).
 - Enum persisté : par `name` ou valeur explicite ; `Maps` (ordinal) ne s'étend qu'en fin.

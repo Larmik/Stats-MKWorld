@@ -34,6 +34,8 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
 - `writeUser` écrase le nœud (`setValue`) : il **ne préserve pas** le rôle. Toute réécriture d'un
   membre existant passe par `updateChildren` des seuls champs modifiés, ou relit le rôle avant
   d'écrire. `updatePlayerCurrentWar` ne touche que `currentWar` si le nœud existe, membre ou allié.
+- Nœud `users/` ou `newAllies/` existant sans `id` (laissé par `releaseCurrentWar`) : toute
+  écriture partielle complète `id`, `name` et `role`.
 - Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la manière d'un
   invité : enregistré dans `newAllies/{teamId}`, `rosterId == "-1"` en Room (`PlayerEntity.isAlly`,
   `constantes-metier.md`) ; jamais déduit d'un roster absent des rosters de l'équipe.

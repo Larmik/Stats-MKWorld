@@ -13,6 +13,8 @@ paths:
 
 - Aligner tout écran ou composant sur le style établi (référence : `WelcomeScreen`, pôle
   Accueil) : couleurs de `Colors` (`ui/Resources.kt`), polices de `Fonts`, espacements, rayons.
+- Couleur d'un écart de score : `Int.diffColor()` ; issue V/N/D : `Colors.green` / `red` /
+  `white`.
 - Réutiliser ou adapter d'abord les composants `MK*` de `ui/`, `ui/cells/`, `ui/stats/`. Créer un
   composant, une couleur ou un drawable reste permis si l'existant ne suffit pas.
 - Asset ou police manquant : prendre l'équivalent projet le plus proche et documenter l'écart.
@@ -30,7 +32,8 @@ paths:
 
 ## Mutualiser dès le 2ᵉ écran consommateur
 
-- Un seul consommateur : rester local. Dès ≥ 2 écrans : extraire en public dans le package
+- Un seul consommateur : rester local (sauf composant générique sans logique métier, admis dans
+  `ui/`). Dès ≥ 2 écrans : extraire en public dans le package
   approprié (`ui/cells/` cellule, `ui/stats/` carte de stats, `ui/` transverse préfixé `MK`).
 - Un seul exemplaire : supprimer la copie d'origine et la faire pointer sur la version partagée.
 - Composant partagé stateless (valeur + callback) ; seul un état d'ouverture peut être local.
@@ -53,10 +56,12 @@ Ne jamais recréer d'équivalent local ; un besoin non couvert = un paramètre o
 - **`MKSegmentedSelector`** (`ui/MKSegmentedSelector.kt`) : seul segmented, stateless (`page` +
   `onClick`) ; `onDark = true` sur carte sombre, `false` sur le dégradé de `BaseScreen`.
 - **`MKStepper`** (`ui/MKStepper.kt`) : seul stepper de wizard, stateless.
-- **`MKEmptyState`** : tout état vide, section vide comprise (liste d'alliés).
+- **`MKEmptyState`** : tout état vide, section vide comprise (liste d'alliés) ; `MKText`
+  admis à l'intérieur d'une carte.
 - Chargement en échec : `State.loadError` + `onRetry` + `MKLoadError`.
 
 ## Accessibilité
 
 - Commande maison : cible tactile ≥ 48 dp, `role` (`clickable(role = …)`, `selectable`,
   `toggleable`) et état `selected` quand elle en porte un.
+- Bouton réduit à un symbole ou une icône : `contentDescription` qui nomme l'action et sa cible.

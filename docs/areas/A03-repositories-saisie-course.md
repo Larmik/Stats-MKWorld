@@ -6,52 +6,51 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-`repository/` est la couche de données de l'app : elle agrège RTDB, Room, DataStore, MKCentral, Discord, HLorenzi, ML Kit, Remote Config et WorkManager derrière des interfaces Hilt.
-Elle porte aussi la logique métier à consommateur unique : saisons, ajout d'allié, diagnostics Debug, tournois, rendu et écriture du tab.
-`screen/addTrack/` est l'assistant de saisie d'une course dans la war en cours (Circuit → Intermission en 24p → Positions → Résumé).
+- Couche données : chaque repository est la façade d'une source (Room, DataStore, RTDB, MKCentral, Discord, HLorenzi, ML Kit, WorkManager) ou agrège plusieurs sources pour un domaine (saisons, alliés, tournois, diagnostics).
+- `screen/addTrack/` : assistant de saisie d'une course de la war en cours, seul écran de la zone.
+- Toute donnée de l'app, lue ou écrite, passe par cette zone.
 
 ## Fonctionnalités
 
-- **Saisie d'une course** : recherche de circuit (nom localisé ou tag, sans casse ni accents), positions joueur par joueur, passage automatique au résumé, éclairs 0 à 3 par joueur, score calculé, envoi unique. Le retour annule la dernière position ; « Précédent » et le stepper réinitialisent l'étape rejointe.
-- **Intermission** (24p) : 2ᵉ circuit optionnel, limité aux circuits qui mènent au circuit choisi.
-- **War en cours** : écriture, écoute temps réel, suppression, estampille du créateur, restauration de ses droits sur un appareil vidé.
-- **Membres et alliés** : création / mise à jour au login sans perte de rôle, bascule de rôle, engagement et libération des joueurs, ajout d'allié RTDB puis Room.
-- **Saisons** : sélection globale, synchro, nouvelle saison (clôture 23:59, début lendemain 00:01, heure locale), saison 1 à la première war.
-- **Tab** : image HLorenzi (3 styles, texte et voile choisis selon le contraste) ou rendu local ; enregistrement pour partage (MediaStore, ou cache + FileProvider avant Android 10).
-- **Tournois** : dernière saison mkworld de chaque tournoi, textes traduits sur l'appareil.
-- **Annuaire** : recherche MKCentral, 2 pages au plus, dédoublonnée ; avatars en séquence.
-- **Debug** : adversaires inconnus (diagnostic, réattribution, suppression), joueurs manquants, migration des wars officielles, war de test, tags, transferts.
-- **Démarrage** : version minimale et id debug (Remote Config, fetch borné à 3 s), état des notifications, enfilage des workers.
+- **Saisie d'une course** : Circuit → (Intermission en 24p) → Positions → Résumé. Recherche sans accent ni casse, par nom ou tag ; positions joueur par joueur ; retour = annule la dernière position ; éclairs 0 à 3 par joueur ; envoi unique ; line-up différente de 6 = saisie bloquée avec message.
+- **Session et préférences** : joueur, équipe, war en cours, token Discord, `state` OAuth à usage unique, matrice, notifications, multi-roster, marques de wars à renvoyer ; effacement complet à la déconnexion.
+- **War en cours partagée** : écoute temps réel, écriture, reprise des droits du créateur, engagement et libération des joueurs.
+- **Saisons** : synchro, nouvelle saison (clôture le jour même à 23:59, début le lendemain à 00:01, heure locale), saison 1 automatique à la première war, saison sélectionnée commune à l'app.
+- **Alliés** : ajout en RTDB puis en Room.
+- **Tournois** : dernière saison mkworld de chaque tournoi, traduction sur l'appareil.
+- **Tab** : image locale (PDF → JPEG), image HLorenzi (PNG), écriture pour le partage.
+- **Debug** : adversaires inconnus, réattribution, suppression, ids orphelins, joueurs manquants, wars officielles, war de test, tags, transferts.
+- **Démarrage** : version minimale et id de debug (Remote Config), synchro périodique et ponctuelle.
 
 ## Éléments clés
 
-- `FirebaseRepository` : seul accès RTDB + auth anonyme ; `awaitSnapshot` / `awaitWrite` bornés à 10 s ; `null` = échec, liste vide = nœud absent.
-- `DataStoreRepository` : préférences (`PrefKeys`) + 3 protos (joueur, équipe, war) ; `hostTeamId`, `consumeOAuthState`, `clearAll`.
-- `DatabaseRepository` : façade des 5 data sources Room ; `opponentTeam(s)`, `unknownTeamName`.
-- `SeasonRepository` : filtre global `seasonFilter`, `fetchSeasons`, `startNewSeason`, `startFirstSeasonIfNone`.
-- `DiagnosticRepository` : outils Debug (un seul consommateur, `DebugViewModel`) ; `opponentOverrides` et calendrier officiel figés.
-- `AllyRepository` : ajout d'allié partagé par deux VM.
-- `LorenziRepository` : texte `data`, échappement `lorenziSafe`, `readableStyle` (contraste WCAG).
-- `PDFRepository` + `render/TabRenderer` : écriture de l'image / rendu du gabarit `tab_pdf`.
-- `TournamentRepository`, `TranslationRepository` : MKCentral → Room, ML Kit.
-- `MKCentralRepository`, `DiscordRepository` : accès des VM aux data sources réseau.
-- `RemoteConfigRepository`, `NotificationRepository`, `WorkerRepository` : façades système.
-- `AddTrackViewModel` : état de l'assistant, `onStepChange`, `onUndoLastPosition`, `onValidate`.
-- `AddTrackScreen` : 4 étapes, `MKStepper`, `MKTrackCell`, `PositionCell`, `PlayerShockCell`.
+- `FirebaseRepository` : accès RTDB et auth anonyme ; lecture `null` = échec, écritures attendues 10 s, écritures live non attendues.
+- `DataStoreRepository` : préférences (`PrefKeys`) et 3 protos ; `hostTeamId` (cache, Room, puis rosters du compte).
+- `DatabaseRepository` : façade des 5 data sources Room ; `opponentTeams`, `unknownTeamName`, `observedTeams` (flux partagé).
+- `SeasonRepository` : saisons RTDB → Room et `seasonFilter` global.
+- `DiagnosticRepository` : outils Debug, table `opponentOverrides` et calendrier officiel en dur.
+- `MKCentralRepository` : recherche de joueurs (2 pages max), avatars en séquence, délégation simple sinon.
+- `DiscordRepository` : OAuth2 par les Cloud Functions, session Firebase attendue avant l'appel.
+- `TournamentRepository` / `TranslationRepository` : synchro et traduction Markdown ligne à ligne.
+- `LorenziRepository` : texte `data`, échappement, fond JPEG et voile de contraste WCAG.
+- `PDFRepository` / `render/TabRenderer` : écriture du fichier / rendu du gabarit `tab_pdf`.
+- `RemoteConfigRepository`, `NotificationRepository`, `WorkerRepository`, `AllyRepository` : façades courtes.
+- `AddTrackViewModel` : étapes, positions, éclairs, score, écriture ; `AddTrackScreen` : stepper et 4 étapes.
 
 ## Dépendances et flux
 
-- Repositories → `datasource/local` (Room), `datasource/network` (Retrofit), SDK Firebase / ML Kit / WorkManager, `extension/`, `serializers/`.
-- Entre repositories : `Firebase` → `DataStore` ; `Season`, `Ally` → `Firebase` + `Database` ; `Diagnostic` → `Firebase`, `Database`, `DataStore`, `Ally` ; `Tournament` → `Database`, `Translation`.
-- Consommateurs : tous les ViewModels, `FetchUseCase`, `LoginUseCase`, `CurrentRoleUseCase`, `WarPlayersUseCase`, les deux workers.
-- Saisie : DataStore `war` + `mkcTeam` → état ; joueurs = Room où `currentWar` = id de la war ; confirmation → `War.withTracks` → `currentWars/{roster}` puis DataStore → `backToWar`.
-- `currentWars` est lu par l'overlay OBS ; `tags/` n'est écrit que par l'action Debug.
+- Utilise : `datasource/local`, `datasource/network`, SDK Firebase, DataStore, WorkManager, ML Kit, `extension/`, `model/`.
+- Utilisée par : tous les ViewModels, `FetchUseCase`, `LoginUseCase`, `WarPlayersUseCase`, `CurrentRoleUseCase`, les workers.
+- Dépendances internes : Firebase → DataStore → Database ; Season et Ally → Firebase + Database ; Diagnostic → Firebase, Database, DataStore, Ally + data source MKCentral ; Discord → Firebase.
+- Course saisie : `dataStoreRepository.war` + `mkcTeam` + joueurs Room (`currentWar == war.id`) → `State` ; « Confirmer » → `War.withTracks` → DataStore, puis `currentWars/{teamHost}`, sous `NonCancellable` → `backToWar`.
+- War validée : `writeWar(war)` non attendue ; son accusé retire les marques `pendingWars` et `pendingWarEnds`.
 
 ## Données et intégrations
 
-- **RTDB** : `users`, `newAllies`, `seasons` (par équipe) ; `wars`, `currentWars` (par roster) ; `tags`. Règles : `database.rules.json`.
-- **DataStore** : préférences `datastore` (9 clés), protos joueur, équipe, war en cours. **Room** : 5 tables via `DatabaseRepository`.
-- **Remote Config** : `minimumVersion`, `debug_player_id` ; défauts `res/xml/remote_config_defaults.xml`.
-- **Réseau** : MKCentral, Discord (token en préférences), HLorenzi (pseudos, tags et scores envoyés à un tiers), ML Kit (modèle ~30 Mo, Wi-Fi).
-- **Fichiers** : MediaStore Pictures, `cacheDir/tabs` + FileProvider, `cacheDir/temp_doc.pdf`.
-- **Secrets** : aucun dans la zone ; identifiants Discord via `BuildConfig` côté data source.
+- **RTDB** : `users/{teamId}`, `newAllies/{teamId}`, `wars/{rosterId}`, `currentWars/{rosterId}`, `seasons/{teamId}`, `tags`. `currentWars` et `tags` sont lus par WarOverlay.
+- **Room** (`mk_db`) : joueurs, équipes, wars, saisons, tournois. **DataStore** : `datastore` (11 clés), `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
+- **Remote Config** : `minimumVersion`, `debug_player_id` ; défauts dans `res/xml/remote_config_defaults.xml`.
+- **Réseau** : MKCentral (séquentiel), Discord et Cloud Functions, `gb2.hlorenzi.com` (pseudos, tags, scores et date envoyés).
+- **ML Kit Translate** : modèle d'environ 30 Mo, Wi-Fi, attente 60 s.
+- **Fichiers** : MediaStore `Pictures` (API ≥ 29), sinon `cacheDir/tabs/` par FileProvider ; `cacheDir/temp_doc.pdf` temporaire.
+- **Secrets** : aucun dans la zone ; le token Discord est en préférences (`access_token`).

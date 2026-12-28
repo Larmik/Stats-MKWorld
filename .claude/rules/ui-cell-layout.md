@@ -30,3 +30,10 @@ paths:
 - La colonne centrale reprend la grille de rangées des côtés via des composables partagés ;
   aucune hauteur recopiée en dur ; textes en `resizable = false`. Cf. `WarScoreCard`
   (`ui/cells/WarSummaryCells.kt`, #103).
+
+## Pièges de mesure
+
+- Dans une `Row`, un texte libre suivi d'une pastille ou d'un badge porte
+  `weight(1f, fill = false)`.
+- Sous `IntrinsicSize`, toute `MKAsyncImage` porte un `size(…)` fixe, sinon crash (pas de mesure
+  intrinsèque).

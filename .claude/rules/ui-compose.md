@@ -51,7 +51,8 @@ paths:
 - Payload de navigation mémorisé par entrée ; retour gardé contre le double appui.
 - Objet passé entre écrans : `@Parcelize` seul (sans `Serializable`), par `pushPayload` /
   `entryPayload` (`NavPayload`) ; dépiler par `popBackStackFrom(entry)`.
-- `navigate` sur appui : ignoré si l'entrée d'origine n'est plus l'écran courant.
+- `navigate` sur appui : par `ifCurrent(entry)` (`extension/NavControllerExtension.kt`) ; route et
+  suffixe pris dans `Routes`, jamais en dur.
 - Pas de `BackHandler` qui ne fait que dépiler : le `NavHost` le fait.
 - Un filtre `kind` du parent est transmis en segment de route à tout enfant qui l'affiche ; la
   saison est globale (`SeasonRepository`, cf. `viewmodel-filtres.md`).
@@ -65,11 +66,10 @@ paths:
 - Exception, étape de saisie unitaire séquentielle (Positions d'AddTrack) : le back système /
   appbar annule d'abord la dernière saisie (fonction VM dédiée, `onUndoLastPosition()`) et ne
   recule d'étape que sans saisie ; « Précédent » reste un retour d'étape via `onStepChange`.
-- Revenir à la première étape = remise à zéro complète ; mutualiser le corps de reset s'il a
-  ≥ 2 déclencheurs (cf. `code-style.md`).
+- Revenir à la première étape = remise à zéro complète (corps de reset mutualisé).
 - Références : `AddWarViewModel.onStepChange` (`resetOpponentSelection` partagé avec `onModeChange`,
   `resetPlayerSelection`), `AddTrackViewModel.onStepChange` (`resetTrack/Intermission/Positions`).
-- Le gating du stepper (étape cliquable si les précédentes sont complètes) reste indépendant.
+- Le gating du stepper reste indépendant.
 
 ## Modificateurs et recherche
 
