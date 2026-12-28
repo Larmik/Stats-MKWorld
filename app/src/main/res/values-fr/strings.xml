@@ -558,7 +558,7 @@
     <string name="debug_toast_ally_added">Allié ajouté</string>
     <string name="debug_loading_create_test_war">Création de la war de test...</string>
     <string name="debug_toast_test_war_created">War de test créée</string>
-    <string name="debug_toast_test_war_failed">Création impossible (war en cours ou illisible, roster &lt; 6 joueurs, aucun adversaire ou score inatteignable)</string>
+    <string name="debug_toast_test_war_failed">Création impossible (war en cours ou illisible, moins de 6 joueurs disponibles, aucun adversaire, score inatteignable ou écriture d\'un joueur échouée)</string>
     <string name="debug_toast_sync_fail_step">Échec de la synchro (étape %1$s)</string>
     <string name="debug_toast_room_player_deleted">Joueur %1$s supprimé de Room</string>
     <string name="debug_toast_unknown_opponents">%1$d war(s) à adversaire inconnu</string>
