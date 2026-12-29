@@ -101,13 +101,13 @@ class CurrentWarActionsViewModel @Inject constructor(
                     .map { PenaltySelector(it, it == selectedPenalty) },
                 teamHost = teamHost,
                 teamOpponent = teamOpponents,
-                currentPlayers = players?.filter { warId != null && it.currentWar == warId }?.map { PlayerSelector(it, it.id in oldIds) },
+                currentPlayers = players.filter { warId != null && it.currentWar == warId }.map { PlayerSelector(it, it.id in oldIds) },
                 otherPlayers = players
-                    ?.filterNot { warId != null && it.currentWar == warId }
-                    ?.filter { multiRoster || it.isAlly || it.rosterId == war?.teamHost }
+                    .filterNot { warId != null && it.currentWar == warId }
+                    .filter { multiRoster || it.isAlly || it.rosterId == war?.teamHost }
                     // Engagé dans une autre war : listé mais non sélectionnable.
-                    ?.map { it.releaseIfOrphan(activeIds) }
-                    ?.map { PlayerSelector(it, it.id in newIds && !it.isEngaged) },
+                    .map { it.releaseIfOrphan(activeIds) }
+                    .map { PlayerSelector(it, it.id in newIds && !it.isEngaged) },
                 isSubstituting = current.isSubstituting
             )
         }

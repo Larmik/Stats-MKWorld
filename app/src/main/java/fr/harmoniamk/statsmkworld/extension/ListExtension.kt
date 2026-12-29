@@ -4,7 +4,6 @@ import fr.harmoniamk.statsmkworld.database.entities.PlayerEntity
 import fr.harmoniamk.statsmkworld.database.entities.SeasonEntity
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
-import fr.harmoniamk.statsmkworld.model.firebase.Shock
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
 import fr.harmoniamk.statsmkworld.model.local.BaggerRanking
 import fr.harmoniamk.statsmkworld.model.local.Maps
@@ -15,7 +14,6 @@ import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.model.local.WarStats
-import kotlinx.coroutines.flow.first
 
 /** Circuit représentant une course : le dernier (arrivée) si intermission (`index` = [intermission, circuit]). */
 fun List<Maps>.displayedMap(): Maps? = lastOrNull()

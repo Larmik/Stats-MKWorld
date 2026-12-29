@@ -19,7 +19,6 @@ import fr.harmoniamk.statsmkworld.repository.DiagnosticRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.FirebaseRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.RemoteConfigRepositoryInterface
-import fr.harmoniamk.statsmkworld.repository.SeasonRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.WorkerRepositoryInterface
 import fr.harmoniamk.statsmkworld.usecase.FetchUseCaseInterface
 import fr.harmoniamk.statsmkworld.usecase.LoginUseCaseInterface
@@ -44,7 +43,6 @@ class DebugViewModel @Inject constructor(
     private val firebaseRepository: FirebaseRepositoryInterface,
     private val dataStoreRepository: DataStoreRepositoryInterface,
     private val databaseRepository: DatabaseRepositoryInterface,
-    private val seasonRepository: SeasonRepositoryInterface,
     private val workerRepository: WorkerRepositoryInterface,
     private val remoteConfigRepository: RemoteConfigRepositoryInterface,
     private val warPlayersUseCase: WarPlayersUseCaseInterface

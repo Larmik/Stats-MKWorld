@@ -47,9 +47,9 @@ fun playerAvatarColor(id: String): Color = ((id.hashCode() and 0x7fffffff) % 32 
 @Composable
 fun MKListRow(
     name: String,
+    modifier: Modifier = Modifier,
     initials: String = "",
     avatarColor: Color = Colors.transparent,
-    modifier: Modifier = Modifier,
     avatarUrl: String? = null,
     subtitle: String? = null,
     avatarSize: Dp = 34.dp,

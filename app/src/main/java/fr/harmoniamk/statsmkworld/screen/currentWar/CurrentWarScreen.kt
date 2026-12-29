@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -63,13 +64,14 @@ fun CurrentWarScreen(
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     LaunchedEffect(viewModel) {
         viewModel.backToHome.collect { onWarValidated() }
     }
     LaunchedEffect(viewModel) {
         viewModel.onToast.collect { (plural, points) ->
-            val message = context.resources.getQuantityString(plural, points, points)
+            val message = resources.getQuantityString(plural, points, points)
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
     }
@@ -313,7 +315,7 @@ private fun ScoreSetRow(team: TeamEntity, value: String, onValueChange: (String)
             textColor = Colors.white,
             borderColor = Colors.whiteBorderSoft,
             backgroundColor = Colors.white30,
-            modifier = Modifier.width(80.dp)
+            fieldModifier = Modifier.width(80.dp)
         )
     }
 }

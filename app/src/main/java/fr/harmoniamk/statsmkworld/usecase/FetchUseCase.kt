@@ -27,7 +27,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -308,7 +307,7 @@ class FetchUseCase @Inject constructor(
             val warId = ally.currentWar.orEmpty()
             val member = players.first { it.id == ally.id }
             // Room déjà sur cette war : `users/` peut ne pas l'avoir, réécriture sans effet sinon.
-            if (warId.isNotEmpty() && (member.currentWar.isNullOrEmpty() || member.currentWar == warId)) {
+            if (warId.isNotEmpty() && (member.currentWar.isEmpty() || member.currentWar == warId)) {
                 // Line-up modifiée depuis la lecture : rien n'est reporté, repris à la prochaine synchro.
                 if (lineUpVersion != databaseRepository.lineUpVersion) return@forEach
                 if (!firebaseRepository.updatePlayerCurrentWar(teamId, member, warId)) return@forEach

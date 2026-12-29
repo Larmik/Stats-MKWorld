@@ -185,7 +185,7 @@ fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Uni
         // Classements complets face à l'adversaire (« Voir en entier »).
         statsComposable(Routes.OPPONENT, "teamId", Routes.TRACKS_SUFFIX) { args ->
             // VM de la fiche : mode et tri conservés.
-            val fiche = remember { navController.getBackStackEntry("${Routes.OPPONENT}/{teamId}/{season}/{kind}") }
+            val fiche = remember(args.entry) { navController.getBackStackEntry("${Routes.OPPONENT}/{teamId}/{season}/{kind}") }
             OpponentTracksRankingScreen(viewModel = args.opponentViewModel(owner = fiche), onBack = { navController.popBackStackFrom(args.entry) })
         }
         statsComposable(Routes.OPPONENT, "teamId", Routes.PILOTS_SUFFIX) { args ->

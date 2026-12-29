@@ -82,6 +82,8 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        // Annotations sur le seul paramètre du constructeur (comportement actuel, sans warning).
+        freeCompilerArgs.add("-Xannotation-default-target=first-only")
     }
 }
 
