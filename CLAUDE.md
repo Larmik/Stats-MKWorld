@@ -18,7 +18,7 @@ hors package : `app/src/main/proto/`, `app/schemas/`, `functions/`, `database.ru
 
 ## Build
 
-`python3 .claude/scripts/pipeline.py build --dir <dir>` (`./gradlew -q assembleDebug`, log
+`python3 .claude/scripts/pipeline.py build --dir <dir>` (`./gradlew -q assembleDebug` et `check_rules.py`, log
 dans `<dir>/tmp/build.log`). Sans `local.properties` le build passe (secrets vides) ; seul
 l'emplacement du SDK bloque s'il n'est pas dans `ANDROID_HOME`.
 

@@ -28,7 +28,7 @@ paths:
   calculé dans `WarDetails` (`scoreHostWithPenalties`, `penaltyAdjustedScore`) ; une pénalité n'est
   déduite qu'une seule fois, en 12p comme en 24p. Brut seulement pour un contrôle de saisie (somme
   1728 en 24p).
-  Exception : score moyen, min et max des agrégats (`Stats`) restent bruts (CT-25.9).
+  Exception : moyenne, min, max (CT-25.9) et régularité (écart-type, ≥ 2 wars) bruts ; marges nettes.
 - Victoire 24p (définition unique) : l'équipe hôte est dans le top 2 des équipes au classement des
   scores d'équipe, pénalités nettées ; égalité de frontière défavorable à l'hôte. `WarDetails.outcome()` est la seule
   définition V/N/D, jamais le signe de `scoreMargin()` (en 24p, une 2ᵉ place gagne avec un écart
@@ -41,7 +41,7 @@ paths:
     (`War.playedAnyTrack`) des deux côtés, sauf « Baggeurs contre eux » (÷ total d'équipe) ; « joué » adversaire : idem.
 - « A participé » (taux de participation) = au moins une course courue, pas la war entière.
 - « N dernières wars » : du joueur en vue individuelle, de l'équipe sinon ; une fenêtre par écran.
-- Série en cours : un nul en tête est ignoré.
+- Série en cours : un nul en tête est ignoré, un nul au milieu l'arrête.
 
 ## Pourcentages (#99)
 

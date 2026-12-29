@@ -17,6 +17,7 @@ paths:
   `white`.
 - Réutiliser ou adapter d'abord les composants `MK*` de `ui/`, `ui/cells/`, `ui/stats/`. Créer un
   composant, une couleur ou un drawable reste permis si l'existant ne suffit pas.
+- Icône : vecteur 24 dp `ic_…`, tracé et `tint` blancs.
 - Asset ou police manquant : prendre l'équivalent projet le plus proche et documenter l'écart.
 - Image déjà embarquée en drawable : l'afficher directement, sans charger l'équivalent d'une API
   (ni mapping DTO, ni cache, ni `AsyncImage`). Cf. #152 (`Tournament.logo`).
@@ -53,15 +54,20 @@ Ne jamais recréer d'équivalent local ; un besoin non couvert = un paramètre o
   - Plusieurs boutons sur une `Row` : `Modifier.weight(1f)` chacun + `Arrangement.spacedBy(9.dp)`.
     Un bouton seul garde sa largeur intrinsèque.
   - Deux actions de même niveau : même largeur et même présence d'icône (cf. #105).
+  - Exception : les boutons d'un `DatePickerDialog` restent des `TextButton`.
 - **`MKSegmentedSelector`** (`ui/MKSegmentedSelector.kt`) : seul segmented, stateless (`page` +
   `onClick`) ; `onDark = true` sur carte sombre, `false` sur le dégradé de `BaseScreen`.
 - **`MKStepper`** (`ui/MKStepper.kt`) : seul stepper de wizard, stateless.
 - **`MKEmptyState`** : tout état vide, section vide comprise (liste d'alliés) ; `MKText`
   admis à l'intérieur d'une carte.
-- Chargement en échec : `State.loadError` + `onRetry` + `MKLoadError`.
+- Classement entier : `RankingListScreen` / `RankingFrame` et `podiumRows` ; un seul message sous le
+  seuil.
+- Chargement ou recherche en échec : message et relance (`State.loadError` + `onRetry` + `MKLoadError`).
+- Suppression d'une war, réparation ou migration : confirmation par `MKDialog`.
 
 ## Accessibilité
 
 - Commande maison : cible tactile ≥ 48 dp, `role` (`clickable(role = …)`, `selectable`,
-  `toggleable`) et état `selected` quand elle en porte un.
+  `toggleable`) et état `selected` quand elle en porte un. Un lien ou badge plus petit atteint la cible
+  par `minimumInteractiveComponentSize()`, placé après `clickable`.
 - Bouton réduit à un symbole ou une icône : `contentDescription` qui nomme l'action et sa cible.

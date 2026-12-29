@@ -41,6 +41,8 @@ Filtres concernés : **saison**, **Amicaux / Officiels** (`WarKindFilter`, #103)
   ensuite évoluer en état interne (cf. `ui-compose.md`). La saison fait exception (globale).
 - L'état local d'une fiche ou du pôle Stats (mode Joueur / Équipe, tri, période) est transmis au
   classement entier qu'il ouvre, par la route ou par un VM partagé.
+- Tri et période passés par la route : index de l'enum (`SortType`), jamais testés en 0 / 1 / 2 dans
+  l'écran.
 - Au passage d'un pôle à un autre, le filtre actif est transmis, pas remis à zéro.
 - Multi-roster (`forRoster`) : s'applique à tout écran qui agrège des wars, fiches comprises.
 - Un écran du graphe racine ouvert sans parent filtré repart du filtre `kind` par défaut ; la saison reste la saison globale.

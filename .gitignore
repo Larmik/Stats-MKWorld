@@ -46,6 +46,7 @@ secrets.properties
 
 # Cloud Functions
 node_modules/
+.firebaserc
 
 # Claude Code (settings personnels et mémoire)
 .claude/settings.local.json

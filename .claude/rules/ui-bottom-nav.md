@@ -11,6 +11,7 @@ paths:
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/playerProfile/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/screen/teamProfile/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/Resources.kt"
+  - "app/src/main/java/fr/harmoniamk/statsmkworld/ui/BaseScreen.kt"
 ---
 
 # Bottom navigation : retour et marge basse des pôles
@@ -50,5 +51,5 @@ scrollable d'un pôle est masqué par la `NavigationBar`.
   scrollable). Ne jamais recopier `90.dp`.
 - Contenu mutualisé entre un pôle et un écran du graphe racine (`PlayerProfileContent`,
   `TeamProfileContent`) : la marge est tolérée.
-- Écran du graphe racine (fiches adversaire/circuit, classements, détails de war) : pas de marge
-  basse.
+- Écran du graphe racine (fiches adversaire/circuit, classements, détails de war) : pas de
+  `BottomBarInset`, mais `BaseScreen` réserve l'inset `navigationBars`.

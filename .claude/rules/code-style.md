@@ -43,7 +43,7 @@ Vaut pour une constante, un helper privé, une extension, une méthode de UseCas
   2 usages. Interdit d'ajouter une constante « pour plus tard » ou « pour nommer » une valeur à
   usage unique (nom → commentaire). Exception : une instance d'objet coûteuse à construire (`Regex`,
   Moshi) reste en `private val` même à usage unique, pour ne pas la recréer à chaque appel. Autre exception : les jetons de design (`Colors`,
-  `MKShapes`, `TextStyles`, `Spacing`). Un one-liner trivial ne justifie pas un helper même appelé deux
+  `MKShapes`, `TextStyles`, `Spacing`) et l'URL de base d'un contrat Retrofit (`BASE_URL`). Un one-liner trivial ne justifie pas un helper même appelé deux
   fois (ex. `mkcPlayer.firstOrNull()?.id ?: 0L`).
 - **≥ 2** sites distincts → un seul exemplaire partagé, surtout s'ils doivent rester cohérents.
 - Déclinaisons : composables → `ui-components.md` ; littéraux métier → `constantes-metier.md` ;

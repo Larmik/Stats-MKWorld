@@ -32,8 +32,9 @@ Détail fonctionnel : `docs/FUNCTIONAL.md` (glossaire, § « Le bagging et les �
   jamais modéliser de rôle fixe (baggeur / front-runner) d'un joueur.
 - Aucune corrélation shocks ↔ position finale : ne jamais construire de stat ni d'insight qui la
   suppose. Position moyenne, Bot 6 et shocks ne se lisent pas « bon / mauvais » pour un joueur qui
-  bag ; l'évolution des shocks s'affiche sans couleur.
+  bag ; aucune évolution des shocks n'est calculée ni affichée.
 - Compteur saisi (shocks) ≥ 0 : décrément borné à 0, bouton « − » désactivé à 0.
 - Affichage : un éclair = icône seule, à partir de deux icône + « ×n » ; jamais une icône par
   shock. Exception : la tuile de course
-  (`MKTrackCell`) montre 1 à 3 icônes, puis une icône + compteur au-delà.
+  (`MKTrackCell`) montre 1 à 3 icônes, puis une icône + compteur au-delà ; le stepper de saisie
+  (`PlayerShockCell`) affiche toujours « ×n », 0 et 1 compris.

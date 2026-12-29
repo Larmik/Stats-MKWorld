@@ -15,7 +15,7 @@
     "releaseBranchPattern": "release/*"
   },
   "commands": {
-    "build": "./gradlew -q assembleDebug && node --check functions/index.js",
+    "build": "./gradlew -q assembleDebug && node --check functions/index.js && python3 .claude/scripts/check_rules.py",
     "lint": ""
   },
   "docs": {

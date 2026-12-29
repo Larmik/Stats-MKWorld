@@ -1,4 +1,4 @@
-# A01 — Socle : démarrage, réseau, Room, extensions
+# A01 — Socle : activité, API, base Room, data sources, extensions
 
 Dossiers : `activity/`, `api/`, `application/`, `database/`, `datasource/`, `extension/`.
 Chemins relatifs à `app/src/main/java/fr/harmoniamk/statsmkworld/`, sauf mention contraire.
@@ -6,63 +6,52 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Socle technique de l'app : point d'entrée Android (splash, version bloquée, retour OAuth, destination de départ), accès réseau et cache Room.
-Porte aussi les extensions pures qui font le calcul des stats (barème, agrégats, classements, pourcentages, filtres de saison et de type).
-Aucun écran métier : tout est consommé par les repositories, les use cases, les ViewModels et `ui/`.
+Socle technique de l'app : point d'entrée Android et choix de l'écran de départ, accès réseau (MKCentral, Discord, HLorenzi, Cloud Functions), cache Room.
+Porte aussi le cœur du calcul de statistiques, sous forme d'extensions pures (`ListExtension.kt`, `IntegerExtension.kt`, `DoubleExtension.kt`).
+Aucun écran métier ici, sauf le dialogue de mise à jour requise.
 
 ## Fonctionnalités
 
-- Blocage par version minimale (Remote Config) : dialogue « Mettre à jour » / « Fermer », rien d'autre ne s'affiche.
-- Choix de l'écran de départ : code OAuth valide → inscription ; session ouverte → Accueil ; sinon inscription.
-- Retour Discord par lien `https://statsmkworld.com`, `state` à usage unique, app fermée ou déjà ouverte.
-- Demande de permission de notification (dialogue système ou réglages) ; notification locale qui ouvre l'app.
-- Connexion anonyme Firebase lancée au démarrage sans retenir le splash.
-- Synchro quotidienne posée au prochain 4 h ; exécution immédiate pour Debug.
-- Historique, joueurs, équipes, saisons et tournois disponibles hors ligne (Room).
-- Barèmes 12p / 24p, écarts, pourcentages au centième, bilans, circuits, adversaires, pilotes, baggeurs, Top / Flop disjoints.
-- Filtres saison, Amicaux / Officiels, roster ; adversaire irrésoluble conservé en « Équipe inconnue ».
-- Premier pseudo seul affiché, drapeau du pays, recherche sans casse ni accents.
+- Démarrage : splash, version bloquée (Remote Config), retour OAuth Discord, session ouverte ou inscription ; auth anonyme Firebase lancée à part.
+- Dialogue « mise à jour requise » (Play Store / Fermer), prioritaire sur tout le reste.
+- Demande de permission de notification (décision unique, inscription et Profil) ; notification locale cliquable.
+- Portrait imposé, edge-to-edge.
+- Cache local des wars, joueurs, équipes, saisons et tournois.
+- Calculs : barème position → points, stats joueur / équipe / adversaire / circuit, parts et pourcentages, classements pilotes et baggeurs, filtres saison / genre / roster.
+- Formats d'affichage : écarts signés, pourcentages, dates, couleurs (équipe, position, écart), drapeau, premier pseudo.
+- Repli « Équipe inconnue » pour un adversaire ou un hôte non résolu.
 
 ## Éléments clés
 
-- `activity/MainActivity` — activité unique (`singleTask`), splash, dialogue de version, `RootScreen`, permission de notification.
-- `activity/MainViewModel` — `State(startDestination, needUpdate)`, `signupCode`, validation du `state` OAuth, `initStats()`.
-- `application/MainApplication` — `@HiltAndroidApp`, `HiltWorkerFactory` pour WorkManager.
-- `api/MKCentralApi`, `DiscordApi`, `LorenziApi` — contrats Retrofit ; `DiscordApi.authorizeUrl(state, codeChallenge)`.
-- `api/NetworkResponseCallAdapterFactory` — `Call<T>` → `NetworkResponse<T>`, trace Crashlytics centralisée.
-- `api/RetrofitUtils` — client OkHttp partagé, `Retrofit` en cache par `url|timeout`.
-- `database/MKDatabase`, `DatabaseModule` — base `mk_db` v11, AutoMigration 10→11, sinon destructif ; fournit 5 DAO.
-- `database/dao/*` — lectures `Flow`, écritures `suspend` ; wars triées par `CAST(id AS INTEGER)`.
-- `database/entities/*` — `PlayerEntity`, `TeamEntity` (`rosters`, `unknown`), `WarEntity`, `SeasonEntity`, `TournamentEntity`.
-- `database/converters/MoshiListConverter` — base des 5 convertisseurs JSON ; `WarTrackConverter` tolère les entiers en chaîne.
-- `datasource/local/*` — enveloppes fines des DAO.
-- `datasource/network/*` — MKCentral (5 s pour un joueur, 60 s sinon), Discord (Retrofit + Cloud Functions), HLorenzi (30 s).
-- `extension/ListExtension` — cœur des stats : `withFullStats`, `withFullTeamStats`, `trackStatsOf`, `percentShares`, `rankPilots`, `rankBaggers`, `filterBySeason`, `opponentTeam`.
-- `extension/IntegerExtension`, `DoubleExtension` — barème, couleurs, `percentOf` ; formats et écarts signés.
-- `extension/WarExtension`, `WarEntityExtension`, `PlayerEntityExtension` — `is24p`, `withTracks`, `isCreator`, `isAlly`, `isEngaged`, `releaseIfOrphan`.
-- `extension/MKCTeamExtension`, `MKCPlayerExtension` — rosters mkworld, équipe hôte affichée.
-- `extension/ContextExtension` — notification, `startActivitySafely`, enfilage WorkManager.
-- `extension/FlowExtension`, `TaskExtension`, `NavControllerExtension`, `DataSnapshotExtension` — `mergedStateIn`, `awaitResult`, `NavPayload` et gardes anti double appui, lecture RTDB typée.
-- `extension/*RankingExtension`, `TrackStatsExtension` — `toPodiumEntry` vers `ui/stats`.
+- `MainActivity` : splash, collecte de `state`, `setContent`, permission de notification. `MainViewModel` : destination de départ, code OAuth à usage unique (`signupCode`), `initStats()`.
+- `MainApplication` : Hilt et configuration WorkManager.
+- `MKCentralApi`, `DiscordApi` (dont `authorizeUrl`, PKCE S256), `LorenziApi` : contrats Retrofit.
+- `NetworkResponseCallAdapterFactory` : conversion unique vers `NetworkResponse` et trace Crashlytics. `RetrofitUtils` : client OkHttp partagé, `Retrofit` en cache par `url|timeout`.
+- `MKDatabase` (v11, AutoMigration 10→11), `DatabaseModule`, 5 DAO, 5 entités.
+- `MoshiListConverter` et ses 5 sous-classes ; `WarTrackConverter` tolère les nombres en chaîne.
+- `*LocalDataSource` (5) : enveloppes des DAO. `MKCentralDataSource`, `DiscordDataSource`, `LorenziDataSource` : réseau.
+- `ListExtension.kt` : `withFullStats`, `withFullTeamStats`, `withTrackStats`, `percentShares`, `rankPilots`, `rankBaggers`, `filterBySeason`, `filterByKind`, `forRoster`, `findTeam`, `opponentTeam`, `flopExcludingTop`.
+- `IntegerExtension.kt` : barèmes 12p / 24p, `percentOf`, couleurs. `DoubleExtension.kt` : formats et écarts.
+- `WarExtension.kt` : `is24p`, `withTracks` (score hôte recalculé), `isCreator`.
+- `DataSnapshotExtension.kt` : lecture RTDB typée. `TaskExtension.awaitResult` : pont `Task` unique.
+- `FlowExtension.mergedStateIn` : `_state` seule source de vérité. `NavControllerExtension.kt` : `NavPayload`, gardes anti double appui.
+- `MKCTeamExtension.kt` / `MKCPlayerExtension.kt` : rosters mkworld, équipe hôte. `PlayerEntityExtension.kt` : allié, engagé, `currentWar` orphelin.
+- `ContextExtension.kt` : notification, `startActivitySafely`, enfilage des workers.
 
 ## Dépendances et flux
 
-- **Démarrage** : `MainActivity.onCreate` → `processIntent` → `state` (Remote Config, code OAuth, DataStore) → `RootScreen` → `initStats()` (`InitStatsWorker` + synchro périodique).
-- **Lien OAuth app ouverte** : `onNewIntent` → `consumeOAuthState` → `signupCode`, lu par l'inscription seule.
-- **Réseau** : repository → `*DataSource` → `RetrofitUtils` → API → `NetworkResponse` (`successResponse` nul en échec).
-- **Jeton Discord** : `DiscordDataSource` → Cloud Functions `exchangeDiscordCode` / `revokeDiscordToken` (60 s).
-- **Room** : `DatabaseRepository` → `*LocalDataSource` → DAO → `Flow` vers les ViewModels ; écrit surtout par `FetchUseCase`.
-- **Stats** : `WarEntity` → `filterBySeason` / `filterByKind` / `forRoster` → `War` → `WarDetails` → `withFullStats` → `Stats`, sous `Dispatchers.Default`.
-- **Utilise** : `repository/`, `model/`, `screen/RootScreen` et `Routes`, `ui/` (dialogue, podiums, styles), `worker/`.
-- **Utilisé par** : repositories, use cases, workers et la quasi-totalité des écrans.
+- Démarrage : `MainActivity` → `MainViewModel` → `RemoteConfigRepository`, `DataStoreRepository`, `FirebaseRepository`, `WorkerRepository` → `RootScreen`.
+- Réseau : repository → data source réseau → Retrofit → `NetworkResponse`. Échange et révocation du jeton Discord : Cloud Functions, hors Retrofit.
+- Cache : `DatabaseRepository` (et `TournamentRepository`) → data source locale → DAO ; lectures en `Flow`, écritures en `suspend`.
+- Stats : ViewModels de `screen/stats`, `screen/welcome`, `screen/warList` → `ListExtension` → `model/local/Stats` ; dépendance croisée assumée (`Stats` appelle les extensions).
+- RTDB : `FirebaseRepository` → `toWar` / `toUser` / `toSeason`.
+- `extension/` dépend de `ui/` pour les seules extensions d'affichage (`mkCard`, `toPodiumEntry`), exception prévue par `architecture.md`.
 
 ## Données et intégrations
 
-- **Room** `mk_db`, schémas exportés dans `app/schemas/` ; listes stockées en JSON Moshi.
-- **MKCentral** `https://mkcentral.com/api/`, sans authentification, `game=mkworld` figé.
-- **Discord** `https://discord.com/` (`users/@me`), URL d'autorisation au scope `identify`.
-- **Cloud Functions** Firebase, région `europe-west1`, à garder alignée avec `functions/index.js`.
-- **HLorenzi** `https://gb2.hlorenzi.com/`, `POST table.png`.
-- **Firebase** : Crashlytics (traces réseau et convertisseurs), Auth anonyme et Remote Config par les repositories.
-- **WorkManager** : nom unique = nom de classe du worker, réseau requis, batterie non faible.
-- **Configuration** : `BuildConfig.DISCORD_API_CLIENT`, alimenté par `local.properties` (non lu). Aucun secret dans la zone.
+- Room `mk_db` v11, schémas exportés 4 à 11 dans `app/schemas/` ; migration destructive hors 10→11. Listes stockées en JSON Moshi.
+- MKCentral `https://mkcentral.com/api/`, sans authentification ; délai 5 s (joueur), 60 s (le reste).
+- Discord `https://discord.com/` : autorisation et `users/@me` ; `client_id` lu dans `BuildConfig` (origine `local.properties`), secret côté serveur seulement.
+- Cloud Functions `exchangeDiscordCode`, `revokeDiscordToken`, région `europe-west1`, délai 60 s.
+- HLorenzi `https://gb2.hlorenzi.com/`, délai 30 s.
+- Crashlytics : traces réseau, fonctions et parsing Room. WorkManager : passage quotidien à 4 h.

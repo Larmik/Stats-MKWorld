@@ -16,13 +16,16 @@ paths:
 
 Les wars sont rattachées au rosterId (hôte et adversaire). Dès que la distinction est possible :
 
-- nom et tag = ceux du **roster** (`MKCTeamRoster`, `RosterInfo` de `TeamEntity.rosters`) ;
+- nom et tag = ceux du **roster** (`MKCTeamRoster`, `RosterInfo` de `TeamEntity.rosters`), sauf la
+  ligne « Équipe » de la fiche joueur, qui montre l'équipe ;
 - avatar / logo = celui de l'**équipe parente** (un roster n'a pas de logo) ;
 - vaut pour nom de war, en-têtes de line-up, preview d'adversaire, libellés de stats ;
 - résoudre via `TeamEntity.rosters`, sans appel réseau ; garder le rosterId comme id d'appariement
   score/pénalité.
 - Roster ou équipe hôte : jamais `single` / `first` sur une donnée synchronisée, toujours un repli.
-- `TeamEntity.color` est un index de palette : toujours `toTeamColor()`.
+- `TeamEntity.color`, `MKCTeam.color` et `MKCPlayerRoster.teamColor` sont des index de palette :
+  toujours `toTeamColor()`.
+- Écusson d'équipe : `TeamCrest` (rond, bordé) ; logo brut : `MKTeamLogo`. Jamais de repli couleur + tag recopié.
 - Équipe hôte affichée : `hostRoster` / `hostDisplayTeam`, jamais reconstruite dans un VM.
 - Remplacer un id d'équipe dans une war met à jour tous ses porteurs : `teamOpponent`,
   `penalties[].teamId`, `scores[].teamId`.

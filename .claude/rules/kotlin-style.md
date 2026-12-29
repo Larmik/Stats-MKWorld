@@ -27,7 +27,8 @@ war?.let { doSomething(it) }   // au lieu de : if (war == null) return ; doSomet
   dans un opérateur suivant : porter la valeur dans l'élément (`Pair`, data class).
 - Paramètre d'une URI (deep link, redirection OAuth) → `uri.getQueryParameter("nom")`, jamais un
   `split("?")` / `split("=")` : l'ordre et le nombre de paramètres ne sont pas garantis.
-- Texte saisi → `toIntOrNull()` / `toLongOrNull()` avec repli explicite, jamais `toInt()`.
+- Texte saisi → `toIntOrNull()` / `toLongOrNull()` avec repli explicite, jamais `toInt()` ; saisie numérique
+  filtrée par `in '0'..'9'`, pas `isDigit()`.
 
 ## Pas de fonction locale
 

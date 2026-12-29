@@ -13,3 +13,8 @@ paths:
 - `maxInstances` et délai d'appel sortant posés.
 - Valeurs partagées avec l'app (région, URI de retour, noms) changées des deux côtés dans le même
   ticket.
+- Fonction ouverte à l'auth anonyme : quota par uid ; un état en mémoire est propre à chaque fonction
+  et à chaque instance.
+- Ne renvoyer à l'app que les champs qu'elle lit.
+- Échec du service tiers : `HttpsError` au code adapté, statut seul dans le message, et un journal.
+- Nouveau paramètre facultatif tant que `minimumVersion` admet une version qui ne l'envoie pas.

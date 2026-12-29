@@ -1,36 +1,42 @@
-# A12 — Catalogue de versions et wrapper Gradle (`gradle/`)
+# A12 — Catalogue de versions et wrapper Gradle
 
 Dossiers : `gradle/`.
+Chemins depuis la racine du dépôt ; code Kotlin relatif à `app/src/main/java/fr/harmoniamk/statsmkworld/`, ressources à `app/src/main/`.
 Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Source unique des versions de dépendances et de plugins, consommée par `build.gradle.kts` et `app/build.gradle.kts`.
-Fixe aussi la version de Gradle utilisée par `gradlew`.
-Aucun code applicatif.
+Source unique des versions de bibliothèques et de plugins du projet (`libs.versions.toml`).
+Fixe la version de Gradle et l'empreinte de sa distribution (wrapper).
+Aucun code applicatif ; tout le module `:app` en dépend à la compilation.
 
 ## Fonctionnalités
 
-- Aucune visible par l'utilisateur.
-- Build reproductible : versions fixes (ni plage ni `+`), Gradle 9.4.1 avec somme de contrôle.
+Aucune visible par l'utilisateur. Capacités de build :
+- versions centralisées, accès typé `libs.…` et `libs.plugins.…` ;
+- versions Compose et Firebase fixées par leur BOM ;
+- build reproductible du point de vue de Gradle : distribution contrôlée par SHA-256.
 
 ## Éléments clés
 
-- `[versions]` — 30 entrées, toutes référencées. Repères : AGP 9.2.1, Kotlin 2.3.21, KSP 2.3.9, BOM Compose 2026.06.00, BOM Firebase 34.15.0, Hilt 2.60, Room 2.8.4, Retrofit 3.0.0, OkHttp 5.4.0.
-- `[libraries]` — tous les alias sont utilisés par `app/build.gradle.kts`. Artefacts Compose UI / Material et Firebase sans version : la BOM la fixe.
-- `[plugins]` — 9 plugins, déclarés `apply false` à la racine et appliqués dans `app/`, tous par `alias(…)`.
-- `protobufKotlinLite` — sert à la fois au runtime `protobuf-kotlin-lite` et au compilateur `protoc`, qui restent donc alignés.
-- `gradle-wrapper.properties` — distribution `bin`, `distributionSha256Sum`, `validateDistributionUrl=true`.
-- `gradle-wrapper.jar` — SHA-256 identique à celle publiée par Gradle pour 9.4.1 ; celle de la distribution aussi.
+- `[versions]` : 30 clés, toutes référencées au moins une fois.
+- `[libraries]` : tous les alias sont utilisés dans `app/build.gradle.kts`.
+- `[plugins]` : 9 plugins, déclarés `apply false` à la racine puis appliqués par alias dans `:app`.
+- Outillage : Gradle 9.4.1, AGP 9.2.1, Kotlin 2.3.21, KSP 2.3.9, plugin Protobuf 0.10.0.
+- BOM : Compose 2026.06.00, Firebase 34.15.0.
+- `google-protobuf-protoc` : compilateur `protoc`, sur la même version que le runtime (`protobufKotlinLite`).
+- `gradle-wrapper.properties` : distribution `bin`, `distributionSha256Sum`, `validateDistributionUrl=true`.
 
 ## Dépendances et flux
 
-- `gradlew` → `gradle-wrapper.properties` → téléchargement et contrôle de Gradle → `settings.gradle.kts` (dépôts) → catalogue `libs` → `build.gradle.kts` puis `app/build.gradle.kts`.
-- Utilisé par : la racine (A13) et `app/` (A10). `functions/` (A11) a son propre `package.json`, hors catalogue.
-- Contrainte : `android.builtInKotlin=false` et `android.newDsl=false` (`gradle.properties:25-26`) tant que `kotlin-android` est appliqué (AUDIT D1).
+- Utilise : Google Maven, Maven Central, Gradle Plugin Portal (dépôts dans `settings.gradle.kts`), `services.gradle.org`.
+- Utilisé par : `build.gradle.kts` (plugins), `app/build.gradle.kts` (plugins, dépendances, artefact `protoc`).
+- Flux : `gradlew` → wrapper → distribution Gradle vérifiée → catalogue → plugins et dépendances de `:app`.
+- Familles tirées : AndroidX (Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, Splashscreen, AppCompat), Compose Material 2 et 3, Hilt, Retrofit / OkHttp / Moshi, Coil 3, Lottie, Protobuf Lite, Firebase, ML Kit Translate.
 
 ## Données et intégrations
 
-- SDK tiers versionnés ici : Firebase (Database, Auth, Remote Config, Crashlytics, Analytics, Functions), ML Kit Translate, Retrofit / OkHttp / Moshi, Coil, Lottie.
-- Dépôts : Google et Maven Central, plus le portail de plugins Gradle (`settings.gradle.kts:1-20`) ; distribution : `services.gradle.org`.
-- Aucun secret ni configuration d'environnement dans la zone.
+- Stockage : aucun ; Room, DataStore et Protobuf sont seulement versionnés ici.
+- SDK externes : Firebase (Database, Auth, Remote Config, Crashlytics, Analytics, Functions), ML Kit Translate.
+- Firebase Analytics n'est appelé nulle part dans le code Kotlin : collecte automatique du SDK.
+- Secrets : aucun dans la zone. Ils viennent de `local.properties`, lu par `app/build.gradle.kts:15-18`.

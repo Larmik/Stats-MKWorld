@@ -44,7 +44,8 @@ Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.
 ## Couche données sans UI
 
 - Pas d'`Activity`, de launcher de permission ni de `currentActivity` dans un repository :
-  l'interaction système se fait dans l'UI, le repository n'expose que l'état.
+  l'interaction système se fait dans l'UI (launcher dans `MainActivity`, l'écran collecte son
+  résultat), le repository n'expose que l'état.
 
 ## UseCase ou repository
 
@@ -65,7 +66,7 @@ Un écran = `screen/<feature>/` avec `<Feature>Screen.kt` + `<Feature>ViewModel.
 - `model/local/WarDetails`, `Stats`…, `model/selectors/` : présentation, calcul, sélection.
 - Conversion par constructeurs dédiés ; stats calculées à la demande en mémoire, sans cache.
 - Modèle lu par `getValue` : `var` avec défaut sur chaque champ (sauf modèle seulement écrit, `Tag`).
-- Enum persisté : par `name` ou valeur explicite ; `Maps` (ordinal) ne s'étend qu'en fin.
+- Enum persisté : par `name` ou valeur explicite, relu avec repli (ni `valueOf` ni index direct) ; `Maps` (ordinal) ne s'étend qu'en fin.
 
 ## Async, configuration, secrets
 

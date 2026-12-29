@@ -32,3 +32,5 @@ paths:
 - L'état en mémoire des repositories `@Singleton` (`SeasonRepository.seasonFilter`) est remis à zéro.
 - La déconnexion exclut toute synchro en cours, workers compris (même verrou ou annulation),
   avant d'effacer.
+- La confirmation avertit de toute donnée non reçue par RTDB : `pendingWars` et
+  `hasUnsentCurrentWar()`.
