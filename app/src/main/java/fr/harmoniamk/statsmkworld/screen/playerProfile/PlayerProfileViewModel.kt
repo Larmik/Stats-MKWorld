@@ -213,7 +213,9 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            _state.value = _state.value.copy(debugPlayerId = remoteConfigRepository.debugPlayerId())
+            // Lu avant la copie de l'état : sinon un état périmé (sans joueur) serait réécrit.
+            val debugPlayerId = remoteConfigRepository.debugPlayerId()
+            _state.value = _state.value.copy(debugPlayerId = debugPlayerId)
         }
         dataStoreRepository.lastUpdate
             .filter { it > NEVER_FULLY_SYNCED }
@@ -409,8 +411,8 @@ class PlayerProfileViewModel @AssistedInject constructor(
 
     fun onResume() {
         viewModelScope.launch {
-            _state.value =
-                _state.value.copy(notificationsEnabled = notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() == true)
+            val enabled = notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() == true
+            _state.value = _state.value.copy(notificationsEnabled = enabled)
         }
     }
 }
