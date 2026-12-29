@@ -42,7 +42,7 @@ Conventions de maintenance (`.claude/conventions/documentation.md`) :
 
 ## 3. Performance
 
-- [ ] 🟡 **P7 — Coût du calcul de stats et de la recomposition au changement de saison : reste à mesurer sur device (#90).** **Reste, manette en main** : (1) mesures avant/après (Perfetto/CPU profiler : durée de `computeState`/`computeRankings`, jank au changement de saison) à consigner ici ; (2) calcul paresseux « fenêtre/vue visible » de `StatsFullViewModel` (non fait : il supprimerait le switch instantané all-time/5/10 et Individuelles/Équipe, à n'engager que si la mesure montre que le pré-calcul reste dominant) ; (3) recomposition counts (Layout Inspector) sur `StatsFullScreen`/`StatsRankingScreen`/`WelcomeScreen` — à la lecture, aucun calcul en composition ni clé de liste fautive, mais `SectionSelectors` (lambdas recréées) et les `Stats` (`List` non stables) invalident toutes les cartes à chaque recomposition, à confirmer avant d'ajouter `remember`/`@Immutable`. *Prévention : `viewmodel.md`.* **Suivi : #146.**
+- [ ] 🟡 **P10 — `MKText` recomposé à chaque frame au passage à « 10 dernières » (Accueil).** `onTextLayout` ([MKText.kt:37](../app/src/main/java/fr/harmoniamk/statsmkworld/ui/MKText.kt)) réduit la police de 10 % tant que le texte est tronqué : environ 33 frames, 365 compositions au total pour l'action, sans jank médian. La boucle existait déjà dans `24e3ada`, mais n'y a été vue qu'au premier passage (380 compositions, puis 113) : la taille réduite restait mémorisée. La clé `resolvedText` du `remember` la remet à zéro à chaque changement de libellé, d'où la répétition (lien déduit du code) ; rendu à l'écran du libellé non vérifié. Conditions de mesure : [TECHNICAL.md § 3](TECHNICAL.md#coût-du-changement-de-saison-mesures-sur-device). *Prévention : —.* **Suivi : #541.**
 
 ---
 
@@ -94,7 +94,7 @@ Aucune entrée ouverte.
 1. **A4** (#126 — déploiement des Cloud Functions, puis rotation du secret), **A2** (#129 — règles RTDB, console).
 
 ### Lot 2 — Fluidité (≈ 1 j)
-2. **P7** (#146, mesures device).
+2. **P10** (#541 : recomposition en boucle de `MKText`).
 
 ### Lot 3 — Refactoring structurel (itératif)
 3. Reste : **C2** (#125), **C5** (#127).
@@ -124,7 +124,8 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Filtre d'écran non hérité par les enfants | Segment de route ajouté à une partie seulement des écrans enfants | `viewmodel-filtres.md` |
 | Saisie de course faussée | Compteur sans plancher, line-up reconstruite hors des positions de la course | `stats-calculs.md` ; `stats-shocks-bagging.md` |
 | Moyennes et classements faussés (B35) | Moyenne de points reconvertie en position, manches non courues comptées ou courues exclues, tri sans seuil | `stats-calculs.md` § classements et positions moyennes |
-| Calcul sur le thread UI / calcul redondant (P7) | Construction `WarDetails` / agrégats hors `withContext`, reconstruction par élément | `viewmodel.md` § agrégation de wars |
+| Calcul sur le thread UI / calcul redondant | Construction `WarDetails` / agrégats hors `withContext`, reconstruction par élément | `viewmodel.md` § agrégation de wars |
+| Recomposition en boucle (P10) | Taille de police ajustée à chaque `onTextLayout`, remise à zéro à chaque changement de libellé | — |
 | Écoute Firebase trop large | Écouteur ou lecture posé sur la racine ou un id vide | `data-repositories.md` § `suspend` / `Flow` |
 | Rafales réseau | Parallélisme non borné vers MKCentral | `data-network.md` |
 | I/O au démarrage | Appel réseau bloquant le routage | `kotlin-android.md` § threading |
