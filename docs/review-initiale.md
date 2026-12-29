@@ -36,7 +36,7 @@ Par zone : relevés bruts, puis constats nouveaux, comptés dans la zone qui por
 
 Rapprochements : l'inset de la barre de navigation (`ui/BaseScreen.kt:138`), relevé par A05 et A09, ne compte qu'une fois (O24). La langue des mois, relevée par A01 et A07, aussi (O3). La légende du Momentum de l'Accueil, relevée par A10 dans un fichier de A07, est comptée en A07 (O20).
 
-**Déjà suivis, à ne pas ticketer de nouveau** : A2 (#267 ; #129 fermée), A4 (#126), B35 (#31), C2 (#125), C5 (#127), P7 (#146), T1 à T3 (#110), D1.
+**Déjà suivis, à ne pas ticketer de nouveau** : A2 (#267 ; #129 fermée), A4 (#126), B35 (#31), C2 (#125), C5 (#127), P10 (#541), T1 à T3 (#110), D1.
 
 ### À savoir avant la prochaine recette
 

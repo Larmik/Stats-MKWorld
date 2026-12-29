@@ -123,7 +123,59 @@ Conventions de recomposition à respecter pour tout nouvel écran ou composant :
 - **Helpers du roster hôte d'une war** (`extension/MKCTeamExtension.kt`, sur `MKCTeam?`, arg = `war.teamHost` ; équipe absente du cache = roster inconnu) : `hostRoster(id)` (roster, `null` s'il n'est pas de l'équipe en cache), `hostDisplayTeam(id, unknownName)` (`TeamEntity` : avatar de l'équipe, `id` = rosterId, nom/tag du roster ; repli sur `TeamEntity.unknown(id, unknownName)` si le roster est absent, libellé fourni par l'appelant) ; l'id du roster hôte est `war.teamHost`. Utilisés par `WarCellHeader.of` (cellules de war), `AddTrackViewModel`, `WarDetailsViewModel`, `CurrentWarViewModel`, `CurrentWarActionsViewModel`, `EditTabViewModel`.
 - **Calcul de stats hors du thread UI, annulable** : par défaut, la chaîne d'un `StateFlow` de VM s'exécute sur le thread UI (`viewModelScope` = `Main.immediate`). Les ViewModels qui agrègent des wars (`StatsFullViewModel`, `StatsRankingViewModel`, `MapDetailViewModel`, `OpponentDetailViewModel`, `WelcomeViewModel`, `WarListViewModel`, `PeriodViewModel`) suivent le même schéma : (1) les sources sont combinées en valeur légère (`combine(…, ::Sources)` — data class privée — ou `Pair`/`Triple`) ; (2) la branche de calcul est un **`mapLatest`** (ou `flatMapLatest`) : une nouvelle émission (saison, filtre Amicaux/Officiels, mode Indiv/Équipe, tri) **annule** le calcul devenu obsolète, et à la sortie du `withContext` un résultat obsolète n'est pas émis ; (3) dans ce `mapLatest`, lectures Room / DataStore / Firebase et champs légers du `State` (`seasons`, `selectedSeasonNumber`) restent sur le collecteur (dans `StatsFullViewModel.computeState`, avant le `withContext`), tandis que **toute** la portion CPU — construction des `WarDetails`/`War` (`map { WarDetails(War(it)) }`), `withFullStats`, `computeState`/`computeRankings`, podiums, groupages et tris — est dans `withContext(Dispatchers.Default)`. `MapDetailViewModel` et `OpponentDetailViewModel` combinent wars, saisons et mode Indiv/Équipe (`combine(…, ::Triple)`) devant un seul `mapLatest`, qui lit l'utilisateur courant sur le collecteur puis, dans `withContext(Default)`, filtre les wars (saison, genre, 12p, équipe) et construit les `WarDetails` avant le calcul de la vue (`MapDetailViewModel` lit aussi `getPlayers()`/`getTeams()` avant le `withContext`). `PeriodViewModel` lit `getPlayers()` **une seule fois** sur le collecteur, puis filtre, construit les `WarDetails` et agrège par joueur (`withPlayersList` par war, avec `preloadedPlayers` = liste lue) dans un seul `withContext(Default)`. **`withContext` ciblé préféré à `.flowOn(Dispatchers.Default)`** (qui relocaliserait les lectures) — cf. `.claude/rules/viewmodel.md`. Aucune valeur affichée ne change (`stats-calculs.md`). `PlayerMapsRankingScreen`/`PlayerOpponentsRankingScreen` mémoïsent le tri **et** la conversion vers `PodiumEntry` via `remember(sortIndex, source, …)` (`ui-compose.md`).
   - **État de chargement au changement de saison** : le compute étant off-main mais non instantané, un `State.loading` est posé **immédiatement à `true`** par `onSeasonSelected` (dans `_state`) sur `StatsFullViewModel`, `WelcomeViewModel` et `StatsRankingViewModel` ; le compute émet ensuite `loading = false`. Re-choisir la saison ou le filtre déjà actif ne fait rien (la source n'émettrait pas et `loading` resterait à `true`). Le chargement est **circonscrit à la zone de données** (spinner à la place de la `LazyColumn` ; sur l'Accueil, c'est un élément de la `LazyColumn`, sous la salutation), les **sélecteurs de header restent visibles** : dropdown de saison (slot `headerTrailing` de `BaseScreen`, toujours hors du bloc en chargement → ne disparaît jamais), + segmenteds scope/période (`StatsFullScreen`), onglets/recherche/tri/curseur (`StatsRankingScreen`), carte de salutation + segmenté Moi/Équipe (`WelcomeScreen`). Sur Classements, `onSeasonSelected` pose `loading` via `recompute()` (conserve seasons/listes) et les interactions légères (onglet/tri/recherche/curseur) ne touchent pas à `loading` ; le curseur « Minimum : N » revient à 1 au changement d'onglet, de saison ou de filtre, pas à la reprise de collecte. **Sur `StatsFullViewModel`**, `onSeasonSelected` pose `loading` sur le state courant : le spinner s'affiche **sans vider le header ni les données**. `WarListViewModel` non concerné (calcul léger).
-  - **Dédup des lectures Room invariantes (accélération réelle, iso-résultat `stats-calculs.md`)** : toute lecture Room/DataStore **invariante** (indépendante de la fenêtre/scope) doit être lue **une fois** en amont et passée en paramètre, jamais répétée dans une boucle par fenêtre/vue. Dans `StatsFullViewModel.computeState`, la liste des équipes adverses (`opponentTeams`) est lue une fois et passée à `computeOpponentRankings` ; le tri chronologique des contributeurs réutilise `chronologicalWars` ; les membres (`getPlayers()` sans les alliés) sont lus une fois et passés à `computeContributorsByWindow`. **Coût unitaire** : `withFullStats`/`withFullTeamStats` sont des calculs purs **sans lecture Room** ; `withFullStats` agrège ses circuits directement sur ses `WarDetails` ; `withFullTeamStats` reçoit les `WarDetails` déjà construits et indexe les wars par id d'équipe en une passe. Le nombre d'appels reste **N membres × 3 fenêtres** (contributeurs), **2 × 3** (player/team) et **6×** `withFullTeamStats` : le calcul paresseux « fenêtre/vue visible » n'est pas engagé tant que la mesure device ne le justifie pas (audit P7).
+  - **Dédup des lectures Room invariantes (accélération réelle, iso-résultat `stats-calculs.md`)** : toute lecture Room/DataStore **invariante** (indépendante de la fenêtre/scope) doit être lue **une fois** en amont et passée en paramètre, jamais répétée dans une boucle par fenêtre/vue. Dans `StatsFullViewModel.computeState`, la liste des équipes adverses (`opponentTeams`) est lue une fois et passée à `computeOpponentRankings` ; le tri chronologique des contributeurs réutilise `chronologicalWars` ; les membres (`getPlayers()` sans les alliés) sont lus une fois et passés à `computeContributorsByWindow`. **Coût unitaire** : `withFullStats`/`withFullTeamStats` sont des calculs purs **sans lecture Room** ; `withFullStats` agrège ses circuits directement sur ses `WarDetails` ; `withFullTeamStats` reçoit les `WarDetails` déjà construits et indexe les wars par id d'équipe en une passe. Le nombre d'appels reste **N membres × 3 fenêtres** (contributeurs), **2 × 3** (player/team) et **6×** `withFullTeamStats` : le calcul paresseux « fenêtre/vue visible » n'est pas engagé ([mesures sur device](#coût-du-changement-de-saison-mesures-sur-device)).
+
+#### Coût du changement de saison (mesures sur device)
+
+**Méthode** : Pixel 7, 12p, même compte, mêmes nombres de wars affichés sur Stats dans les deux builds. Traces Perfetto et framestats par adb ; builds variante debug, non debuggables, profileables, sans R8, compilés `speed`. Médiane [min à max], N=7 après une répétition de chauffe. L'écart est le **cumul `24e3ada` (avant) → `master` `0bf144d` (après)**, 409 commits, et non le gain de #145 (l'isoler demanderait de mesurer `986d6a1`). Le build « avant » a reçu des patchs temporaires non commités (connexion OAuth par la fonction serveur, 8 circuits ajoutés depuis, écritures Firebase neutralisées comme dans « après »), sans toucher aux calculs. Séries passées en bloc, « avant » puis « après », sans alternance.
+
+**Durée du calcul** (ms, avant → après) :
+
+| Calcul | Historique | S3 | S4 |
+|---|---|---|---|
+| `computeState` | 425 [375-457] → 223 [199-248] | 202 [172-217] → 121 [84-157] | 181 [135-199] → 148 [105-164] |
+| `computeRankings` | 258 [210-343] → 193 [185-204] | 95 [68-176] → 117 [92-167] | 108 [92-148] → 92 [81-138] |
+| Accueil | 112 [43-127] → 62 [39-74] | 35 [10-66] → 13 [10-18] | 53 [24-58] → 13 [8-22] |
+
+Test de permutation : gains solides pour `computeState` Historique et S3, `computeRankings` Historique, Accueil S4 (p = 0,0006) ; probables pour `computeState` S4, Accueil Historique et S3 ; non démontrés pour `computeRankings` S3 et S4.
+
+**Tap → fin du calcul** (médiane ms, latence adb comprise, Historique / S3 / S4) :
+
+| Écran | Avant | Après |
+|---|---|---|
+| Accueil | 315 / 278 / 238 | 151 / 116 / 114 |
+| Stats | 503 / 293 / 271 | 331 / 218 / 237 |
+| Classements | 354 / 203 / 223 | 303 / 223 / 208 |
+
+**Jank au changement de saison** (Historique / S3 / S4) :
+
+| Écran | Frames janky (plateforme, total sur 7 actions), avant → après | Pire frame (médiane ms), avant → après |
+|---|---|---|
+| Accueil | 2/6/2 → 8/9/10 | 9,5 (N=6) / 16 (N=4) / 14 (N=6) → 28/23/17 |
+| Stats | 12/9/9 → 8/11/6 | 37/28/28 → 31/36/33 |
+| Classements | 8/8/9 → 11/11/8 | 40/37/48 → 60/56/66 |
+
+- Accueil : comparaison non valide. Dans les traces de composition, le loader au changement de saison est composé dans 0 action sur 9 « avant » (cause non prouvée) et 8 sur 9 « après », où les cartes sont recréées.
+- Stats : aucun écart démontré. Classements : hausse possible de la pire frame, non établie ; médiane de 2 frames > 16,7 ms des deux côtés.
+- Bascules fenêtre / vue : aucun jank médian observé, couverture partielle (aucune frame exploitable pour une partie des actions).
+
+**Compositions par action** (traces de composition, N=2, à la place du Layout Inspector ; les « skips » ne sont pas comptés). Totaux peu comparables entre builds, des composables ayant été ajoutés :
+
+| Action | Avant | Après |
+|---|---|---|
+| Stats, saison | environ 742-744 | 703-759 |
+| Stats, fenêtre | 259-343 | 261-305 |
+| Stats, vue | 442-500 | 419-466 |
+| Classements, saison | 1099-1122 | 1320-1369 (composables en plus, pas des cellules recomposées plus souvent) |
+
+L'Accueil au changement de saison n'est pas comparable (loader).
+
+**Non retenu** :
+- Calcul paresseux fenêtre / vue : `computeState` reste la plus grosse part de l'attente sur Stats (223 ms sur environ 331 en Historique), mais hors du thread UI, sous 250 ms, avec loader, et les bascules ne recalculent rien. Gain inconnu, la répartition par fenêtre et par vue n'étant pas mesurée. À rouvrir si l'attente gêne.
+- `remember` sur `SectionSelectors` : au changement de saison et de vue, la racine n'est pas recomposée (vaut pour l'onglet Stats ; fiche joueur non mesurée) ; au changement de fenêtre, les cartes concernées doivent l'être.
+- `@Immutable` / `@Stable` sur `Stats` : aucun gain visible dans les données ; annotation non testée.
+
+**Non mesuré (limites de ces mesures)** : Layout Inspector, tri des podiums (seul cas où `SectionSelectors` pourrait recomposer des cartes non concernées), cartes hors écran, 24p, premier chargement, release avec R8, répartition interne de `computeState`, égalité de toutes les valeurs affichées entre `24e3ada` et `master`.
 
 ### Gestion des States Compose
 
