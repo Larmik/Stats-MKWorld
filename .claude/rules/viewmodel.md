@@ -73,6 +73,6 @@ val state = combine(getWars(), _seasonFilter, getSeasons(), _kindFilter, ::Sourc
     .mapLatest { (wars, seasonFilter, seasons, kindFilter) ->
         val season = seasonFilter.resolve(seasons)                       // collecteur
         val stats = withContext(Dispatchers.Default) { wars.map { WarDetails(War(it)) }.withFullStats(…) }
-        State(seasons = seasons, stats = stats)
+        _state.value.copy(seasons = seasons, stats = stats)
     }
 ```

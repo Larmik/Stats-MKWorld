@@ -18,6 +18,7 @@ paths:
   (positions 1..12) : pas de clé exigée (une clé sur une plage fixe est tolérée).
 - Jamais de clé recalculée à chaque frame (`UUID.randomUUID()`).
 - Un helper `LazyListScope` à clés reçoit un préfixe ou un id de l'appelant.
+- Carte conditionnelle dans une liste à `spacedBy` : la condition entoure l'`item {}`.
 
 ## Type de State
 

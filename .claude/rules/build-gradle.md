@@ -26,10 +26,12 @@ paths:
 - Tout motif de secret figure à la fois dans `.gitignore` et dans le deny de `.claude/settings.json`.
 - Une dépendance sans usage (ni import, ni effet à l'exécution ou à la génération) est retirée du
   module et du catalogue.
+- Un artefact importé directement est déclaré au catalogue : ne pas compter sur la transitivité.
 - Icônes Compose via `painterResource(id = R.drawable.…)` ; jamais `Icons.Default.*` tant que
   l'artefact material-icons n'est pas une dépendance déclarée (compile, mais crashe à l'exécution
   quand il n'est visible que transitivement).
 - Wrapper : `distributionSha256Sum` mis à jour avec `distributionUrl` ; montée par
   `./gradlew wrapper`.
 - Clé de `[versions]` = nom de la famille, pas d'un de ses artefacts ; alias en kebab-case.
+- Générateur, plugin et runtime d'une même famille partagent la même clé de version.
 - `localeFilters` limité aux langues de `res/` (`en`, `fr`).

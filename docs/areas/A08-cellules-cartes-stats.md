@@ -1,4 +1,4 @@
-# A08 — Cellules et composants de stats partagés (`ui/cells/`, `ui/stats/`)
+# A08 — Cellules et composants de stats partagés
 
 Dossiers : `ui/cells/`, `ui/stats/`.
 Chemins relatifs à `app/src/main/java/fr/harmoniamk/statsmkworld/`, sauf mention contraire.
@@ -6,61 +6,47 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Bibliothèque de composables métier partagés : cellules (war, course, joueur, équipe, profil) et cartes de stats (bilan, podium, distribution, Top / Bot).
-Les composants reçoivent des valeurs déjà calculées ; seules les cellules de war ont un ViewModel, pour résoudre les équipes.
-Aucun écran autonome ici : `RankingListScreen` est le squelette commun de six classements entiers.
+Composants Compose partagés par les écrans : cellules de war, de course, de joueur et de profil (`cells/`).
+Cartes, podiums, histogramme et squelette de classement des écrans de statistiques (`stats/`).
+Affichage seulement : les valeurs viennent des VM et de `model/local`, sauf deux VM de cellule de war et le pied Top 6 / Bot 6.
 
 ## Fonctionnalités
 
-- **Bannière « En direct »** de l'Accueil : 12 ou 24 joueurs, adversaire, score net, écart, courses restantes ; appui → war en cours.
-- **Cellule de war** : 12p = pastille V/N/D, écusson, adversaire, date, badge de tournoi, score net, écart, courses gagnées ; 24p = podium des scores nets, bordure selon l'issue. Se met à jour en place.
-- **Carte « Score du match »** : hôte et adversaire(s), écart coloré, pénalités, total d'éclairs, badge de tournoi cliquable, courses restantes en option.
-- **Tuile de course** : circuit, tag, éclairs (1 à 3 icônes, puis une icône et « ×n »), score, écart ; sert aussi à choisir un circuit.
-- **Cellule joueur + éclairs** : − / + bornés (0 à 3 éclairs, position 1 à 12 ou 24), cibles de 48 dp.
-- **Profil** : carte d'identité, informations sur 2 colonnes, ligne membre / allié avec pastille de rôle, ligne de réglage.
-- **Stats** : bilan V/N/D, tuiles valeur + libellé, podiums Top 3 / Flop 3 (complets ou message), histogramme des positions avec Top 6 / Bot 6, Top / Bot 5→2, bouton ⓘ, jauge des assistants.
-- **Classements entiers** : grille de 3 cellules par ligne, chargement, état vide.
+- **Résultat de war** : ligne 12p (pastille V/N/D, adversaire, date, badge de tournoi, score net, écart, « Courses gagnées : n/12 ») ; variante 24p en podium de 3 équipes, bordure selon l'issue.
+- **War en cours** : bannière « En direct · 12 joueurs » de l'Accueil, score, écart, courses restantes.
+- **Résumé de war** : carte de score (pénalités, écart coloré, badge de tournoi cliquable, total de shocks) et grille des courses jouées.
+- **Course / circuit** : cellule à hauteur fixe (image, nom, tag, éclairs, score) ou en sélection ; en-tête de course ; intermission réduite au circuit d'arrivée.
+- **Saisie joueur** : position et éclairs par boutons − / + bornés (éclairs 0 à 3).
+- **Listes et profil** : ligne générique, sélection ✓, médaillon photo / initiales, pastille de rôle, carte Informations, ligne de réglage ou d'interrupteur.
+- **Stats** : bilan V/N/D, tuiles, bouton ⓘ, distribution des positions, Top / Bot 5→2 équipe et adversaire, podiums Top 3 / Flop 3, grille et écran de classement entier.
 
 ## Éléments clés
 
-`ui/cells/`
-
-- `WarCell` + `WarCellViewModel` — cellule d'historique, VM en cache par `war.id`, `onWarChanged` repousse la war.
-- `CurrentWarBanner`, `CurrentWarCell` + `CurrentWarCellViewModel` — bannière de l'Accueil, clé `current-<id>`.
-- `WarCellHeader` — partie commune des deux états : `pending` (sans équipes), `of` (équipes résolues).
-- `WarSummaryCells` — `WarScoreCard`, `WarTracksSection`, communs au détail de war et à la war en cours.
-- `MKTrackCell` — tuile de course ou de circuit ; `TrackCellHeight`, hauteur uniforme qui suit l'échelle de police.
-- `TrackHeaderCard` — en-tête d'une course (résumé de saisie, détail).
-- `PlayerShockCell` — éclairs et position ; `StepperSlot` / `StepperButton` privés.
-- `PlayerCell` — résultat de recherche MKCentral (drapeau, pseudo).
-- `PlayerMedallion` — médaillon joueur unique, initiales sous la photo ; `TeamCrest` — écusson d'équipe.
-- `OutcomeChip` — pastille V / N / D.
-- `MKListRow`, `MKListRowChevron`, `MKListRowCheck`, `playerAvatarColor` — ligne de liste générique.
-- `ProfileCells` — `RolePill`, `ProfilePersonCard`, `ProfileInfoCard`, `ProfileMemberRow`, `ProfileSettingRow`.
-
-`ui/stats/`
-
-- `MKStatCard` — `StatCard`, `Eyebrow`, `SectionLabel`, `StatHeaderCard`, `BalanceCard`, `StatTileCell`.
-- `MKPodiumCell` — `PodiumEntry`, `PodiumRow`, `PodiumCell`, `initialsOf`.
-- `MKPodiumSectionCard` — `PodiumSectionCard`, `PodiumOrMessage`, `SeeAllLink`.
-- `PodiumGrid` — `podiumRows`, grille en `LazyListScope`.
-- `MKDistributionCard` — `DistributionChart`, `DistributionFooter`.
-- `MKTopBottomStatsCard` — `TopBottomColumns`, `hasDisplayableTopBottom` (même filtre pour le rendu et le masquage).
-- `MapStatsSections` — `mapStatsDetailSections`, commun aux fiches Adversaire et Circuit.
-- `RankingListScreen` — `RankingFrame` et squelette de six classements.
-- `MKStatInfoButton`, `ProgressCard`.
+- `WarCell` / `WarCellViewModel` : cellule d'historique ; le VM suit la war reçue, l'équipe hôte et la table des équipes.
+- `CurrentWarBanner` / `CurrentWarCell` / `CurrentWarCellViewModel` : bannière de la war en cours.
+- `WarCellHeader` : partie d'état commune aux deux VM (`pending` avant résolution des équipes, `of` après).
+- `WarScoreCard`, `WarTracksSection` (`WarSummaryCells.kt`) : résumé commun à la war en cours et au détail.
+- `MKTrackCell`, `TrackCellHeight`, `TrackHeaderCard` : représentation d'une course.
+- `PlayerShockCell` : steppers position / éclairs, cibles de 48 dp.
+- `MKListRow` (+ `MKListRowChevron`, `MKListRowCheck`), `playerAvatarColor` : ligne de liste unique.
+- `PlayerMedallion`, `TeamCrest`, `OutcomeChip`, `PlayerCell` : briques d'identité.
+- `ProfileCells.kt` : `RolePill`, `ProfilePersonCard`, `ProfileInfoCard`, `ProfileMemberRow`, `ProfileSettingRow`.
+- `MKStatCard.kt` : `StatCard`, `Eyebrow`, `SectionLabel`, `StatHeaderCard`, `BalanceCard`, `StatTileCell`.
+- `MKPodiumCell.kt` : `PodiumEntry`, `PodiumRow`, `PodiumCell`, `initialsOf` ; `MKPodiumSectionCard.kt` : `PodiumSectionCard`, `PodiumOrMessage`, `SeeAllLink`.
+- `MKDistributionCard.kt`, `MKTopBottomStatsCard.kt`, `MapStatsSections.kt` : distribution et Top / Bot.
+- `PodiumGrid.kt` (`podiumRows`), `RankingListScreen.kt` (`RankingFrame`, `RankingListScreen`) : classements entiers.
+- `MKStatInfoButton`, `ProgressCard` : explication ⓘ et jauge des assistants.
 
 ## Dépendances et flux
 
-- **Utilise** : `model/local` (`WarDetails`, `MapStats`, `Tournament`, `Maps`), `ScoringConstants`, `extension/` (couleurs, pourcentages, résolution d'équipe), primitives de `ui/` (`MKText`, `MKAsyncImage`, `MKDialog`, `BaseScreen`, `TournamentBadge`).
-- **Utilisé par** : tous les pôles, fiches, assistants de saisie, Profil, Annuaire, Debug ; les `toPodiumEntry` de `extension/` produisent les `PodiumEntry` ; `ui/MKCheckbox` reprend `MKListRowCheck`.
-- `ui/cells/` et `ui/stats/` dépendent l'un de l'autre (`StatCard` d'un côté, `PlayerMedallion` de l'autre).
-- **Cellule de war** : écran → `WarDetails` → VM → `combine(war, mkcTeam, observedTeams)` → état. Le premier rendu a déjà score, écart et issue ; noms et logos suivent.
-- **Stats** : VM d'écran → valeurs calculées → composant sans état. Seul calcul local : `percentShares` de Top 6 / Bot 6.
+- **Utilise** : `WarDetails`, `WarTrackDetails`, `MapStats`, `Tournament`, `Maps`, `ScoringConstants` ; extensions (`diffColor`, `positionColor`, `toTeamColor`, `percentShares`, `toPercentString`, `displayedMap`, `opponentTeam`, `hostDisplayTeam`) ; `ui/` (`MKText`, `MKAsyncImage`, `MKDialog`, `TournamentBadge`, `BaseScreen`, jetons de `Resources.kt`).
+- **Repositories** : seulement par les deux VM de cellule (`DatabaseRepository.observedTeams`, `DataStoreRepository.mkcTeam`).
+- **Utilisé par** : Accueil, Wars, Période, détail de war et de course, war en cours et actions, AddWar, AddTrack, EditTrack, Stats, Classements, fiches adversaire / circuit, Profil, Équipe, Annuaire, Debug. `extension/*RankingExtension.kt` et `TrackStatsExtension.kt` construisent les `PodiumEntry`.
+- **Flux d'une cellule de war** : état initial calculé sur la war reçue → `LaunchedEffect` + `onWarChanged` → `combine` avec équipe hôte et table des équipes → en-tête complet. Clés `war-{id}` et `current-{id}`.
+- **Exactitude (pôle 25)** : scores et écarts nets lus dans `WarDetails` ; issue par `outcome()` ; pourcentages du pied de distribution par `percentShares` (somme 100 %) ; aucune division entière ni arrondi local dans la zone.
 
 ## Données et intégrations
 
-- **Room** : table des équipes, par `DatabaseRepository.observedTeams`, en lecture seule.
-- **DataStore** : équipe de l'utilisateur, par `DataStoreRepository.mkcTeam`, en lecture seule.
-- **MKCentral** : photos et logos chargés par Coil via `MKAsyncImage`, aucun appel d'API.
-- Aucune écriture, aucun appel Firebase, aucune configuration ni secret dans la zone.
+- Aucune écriture, aucun appel réseau direct, aucun secret.
+- Lecture : table Room des équipes et proto DataStore de l'équipe, par les repositories.
+- Images MKCentral (logos, photos) via `MKAsyncImage` (Coil), chemin relatif préfixé par `mkcentralUrl` ; circuits, tournois et éclair en drawables embarqués.

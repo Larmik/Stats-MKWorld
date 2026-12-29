@@ -1,43 +1,41 @@
-# A11 — Cloud Functions : échange OAuth Discord
+# A11 — Cloud Functions (`functions/`)
 
 Dossiers : `functions/`.
-Code Kotlin relatif à `app/src/main/java/fr/harmoniamk/statsmkworld/`.
+Chemins depuis la racine du dépôt ; code Kotlin relatif à `app/src/main/java/fr/harmoniamk/statsmkworld/`, ressources à `app/src/main/`.
 Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Garder le client secret Discord hors de l'APK : deux fonctions serveur font les seuls appels Discord qui l'exigent.
-Elles échangent le code OAuth contre un token d'accès et révoquent ce token à la déconnexion.
-Elles ne tiennent aucun état et ne lisent ni n'écrivent la RTDB.
+Backend minimal de la connexion Discord : échange du code OAuth2 et révocation du token.
+Seul détenteur du client secret Discord, qui n'est donc plus embarqué dans l'APK.
+Aucun accès à la RTDB, aucune donnée persistée.
 
 ## Fonctionnalités
 
-- **Connexion via Discord** : `exchangeDiscordCode` rend le seul token d'accès ; le refresh token n'est pas transmis à l'app.
-- **Déconnexion** : `revokeDiscordToken` invalide le token chez Discord ; un échec ne bloque pas la déconnexion.
-- **Garde-fous** : session Firebase exigée (anonyme acceptée), paramètres contrôlés, `redirectUri` en liste blanche, 10 instances au plus par fonction, 10 appels par `uid` sur 10 minutes (en mémoire, par instance).
+- Connexion Discord : échange du code d'autorisation contre un token d'accès, avec PKCE facultatif (`functions/index.js:64`).
+- Déconnexion et « Recommencer » : révocation du token côté Discord (`functions/index.js:86`).
+- Protection : session Firebase exigée (anonyme acceptée), quota de 10 appels par uid sur 10 min, paramètres bornés à 512 caractères, URI de retour en liste blanche.
 
 ## Éléments clés
 
-- `setGlobalOptions` (`functions/index.js:8`) — région `europe-west1`, `maxInstances: 10`.
-- `clientId` / `clientSecret` (`:10-11`) — `defineString` et `defineSecret`.
-- `REDIRECT_URIS` (`:14`) — liste blanche, à garder identique à `DiscordApi.REDIRECT_URI`.
-- `requireAuth`, `requireString` — `unauthenticated`, `resource-exhausted` au-delà du quota ; `invalid-argument` si non-chaîne, vide ou plus de 512 caractères.
-- `postDiscord` (`:28`) — POST en Basic, 30 s au plus ; `unavailable` si injoignable, si réponse en erreur : `internal` (401), `resource-exhausted` (429), `unavailable` (5xx), `failed-precondition` sinon.
-- `exchangeDiscordCode` (`:46`), `revokeDiscordToken` (`:63`) — fonctions callable exportées.
+- `setGlobalOptions` (l.8) : région `europe-west1`, `maxInstances: 10` (par fonction).
+- `requireAuth` (l.21) : refuse sans `request.auth`, puis applique le quota en mémoire `recentCalls` et purge les uid inactifs.
+- `requireString` (l.34) : chaîne non vide, 512 caractères au plus.
+- `postDiscord` (l.42) : POST en Basic auth, délai de 30 s, traduction du statut HTTP en `HttpsError`, journaux sans donnée sensible.
+- `exchangeDiscordCode` (l.64) : `{code, redirectUri, codeVerifier?}` → `{access_token}` ; le refresh token n'est pas rendu.
+- `revokeDiscordToken` (l.86) : `{token}` → `{}`.
 
 ## Dépendances et flux
 
-- **Connexion** : `SignupViewModel.login` → `DiscordRepository.getToken` (attend l'auth anonyme) → `DiscordDataSource.callFunction` (60 s) → `exchangeDiscordCode` (`code_verifier` PKCE transmis s'il est fourni) → Discord `oauth2/token` → `access_token` → DataStore. L'app appelle ensuite elle-même `users/@me`.
-- **Déconnexion** : `PlayerProfileViewModel.onLogout` vide les données locales, puis `DiscordRepository.revokeToken` → `revokeDiscordToken` → Discord `oauth2/token/revoke`.
-- **Couplages manuels** : région (`functions/index.js:8` ↔ `datasource/network/DiscordDataSource.kt:44`), URI de retour (`:14` ↔ `api/DiscordApi.kt:13`), noms des fonctions et des champs (`datasource/network/DiscordDataSource.kt:53-56`, `:65`).
-- **Anti-CSRF et interception** : le `code_verifier` (PKCE) est créé dans l'app ; le `state` est créé et vérifié dans l'app (`screen/signup/SignupViewModel.kt:102`, `activity/MainViewModel.kt:91`), pas par le serveur.
-- **Dépendances npm** : `firebase-functions` 7.4.1 et `firebase-admin` 14.7.0 (dépendance paire obligatoire, non importée). Node 22.
+- Connexion : `SignupViewModel` → `DiscordRepository.getToken` (attend `signInAnonymously()`) → `DiscordDataSource.callFunction` (60 s) → `exchangeDiscordCode` → `discord.com/api/oauth2/token`.
+- Révocation : `PlayerProfileViewModel:361` et `SignupViewModel:137` → `DiscordRepository.revokeToken` → `revokeDiscordToken` → `discord.com/api/oauth2/token/revoke`.
+- `users/@me` est appelé directement par l'app, sans passer par les fonctions.
+- Valeurs partagées, alignées à ce jour : région (`index.js:8` / `DiscordDataSource.kt:44`), URI de retour (`index.js:14` / `DiscordApi.kt:13`), noms des fonctions et des champs.
+- Aucun lien avec `database.rules.json` : les fonctions ne lisent ni n'écrivent la RTDB.
 
 ## Données et intégrations
 
-- **Stockage** : aucun côté serveur. Token d'accès en Preferences DataStore côté app.
-- **API** : `https://discord.com/api/oauth2/token` et `/oauth2/token/revoke`.
-- **Secret** : `DISCORD_API_SECRET` dans Secret Manager de chaque projet Firebase ; ni dans le dépôt, ni dans l'app.
-- **Paramètre** : `DISCORD_API_CLIENT` (public), dans `functions/.env.<projet>` en local, ignoré par `.gitignore:43`.
-- **Déploiement** : `firebase.json:5-8`, manuel, projet passé par `--project` (pas de `.firebaserc`).
-- **Journaux** : chemin et statut, ou nom de l'erreur ; ni code ni token.
+- API : Discord OAuth2. SDK : `firebase-functions` 7.4.1, `firebase-admin` 14.7.0 (non importé par le code, mais dépendance pair requise de `firebase-functions`), Node 22.
+- État : `Map` en mémoire, perdue à l'arrêt de l'instance.
+- Configuration (emplacements) : secret `DISCORD_API_SECRET` dans Secret Manager ; paramètre `DISCORD_API_CLIENT` dans `functions/.env.<projet>`, ignoré par git (`.gitignore`), jamais commité, lecture refusée dans `.claude/settings.json`.
+- Déploiement manuel, déclaré dans `firebase.json:5` ; pas de `.firebaserc` suivi.

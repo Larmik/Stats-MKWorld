@@ -25,10 +25,14 @@ paths:
 - Une clé devenue inutilisée est retirée des deux fichiers.
 - Un modèle expose un id ou un enum, jamais un libellé affiché (ni comparé).
 - Jargon conservé en anglais dans `values-fr/` : War, Shocks, Winrate, Roster, Momentum, Top / Flop,
-  Intermission. « Allié » se traduit.
-- Libellé compté : `<plurals>`, écran Debug compris. L'app tutoie.
+  Intermission, Bot, Tops / Bottoms, Tab, line-up, baggeur. « Allié » se traduit.
+- Libellé compté : `<plurals>`, écran Debug compris, avec le nombre réellement affiché (pas la taille
+  de la fenêtre). L'app tutoie.
+- Un mois ou un jour en toutes lettres suit la langue des textes (`app_language`), pas
+  `Locale.getDefault()`.
+- Arguments toujours positionnels (`%1$s`, `%2$d`) ; apostrophe `\'` dans les deux fichiers.
 - En anglais : *race* pour une course, *track* pour un circuit, *shocks* pour les éclairs ; ni
   *map* ni *lightning*.
-- Date affichée : `dd/MM/yyyy` dans les deux langues.
+- Date affichée : `dd/MM/yyyy` ; mois en lettres admis pour un en-tête de groupe ou la date longue d'une fiche.
 - L'explication `info_*` décrit la période et la vue affichées ; la relire quand le calcul change.
 - Attente et champ de recherche : « … », pas « ... ».

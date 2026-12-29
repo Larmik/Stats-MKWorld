@@ -12,12 +12,13 @@ paths:
   dans des actions (`launch`).
 - Action ponctuelle qui lit un Flow DataStore/Room : `viewModelScope.launch { flow.first() }`,
   jamais `flow.onEach { écriture }.launchIn`.
-- Navigation après une écriture ou déclenchée par une source (war supprimée) : événement émis par
+- Navigation, partage ou ouverture d'un écran système, résultat de permission (après une écriture ou
+  une source, ex. war supprimée) : événement émis par
   un `Channel` conflaté, l'écran navigue à sa réception, jamais juste après avoir lancé
   l'écriture. `MutableSharedFlow` seulement pour un message perdable (toast).
 - Source et saisie fusionnées par `mergedStateIn` : `_state` est la seule source de vérité. Les
   actions repartent de `_state.value` ; une source qui relance aussi, sans écraser la saisie ni un
-  état bloquant (mise à jour forcée).
+  état bloquant (mise à jour forcée). État neuf admis si le VM ne porte aucun champ saisi.
 - Une chaîne passée à `mergedStateIn` se relance après 5 s sans collecteur : elle part de
   `_state.value.copy(…)` (ou de la dernière valeur gardée dans le VM, réémise par `onStart`, pour
   éviter un clignotement à la reprise) et ne réécrit aucun champ saisi, dérivés compris (étape, joueur courant).
@@ -32,8 +33,10 @@ paths:
   et à la validation : cf. `data-repositories.md` § Écriture.
 - Suite d'écritures qui doit aller au bout (création, validation, annulation, remplacement) : sous
   `withContext(NonCancellable)`.
-- Action gardée par le rôle : `currentRoleOrNull()`, `null` → message d'erreur, jamais de sortie
-  muette. `currentRole()` est réservé à l'affichage.
+- Une écriture de la war en cours repart de `dataStoreRepository.war` relu dans l'action ; war
+  absente ou d'un autre id → message, aucune écriture.
+- Action gardée par le rôle : `currentRoleOrNull()`, `null` → message d'erreur, rôle insuffisant →
+  `team_role_insufficient`, jamais de sortie muette. `currentRole()` est réservé à l'affichage.
 - Données synchronisées ou modifiables ailleurs : observer leur `Flow` (ou `lastUpdate`), pas une
   lecture unique par `firstOrNull()`. Exception : un écran qui agrège des wars lit joueurs et
   équipes ponctuellement (la synchro les écrit avant les wars).

@@ -1,0 +1,10 @@
+{
+ "comment-reference | app/src/main/java/fr/harmoniamk/statsmkworld/repository/LorenziRepository.kt | * sRVB du canvas), bandeaux joueurs `playerBkgColor` pris en pire cas (avec ou sans). Les pois (#333,": 1,
+ "locale-default | app/src/main/java/fr/harmoniamk/statsmkworld/extension/DateExtension.kt | fun Date.displayedString(pattern: String): String = SimpleDateFormat(pattern, Locale.getDefault()).format(this)": 1,
+ "locale-default | app/src/main/java/fr/harmoniamk/statsmkworld/extension/DoubleExtension.kt | NumberFormat.getNumberInstance(Locale.getDefault()).apply {": 1,
+ "locale-default | app/src/main/java/fr/harmoniamk/statsmkworld/repository/TranslationRepository.kt | get() = TranslateLanguage.fromLanguageTag(Locale.getDefault().language)": 1,
+ "rtdb-list-container | database.rules.json | /seasons/$teamId": 1,
+ "rtdb-list-container | database.rules.json | /tags": 1,
+ "string-positional | app/src/main/res/values-fr/strings.xml | currentwar_scores_empty": 1,
+ "string-positional | app/src/main/res/values/strings.xml | currentwar_scores_empty": 1
+}

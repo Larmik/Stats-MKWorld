@@ -6,47 +6,46 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 
 ## Rôle
 
-Consultation des wars : tableau de bord (Accueil), historique, « Voir par période », détail d'une war et d'une course.
-Porte le graphe de navigation racine (`RootScreen`, `Routes`), qui relie tous les écrans hors barre du bas.
-Porte aussi les DataStore protobuf (joueur, équipe, war en cours) et la conversion `War` ↔ `WarProto`.
+Porte le graphe de navigation racine (`RootScreen`, `Routes`), le pôle Accueil et le pôle Wars avec ses écrans de consultation (détail de war, détail de course, « Voir par période »).
+Contient aussi la sérialisation Proto DataStore du joueur, de l'équipe et de la war en cours.
+Zone de lecture : la seule écriture déclenchée est l'alignement de la war locale (`syncLocalWar`) depuis l'Accueil.
 
 ## Fonctionnalités
 
-- Accueil : salutation, bascule Moi / Équipe, bannière « En direct », Momentum 5 / 10 (pastilles, courbe, écart de winrate), chiffres clés, série en cours, 3 dernières wars, « Voir tout ». 12p uniquement.
-- Accueil sans données : message de bienvenue (équipe sans war), message « sans roster », état vide de saison / filtre, message « aucune war » propre à la vue Moi.
-- Wars : historique par mois (12p et 24p), filtres Tous / V / N / D, saison, Amicaux / Officiels, compteur en sous-titre, « + » réservé Admin / Leader sans war en cours.
-- Historique d'un joueur (« Résultats → », « Voir tout » en vue Moi) : wars jouées en entier, sous-titre « Wars de … ».
-- Voir par période : plage en jours locaux, onglets Wars et Joueurs (wars, participation, score moyen, éclairs), 12p uniquement.
-- Détail de war : carte de score, classement des joueurs avec « (n) » pour un remplacé, Tab (12p), « Voir l'adversaire », courses.
-- Détail de course : circuit, score, positions et éclairs ; « Éditer la course » depuis la war en cours seulement.
+- **Accueil** (12p) : salutation, vue Moi / Équipe, bannière « En direct », Momentum 5 / 10 (pastilles, courbe, delta de winrate), chiffres clés, série en cours, 3 derniers résultats, « Voir tout » ; états vides distincts (équipe sans war, joueur sans roster, saison ou période vide, vue Moi vide).
+- **Historique des wars** : groupé par mois, filtres V/N/D, Amicaux / Officiels et saison, compteur filtré ; variante filtrée sur un joueur (wars jouées en entier). « + » pour Admin / Leader, sans war en cours, état et rôle connus.
+- **Voir par période** (12p) : plage en jours locaux entiers, semée sur la dernière saison commencée ; onglets Wars et Joueurs (wars entières, participation, score moyen, shocks).
+- **Détail de war** : carte de score, classement des joueurs avec « (n) » et shocks, Tab (12p), fiche adversaire, courses, fiche tournoi.
+- **Détail de course** : circuit, score et écart (12p), positions et shocks ; « Éditer la course » depuis la war en cours seulement.
+- **Navigation** : toutes les routes du graphe racine, transitions, protection contre le double appui, déconnexion qui vide la pile.
 
 ## Éléments clés
 
-- `screen/RootScreen.kt` : `NavHost` racine, factories des VM ; `statsComposable` / `StatsRouteArgs` pour les fiches, `rememberStatsFullOwner` pour le VM Stats partagé, `openWarDetails`.
-- `screen/Routes.kt` : bases et suffixes de routes, `ME_ID`, `ALL_SEASONS`.
-- `welcome/WelcomeViewModel` : stats Moi et Équipe calculées ensemble, war live combinée après le calcul, alignement de la war locale sur RTDB (`syncLocalWar`).
-- `welcome/WelcomeScreen` : `GreetingCard`, `MomentumCard`, `Sparkline`, `KeyFiguresCard`, `StreakBanner`.
-- `warList/WarListViewModel` : historique Room amorcé sans attendre la RTDB ; écouteur de war partagé ; rôle lu à part et retenté toutes les 5 s.
-- `warList/WarListScreen` : pôle Wars et historique d'un joueur (même écran) ; `WarFilter` = état d'UI.
-- `warList/period/PeriodViewModel`, `PeriodScreen` : plage semée une fois sur la dernière saison commencée, `PlayerPeriodStats`, conversions du `DatePicker` (UTC ↔ local).
-- `warDetails/WarDetailsViewModel`, `WarDetailsScreen` : war reçue par la navigation, `WarPlayerRankingCard`.
-- `trackDetails/TrackDetailsViewModel`, `TrackDetailsScreen` : une tuile par position, joueur inconnu compris.
-- `serializers/ProtoSerializer` : serializer générique ; `MKCPlayerSerializer`, `MKCTeamSerializer`, `WarSerializer` : un DataStore chacun, avec repli sur fichier corrompu.
-- `serializers/WarProtoMapper` : `War` ↔ `WarProto` ; `playerHostId` non transporté (0).
+- `screen/RootScreen.kt` — `NavHost` racine ; `statsComposable` / `statsRankingComposable`, `StatsRouteArgs`, `rememberStatsFullOwner`, `openWarDetails`.
+- `screen/Routes.kt` — bases de routes, suffixes, `ME_ID`, `ALL_SEASONS`.
+- `screen/welcome/WelcomeViewModel.kt` — sources combinées puis `mapLatest` + `Default` ; deux `Stats` (joueur, équipe) d'emblée ; war en cours ajoutée après le calcul.
+- `screen/welcome/WelcomeScreen.kt` — `GreetingCard`, `MomentumCard`, `Sparkline`, `KeyFiguresCard`, `StreakBanner`.
+- `screen/warList/WarListViewModel.kt` — historique Room amorcé sans réseau ; écouteur RTDB partagé (`sharedCurrentWar`) ; rôle relu et retenté toutes les 5 s.
+- `screen/warList/WarListScreen.kt` — `WarFilter`, en-têtes de mois collants, `WarCell`.
+- `screen/warList/period/PeriodViewModel.kt` — plage `_range`, agrégats `PlayerPeriodStats` par `withPlayersList`.
+- `screen/warList/period/PeriodScreen.kt` — `DateRangeSelector` (DatePicker en minuit UTC, converti), onglets.
+- `screen/warDetails/WarDetailsViewModel.kt` / `WarDetailsScreen.kt` — équipes et joueurs résolus une fois ; `WarPlayerRankingCard`.
+- `screen/trackDetails/TrackDetailsViewModel.kt` / `TrackDetailsScreen.kt` — une tuile par position, joueur inconnu compris.
+- `serializers/ProtoSerializer.kt` — serializer générique (`CorruptionException`) ; `MKCPlayerSerializer`, `MKCTeamSerializer`, `WarSerializer` = instances + délégués `Context`.
+- `serializers/WarProtoMapper.kt` — `War` ↔ `WarProto`.
 
 ## Dépendances et flux
 
-- Utilise : `DatabaseRepository`, `DataStoreRepository`, `FirebaseRepository` (war live), `SeasonRepository`, `WarPlayersUseCase`, `CurrentRoleUseCase`, `extension/` (filtres, `withFullStats`, `NavPayload`), `ui/`, `ui/cells/`, `ui/stats/`.
-- Utilisé par : `MainActivity` (`RootScreen`), `HomeScreen` (Accueil et Wars en pôles), `DataStoreRepository` (serializers, `WarProtoMapper`).
-- Historique : Room `getWars()` → saison → Amicaux / Officiels → roster → `WarDetails` → groupes par mois → écran.
-- Accueil : Room + saison + filtre + équipe → calcul hors thread UI → `State` ; la war live s'ajoute après, sans relancer le calcul.
-- Navigation : objets (`WarDetails`, `WarTrackDetails`, n° de course) par `savedStateHandle` ; filtre `{kind}` et saison `{season}` en segments de route.
-- Appuis : `ifCurrent` à l'aller et `popBackStackFrom` au retour ignorent un second appui.
+- **Utilise** : `DatabaseRepository` (wars, saisons, joueurs, équipes), `DataStoreRepository` (joueur, équipe, war locale, multi-roster), `FirebaseRepository` (`listenToCurrentWar`, `syncLocalWar`), `SeasonRepository`, `WarPlayersUseCase`, `CurrentRoleUseCase`, extensions de stats, composants `ui/`.
+- **Utilisé par** : `MainActivity` → `RootScreen` ; `HomeScreen` → `WelcomeScreen`, `WarListScreen` ; `DataStoreRepository` → `serializers/`.
+- **Accueil / Wars** : Room + saison globale + filtre → `mapLatest` → `withContext(Default)` → `State` ; la war en cours et le rôle sont combinés à part pour ne pas retarder l'affichage.
+- **Détails** : objet `Parcelable` par `pushPayload` / `entryPayload` (`savedStateHandle`), mémorisé par entrée ; filtre `{kind}` et saison `{season}` en segments de route.
+- Le filtre Amicaux / Officiels des pôles est tenu par `HomeScreen` (`SharedKindFilter`) ; Période garde le sien.
 
 ## Données et intégrations
 
-- Room : wars, joueurs, équipes, saisons (lecture seule dans la zone).
-- RTDB : `currentWars/{rosterId}` (écoute) ; rôle du joueur via `CurrentRoleUseCase`.
-- Proto DataStore : `mkc_player.pb`, `mkc_team.pb`, `war.pb` ; schémas dans `app/src/main/proto/`.
-- Crashlytics : échec d'alignement de la war locale (`WelcomeViewModel.kt:176`).
-- Aucun secret ni valeur de configuration dans la zone.
+- **Room** : lecture seule ici (`WarEntity`, `SeasonEntity`, `PlayerEntity`, `TeamEntity`).
+- **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`, chacun avec `ReplaceFileCorruptionHandler`. `playerHostId` volontairement absent du proto (relu à 0).
+- **RTDB** : `currentWars/{rosterId}` (écoute) ; `users/` et `newAllies/` indirectement (rôle, joueurs d'une war de moins de 12 courses).
+- **Crashlytics** : échec de `syncLocalWar` (`WelcomeViewModel.kt:180`).
+- Aucun secret ni configuration dans la zone ; `BuildConfig.DEBUG` conditionne la route `Signup/Debug`.

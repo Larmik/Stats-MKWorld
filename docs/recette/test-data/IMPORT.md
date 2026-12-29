@@ -19,7 +19,7 @@ Gardes : `RTDB_URL` doit être en https sur l'hôte exact `stats-mkworld-debug�
 
 Sur la **base de test uniquement**. Pour chaque ligne : ⋮ à côté du nœud › *Importer un fichier JSON*.
 L'import **remplace tout le nœud visé** : `/wars`, `/seasons`, `/users` et `/newAllies` sont écrasés
-en entier (toutes équipes), pas seulement les équipes 874 et 2601.
+en entier (toutes équipes), pas seulement les quatre équipes du jeu (874, 2601, 3240, 3266).
 
 | Fichier | Nœud cible | Contenu |
 |---|---|---|

@@ -27,7 +27,8 @@ paths:
 
 - Parsing d'un `Map` RTDB : `toString().toLongOrNull()`, `as? Number`, cast de liste vérifié ; un
   enfant invalide est ignoré (`runCatching` par enfant), jamais d'exception qui fait échouer toute
-  la liste.
+  la liste. Le `runCatching` couvre aussi le nettoyage après `getValue` ; une liste relue peut
+  contenir des `null`.
 - Le type de retour d'une lecture distingue échec et absence (`null` en échec, liste vide si absent).
 
 ## Écriture
@@ -50,6 +51,7 @@ paths:
   un VM.
 - Ligne Room existante : `UPDATE` ciblé ou `copy()` de l'entité lue, jamais une entité reconstruite
   avec des valeurs par défaut.
+- Lecture Room qui décide d'une écriture propre à une équipe : filtrée sur l'id d'équipe.
 - Jamais d'écriture conditionnée à une lecture vide sans distinguer échec et absence :
   `awaitSnapshot` renvoie `null` en échec → aucune écriture ; nœud absent =
   `DataSnapshot.exists() == false`.

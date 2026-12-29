@@ -8,6 +8,7 @@ paths:
   - "firebase.json"
   - "app/src/main/AndroidManifest.xml"
   - "app/src/main/res/xml/provider_paths.xml"
+  - "app/src/main/res/xml/data_extraction_rules.xml"
   - "app/src/main/res/xml/remote_config_defaults.xml"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/network/**"
   - "app/src/main/java/fr/harmoniamk/statsmkworld/model/firebase/**"
@@ -37,6 +38,7 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
     un `-keep` de package.
 - Nouveau package de modèles → ajouter son `-keep … .**`.
 - Rester ciblé : ne jamais désactiver la minification.
+- Commentaires de `proguard-rules.pro`, `build.gradle.kts` et des XML : code actuel, pas d'historique.
 - Valider toute modif R8 ou DTO sur un vrai `./gradlew assembleRelease` + vérification du flux sur
   appareil (`compileDebugKotlin` ne lance pas R8).
 
@@ -70,6 +72,8 @@ debug et crashe en release (`JsonDataException`, NPE, adapter introuvable).
   retirer ensuite ; un droit affiché dans l'app est aussi
   appliqué par les règles, dette en cours : audit A2, #267 (auth anonyme sans lien d'équipe).
 - `.write` posé au niveau le plus fin que l'app écrit.
-- Tout nœud écrit porte un `.validate` de sa forme minimale, confronté aux builds encore admis.
+- Tout nœud écrit porte un `.validate` de sa forme minimale, confronté aux builds encore admis ; nœud liste :
+  `.validate` sur le conteneur (`newData.hasChildren()`) en plus de `$index`.
 - Toute modification est confrontée à l'app, aux versions encore admises par `minimumVersion`, à
-  WarOverlay et à LariisBot.
+  WarOverlay et à LariisBot, et rejoue les corps REST du pôle 23 du cahier.
+- `firebase deploy` toujours avec `--project <id>` ; `.firebaserc` jamais suivi.

@@ -36,11 +36,13 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
   d'écrire. `updatePlayerCurrentWar` ne touche que `currentWar` si le nœud existe, membre ou allié.
 - Nœud `users/` ou `newAllies/` existant sans `id` (laissé par `releaseCurrentWar`) : toute
   écriture partielle complète `id`, `name` et `role`.
+- `discordId` suit MKCentral, vide compris : toute réécriture d'un membre depuis MKCentral l'aligne.
 - Un **allié** est un joueur extérieur à l'équipe venu jouer en renfort, à la manière d'un
   invité : enregistré dans `newAllies/{teamId}`, `rosterId == "-1"` en Room (`PlayerEntity.isAlly`,
   `constantes-metier.md`) ; jamais déduit d'un roster absent des rosters de l'équipe.
 - Un allié a **toujours** `role = 0` : les écritures d'allié à 0 (`writeAlly` avec `User(player)`)
-  sont correctes.
+  sont correctes pour un nœud absent ; sur un allié existant, `updateChildren`, pour ne pas effacer
+  son `currentWar`.
 
 ## `currentWar` d'un joueur
 
@@ -49,6 +51,8 @@ Détail technique : `docs/TECHNICAL.md` (tables Firebase, § synchro `FetchUseCa
   fonctionne hors ligne) ; jamais par un bloc membre / allié recopié dans un VM.
 - Avant de proposer des joueurs : `refreshCurrentWars()`, puis `releaseIfOrphan(activeWarIds)`, puis
   `isEngaged`.
+- `currentWar` lu sur RTDB : relever `lineUpVersion` avant la lecture, écrire par `syncLineUp` /
+  `syncPlayers` ; action locale par `writeLineUp` / `releaseLineUp`.
 
 ## Transferts (`DiagnosticRepository.manageTransferts`, lancé depuis l'écran Debug)
 

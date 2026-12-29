@@ -49,6 +49,7 @@ que dans l'app : les règles RTDB ne demandent qu'une authentification.
 - **Wars** : historique par mois, filtres V/N/D, vue par période, détail de war et de course, fiche tournoi traduite sur l'appareil.
 - **War en cours** : création en trois étapes, saisie des courses, éclairs, pénalités, remplacement,
   annulation, correction d'une course, validation à 12 courses, possible hors ligne. Une pénalité saisie par erreur se retire.
+  La war du créateur est alignée entre ses appareils ; une saisie non accusée par la RTDB est gardée.
 - **Tab** : image HLorenzi en trois styles (Dark, Light, Atlas League), rendu local en alternative et en repli, partage.
 - **Stats** : individuelles ou équipe, sur la saison ou les 5 / 10 dernières wars.
 - **Classements** : joueurs, adversaires, circuits, et leurs fiches détaillées.
@@ -56,6 +57,9 @@ que dans l'app : les règles RTDB ne demandent qu'une authentification.
 - **Profil** : identité, synchro, notifications, multi-roster, équipe, alliés, saisons.
 - **Debug** (joueur `debug_player_id` ou mode matrice) : diagnostics, transferts, migration des wars officielles,
   tags, war de test, matrice ; session sans OAuth et outils de recette en build debug.
+
+Référentiels figés dans l'app : 48 circuits (`Maps`, ordinal persisté), 4 tournois officiels (Atlas League, Low-Div Cup,
+MKCentral Frontier, EuroLeague).
 
 Filtres : la saison est globale à l'app ; Amicaux / Officiels est commun aux pôles et transmis aux écrans
 enfants par la route. Ni l'un ni l'autre n'est persisté. Les fiches circuit et adversaire gardent la saison d'ouverture.
@@ -89,6 +93,7 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 - **Synchro** (`FetchUseCase`, une à la fois, 25 s au plus) : joueur → équipe → `users/` → avatars →
   `newAllies/` → équipes → `wars/` → `seasons/` → `currentWars/`. Une table Room n'est purgée
   qu'une fois sa liste lue ; un échec partiel garde l'ancien contenu. Manuelle, à la connexion, ou par `UpdateDataWorker` vers 4 h.
+  Elle écrit aussi en RTDB : le rôle de chaque membre y est aligné sur MKCentral (leader ou manager = Leader, Leader déchu = Membre).
 - **War en cours** : créateur → `currentWars/{rosterId}` (RTDB) → écoute temps réel des autres
   appareils. À la validation : marque d'envoi, Room, joueurs libérés, DataStore vidé, puis RTDB
   (libérations, suppression de `currentWars/`, `wars/`). Saisie, édition et pénalités partent de la copie DataStore du créateur.
@@ -103,10 +108,10 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 |---|---|
 | Firebase RTDB | Wars, membres, alliés, saisons, tags ; source de vérité partagée |
 | Firebase Auth anonyme | Accès à la RTDB |
-| Cloud Functions (`europe-west1`) | Échange et révocation du token Discord, avec le client secret |
+| Cloud Functions (`europe-west1`) | Échange et révocation du token Discord, avec le client secret ; quota de 10 appels par compte et par fonction sur 10 min |
 | Remote Config, Crashlytics, Analytics | Version minimale et id Debug, erreurs, usage |
 | MKCentral `mkcentral.com/api/` | Joueurs, équipes, tournois ; sans authentification |
-| Discord `discord.com` | OAuth2, scope `identify`, retour par App Link `statsmkworld.com` ; échange et révocation faits par les Cloud Functions |
+| Discord `discord.com` | OAuth2 avec `state` et PKCE, scope `identify`, retour par App Link `statsmkworld.com` ; échange et révocation faits par les Cloud Functions |
 | HLorenzi `gb2.hlorenzi.com` | Image du Tab ; reçoit pseudos, tags, scores et date |
 | ML Kit Translate | Traduction des fiches tournoi sur l'appareil |
 | WarOverlay (OBS), LariisBot (Discord) | Consommateurs externes de la RTDB : son format est un contrat |
@@ -119,7 +124,7 @@ MVVM en couches, câblé par Hilt : Screen ↔ ViewModel → UseCase / Repositor
 - **Room** `mk_db` v11 : joueurs, équipes, wars, saisons, tournois. Cache reconstruit par la synchro ;
   AutoMigration 10→11 ; sans migration déclarée, migration destructive assumée.
 - **Proto DataStore** : `mkc_player.pb`, `mkc_team.pb`, `war.pb`.
-- **Preferences DataStore** : token Discord et `state` OAuth, dernière synchro, matrice, notifications, multi-roster, marques des wars à envoyer.
+- **Preferences DataStore** : 13 clés, dont token Discord, `state` et vérificateur OAuth, dernière synchro, matrice, notifications, multi-roster, marques des wars à envoyer.
 - **Fichiers** : Tab enregistré dans Pictures (Android 10+) ; sur Android 9, écrit en cache et partagé par FileProvider. Sauvegarde Android désactivée (`allowBackup="false"`) et transfert d'appareil à appareil exclu (`data_extraction_rules.xml`).
 
 ## Environnements et build
@@ -165,11 +170,14 @@ Issus d'une lecture statique, non reproduits sur appareil ; détail et référen
 
 - **Contrat externe** : `currentWars/`, `tags/` et le barème 12p sont lus par WarOverlay, après authentification
   anonyme (exigée par les règles RTDB du dépôt) ; un changement de format ou d'accès le casse sans erreur dans l'app.
-- **Sécurité** : les règles RTDB n'appliquent ni rôle ni équipe, tout compte anonyme peut écrire (audit A2, #267) ;
-  secret Discord des APK publiés à faire tourner (audit A4, #126) ; Cloud Functions ouvertes à tout compte anonyme (O39).
-- **War en cours, écriture hors ligne puis app fermée** : la copie locale, jamais confirmée par la RTDB, est gardée
-  jusqu'à la prochaine écriture ; des courses saisies ailleurs peuvent alors être écrasées.
-- **Synchro et war** : un allié engagé qui devient membre perd son engagement (O32) ; une déconnexion pendant une synchro
-  peut laisser la session se rouvrir (O21).
+- **Sécurité** : les règles RTDB n'appliquent ni rôle ni équipe, tout compte anonyme peut lire et écrire (audit A2, #267) ;
+  secret Discord des APK publiés à faire tourner, App Check non imposé (audit A4, #126).
+- **War en cours sur deux appareils** : confirmer une course peut réécrire une war déjà terminée ailleurs (O4), ou garder un
+  joueur remplacé entre-temps (O5).
+- **War en cours hors ligne** : après fermeture de l'app, elle ne s'affiche pas alors qu'elle est sur le téléphone (O7) ;
+  la déconnexion n'avertit pas d'une saisie non reçue (O12).
+- **Transferts** : une synchro passée avant l'action Debug empêche de convertir en allié un membre parti (O23).
+- **Barre de navigation à 3 boutons** : aucun écran ne réserve son inset, le bas du contenu hors pôles peut être masqué (O24).
+- **Jeu de test** : la synchro réécrit les rôles importés dans `users/` ; les profils Admin et Leader du cahier sont à revoir.
 - **24 joueurs** : création masquée, code partiel, stats en 12p seulement (#31, #37).
 - **Pas de tests automatisés ni de CI** (#110) ; recette manuelle par le cahier de tests.
