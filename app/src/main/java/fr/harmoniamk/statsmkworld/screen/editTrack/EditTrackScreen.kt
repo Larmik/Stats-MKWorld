@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.editTrack
 
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,12 +38,11 @@ import fr.harmoniamk.statsmkworld.model.local.Maps
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
 import fr.harmoniamk.statsmkworld.ui.MKButton
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
 import fr.harmoniamk.statsmkworld.ui.MKShapes
-import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextField
 import fr.harmoniamk.statsmkworld.ui.Spacing
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.MKTrackCell
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerShockCell
 import kotlinx.coroutines.launch
@@ -67,7 +65,6 @@ fun EditTrackScreen(
     // Champ restauré après la mort du process : le VM refiltre.
     LaunchedEffect(Unit) { if (search.isNotEmpty()) viewModel.onSearch(search) }
 
-    BackHandler { onBack() }
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         launch { viewModel.toast.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() } }
@@ -143,11 +140,7 @@ private fun ColumnScope.CircuitTab(
     )
     Spacer(Modifier.height(Spacing.s9))
     when (state.mapList.isEmpty()) {
-        true -> MKText(
-            text = stringResource(R.string.edittrack_no_track),
-            style = TextStyles.mutedBody,
-            modifier = Modifier.fillMaxWidth().padding(top = Spacing.s6)
-        )
+        true -> MKEmptyState(R.string.search_no_result)
         else -> LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s8),

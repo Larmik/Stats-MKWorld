@@ -11,6 +11,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -91,9 +92,9 @@ fun StatsRankingScreen(
             backgroundColor = Colors.blackAlphaed,
             onValueChange = viewModel::onSearch,
             placeHolderRes = when (state.tab) {
-                RankingTab.PLAYERS -> R.string.rankings_search_player
-                RankingTab.OPPONENTS -> R.string.rankings_search_opponent
-                RankingTab.TRACKS -> R.string.rankings_search_track
+                RankingTab.PLAYERS -> R.string.search_player_hint
+                RankingTab.OPPONENTS -> R.string.search_team
+                RankingTab.TRACKS -> R.string.search_track_hint
             }
         )
         Spacer(Modifier.height(Spacing.s6))
@@ -128,6 +129,12 @@ fun StatsRankingScreen(
             onChange = viewModel::onMinOccurrencesChange
         )
 
+        val playerEntries = remember(state.playerSections) {
+            state.playerSections.map { section -> section.titleRes to section.players.map { podiumEntryOf(it) } }
+        }
+        val opponentEntries = remember(state.opponents) { state.opponents.map { it.toPodiumEntry() to it } }
+        val trackEntries = remember(state.tracks, is24p) { state.tracks.map { podiumEntryOf(it, is24p) } }
+
         // Zone de données : au changement de saison, seul ce bloc passe en chargement ;
         // le header et les sélecteurs restent affichés.
         when {
@@ -146,14 +153,14 @@ fun StatsRankingScreen(
             // Liste par onglet — PodiumCell (3/ligne) sur cadre transparent-noir.
             else -> RankingFrame {
                 when (state.tab) {
-                    RankingTab.PLAYERS -> state.playerSections.forEach { section ->
-                        item(key = "section-${section.titleRes}") { SectionLabel(stringResource(section.titleRes)) }
-                        podiumRows(section.players.map { podiumEntryOf(it) }, keyPrefix = "${section.titleRes}-") { player ->
+                    RankingTab.PLAYERS -> playerEntries.forEach { (titleRes, entries) ->
+                        item(key = "section-$titleRes") { SectionLabel(stringResource(titleRes)) }
+                        podiumRows(entries, keyPrefix = "$titleRes-") { player ->
                             onStats(StatsType.PlayerStats(player.player.id, kindFilter = state.kindFilter))
                         }
                     }
 
-                    RankingTab.OPPONENTS -> podiumRows(state.opponents.map { it.toPodiumEntry() to it }) { opponent ->
+                    RankingTab.OPPONENTS -> podiumRows(opponentEntries) { opponent ->
                         // Propage la saison active → la fiche détail est filtrée comme le classement.
                         onStats(
                             StatsType.OpponentStats(
@@ -164,7 +171,7 @@ fun StatsRankingScreen(
                         )
                     }
 
-                    RankingTab.TRACKS -> podiumRows(state.tracks.map { podiumEntryOf(it, is24p) }) { track ->
+                    RankingTab.TRACKS -> podiumRows(trackEntries) { track ->
                         onStats(
                             StatsType.MapStats(
                                 trackIndex = track.stats.map?.map { it.ordinal },

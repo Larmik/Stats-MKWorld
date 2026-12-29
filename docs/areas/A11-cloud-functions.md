@@ -22,7 +22,7 @@ Elles ne tiennent aucun état et ne lisent ni n'écrivent la RTDB.
 - `clientId` / `clientSecret` (`:10-11`) — `defineString` et `defineSecret`.
 - `REDIRECT_URIS` (`:14`) — liste blanche, à garder identique à `DiscordApi.REDIRECT_URI`.
 - `requireAuth`, `requireString` — `unauthenticated`, `resource-exhausted` au-delà du quota ; `invalid-argument` si non-chaîne, vide ou plus de 512 caractères.
-- `postDiscord` (`:28`) — POST en Basic, 30 s au plus ; `unavailable` si injoignable, `failed-precondition` si réponse en erreur.
+- `postDiscord` (`:28`) — POST en Basic, 30 s au plus ; `unavailable` si injoignable, si réponse en erreur : `internal` (401), `resource-exhausted` (429), `unavailable` (5xx), `failed-precondition` sinon.
 - `exchangeDiscordCode` (`:46`), `revokeDiscordToken` (`:63`) — fonctions callable exportées.
 
 ## Dépendances et flux

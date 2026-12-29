@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -70,7 +69,6 @@ fun PlayerProfileScreen(
     onDisconnect: () -> Unit,
     onDebug: () -> Unit
 ) {
-    BackHandler { onBack() }
     BaseScreen(title = stringResource(R.string.player_profile), onBack = onBack) {
         PlayerProfileContent(
             viewModel = viewModel,

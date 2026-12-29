@@ -2,6 +2,7 @@ package fr.harmoniamk.statsmkworld.model.firebase
 
 import android.os.Parcelable
 import fr.harmoniamk.statsmkworld.database.entities.WarEntity
+import fr.harmoniamk.statsmkworld.extension.allRunBy
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -35,8 +36,7 @@ data class War(
     )
 
     /** War jouée en entier par le joueur ; `false` si aucune course. */
-    fun playedWholeWar(playerId: String?): Boolean =
-        tracks.isNotEmpty() && tracks.all { it.hasPlayer(playerId) }
+    fun playedWholeWar(playerId: String?): Boolean = tracks.allRunBy(playerId)
     /** Au moins une course courue par le joueur (taux de participation). */
     fun playedAnyTrack(playerId: String?): Boolean = tracks.any { it.hasPlayer(playerId) }
     fun hasTeam(teamId: String?): Boolean {

@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.currentWar
 
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.database.entities.TeamEntity
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.Tournament
@@ -74,8 +74,6 @@ fun CurrentWarScreen(
         }
     }
 
-    BackHandler { onBack() }
-
     BaseScreen(
         title = stringResource(R.string.currentwar_title),
         onBack = onBack
@@ -86,7 +84,7 @@ fun CurrentWarScreen(
                 else -> CircularProgressIndicator()
             }
             else -> {
-                val is24p = state.value.teamOpponent.orEmpty().size > 1
+                val is24p = details.war.is24p
                 LazyColumn(
                     Modifier.fillMaxWidth().weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s11)

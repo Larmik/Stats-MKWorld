@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,14 +10,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.mkCard
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKShapes
-import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 
 /** Cadre commun des classements : `LazyColumn` sur cadre transparent-noir, cellules blanches. */
 @Composable
@@ -45,11 +42,10 @@ fun RankingListScreen(
     header: @Composable ColumnScope.() -> Unit = {},
     content: LazyListScope.() -> Unit
 ) {
-    BackHandler { onBack() }
     BaseScreen(title = title, onBack = onBack) {
         when {
             loading -> CircularProgressIndicator()
-            isEmpty -> MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
+            isEmpty -> MKEmptyState(R.string.stats_no_data)
             else -> {
                 header()
                 RankingFrame(content)

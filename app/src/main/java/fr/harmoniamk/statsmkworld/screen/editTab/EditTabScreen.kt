@@ -2,7 +2,6 @@ package fr.harmoniamk.statsmkworld.screen.editTab
 
 import android.content.Intent
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.startActivitySafely
 import fr.harmoniamk.statsmkworld.model.network.lorenzi.LorenziStylePreset
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
@@ -60,7 +60,6 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
         .map { valuesListName[it] to valuesListScore[it] }
         .filter { (name, score) -> name.isNotEmpty() || score.isNotEmpty() }
 
-    BackHandler { onBack() }
     LaunchedEffect(viewModel) {
         launch {
             viewModel.toast.collect { message ->
@@ -75,7 +74,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                     putExtra(Intent.EXTRA_STREAM, it.uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.tab_share_chooser)))
+                context.startActivitySafely(Intent.createChooser(shareIntent, context.getString(R.string.tab_share_chooser)))
             }
         }
     }

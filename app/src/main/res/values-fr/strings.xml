@@ -35,12 +35,10 @@
     <string name="rr">Route Arc-en-ciel</string>
     <string name="ah">Chemin du chêne</string>
     <string name="search_track_hint">Rechercher un circuit…</string>
-    <string name="edittrack_no_track">Aucun circuit trouvé.</string>
     <string name="confirm">Confirmer</string>
     <string name="allies">Alliés</string>
     <string name="roster">Roster</string>
     <string name="actions">Actions</string>
-    <string name="races_left">Courses restantes: %1$s</string>
     <string name="current_war">War en cours</string>
     <string name="save_war">Valider la war</string>
     <string name="next_race">Course suivante</string>
@@ -79,9 +77,9 @@
     <string name="tuto_6_title">Tout est prêt !</string>
     <string name="tuto_6_text">Il ne te reste plus qu\'à profiter de toutes les fonctionnalités qu\'offre l\'application. Bonne chance sur les circuits de MKWorld !</string>
     <string name="tuto_7_title">Oups !</string>
-    <string name="tuto_7_message">Une erreur est survenue durant la recherche de ton profil MKCentral. Il y a trois raisons principales :\n\n- Ton compte Discord n\'est pas lié à MKCentral.\n- Le serveur MKCentral ne répond pas\n- Une mauvaise connexion réseau</string>
+    <string name="tuto_7_message">Une erreur est survenue durant la recherche de ton profil MKCentral. Il y a trois raisons principales :\n\n- Ton compte Discord n\'est pas lié à MKCentral\n- Le serveur MKCentral ne répond pas\n- Une mauvaise connexion réseau</string>
     <string name="retry">Recommencer</string>
-    <string name="tuto_7_second_text">Note: Tu dois être inscrit sur MKCentral afin de pouvoir utiliser l\'application.</string>
+    <string name="tuto_7_second_text">Note : Tu dois être inscrit sur MKCentral afin de pouvoir utiliser l\'application.</string>
     <string name="no_app_available">Aucune application ne permet d\'ouvrir cette page.</string>
     <string name="team_profile">Profil équipe</string>
     <string name="home">Accueil</string>
@@ -91,9 +89,9 @@
     <string name="search">Rechercher</string>
     <string name="new_war">Nouvelle war</string>
     <string name="last_results">Derniers résultats :</string>
-    <string name="welcome_text">Ton équipe n\'a pas encore enregistré de résultats sur cette application. Pour créer une nouvelle war, va dans l\'onglet Wars si tu as le rôle approprié. \n \n Si tu ne peux pas saisir de résultats, rapproche-toi d\'un leader de ton équipe pour qu\'il t\'accorde le bon rôle.</string>
+    <string name="welcome_text">Ton équipe n\'a pas encore enregistré de résultats sur cette application. Pour créer une nouvelle war, va dans l\'onglet Wars si tu as le rôle approprié.\n\nSi tu ne peux pas saisir de résultats, rapproche-toi d\'un leader de ton équipe pour qu\'il t\'accorde le bon rôle.</string>
     <string name="welcome_no_roster_text">Tu ne fais encore partie d\'aucun roster Mario Kart World. Rejoins une équipe sur MKCentral, puis utilise \"Rafraîchir les données\" depuis ton profil.</string>
-    <string name="welcome_title">Bienvenue, joueur de MKWorld ! \n \n</string>
+    <string name="welcome_title">Bienvenue, joueur de MKWorld !\n\n</string>
     <string name="cancel">Annuler</string>
     <string name="validate">Valider</string>
     <string name="penalties">Pénalités</string>
@@ -146,9 +144,6 @@
     <string name="rankings_sort_score">Score moy.</string>
     <string name="occurrences">Occurrences</string>
     <string name="rankings_sort_frequency">Fréquence</string>
-    <string name="rankings_search_player">Rechercher un joueur…</string>
-    <string name="rankings_search_opponent">Rechercher une équipe…</string>
-    <string name="rankings_search_track">Rechercher un circuit…</string>
     <string name="members">Membres</string>
     <string name="rankings_min_occurrences">Minimum : %1$d</string>
     <!-- Stats supplémentaires (bis) : forme récente, contribution, régularité… -->
@@ -281,7 +276,6 @@
     <string name="trackdetails_title">COURSE</string>
     <string name="trackdetails_course_prefix">Course %1$d</string>
     <string name="trackdetails_positions_shocks">Positions &amp; shocks</string>
-    <string name="trackdetails_edit">Éditer la course</string>
     <!-- Écran détails de la war -->
     <string name="wardetails_title">DÉTAILS DE LA WAR</string>
     <string name="wardetails_player_ranking">Classement joueurs</string>
@@ -424,7 +418,7 @@
     <string name="profile_info_role">Rôle</string>
     <string name="profile_info_created">Créée le</string>
     <string name="add_ally">Ajouter un allié</string>
-    <string name="profile_setting_refresh_sub">Joueur · équipe · alliés · adversaires · wars</string>
+    <string name="profile_setting_refresh_sub">Joueur · équipe · alliés · adversaires · wars · saisons</string>
     <string name="settings">Réglages</string>
     <string name="notifications">Notifications</string>
     <string name="multi_roster">Multi-roster</string>
@@ -437,7 +431,7 @@
     <!-- Saisons -->
     <string name="profile_setting_new_season">Démarrer une nouvelle saison</string>
     <string name="new_season_dialog_title">Nouvelle saison</string>
-    <string name="new_season_dialog_message">Tu es sur le point de clore la saison en cours et d\'en démarrer une nouvelle. Cette action est importante et irréversible : la saison en cours sera définitivement verrouillée. Es-tu sûr ?</string>
+    <string name="new_season_dialog_message">Tu es sur le point de clore la saison en cours et d\'en démarrer une nouvelle. Cette action est importante et irréversible : la saison en cours sera définitivement verrouillée. Es-tu sûr(e) ?</string>
     <string name="new_season_confirm">Démarrer la saison</string>
     <string name="profile_ally_role">Allié</string>
     <string name="profile_ally_external">roster externe</string>
@@ -473,18 +467,18 @@
     <string name="info_form_score_team">Écart de score moyen par war (« +X / -X »). Plus haut = mieux.</string>
     <string name="info_average_position">Ta place moyenne sur une course (vue joueur). Les positions vont de P1 (devant) à P12 (derrière). Une position proche de P12 peut venir d\'un choix de bagging, qui dépend de la situation. Toutes les courses que tu as disputées comptent, même dans les wars jouées en partie.</string>
     <string name="info_average_map_score">Score moyen de l\'équipe par course, affiché en écart (« +X / -X »), en vue équipe. Plus haut = mieux.</string>
-    <string name="info_best_win_streak">La plus longue série de victoires consécutives. Repère du meilleur passage ; dépend de la fenêtre sélectionnée.</string>
-    <string name="info_worst_loss_streak">La plus longue série de défaites consécutives. Repère du pire passage ; dépend de la fenêtre sélectionnée.</string>
+    <string name="info_best_win_streak">La plus longue série de victoires consécutives. Repère du meilleur passage ; dépend de la fenêtre sélectionnée. En vue Individuelles, seules les wars que tu as jouées en entier comptent.</string>
+    <string name="info_worst_loss_streak">La plus longue série de défaites consécutives. Repère du pire passage ; dépend de la fenêtre sélectionnée. En vue Individuelles, seules les wars que tu as jouées en entier comptent.</string>
     <string name="info_top6_count">Nombre de courses où les 6 joueurs de l\'équipe occupent les positions 1 à 6. Compte les courses parfaites. Cas exact : une course à cheval haut/bas n\'est ni Top6 ni Bot6. En vue Individuelles, seules comptent les courses que tu as disputées.</string>
     <string name="info_bot6_count">Nombre de courses où les 6 joueurs de l\'équipe finissent de la 7e à la 12e place. Cas exact (les 6 derrière). En vue Individuelles, seules comptent les courses que tu as disputées.</string>
-    <string name="info_score_std_dev">Écart-type de tes scores, qui mesure ta constance. Plus il est bas, plus tes scores sont réguliers d\'une war à l\'autre ; plus il est haut, plus ils sont irréguliers. Affiché « ± X ». Nécessite au moins 2 wars.</string>
+    <string name="info_score_std_dev">Écart-type de tes scores, qui mesure ta constance. Plus il est bas, plus tes scores sont réguliers d\'une war à l\'autre ; plus il est haut, plus ils sont irréguliers. Affiché « ± X ». Nécessite au moins 2 wars. Seules les wars que tu as jouées en entier comptent.</string>
     <string name="info_score_std_dev_team">Écart-type des scores de l\'équipe, qui mesure sa constance. Plus il est bas, plus les scores sont réguliers d\'une war à l\'autre ; plus il est haut, plus ils sont irréguliers. Affiché « ± X ». Nécessite au moins 2 wars.</string>
-    <string name="info_score_amplitude">Ton pire et ton meilleur score sur la période choisie (min – max), pour visualiser l\'écart entre les deux extrêmes. Une seule war peut fixer le min ou le max.</string>
+    <string name="info_score_amplitude">Ton pire et ton meilleur score sur la période choisie (min – max), pour visualiser l\'écart entre les deux extrêmes. Une seule war peut fixer le min ou le max. Seules les wars que tu as jouées en entier comptent.</string>
     <string name="info_score_amplitude_team">Le pire et le meilleur écart de points de l\'équipe sur la période choisie (min – max), pour visualiser la distance entre les deux extrêmes. Une seule war peut fixer le min ou le max.</string>
     <string name="info_avg_win_margin">L\'écart de score moyen quand on gagne (ex. « +45 »). Une marge élevée = victoires larges. Écart = score de ton équipe − score adverse (pénalités incluses) ; les égalités ne comptent pas.</string>
     <string name="info_avg_loss_margin">L\'écart de score moyen quand on perd (ex. « -30 »). Une marge basse = défaites serrées. Séparée de la marge de victoire : perdre lourdement raconte une autre histoire qu\'un simple winrate.</string>
     <string name="info_penalty_points_lost">Total des points retirés à ton équipe par les pénalités sur la période choisie. Un repère du coût cumulé des pénalités ; ne compte que les pénalités de ton équipe.</string>
-    <string name="info_points_per_war">Points bruts que tu marques en moyenne par war (vue joueur), sur la fenêtre choisie. Plus haut = mieux.</string>
+    <string name="info_points_per_war">Points bruts que tu marques en moyenne par war (vue joueur), sur la fenêtre choisie. Plus haut = mieux. Seules les wars que tu as jouées en entier comptent.</string>
     <string name="info_participation_rate">Part des wars de l\'équipe où tu as joué au moins une course sur la période choisie (en 5 / 10 : depuis la 5e / 10e dernière war que tu as jouée en entier). 100 % = tu es présent sur toutes ces wars ; plus haut = mieux.</string>
     <string name="rci1">Île Choco 1</string>
     <string name="rci2">Île Choco 2</string>
@@ -656,4 +650,11 @@
     <string name="rankings_below_sample">Pas encore assez de données pour ce classement</string>
     <string name="team_role_insufficient">Ton rôle ne permet pas cette action</string>
     <string name="app_language">fr</string>
+    <string name="profile_bio">« %1$s »</string>
+    <string name="tab_score_too_big">Un score est trop grand.</string>
+    <string name="debug_toast_notif_disabled">Les notifications sont désactivées dans l\'application.</string>
+    <string name="player_position_decrease">Diminuer la position de %1$s</string>
+    <string name="player_position_increase">Augmenter la position de %1$s</string>
+    <string name="player_shock_remove">Retirer un shock à %1$s</string>
+    <string name="player_shock_add">Ajouter un shock à %1$s</string>
 </resources>

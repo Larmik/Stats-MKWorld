@@ -279,3 +279,6 @@ fun List<TeamEntity>.opponentTeam(rosterId: String, unknownName: String): TeamEn
             tag = roster?.tag ?: team.tag
         )
     } ?: TeamEntity.unknown(rosterId, unknownName)
+
+/** Toutes les courses courues par le joueur ; `false` si aucune course. */
+fun List<WarTrack>.allRunBy(playerId: String?): Boolean = isNotEmpty() && all { it.hasPlayer(playerId) }

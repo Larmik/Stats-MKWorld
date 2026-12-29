@@ -43,14 +43,6 @@ class MainViewModel @Inject constructor(
     private val _signupCode = MutableStateFlow("")
     val signupCode = _signupCode.asStateFlow()
 
-    init {
-        // Re-auth anonyme Firebase (UID perdu après réinstallation) : le splash ne l'attend pas.
-        viewModelScope.launch {
-            if (!firebaseRepository.isUserConnected())
-                firebaseRepository.signInAnonymously()
-        }
-    }
-
     val state = flowOf(Unit)
         .map {
             if (remoteConfigRepository.minimumVersion() > BuildConfig.VERSION_CODE)
@@ -67,6 +59,14 @@ class MainViewModel @Inject constructor(
             }
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, State())
+
+    init {
+        // Re-auth anonyme Firebase (UID perdu après réinstallation) : le splash ne l'attend pas.
+        viewModelScope.launch {
+            if (!firebaseRepository.isUserConnected())
+                firebaseRepository.signInAnonymously()
+        }
+    }
 
     /** Intent de lancement : à appeler avant la collecte de [state]. */
     fun processIntent(intent: Intent) {

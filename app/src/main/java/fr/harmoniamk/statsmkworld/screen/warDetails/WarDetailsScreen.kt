@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.displayName
+import fr.harmoniamk.statsmkworld.extension.is24p
 import fr.harmoniamk.statsmkworld.model.local.PlayerScore
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -60,7 +61,7 @@ fun WarDetailsScreen(
 
     BaseScreen(title = stringResource(R.string.wardetails_title), onBack = onBack, modifier = Modifier.fillMaxSize()) {
         state.value.details?.let { details ->
-            val is24p = state.value.teamOpponent.orEmpty().size > 1
+            val is24p = details.war.is24p
             val opponentId = details.war.teamOpponent.firstOrNull()
             LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
@@ -129,11 +130,10 @@ fun WarDetailsScreen(
  */
 @Composable
 private fun WarPlayerRankingCard(title: String, players: List<PlayerScore>, trackCount: Int) {
-    val ranked = players.sortedByDescending { it.score }
     StatCard {
         Eyebrow(title)
         Spacer(Modifier.height(Spacing.s11))
-        ranked.chunked(2).forEachIndexed { rowIndex, pair ->
+        players.chunked(2).forEachIndexed { rowIndex, pair ->
             if (rowIndex > 0) Spacer(Modifier.height(Spacing.s9))
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.s9)) {
                 pair.forEach { score ->

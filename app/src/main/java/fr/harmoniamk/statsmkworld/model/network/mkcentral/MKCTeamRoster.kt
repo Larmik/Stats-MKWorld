@@ -7,23 +7,19 @@ import fr.harmoniamk.statsmkworld.proto.MKCTeamRosterProto
 @JsonClass(generateAdapter = true)
 data class MKCTeamRoster (
     @field:Json(name = "id") val id: Long,
-    @field:Json(name = "team_id") val teamId: Long,
     @field:Json(name = "name") val name: String,
     @field:Json(name = "tag") val tag: String,
     @field:Json(name = "color") val color: Long,
     @field:Json(name = "game") val game: String,
-    @field:Json(name = "mode") val mode: String,
     @field:Json(name = "players") val players: List<MKCTeamPlayer>
 
 ) {
     constructor(proto: MKCTeamRosterProto) : this(
         id = proto.id,
-        teamId = proto.teamId,
         name = proto.name,
         tag = proto.tag,
         color = proto.color.toLong(),
         game = proto.game,
-        mode = proto.mode,
         players = proto.playersList.map {  MKCTeamPlayer(it)}
     )
 
@@ -31,12 +27,10 @@ data class MKCTeamRoster (
         get()  {
             val builder = MKCTeamRosterProto.newBuilder()
                 .setId(id)
-                .setTeamId(teamId)
                 .setName(name)
                 .setTag(tag)
                 .setColor(color.toInt())
                 .setGame(game)
-                .setMode(mode)
             players.forEach {
                 builder.addPlayers(it.proto)
             }

@@ -183,9 +183,8 @@ data class Stats(
         val scoreMin = windowScores.minOrNull()
         val scoreMax = windowScores.maxOrNull()
         // Marges moyennes de victoire / défaite sur la fenêtre (écart de score signé).
-        val margins = wars.map { it.scoreMargin() }
-        val winMargin = margins.filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()
-        val lossMargin = margins.filter { it < 0 }.takeIf { it.isNotEmpty() }?.map { abs(it) }?.average()
+        val winMargin = wars.filter { it.outcome() > 0 }.map { it.scoreMargin() }.takeIf { it.isNotEmpty() }?.average()
+        val lossMargin = wars.filter { it.outcome() < 0 }.map { abs(it.scoreMargin()) }.takeIf { it.isNotEmpty() }?.average()
         // Records de série (max) & comptes Top6/Bot6 sur la FENÊTRE : Top6 = teamScore de manche
         // == 61, Bot6 == 21. `scores` est déjà trié chrono.
         val windowWins = longestStreak(wars) { it > 0 }
@@ -344,10 +343,10 @@ class MapStats(
         detail.warTrack.track.positions.map { it.position }
     }
 
-    // ADVERSAIRE (12p, vue équipe) : complément des positions de l'équipe hôte sur 1..12 ; pas
+    // ADVERSAIRE (12p, vue équipe) : complément des positions de l'équipe hôte sur les places 12p ; pas
     // d'adversaire en vue individuelle, et le complément n'a pas de sens en 24p.
     private val opponentLineups: List<List<Int>> =
-        if (is24p) listOf() else teamLineups.map { (1..12) - it.toSet() }
+        if (is24p) listOf() else teamLineups.map { (1..ScoringConstants.PLAYERS_12P) - it.toSet() }
 
     val topsTable = teamLineups.topTable()
     val bottomsTable = teamLineups.bottomTable()
@@ -376,5 +375,5 @@ class MapStats(
         (6 downTo 2).map { n -> n to count { lineup -> lineup.count { it <= n } == n } }
 
     private fun List<List<Int>>.bottomTable(): List<Pair<Int, Int>> =
-        (6 downTo 2).map { n -> n to count { lineup -> lineup.count { it >= 13 - n } == n } }
+        (6 downTo 2).map { n -> n to count { lineup -> lineup.count { it >= ScoringConstants.PLAYERS_12P + 1 - n } == n } }
 }

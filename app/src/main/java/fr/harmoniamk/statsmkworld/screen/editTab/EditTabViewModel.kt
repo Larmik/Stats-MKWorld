@@ -161,7 +161,12 @@ class EditTabViewModel @AssistedInject constructor(
             _toast.emit(TabMessage(R.string.tab_row_incomplete))
             return null
         }
-        val values = rows.map { (_, score) -> score.toIntOrNull() ?: 0 }
+        // Saisie limitée aux chiffres : un échec de conversion est un nombre trop grand.
+        val values = rows.mapNotNull { (_, score) -> score.toIntOrNull() }
+        if (values.size < rows.size) {
+            _toast.emit(TabMessage(R.string.tab_score_too_big))
+            return null
+        }
         val diff = values.sum() - details.scoreOpponent
         return when {
             diff == 0 -> rows.mapIndexed { index, (name, _) ->

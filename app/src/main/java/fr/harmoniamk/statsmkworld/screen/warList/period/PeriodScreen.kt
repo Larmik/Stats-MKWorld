@@ -159,8 +159,7 @@ private fun PlayersTab(players: List<PeriodViewModel.PlayerPeriodStats>) {
             // PodiumRow est une extension de ColumnScope.
             Column {
                 PodiumRow(
-                    entries = row.map { podiumEntryOf(it, unknownName) },
-                    columns = 3
+                    entries = row.map { podiumEntryOf(it, unknownName) }
                 )
             }
         }

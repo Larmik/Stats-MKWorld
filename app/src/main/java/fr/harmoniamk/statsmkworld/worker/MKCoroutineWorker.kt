@@ -6,16 +6,15 @@ import androidx.work.WorkerParameters
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.coroutines.CancellationException
 
-object MKWorkerBuilder {
-
-    // Distingue l'exécution immédiate du passage périodique d'un même worker.
-    const val ONE_TIME_TAG = "one_time"
-}
-
 /** Lecture réseau incomplète : retentée, et seulement tracée (l'absence de réseau n'est pas une erreur). */
 class NetworkReadException(message: String) : Exception(message)
 
 abstract class MKCoroutineWorker(context: Context, workerParams: WorkerParameters) : CoroutineWorker(appContext = context, params = workerParams) {
+
+    companion object {
+        // Distingue l'exécution immédiate du passage périodique d'un même worker.
+        const val ONE_TIME_TAG = "one_time"
+    }
 
     abstract suspend fun task()
 

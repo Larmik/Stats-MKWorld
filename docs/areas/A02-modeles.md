@@ -30,7 +30,7 @@ Fixe les répertoires figés dans l'app : circuits, tournois, styles de tab, con
 - `local/WarDetails` et `WarTrackDetails` : scores nets, `outcome()`, `scoreMargin()`, `penaltyOf()`, fond de tab, issue de course.
 - `local/Stats`, `FormStats`, `WarStats`, `MapStats`, `TrackStats`, `RankedWarScore` : moteur d'agrégats ; `MIN_RANKING_SAMPLE` = 3.
 - `local/RankingItem` : lignes des classements (joueur, adversaire, circuit).
-- `local/{PilotRanking, BaggerRanking, OpponentRanking}` : classements des fiches Circuit et Adversaire.
+- `local/{PilotRanking, BaggerRanking, MapOpponentRanking}` : classements des fiches Circuit et Adversaire.
 - `local/{PlayerScore, PlayerScoreForTab, PlayerPosition}` : ligne d'un joueur dans une war, « (n) » pour un remplacé.
 - `local/Maps` : 48 circuits, ordinal persisté ; `intermissionsFrom` et son inverse `intermissionsTo`.
 - `local/Tournament` : 4 tournois, `name` persisté, clé de résolution MKCentral, logo embarqué.

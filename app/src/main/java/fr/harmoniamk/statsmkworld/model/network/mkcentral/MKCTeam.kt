@@ -9,7 +9,7 @@ data class MKCTeam(
     val id: Long,
     val name: String,
     val tag: String,
-    val description: String,
+    val description: String?,
     @field:Json(name = "creation_date") val creationDate: Long,
     val color: Long,
     val logo: String?,
@@ -19,7 +19,7 @@ data class MKCTeam(
         id = proto.id,
         name = proto.name,
         tag = proto.tag,
-        description = proto.description,
+        description = proto.description.takeIf { it.isNotEmpty() },
         creationDate = proto.creationDate,
         color = proto.color,
         logo = proto.logo.takeIf { it.isNotEmpty() },
@@ -33,7 +33,7 @@ data class MKCTeam(
                 .setId(id)
                 .setName(name)
                 .setTag(tag)
-                .setDescription(description)
+                .setDescription(description.orEmpty())
                 .setCreationDate(creationDate)
                 .setColor(color)
 

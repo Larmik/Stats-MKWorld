@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.extension.positionColor
@@ -75,10 +77,10 @@ fun PlayerShockCell(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 StepperSlot {
-                    onDecreasePosition?.let { StepperButton(symbol = "−", enabled = position > 1, onClick = it) }
+                    onDecreasePosition?.let { StepperButton(symbol = "−", description = stringResource(R.string.player_position_decrease, name), enabled = position > 1, onClick = it) }
                 }
                 StepperSlot {
-                    StepperButton(symbol = "−", enabled = shockCount > 0, onClick = onRemoveShock)
+                    StepperButton(symbol = "−", description = stringResource(R.string.player_shock_remove, name), enabled = shockCount > 0, onClick = onRemoveShock)
                 }
             }
             // Colonne centrale : valeur de position (haut) + [icône shock + compteur] (bas).
@@ -119,10 +121,10 @@ fun PlayerShockCell(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 StepperSlot {
-                    onIncreasePosition?.let { StepperButton(symbol = "+", enabled = position < maxPosition, onClick = it) }
+                    onIncreasePosition?.let { StepperButton(symbol = "+", description = stringResource(R.string.player_position_increase, name), enabled = position < maxPosition, onClick = it) }
                 }
                 StepperSlot {
-                    StepperButton(symbol = "+", enabled = shockCount < ScoringConstants.MAX_SHOCKS, onClick = onAddShock)
+                    StepperButton(symbol = "+", description = stringResource(R.string.player_shock_add, name), enabled = shockCount < ScoringConstants.MAX_SHOCKS, onClick = onAddShock)
                 }
             }
         }
@@ -145,12 +147,13 @@ private fun StepperSlot(content: @Composable () -> Unit) {
 
 /** Bouton carré `−`/`+` (22 dp visibles, 48 dp tactiles) ; [enabled] false = grisé et non cliquable (butée). */
 @Composable
-private fun StepperButton(symbol: String, onClick: () -> Unit, enabled: Boolean = true) {
+private fun StepperButton(symbol: String, description: String, onClick: () -> Unit, enabled: Boolean = true) {
     Box(
         Modifier
             .size(StepperRowHeight)
             .clip(MKShapes.card)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
         Box(

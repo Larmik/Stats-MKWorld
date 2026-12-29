@@ -3,6 +3,7 @@ package fr.harmoniamk.statsmkworld.database.entities
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import fr.harmoniamk.statsmkworld.extension.allRunBy
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarPenalty
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
@@ -31,6 +32,5 @@ data class WarEntity(
     )
 
     /** War jouée en entier par le joueur ; `false` si aucune course. */
-    fun playedWholeWar(playerId: String?): Boolean =
-        !warTracks.isNullOrEmpty() && warTracks.all { it.hasPlayer(playerId) }
+    fun playedWholeWar(playerId: String?): Boolean = warTracks.orEmpty().allRunBy(playerId)
 }

@@ -15,7 +15,6 @@ import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.filterByKind
 import fr.harmoniamk.statsmkworld.extension.filterBySeason
 import fr.harmoniamk.statsmkworld.extension.forRoster
-import fr.harmoniamk.statsmkworld.extension.get
 import fr.harmoniamk.statsmkworld.extension.mkWorldRoster
 import fr.harmoniamk.statsmkworld.model.firebase.Role
 import fr.harmoniamk.statsmkworld.model.firebase.War
@@ -174,9 +173,9 @@ class WarListViewModel @AssistedInject constructor(
                         .sortedByDescending { it.war.id }
                     val grouped = details
                         .groupBy { war ->
-                            val date = Date(war.war.id)
-                            val month = date.get(Calendar.MONTH)
-                            val year = date.get(Calendar.YEAR)
+                            val calendar = Calendar.getInstance().apply { timeInMillis = war.war.id }
+                            val month = calendar.get(Calendar.MONTH)
+                            val year = calendar.get(Calendar.YEAR)
                             month.toString() + year.toString()
                         }.mapNotNull {
                             it.value.firstOrNull()?.war?.id?.let { id ->

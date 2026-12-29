@@ -199,7 +199,7 @@ private fun ColumnScope.CircuitStep(
 }
 
 /**
- * Étape 2 — intermission optionnelle (2ᵉ circuit enchaîné). « Aucune » = pas d'intermission ;
+ * Intermission (24p) : optionnelle (2ᵉ circuit enchaîné). « Aucune » = pas d'intermission ;
  * les autres cartes enchaînent un circuit. Boutons « Précédent » / « Suivant · Positions ».
  */
 @Composable
@@ -262,7 +262,7 @@ private fun IntermissionNoneChip(selected: Boolean, onClick: () -> Unit, modifie
 }
 
 /**
- * Étape 3 — saisie joueur par joueur : progression, positions cliquables (les prises sont
+ * Positions : saisie joueur par joueur, avec progression et positions cliquables (les prises sont
  * verrouillées). La dernière position bascule automatiquement sur le Résumé (VM). « Précédent »
  * revient à l'étape précédente et réinitialise la saisie ([AddTrackViewModel.onStepChange]) ;
  * le back (système / appbar) annule la dernière position ([AddTrackViewModel.onUndoLastPosition]).
@@ -324,7 +324,7 @@ private fun ColumnScope.PositionsStep(
 }
 
 /**
- * Étape 4 — Résumé : carte circuit + score de manche calculé, grille « Positions & shocks »
+ * Résumé : carte circuit + score de manche calculé, grille « Positions & shocks »
  * (compteur − / + par joueur) et CTA « Confirmer ». « Précédent » revient aux Positions.
  */
 @Composable
@@ -391,7 +391,7 @@ private fun SummaryHeaderCard(state: AddTrackViewModel.State) {
         // Diff colorisée (12p uniquement : en 24p, pas d'adverse par manche).
         if (!state.is24p) {
             MKText(
-                text = "  (${state.trackDiff.orEmpty()})",
+                text = if (diff > 0) "  (+$diff)" else "  ($diff)",
                 font = Fonts.NunitoBD,
                 textColor = diff.diffColor(),
                 fontSize = 12

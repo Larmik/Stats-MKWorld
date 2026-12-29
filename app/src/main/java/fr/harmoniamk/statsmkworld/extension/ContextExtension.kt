@@ -22,7 +22,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import fr.harmoniamk.statsmkworld.R
 import fr.harmoniamk.statsmkworld.activity.MainActivity
-import fr.harmoniamk.statsmkworld.worker.MKWorkerBuilder
+import fr.harmoniamk.statsmkworld.worker.MKCoroutineWorker
 import java.util.Calendar
 import java.util.Date
 import java.util.concurrent.TimeUnit
@@ -56,7 +56,7 @@ fun Context.sendNotification(label: String) {
         .setContentTitle(getString(R.string.app_name))
         .setContentText(label)
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-        // Clic : ouvre (ou ramène au premier plan) l'app sur l'Accueil.
+        // Clic : ouvre l'app, ou la ramène au premier plan sur l'écran courant.
         .setContentIntent(
             PendingIntent.getActivity(
                 this, 0,
@@ -94,7 +94,7 @@ inline fun <reified W : ListenableWorker> Context.enqueueOneTime() {
     WorkManager.getInstance(context = this).enqueueUniqueWork(
         "debug_${W::class.jvmName}",
         ExistingWorkPolicy.KEEP,
-        OneTimeWorkRequestBuilder<W>().addTag(MKWorkerBuilder.ONE_TIME_TAG).build()
+        OneTimeWorkRequestBuilder<W>().addTag(MKCoroutineWorker.ONE_TIME_TAG).build()
     )
 }
 

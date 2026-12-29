@@ -10,11 +10,8 @@ package fr.harmoniamk.statsmkworld.model.local
 data class UnknownOpponentDiagnostic(
     /** Nœud hôte Firebase (`wars/{hostRosterId}`) sous lequel la war est stockée. */
     val hostRosterId: String,
-    /** `War.id` (timestamp de création). */
     val warId: Long,
-    /** `War.teamHost` (rosterId hôte estampillé dans la war). */
     val teamHost: String,
-    /** Date lisible dérivée de `War.id`. */
     val date: String,
     /** Score affiché (host - adversaire), 12p ou 24p selon le mode. */
     val displayedScore: String,
@@ -29,7 +26,6 @@ data class UnknownOpponentDiagnostic(
 data class UnresolvedOpponent(
     /** Id brut stocké dans `War.teamOpponent`. */
     val rawId: String,
-    /** Issue de la résolution. */
     val resolution: OpponentResolution,
 )
 

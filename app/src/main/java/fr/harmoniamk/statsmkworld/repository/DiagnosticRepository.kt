@@ -456,7 +456,7 @@ class DiagnosticRepository @Inject constructor(
         repeat(1000) {
             val tracks = (0 until trackCount).map { i ->
                 val players = if (params.withSub && i >= subAt) lineup - outPlayer + roster[ScoringConstants.LINEUP_SIZE] else lineup
-                val positions = (1..12).shuffled().take(ScoringConstants.LINEUP_SIZE)
+                val positions = (1..ScoringConstants.PLAYERS_12P).shuffled().take(ScoringConstants.LINEUP_SIZE)
                 WarTrack(
                     id = warId + i,
                     index = listOf(maps[i].ordinal.toString()),

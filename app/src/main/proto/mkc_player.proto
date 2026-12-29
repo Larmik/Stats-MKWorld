@@ -17,22 +17,23 @@ message MKCPlayerProto {
 }
 
 message MKCDiscordInfoProto {
-  reserved 3;
+  reserved 3, 4;
+  reserved "global_name";
   string discord_id = 1;
   string username = 2;
-  string global_name = 4;
   string avatar = 5;
 }
 
 message MKCFriendCodeProto {
-  reserved 1, 4 to 7, 9;
+  reserved 1, 4 to 9;
+  reserved "description";
   string fc = 2;
   string type = 3;
-  string description = 8;
 }
 
 message MKCRosterProto {
-  reserved 8;
+  reserved 8, 10;
+  reserved "mode";
   int64 roster_id = 1;
   int64 join_date = 2;
   int64 team_id = 3;
@@ -41,7 +42,6 @@ message MKCRosterProto {
   int64 team_color = 6;
   string roster_name = 7;
   string game = 9;
-  string mode = 10;
 }
 
 message MKCUserSettingsProto {

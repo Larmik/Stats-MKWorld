@@ -88,19 +88,24 @@ interface FirebaseRepositoryInterface {
     fun listenToCurrentWar(teamId: String): Flow<War?>
     /** Lecture ponctuelle de la war en cours ; `null` si absente ou lecture en échec. */
     suspend fun getCurrentWar(teamId: String): War?
-    // `null` si la lecture échoue ; false si aucune war en cours.
+    /** `null` si la lecture échoue ; `false` si aucune war en cours. */
     suspend fun hasCurrentWar(teamId: String): Boolean?
     suspend fun writeCurrentWar(war: War)
     suspend fun deleteCurrentWar(teamId: String)
     /** Aligne la war locale sur [war], lue sous `currentWars/{teamId}` (`null` = nœud absent). */
     suspend fun syncLocalWar(teamId: String, war: War?)
 
-    // seasons/{teamId} : tableau indexé (0,1,2…) d'objets Season, ordre chronologique.
-    // `null` si la lecture échoue ; liste vide si le nœud est absent. [strict] : `null` aussi si une
-    // saison est illisible (avant une réécriture du tableau, qui l'effacerait).
+    /**
+     * `seasons/{teamId}` : tableau indexé d'objets Season, ordre chronologique. `null` si la lecture échoue ;
+     * liste vide si le nœud est absent.
+     *
+     * @param strict `null` aussi si une saison est illisible (avant une réécriture du tableau, qui l'effacerait).
+     */
     suspend fun getSeasons(teamId: String, strict: Boolean = false): List<Season>?
-    // Écrit l'intégralité du tableau seasons/{teamId} (une saison close + une nouvelle
-    // en cours = réécriture de tout l'index). Attend la Task Firebase.
+    /**
+     * Écrit l'intégralité du tableau `seasons/{teamId}` (une saison close + une nouvelle en cours =
+     * réécriture de tout l'index). `false` si l'écriture échoue ou n'est pas confirmée dans le délai.
+     */
     suspend fun writeSeasons(teamId: String, seasons: List<Season>): Boolean
 
     /** Alliés de l'équipe ; `null` si la lecture échoue, liste vide si le nœud est absent. */

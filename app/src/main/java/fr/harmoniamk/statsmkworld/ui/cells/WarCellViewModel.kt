@@ -6,7 +6,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.extension.displayedString
 import fr.harmoniamk.statsmkworld.extension.opponentTeam
 import fr.harmoniamk.statsmkworld.model.local.Tournament
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import java.util.Date
 
 @HiltViewModel(assistedFactory = WarCellViewModel.Factory::class)
 class WarCellViewModel @AssistedInject constructor(
@@ -55,7 +53,7 @@ class WarCellViewModel @AssistedInject constructor(
     // État sans les équipes : évite un premier rendu avec une issue « N » et un score vide.
     private fun stateOf(details: WarDetails) = State(
         header = WarCellHeader.pending(details),
-        date = Date(details.war.id).displayedString("dd/MM/yyyy"),
+        date = details.date,
         mapsWon = details.warTracks.count { it.trackOutcome() > 0 },
         outcome = details.outcome(),
         tournament = Tournament.fromId(details.war.tournamentId)

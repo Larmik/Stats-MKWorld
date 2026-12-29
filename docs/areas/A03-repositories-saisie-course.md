@@ -33,7 +33,7 @@ Constats de la zone : [review-initiale.md](../review-initiale.md).
 - `DiscordRepository` : OAuth2 par les Cloud Functions, session Firebase attendue avant l'appel.
 - `TournamentRepository` / `TranslationRepository` : synchro et traduction Markdown ligne à ligne.
 - `LorenziRepository` : texte `data`, échappement, fond JPEG et voile de contraste WCAG.
-- `PDFRepository` / `render/TabRenderer` : écriture du fichier / rendu du gabarit `tab_pdf`.
+- `PDFRepository` / `render/TabRenderer` : écriture du fichier / rendu des gabarits `tab_pdf` et `tab_player_row`.
 - `RemoteConfigRepository`, `NotificationRepository`, `WorkerRepository`, `AllyRepository` : façades courtes.
 - `AddTrackViewModel` : étapes, positions, éclairs, score, écriture ; `AddTrackScreen` : stepper et 4 étapes.
 

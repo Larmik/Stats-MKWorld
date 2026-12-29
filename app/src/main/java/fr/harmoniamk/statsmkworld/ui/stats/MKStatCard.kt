@@ -38,6 +38,7 @@ import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.MKTextStyle
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
+import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 
 /**
  * Carte translucide standard du pôle Stats (fond sombre, bordure blanche, radius 6). Titre en
@@ -97,7 +98,7 @@ fun SectionLabel(text: String, color: Color = Colors.white, fontSize: Int = 13) 
 /**
  * En-tête de fiche : pastille + nom (Bungee) + sous-titre. [logo] = chemin MKCentral relatif, préfixé ici
  * (sinon pastille [color]) ; [pictureRes] (circuit) prioritaire sur [logo] ; [fallbackText] =
- * texte de la pastille sans logo/picture (initiales joueur / tag). [tag] (circuit) affiché
+ * tag de la pastille d'équipe sans logo ; [avatarInitials] (joueur) : médaillon, [logo] = sa photo. [tag] (circuit) affiché
  * en italique sous le nom.
  */
 @Composable
@@ -108,11 +109,21 @@ fun StatHeaderCard(
     logo: String? = null,
     pictureRes: Int? = null,
     fallbackText: String? = null,
+    avatarInitials: String? = null,
     tag: String? = null
 ) {
     StatCard {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s13), verticalAlignment = Alignment.CenterVertically) {
             when {
+                avatarInitials != null -> PlayerMedallion(
+                    initials = avatarInitials,
+                    avatarColor = color,
+                    avatarPath = logo,
+                    size = 52.dp,
+                    initialsFontSize = 16,
+                    borderWidth = 2.dp,
+                    borderColor = Colors.white85
+                )
                 pictureRes != null -> Image(
                     painter = painterResource(pictureRes),
                     contentDescription = null,
@@ -158,7 +169,7 @@ private fun WinTieLossBar(won: Int, tied: Int, loss: Int) {
 }
 
 /**
- * Carte « bilan » : gros winrate (vert) + résumé V/N/D + barre V/N/D.
+ * Carte « bilan » : gros winrate (teinté selon le seuil de 50 % par défaut) + résumé V/N/D + barre V/N/D.
  * Sans résultat (V+N+D = 0), « - » en blanc. [subtitle] libre (ex. « de winrate sur N wars/passages ») ;
  * sans lui, le résumé V/N/D prend sa place. [delta] de winrate et [titleTrailing] optionnels.
  * Utilisée par les fiches Adversaire et Circuit et par l'écran Stats.

@@ -74,64 +74,38 @@ class TabRenderer @Inject constructor(@ApplicationContext private val context: C
         pdfView.findViewById<View>(R.id.tab_winner_team_asset).isInvisible = isTie
         pdfView.findViewById<View>(R.id.tab_loser_team_asset).isInvisible = isTie
 
-        setPlayerRow(pdfView, playersWin.getOrNull(0), R.id.tab_winner_team_first_player_layout, R.id.tab_winner_team_first_player_name, R.id.tab_winner_team_first_player_score, R.id.tab_winner_team_first_player_rank, R.id.tab_winner_team_first_player_asset)
-        setPlayerRow(pdfView, playersWin.getOrNull(1), R.id.tab_winner_team_second_player_layout, R.id.tab_winner_team_second_player_name, R.id.tab_winner_team_second_player_score, R.id.tab_winner_team_second_player_rank, R.id.tab_winner_team_second_player_asset)
-        setPlayerRow(pdfView, playersWin.getOrNull(2), R.id.tab_winner_team_third_player_layout, R.id.tab_winner_team_third_player_name, R.id.tab_winner_team_third_player_score, R.id.tab_winner_team_third_player_rank, R.id.tab_winner_team_third_player_asset)
-        setPlayerRow(pdfView, playersWin.getOrNull(3), R.id.tab_winner_team_fourth_player_layout, R.id.tab_winner_team_fourth_player_name, R.id.tab_winner_team_fourth_player_score, R.id.tab_winner_team_fourth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersWin.getOrNull(4), R.id.tab_winner_team_fifth_player_layout, R.id.tab_winner_team_fifth_player_name, R.id.tab_winner_team_fifth_player_score, R.id.tab_winner_team_fifth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersWin.getOrNull(5), R.id.tab_winner_team_sixth_player_layout, R.id.tab_winner_team_sixth_player_name, R.id.tab_winner_team_sixth_player_score, R.id.tab_winner_team_sixth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersWin.getOrNull(6), R.id.tab_winner_team_seventh_player_layout, R.id.tab_winner_team_seventh_player_name, R.id.tab_winner_team_seventh_player_score, R.id.tab_winner_team_seventh_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersWin.getOrNull(7), R.id.tab_winner_team_eighth_player_layout, R.id.tab_winner_team_eighth_player_name, R.id.tab_winner_team_eighth_player_score, R.id.tab_winner_team_eighth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersWin.getOrNull(8), R.id.tab_winner_team_ninth_player_layout, R.id.tab_winner_team_ninth_player_name, R.id.tab_winner_team_ninth_player_score, R.id.tab_winner_team_ninth_player_rank, assetId = null)
+        setPlayerRows(pdfView, playersWin, listOf(R.id.tab_winner_row_1, R.id.tab_winner_row_2, R.id.tab_winner_row_3, R.id.tab_winner_row_4, R.id.tab_winner_row_5, R.id.tab_winner_row_6, R.id.tab_winner_row_7, R.id.tab_winner_row_8, R.id.tab_winner_row_9))
         setPenaltyRow(pdfView, details, teamWin, R.id.tab_winner_team_penalty_layout, R.id.tab_winner_team_penalty_score)
-        setPlayerRow(pdfView, playersLose.getOrNull(0), R.id.tab_loser_team_first_player_layout, R.id.tab_loser_team_first_player_name, R.id.tab_loser_team_first_player_score, R.id.tab_loser_team_first_player_rank, R.id.tab_loser_team_first_player_asset)
-        setPlayerRow(pdfView, playersLose.getOrNull(1), R.id.tab_loser_team_second_player_layout, R.id.tab_loser_team_second_player_name, R.id.tab_loser_team_second_player_score, R.id.tab_loser_team_second_player_rank, R.id.tab_loser_team_second_player_asset)
-        setPlayerRow(pdfView, playersLose.getOrNull(2), R.id.tab_loser_team_third_player_layout, R.id.tab_loser_team_third_player_name, R.id.tab_loser_team_third_player_score, R.id.tab_loser_team_third_player_rank, R.id.tab_loser_team_third_player_asset)
-        setPlayerRow(pdfView, playersLose.getOrNull(3), R.id.tab_loser_team_fourth_player_layout, R.id.tab_loser_team_fourth_player_name, R.id.tab_loser_team_fourth_player_score, R.id.tab_loser_team_fourth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersLose.getOrNull(4), R.id.tab_loser_team_fifth_player_layout, R.id.tab_loser_team_fifth_player_name, R.id.tab_loser_team_fifth_player_score, R.id.tab_loser_team_fifth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersLose.getOrNull(5), R.id.tab_loser_team_sixth_player_layout, R.id.tab_loser_team_sixth_player_name, R.id.tab_loser_team_sixth_player_score, R.id.tab_loser_team_sixth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersLose.getOrNull(6), R.id.tab_loser_team_seventh_player_layout, R.id.tab_loser_team_seventh_player_name, R.id.tab_loser_team_seventh_player_score, R.id.tab_loser_team_seventh_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersLose.getOrNull(7), R.id.tab_loser_team_eighth_player_layout, R.id.tab_loser_team_eighth_player_name, R.id.tab_loser_team_eighth_player_score, R.id.tab_loser_team_eighth_player_rank, assetId = null)
-        setPlayerRow(pdfView, playersLose.getOrNull(8), R.id.tab_loser_team_ninth_player_layout, R.id.tab_loser_team_ninth_player_name, R.id.tab_loser_team_ninth_player_score, R.id.tab_loser_team_ninth_player_rank, assetId = null)
+        setPlayerRows(pdfView, playersLose, listOf(R.id.tab_loser_row_1, R.id.tab_loser_row_2, R.id.tab_loser_row_3, R.id.tab_loser_row_4, R.id.tab_loser_row_5, R.id.tab_loser_row_6, R.id.tab_loser_row_7, R.id.tab_loser_row_8, R.id.tab_loser_row_9))
         setPenaltyRow(pdfView, details, teamLose, R.id.tab_loser_team_penalty_layout, R.id.tab_loser_team_penalty_score)
     }
 
-    private fun setPlayerRow(
-        pdfView: View,
-        entry: Pair<PlayerScoreForTab, Int>?,
-        layoutId: Int,
-        nameId: Int,
-        scoreId: Int,
-        rankId: Int,
-        assetId: Int?,
-    ) {
+    /** Lignes `tab_player_row` d'une équipe, masquées sans joueur ; médaille sur les 3 premières seulement. */
+    private fun setPlayerRows(pdfView: View, players: List<Pair<PlayerScoreForTab, Int>>, rowIds: List<Int>) =
+        rowIds.forEachIndexed { index, rowId -> setPlayerRow(pdfView.findViewById(rowId), players.getOrNull(index), withMedal = index < 3) }
+
+    private fun setPlayerRow(row: View, entry: Pair<PlayerScoreForTab, Int>?, withMedal: Boolean) {
+        row.isVisible = entry != null
         entry?.let { (playerScore, rank) ->
-            pdfView.findViewById<View>(layoutId).isVisible = true
-            pdfView.findViewById<TextView>(nameId).text = playerScore.displayedName
-            pdfView.findViewById<TextView>(scoreId).text = playerScore.score.toString()
+            row.findViewById<TextView>(R.id.tab_player_name).text = playerScore.displayedName
+            row.findViewById<TextView>(R.id.tab_player_score).text = playerScore.score.toString()
             val medal = when (rank) {
                 1 -> R.drawable.couronne
                 2 -> R.drawable.silver
                 3 -> R.drawable.bronze
                 else -> null
+            }.takeIf { withMedal }
+            val rankView = row.findViewById<TextView>(R.id.tab_player_rank)
+            val assetView = row.findViewById<ImageView>(R.id.tab_player_asset)
+            rankView.isVisible = medal == null
+            assetView.isVisible = medal != null
+            if (medal != null) assetView.setImageResource(medal)
+            else {
+                // Ordinal selon la langue de la ressource, pas celle du téléphone (repli anglais).
+                val locale = Locale.forLanguageTag(context.getString(R.string.pdf_rank_locale))
+                rankView.text = MessageFormat(context.getString(R.string.pdf_rank), locale).format(arrayOf(rank))
             }
-            when {
-                // Médaille (or/argent/bronze) réservée aux 3 premières lignes (seules à porter un asset)
-                medal != null && assetId != null -> {
-                    pdfView.findViewById<TextView>(rankId).isVisible = false
-                    pdfView.findViewById<ImageView>(assetId).isVisible = true
-                    pdfView.findViewById<ImageView>(assetId).setImageResource(medal)
-                }
-                else -> {
-                    pdfView.findViewById<TextView>(rankId).isVisible = true
-                    assetId?.let { pdfView.findViewById<ImageView>(it).isVisible = false }
-                    // Ordinal selon la langue de la ressource, pas celle du téléphone (repli anglais).
-                    val locale = Locale.forLanguageTag(context.getString(R.string.pdf_rank_locale))
-                    pdfView.findViewById<TextView>(rankId).text =
-                        MessageFormat(context.getString(R.string.pdf_rank), locale).format(arrayOf(rank))
-                }
-            }
-        } ?: run { pdfView.findViewById<View>(layoutId).isVisible = false }
+        }
     }
 
     private fun setPenaltyRow(pdfView: View, details: WarDetails, team: TeamEntity?, layoutId: Int, scoreId: Int) {

@@ -31,12 +31,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -84,10 +85,16 @@ class CurrentWarViewModel @Inject constructor(
 
     init {
         dataStoreRepository.mkcPlayer
-            .mapNotNull { it?.mkWorldRoster()?.rosterID?.toString() }
+            .filterNotNull()
+            // Sans roster mkworld : `null`, retour à l'accueil au lieu d'un chargement sans fin.
+            .map { it.mkWorldRoster()?.rosterID?.toString() }
             .combine(_retry) { teamId, _ -> teamId }
             // Lecture refusée (tracée par le repository) : dernier état conservé, message si rien n'est affiché.
             .flatMapLatest { teamId ->
+                if (teamId == null) {
+                    _backToHome.send(Unit)
+                    return@flatMapLatest emptyFlow()
+                }
                 firebaseRepository.listenToCurrentWar(teamId)
                     .map { war -> teamId to war }
                     .catch { _state.value = _state.value.copy(readError = true) }

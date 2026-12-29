@@ -44,7 +44,7 @@ class RemoteConfigRepository @Inject constructor() : RemoteConfigRepositoryInter
             )
         }
         // Valeurs déjà fetchées au lancement précédent : utilisables hors-ligne
-        remoteConfig.activate().awaitResult()
+        withTimeoutOrNull(3000L) { remoteConfig.activate().awaitResult() }
         // Fetch borné à 3 s pour ne pas bloquer le lancement hors-ligne ; en timeout ou échec, on garde la valeur active
         withTimeoutOrNull(3000L) { remoteConfig.fetchAndActivate().awaitResult() }
     }

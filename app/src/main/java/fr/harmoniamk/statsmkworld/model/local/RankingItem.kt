@@ -14,51 +14,43 @@ sealed interface RankingItem {
     /** Nombre de matchs de l'entrée (wars / confrontations / fois jouée) — base du seuil. */
     val sampleSize: Int
 
+    /** Entrée classée sur un bilan de wars (joueur ou adversaire). */
+    sealed class WarRanking(val stats: Stats) : RankingItem {
+
+        override val sampleSize: Int
+            get() = stats.warStats.warsPlayed
+
+        override val winratePercent: Double
+            get() = stats.warStats.warsWon.percentOf(stats.warStats.warsPlayed)
+
+        val warsPlayedLabel: String
+            get() = stats.warStats.warsPlayed.toString()
+
+        val winrateLabel: String
+            get() = winratePercent.toPercentString()
+    }
+
     /**
      * [participationRate] : % de wars de l'équipe où le joueur a couru
      * au moins une course. Calculé dans le VM, absent de [Stats].
      */
     class PlayerRanking(
         val player: PlayerEntity,
-        val stats: Stats,
+        stats: Stats,
         val participationRate: Double
-    ) : RankingItem {
-
-        override val sampleSize: Int
-            get() = stats.warStats.warsPlayed
-
-        override val winratePercent: Double
-            get() = stats.warStats.warsWon.percentOf(stats.warStats.warsPlayed)
+    ) : WarRanking(stats) {
 
         val averageLabel: String
             get() = stats.averagePoints.toCompactString()
-
-        val warsPlayedLabel: String
-            get() = stats.warStats.warsPlayed.toString()
-
-        val winrateLabel: String
-            get() = winratePercent.toPercentString()
 
         val participationRateLabel: String
             get() = participationRate.toPercentString()
     }
 
-    class OpponentRanking(val team: TeamEntity, val stats: Stats) : RankingItem {
-
-        override val sampleSize: Int
-            get() = stats.warStats.warsPlayed
+    class OpponentRanking(val team: TeamEntity, stats: Stats) : WarRanking(stats) {
 
         val averageLabel: String
             get() = stats.averagePointsLabel
-
-        val warsPlayedLabel: String
-            get() = stats.warStats.warsPlayed.toString()
-
-        override val winratePercent: Double
-            get() = stats.warStats.warsWon.percentOf(stats.warStats.warsPlayed)
-
-        val winrateLabel: String
-            get() = winratePercent.toPercentString()
     }
 
     class TrackRanking(val stats: TrackStats) : RankingItem {

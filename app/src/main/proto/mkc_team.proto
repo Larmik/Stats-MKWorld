@@ -3,9 +3,6 @@ syntax = "proto3";
 option java_package = "fr.harmoniamk.statsmkworld.proto";
 option java_multiple_files = true;
 
-import "mkc_player.proto";
-
-
 message MKCTeamProto {
   reserved 6, 9;
     int64 id = 1;
@@ -19,35 +16,23 @@ message MKCTeamProto {
 }
 
 message MKCTeamRosterProto {
-  reserved 7;
+  reserved 2, 4, 7 to 10;
+  reserved "team_id", "mode", "is_recruiting", "is_active", "approval_status";
     int64 id = 1;
-    int64 team_id = 2;
     string game = 3;
-    string mode = 4;
     string name = 5;
     string tag = 6;
-    // 8 à 10 : jamais écrits par le miroir Kotlin (toujours à leur valeur par défaut).
-    int32 is_recruiting = 8;
-    int32 is_active = 9;
-    string approval_status = 10;
     int32 color = 11;
     repeated MKCTeamPlayerProto players = 12;
-
 }
-
-
 
 // Joueur d'un roster.
 message MKCTeamPlayerProto {
+  reserved 4 to 6, 9, 10;
+  reserved "is_banned", "discord", "join_date", "is_bagger_clause", "friend_codes";
     int64 player_id = 1;
     string name = 2;
     string country_code = 3;
-    // 4 à 6, 9 et 10 : jamais écrits par le miroir Kotlin (toujours à leur valeur par défaut).
-    bool is_banned = 4;
-    MKCDiscordInfoProto discord = 5;
-    int64 join_date = 6;
     bool is_manager = 7;
     bool is_leader = 8;
-    bool is_bagger_clause = 9;
-    repeated MKCFriendCodeProto friend_codes = 10;
 }

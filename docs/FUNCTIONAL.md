@@ -400,7 +400,7 @@ Appuie sur **« Course suivante »**. Un assistant t'accompagne :
 
 Tu t'es trompé·e sur une place ou sur un nombre de shocks ? Tant que la war **n'est pas encore validée**, tu peux revenir sur n'importe quelle course enregistrée pour la corriger. Depuis la war en cours, sur l'appareil du créateur (jamais depuis l'historique), ouvre la course concernée puis appuie sur **« Éditer la course »**. Tu peux alors ajuster :
 
-- le **circuit** joué (un champ de recherche filtre la liste, sans tenir compte de la casse ni des accents ; « Aucun circuit trouvé. » s'affiche si rien ne correspond) ;
+- le **circuit** joué (un champ de recherche filtre la liste, sans tenir compte de la casse ni des accents ; « Aucun résultat » s'affiche si rien ne correspond) ;
 - les **positions** d'arrivée de chaque joueur (les places doivent rester toutes différentes) ;
 - le **nombre de shocks** de chaque joueur.
 
@@ -541,7 +541,7 @@ Elle affiche les **mêmes statistiques que l'onglet « Individuelles » du pôle
 
 - Les textes du formulaire, de l'aperçu et du tab (« Adversaire n », « Score », « Pénalité », menu de partage) suivent la langue du téléphone.
 - Tu peux ajuster le **nombre de lignes adverses** (de 6 à 9) avec les boutons « − ligne » et « + ligne », utile s'il y a eu des remplaçants côté adverse.
-- Renseigne le **nom et le score** de chaque joueur adverse (le score n'accepte que des chiffres ; une ligne entièrement vide est ignorée ; un nom sans score, ou l'inverse, bloque la génération, HLorenzi comme classique). Ta saisie est conservée à la rotation de l'écran.
+- Renseigne le **nom et le score** de chaque joueur adverse (le score n'accepte que des chiffres ; une ligne entièrement vide est ignorée ; un nom sans score, ou l'inverse, bloque la génération, HLorenzi comme classique ; de même un score démesuré, avec le message « Un score est trop grand. »). Ta saisie est conservée à la rotation de l'écran.
 - Choisis un **style** parmi ceux du générateur de HLorenzi (gb.hlorenzi.com) : **Dark** (sélectionné par défaut), **Light** (tous deux avec le circuit en fond) ou **Atlas League** (sans image de fond).
 - **Lisibilité automatique** : en **Dark**, le texte est toujours **blanc** ; en **Light**, l'app choisit le texte **noir ou blanc** selon le circuit. Si le circuit est trop clair (ou trop sombre) pour que le texte se lise bien, il est légèrement voilé (assombri ou éclairci) pour garantir un bon contraste.
 - Appuie sur **« Générer le tab (HLorenzi) »** : l'app vérifie que chaque ligne renseignée a un nom **et** un score (sinon un message l'indique) puis que les scores sont cohérents, envoie la war au générateur de HLorenzi et affiche un **aperçu** du tab (tags et noms des rosters, joueurs et scores, pénalités, écart entre les équipes, classement individuel ; circuit au meilleur score en fond, sauf en Atlas League). Modifier un champ, le nombre de lignes ou le style efface l'aperçu : il faut régénérer. Appuie ensuite sur **« Partager le tab »** pour ouvrir le menu de partage ; à partir d'Android 10, l'image est aussi enregistrée dans tes images (sur Android 9, elle est seulement partagée).

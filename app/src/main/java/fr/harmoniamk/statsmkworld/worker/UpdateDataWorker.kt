@@ -47,7 +47,7 @@ class UpdateDataWorker @AssistedInject constructor(
 
     // Sans recalage, WorkManager compte 24 h depuis la fin du passage et l'heure dérive.
     override suspend fun onRunEnd() {
-        if (MKWorkerBuilder.ONE_TIME_TAG in tags) return
+        if (ONE_TIME_TAG in tags) return
         context.enqueueUniquePeriodicWork<UpdateDataWorker>(ExistingPeriodicWorkPolicy.UPDATE).await()
     }
 }

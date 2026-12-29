@@ -6,7 +6,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.harmoniamk.statsmkworld.extension.emit
 import fr.harmoniamk.statsmkworld.repository.DataStoreRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.DiscordRepositoryInterface
 import fr.harmoniamk.statsmkworld.repository.MKCentralRepositoryInterface
@@ -131,8 +130,11 @@ class SignupViewModel @AssistedInject constructor(
 
     fun onRetry() {
         viewModelScope.launch {
+            val token = dataStoreRepository.accessToken.first()
             dataStoreRepository.setAccessToken("")
             _state.value = _state.value.copy(currentPage = TutorialItem.AUTH.ordinal)
+            // Effacé avant la révocation, qui peut attendre le réseau.
+            if (token.isNotEmpty()) discordRepository.revokeToken(token)
         }
     }
 }

@@ -211,6 +211,18 @@ class PlayerProfileViewModel @AssistedInject constructor(
         val multiRosterEnabled: Boolean
     )
 
+    init {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(debugPlayerId = remoteConfigRepository.debugPlayerId())
+        }
+        dataStoreRepository.lastUpdate
+            .filter { it > NEVER_FULLY_SYNCED }
+            .onEach {
+                _state.value = _state.value.copy(lastUpdate = lastUpdateLabel(it))
+            }
+            .launchIn(viewModelScope)
+    }
+
     private fun lastUpdateLabel(time: Long): String = Date(time).displayedString("dd/MM/yyyy - HH:mm")
 
     fun onRetry() {
@@ -277,18 +289,6 @@ class PlayerProfileViewModel @AssistedInject constructor(
             role = Role.fromFirebase(newRole),
             isManager = false
         )
-    }
-
-    init {
-        viewModelScope.launch {
-            _state.value = _state.value.copy(debugPlayerId = remoteConfigRepository.debugPlayerId())
-        }
-        dataStoreRepository.lastUpdate
-            .filter { it > NEVER_FULLY_SYNCED }
-            .onEach {
-                _state.value = _state.value.copy(lastUpdate = lastUpdateLabel(it))
-            }
-            .launchIn(viewModelScope)
     }
 
     fun onRefresh() {
@@ -358,7 +358,7 @@ class PlayerProfileViewModel @AssistedInject constructor(
                 }
             }
             // Effacé avant la révocation : app tuée pendant l'attente réseau = session bien fermée.
-            discordRepository.revokeToken(token)
+            if (token.isNotEmpty()) discordRepository.revokeToken(token)
             _backToLogin.send(Unit)
         }
     }
@@ -371,12 +371,12 @@ class PlayerProfileViewModel @AssistedInject constructor(
                     dataStoreRepository.setNotificationsEnabled(true)
                     _showNotif.emit(notificationRepository.notifAlreadyRequested.firstOrNull() == true)
                 }
-                notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() != true -> {
+                dataStoreRepository.notifEnabled.firstOrNull() != true -> {
                     dataStoreRepository.setNotificationsEnabled(true)
                     _state.value = _state.value.copy(notificationsEnabled = true)
                 }
 
-                notificationRepository.notificationsEnabled && dataStoreRepository.notifEnabled.firstOrNull() == true -> {
+                else -> {
                     dataStoreRepository.setNotificationsEnabled(false)
                     _state.value = _state.value.copy(notificationsEnabled = false)
                 }

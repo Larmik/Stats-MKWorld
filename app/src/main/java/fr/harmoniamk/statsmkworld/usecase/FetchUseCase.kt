@@ -212,7 +212,7 @@ class FetchUseCase @Inject constructor(
             val avatars = databaseRepository.getPlayers().firstOrNull().orEmpty()
                 .associate { player -> player.id to player.avatar }.toMutableMap()
             withTimeoutOrNull(8_000L) {
-                mkWorldRosters.flatMap { roster -> roster.players }.map { player -> player.playerId }.distinct()
+                mkWorldRosters.flatMap { roster -> roster.players }.map { player -> player.playerId }
                     // Sans avatar en cache d'abord : un délai atteint ne les écarte pas à chaque synchro.
                     .sortedBy { id -> avatars[id] != null }
                     .forEach { id ->
@@ -222,14 +222,12 @@ class FetchUseCase @Inject constructor(
                             ?.let { player -> avatars[id] = player.userSettings?.avatar?.takeIf { avatar -> avatar.isNotEmpty() } }
                     }
             }
-            // Rôle calculé par joueur : leader/manager dans un seul de ses rosters suffit.
-            val leaderIds = mkWorldRosters.flatMap { roster -> roster.players }.filter { player -> player.leader || player.manager }.map { player -> player.playerId }.toSet()
             val entities = mkWorldRosters.flatMap { roster ->
                 roster.players.map { player ->
                     val user = users[player.playerId]
                     // Leader/manager MKCentral = Leader RTDB ; leader déchu → Membre ; sinon RTDB fait foi (Admin).
                     val role = when {
-                        player.playerId in leaderIds -> Role.LEADER.firebaseValue
+                        player.leader || player.manager -> Role.LEADER.firebaseValue
                         user?.role == Role.LEADER.firebaseValue -> Role.MEMBER.firebaseValue
                         else -> user?.role ?: Role.MEMBER.firebaseValue
                     }
@@ -296,8 +294,9 @@ class FetchUseCase @Inject constructor(
         val memberIds = players.filter { !it.isAlly }.map { it.id }.toSet()
 
         // Purge locale des alliés obsolètes (plus présents dans Firebase)
+        val allyIds = allies.map { it.id }.toSet()
         players.filter { it.isAlly }.forEach { ally ->
-            if (ally.id !in allies.map { it.id }) {
+            if (ally.id !in allyIds) {
                 databaseRepository.deletePlayer(ally.id)
             }
         }
@@ -397,8 +396,8 @@ class FetchUseCase @Inject constructor(
             // Lue sur le serveur : supprimée ensuite, elle ne sera pas recréée.
             dataStoreRepository.markWarsSent(pending intersect remoteIds)
         }
-        (wars + localWars.map { War(it) }).distinctBy { it.id }
-            .filter { it.id.toString() in pendingEnds }
+        (wars.filter { it.id.toString() in pendingEnds } + localWars.filter { it.id in pendingEnds }.map { War(it) })
+            .distinctBy { it.id }
             .forEach { replayWarEnd(it, toSend = it.id.toString() in unsent) }
         return true
     }

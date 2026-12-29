@@ -19,8 +19,8 @@ private val defaultColors = listOf(Colors.blue, Colors.green, Colors.yellow, Col
 class BaseViewModel @Inject constructor(dataStoreRepository: DataStoreRepositoryInterface): ViewModel() {
     val colors = dataStoreRepository.matrixMode
         .map {
-            when  {
-                it -> listOf(
+            when (it) {
+                true -> listOf(
                     Colors.grey90,
                     Colors.grey70,
                     Colors.grey50,

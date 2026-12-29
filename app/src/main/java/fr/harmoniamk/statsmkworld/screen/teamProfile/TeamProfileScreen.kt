@@ -173,7 +173,7 @@ fun ColumnScope.TeamProfileContent(
 
     when (val team = state.value.team) {
         null -> when {
-            state.value.noTeam -> MKText(text = stringResource(R.string.team_profile_no_team))
+            state.value.noTeam -> MKEmptyState(R.string.team_profile_no_team)
             state.value.loadError -> MKLoadError(onRetry = viewModel::onRetry)
             else -> CircularProgressIndicator()
         }

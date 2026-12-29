@@ -24,9 +24,9 @@ import fr.harmoniamk.statsmkworld.extension.toCompactString
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.local.BaggerRanking
 import fr.harmoniamk.statsmkworld.model.local.MapDetails
+import fr.harmoniamk.statsmkworld.model.local.MapOpponentRanking
 import fr.harmoniamk.statsmkworld.model.local.MapStats
 import fr.harmoniamk.statsmkworld.model.local.Maps
-import fr.harmoniamk.statsmkworld.model.local.OpponentRanking
 import fr.harmoniamk.statsmkworld.model.local.PilotRanking
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.model.local.WarDetails
@@ -81,7 +81,7 @@ class MapDetailViewModel @AssistedInject constructor(
         // Baggeurs par part de shocks, membres uniquement.
         val baggers: List<BaggerRanking> = listOf(),
         // Adversaires rencontrés, indépendant du mode.
-        val opponents: List<OpponentRanking> = listOf()
+        val opponents: List<MapOpponentRanking> = listOf()
     )
 
     private val _state = MutableStateFlow(State())
@@ -183,7 +183,7 @@ class MapDetailViewModel @AssistedInject constructor(
      * Winrate = manches gagnées (`trackOutcome > 0`) / total. Adversaire non résolu →
      * `TeamEntity.unknown`. Seuil [Stats.MIN_RANKING_SAMPLE].
      */
-    private fun computeOpponents(details: List<MapDetails>, teams: List<TeamEntity>): List<OpponentRanking> {
+    private fun computeOpponents(details: List<MapDetails>, teams: List<TeamEntity>): List<MapOpponentRanking> {
         // 12p : opposant unique par war → groupe les manches du circuit par opposant.
         val tracksByOpponent = details
             .mapNotNull { detail -> detail.war.war.teamOpponent.firstOrNull()?.let { it to detail.warTrack } }
@@ -198,7 +198,7 @@ class MapDetailViewModel @AssistedInject constructor(
                 val winrate = wonCount.percentOf(tracks.size)
                 // Nom/tag du roster, logo de l'équipe parente ; non résolu → dégradé.
                 val team = teams.opponentTeam(opponentId, databaseRepository.unknownTeamName)
-                OpponentRanking(
+                MapOpponentRanking(
                     team = team,
                     averageTeamScore = averageTeamScore,
                     played = tracks.size,

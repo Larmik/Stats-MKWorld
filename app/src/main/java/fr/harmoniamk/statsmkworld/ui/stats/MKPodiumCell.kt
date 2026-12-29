@@ -53,14 +53,13 @@ class PodiumEntry(
 )
 
 /**
- * Une ligne de podium : jusqu'à [columns] `PodiumCell` à poids égal, hauteur uniforme
+ * Une ligne de podium : jusqu'à 3 `PodiumCell` à poids égal, hauteur uniforme
  * (`IntrinsicSize.Min`), complétée par des `Spacer` si moins d'entrées. [onClick] optionnel
  * (index passé à l'appelant).
  */
 @Composable
 fun ColumnScope.PodiumRow(
     entries: List<PodiumEntry>,
-    columns: Int = 3,
     onClick: ((Int) -> Unit)? = null
 ) {
     Row(
@@ -70,7 +69,7 @@ fun ColumnScope.PodiumRow(
         entries.forEachIndexed { index, entry ->
             PodiumCell(entry, onClick = onClick?.let { { it(index) } })
         }
-        repeat(columns - entries.size) { Spacer(Modifier.weight(1f)) }
+        repeat(3 - entries.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
