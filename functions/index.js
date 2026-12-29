@@ -38,7 +38,7 @@ function requireString(value, name) {
     return value;
 }
 
-// Ne journalise ni code, ni token, ni corps de réponse.
+// Ne journalise ni code, ni token, ni corps de réponse (hors code d'erreur OAuth).
 async function postDiscord(path, fields) {
     const basic = Buffer.from(`${clientId.value()}:${clientSecret.value()}`).toString("base64");
     const response = await fetch(`https://discord.com/api/${path}`, {
@@ -51,7 +51,10 @@ async function postDiscord(path, fields) {
         throw new HttpsError("unavailable", "Discord injoignable");
     });
     if (!response.ok) {
-        logger.warn(`Discord a répondu ${response.status} (${path})`);
+        // Du corps, seul le code d'erreur OAuth est journalisé.
+        const body = await response.json().catch(() => null);
+        const reason = body?.error ? ` : ${body.error}` : "";
+        logger.warn(`Discord a répondu ${response.status} (${path})${reason}`);
         // 401 : secret du serveur refusé ; les autres 4xx viennent de la demande (code expiré…).
         const code = response.status === 401 ? "internal"
             : response.status === 429 ? "resource-exhausted"

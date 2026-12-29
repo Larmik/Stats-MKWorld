@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 703 cas, 149 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #503, #515, #520, #521, #525, #534, #535) plus les lots #248 et #249.
+- **Périmètre actuel** : 705 cas, 149 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #503, #515, #520, #521, #525, #534, #535) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -3736,6 +3736,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `manuel` · **Prérequis réf.** : `A1`, `D-Import` · **Grappe** : `G-LECTURE` · **Raison** : nom d'équipe long à trouver
 - [ ] OK [ ] KO
 
+### CT-17.59 — Profil Joueur avec Remote Config lent : pas de loader infini  📱🎯
+
+- **Étapes** : 1. Session `C-Membre`, synchro faite ; `am force-stop`. 2. Émulateur : `adb emu network delay gprs` et `adb emu network speed gsm`. 3. Relancer ; Profil › « Joueur » ; attendre 30 s ; dump. 4. `adb emu network delay none` et `adb emu network speed full`.
+- **Attendu** : la fiche (pseudo, « Équipe », « Rafraîchir les données ») reste affichée, sans retour à l'écran de chargement.
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Membre` · **Grappe** : `G-RESEAU` · **Raison** : la lenteur de Remote Config n'est pas pilotable avec certitude
+- [ ] OK [ ] KO
+
 ---
 
 ## 18. Saisons
@@ -4330,6 +4337,13 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Étapes** : 1. Compte anonyme → `<idToken>`. 2. `PUT seasons/ct239` avec `1`. 3. Supprimer le nœud et le compte.
 - **Attendu** : HTTP **401** (KO attendu : la valeur simple est acceptée, seuls les enfants sont validés).
 - **Exécution** : `auto-script` · **Prérequis réf.** : `Console` · **Grappe** : `G-DESTRUCTIF`
+- [ ] OK [ ] KO
+
+### CT-23.22 — Journal d'un refus Discord : code d'erreur OAuth seul  🔥🧰🎯
+
+- **Étapes** : 1. Fonctions déployées sur le projet de test ; compte anonyme → `<idToken>`. 2. Appeler `exchangeDiscordCode` avec un faux `code` et un `redirectUri` valide. 3. Lire les journaux de la fonction. 4. Supprimer le compte.
+- **Attendu** : la ligne « Discord a répondu 400 (…) : invalid_grant » ; ni `code`, ni token, ni corps de réponse dans les journaux.
+- **Exécution** : `semi` · **Prérequis réf.** : `F-Discord`, `Console` · **Grappe** : `G-LECTURE` · **Raison** : journaux à lire dans le projet Firebase
 - [ ] OK [ ] KO
 
 ---
