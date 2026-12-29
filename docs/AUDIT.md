@@ -70,7 +70,7 @@ Aucune entrée ouverte.
 ## 5. Best practices Android/Kotlin
 
 - [~] 🟡 **C2 — Désérialisation Firebase : écart résiduel** ([DataSnapshotExtension.kt:18](../app/src/main/java/fr/harmoniamk/statsmkworld/extension/DataSnapshotExtension.kt) `toWar`). La lecture est typée (`getValue(Class)`) ; reste qu'un champ numérique absent vaut 0 au lieu de rejeter l'élément (`WarPosition.position`, `WarScore.score`, `WarPenalty.amount`, `Shock.count`), et qu'un type incompatible rejette tout le nœud (tolérance réduite). *Prévention : —.* **Suivi : #125.**
-- [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:9](../app/proguard-rules.pro)) désactive l'optimisation R8, conservé faute de test du build release sur appareil. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
+- [ ] 🟢 **C5 — ProGuard `-dontoptimize`** ([proguard-rules.pro:4](../app/proguard-rules.pro)) désactive l'optimisation R8, conservé faute de test du build release sur appareil. → À réévaluer avec un build release testé. *Prévention : `build-release-securite.md`.* **Suivi : #127.**
 
 ---
 
@@ -78,13 +78,13 @@ Aucune entrée ouverte.
 
 - [ ] 🟠 **T1 — Couverture de tests.** Seuls les squelettes `ExampleUnitTest` / `ExampleInstrumentedTest` existent, aucun test E2E. **Reste** : tests unitaires du moteur (`withFullStats`, `withTrackStats`, `WarStats`, scoring 12p/24p), selon les modalités que l'utilisateur fixera (`CLAUDE.md` : pas de tests). *Prévention : hors config (décision utilisateur).* **Suivi : #110.**
 - [ ] 🟡 **T2 — Pas de CI.** → Pipeline build + `lint` (+ tests JVM quand ils existeront). *Prévention : —.* **Suivi : #110.**
-- [ ] 🟡 **T3 — `versionCode` manuel** ([build.gradle.kts:28](../app/build.gradle.kts)), risque d'incohérence avec `minimumVersion` Remote Config. → Bump automatisé. *Prévention : `build-release-securite.md` (version).* **Suivi : #110.**
+- [ ] 🟡 **T3 — `versionCode` manuel** ([build.gradle.kts:33](../app/build.gradle.kts)), risque d'incohérence avec `minimumVersion` Remote Config. → Bump automatisé. *Prévention : `build-release-securite.md` (version).* **Suivi : #110.**
 
 ---
 
 ## 7. Dette technique & constantes magiques
 
-- [ ] 🟡 **D1 — Opt-out AGP 9.** `gradle.properties:24-26` ([gradle.properties](../gradle.properties)) désactive `builtInKotlin` et `newDsl` : le projet applique encore le plugin `kotlin.android` et le bloc `kotlin {}` d'AGP 8, le build échoue sans ces drapeaux. *Prévention : `build-gradle.md`.*
+- [ ] 🟡 **D1 — Opt-out AGP 9.** `gradle.properties:17-18` ([gradle.properties](../gradle.properties)) désactive `builtInKotlin` et `newDsl` : le projet applique encore le plugin `kotlin.android` et le bloc `kotlin {}` d'AGP 8, le build échoue sans ces drapeaux. *Prévention : `build-gradle.md`.*
 
 ---
 

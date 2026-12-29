@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
 
     val sharedNotificationsGranted = _sharedNotificationsGranted.asSharedFlow()
 
-    val notificationPermissionLauncher =
+    private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             _sharedNotificationsGranted.emit(granted, lifecycleScope)
         }

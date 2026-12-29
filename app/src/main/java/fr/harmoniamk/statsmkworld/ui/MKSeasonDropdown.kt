@@ -13,6 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -46,7 +49,7 @@ fun MKSeasonDropdown(
             label = currentLabel,
             onClick = { expanded = true },
             trailing = {
-                MKText(text = "▾", style = TextStyles.bold12White)
+                MKText(modifier = Modifier.clearAndSetSemantics {}, text = "▾", style = TextStyles.bold12White)
             }
         )
 
@@ -89,6 +92,7 @@ private fun SeasonMenuItem(label: String, selected: Boolean, onClick: () -> Unit
                 textAlign = TextAlign.Start
             )
         },
-        onClick = onClick
+        onClick = onClick,
+        modifier = Modifier.semantics { this.selected = selected }
     )
 }

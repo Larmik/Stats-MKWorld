@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun RegistryScreen(
     viewModel: RegistryViewModel = hiltViewModel(),
-    onBack: (() -> Unit)? = null,
+    onBack: () -> Unit,
     onPlayerProfile: (String) -> Unit,
     onTeamProfile: (String) -> Unit
 ) {

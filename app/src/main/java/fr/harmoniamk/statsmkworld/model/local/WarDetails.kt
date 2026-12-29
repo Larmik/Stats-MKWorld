@@ -71,8 +71,8 @@ data class WarDetails(val war: War): Parcelable {
     /**
      * Écart de score côté hôte, signé et pénalités incluses (marges V/D de [Stats]).
      * - 12p : hôte − adversaire unique.
-     * - 24p : hôte − MEILLEUR score adverse ([War.scores], pénalités nettées) — même
-     *   référence de podium que [WarStats].
+     * - 24p : hôte − MEILLEUR score adverse ([War.scores], pénalités nettées). Une
+     *   2ᵉ place peut donc avoir un écart négatif : l'issue vient de [outcome].
      */
     fun scoreMargin(): Int = when (is24p) {
         false -> scoreHostWithPenalties - scoreOpponentWithPenalties
@@ -124,7 +124,7 @@ data class WarTrackDetails(val track: WarTrack, val is24p: Boolean): Parcelable 
 
     val teamScore: Int = track.positions.sumOf { it.position.positionToPoints(is24p) }
 
-    private val opponentScore: Int = track.opponentScore(is24p)
+    val opponentScore: Int = track.opponentScore(is24p)
 
     val diffScore: Int = track.diffScore(is24p)
 

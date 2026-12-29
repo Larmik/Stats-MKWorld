@@ -9,10 +9,7 @@ package fr.harmoniamk.statsmkworld.model.local
 data class MissingPlayer(
     /** Id MKCentral du joueur (contenu de `WarPosition.playerId`). */
     val playerId: String,
-    /** Nom résolu via MKCentral, ou « Joueur inconnu » si non résolu. */
     val name: String,
-    /** Code pays résolu via MKCentral, ou "" si non résolu. */
     val country: String,
-    /** Nombre de wars (des rosters hôtes) où ce joueur apparaît — informatif. */
     val warCount: Int,
 )

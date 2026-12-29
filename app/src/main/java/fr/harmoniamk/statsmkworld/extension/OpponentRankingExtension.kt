@@ -1,12 +1,12 @@
 package fr.harmoniamk.statsmkworld.extension
 
 import fr.harmoniamk.statsmkworld.R
-import fr.harmoniamk.statsmkworld.model.local.OpponentRanking
+import fr.harmoniamk.statsmkworld.model.local.MapOpponentRanking
 import fr.harmoniamk.statsmkworld.model.local.RankingItem
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 
 /** Adversaire d'un circuit → entrée de podium : nb joué / winrate / écart d'équipe. Nom du roster, logo de l'équipe parente. */
-fun OpponentRanking.toPodiumEntry(): PodiumEntry =
+fun MapOpponentRanking.toPodiumEntry(): PodiumEntry =
     PodiumEntry(
         name = team.name,
         logo = team.logo,

@@ -21,13 +21,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.harmoniamk.statsmkworld.R
+import fr.harmoniamk.statsmkworld.extension.diffColor
 import fr.harmoniamk.statsmkworld.extension.displayedMap
 import fr.harmoniamk.statsmkworld.extension.displayedTag
 import fr.harmoniamk.statsmkworld.model.local.Maps
@@ -80,9 +84,7 @@ fun MKTrackCell(
     val accent: Color = when {
         track == null -> if (selected == true) Colors.green else Colors.white
         is24p -> Colors.white
-        track.trackOutcome() > 0 -> Colors.green
-        track.trackOutcome() < 0 -> Colors.red
-        else -> Colors.white
+        else -> track.diffScore.diffColor()
     }
     val shockCount = track?.track?.shocks.orEmpty().sumOf { it.count }
     Row(
@@ -127,8 +129,11 @@ fun MKTrackCell(
             }
         }
         // 3. Zone shocks : largeur TOUJOURS réservée (placeholder invisible si aucun shock).
+        val shocksDescription = pluralStringResource(R.plurals.currentwar_total_shocks, shockCount, shockCount)
         Column(
-            Modifier.width(20.dp),
+            Modifier.width(20.dp)
+                // Éclairs annoncés en une fois : les icônes sont muettes.
+                .clearAndSetSemantics { if (shockCount > 0) contentDescription = shocksDescription },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.s2)
         ) {
@@ -150,7 +155,7 @@ fun MKTrackCell(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 MKText(
-                    text = if (is24p) it.teamScore.toString() else it.displayedResult.replace(" - ", "-"),
+                    text = if (is24p) it.teamScore.toString() else "${it.teamScore}-${it.opponentScore}",
                     style = TextStyles.urbanist15White,
                     maxLines = 1
                 )

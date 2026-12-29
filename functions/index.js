@@ -52,7 +52,11 @@ async function postDiscord(path, fields) {
     });
     if (!response.ok) {
         logger.warn(`Discord a répondu ${response.status} (${path})`);
-        throw new HttpsError("failed-precondition", `Discord a répondu ${response.status}`);
+        // 401 : secret du serveur refusé ; les autres 4xx viennent de la demande (code expiré…).
+        const code = response.status === 401 ? "internal"
+            : response.status === 429 ? "resource-exhausted"
+                : response.status >= 500 ? "unavailable" : "failed-precondition";
+        throw new HttpsError(code, `Discord a répondu ${response.status}`);
     }
     return response;
 }

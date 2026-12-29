@@ -42,7 +42,7 @@ fun WarCell(
     details: WarDetails,
     modifier: Modifier = Modifier,
     viewModel: WarCellViewModel = hiltViewModel(
-        key = details.war.id.toString(),
+        key = "war-${details.war.id}",
         creationCallback = { factory: WarCellViewModel.Factory -> factory.create(details) }
     ),
     onClick: (WarDetails) -> Unit

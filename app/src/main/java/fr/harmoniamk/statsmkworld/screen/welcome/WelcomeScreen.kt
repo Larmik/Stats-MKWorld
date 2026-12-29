@@ -251,7 +251,6 @@ private fun GreetingCard(
             Column(Modifier.weight(1f)) {
                 MKText(text = greeting, font = Fonts.Bungee, textColor = Colors.white, fontSize = 18, textAlign = TextAlign.Start)
                 MKText(text = subtitle, style = TextStyles.mutedLabel, textAlign = TextAlign.Start, modifier = Modifier.padding(top = Spacing.s3))
-                // Saison en cours montrée par le dropdown du header.
             }
         }
         Spacer(Modifier.height(Spacing.s12))

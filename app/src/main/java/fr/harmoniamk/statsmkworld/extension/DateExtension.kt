@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.extension
 
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -10,13 +9,3 @@ import java.util.Locale
  * @param pattern Patron de formatage (ex. `"dd/MM/yyyy"`).
  */
 fun Date.displayedString(pattern: String): String = SimpleDateFormat(pattern, Locale.getDefault()).format(this)
-
-/**
- * Extrait un champ calendaire de cette date (via [Calendar]).
- * @param field Champ [Calendar] à extraire (défaut : jour du mois).
- */
-fun Date.get(field: Int = Calendar.DATE): Int {
-    val calendar = Calendar.getInstance()
-    calendar.time = this
-    return calendar.get(field)
-}

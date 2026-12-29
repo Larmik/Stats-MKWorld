@@ -7,19 +7,16 @@ import fr.harmoniamk.statsmkworld.proto.MKCFriendCodeProto
 @JsonClass(generateAdapter = true)
 data class MKCFriendCode (
     @field:Json(name = "fc") val fc: String,
-    @field:Json(name = "type") val type: String,
-    @field:Json(name = "description") val description: String?
+    @field:Json(name = "type") val type: String
 ) {
     constructor(proto: MKCFriendCodeProto) : this(
         fc = proto.fc,
-        type = proto.type,
-        description = proto.description.takeIf { it.isNotEmpty() }
+        type = proto.type
     )
 
     val proto: MKCFriendCodeProto
         get() = MKCFriendCodeProto.newBuilder()
             .setFc(fc)
             .setType(type)
-            .setDescription(description.orEmpty())
             .build()
 }

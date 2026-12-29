@@ -67,7 +67,6 @@ class AddTrackViewModel @Inject constructor(
         //12 players
         val teamOpponentScore: Int? = null,
         val trackScore: String? = null,
-        val trackDiff: String? = null,
     ) {
         /** Le circuit est choisi → l'étape Intermission/Positions devient accessible. */
         val mapPicked: Boolean get() = mapSelected != null
@@ -199,7 +198,6 @@ class AddTrackViewModel @Inject constructor(
             selectedPositions = listOf(),
             currentPlayer = _state.value.players.firstOrNull(),
             trackScore = null,
-            trackDiff = null,
             teamHostTrackScore = null,
             teamOpponentScore = null
         )
@@ -234,11 +232,7 @@ class AddTrackViewModel @Inject constructor(
                     step = _state.value.stepSummary,
                     trackScore = "$scoreHost - $scoreOpponent",
                     teamHostTrackScore = scoreHost,
-                    teamOpponentScore = scoreOpponent,
-                    trackDiff = when {
-                        (scoreHost - scoreOpponent) > 0 -> "+${scoreHost - scoreOpponent}"
-                        else -> "${scoreHost - scoreOpponent}"
-                    }
+                    teamOpponentScore = scoreOpponent
                 )
             }
 

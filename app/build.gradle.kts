@@ -122,7 +122,6 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     ksp(libs.hilt.android.compiler)
     ksp(libs.androidx.hilt.compiler)
-    implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.hilt.work)
 
@@ -137,7 +136,6 @@ dependencies {
 
     //Room
     implementation( libs.androidx.room.runtime)
-    implementation( libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(dependencyNotation = libs.work.runtime)
 

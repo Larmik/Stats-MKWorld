@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -16,7 +15,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,8 +27,8 @@ import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.Colors
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
-import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
@@ -54,18 +52,13 @@ fun MapDetailScreen(
     onBaggersRanking: () -> Unit,
     onOpponentsRanking: () -> Unit
 ) {
-    BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     BaseScreen(title = stringResource(R.string.track), onBack = onBack) {
         val mapStats = state.mapStats
         when {
             state.loading -> CircularProgressIndicator()
-            mapStats == null -> MKText(
-                text = stringResource(R.string.stats_no_data),
-                textColor = Colors.white66,
-                fontSize = 13
-            )
+            mapStats == null -> MKEmptyState(R.string.stats_no_data)
             else -> {
                 val map = state.maps.displayedMap()
                 // Sélecteur Indiv/Équipe (composant partagé) — sur fond clair (onDark false).
@@ -164,7 +157,7 @@ fun MapDetailScreen(
 
 /**
  * Grille régulière de « tuiles » valeur + libellé (fond translucide), [columns] colonnes à
- * poids égal, toutes de même largeur. [accent] optionnel colore la valeur.
+ * poids égal, toutes de même largeur.
  */
 @Composable
 private fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
@@ -178,9 +171,7 @@ private fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
                     value = tile.value,
                     label = tile.label,
                     valueStyle = TextStyles.urbanist18White,
-                    valueColor = tile.accent,
                     labelMaxLines = 2,
-                    borderColor = tile.borderColor,
                     contentPadding = PaddingValues(Spacing.s10)
                 )
             }
@@ -189,10 +180,8 @@ private fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
     }
 }
 
-/** Tuile valeur + libellé pour [StatTiles] : [accent]/[borderColor] optionnels (Top6/Bot6). */
+/** Tuile valeur + libellé pour [StatTiles]. */
 private class StatTile(
     val label: String,
-    val value: String,
-    val accent: Color? = null,
-    val borderColor: Color? = null
+    val value: String
 )

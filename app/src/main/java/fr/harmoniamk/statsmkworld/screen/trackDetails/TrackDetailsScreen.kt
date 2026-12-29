@@ -4,8 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -61,10 +64,10 @@ fun TrackDetailsScreen(
 
                 StatCard(title = stringResource(R.string.trackdetails_positions_shocks)) {
                     // Une tuile par joueur, triée par position (1, 3, 5…).
-                    val players = state.positions.sortedBy { it.position.position }
+                    val players = remember(state.positions) { state.positions.sortedBy { it.position.position } }
                     players.chunked(2).forEach { pair ->
                         Row(
-                            Modifier.fillMaxWidth().padding(bottom = Spacing.s9),
+                            Modifier.fillMaxWidth().padding(bottom = Spacing.s9).height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.s9)
                         ) {
                             pair.forEach { playerPosition ->
@@ -72,7 +75,7 @@ fun TrackDetailsScreen(
                                     playerPosition = playerPosition,
                                     is24p = track.is24p,
                                     shockCount = state.shocks[playerPosition.position.playerId] ?: 0,
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
                                 )
                             }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -84,7 +87,7 @@ fun TrackDetailsScreen(
                     Spacer(Modifier.height(Spacing.s9))
                     MKButton(
                         modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(R.string.trackdetails_edit),
+                        text = stringResource(R.string.edit_track),
                         onClick = { onEditTrack(track, track.is24p) }
                     )
                 }

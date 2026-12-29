@@ -114,7 +114,6 @@ class PDFRepository @Inject constructor(
         val tempFile = File(context.cacheDir, "temp_doc.pdf")
         val compressed = try {
             FileOutputStream(tempFile).use { pdfDocument.writeTo(it) }
-            pdfDocument.close()
             ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY).use { fileDescriptor ->
                 PdfRenderer(fileDescriptor).use { pdfRenderer ->
                     pdfRenderer.openPage(0).use { page ->

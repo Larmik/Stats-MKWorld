@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -96,11 +97,13 @@ class WelcomeViewModel @Inject constructor(
         val team: MKCTeam?
     )
 
-    // War live : source unique de `State.currentWar`, pas de one-shot concurrent.
+    // War en cours : source unique de `State.currentWar`.
     val state = dataStoreRepository.mkcPlayer
         .filterNotNull()
         // Sans roster mkworld : `null`, l'Accueil se charge sans war en cours.
         .map { it.mkWorldRoster()?.rosterID?.toString() }
+        // Un changement du joueur à roster égal ne relance pas les écouteurs.
+        .distinctUntilChanged()
         .flatMapLatest { rosterId ->
             val stats = combine(
                 dataStoreRepository.mkcPlayer.filterNotNull(),

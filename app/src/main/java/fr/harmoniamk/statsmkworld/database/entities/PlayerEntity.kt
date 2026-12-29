@@ -15,7 +15,7 @@ data class PlayerEntity(
     @ColumnInfo(name = "id") val id: String,
     @ColumnInfo(name = "name") val name: String,
     @ColumnInfo(name = "country") val country: String,
-    //si is_manager ou is_leader -> role = 2
+    // Role.LEADER pour un leader ou un manager MKCentral.
     @ColumnInfo(name = "role") val role: Int,
     @ColumnInfo(name = "currentWar") val currentWar: String,
     @ColumnInfo(name = "rosterId") val rosterId: String,

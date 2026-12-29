@@ -72,13 +72,12 @@ class WarPlayersUseCase @Inject constructor(
 
         val players = localPlayers
             ?.filter { it.id in playerIdsInWar || remoteEngaged?.contains(it.id) ?: (it.currentWar == warId) }
-            ?.map { PlayerScore(it, 0, 0, 0) }
             .orEmpty()
 
         val trackList = war.tracks
         val shocks = trackList.flatMap { it.shocks.orEmpty() }
         val is24p = war.is24p
-        val playersById = players.mapNotNull { it.player }.associateBy { it.id }
+        val playersById = players.associateBy { it.id }
         // Groupés par id : chaque joueur non résolu garde sa ligne (`player` null).
         val finalList = trackList.flatMap { it.positions }
             .groupBy { it.playerId }
@@ -94,7 +93,7 @@ class WarPlayersUseCase @Inject constructor(
                 )
             }
         // Joueurs sans course (entrants) : résolus seulement.
-        return finalList + players.filter { it.player != null && it.player.id !in playerIdsInWar }
+        return finalList + players.filter { it.id !in playerIdsInWar }.map { PlayerScore(it, 0, 0, 0) }
     }
 
     override suspend fun refreshCurrentWars() {

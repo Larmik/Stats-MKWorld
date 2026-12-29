@@ -1,4 +1,3 @@
-
 package fr.harmoniamk.statsmkworld.serializers
 
 import android.content.Context

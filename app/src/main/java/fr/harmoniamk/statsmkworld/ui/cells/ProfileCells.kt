@@ -132,7 +132,7 @@ fun ProfilePersonCard(
             }
             bio?.takeIf { it.isNotBlank() }?.let {
                 MKText(
-                    text = "« $it »",
+                    text = stringResource(R.string.profile_bio, it),
                     font = Fonts.NunitoIT,
                     fontSize = 12,
                     textColor = Colors.white.copy(alpha = 0.6f),

@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.stats.opponent
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +51,6 @@ import fr.harmoniamk.statsmkworld.ui.stats.SectionLabel
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
 import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.mapStatsDetailSections
-import java.util.Locale
 
 /**
  * Fiche détail adversaire. Sélecteur Indiv/Équipe (état réactif du VM). Sections :
@@ -68,7 +66,6 @@ fun OpponentDetailScreen(
     onPilotsRanking: () -> Unit,
     onBaggersRanking: () -> Unit
 ) {
-    BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     BaseScreen(title = stringResource(R.string.opponent), onBack = onBack) {
@@ -223,7 +220,7 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
             scoreLabel = stringResource(R.string.opponent_detail_avg_diff)
         }
     }
-    val ratioValue = state.shocksPerWar?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "-"
+    val ratioValue = state.shocksPerWar?.toDouble()?.toCompactString() ?: "-"
 
     StatCard(title = stringResource(R.string.opponent_detail_streaks_scores)) {
         // L1

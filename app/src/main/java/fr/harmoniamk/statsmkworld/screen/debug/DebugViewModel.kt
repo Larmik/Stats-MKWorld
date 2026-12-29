@@ -194,8 +194,8 @@ class DebugViewModel @Inject constructor(
         viewModelScope.launch {
             if (dataStoreRepository.notifEnabled.firstOrNull() == true)
                 _sendNotif.emit(Unit)
+            else _sharedToast.emit(DebugMessage(R.string.debug_toast_notif_disabled))
         }
-
     }
 
     fun onRunUpdateWorker() {

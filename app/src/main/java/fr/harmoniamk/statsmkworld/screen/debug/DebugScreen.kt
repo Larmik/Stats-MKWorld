@@ -63,7 +63,7 @@ import java.time.format.DateTimeFormatter
 fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit) {
     val context = LocalContext.current
     val playerId = rememberSaveable { mutableStateOf("") }
-    val roomPlayerId = remember { mutableStateOf("") }
+    val roomPlayerId = rememberSaveable { mutableStateOf("") }
     val matrixMode = viewModel.sharedMatrixMode.collectAsStateWithLifecycle(false)
     val loading = viewModel.sharedLoading.collectAsStateWithLifecycle()
     val diagnostics by viewModel.diagnostics.collectAsStateWithLifecycle()
@@ -143,135 +143,135 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
             })
         }
     ) {
-    BaseScreen(title = stringResource(R.string.debug), onBack = onBack) {
-        LazyColumn {
-            item {
-                DebugActionRow(stringResource(R.string.debug_create_test_war), onClick = { scope.launch { sheetState.show() } })
-            }
-            item {
-                DebugActionRow(stringResource(R.string.debug_update_tags), onClick = { viewModel.onUpdateTags() })
-            }
-            item {
-                DebugActionRow(stringResource(R.string.debug_update_bot_data), onClick = { viewModel.onUpdateBotData() })
-            }
-            item {
-                DebugActionRow(stringResource(R.string.debug_update_transfers), onClick = { viewModel.onManageTransferts() })
-            }
-            item {
-                DebugActionRow(stringResource(R.string.debug_diag_opponents), onClick = { viewModel.onDiagnoseUnknownOpponents() })
-            }
-            items(diagnostics, key = { it.warId }) { diagnostic ->
-                UnknownOpponentCell(
-                    diagnostic = diagnostic,
-                    onReattribute = { rawId, newId ->
-                        viewModel.onReattributeOpponent(diagnostic.hostRosterId, diagnostic.warId, rawId, newId)
-                    },
-                    onDelete = { warToDelete = diagnostic.hostRosterId to diagnostic.warId }
-                )
-            }
-            item {
-                DebugActionRow(stringResource(R.string.debug_orphan_ids_repair), onClick = { viewModel.onRepairOrphanIds() })
-            }
-            items(ambiguousWars, key = { "orphan-${it.war.id}" }) { details ->
-                MKText(text = stringResource(R.string.debug_orphan_ids_ambiguous, details.date, details.war.id), style = TextStyles.reg12Black)
-            }
-            item {
-                DebugActionRow(stringResource(R.string.debug_diag_players), onClick = { viewModel.onDiagnoseMissingPlayers() })
-            }
-            items(missingPlayers, key = { it.playerId }) { missingPlayer ->
-                MissingPlayerCell(
-                    player = missingPlayer,
-                    onAddAsAlly = { viewModel.onAddMissingPlayerAsAlly(missingPlayer.playerId) }
-                )
-            }
-            // Migration rétroactive des wars officielles : aperçu d'abord, écriture à la confirmation.
-            item {
-                DebugActionRow(stringResource(R.string.debug_official_wars_preview), onClick = { viewModel.onPreviewOfficialWars() })
-            }
-            officialWars.candidates?.let { candidates ->
+        BaseScreen(title = stringResource(R.string.debug), onBack = onBack) {
+            LazyColumn {
                 item {
-                    OfficialWarsSummary(
-                        candidates = candidates,
-                        selected = selectedOfficialWars,
-                        onConfirm = viewModel::onConfirmOfficialWars,
-                        onCancel = viewModel::onCancelOfficialWars
+                    DebugActionRow(stringResource(R.string.debug_create_test_war), onClick = { scope.launch { sheetState.show() } })
+                }
+                item {
+                    DebugActionRow(stringResource(R.string.debug_update_tags), onClick = { viewModel.onUpdateTags() })
+                }
+                item {
+                    DebugActionRow(stringResource(R.string.debug_update_bot_data), onClick = { viewModel.onUpdateBotData() })
+                }
+                item {
+                    DebugActionRow(stringResource(R.string.debug_update_transfers), onClick = { viewModel.onManageTransferts() })
+                }
+                item {
+                    DebugActionRow(stringResource(R.string.debug_diag_opponents), onClick = { viewModel.onDiagnoseUnknownOpponents() })
+                }
+                items(diagnostics, key = { it.warId }) { diagnostic ->
+                    UnknownOpponentCell(
+                        diagnostic = diagnostic,
+                        onReattribute = { rawId, newId ->
+                            viewModel.onReattributeOpponent(diagnostic.hostRosterId, diagnostic.warId, rawId, newId)
+                        },
+                        onDelete = { warToDelete = diagnostic.hostRosterId to diagnostic.warId }
                     )
                 }
-                officialWarsByDate.forEach { (date, dayCandidates) ->
-                    item(key = "official-date-$date") {
-                        MKText(
-                            text = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                            style = TextStyles.bold13Black,
-                            modifier = Modifier.padding(top = Spacing.s12, bottom = Spacing.s6)
-                        )
-                    }
-                    items(dayCandidates, key = { "official-${it.war.id}" }) { candidate ->
-                        OfficialWarCell(
-                            candidate = candidate,
-                            checked = candidate.war.id !in officialWars.excludedWarIds,
-                            onToggle = { viewModel.onToggleOfficialWar(candidate.war.id) }
-                        )
-                    }
+                item {
+                    DebugActionRow(stringResource(R.string.debug_orphan_ids_repair), onClick = { viewModel.onRepairOrphanIds() })
                 }
-            }
-
-            item {
-                DebugActionRow(stringResource(R.string.debug_test_notif), onClick = { viewModel.onNotif() })
-            }
-            item {
-                DebugActionRow(
-                    text = when (matrixMode.value) {
-                        true -> stringResource(R.string.debug_matrix_exit)
-                        else -> stringResource(R.string.debug_matrix_enter)
-                    },
-                    onClick = {
-                        when (matrixMode.value) {
-                            true -> viewModel.onMatrixEnd()
-                            else -> viewModel.onMatrix(playerId.value)
+                items(ambiguousWars, key = { "orphan-${it.war.id}" }) { details ->
+                    MKText(text = stringResource(R.string.debug_orphan_ids_ambiguous, details.date, details.war.id), style = TextStyles.reg12Black)
+                }
+                item {
+                    DebugActionRow(stringResource(R.string.debug_diag_players), onClick = { viewModel.onDiagnoseMissingPlayers() })
+                }
+                items(missingPlayers, key = { it.playerId }) { missingPlayer ->
+                    MissingPlayerCell(
+                        player = missingPlayer,
+                        onAddAsAlly = { viewModel.onAddMissingPlayerAsAlly(missingPlayer.playerId) }
+                    )
+                }
+                // Migration rétroactive des wars officielles : aperçu d'abord, écriture à la confirmation.
+                item {
+                    DebugActionRow(stringResource(R.string.debug_official_wars_preview), onClick = { viewModel.onPreviewOfficialWars() })
+                }
+                officialWars.candidates?.let { candidates ->
+                    item {
+                        OfficialWarsSummary(
+                            candidates = candidates,
+                            selected = selectedOfficialWars,
+                            onConfirm = viewModel::onConfirmOfficialWars,
+                            onCancel = viewModel::onCancelOfficialWars
+                        )
+                    }
+                    officialWarsByDate.forEach { (date, dayCandidates) ->
+                        item(key = "official-date-$date") {
+                            MKText(
+                                text = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                                style = TextStyles.bold13Black,
+                                modifier = Modifier.padding(top = Spacing.s12, bottom = Spacing.s6)
+                            )
+                        }
+                        items(dayCandidates, key = { "official-${it.war.id}" }) { candidate ->
+                            OfficialWarCell(
+                                candidate = candidate,
+                                checked = candidate.war.id !in officialWars.excludedWarIds,
+                                onToggle = { viewModel.onToggleOfficialWar(candidate.war.id) }
+                            )
                         }
                     }
-                ) {
-                    if (!matrixMode.value)
-                        MKTextField(
-                            modifier = Modifier.width(100.dp),
-                            value = playerId.value,
-                            backgroundColor = Colors.blackAlphaed,
-                            onValueChange = { playerId.value = it },
-                            placeHolderRes = R.string.player_id
-                        )
                 }
-            }
 
-            // Outils de recette : build debug uniquement.
-            if (BuildConfig.DEBUG) {
                 item {
-                    DebugActionRow(stringResource(R.string.debug_run_worker), onClick = { viewModel.onRunUpdateWorker() })
-                }
-                item {
-                    DebugActionRow(stringResource(R.string.debug_clear_team), onClick = { viewModel.onClearDataStore() })
-                }
-                item {
-                    DebugActionRow(stringResource(R.string.debug_clear_team_next_war), onClick = { viewModel.onArmClearTeamOnWarStart() })
+                    DebugActionRow(stringResource(R.string.debug_test_notif), onClick = { viewModel.onNotif() })
                 }
                 item {
                     DebugActionRow(
-                        text = stringResource(R.string.debug_delete_room_player),
-                        onClick = { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }
+                        text = when (matrixMode.value) {
+                            true -> stringResource(R.string.debug_matrix_exit)
+                            else -> stringResource(R.string.debug_matrix_enter)
+                        },
+                        onClick = {
+                            when (matrixMode.value) {
+                                true -> viewModel.onMatrixEnd()
+                                else -> viewModel.onMatrix(playerId.value)
+                            }
+                        }
                     ) {
-                        MKTextField(
-                            modifier = Modifier.width(100.dp),
-                            value = roomPlayerId.value,
-                            backgroundColor = Colors.blackAlphaed,
-                            onValueChange = { roomPlayerId.value = it },
-                            placeHolderRes = R.string.player_id
-                        )
+                        if (!matrixMode.value)
+                            MKTextField(
+                                modifier = Modifier.width(100.dp),
+                                value = playerId.value,
+                                backgroundColor = Colors.blackAlphaed,
+                                onValueChange = { playerId.value = it },
+                                placeHolderRes = R.string.player_id
+                            )
                     }
                 }
-                item {
-                    DebugActionRow(stringResource(R.string.debug_invalidate_token), onClick = { viewModel.onInvalidateToken() })
+
+                // Outils de recette : build debug uniquement.
+                if (BuildConfig.DEBUG) {
+                    item {
+                        DebugActionRow(stringResource(R.string.debug_run_worker), onClick = { viewModel.onRunUpdateWorker() })
+                    }
+                    item {
+                        DebugActionRow(stringResource(R.string.debug_clear_team), onClick = { viewModel.onClearDataStore() })
+                    }
+                    item {
+                        DebugActionRow(stringResource(R.string.debug_clear_team_next_war), onClick = { viewModel.onArmClearTeamOnWarStart() })
+                    }
+                    item {
+                        DebugActionRow(
+                            text = stringResource(R.string.debug_delete_room_player),
+                            onClick = { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }
+                        ) {
+                            MKTextField(
+                                modifier = Modifier.width(100.dp),
+                                value = roomPlayerId.value,
+                                backgroundColor = Colors.blackAlphaed,
+                                onValueChange = { roomPlayerId.value = it },
+                                placeHolderRes = R.string.player_id
+                            )
+                        }
+                    }
+                    item {
+                        DebugActionRow(stringResource(R.string.debug_invalidate_token), onClick = { viewModel.onInvalidateToken() })
+                    }
                 }
             }
-        }
     }
     }
 }

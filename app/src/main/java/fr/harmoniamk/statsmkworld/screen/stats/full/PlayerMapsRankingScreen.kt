@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.screen.stats.full
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.CircularProgressIndicator
@@ -18,10 +17,9 @@ import fr.harmoniamk.statsmkworld.extension.sortedByTrackScore
 import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.model.local.Stats
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
+import fr.harmoniamk.statsmkworld.ui.MKEmptyState
 import fr.harmoniamk.statsmkworld.ui.MKSegmentedSelector
-import fr.harmoniamk.statsmkworld.ui.MKText
 import fr.harmoniamk.statsmkworld.ui.Spacing
-import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.stats.RankingFrame
 import fr.harmoniamk.statsmkworld.ui.stats.podiumRows
 
@@ -39,7 +37,6 @@ fun PlayerMapsRankingScreen(
     initialSort: Int,
     onBack: () -> Unit
 ) {
-    BackHandler { onBack() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sortIndex by rememberSaveable { mutableIntStateOf(initialSort) }
 
@@ -63,7 +60,7 @@ fun PlayerMapsRankingScreen(
     BaseScreen(title = stringResource(R.string.best_maps_section), onBack = onBack) {
         when {
             state.loading -> CircularProgressIndicator()
-            played.isEmpty() -> MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
+            played.isEmpty() -> MKEmptyState(R.string.stats_no_data)
             else -> {
                 MKSegmentedSelector(
                     items = listOf(
@@ -76,7 +73,7 @@ fun PlayerMapsRankingScreen(
                     onClick = { sortIndex = it }
                 )
                 Spacer(Modifier.height(Spacing.s11))
-                if (rows.isEmpty()) MKText(text = stringResource(R.string.stats_no_data), style = TextStyles.mutedLabel)
+                if (rows.isEmpty()) MKEmptyState(R.string.stats_no_data)
                 else RankingFrame {
                     podiumRows(
                         items = rows

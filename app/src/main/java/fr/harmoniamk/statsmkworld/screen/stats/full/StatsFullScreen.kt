@@ -25,6 +25,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,9 +52,7 @@ import fr.harmoniamk.statsmkworld.extension.toPodiumEntry
 import fr.harmoniamk.statsmkworld.extension.trackScoreToDiff
 import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
-import fr.harmoniamk.statsmkworld.model.local.RankingItem
 import fr.harmoniamk.statsmkworld.model.local.Stats
-import fr.harmoniamk.statsmkworld.model.local.TrackStats
 import fr.harmoniamk.statsmkworld.model.local.WarKindFilter
 import fr.harmoniamk.statsmkworld.ui.BaseScreen
 import fr.harmoniamk.statsmkworld.ui.BottomBarInset
@@ -73,7 +72,6 @@ import fr.harmoniamk.statsmkworld.ui.stats.BalanceCard
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionChart
 import fr.harmoniamk.statsmkworld.ui.stats.DistributionFooter
 import fr.harmoniamk.statsmkworld.ui.stats.MKStatInfoButton
-import fr.harmoniamk.statsmkworld.ui.stats.PodiumEntry
 import fr.harmoniamk.statsmkworld.ui.stats.PodiumOrMessage
 import fr.harmoniamk.statsmkworld.ui.stats.SeeAllLink
 import fr.harmoniamk.statsmkworld.ui.stats.StatCard
@@ -81,7 +79,6 @@ import fr.harmoniamk.statsmkworld.ui.stats.StatHeaderCard
 import fr.harmoniamk.statsmkworld.ui.stats.TopBottomColumns
 import fr.harmoniamk.statsmkworld.ui.stats.hasDisplayableTopBottom
 import fr.harmoniamk.statsmkworld.ui.stats.initialsOf
-import java.util.Locale
 import kotlin.math.round
 import kotlin.math.roundToInt
 
@@ -311,7 +308,7 @@ private fun LazyListScope.individualSections(
     }
     // 5. Forme & séries (série = all-time) + Records (grille 3×2, deltas vs all-time).
     item { FormStreakCard(allTimeStats, stringResource(R.string.stats_player_form_title)) }
-    // Vue joueur : min/max = score perso brut (pas de diff ne concerne que l'équipe).
+    // Vue joueur : min/max = score perso brut (l'écart ne concerne que l'équipe).
     item { RecordsTilesCard(allTimeStats, selectors, isTeam = false) }
     // 6. Distribution des positions (fenêtre globale).
     item { DistributionCard(stats, selectors) }
@@ -446,7 +443,7 @@ private fun IndicatorsCard(
             add(MetricTile(stringResource(R.string.avg_loss_margin), window?.lossMargin?.let { stringResource(R.string.signed_minus, it.roundToInt()) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_avg_loss_margin)))
             // Pénalités (points perdus par l'équipe hôte) sur la FENÊTRE choisie.
             add(MetricTile(stringResource(R.string.penalty_points_lost), (window?.penaltyPointsLost ?: 0).takeIf { it > 0 }?.let { stringResource(R.string.signed_minus, it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_penalty_points_lost)))
-            add(MetricTile(stringResource(R.string.shocks_per_war_short), window?.shocksPerWar?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_shocks_per_war)))
+            add(MetricTile(stringResource(R.string.shocks_per_war_short), window?.shocksPerWar?.toDouble()?.toCompactString() ?: "-", null, false, DeltaPolarity.NONE, stringResource(R.string.info_shocks_per_war)))
         }
         MetricTiles(tiles)
     }
@@ -456,7 +453,7 @@ private enum class DeltaPolarity { HIGHER, LOWER, NONE }
 
 /**
  * Tuile d'indicateur : valeur + delta signé optionnel ([isPercentDelta] ⇒ format % à 2 décimales,
- * sinon entier). [info] non-null ⇒ bouton ⓘ ([MKStatInfoButton]) affiché.
+ * sinon une décimale au plus). [info] non-null ⇒ bouton ⓘ ([MKStatInfoButton]) affiché.
  */
 private data class MetricTile(
     val label: String,
@@ -577,7 +574,9 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
     // sans échantillon dégrade en message (`PodiumOrMessage`) plutôt que de masquer la section.
     val hasAnyMap = stats.topMapsByCount.isNotEmpty() || stats.topMapsByWinrate.isNotEmpty() || stats.topMapsByScore.isNotEmpty()
     if (!hasAnyMap) return
-    val toEntry: (TrackStats) -> PodiumEntry = { it.toPodiumEntry(isIndiv = userId != null) }
+    val (topEntries, flopEntries) = remember(top, flop, userId) {
+        top.map { it.toPodiumEntry(isIndiv = userId != null) } to flop.map { it.toPodiumEntry(isIndiv = userId != null) }
+    }
     StatCard(
         title = stringResource(R.string.best_maps_section),
         titleTrailing = onSeeAll?.let { { SeeAllLink(it) } }
@@ -591,9 +590,9 @@ private fun MapsPodiumCard(stats: Stats, selectors: SectionSelectors, userId: St
         Spacer(Modifier.height(Spacing.s11))
         // Occurrences : « Plus / Moins joués », pas un classement de performance.
         val byCount = selectors.trackSortIndex == 0
-        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_played else R.string.stats_podium_top), top.map(toEntry))
+        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_played else R.string.stats_podium_top), topEntries)
         Spacer(Modifier.height(Spacing.s8))
-        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_least_played else R.string.stats_podium_flop), flop.map(toEntry))
+        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_least_played else R.string.stats_podium_flop), flopEntries)
     }
 }
 
@@ -619,7 +618,9 @@ private fun OpponentsPodiumCard(
     val hasAnyOpponent = podiums.topByCount.isNotEmpty() || podiums.topByWinrate.isNotEmpty() || podiums.topByScore.isNotEmpty()
     if (!hasAnyOpponent) return
     // Individuelles : score du joueur ; Équipe : écart d'équipe.
-    val toEntry: (RankingItem.OpponentRanking) -> PodiumEntry = { it.toPodiumEntry(isTeam = userId == null) }
+    val (topEntries, flopEntries) = remember(top, flop, userId) {
+        top.map { it.toPodiumEntry(isTeam = userId == null) } to flop.map { it.toPodiumEntry(isTeam = userId == null) }
+    }
     StatCard(
         title = stringResource(R.string.best_opponents_section),
         titleTrailing = onSeeAll?.let { { SeeAllLink(it) } }
@@ -628,9 +629,9 @@ private fun OpponentsPodiumCard(
         Spacer(Modifier.height(Spacing.s11))
         // Occurrences : « Plus / Moins affrontés », pas un classement de performance.
         val byCount = selectors.opponentSortIndex == 0
-        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_faced else R.string.stats_podium_top), top.map(toEntry))
+        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_most_faced else R.string.stats_podium_top), topEntries)
         Spacer(Modifier.height(Spacing.s8))
-        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_least_faced else R.string.stats_podium_flop), flop.map(toEntry))
+        PodiumOrMessage(stringResource(if (byCount) R.string.stats_podium_least_faced else R.string.stats_podium_flop), flopEntries)
     }
 }
 
@@ -656,7 +657,7 @@ private fun ColumnScope.SortSelector(
 // Composants de carte (réutilisés par les deux onglets)
 /**
  * En-tête : vignette (photo joueur / logo équipe) + nom + sous-titre. [logo] = chemin
- * MKCentral ; fallback = initiales (joueur) ou default_logo (équipe). Délègue à [StatHeaderCard].
+ * MKCentral ; fallback = médaillon à initiales (joueur) ou default_logo (équipe). Délègue à [StatHeaderCard].
  */
 @Composable
 private fun HeaderCard(name: String, subtitle: String, color: Color, logo: String?, isTeam: Boolean) {
@@ -665,7 +666,7 @@ private fun HeaderCard(name: String, subtitle: String, color: Color, logo: Strin
         subtitle = subtitle,
         color = color,
         logo = logo,
-        fallbackText = if (isTeam) null else initialsOf(name)
+        avatarInitials = if (isTeam) null else initialsOf(name)
     )
 }
 

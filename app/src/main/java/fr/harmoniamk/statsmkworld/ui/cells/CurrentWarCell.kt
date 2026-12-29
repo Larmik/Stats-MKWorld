@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -65,7 +66,7 @@ private fun CurrentWarCell12p(state: CurrentWarCellViewModel.State) {
             )
             state.remaining?.let {
                 MKText(
-                    text = stringResource(R.string.races_left, it.toString()),
+                    text = pluralStringResource(R.plurals.currentwar_tracks_remaining, it, it),
                     style = TextStyles.reg11White55,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.padding(top = Spacing.s2)
@@ -111,7 +112,7 @@ private fun CurrentWarCell24p(state: CurrentWarCellViewModel.State) {
         }
         state.remaining?.let {
             Spacer(Modifier.height(Spacing.s4))
-            MKText(text = stringResource(R.string.races_left, it.toString()), style = TextStyles.reg11White55)
+            MKText(text = pluralStringResource(R.plurals.currentwar_tracks_remaining, it, it), style = TextStyles.reg11White55)
         }
     }
 }

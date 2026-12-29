@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -21,7 +22,8 @@ fun MKText(modifier: Modifier = Modifier, text: Any, font: Font = Fonts.NunitoRG
         is Int -> stringResource(id = text)
         else -> text.toString()
     }
-    val textSize = remember(resolvedText, fontSize) { mutableStateOf(targetTextSizeHeight) }
+    // La largeur de l'écran dans la clé : une police réduite repart de sa taille si la place change.
+    val textSize = remember(resolvedText, fontSize, LocalConfiguration.current.screenWidthDp) { mutableStateOf(targetTextSizeHeight) }
 
     Text(
         text = resolvedText,

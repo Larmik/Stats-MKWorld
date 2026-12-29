@@ -23,25 +23,21 @@ import fr.harmoniamk.statsmkworld.ui.TextStyles
 /**
  * Contenu « Top / Bot » (deux colonnes Tops | Bottoms, une ligne par seuil), mutualisé
  * entre fiches Adversaire/Circuit et Stats équipe. [tops]/[bottoms] = listes (rang N → compte).
- * [usePositionFont] : police MKPosition pour les tables individuelles (positions).
- *
- * Tables équipe/adversaire (`usePositionFont` false) : la ligne N=6 (redondante avec
- * « Records & séries ») et les lignes à 0 sont masquées. Tables individuelles : toutes les lignes.
+ * La ligne N=6 (redondante avec « Records & séries ») et les lignes à 0 sont masquées.
  */
 @Composable
 fun ColumnScope.TopBottomColumns(
     tops: List<Pair<Int, Int>>,
-    bottoms: List<Pair<Int, Int>>,
-    usePositionFont: Boolean = false
+    bottoms: List<Pair<Int, Int>>
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s16)) {
-        TopBottomColumn(title = stringResource(R.string.stats_tops), isTop = true, entries = tops, accent = Colors.green, usePositionFont = usePositionFont)
-        TopBottomColumn(title = stringResource(R.string.stats_bottoms), isTop = false, entries = bottoms, accent = Colors.red, usePositionFont = usePositionFont)
+        TopBottomColumn(title = stringResource(R.string.stats_tops), isTop = true, entries = tops, accent = Colors.green)
+        TopBottomColumn(title = stringResource(R.string.stats_bottoms), isTop = false, entries = bottoms, accent = Colors.red)
     }
 }
 
 /**
- * Lignes affichées d'une table Top/Bot équipe/adversaire : sans la ligne N=6 ni les lignes
+ * Lignes affichées d'une table Top/Bot : sans la ligne N=6 ni les lignes
  * à 0. Source unique du rendu ET du masquage de section (`hasDisplayableTopBottom`).
  */
 private fun displayableRows(rows: List<Pair<Int, Int>>): List<Pair<Int, Int>> = rows
@@ -57,14 +53,9 @@ private fun RowScope.TopBottomColumn(
     title: String,
     isTop: Boolean,
     entries: List<Pair<Int, Int>>,
-    accent: Color,
-    usePositionFont: Boolean
+    accent: Color
 ) {
-    // Individuelles : toutes les lignes ; équipe/adversaire : lignes affichables (N=6 + zéros masqués).
-    val displayed = when (usePositionFont) {
-        true -> entries
-        else -> displayableRows(entries)
-    }
+    val displayed = displayableRows(entries)
     Column(Modifier.weight(1f)) {
         MKText(
             text = title.uppercase(),
@@ -81,10 +72,7 @@ private fun RowScope.TopBottomColumn(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                when (usePositionFont) {
-                    true -> MKText(text = label, font = Fonts.MKPosition, textColor = Colors.white, fontSize = 16)
-                    else -> MKText(text = label, textColor = Colors.white70, fontSize = 12, textAlign = TextAlign.Start)
-                }
+                MKText(text = label, textColor = Colors.white70, fontSize = 12, textAlign = TextAlign.Start)
                 MKText(text = count.toString(), style = TextStyles.urbanist14White)
             }
         }

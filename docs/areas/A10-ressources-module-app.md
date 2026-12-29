@@ -25,7 +25,7 @@ Définit le build du module : variantes debug / release, signature, R8, dépenda
 
 - `res/values/strings.xml`, `res/values-fr/strings.xml` — tous les textes.
 - `res/values/themes.xml` — `SplashScreen` (thème de l'application), puis `AppTheme` (AppCompat DayNight, `forceDark` coupé) ; `colors.xml` — 6 couleurs, dont 3 du tab.
-- `res/layout/tab_pdf.xml` — seul gabarit XML, lu par `repository/render/TabRenderer` ; tous ses identifiants sont utilisés.
+- `res/layout/tab_pdf.xml` et `tab_player_row.xml` (ligne joueur incluse) — seuls gabarits XML, lus par `repository/render/TabRenderer`.
 - `res/drawable/` — 16 icônes vectorielles et l'encart de l'icône adaptative ; `res/drawable-nodpi/` — 91 WebP (circuits, fonds, médailles, tournois).
 - `res/font/` — Bungee, Nunito (4 graisses), Urbanist, MKWorld ; `res/raw/` — animations Lottie ; `res/mipmap-*` — icône adaptative, sans calque monochrome.
 - `res/xml/remote_config_defaults.xml` — `minimumVersion` = 16, `debug_player_id` vide.

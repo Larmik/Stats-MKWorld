@@ -1,17 +1,7 @@
-# This is a configuration file for ProGuard.
-# http://proguard.sourceforge.net/index.html#manual/usage.html
-
 -dontusemixedcaseclassnames
 
-# Optimization is turned off by default. Dex does not like code run
-# through the ProGuard optimize and preverify steps (and performs some
-# of these optimizations on its own).
+# Pas de passe d'optimisation.
 -dontoptimize
-# Note that if you want to enable optimization, you cannot just
-# include optimization flags in your own project configuration file;
-# instead you will need to point to the
-# "proguard-android-optimize.txt" file instead of this one from your
-# project.properties file.
 
 -keep public class * extends java.lang.Exception
 
@@ -34,7 +24,6 @@
 # <Fqcn>JsonAdapter) : sans cette règle R8 peut les renommer/supprimer,
 # ce qui casse la désérialisation UNIQUEMENT en release (crash à la
 # recherche de joueurs MKCentral, réponse MKCPlayerResponse).
--keep class fr.harmoniamk.statsmkworld.model.network.**JsonAdapter { *; }
 -keep class **JsonAdapter {
     <init>(...);
     <fields>;
@@ -46,7 +35,7 @@
     <fields>;
 }
 -keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
--keep class androidx.datastore.*.** {*;}
+-keep class androidx.datastore.** {*;}
 
 # For enumeration classes, see http://proguard.sourceforge.net/manual/examples.html#enumerations
 -keepclassmembers enum * {

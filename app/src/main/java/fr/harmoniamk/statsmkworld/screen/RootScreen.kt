@@ -124,8 +124,8 @@ fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Uni
         }
 
         // Session sans OAuth : route atteignable seulement via le bouton Debug (build debug).
-        if (BuildConfig.DEBUG) composable(route = Routes.SIGNUP_DEBUG) {
-            DebugSessionScreen(onSession = { navController.navigate(Routes.HOME) { popUpTo(0) { inclusive = true } } })
+        if (BuildConfig.DEBUG) composable(route = Routes.SIGNUP_DEBUG) { entry ->
+            DebugSessionScreen(onSession = { navController.ifCurrent(entry) { navigate(Routes.HOME) { popUpTo(0) { inclusive = true } } } })
         }
 
         composable(route = Routes.HOME) { entry ->
@@ -244,65 +244,12 @@ fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Uni
             )
         }
 
-        // Classement complet des CIRCUITS scopé à un joueur/équipe.
-        // userId « me » ⇒ joueur courant.
-        composable(
-            route = "${Routes.STATS_FULL_PLAYER}${Routes.MAPS_SUFFIX}/{isTeam}/{window}/{sort}",
-            arguments = listOf(
-                navArgument("userId") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType },
-                navArgument("isTeam") { type = NavType.BoolType },
-                navArgument("window") { type = NavType.IntType },
-                navArgument("sort") { type = NavType.IntType }
-            )
-        ) {
-            val userIdArg = it.arguments?.getString("userId")?.takeIf { id -> id != Routes.ME_ID }
-            val kind = it.arguments?.getString("kind")
-            val isTeam = it.arguments?.getBoolean("isTeam") == true
-            val statsFullOwner = rememberStatsFullOwner(navController, it, userIdArg)
-            PlayerMapsRankingScreen(
-                viewModel = hiltViewModel(
-                    viewModelStoreOwner = statsFullOwner,
-                    key = statsFullKey(userIdArg),
-                    creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userIdArg, showTabs = userIdArg == null, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                isTeam = isTeam,
-                window = it.arguments?.getInt("window") ?: 0,
-                initialSort = it.arguments?.getInt("sort") ?: 0,
-                onBack = { navController.popBackStackFrom(it) }
-            )
+        // Classements complets des CIRCUITS et des ADVERSAIRES scopés à un joueur/équipe.
+        statsRankingComposable(navController, Routes.MAPS_SUFFIX) { viewModel, isTeam, window, sort, onBack ->
+            PlayerMapsRankingScreen(viewModel = viewModel, isTeam = isTeam, window = window, initialSort = sort, onBack = onBack)
         }
-
-        // Classement complet des ADVERSAIRES scopé à un joueur/équipe.
-        composable(
-            route = "${Routes.STATS_FULL_PLAYER}${Routes.OPPONENTS_SUFFIX}/{isTeam}/{window}/{sort}",
-            arguments = listOf(
-                navArgument("userId") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType },
-                navArgument("isTeam") { type = NavType.BoolType },
-                navArgument("window") { type = NavType.IntType },
-                navArgument("sort") { type = NavType.IntType }
-            )
-        ) {
-            val userIdArg = it.arguments?.getString("userId")?.takeIf { id -> id != Routes.ME_ID }
-            val kind = it.arguments?.getString("kind")
-            val isTeam = it.arguments?.getBoolean("isTeam") == true
-            val statsFullOwner = rememberStatsFullOwner(navController, it, userIdArg)
-            PlayerOpponentsRankingScreen(
-                viewModel = hiltViewModel(
-                    viewModelStoreOwner = statsFullOwner,
-                    key = statsFullKey(userIdArg),
-                    creationCallback = { factory: StatsFullViewModel.Factory ->
-                        factory.create(userId = userIdArg, showTabs = userIdArg == null, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
-                    }
-                ),
-                isTeam = isTeam,
-                window = it.arguments?.getInt("window") ?: 0,
-                initialSort = it.arguments?.getInt("sort") ?: 0,
-                onBack = { navController.popBackStackFrom(it) }
-            )
+        statsRankingComposable(navController, Routes.OPPONENTS_SUFFIX) { viewModel, isTeam, window, sort, onBack ->
+            PlayerOpponentsRankingScreen(viewModel = viewModel, isTeam = isTeam, window = window, initialSort = sort, onBack = onBack)
         }
 
         // Historique des wars filtré sur un joueur, graphe racine (back → StatsFull).
@@ -399,12 +346,12 @@ fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Uni
                     key = "addwar-$is24p",
                     creationCallback = { factory: AddWarViewModel.Factory -> factory.create(is24p = is24p == true) }
                 ),
-                onBack = {
-                navController.popBackStackFrom(entry)
-            }, onCurrentWar = {
-                if (navController.popBackStackFrom(entry))
-                    navController.navigate(route = Routes.CURRENT_WAR)
-            })
+                onBack = { navController.popBackStackFrom(entry) },
+                onCurrentWar = {
+                    if (navController.popBackStackFrom(entry))
+                        navController.navigate(route = Routes.CURRENT_WAR)
+                }
+            )
         }
 
         composable(route = Routes.CURRENT_WAR) { entry ->
@@ -551,6 +498,44 @@ fun RootScreen(startDestination: String, code: String, onDisconnected: () -> Uni
     }
 }
 
+/**
+ * Route « classement entier » `<StatsFull><suffix>/{isTeam}/{window}/{sort}`, sur le VM de l'écran Stats d'origine ;
+ * userId « me » ⇒ joueur courant.
+ */
+private fun NavGraphBuilder.statsRankingComposable(
+    navController: NavHostController,
+    suffix: String,
+    content: @Composable (viewModel: StatsFullViewModel, isTeam: Boolean, window: Int, sort: Int, onBack: () -> Unit) -> Unit
+) {
+    composable(
+        route = "${Routes.STATS_FULL_PLAYER}$suffix/{isTeam}/{window}/{sort}",
+        arguments = listOf(
+            navArgument("userId") { type = NavType.StringType },
+            navArgument("kind") { type = NavType.StringType },
+            navArgument("isTeam") { type = NavType.BoolType },
+            navArgument("window") { type = NavType.IntType },
+            navArgument("sort") { type = NavType.IntType }
+        )
+    ) {
+        val userIdArg = it.arguments?.getString("userId")?.takeIf { id -> id != Routes.ME_ID }
+        val kind = it.arguments?.getString("kind")
+        val statsFullOwner = rememberStatsFullOwner(navController, it, userIdArg)
+        val viewModel: StatsFullViewModel = hiltViewModel(
+            viewModelStoreOwner = statsFullOwner,
+            key = statsFullKey(userIdArg),
+            creationCallback = { factory: StatsFullViewModel.Factory ->
+                factory.create(userId = userIdArg, showTabs = userIdArg == null, initialKindFilter = WarKindFilter.fromRouteSegment(kind))
+            }
+        )
+        content(
+            viewModel,
+            it.arguments?.getBoolean("isTeam") == true,
+            it.arguments?.getInt("window") ?: 0,
+            it.arguments?.getInt("sort") ?: 0
+        ) { navController.popBackStackFrom(it) }
+    }
+}
+
 /** Arguments communs des routes Opponent / Map : `<id>/{season}/{kind}`. */
 private class StatsRouteArgs(val entry: NavBackStackEntry, val id: String, val season: String?, val kind: String?) {
     val path get() = "$id/$season/$kind"
@@ -561,7 +546,7 @@ private class StatsRouteArgs(val entry: NavBackStackEntry, val id: String, val s
 private fun normalizeMapId(rawId: String): String =
     rawId.split(",").mapNotNull { it.toIntOrNull() }.joinToString(",")
 
-/** Route `<base>/{<idArg>}/{season}/{kind}<suffix>` ; pour Map, `normalizeId` normalise l'id (CSV pour Map). */
+/** Route `<base>/{<idArg>}/{season}/{kind}<suffix>` ; pour Map, `normalizeId` normalise l'id (CSV). */
 private fun NavGraphBuilder.statsComposable(
     base: String,
     idArg: String,
@@ -612,6 +597,7 @@ private fun StatsRouteArgs.mapViewModel(tag: String = ""): MapDetailViewModel = 
 
 /** Décode le segment de route « saison » : « all »/null → null (tout l'historique). */
 private fun String?.toSeasonNumber(): Int? = this?.takeIf { it != Routes.ALL_SEASONS }?.toIntOrNull()
+
 // Clé du VM Stats partagé entre la fiche (« Statsfull ») et ses classements entiers.
 private fun statsFullKey(userId: String?) = "${userId ?: Routes.ME_ID}-stats"
 
