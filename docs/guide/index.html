@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats MKWorld — Guide de l’app</title>
+<style>
+:root{--bg:#f4f2fb;--card:#fff;--ink:#1d1b2b;--mute:#6a667e;--line:#e2deef;--acc:#7b3ff2}
+@media(prefers-color-scheme:dark){:root{--bg:#14121f;--card:#1f1c2e;--ink:#ece9f7;--mute:#a29ebb;--line:#332f47;--acc:#a97cff}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);border-top:6px solid;border-image:linear-gradient(90deg,#e0555a,#f5a623,#f8e45c,#4fae6b,#6fa8ff,#a97cff) 1;padding:8px 16px}
+.track{position:relative;height:28px;border-bottom:3px dashed var(--line)}
+.kart{position:absolute;left:0;bottom:-2px;font-size:22px;transform:scaleX(-1);transition:left .5s}
+.flag{position:absolute;right:0;bottom:0}
+nav{display:flex;gap:6px;overflow-x:auto;padding-top:8px}
+nav a{flex:none;padding:3px 10px;border:1px solid var(--line);border-radius:20px;color:inherit;text-decoration:none;font-size:14px}
+nav a.read{border-color:var(--acc);background:var(--acc);color:#fff}
+main{max-width:860px;margin:auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-bottom:18px}
+h1,h2{line-height:1.25;margin:0 0 10px}
+ul{padding-left:20px}li{margin:4px 0}
+a{color:var(--acc)}
+.shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+figure{margin:0;flex:none;width:170px;text-align:center;color:var(--mute);font-size:13px}
+figure img{width:100%;height:auto;border-radius:18px;border:4px solid #2c2a36;cursor:zoom-in}
+dialog{border:0;padding:0;background:none;max-height:96vh}
+dialog img{max-height:92vh;max-width:94vw;border-radius:20px;cursor:zoom-out}
+dialog::backdrop{background:#000c}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.roles{display:flex;gap:8px;flex-wrap:wrap}
+.no{opacity:.4;text-decoration:line-through}
+</style>
+</head>
+<body>
+<header>
+  <div class="track" aria-hidden="true"><div class="kart">🏎️</div><span class="flag">🏁</span></div>
+  <nav aria-label="Sommaire"></nav>
+</header>
+<main>
+<h1>Stats MKWorld, mode d’emploi</h1>
+<p>Ce que fait l’app et où le trouver. Touche une capture pour l’agrandir ; valide les rubriques pour faire avancer ton kart. Noms et avatars sont masqués.</p>
+
+<section id="connexion" data-nav="🔑 Connexion">
+<h2>🔑 Se connecter</h2>
+<ul>
+<li>Il te faut un compte MKCentral avec ton Discord relié.</li>
+<li>« Connexion » → autorise Discord. Profil et équipe sont récupérés tout seuls.</li>
+<li>Ça échoue ? Vérifie que Discord est bien lié sur MKCentral, puis « Recommencer ».</li>
+<li>Écran « Mise à jour nécessaire » : installe la dernière version.</li>
+</ul>
+</section>
+
+<section id="bases" data-nav="🧭 Repères">
+<h2>🧭 Se repérer</h2>
+<ul>
+<li>Cinq pôles en bas : <b>Accueil</b>, <b>Wars</b>, <b>Stats</b>, <b>Classements</b>, <b>Profil</b>.</li>
+<li><b>Saison</b> (en haut) : la saison en cours par défaut, commune à toute l’app.</li>
+<li><b>Amicaux / Officiels</b> : deux cases pour garder ou écarter les wars de tournoi.</li>
+<li><b>🔍</b> (Accueil et Classements) : l’Annuaire.</li>
+<li>Hors ligne, tes données restent consultables.</li>
+</ul>
+</section>
+
+<section id="accueil" data-nav="🏠 Accueil">
+<h2>🏠 Accueil</h2>
+<div class="shots" data-shots="accueil:Vue Moi|accueil_eq:Vue Équipe"></div>
+<ul>
+<li>Bascule <b>Moi / Équipe</b> pour changer tout le tableau de bord.</li>
+<li>Bannière <b>En direct</b> : la war en cours, à toucher pour la reprendre.</li>
+<li><b>Momentum</b> : tes 5 ou 10 dernières wars, comparées à ta moyenne.</li>
+<li>Chiffres clés, série en cours et 3 derniers résultats.</li>
+<li>Wars à 12 uniquement.</li>
+</ul>
+</section>
+
+<section id="wars" data-nav="🚩 Wars">
+<h2>🚩 Wars</h2>
+<div class="shots" data-shots="wars:Historique|periode:Par période|war:Détail d’une war|course:Détail d’une course|tournoi:Fiche tournoi"></div>
+<ul>
+<li>Historique par mois, filtrable par Victoires / Nuls / Défaites.</li>
+<li><b>Voir par période</b> : entre deux dates, les wars et la participation, le score moyen et les shocks de chaque joueur. Pratique pour composer les lineups.</li>
+<li>Détail d’une war : score, classement des joueurs, courses, fiche adversaire, Tab.</li>
+<li>Logo de tournoi sur une war : sa fiche (dates, règlement, traduit sur ton téléphone).</li>
+</ul>
+</section>
+
+<section id="saisie" data-nav="🎮 Saisir une war">
+<h2>🎮 Saisir une war</h2>
+<p>Réservé aux Admins et Leaders, une seule war en cours à la fois, format 12 joueurs.</p>
+<ol>
+<li><b>Wars → +</b> : choisis l’adversaire (et son roster).</li>
+<li>Coche 6 joueurs. Grisé = déjà engagé dans une autre war.</li>
+<li>Récap : tournoi ou amical (<b>définitif</b>), puis « Démarrer la war ».</li>
+<li>À chaque course : « Course suivante » → circuit → les 6 positions → shocks → « Confirmer ».</li>
+<li>Après 12 courses : « Valider la war ».</li>
+</ol>
+<details><summary>Corriger, pénalités, remplacement, annulation</summary>
+<ul>
+<li>Erreur de position : le bouton retour annule la dernière saisie.</li>
+<li>Course déjà enregistrée : ouvre-la → « Éditer la course ».</li>
+<li><b>Plus d’actions</b> : pénalités (ajout et retrait), remplacement, annulation de la war (sans seconde confirmation).</li>
+<li>Seul le créateur de la war peut modifier ; les autres la suivent en direct.</li>
+<li>Après validation, plus rien n’est modifiable.</li>
+<li>Validation possible hors ligne : l’envoi se fait au retour du réseau. Ne te déconnecte pas avant.</li>
+</ul>
+</details>
+</section>
+
+<section id="stats" data-nav="📊 Stats">
+<h2>📊 Stats</h2>
+<div class="shots" data-shots="stats:Bilan et indicateurs|stats2:Séries et records|stats3:Podiums"></div>
+<ul>
+<li><b>Individuelles / Équipe</b>, sur la saison ou les 5 / 10 dernières wars.</li>
+<li>Bilan, indicateurs, forme et records, podiums circuits et adversaires, contributeurs et baggeurs.</li>
+<li><b>ⓘ</b> explique chaque indicateur.</li>
+</ul>
+<details><summary>Ce qui est compté</summary>
+<ul>
+<li>Stats de war : seulement les wars jouées en entier.</li>
+<li>Stats de course et shocks : toutes les courses que tu as courues.</li>
+<li>Participation : au moins une course dans la war.</li>
+<li>Podiums et classements par winrate ou score : à partir de 3 fois joué.</li>
+<li>Tout porte sur les wars à 12.</li>
+</ul>
+</details>
+</section>
+
+<section id="classements" data-nav="🏆 Classements">
+<h2>🏆 Classements et fiches</h2>
+<div class="shots" data-shots="classements:Joueurs|class_adv:Adversaires|class_circ:Circuits|adversaire:Fiche adversaire|adversaire2:Tes pilotes contre eux|circuit:Fiche circuit"></div>
+<ul>
+<li>Trois onglets avec recherche, tri et curseur « Minimum ».</li>
+<li>Touche un <b>joueur</b> : ses stats complètes.</li>
+<li>Touche un <b>adversaire</b> : bilan, séries, circuits, pilotes et baggeurs contre eux, historique.</li>
+<li>Touche un <b>circuit</b> : winrate, positions, meilleurs pilotes, adversaires croisés.</li>
+</ul>
+</section>
+
+<section id="profil" data-nav="👤 Profil">
+<h2>👤 Profil</h2>
+<div class="shots" data-shots="profil:Ta fiche|profil2:Réglages|equipe:Ton équipe"></div>
+<ul>
+<li><b>Joueur</b> : ta fiche MKCentral et les réglages.</li>
+<li><b>Équipe</b> : membres avec leur rôle, alliés, nouvelle saison (Leader).</li>
+<li><b>Rafraîchir les données</b> : à faire après un changement sur MKCentral (c’est aussi automatique chaque nuit).</li>
+<li><b>Notifications</b> : quand la mise à jour est terminée.</li>
+<li><b>Multi-roster</b> : stats sur tous les rosters ; redémarre l’app pour l’appliquer.</li>
+<li><b>Se déconnecter</b> : efface les données du téléphone.</li>
+</ul>
+</section>
+
+<section id="annuaire" data-nav="🔍 Annuaire">
+<h2>🔍 Annuaire</h2>
+<div class="shots" data-shots="annuaire:Le Registre"></div>
+<ul>
+<li>Cherche un joueur (3 lettres minimum) ou une équipe (nom ou tag).</li>
+<li>Depuis la fiche d’un joueur extérieur, un Admin ou Leader peut l’ajouter en allié.</li>
+</ul>
+</section>
+
+<section id="tab" data-nav="📄 Tab">
+<h2>📄 Tab</h2>
+<div class="shots" data-shots="tab:Le formulaire"></div>
+<ul>
+<li>Détail d’une war → « Générer le Tab (PDF) ».</li>
+<li>Saisis les pseudos et scores adverses, choisis un style : Dark, Light ou Atlas League.</li>
+<li><b>HLorenzi</b> (aperçu puis partage) ou <b>classique</b> (sans connexion).</li>
+<li>HLorenzi est un service externe : pseudos, équipes, scores et date lui sont envoyés.</li>
+</ul>
+</section>
+
+<section id="roles" data-nav="🛡️ Rôles">
+<h2>🛡️ Rôles et saisons</h2>
+<p>Choisis ton rôle :</p>
+<div class="roles"><button type="button">Membre</button><button type="button">Admin</button><button type="button">Leader / Manager</button></div>
+<ul id="droits">
+<li data-min="0">Consulter les stats et suivre les wars</li>
+<li data-min="1">Créer une war</li>
+<li data-min="1">Ajouter un allié</li>
+<li data-min="2">Nommer ou retirer un Admin</li>
+<li data-min="2">Démarrer une nouvelle saison (clôt la précédente, définitif, début le lendemain)</li>
+</ul>
+<p>Le leader et les managers MKCentral ont les droits Leader.</p>
+</section>
+
+<section id="faq" data-nav="❓ FAQ">
+<h2>❓ FAQ</h2>
+<details><summary>Pas de bouton « + » pour créer une war ?</summary><p>Tu es Membre, une war est déjà en cours, ou l’app n’a pas pu le vérifier (hors ligne).</p></details>
+<details><summary>Où reprendre la war en cours ?</summary><p>Depuis l’Accueil, bannière « En direct ».</p></details>
+<details><summary>Changement de téléphone en pleine war ?</summary><p>Reconnecte-toi : le créateur retrouve ses droits de saisie.</p></details>
+<details><summary>« Équipe inconnue » chez un adversaire ?</summary><p>Elle n’est plus dans le registre. Les scores restent intacts.</p></details>
+<details><summary>Et le 24 joueurs ?</summary><p>Les anciennes wars restent consultables ; la création et les stats ne couvrent que le 12.</p></details>
+</section>
+</main>
+<dialog><img alt=""></dialog>
+<script>
+'use strict';
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const nav = document.querySelector('nav'), zoom = document.querySelector('dialog'), sections = $$('section');
+let read = new Set();
+try { read = new Set(JSON.parse(localStorage.getItem('guide-mkw') || '[]')); } catch {}
+
+function progress() {
+  sections.forEach((s, i) => {
+    const ok = read.has(s.id), b = s.lastElementChild;
+    nav.children[i].classList.toggle('read', ok);
+    b.setAttribute('aria-pressed', ok);
+    b.textContent = ok ? 'Vu ✓' : 'J’ai vu';
+  });
+  const done = sections.filter(s => read.has(s.id)).length;
+  document.querySelector('.kart').style.left = `calc(${done / sections.length} * (100% - 55px))`;
+}
+
+$$('[data-shots]').forEach(box => box.innerHTML = box.dataset.shots.split('|').map(x => {
+  const [file, label] = x.split(':');
+  return `<figure><img src="img/${file}.webp" alt="Capture : ${label}" width="480" height="982" loading="lazy"><figcaption>${label}</figcaption></figure>`;
+}).join(''));
+$$('figure img').forEach(i => i.onclick = () => { Object.assign(zoom.firstChild, {src: i.src, alt: i.alt}); zoom.showModal(); });
+zoom.onclick = () => zoom.close();
+
+sections.forEach(s => {
+  nav.insertAdjacentHTML('beforeend', `<a href="#${s.id}">${s.dataset.nav}</a>`);
+  const b = Object.assign(document.createElement('button'), {type: 'button'});
+  b.onclick = () => {
+    read.has(s.id) ? read.delete(s.id) : read.add(s.id);
+    try { localStorage.setItem('guide-mkw', JSON.stringify([...read])); } catch {}
+    progress();
+  };
+  s.append(b);
+});
+progress();
+
+const roles = $$('.roles button');
+const pick = level => {
+  roles.forEach((b, i) => b.setAttribute('aria-pressed', i === level));
+  $$('#droits li').forEach(li => li.classList.toggle('no', li.dataset.min > level));
+};
+roles.forEach((b, i) => b.onclick = () => pick(i));
+pick(0);
+</script>
+</body>
+</html>
