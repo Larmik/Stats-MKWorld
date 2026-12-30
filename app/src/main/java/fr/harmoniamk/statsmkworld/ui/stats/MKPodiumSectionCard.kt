@@ -82,7 +82,7 @@ fun SeeAllLink(onClick: () -> Unit) {
  * reste affiché → la section ne disparaît pas au changement de période/tri.
  */
 @Composable
-fun ColumnScope.PodiumOrMessage(label: String, entries: List<PodiumEntry>) {
+fun PodiumOrMessage(label: String, entries: List<PodiumEntry>) {
     PodiumSubLabel(label)
     when (entries.size) {
         3 -> PodiumRow(entries)

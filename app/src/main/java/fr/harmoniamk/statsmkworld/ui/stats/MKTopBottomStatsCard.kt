@@ -2,7 +2,6 @@ package fr.harmoniamk.statsmkworld.ui.stats
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +25,7 @@ import fr.harmoniamk.statsmkworld.ui.TextStyles
  * La ligne N=6 (redondante avec « Records & séries ») et les lignes à 0 sont masquées.
  */
 @Composable
-fun ColumnScope.TopBottomColumns(
+fun TopBottomColumns(
     tops: List<Pair<Int, Int>>,
     bottoms: List<Pair<Int, Int>>
 ) {

@@ -1,6 +1,6 @@
 package fr.harmoniamk.statsmkworld.api
 
-import android.net.Uri
+import androidx.core.net.toUri
 import fr.harmoniamk.statsmkworld.BuildConfig
 import fr.harmoniamk.statsmkworld.model.network.NetworkResponse
 import fr.harmoniamk.statsmkworld.model.network.discord.DiscordUser
@@ -14,7 +14,7 @@ interface DiscordApi {
         // Seul le scope identify est utilisé (id Discord)
         // `state` : valeur à usage unique, renvoyée par Discord au retour (anti-CSRF)
         // `codeChallenge` (PKCE) : un code intercepté est inutilisable sans le `code_verifier`.
-        fun authorizeUrl(state: String, codeChallenge: String): String = Uri.parse("${BASE_URL}oauth2/authorize").buildUpon()
+        fun authorizeUrl(state: String, codeChallenge: String): String = "${BASE_URL}oauth2/authorize".toUri().buildUpon()
             .appendQueryParameter("client_id", BuildConfig.DISCORD_API_CLIENT)
             .appendQueryParameter("response_type", "code")
             .appendQueryParameter("redirect_uri", REDIRECT_URI)

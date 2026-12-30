@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.map
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -160,7 +158,7 @@ fun MapDetailScreen(
  * poids égal, toutes de même largeur.
  */
 @Composable
-private fun ColumnScope.StatTiles(tiles: List<StatTile>, columns: Int = 2) {
+private fun StatTiles(tiles: List<StatTile>, columns: Int = 2) {
     tiles.chunked(columns).forEach { rowTiles ->
         Row(
             Modifier.fillMaxWidth().padding(bottom = Spacing.s8).height(IntrinsicSize.Min),

@@ -1,7 +1,6 @@
 package fr.harmoniamk.statsmkworld.screen.stats.ranking
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -227,7 +226,7 @@ private fun podiumEntryOf(ranking: RankingItem.TrackRanking, is24p: Boolean): Pa
  * Masqué si max ≤ 1 (rien à filtrer).
  */
 @Composable
-private fun ColumnScope.MinOccurrencesSlider(value: Int, max: Int, onChange: (Int) -> Unit) {
+private fun MinOccurrencesSlider(value: Int, max: Int, onChange: (Int) -> Unit) {
     if (max <= 1) return
     MKText(
         text = stringResource(R.string.rankings_min_occurrences, value),

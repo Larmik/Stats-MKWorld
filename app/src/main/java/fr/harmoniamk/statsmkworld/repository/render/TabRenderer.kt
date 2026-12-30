@@ -46,9 +46,9 @@ class TabRenderer @Inject constructor(@ApplicationContext private val context: C
         allScores.forEach { pair ->
             // Rang à égalité : 1 + nombre de scores strictement supérieurs.
             val rank = 1 + allScores.count { it.first.score > pair.first.score }
-            when {
-                pair.second == teamWin?.id -> playersWin.add(Pair(pair.first, rank))
-                pair.second == teamLose?.id -> playersLose.add(Pair(pair.first, rank))
+            when (pair.second) {
+                teamWin?.id -> playersWin.add(Pair(pair.first, rank))
+                teamLose?.id -> playersLose.add(Pair(pair.first, rank))
             }
         }
         pdfView.findViewById<ImageView>(R.id.tab_bg).setImageResource(details.tabBackground)

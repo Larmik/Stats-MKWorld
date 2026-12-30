@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -113,7 +112,7 @@ fun CurrentWarActionsScreen(
 
 /** Onglet Pénalités : hint + grille par équipe/montant + CTA Valider / Annuler + pénalités saisies. */
 @Composable
-private fun ColumnScope.PenaltiesPanel(
+private fun PenaltiesPanel(
     state: CurrentWarActionsViewModel.State,
     viewModel: CurrentWarActionsViewModel,
     onBack: () -> Unit
@@ -207,7 +206,7 @@ private fun PenaltyTile(
 
 /** Onglet Remplacement : joueur sortant / entrant + CTA Remplacer / Annuler. */
 @Composable
-private fun ColumnScope.SubPanel(
+private fun SubPanel(
     state: CurrentWarActionsViewModel.State,
     viewModel: CurrentWarActionsViewModel,
     onBack: () -> Unit
@@ -253,7 +252,7 @@ private fun PlayerSelectRow(selector: PlayerSelector, enabled: Boolean = true, o
 
 /** Onglet Annuler : carte de confirmation + bouton danger (supprime la war). */
 @Composable
-private fun ColumnScope.CancelPanel(
+private fun CancelPanel(
     viewModel: CurrentWarActionsViewModel,
     onBack: () -> Unit
 ) {

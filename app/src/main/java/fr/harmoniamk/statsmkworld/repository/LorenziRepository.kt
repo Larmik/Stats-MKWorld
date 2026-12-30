@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
+import androidx.core.graphics.scale
 import androidx.core.graphics.toColorInt
 import dagger.Binds
 import dagger.Module
@@ -127,7 +128,7 @@ class LorenziRepository @Inject constructor(
         val cropHeight = ((canvasHeight - 40) / scale).toInt().coerceAtMost(background.height - cropTop)
         val visible = Bitmap.createBitmap(background, cropLeft, cropTop, cropWidth, cropHeight)
         // ~2 000 échantillons suffisent à l'échelle d'un glyphe et gardent le calcul instantané.
-        val sample = Bitmap.createScaledBitmap(visible, 64, (64 * cropHeight / cropWidth).coerceAtLeast(1), true)
+        val sample = visible.scale(64, (64 * cropHeight / cropWidth).coerceAtLeast(1))
         val pixels = IntArray(sample.width * sample.height)
             .also { sample.getPixels(it, 0, sample.width, 0, 0, sample.width, sample.height) }
             .map { srgbChannels(it) }

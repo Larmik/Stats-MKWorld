@@ -1,6 +1,5 @@
 package fr.harmoniamk.statsmkworld.ui.stats
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 
 /**
@@ -16,12 +15,10 @@ fun <T> LazyListScope.podiumRows(
 ) {
     items.chunked(3).forEachIndexed { rowIndex, rowItems ->
         item(key = "${keyPrefix}row-$rowIndex-${rowItems.firstOrNull()?.first?.name ?: rowItems.firstOrNull()?.first?.labelRes}") {
-            Column {
-                PodiumRow(
-                    entries = rowItems.map { it.first },
-                    onClick = onClick?.let { click -> { indexInRow -> click(rowItems[indexInRow].second) } }
-                )
-            }
+            PodiumRow(
+                entries = rowItems.map { it.first },
+                onClick = onClick?.let { click -> { indexInRow -> click(rowItems[indexInRow].second) } }
+            )
         }
     }
 }
