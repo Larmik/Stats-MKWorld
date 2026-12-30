@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -109,7 +108,7 @@ class PeriodViewModel @AssistedInject constructor(
                 .filterByKind(kindFilter)
                 .filter { !it.is24p }
                 .forRoster(rosterId, multiRosterEnabled)
-                .filter { it.id.toLongOrNull()?.let { id -> id >= start && id < end } == true }
+                .filter { it.id.toLongOrNull()?.let { id -> id in start..<end } == true }
                 .map { War(it) }
                 .sortedByDescending { it.id }
 

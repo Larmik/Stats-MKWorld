@@ -28,7 +28,7 @@ fun <T> NavController.pushPayload(payload: NavPayload<T>, value: T) {
 fun <T> NavController.entryPayload(entry: NavBackStackEntry, payload: NavPayload<T>): T? = remember(entry) {
     // Clé distincte : l'écran peut déposer le même payload pour son enfant.
     val key = "received-${payload.key}"
-    entry.savedStateHandle.get<T>(key)
+    entry.savedStateHandle[key]
         ?: previousBackStackEntry?.savedStateHandle?.get<T>(payload.key)?.also { entry.savedStateHandle[key] = it }
 }
 

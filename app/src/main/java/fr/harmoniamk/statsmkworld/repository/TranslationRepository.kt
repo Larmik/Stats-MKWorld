@@ -52,7 +52,7 @@ class TranslationRepository @Inject constructor() : TranslationRepositoryInterfa
                 .setTargetLanguage(targetLanguage)
                 .build()
         )
-        return try {
+        return translator.use {
             // ~30 Mo par langue, Wi-Fi requis. Borné : si les conditions ne sont pas réunies, la tâche
             // peut rester en attente ; le téléchargement se poursuit et servira à la synchro suivante.
             val downloaded = withTimeoutOrNull(60_000) {
@@ -62,8 +62,6 @@ class TranslationRepository @Inject constructor() : TranslationRepositoryInterfa
                 true -> texts.map { text -> text.lines().map { translateLine(it, translator) }.joinToString("\n") }
                 else -> null
             }
-        } finally {
-            translator.close()
         }
     }
 

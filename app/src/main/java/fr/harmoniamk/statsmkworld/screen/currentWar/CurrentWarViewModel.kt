@@ -183,11 +183,10 @@ class CurrentWarViewModel @Inject constructor(
                 } else if (missing > 0) {
                     _onToast.emit(R.plurals.currentwar_scores_empty to missing)
                 } else {
-                    val hostScore = it
                     _state.value.details?.war?.let { war ->
                         val warScores = scores.map { score ->
                             WarScore(teamId = score.key, score = score.value)
-                        } + WarScore(teamId = war.teamHost, score = hostScore)
+                        } + WarScore(teamId = war.teamHost, score = it)
                         _state.value = _state.value.copy(details = WarDetails(war.copy(scores = warScores)))
                         onValidateWar()
                     }

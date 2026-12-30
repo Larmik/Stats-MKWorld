@@ -11,6 +11,8 @@ import fr.harmoniamk.statsmkworld.extension.warScoreToDiff
 import fr.harmoniamk.statsmkworld.extension.windowStartId
 import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 data class Stats(
     val warStats: WarStats,
@@ -178,7 +180,7 @@ data class Stats(
             .takeIf { it.size >= 2 }
             ?.let { values ->
                 val mean = values.average()
-                Math.round(Math.sqrt(values.sumOf { (it - mean) * (it - mean) } / values.size)).toInt()
+                sqrt(values.sumOf { (it - mean) * (it - mean) } / values.size).roundToInt()
             }
         val scoreMin = windowScores.minOrNull()
         val scoreMax = windowScores.maxOrNull()

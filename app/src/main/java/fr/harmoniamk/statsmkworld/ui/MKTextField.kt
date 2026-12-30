@@ -63,7 +63,7 @@ fun MKTextField(
                 .padding(vertical = Spacing.s5)
                 .border(2.dp, borderColor)
                 .background(color = Colors.transparent, shape = MKShapes.cell)
-                .indicatorLine(true, false, interactionSource, colors)
+                .indicatorLine(enabled = true, isError = false, interactionSource = interactionSource, colors = colors)
                 .defaultMinSize(
                     minWidth = TextFieldDefaults.MinWidth,
                     minHeight = 50.dp

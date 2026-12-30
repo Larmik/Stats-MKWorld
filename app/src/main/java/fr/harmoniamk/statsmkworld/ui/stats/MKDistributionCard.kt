@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +34,7 @@ import fr.harmoniamk.statsmkworld.ui.TextStyles
  * position ([Int.positionColor]). [distribution] = liste (position → occurrences).
  */
 @Composable
-fun ColumnScope.DistributionChart(distribution: List<Pair<Int, Int>>) {
+fun DistributionChart(distribution: List<Pair<Int, Int>>) {
     val max = distribution.maxOf { it.second }.takeIf { it > 0 } ?: 1
     Row(
         Modifier.fillMaxWidth().padding(top = Spacing.s12),
@@ -65,7 +64,7 @@ fun ColumnScope.DistributionChart(distribution: List<Pair<Int, Int>>) {
 
 /** Pied de la distribution : Top6 / Bot6 (compte + %), sur la distribution fournie. */
 @Composable
-fun ColumnScope.DistributionFooter(distribution: List<Pair<Int, Int>>) {
+fun DistributionFooter(distribution: List<Pair<Int, Int>>) {
     val total = distribution.sumOf { it.second }
     val top6 = distribution.filter { it.first in 1..6 }.sumOf { it.second }
     val bot6 = distribution.filter { it.first in 7..12 }.sumOf { it.second }

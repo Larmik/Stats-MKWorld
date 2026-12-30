@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -244,7 +243,7 @@ private fun StreaksScoresCard(state: OpponentDetailViewModel.State, stats: Stats
 }
 
 @Composable
-private fun ColumnScope.StreakRow(content: @Composable RowScope.() -> Unit) {
+private fun StreakRow(content: @Composable RowScope.() -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s8), content = content)
 }
 

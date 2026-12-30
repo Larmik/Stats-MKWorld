@@ -156,12 +156,9 @@ private fun PlayersTab(players: List<PeriodViewModel.PlayerPeriodStats>) {
     ) {
         // Clé de ligne stable (String primitive) : concat des ids de la ligne.
         items(players.chunked(3), key = { row -> row.joinToString("-") { it.playerId } }) { row ->
-            // PodiumRow est une extension de ColumnScope.
-            Column {
-                PodiumRow(
-                    entries = row.map { podiumEntryOf(it, unknownName) }
-                )
-            }
+            PodiumRow(
+                entries = row.map { podiumEntryOf(it, unknownName) }
+            )
         }
     }
 }

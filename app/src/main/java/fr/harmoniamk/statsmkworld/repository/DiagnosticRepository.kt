@@ -46,7 +46,6 @@ import fr.harmoniamk.statsmkworld.model.network.mkcentral.MKCTeam
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
