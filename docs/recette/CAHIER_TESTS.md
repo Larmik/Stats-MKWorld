@@ -12,7 +12,7 @@ de la colonne **Terminé** du board « Stats MKWorld » **et** la recette exhaus
 - **Comment cocher** : dans le `.md`, remplacer `[ ]` par `[x]` (OK) ou `[!]` (KO) et noter l'écart ; dans la version HTML, cliquer sur OK / KO / Bloqué / Non exécuté et saisir la note (enregistrée dans le navigateur ; exporter le JSON pour la conserver).
 - **Légende des types** : 📱 test sur l'appareil · 🔥 nécessite la console Firebase · 🧰 vérification technique (code / logs, pas d'UI) · 🎯 cas limite ou délicat, à ne pas bâcler · 🔧 nécessite un outil Debug à créer (§ 0.6).
 - **Hors périmètre v1** : le **24p** et l'**accessibilité** ont chacun un pôle dédié, à ne pas dérouler tant que ces fonctionnalités ne sont pas livrées ; l'**exactitude des statistiques** (pôle 25) s'appuie sur le jeu de données étoffé (#279) : attendus recalés dans `test-data/ATTENDUS.md`.
-- **Périmètre actuel** : 705 cas, 149 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #503, #515, #520, #521, #525, #534, #535) plus les lots #248 et #249.
+- **Périmètre actuel** : 705 cas, 150 tickets (#104 à #231, #209, #253 à #260, #268, #270, #275, #277, #279, #294, #296 à #317, #337, #338, #341, #342, #343, #344, #345, #346, #347, #348, #350, #361, #363, #374, #375, #376, #409, #431, #433, #434, #435, #436, #437, #438, #439, #440, #441, #442, #443, #444, #445, #446, #447, #448, #449, #450, #452, #453, #460, #467, #468, #469, #472, #488, #489, #490, #491, #492, #493, #502, #503, #515, #520, #521, #525, #534, #535, #541) plus les lots #248 et #249.
 - **Version 1** : issue de la première recette du 20/12/2026 (434 cas initiaux → regroupés par pôle, cas impossibles retirés, comportements cibles précisés ; cf. annexes A à C).
 
 ---
@@ -1132,10 +1132,10 @@ Hors périmètre de ce cahier ; chacun débloque des cas `auto-script` / `auto`.
 - **Exécution** : `auto` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE`
 - [ ] OK [ ] KO
 
-### CT-6.9 — Momentum : fenêtre 5 / 10  📱 `#300`
-- **Étapes** : 1. Accueil, « Équipe » ; appuyer sur « 5 dernières » ; dump + capture → `c5`. 2. Appuyer sur « 10 dernières » ; dump + capture → `c10`.
-- **Attendu** : `c5` contient 5 pastilles de résultat, `c10` en contient 10 (comptées dans le dump) ; 10 dernières : 7-0-3 (`ATTENDUS.md` § Forme récente). **Verdict humain sur capture** : courbe de la bonne longueur, pastilles vertes (victoire) / blanches (nul) / rouges (défaite) conformes aux wars 431 à 440.
-- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : couleurs et forme de la courbe jugées sur capture ; nombre de pastilles assertable
+### CT-6.9 — Momentum : fenêtre 5 / 10  📱 `#300` `#541`
+- **Étapes** : 1. Écran de 360 dp de large. Accueil, « Équipe » ; appuyer sur « 5 dernières » ; dump + capture → `c5`. 2. Appuyer sur « 10 dernières » ; dump + capture → `c10`.
+- **Attendu** : `c5` contient 5 pastilles de résultat, `c10` en contient 10 (comptées dans le dump) ; 10 dernières : 7-0-3 (`ATTENDUS.md` § Forme récente) ; le libellé « 5 dernières » / « 10 dernières » de la carte Momentum est sur sa propre ligne, sous les pastilles. **Verdict humain sur capture** : courbe de la bonne longueur, pastilles vertes (victoire) / blanches (nul) / rouges (défaite) conformes aux wars 431 à 440 ; libellé lisible ; les 10 pastilles sont entières (carrées, aucune coupée).
+- **Exécution** : `semi` · **Prérequis réf.** : `A1`, `D-Import`, `C-Leader` · **Grappe** : `G-LECTURE` · **Raison** : couleurs, forme de la courbe, libellé et pastilles jugés sur capture ; nombre de pastilles assertable
 - [ ] OK [ ] KO
 
 ### CT-6.10 — Momentum : moins de wars que la fenêtre  📱🎯 `#300` `#443`
@@ -5607,8 +5607,9 @@ Recette du 2026-12-25.
 | #525 | Restes de la review : pluriels, mise en forme, drapeaux Gradle, pénalités | CT-17.43 |
 | #534 | Super ticket : constats de l\'analyse du 28/12 | CT-3.4, CT-3.43, CT-3.44, CT-3.46, CT-3.47, CT-3.48, CT-4.9, CT-4.43, CT-4.44, CT-7.47, CT-8.34, CT-8.35, CT-8.36, CT-8.37, CT-9.2, CT-9.14, CT-9.16, CT-9.17, CT-9.18, CT-9.19, CT-9.20, CT-10.11, CT-10.15, CT-10.22, CT-11.43, CT-11.44, CT-11.45, CT-14.33, CT-14.35, CT-15.45, CT-17.21, CT-17.41, CT-17.44, CT-17.45, CT-17.48, CT-17.49, CT-17.50, CT-17.51, CT-17.52, CT-17.53, CT-18.17, CT-20.14, CT-20.15, CT-20.16, CT-22.6, CT-23.2, CT-23.12, CT-23.13, CT-23.14, CT-23.15, CT-26.20 |
 | #535 | Super ticket : constats 🔵 de l'analyse du 28/12 | CT-3.49, CT-3.50, CT-4.15, CT-5.12, CT-6.1, CT-9.21, CT-11.5, CT-11.23, CT-13.9, CT-13.26, CT-14.36, CT-14.37, CT-15.13, CT-20.11, CT-27.2 |
+| #541 | MKText : boucle de réduction de police sur « 10 dernières » (Accueil) | CT-6.9 |
 
-**Total : 144 tickets référencés.**
+**Total : 145 tickets référencés.**
 
 ---
 
