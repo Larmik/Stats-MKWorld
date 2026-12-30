@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -64,6 +66,7 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
 import fr.harmoniamk.statsmkworld.ui.TextStyles
 import fr.harmoniamk.statsmkworld.ui.cells.CurrentWarBanner
 import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChip
+import fr.harmoniamk.statsmkworld.ui.cells.OutcomeChipSize
 import fr.harmoniamk.statsmkworld.ui.cells.PlayerMedallion
 import fr.harmoniamk.statsmkworld.ui.cells.WarCell
 import fr.harmoniamk.statsmkworld.ui.stats.Eyebrow
@@ -285,12 +288,17 @@ private fun MomentumCard(stats: Stats, windowIndex: Int, isAllSeasons: Boolean, 
         )
         Spacer(Modifier.height(Spacing.s11))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s6)) {
-            outcomes.forEach { OutcomeChip(it) }
-            Spacer(Modifier.weight(1f))
-            MKText(
-                text = stringResource(if (windowIndex == 0) R.string.home_last_5 else R.string.home_last_10),
-                style = TextStyles.reg11White55)
+            // Écran étroit : les pastilles rétrécissent (carrées) au lieu d'être coupées.
+            outcomes.forEach { OutcomeChip(it, Modifier.weight(1f, fill = false).widthIn(max = OutcomeChipSize).aspectRatio(1f)) }
         }
+        // Sur sa propre ligne : à côté de 10 pastilles, il ne reste aucune largeur.
+        Spacer(Modifier.height(Spacing.s6))
+        MKText(
+            text = stringResource(if (windowIndex == 0) R.string.home_last_5 else R.string.home_last_10),
+            style = TextStyles.reg11White55,
+            textAlign = TextAlign.End,
+            modifier = Modifier.fillMaxWidth()
+        )
         scores.takeIf { it.size >= 2 }?.let { values ->
             // Couleur de tendance : hausse → vert, baisse → rouge, écart nul ou indisponible → blanc.
             val trendDelta = form?.winrateDelta ?: 0.0
