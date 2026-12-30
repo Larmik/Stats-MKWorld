@@ -11,6 +11,7 @@ import fr.harmoniamk.statsmkworld.model.ScoringConstants
 import fr.harmoniamk.statsmkworld.model.firebase.War
 import fr.harmoniamk.statsmkworld.model.firebase.WarScore
 import fr.harmoniamk.statsmkworld.model.firebase.WarTrack
+import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import java.util.Date
 import kotlin.math.sign
@@ -18,18 +19,25 @@ import kotlin.math.sign
 @Parcelize
 data class WarDetails(val war: War): Parcelable {
 
+    @IgnoredOnParcel
     val date = Date(war.id).displayedString("dd/MM/yyyy")
 
+    @IgnoredOnParcel
     val warTracks = war.tracks.map { WarTrackDetails(it, war.is24p) }
 
     /**
      *  12 players
      */
+    @IgnoredOnParcel
     val scoreHost = warTracks.sumOf { it.teamScore }
+    @IgnoredOnParcel
     val scoreOpponent = (ScoringConstants.MAX_POINTS_PER_TRACK_12P * warTracks.size) - scoreHost
+    @IgnoredOnParcel
     val scoreHostWithPenalties = scoreHost - penaltyOf(war.teamHost)
+    @IgnoredOnParcel
     val scoreOpponentWithPenalties = scoreOpponent - war.penalties.filter { war.teamOpponent.contains(it.teamId) }.sumOf { it.amount }
 
+    @IgnoredOnParcel
     private val is24p = war.is24p
 
     /** 12p : score net hôte - adverse ; 24p : scores nets classés (voir [scores]). */
@@ -40,6 +48,7 @@ data class WarDetails(val war: War): Parcelable {
         }
 
     /** 12p : écart net ; 24p : [scoreMargin] (hôte − meilleur adverse). */
+    @IgnoredOnParcel
     val displayedDiff: String = (if (is24p) scoreMargin() else scoreHostWithPenalties - scoreOpponentWithPenalties)
         .let { diff -> if (diff > 0) "+$diff" else "$diff" }
 
@@ -53,11 +62,13 @@ data class WarDetails(val war: War): Parcelable {
      *  24 players
      */
 
+    @IgnoredOnParcel
     val scores = when (war.scores.isEmpty()) {
         true -> (listOf(war.teamHost) + war.teamOpponent).map { WarScore(teamId = it, score = 0) }
         else -> war.scores.map { it.copy(score = penaltyAdjustedScore(it)) }.sortedByDescending { it.score }
     }
 
+    @IgnoredOnParcel
     val diffs =
         when (war.scores.isEmpty()) {
             true -> listOf("0", "0", "0")
@@ -122,14 +133,19 @@ data class WarTrackDetails(val track: WarTrack, val is24p: Boolean): Parcelable 
     val maps: List<Maps>
         get() = track.index.mapNotNull { it.toIntOrNull()?.let(Maps.entries::getOrNull) }
 
+    @IgnoredOnParcel
     val teamScore: Int = track.positions.sumOf { it.position.positionToPoints(is24p) }
 
+    @IgnoredOnParcel
     val opponentScore: Int = track.opponentScore(is24p)
 
+    @IgnoredOnParcel
     val diffScore: Int = track.diffScore(is24p)
 
+    @IgnoredOnParcel
     val displayedResult: String = "$teamScore - $opponentScore"
 
+    @IgnoredOnParcel
     val displayedDiff: String = if (diffScore > 0) "+$diffScore" else "$diffScore"
 
     /** Résultat d'une manche côté hôte : +1 gagnée / -1 perdue / 0 nul (séries par circuit). */

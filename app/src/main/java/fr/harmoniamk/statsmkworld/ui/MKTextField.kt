@@ -33,10 +33,10 @@ import fr.harmoniamk.statsmkworld.R
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MKTextField(
-    baseModifier: Modifier = Modifier,
-    modifier: Modifier = Modifier.fillMaxWidth(),
     value: String,
     onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    fieldModifier: Modifier = Modifier.fillMaxWidth(),
     placeHolderRes: Int? = null,
     placeHolder: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -56,10 +56,10 @@ fun MKTextField(
         disabledContainerColor = backgroundColor,
 
     )
-    Column(modifier = baseModifier) {
+    Column(modifier = modifier) {
         BasicTextField(
             value = value,
-            modifier = modifier
+            modifier = fieldModifier
                 .padding(vertical = Spacing.s5)
                 .border(2.dp, borderColor)
                 .background(color = Colors.transparent, shape = MKShapes.cell)

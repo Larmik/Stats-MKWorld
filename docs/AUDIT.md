@@ -84,7 +84,15 @@ Aucune entrée ouverte.
 
 ## 7. Dette technique & constantes magiques
 
-- [ ] 🟡 **D1 — Opt-out AGP 9.** `gradle.properties:17-18` ([gradle.properties](../gradle.properties)) désactive `builtInKotlin` et `newDsl` : le projet applique encore le plugin `kotlin.android` et le bloc `kotlin {}` d'AGP 8, le build échoue sans ces drapeaux. *Prévention : `build-gradle.md`.*
+- [ ] 🟡 **D1 — Opt-out AGP 9.** `gradle.properties:17-18` ([gradle.properties](../gradle.properties)) désactive `builtInKotlin` et `newDsl` : le projet applique encore le plugin `kotlin.android` et le bloc `kotlin {}` d'AGP 8, le build échoue sans ces drapeaux. Les dépréciations Gradle/AGP signalées au build (plugin `kotlin.android`, bloc `android {}`) en relèvent. *Prévention : `build-gradle.md`.* **Suivi : #213.**
+- [~] 🔵 **D2 — Balayage du code inutilisé** (`app/src/main`). **Reste** : rejouer l'inspection complète d'Android Studio sur le code actuel, exécuter l'application et produire un APK release pour vérifier le balayage, et traiter les signalements Kotlin conservés (hors orthographe), justifiés ci-dessous. *Prévention : `code-style.md` § pas de code mort.* **Suivi : #94.**
+  - Nommage et lisibilité, hors du balayage : `EnumEntryName` ×30 (codes de circuits `rDH`, `rSGB`…), `NestedLambdaShadowedImplicitParameter` ×9.
+  - Changement de comportement possible : `AddExplicitTargetToParameterAnnotation` ×7 (cible figée par `-Xannotation-default-target=first-only`), `UsingMaterialAndMaterial3Libraries` ×6 (`MKBottomSheet` repose sur la feuille Material 2), `ConfigurationScreenWidthHeight` ×1 (`LocalWindowInfo` peut changer la mesure du texte), `AppBundleLocaleChanges` ×1 (demande une configuration du bundle ou Play Core).
+  - Style ou micro-optimisation : `ConvertLongToDuration` ×8 (la surcharge `Long` n'est pas signalée comme dépréciée), `UseKtx` ×3, `BooleanLiteralArgument` ×2, `ReplaceJavaStaticMethodWithKotlinAnalog` ×2, `IntroduceWhenSubject` ×1, `ConvertCallChainIntoSequence` ×1.
+  - Voulus : `SameParameterValue` ×1 (`scale(1630)`, `TabRenderer`), `SameReturnValue` ×1 (`stepCircuit = 0`, symétrique des autres index), `SetTextI18n` ×1 (texte purement numérique), `UnusedSymbol` ×1 (`bindRepository`).
+  - Les signalements de déclaration inutilisée sur les interfaces `@Module` et leurs fonctions `@Binds` sont à conserver : le code généré par Hilt les utilise.
+  - Compilateur : aucun warning sur les sources de `app/src/main` ; 5 en code généré par KSP (`WarDao_Impl` ×3, `LorenziTableStyleJsonAdapter` ×2) ; la dépréciation du plugin `kotlin.android` relève de D1.
+  - Hors du balayage : orthographe et grammaire, markdown, Gradle et versions (D1), ressources et manifeste.
 
 ---
 
@@ -136,11 +144,11 @@ Chaque catégorie d'entrée est rattachée à la cause qui la produit et à ce q
 | Extensions mal placées | Extension posée dans le fichier qui l'utilise | `code-style.md` § fichiers d'extensions |
 | One-shots en `Flow`, paramètres morts | Signature calquée sur un ancien patron | `data-repositories.md` § `suspend` / `Flow` |
 | Fonctions locales | Helper déclaré dans la fonction appelante | `kotlin-style.md` § pas de fonction locale |
-| Code mort / commenté | Remplacement sans suppression de l'ancien | `code-style.md` § pas de code mort ; `scope.md` |
+| Code mort / commenté (D2) | Remplacement sans suppression de l'ancien | `code-style.md` § pas de code mort ; `scope.md` |
 | Constantes magiques | Littéral métier recopié à chaque site | `constantes-metier.md` |
 | Documentation obsolète | Rule ou comportement modifié sans grep des références ; doc ou commentaire décrivant du code supprimé | `.claude/conventions/documentation.md` § références croisées ; `code-style.md` |
 | Tests / CI / version (T1-T3) | Décision utilisateur en attente | hors config — `CLAUDE.md` (pas de tests spontanés) |
 | Migration d'outillage différée (D1) | Comportement AGP 8 conservé par drapeaux d'opt-out | `build-gradle.md` |
 | Sans prévention dédiée (C2, C5) | Dette historique, pas reproduite par le flux actuel | `scope.md` (problèmes préexistants hors périmètre) |
 
-*Audit statique : le volet runtime (profiling, ANR, fuites) reste à compléter avec Android Studio Profiler + LeakCanary, et l'inspection « Unused declaration » de Studio pour un balayage définitif du code mort. Voir aussi [TECHNICAL.md](TECHNICAL.md) et [FUNCTIONAL.md](FUNCTIONAL.md).*
+*Audit statique : le volet runtime (profiling, ANR, fuites) reste à compléter avec Android Studio Profiler + LeakCanary. Voir aussi [TECHNICAL.md](TECHNICAL.md) et [FUNCTIONAL.md](FUNCTIONAL.md).*

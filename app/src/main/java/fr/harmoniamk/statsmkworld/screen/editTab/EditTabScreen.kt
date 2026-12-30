@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -49,6 +50,7 @@ private fun rememberRowValues(): SnapshotStateList<String> = rememberSaveable(
 @Composable
 fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val state = viewModel.state.collectAsStateWithLifecycle()
     val rows = state.value.rows
     // 9 emplacements (max) ; seules les `rows` premières lignes sont affichées (réduire le
@@ -63,7 +65,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
     LaunchedEffect(viewModel) {
         launch {
             viewModel.toast.collect { message ->
-                val text = message.count?.let { context.resources.getQuantityString(message.text, it, it) } ?: context.getString(message.text)
+                val text = message.count?.let { resources.getQuantityString(message.text, it, it) } ?: resources.getString(message.text)
                 Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
             }
         }
@@ -74,7 +76,7 @@ fun EditTabScreen(viewModel: EditTabViewModel, onBack: () -> Unit) {
                     putExtra(Intent.EXTRA_STREAM, it.uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                context.startActivitySafely(Intent.createChooser(shareIntent, context.getString(R.string.tab_share_chooser)))
+                context.startActivitySafely(Intent.createChooser(shareIntent, resources.getString(R.string.tab_share_chooser)))
             }
         }
     }

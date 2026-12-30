@@ -25,7 +25,7 @@ class WarTrackConverter : MoshiListConverter<WarTrack>(WarTrack::class.java, Tra
             annotations: MutableSet<out Annotation>,
             moshi: Moshi
         ): JsonAdapter<*>? {
-            if (type != Int::class.java && type != Integer::class.java) {
+            if (type != Int::class.java && type != Int::class.javaObjectType) {
                 return null
             }
 

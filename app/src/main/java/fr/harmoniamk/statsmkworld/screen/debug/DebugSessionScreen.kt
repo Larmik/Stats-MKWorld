@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,12 +29,13 @@ import fr.harmoniamk.statsmkworld.ui.Spacing
 @Composable
 fun DebugSessionScreen(viewModel: DebugSessionViewModel = hiltViewModel(), onSession: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     var playerId by remember { mutableStateOf("") }
     var unlinkedDiscord by remember { mutableStateOf(false) }
     val loading = viewModel.sharedLoading.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
-        viewModel.sharedToast.collect { Toast.makeText(context, context.getString(it), Toast.LENGTH_SHORT).show() }
+        viewModel.sharedToast.collect { Toast.makeText(context, resources.getString(it), Toast.LENGTH_SHORT).show() }
     }
     LaunchedEffect(Unit) { viewModel.sessionStarted.collect { onSession() } }
 

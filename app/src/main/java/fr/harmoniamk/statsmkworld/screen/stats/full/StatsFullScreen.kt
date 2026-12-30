@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -311,7 +310,7 @@ private fun LazyListScope.individualSections(
     // Vue joueur : min/max = score perso brut (l'écart ne concerne que l'équipe).
     item { RecordsTilesCard(allTimeStats, selectors, isTeam = false) }
     // 6. Distribution des positions (fenêtre globale).
-    item { DistributionCard(stats, selectors) }
+    item { DistributionCard(stats) }
     // 7. Podium circuits (Top3 / Flop3 + tri).
     item { MapsPodiumCard(stats = stats, selectors = selectors, userId = state.targetUserId, onSeeAll = onMapsSeeAll) }
     // 8. Podium adversaires (perspective joueur).
@@ -471,7 +470,7 @@ private const val TileSmallFontSize = 10
 
 /** Grille régulière : [columns] colonnes à poids égal, delta réservé → pas de redim au changement de fenêtre. */
 @Composable
-private fun ColumnScope.MetricTiles(tiles: List<MetricTile>, columns: Int = 3) {
+private fun MetricTiles(tiles: List<MetricTile>, columns: Int = 3) {
     tiles.chunked(columns).forEach { rowTiles ->
         Row(
             Modifier.fillMaxWidth().padding(bottom = Spacing.s8),
@@ -637,7 +636,7 @@ private fun OpponentsPodiumCard(
 
 /** Sélecteur occurrences / winrate / score (pill, sur carte sombre — occurrences défaut). */
 @Composable
-private fun ColumnScope.SortSelector(
+private fun SortSelector(
     index: Int,
     onChange: (Int) -> Unit,
     scoreLabel: String = stringResource(R.string.score)
@@ -756,7 +755,7 @@ private fun FormStreakCard(stats: Stats, title: String) {
 
 /** Carte « Répartition des positions » : histogramme P1→P12 sur la fenêtre + pied Top6/Bot6. */
 @Composable
-private fun DistributionCard(stats: Stats, selectors: SectionSelectors) {
+private fun DistributionCard(stats: Stats) {
     // La fenêtre filtre déjà `stats` (VM) → calcul sur toutes ses wars (lastN = null) ;
     // un second takeLast doublerait le filtrage.
     val distribution = stats.positionDistributionFor(lastN = null)

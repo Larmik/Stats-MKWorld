@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,6 +63,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val playerId = rememberSaveable { mutableStateOf("") }
     val roomPlayerId = rememberSaveable { mutableStateOf("") }
     val matrixMode = viewModel.sharedMatrixMode.collectAsStateWithLifecycle(false)
@@ -85,8 +87,8 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
     LaunchedEffect(Unit) {
         viewModel.sharedToast.collect {
             val text = it.count
-                ?.let { count -> context.resources.getQuantityString(it.res, count, *it.args) }
-                ?: context.getString(it.res, *it.args)
+                ?.let { count -> resources.getQuantityString(it.res, count, *it.args) }
+                ?: resources.getString(it.res, *it.args)
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
     }
@@ -94,12 +96,12 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
     LaunchedEffect(Unit) {
         viewModel.officialWarsMigrated.collect { summary ->
             val detail = summary.entries.joinToString { (tournament, count) ->
-                context.resources.getQuantityString(R.plurals.debug_official_wars_tournament_total, count, context.getString(tournament.label), count)
+                resources.getQuantityString(R.plurals.debug_official_wars_tournament_total, count, resources.getString(tournament.label), count)
             }
             val total = summary.values.sum()
             Toast.makeText(
                 context,
-                context.resources.getQuantityString(R.plurals.debug_official_wars_migrated, total, total, detail),
+                resources.getQuantityString(R.plurals.debug_official_wars_migrated, total, total, detail),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -107,7 +109,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
 
     LaunchedEffect(Unit) {
         viewModel.sendNotif.collect {
-            context.sendNotification(context.getString(R.string.debug_notification_text))
+            context.sendNotification(resources.getString(R.string.debug_notification_text))
         }
     }
 
@@ -233,7 +235,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                     ) {
                         if (!matrixMode.value)
                             MKTextField(
-                                modifier = Modifier.width(100.dp),
+                                fieldModifier = Modifier.width(100.dp),
                                 value = playerId.value,
                                 backgroundColor = Colors.blackAlphaed,
                                 onValueChange = { playerId.value = it },
@@ -259,7 +261,7 @@ fun DebugScreen(viewModel: DebugViewModel = hiltViewModel(), onBack: () -> Unit)
                             onClick = { viewModel.onDeleteRoomPlayer(roomPlayerId.value) }
                         ) {
                             MKTextField(
-                                modifier = Modifier.width(100.dp),
+                                fieldModifier = Modifier.width(100.dp),
                                 value = roomPlayerId.value,
                                 backgroundColor = Colors.blackAlphaed,
                                 onValueChange = { roomPlayerId.value = it },

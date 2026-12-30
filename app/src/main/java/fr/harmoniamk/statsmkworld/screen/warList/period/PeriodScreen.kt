@@ -213,7 +213,7 @@ private fun DateRangeSelector(
     val configuration = LocalConfiguration.current
     val language = stringResource(R.string.app_language)
     val pickerConfiguration = remember(configuration, language) {
-        Configuration(configuration).apply { if (locales[0].language != language) setLocale(Locale(language)) }
+        Configuration(configuration).apply { if (locales[0].language != language) setLocale(Locale.forLanguageTag(language)) }
     }
 
     editing?.let { which ->

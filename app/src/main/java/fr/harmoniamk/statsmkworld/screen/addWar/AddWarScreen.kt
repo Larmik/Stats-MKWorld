@@ -187,7 +187,7 @@ private fun ColumnScope.OpponentStep(
     ) {
         item {
             MKTextField(
-                baseModifier = Modifier.semantics { contentDescription = searchDescription },
+                modifier = Modifier.semantics { contentDescription = searchDescription },
                 value = search,
                 onValueChange = onSearch,
                 placeHolderRes = R.string.addwar_search_team,

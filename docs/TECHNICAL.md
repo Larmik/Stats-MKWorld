@@ -366,7 +366,7 @@ model/network/                 model/local/                 model/firebase/
    └ WarPenalty        War ── conv ──► WarEntity (Room · historique)
 
 [Saison — #30]
-  Season ◄──── conv ────► SeasonEntity (Room · cache)   ← source RTDB seasons/{teamId}
+  Season ───── conv ────► SeasonEntity (Room · cache)   ← source RTDB seasons/{teamId}
    (number, start, end?)   (PK composite teamId+number)
 ```
 
@@ -375,7 +375,7 @@ model/network/                 model/local/                 model/firebase/
 - **War** : `Firebase JSON ──parse──► War` ↔ `WarProto` via `WarProtoMapper` (war en cours uniquement) ; `War ──► WarEntity` (Room, via TypeConverters) ; `War ──wrap──► WarDetails` (scores calculés).
 - **Joueur** : `MKCPlayer`/`MKCTeamPlayer ──► PlayerEntity` (Room) ; `MKCPlayer`/`PlayerEntity ──► User` (Firebase).
 - **Équipe** : `MKCTeam ──► TeamEntity` (Room). Le filtre des rosters Mario Kart World est centralisé : `MKWORLD_GAME` (`"mkworld"`), `MKCTeam.mkWorldRosters()` (`extension/MKCTeamExtension.kt`), `MKCPlayer.mkWorldRosters()` / `mkWorldRoster()` (`extension/MKCPlayerExtension.kt`).
-- **Saison** : `DataSnapshot ──toSeason()──► Season` ↔ `SeasonEntity` (Room, PK composite `teamId+number`), via constructeurs dédiés `Season(entity)` / `SeasonEntity(teamId, season)`. `Season` est `@Parcelize`. Pas de couche DataStore (la saison n'a pas d'état « en cours » local type war).
+- **Saison** : `DataSnapshot ──toSeason()──► Season ──► SeasonEntity` (Room, PK composite `teamId+number`), via le constructeur dédié `SeasonEntity(teamId, season)` ; les lecteurs du cache consomment directement `SeasonEntity`. `Season` est `@Parcelize`. Pas de couche DataStore (la saison n'a pas d'état « en cours » local type war).
 
 Les modèles firebase sont lus par désérialisation typée (`getValue`) : champs `var` avec valeurs par défaut (§ 11). Les modèles transportés par la navigation, `Shock` et `WarScore` compris, sont `Parcelable` (aucun `Serializable`). La conversion vers/depuis Protobuf est centralisée dans `serializers/WarProtoMapper` (`toProto(War)` / `fromProto(WarProto)`, sous-modèles inclus) ; `playerHostId` n'existe pas dans le proto (toujours `0L` au retour) et un `tournamentId` vide vaut `null`. Les DTO `MKCPlayer`/`MKCTeam` portent quant à eux leur sérialisation Protobuf **en interne** (getter `proto` + `constructor(proto…)`, via les `serializers/`).
 
