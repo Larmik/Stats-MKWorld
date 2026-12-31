@@ -28,8 +28,10 @@ craft: `.claude/conventions/documentation.md` — read it first.
 6. Cahier de tests (`docs/recette/CAHIER_TESTS.md`), per conventions § Cahier de tests: add /
    modify / remove the cases impacted by the diff, update the intro counters and annex D, then
    regenerate the html with `python3 <dir>/docs/recette/build_cahier.py` (never edit it by hand).
-7. If any file under `docs/` changed and `<dir>/graphify-out/` exists: `graphify update <dir>` (code only, no LLM; docs stay flagged in `graphify-out/needs_update` for a later `/graphify <dir> --update`). Say so in the report.
-8. Purely internal change → touch nothing, say so.
+7. `docs/FUNCTIONAL.md` changed → mirror it in `docs/guide/index.html`, per conventions § Guide en
+   ligne (publication is automatic on merge: never push `gh-pages`).
+8. If any file under `docs/` changed and `<dir>/graphify-out/` exists: `graphify update <dir>` (code only, no LLM; docs stay flagged in `graphify-out/needs_update` for a later `/graphify <dir> --update`). Say so in the report.
+9. Purely internal change → touch nothing, say so.
 
 ## Mode `analyse`
 
@@ -45,5 +47,5 @@ Edit code or `.claude/`, commit, push, read a secret file, `cd <dir> && …`.
 
 ## Report (≤ 8 lines)
 
-Sections updated (`file:§`), audit entries removed / reduced, cahier cases added / modified / removed (`CT-x.y`) or "aucun impact cahier", "no doc impact" if none.
+Sections updated (`file:§`), audit entries removed / reduced, cahier cases added / modified / removed (`CT-x.y`) or "aucun impact cahier", "guide mis à jour" / "guide inchangé" and any capture to redo, "no doc impact" if none.
 **If docs were due and nothing was updated → explicitly say "BLOCKED: docs due not updated"**.

@@ -1,0 +1,22 @@
+# Publie docs/guide/ sur gh-pages à chaque fusion dans master qui le modifie.
+name: Publier le guide
+on:
+  push:
+    branches: [master]
+    paths: ['docs/guide/**']
+permissions:
+  contents: write
+  pages: write
+concurrency: guide
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push origin "$(git subtree split -q --prefix docs/guide):refs/heads/gh-pages"
+      # un push fait avec GITHUB_TOKEN ne relance pas Pages : on demande la construction
+      - run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
