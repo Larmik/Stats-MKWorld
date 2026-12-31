@@ -20,7 +20,7 @@ nav a{flex:none;padding:3px 10px;border:1px solid var(--line);border-radius:20px
 nav a.read{border-color:var(--acc);background:var(--acc);color:#fff}
 main{max-width:860px;margin:auto;padding:16px}
 section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-bottom:18px}
-h1,h2{line-height:1.25;margin:0 0 10px}
+h1,h2{line-height:1.25;margin:0 0 10px}h3{margin:16px 0 8px}
 ul{padding-left:20px}li{margin:4px 0}
 a{color:var(--acc)}
 .shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
@@ -90,26 +90,44 @@ button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#f
 </ul>
 </section>
 
-<section id="saisie" data-nav="🎮 Saisir une war">
-<h2>🎮 Saisir une war</h2>
+<section id="saisie" data-nav="🎮 Créer une war">
+<h2>🎮 Créer et saisir une war</h2>
 <p>Réservé aux Admins et Leaders, une seule war en cours à la fois, format 12 joueurs.</p>
+<h3>1. Préparer</h3>
+<div class="shots" data-shots="w1:Choisir l’adversaire|w2b:Cocher 6 joueurs|w3:Récap et tournoi"></div>
 <ol>
-<li><b>Wars → +</b> : choisis l’adversaire (et son roster).</li>
-<li>Coche 6 joueurs. Grisé = déjà engagé dans une autre war.</li>
-<li>Récap : tournoi ou amical (<b>définitif</b>), puis « Démarrer la war ».</li>
-<li>À chaque course : « Course suivante » → circuit → les 6 positions → shocks → « Confirmer ».</li>
-<li>Après 12 courses : « Valider la war ».</li>
+<li><b>Wars → +</b> : cherche l’adversaire, puis son roster s’il en a plusieurs.</li>
+<li>Coche 6 joueurs : au sixième, le récap s’ouvre. Un joueur grisé est déjà dans une autre war.</li>
+<li>Choisis « Aucun (amical) » ou un tournoi (<b>définitif</b>), puis « Démarrer la war ».</li>
 </ol>
-<details><summary>Corriger, pénalités, remplacement, annulation</summary>
+<h3>2. Saisir chaque course</h3>
+<div class="shots" data-shots="live1:La war en cours|trk:Le circuit|pos:Les positions|resume:Résumé et shocks|direct:En direct sur l’Accueil"></div>
+<ol>
+<li>« Course suivante », puis choisis le circuit.</li>
+<li>Touche la place de chaque joueur, l’un après l’autre. Le bouton retour annule la dernière.</li>
+<li>Ajoute les shocks avec « + », vérifie le score, « Confirmer ».</li>
+<li>Après 12 courses : « Valider la war ». Elle rejoint l’historique.</li>
+</ol>
+<p>Toute l’équipe suit le score en direct ; seul le créateur peut saisir.</p>
+</section>
+
+<section id="edition" data-nav="✏️ Corriger">
+<h2>✏️ Corriger une war en cours</h2>
+<p>Possible pour le créateur, <b>tant que la war n’est pas validée</b>.</p>
+<h3>Modifier une course</h3>
+<div class="shots" data-shots="detail:Ouvrir la course|edit2:Positions et shocks"></div>
 <ul>
-<li>Erreur de position : le bouton retour annule la dernière saisie.</li>
-<li>Course déjà enregistrée : ouvre-la → « Éditer la course ».</li>
-<li><b>Plus d’actions</b> : pénalités (ajout et retrait), remplacement, annulation de la war (sans seconde confirmation).</li>
-<li>Seul le créateur de la war peut modifier ; les autres la suivent en direct.</li>
-<li>Après validation, plus rien n’est modifiable.</li>
-<li>Validation possible hors ligne : l’envoi se fait au retour du réseau. Ne te déconnecte pas avant.</li>
+<li>Sous « Courses jouées », touche la course, puis « Éditer la course ».</li>
+<li>Change le circuit, les positions ou les shocks, puis « Confirmer ». Les scores sont recalculés.</li>
 </ul>
-</details>
+<h3>Plus d’actions</h3>
+<div class="shots" data-shots="pen:Pénalités|sub:Remplacement|cancel:Annuler la war"></div>
+<ul>
+<li><b>Pénalités</b> : montant et équipe, puis « Valider ». « Retirer » efface une erreur.</li>
+<li><b>Remplacement</b> : un sortant, un entrant. Plus possible après la 12ᵉ course.</li>
+<li><b>Annuler la war</b> : supprime tout, sans seconde confirmation.</li>
+<li>La validation marche hors ligne : l’envoi part au retour du réseau. Ne te déconnecte pas avant.</li>
+</ul>
 </section>
 
 <section id="stats" data-nav="📊 Stats">
