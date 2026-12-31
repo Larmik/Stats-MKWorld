@@ -23,6 +23,7 @@ Dir `<dir>` = the project root, on the ticket branch (never master/main). Ticket
 4. **Update FUNCTIONAL.md** — Apply conventions:
    - Update user-flow sections impacted by changes
    - Create section directly if no natural home
+   - Mirror any `FUNCTIONAL.md` change in `docs/guide/index.html` (conventions § Guide en ligne); publication is automatic on merge
 5. **Update AUDIT.md** — Apply conventions:
    - Treated entry is removed (no `[x] ✅`, history in git)
    - Partial entry becomes `[~]` describing remaining work

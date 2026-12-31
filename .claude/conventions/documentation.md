@@ -16,6 +16,20 @@ Référence lue à la demande, appliquée par l'agent `doc-updater` (étape doc 
 - Une affirmation de doc (« X est corrigé dans A, B, C ») se vérifie dans le code avant d'être
   écrite.
 
+## Guide en ligne : `docs/guide/`
+
+Page publique destinée aux joueurs (`index.html`, captures dans `img/`), publiée sur `gh-pages`
+par `.github/workflows/guide.yml` à la fusion dans `master` : ne jamais pousser `gh-pages` à la main.
+
+- **Toute modification de `docs/FUNCTIONAL.md`** est répercutée dans `index.html`, dans le même
+  commit. Aucun changement visible d'un joueur (cas limite, détail interne) → « guide inchangé »
+  dans le rapport.
+- Style : joueurs qui connaissent déjà le jeu (ni jargon expliqué, ni barème) ; l'application
+  seulement, une puce courte par fonction, cas limites laissés à `FUNCTIONAL.md`.
+- Capture devenue fausse ou manquante : ne pas l'inventer, la signaler (« capture à refaire :
+  `img/<nom>.webp` »).
+- Dépôt public : toute capture ajoutée a pseudos, équipes, avatars et identifiants masqués.
+
 ## `docs/AUDIT.md` et `docs/review-initiale.md`
 
 - Une entrée traitée est **supprimée** (pas de `[x] ✅`, l'historique est dans git). Une entrée
